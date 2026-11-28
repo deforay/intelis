@@ -350,10 +350,11 @@ final class TestRequestsService
                     $this->db->reset();
 
                     if ($uniqueIds !== []) {
-                        $this->db->where('unique_id', $uniqueIds, 'IN');
+                        // strval: a null id binds as '', which matches nothing, as before.
+                        $this->db->whereIn('unique_id', array_map('strval', $uniqueIds));
                     }
 
-                    $this->db->where('processed', $status);
+                    $this->db->whereEq('processed', $status);
 
                     $found = $this->db->get('queue_sample_code_generation', $batchSize - count($queueItems));
                     if (!empty($found)) {
@@ -578,8 +579,10 @@ final class TestRequestsService
                         // Update test record with race condition handling
                         try {
                             $this->db->reset();
-                            $this->db->where('unique_id', $item['unique_id']);
-                            $this->db->where("({$sampleCodeColumn} IS NULL OR {$sampleCodeColumn} = '' OR {$sampleCodeColumn} = 'null')");
+                            $this->db->whereEq('unique_id', (string) $item['unique_id']);
+                            $this->db->whereRaw(
+                                "{$sampleCodeColumn} IS NULL OR {$sampleCodeColumn} = '' OR {$sampleCodeColumn} = 'null'"
+                            );
 
                             $success = $this->db->update($formTable, $tesRequestData);
                             $errno = $this->db->getLastErrno();
@@ -726,7 +729,7 @@ final class TestRequestsService
             try {
                 foreach (array_chunk($completedQueueIds ?? [], 500) as $chunk) {
                     $this->db->reset();
-                    $this->db->where('id', $chunk, 'IN');
+                    $this->db->whereIn('id', $chunk);
                     $this->db->update('queue_sample_code_generation', [
                         'processed' => 1,
                         'updated_datetime' => DateUtility::getCurrentDateTime(),
@@ -879,7 +882,7 @@ final class TestRequestsService
         }
 
         $this->db->reset();
-        $this->db->where('id', $id);
+        $this->db->whereEq('id', $id);
         return $this->db->update('queue_sample_code_generation', $data);
     }
 
@@ -910,13 +913,15 @@ final class TestRequestsService
 
             if ($testType !== null && $selectedSamples !== []) {
                 $this->db->reset();
-                $this->db->where($primaryKey, $selectedSamples, 'IN');
+                $this->db->whereIn($primaryKey, $selectedSamples);
                 $uniqueIds = $this->db->getValue($tableName, 'unique_id', null);
             } elseif ($testType !== null && $manifestCode !== null) {
                 $this->db->reset();
-                $this->db->where('sample_package_code', trim((string) $manifestCode));
+                $code = trim((string) $manifestCode);
                 if ($testType == 'tb' || $testType == 'generic-tests') {
-                    $this->db->orWhere('referral_manifest_code', trim((string) $manifestCode));
+                    $this->db->whereRaw('sample_package_code = ? OR referral_manifest_code = ?', [$code, $code]);
+                } else {
+                    $this->db->whereEq('sample_package_code', $code);
                 }
                 $uniqueIds = $this->db->getValue($tableName, 'unique_id', null);
             }
@@ -960,10 +965,10 @@ final class TestRequestsService
 
         // Is the manifest registered to THIS user's lab?
         $this->db->reset();
-        $this->db->where('manifest_code', $manifestCode);
-        $this->db->where('module', $testType);
+        $this->db->whereEq('manifest_code', $manifestCode);
+        $this->db->whereEq('module', $testType);
         if ($labId > 0) {
-            $this->db->where('lab_id', $labId);
+            $this->db->whereEq('lab_id', $labId);
         }
         $manifestRecord = $this->db->getOne('specimen_manifests');
 
@@ -1034,8 +1039,8 @@ final class TestRequestsService
 
         // Not owned by this lab -- is it registered to a DIFFERENT lab?
         $this->db->reset();
-        $this->db->where('manifest_code', $manifestCode);
-        $this->db->where('module', $testType);
+        $this->db->whereEq('manifest_code', $manifestCode);
+        $this->db->whereEq('module', $testType);
         $otherLabManifest = $this->db->getOne('specimen_manifests', ['lab_id']);
 
         // Unreachable when $labId is 0 (the lookup above already matched any lab),
@@ -1148,9 +1153,11 @@ final class TestRequestsService
             $tableName = TestsService::getTestTableName($testType);
             $primaryKey = TestsService::getPrimaryColumn($testType);
             $this->db->reset();
-            $this->db->where('sample_package_code', trim((string) $manifestCode));
+            $code = trim((string) $manifestCode);
             if ($testType == 'tb' || $testType == 'generic-tests') {
-                $this->db->orWhere('referral_manifest_code', trim((string) $manifestCode));
+                $this->db->whereRaw('sample_package_code = ? OR referral_manifest_code = ?', [$code, $code]);
+            } else {
+                $this->db->whereEq('sample_package_code', $code);
             }
             $selectedSamples = $this->db->getValue($tableName, $primaryKey, null);
         }
@@ -1542,17 +1549,17 @@ final class TestRequestsService
 
             // Case 1: When result_status == RECEIVED_AT_CLINIC or REFERRED
             $this->db->reset();
-            $this->db->where('result_status IN (' . RECEIVED_AT_CLINIC . ', ' . REFERRED . ')');
-            $this->db->where('sample_code IS NOT NULL');
-            $this->db->where($manifestWhere, $manifestParams);
+            $this->db->whereIn('result_status', [RECEIVED_AT_CLINIC, REFERRED]);
+            $this->db->whereNotNull('sample_code');
+            $this->db->whereRaw($manifestWhere, $manifestParams);
             $this->db->update($tableName, $buildUpdateData(true));
 
             // This is to allow users to just update the SAMPLE RECEIVED AT LAB DATETIME in bulk
             // Case 2: When result_status != RECEIVED_AT_CLINIC and != REFERRED
             $this->db->reset();
-            $this->db->where('result_status NOT IN (' . RECEIVED_AT_CLINIC . ', ' . REFERRED . ')');
-            $this->db->where('sample_code IS NOT NULL');
-            $this->db->where($manifestWhere, $manifestParams);
+            $this->db->whereNotIn('result_status', [RECEIVED_AT_CLINIC, REFERRED]);
+            $this->db->whereNotNull('sample_code');
+            $this->db->whereRaw($manifestWhere, $manifestParams);
             $this->db->update($tableName, $buildUpdateData(false));
 
             // Activation is the lab taking the package in. Where this machine
