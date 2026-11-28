@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 /** The number of old-style calls on master. Lower it when you remove calls. */
 const BASELINE = [
-    'where' => 744,
+    'where' => 716,
     'orWhere' => 7,
-    'join' => 16,
+    'join' => 14,
 ];
 
 /** Files that define the methods rather than call them. */

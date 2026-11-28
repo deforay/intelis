@@ -77,7 +77,7 @@ final class CommonService
         }
 
         // Step 1: Wipe existing child rows for this foreign key
-        $this->db->where($foreignKey, $foreignKeyValue);
+        $this->db->whereEq($foreignKey, $foreignKeyValue);
         $this->db->delete($tableName);
 
         // Step 2: Get the table's writable columns (auto-increment/internal fields excluded)
@@ -360,7 +360,7 @@ final class CommonService
     {
         $key = 'instruments_count';
         return $this->fileCache->get($key, function () {
-            $this->db->where("status", "active");
+            $this->db->whereEq('status', 'active');
             return $this->db->getValue("instruments", "count(*)");
         }, ['instruments']);
     }
@@ -369,7 +369,7 @@ final class CommonService
     {
         $key = 'users_count';
         return $this->fileCache->get($key, function () {
-            $this->db->where("role_id != 1 and status = 'active'");
+            $this->db->whereNotEq('role_id', 1)->whereEq('status', 'active');
             return $this->db->getValue("user_details", "count(*)");
         }, ['users_count']);
     }
@@ -377,7 +377,7 @@ final class CommonService
     public function isNonAdmin($userId)
     {
         if (isset($userId) && !empty($userId)) {
-            $this->db->where("status = 'active' and user_id = " . $this->db->quote($userId));
+            $this->db->whereEq('status', 'active')->whereEq('user_id', $userId);
             return $this->db->getValue("user_details", "role_id");
         } else {
             return false;
@@ -750,8 +750,14 @@ final class CommonService
         }
 
 
+        // A JSON payload can carry true, a list or an object here. where() matched
+        // the first row for true. Nothing matches any of them.
+        if (is_bool($fieldValue) || !is_scalar($fieldValue)) {
+            return null;
+        }
+
         return MemoUtility::remember(function () use ($fieldValue, $fieldName, $tableName, $returnFieldName) {
-            $this->db->where($fieldName, $fieldValue);
+            $this->db->whereEq($fieldName, $fieldValue);
             return $this->db->getValue($tableName, $returnFieldName);
         });
     }
@@ -812,7 +818,7 @@ final class CommonService
 
     public function getCountryShortCode(): string
     {
-        $this->db->where("vlsm_country_id", $this->getGlobalConfig('vl_form'));
+        $this->db->whereEq('vlsm_country_id', (int) $this->getGlobalConfig('vl_form'));
         return $this->db->getValue("s_available_country_forms", "short_name");
     }
 
@@ -1733,9 +1739,9 @@ final class CommonService
                 ];
 
                 if (is_array($facilityIds)) {
-                    $this->db->where('facility_id', $facilityIds, 'IN');
+                    $this->db->whereIn('facility_id', $facilityIds);
                 } else {
-                    $this->db->where('facility_id', $facilityIds);
+                    $this->db->whereEq('facility_id', $facilityIds);
                 }
 
                 $this->db->update('facility_details', $data);
@@ -1755,9 +1761,9 @@ final class CommonService
                 ];
 
                 if (is_array($labId)) {
-                    $this->db->where('facility_id', $labId, 'IN');
+                    $this->db->whereIn('facility_id', $labId);
                 } else {
-                    $this->db->where('facility_id', $labId);
+                    $this->db->whereEq('facility_id', $labId);
                 }
                 $this->db->update('facility_details', $data);
             }
@@ -1855,7 +1861,7 @@ final class CommonService
     {
         $key = 'implementation_partners_list';
         return $this->fileCache->get($key, function () {
-            $this->db->where("i_partner_status", "active");
+            $this->db->whereEq('i_partner_status', 'active');
             $this->db->orderBy('i_partner_name', "ASC");
             return $this->db->get('r_implementation_partners');
         }, ['r_implementation_partners']);
@@ -1865,7 +1871,7 @@ final class CommonService
     {
         $key = 'funding_sources_list';
         return $this->fileCache->get($key, function () {
-            $this->db->where("funding_source_status", "active");
+            $this->db->whereEq('funding_source_status', 'active');
             $this->db->orderBy('funding_source_name', "ASC");
             return $this->db->get('r_funding_sources');
         }, ['r_funding_sources']);
@@ -1939,7 +1945,7 @@ final class CommonService
     public function getSampleStatus($api = false)
     {
         return MemoUtility::remember(function () use ($api) {
-            $this->db->where("status", "active");
+            $this->db->whereEq('status', 'active');
             $this->db->orderBy('status_name', "ASC");
             $result = $this->db->get('r_sample_status');
             $response = [];
@@ -2362,7 +2368,7 @@ final class CommonService
     {
 
         if (!empty($condition)) {
-            $this->db->where($condition);
+            $this->db->whereRaw($condition);
         }
         $this->db->orderBy($name, "ASC");
         $result = $this->db->get($tableName);
