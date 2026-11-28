@@ -97,6 +97,9 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
             'move page' => ['/specimen-referral-manifest/move-manifest.php?t=vl'],
             'list data' => ['/specimen-referral-manifest/get-manifests.php'],
             'manifest pdf' => ['/specimen-referral-manifest/generateVLManifest.php'],
+            'dot alias' => ['/specimen-referral-manifest/./add-manifest-helper.php'],
+            'parent alias' => ['/vl/../specimen-referral-manifest/edit-manifest-helper.php'],
+            'double slash' => ['//specimen-referral-manifest//get-manifests.php'],
         ];
     }
 
