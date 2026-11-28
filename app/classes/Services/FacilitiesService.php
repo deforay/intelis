@@ -29,11 +29,11 @@ final class FacilitiesService
             $this->db->orderBy("facility_name", "asc");
 
             if (!empty($facilityType)) {
-                $this->db->where("facility_type", $facilityType);
+                $this->db->whereEq("facility_type", $facilityType);
             }
 
             if ($onlyActive) {
-                $this->db->where('status', 'active');
+                $this->db->whereEq('status', 'active');
             }
 
             return $this->db->get("facility_details");
@@ -89,7 +89,7 @@ final class FacilitiesService
     public function getFacilityName($facilityId)
     {
         if (!empty($facilityId)) {
-            $this->db->where("facility_id", $facilityId);
+            $this->db->whereEq("facility_id", $facilityId);
         }
         return $this->db->getValue("facility_details", "facility_name");
     }
@@ -97,7 +97,7 @@ final class FacilitiesService
     public function getFacilityById($facilityId)
     {
         if (!empty($facilityId)) {
-            $this->db->where("facility_id", $facilityId);
+            $this->db->whereEq("facility_id", $facilityId);
         }
         return $this->db->getOne("facility_details");
     }
@@ -354,7 +354,7 @@ final class FacilitiesService
         return MemoUtility::remember(function () use ($facilityId) {
 
             $response = null;
-            $this->db->where("facility_id", $facilityId);
+            $this->db->whereEq("facility_id", $facilityId);
             $testingPointsJson = $this->db->getValue($this->table, 'testing_points');
             if ($testingPointsJson) {
                 $response = json_decode($testingPointsJson, true);
@@ -381,7 +381,7 @@ final class FacilitiesService
         $userfacilityMap = MemoUtility::memo(
             self::userFacilityMapCacheKey($userId),
             function () use ($userId) {
-                $this->db->where("user_id", $userId);
+                $this->db->whereEq("user_id", $userId);
                 $response = $this->db->getValue("user_facility_map", "facility_id", null);
                 if ($this->db->count > 0) {
                     // Normalize to a clean CSV of positive integer facility ids at the
@@ -435,7 +435,7 @@ final class FacilitiesService
         }
 
         return MemoUtility::remember(function () use ($labId): string|array|null|int|float|false {
-            $this->db->where("vl_lab_id", $labId);
+            $this->db->whereEq("vl_lab_id", $labId);
             $fMapResult = $this->db->getValue('testing_lab_health_facilities_map', 'facility_id', null);
 
             if (!empty($fMapResult)) {
@@ -464,7 +464,7 @@ final class FacilitiesService
         if (!$byPassFacilityMap && !empty($userId)) {
             $facilityMap = $this->getUserFacilityMap($userId);
             if (!empty($facilityMap)) {
-                $this->db->where("`facility_id` IN ($facilityMap)");
+                $this->db->whereRaw("`facility_id` IN ($facilityMap)");
             }
         }
 
@@ -479,7 +479,7 @@ final class FacilitiesService
         }
 
         if ($onlyActive) {
-            $this->db->where('status', 'active');
+            $this->db->whereEq('status', 'active');
         }
 
         if (!empty($condition)) {
@@ -550,7 +550,7 @@ final class FacilitiesService
         if (!$byPassFacilityMap && !empty($userId)) {
             $facilityMap = $this->getUserFacilityMap($userId);
             if (!empty($facilityMap)) {
-                $this->db->where("`facility_id` IN ($facilityMap)");
+                $this->db->whereRaw("`facility_id` IN ($facilityMap)");
             }
         }
 
@@ -565,7 +565,7 @@ final class FacilitiesService
         }
 
         if ($onlyActive) {
-            $this->db->where('status', 'active');
+            $this->db->whereEq('status', 'active');
         }
 
         if (!empty($condition)) {
@@ -575,7 +575,7 @@ final class FacilitiesService
             }
         }
 
-        $this->db->where('facility_type = 2');
+        $this->db->whereEq('facility_type', 2);
         $this->db->orderBy("facility_name", "asc");
 
         $keepLabId = (int) ($alwaysIncludeLabId ?? 0);
@@ -619,9 +619,9 @@ final class FacilitiesService
         return MemoUtility::remember(function () use ($provinceName, $provinceCode) {
             // check if there is a province matching the input params, if yes then return province id
             // geo_parent = 0: a district sharing the name is not the province.
-            $this->db->where("geo_name =" . $this->db->quote($provinceName) . " AND geo_parent = 0");
+            $this->db->whereEq('geo_name', $provinceName)->whereEq('geo_parent', 0);
             if ($provinceCode != "") {
-                $this->db->where("geo_code =" . $this->db->quote($provinceCode));
+                $this->db->whereEq('geo_code', $provinceCode);
             }
             $provinceInfo = $this->db->getOne('geographical_divisions');
 
@@ -665,9 +665,9 @@ final class FacilitiesService
     {
         return MemoUtility::remember(function () use ($districtName, $districtCode, $provinceId) {
             // check if there is a district matching the input params, if yes then return province id
-            $this->db->where("geo_name =" . $this->db->quote($districtName) . " AND geo_parent = " . (int) $provinceId);
+            $this->db->whereEq('geo_name', (string) $districtName)->whereEq('geo_parent', (int) $provinceId);
             if ($districtCode != "") {
-                $this->db->where("geo_code =" . $this->db->quote($districtCode));
+                $this->db->whereEq('geo_code', $districtCode);
             }
             $districtInfo = $this->db->getOne('geographical_divisions');
 
@@ -719,31 +719,31 @@ final class FacilitiesService
         return MemoUtility::remember(function () use ($testType, $facilityType, $provinceName, $districtRequested, $option, $comingFromUser) {
             $facilityTypeTable = $this->facilityTypeTableList[$facilityType];
 
-            $this->db->where("f.status", 'active');
+            $this->db->whereEq("f.status", 'active');
             $this->db->orderBy("f.facility_name", "ASC");
 
             if (!empty($provinceName)) {
                 if (is_numeric($provinceName)) {
-                    $this->db->where("f.facility_state_id", $provinceName);
+                    $this->db->whereEq("f.facility_state_id", $provinceName);
                 } else {
-                    $this->db->where("f.facility_state", $provinceName);
+                    $this->db->whereEq("f.facility_state", $provinceName);
                 }
             }
 
             if (!empty($districtRequested)) {
                 if (is_numeric($districtRequested)) {
-                    $this->db->where("f.facility_district_id", $districtRequested);
+                    $this->db->whereEq("f.facility_district_id", $districtRequested);
                 } else {
-                    $this->db->where("f.facility_district", $districtRequested);
+                    $this->db->whereEq("f.facility_district", $districtRequested);
                 }
             }
             //$db->where("f.facility_type", $facilityTypeRequested);
-            $this->db->join("user_details u", "u.user_id=f.contact_person", "LEFT");
-            $this->db->join("$facilityTypeTable h", "h.facility_id=f.facility_id", "INNER");
+            $this->db->leftJoin("user_details u", "u.user_id=f.contact_person");
+            $this->db->innerJoin("$facilityTypeTable h", "h.facility_id=f.facility_id");
             $this->db->joinWhere("$facilityTypeTable h", "h.test_type", $testType);
 
             if (!empty($_SESSION['facilityMap'])) {
-                $this->db->where("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
+                $this->db->whereRaw("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
             }
 
             $facilityInfo = $this->db->get('facility_details f', null, 'f.* , u.user_name as contact_person');
