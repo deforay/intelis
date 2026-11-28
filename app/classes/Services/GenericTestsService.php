@@ -746,60 +746,6 @@ final class GenericTestsService extends AbstractTestService
         return $this->db->query($testResultUnitQry);
     }
 
-    public function fetchRelaventDataUsingTestAttributeId($fcode)
-    {
-        if (!empty($fcode)) {
-            // First get the collection of fcode from the following fcode
-            $this->db->whereRaw(
-                "JSON_SEARCH(test_form_config, 'one', ?) IS NOT NULL OR test_form_config IS NOT NULL",
-                [(string) $fcode]
-            );
-
-            $this->db->orderBy('updated_datetime');
-            $testTypeResult = $this->db->getOne('r_test_types', 'test_form_config');
-            $testType = json_decode((string) $testTypeResult['test_form_config'], true);
-            $fcodes = [];
-            if (isset($testType) && !empty($testType)) {
-                foreach ($testType as $sectionArray) {
-                    foreach ($sectionArray as $key => $value) {
-                        if ($value['field_code'] == $fcode) {
-                            $fcodes[] = $key;
-                        }
-                    }
-                }
-            }
-            // print_r($fcodes);echo "<br>";
-            // After that we get the list of available values from following fcodes
-            if (isset($fcodes) && $fcodes !== []) {
-                foreach ($fcodes as $value) {
-                    $this->db->whereRaw(
-                        "JSON_SEARCH(test_type_form, 'all', ?) IS NOT NULL OR test_type_form IS NOT NULL",
-                        [(string) $value]
-                    );
-                }
-                $this->db->orderBy('last_modified_datetime');
-                $result =  $this->db->getOne('form_generic', 'test_type_form');
-                if ($result) {
-                    $response = [];
-                    foreach ((array) json_decode((string) $result['test_type_form']) as $key => $value) {
-                        if (in_array($key, $fcodes)) {
-                            $response[] = $value;
-                        }
-                        // print_r($key);echo "<br>";
-                    }
-                    // print_r($response);
-                    return $response[0];
-                } else {
-                    return null;
-                }
-            }
-
-            return null;
-        } else {
-            return null;
-        }
-    }
-
     /**
      * Lists a Custom Test links to, keyed by the activity log field name:
      * [map table, reference table, id column, name column].
