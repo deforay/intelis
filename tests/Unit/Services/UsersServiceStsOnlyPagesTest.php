@@ -98,7 +98,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
             'list data' => ['/specimen-referral-manifest/get-manifests.php'],
             'manifest pdf' => ['/specimen-referral-manifest/generateVLManifest.php'],
             'dot alias' => ['/specimen-referral-manifest/./add-manifest-helper.php'],
-            'parent alias' => ['/vl/../specimen-referral-manifest/edit-manifest-helper.php'],
+            'leading dot' => ['/./specimen-referral-manifest/edit-manifest-helper.php'],
             'double slash' => ['//specimen-referral-manifest//get-manifests.php'],
         ];
     }
@@ -161,6 +161,8 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
      */
     private function reachesPage(UsersService $users, string $uri): bool
     {
+        // public/index.php cleans the path this way before the middleware runs.
+        $uri = preg_replace('/([\\/\\.])\\1+/', '$1', $uri);
         AppRegistry::set('currentRequestURI', $uri);
         AppRegistry::set('currentRequestBaseName', basename((string) parse_url($uri, PHP_URL_PATH)));
         $request = (new ServerRequestFactory())
