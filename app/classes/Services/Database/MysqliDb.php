@@ -1186,7 +1186,6 @@ class MysqliDb
      */
     protected function _buildQuery($numRows = null, $tableData = null)
     {
-        // $this->_buildJoinOld();
         $this->_buildJoin();
         $this->_buildInsertQuery($tableData);
         $this->_buildCondition('WHERE', $this->_where);
@@ -1334,32 +1333,6 @@ class MysqliDb
         }
 
         return $results;
-    }
-
-    /**
-     * Abstraction method that will build an JOIN part of the query
-     *
-     * @return void
-     */
-    protected function _buildJoinOld()
-    {
-        if (empty($this->_join)) {
-            return;
-        }
-
-        foreach ($this->_join as $data) {
-            list ($joinType, $joinTable, $joinCondition) = $data;
-
-            if (is_object($joinTable)) {
-                $joinStr = $this->_buildPair("", $joinTable);
-            } else {
-                $joinStr = $joinTable;
-            }
-
-            $this->_query .= " " . $joinType . " JOIN " . $joinStr .
-                (false !== stripos($joinCondition, 'using') ? " " : " on ")
-                . $joinCondition;
-        }
     }
 
     /**
