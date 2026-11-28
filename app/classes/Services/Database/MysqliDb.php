@@ -394,7 +394,7 @@ class MysqliDb
      *
      * @param string $prefix Contains a table prefix
      *
-     * @return MysqliDb
+     * @return static
      */
     public function setPrefix($prefix = '')
     {
@@ -535,7 +535,7 @@ class MysqliDb
      * @param string|array $options The options name of the query.
      *
      * @throws Exception
-     * @return MysqliDb
+     * @return static
      */
     public function setQueryOption($options)
     {
@@ -815,7 +815,7 @@ class MysqliDb
      * @param string $operator   Comparison operator. Default is =
      * @param string $cond       Condition of where statement (OR, AND)
      *
-     * @return MysqliDb
+     * @return static
      */
     public function where($whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
     {
@@ -836,7 +836,7 @@ class MysqliDb
      * @param mixed  $whereValue The value of the database field.
      * @param string $operator   Comparison operator. Default is =
      *
-     * @return MysqliDb
+     * @return static
      */
     public function orWhere($whereProp, $whereValue = 'DBNULL', $operator = '=')
     {
@@ -853,7 +853,7 @@ class MysqliDb
      * @param string $joinType      'LEFT', 'INNER' etc.
      *
      * @throws Exception
-     * @return MysqliDb
+     * @return static
      */
     public function join($joinTable, $joinCondition, $joinType = '')
     {
@@ -882,7 +882,7 @@ class MysqliDb
      * @param string $orderbyDirection
      * @param mixed  $customFieldsOrRegExp Array with fieldset for ORDER BY FIELD() ordering or string with regular expression for ORDER BY REGEXP ordering
      *
-     * @return MysqliDb
+     * @return static
      * @throws Exception
      */
     public function orderBy($orderByField, $orderbyDirection = "DESC", $customFieldsOrRegExp = null)
@@ -1773,7 +1773,7 @@ class MysqliDb
      *
      * @param string $idField field name to use for a mapped element key
      *
-     * @return MysqliDb
+     * @return static
      */
     public function map($idField)
     {
