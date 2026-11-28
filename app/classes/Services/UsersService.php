@@ -103,11 +103,37 @@ final class UsersService
         $uri = $currentRequest instanceof ServerRequestInterface
             ? AppRegistry::get('currentRequestURI')
             : $currentRequest;
-        $path = parse_url((string) $uri, PHP_URL_PATH);
+        // Not parse_url(): it reads a leading "//" as a host name.
+        $path = strtok((string) $uri, '?#');
+        if ($path === false) {
+            return false;
+        }
 
-        return is_string($path)
-            && in_array($path, self::STS_ONLY_PAGES, true)
+        // Cheap filter first: isAllowed() runs for every menu link.
+        $stsOnlyNames = array_map(static fn(string $page): string => strtolower(basename($page)), self::STS_ONLY_PAGES);
+        if (!in_array(strtolower(basename($path)), $stsOnlyNames, true)) {
+            return false;
+        }
+
+        // Compared as the file LegacyRequestHandler would run, so an alias such
+        // as /specimen-referral-manifest/./add-manifest-helper.php is caught too.
+        $file = self::resolveAppFile($path);
+        $stsOnlyFiles = array_map(self::resolveAppFile(...), self::STS_ONLY_PAGES);
+
+        return $file !== null
+            && in_array($file, $stsOnlyFiles, true)
             && $this->commonService->isCloudLISMode();
+    }
+
+    /**
+     * The file a request path runs, resolved the way LegacyRequestHandler
+     * resolves it. Lowercased because some file systems ignore case.
+     */
+    private static function resolveAppFile(string $path): ?string
+    {
+        $file = realpath(APPLICATION_PATH . DIRECTORY_SEPARATOR . trim($path, '/'));
+
+        return $file === false ? null : strtolower($file);
     }
 
     private function getRequestArray($currentRequest): array
