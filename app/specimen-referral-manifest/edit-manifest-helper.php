@@ -7,7 +7,6 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Exceptions\SystemException;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
@@ -20,13 +19,6 @@ use const SAMPLE_STATUS\CANCELLED;
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
-
-// A session working as a lab on the STS (Cloud LIS mode) has no access to the
-// STS manifest pages. Checked here as well because the ACL middleware also lets
-// a form post through on the strength of its Referer.
-if (ContainerRegistry::get(CommonService::class)->isCloudLISMode()) {
-    throw new SystemException(_translate('Specimen referral manifests are managed on the Sample Tracking System'), 403);
-}
 
 $module = (string) ($_POST['module'] ?? '');
 $manifestId = (int) ($_POST['packageId'] ?? 0);

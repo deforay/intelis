@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Services;
 
+use App\Exceptions\SystemException;
+use App\Middlewares\App\AclMiddleware;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -12,16 +14,20 @@ use App\Services\UsersService;
 use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionClass;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Response;
 
 /**
  * The STS makes, edits, prints and moves Specimen Referral Manifests. A session
  * working as a lab on the STS (Cloud LIS mode: STS install, testing-lab access)
  * receives manifests through "Add Samples from Manifest" like a LIS, so
  * isAllowed() refuses it the STS manifest pages, the superadmin included. The
- * menu, the buttons and the ACL middleware all ask isAllowed(), so this one
- * check hides the pages everywhere.
+ * menu and the buttons ask isAllowed(); AclMiddleware asks the same rule before
+ * its AJAX and Referer exceptions, so no request reaches the pages either.
  */
 final class UsersServiceStsOnlyPagesTest extends TestCase
 {
@@ -51,7 +57,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
             'instance' => ['type' => $instanceType],
             'accessType' => $accessType,
             'roleId' => $roleId,
-            'privileges' => [self::VIEW => 'vl', self::ADD => 'vl'],
+            'privileges' => [self::VIEW => 'vl', self::ADD => 'vl', '/dashboard/index.php' => 'common'],
         ];
 
         $cache = new class extends FileCacheUtility {
@@ -143,5 +149,59 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
         AppRegistry::set('currentRequestBaseName', 'view-manifests.php');
 
         self::assertFalse($users->isAllowed($this->createStub(ServerRequestInterface::class)));
+    }
+
+    /**
+     * Runs a request through AclMiddleware and reports whether it reached the
+     * page. The request carries the AJAX header and a same-origin Referer to a
+     * page the user may open, the two ways past the middleware's path check.
+     */
+    private function reachesPage(UsersService $users, string $uri): bool
+    {
+        AppRegistry::set('currentRequestURI', $uri);
+        AppRegistry::set('currentRequestBaseName', basename((string) parse_url($uri, PHP_URL_PATH)));
+        $request = (new ServerRequestFactory())
+            ->createServerRequest('POST', 'http://lab.test' . $uri)
+            ->withHeader('Host', 'lab.test')
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
+            ->withHeader('Referer', 'http://lab.test/dashboard/index.php');
+
+        $handler = new class implements RequestHandlerInterface {
+            public bool $reached = false;
+
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                $this->reached = true;
+                return new Response();
+            }
+        };
+
+        try {
+            (new AclMiddleware($users))->process($request, $handler);
+        } catch (SystemException $e) {
+            self::assertSame(403, $e->getCode());
+        }
+
+        return $handler->reached;
+    }
+
+    #[DataProvider('stsOnlyPages')]
+    public function testMiddlewareRefusesCloudLisDespiteAjaxAndReferer(string $page): void
+    {
+        self::assertFalse($this->reachesPage($this->service('stsmode', 'testing-lab', 1), $page));
+    }
+
+    #[DataProvider('stsOnlyPages')]
+    public function testMiddlewareLetsStsCollectionSiteThrough(string $page): void
+    {
+        self::assertTrue($this->reachesPage($this->service('stsmode', 'collection-site', 1), $page));
+    }
+
+    public function testMiddlewareLetsCloudLisReachOtherPages(): void
+    {
+        self::assertTrue($this->reachesPage(
+            $this->service('stsmode', 'testing-lab', 1),
+            '/vl/requests/addSamplesFromManifest.php'
+        ));
     }
 }
