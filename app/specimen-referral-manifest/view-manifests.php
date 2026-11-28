@@ -48,7 +48,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 				<div class="box">
 					<div class="box-header with-border">
 						<?php if (
-							$general->isSTSInstance() && !$general->isCloudLisNonAdmin()
+							$general->isSTSInstance() && !$general->isCloudLISMode()
 							&& _isAllowed("/specimen-referral-manifest/move-manifest.php?t=" . $_GET['t'])
 						) { ?>
 							<a href="move-manifest.php?t=<?php echo _sanitizeOutput($_GET['t']); ?>" class="btn btn-primary pull-right"

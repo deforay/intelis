@@ -20,6 +20,33 @@ final class UsersService
 
     private int $passwordCost = 12;
 
+    /**
+     * Pages where the STS makes, edits, prints and moves Specimen Referral
+     * Manifests. A session working as a lab on the STS (Cloud LIS mode) receives
+     * manifests through "Add Samples from Manifest", the same way a LIS does, so
+     * isAllowed() refuses these pages to it. AJAX requests skip the ACL
+     * middleware, so the AJAX endpoints in this list also check the mode
+     * themselves.
+     */
+    private const array STS_ONLY_PAGES = [
+        '/specimen-referral-manifest/view-manifests.php',
+        '/specimen-referral-manifest/get-manifests.php',
+        '/specimen-referral-manifest/add-manifest.php',
+        '/specimen-referral-manifest/add-manifest-helper.php',
+        '/specimen-referral-manifest/edit-manifest.php',
+        '/specimen-referral-manifest/edit-manifest-helper.php',
+        '/specimen-referral-manifest/move-manifest.php',
+        '/specimen-referral-manifest/moveSpecimenManifestCodeHelper.php',
+        '/specimen-referral-manifest/get-manifest-package-code.php',
+        '/specimen-referral-manifest/generateVLManifest.php',
+        '/specimen-referral-manifest/generateEIDManifest.php',
+        '/specimen-referral-manifest/generateCovid19Manifest.php',
+        '/specimen-referral-manifest/generateHepatitisManifest.php',
+        '/specimen-referral-manifest/generateTBManifest.php',
+        '/specimen-referral-manifest/generateCD4Manifest.php',
+        '/specimen-referral-manifest/generateGenericManifest.php',
+    ];
+
     public function __construct(protected DatabaseService $db, protected CommonService $commonService)
     {
     }
@@ -27,6 +54,12 @@ final class UsersService
     public function isAllowed(mixed $currentRequest, mixed $privileges = null): bool
     {
         $privileges ??= $_SESSION['privileges'] ?? null;
+
+        // Checked before the superadmin bypass: on an STS working as a lab, no
+        // one opens the STS manifest pages, not even the superadmin.
+        if ($this->isStsOnlyPage($currentRequest) && $this->commonService->isCloudLISMode()) {
+            return false;
+        }
 
         // Superadmin (role 1) is always allowed, independent of the stored
         // privilege map -- so its access can never be narrowed by, e.g., the
@@ -61,11 +94,25 @@ final class UsersService
         return $isAllowed;
     }
 
+    /**
+     * Whether the request is one of the STS_ONLY_PAGES, whatever its query string.
+     */
+    private function isStsOnlyPage(mixed $currentRequest): bool
+    {
+        $uri = $currentRequest instanceof ServerRequestInterface
+            ? AppRegistry::get('currentRequestURI')
+            : $currentRequest;
+        $path = parse_url((string) $uri, PHP_URL_PATH);
+
+        return is_string($path) && in_array($path, self::STS_ONLY_PAGES, true);
+    }
+
     private function getRequestArray($currentRequest): array
     {
         if ($currentRequest instanceof ServerRequestInterface) {
             $currentRequest = AppRegistry::get('currentRequestURI');
             $baseFileName = AppRegistry::get('currentRequestBaseName');
+            $path = parse_url((string) $currentRequest, PHP_URL_PATH);
         } else {
             $parsedInput = parse_url((string) $currentRequest);
             $path = $parsedInput['path'];

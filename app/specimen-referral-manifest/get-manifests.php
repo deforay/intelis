@@ -6,6 +6,7 @@ use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Exceptions\SystemException;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
@@ -17,6 +18,12 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+// AJAX requests skip the ACL middleware. A session working as a lab on the STS
+// (Cloud LIS mode) has no access to the STS manifest pages.
+if ($general->isCloudLISMode()) {
+    throw new SystemException(_translate('Specimen referral manifests are managed on the Sample Tracking System'), 403);
+}
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
@@ -141,7 +148,7 @@ if (_isAllowed($editUrl)) {
 
 // Moving is for administrators on the STS, and for collection manifests only.
 $moveUrl = '/specimen-referral-manifest/move-manifest.php?t=' . $testType;
-$moveAllowed = $general->isSTSInstance() && !$general->isCloudLisNonAdmin() && _isAllowed($moveUrl);
+$moveAllowed = $general->isSTSInstance() && !$general->isCloudLISMode() && _isAllowed($moveUrl);
 // A manifest with a tested sample cannot move: no button for it.
 $testedManifests = [];
 if ($moveAllowed && $rResult !== []) {
