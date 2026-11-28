@@ -176,6 +176,11 @@ These are auto-registered into the DI container and can be fetched via `Containe
 - `App\Services\DatabaseService` is the single database service. The container builds it
   through `App\Factories\DatabaseFactory` (`app/system/di.php`). Code reaches the
   database through it and never opens a connection of its own.
+- New query code uses the strict condition builders on `DatabaseService`: `whereEq()`,
+  `whereNotEq()`, `whereIn()`, `whereNotIn()`, `whereNull()`, `whereNotNull()`,
+  `whereBetween()`, `whereRaw()`, `leftJoin()` and `innerJoin()`. They mix with the old
+  `where()` and `join()` in one chain. Move old calls over when you change a file for
+  other work. `composer check-query-builder` fails when the number of old calls rises.
 - `App\Services\AuditTriggerService` manages the audit triggers. The post-update run
   drops them before migrations and reinstalls them afterwards.
 

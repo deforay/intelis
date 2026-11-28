@@ -103,6 +103,7 @@
         "check-sql-value-safety": "@php bin/build/check-sql-value-safety.php",
         "check-repository-boundaries": "@php bin/build/check-repository-boundaries.php",
         "check-request-output-escaping": "@php bin/build/check-request-output-escaping.php",
+        "check-query-builder": "@php bin/build/check-query-builder.php",
         "check-schema-drift": "@php bin/build/check-schema-drift.php",
         "check-interface-seed": "@php bin/build/check-interface-seed.php",
         "check-commit-attribution": "bash bin/build/check-commit-attribution.sh",
@@ -113,6 +114,7 @@
             "@check-sql-value-safety",
             "@check-repository-boundaries",
             "@check-request-output-escaping",
+            "@check-query-builder",
             "@check-shell-loaders"
         ],
         "lint": "find app bin public sys tests -name '*.php' -print0 | xargs -0 -P 8 -n 200 php -d display_errors=stderr -l > /dev/null",
@@ -258,6 +260,7 @@
         "check-commit-attribution": "Check no commit ahead of origin/master names an AI tool or vendor, in its message or its author",
         "check-debug-leftovers": "Check no line added since origin/master, committed or not, leaves a die, var_dump or print_r in app/ or public/",
         "check-sync-ownership": "Check an incoming sync cannot overwrite a column the lab owns, such as a sample it has cancelled",
+        "check-query-builder": "Check the number of old-style where(), orWhere() and join() calls in app/ and bin/ only goes down",
         "check-shell-loaders": "Check every script in scripts/ loads shared-functions.sh from the same commit and at the version it was written for, and that a change to shared-functions.sh raises that version",
         "check-counts": "Check every surface that counts rejected samples also excludes cancelled ones, so two screens cannot disagree",
         "check-request-output-escaping": "Check no page prints a request value unescaped, or puts htmlspecialchars output inside an inline handler's JS string",

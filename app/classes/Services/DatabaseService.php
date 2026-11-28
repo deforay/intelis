@@ -1589,8 +1589,8 @@ final class DatabaseService extends MysqliDb
     }
 
     /**
-     * getOne(), getValue(), has() and paginate() all funnel through get(), so guarding
-     * it here covers them too.
+     * getOne() and getValue() both funnel through get(), so guarding it here covers
+     * them too.
      */
     #[Override]
     public function get($tableName, $numRows = null, $columns = '*')
@@ -1738,6 +1738,183 @@ final class DatabaseService extends MysqliDb
             }
         }
         return $types;
+    }
+
+    /**
+     * A column name the condition builders accept: `column`, `table.column`, either
+     * part optionally in backticks. Anything else is an expression and goes through
+     * whereRaw().
+     */
+    private const COLUMN_NAME = '/^(?:`\w+`|[A-Za-z_]\w*)(?:\.(?:`\w+`|[A-Za-z_]\w*))?$/';
+
+    /**
+     * Adds `column = ?`.
+     *
+     * The condition builders below (whereEq() to whereRaw()) add to the same list as
+     * where(), so old and new calls mix in one chain. Each one stores its condition
+     * as a SQL fragment with its own placeholders plus the values to bind.
+     * _buildCondition() writes that form as given and binds every value. None of
+     * where()'s special cases apply: a value of 'DBNULL' binds like any other
+     * string, true is refused instead of dropping the comparison, and null is
+     * refused instead of producing `= NULL`.
+     *
+     * @throws \InvalidArgumentException when the column is not a column name or the
+     *                                   value is not an int, float or string
+     */
+    public function whereEq(string $column, mixed $value): static
+    {
+        return $this->addCondition($this->columnName($column) . ' = ?', [$this->bindableValue($value, 'whereEq')]);
+    }
+
+    /**
+     * Adds `column != ?`. A row whose column is NULL does not match.
+     *
+     * @throws \InvalidArgumentException as whereEq()
+     */
+    public function whereNotEq(string $column, mixed $value): static
+    {
+        return $this->addCondition($this->columnName($column) . ' != ?', [$this->bindableValue($value, 'whereNotEq')]);
+    }
+
+    /**
+     * Adds `column IN (?, ...)`.
+     *
+     * @param array<int|float|string> $values
+     * @throws \InvalidArgumentException when the list is empty. The caller decides
+     *                                   what an empty list means.
+     */
+    public function whereIn(string $column, array $values): static
+    {
+        return $this->addListCondition($column, 'IN', $values, 'whereIn');
+    }
+
+    /**
+     * Adds `column NOT IN (?, ...)`. A row whose column is NULL does not match.
+     *
+     * @param array<int|float|string> $values
+     * @throws \InvalidArgumentException when the list is empty
+     */
+    public function whereNotIn(string $column, array $values): static
+    {
+        return $this->addListCondition($column, 'NOT IN', $values, 'whereNotIn');
+    }
+
+    /**
+     * Adds `column IS NULL`.
+     */
+    public function whereNull(string $column): static
+    {
+        return $this->addCondition($this->columnName($column) . ' IS NULL', []);
+    }
+
+    /**
+     * Adds `column IS NOT NULL`.
+     */
+    public function whereNotNull(string $column): static
+    {
+        return $this->addCondition($this->columnName($column) . ' IS NOT NULL', []);
+    }
+
+    /**
+     * Adds `column BETWEEN ? AND ?`. Both bounds are included.
+     *
+     * @throws \InvalidArgumentException as whereEq(), for either bound
+     */
+    public function whereBetween(string $column, mixed $from, mixed $to): static
+    {
+        return $this->addCondition(
+            $this->columnName($column) . ' BETWEEN ? AND ?',
+            [$this->bindableValue($from, 'whereBetween'), $this->bindableValue($to, 'whereBetween')]
+        );
+    }
+
+    /**
+     * Adds a SQL condition as written, binding $params to its `?` placeholders in
+     * order. Use it for expressions and OR groups: whereRaw('(a = ? OR b = ?)', [$x, $y]).
+     * Never build $sql from request values. Pass them in $params.
+     *
+     * @param list<int|float|string|null> $params
+     * @throws \InvalidArgumentException when the number of `?` in $sql differs from
+     *                                   the number of values. A `?` inside a quoted
+     *                                   string literal counts too.
+     */
+    public function whereRaw(string $sql, array $params = []): static
+    {
+        $params = array_values($params);
+        $placeholders = substr_count($sql, '?');
+        if ($placeholders !== count($params)) {
+            throw new \InvalidArgumentException(
+                "whereRaw(): the SQL has {$placeholders} placeholder(s) but " . count($params) . ' value(s) were given.'
+            );
+        }
+        foreach ($params as $param) {
+            if ($param !== null) {
+                $this->bindableValue($param, 'whereRaw');
+            }
+        }
+
+        return $this->addCondition('(' . $sql . ')', $params);
+    }
+
+    /**
+     * Adds `LEFT JOIN $table ON $on`. $table can carry an alias: 'facility_details f'.
+     */
+    public function leftJoin(string $table, string $on): static
+    {
+        $this->join($table, $on, 'LEFT');
+        return $this;
+    }
+
+    /**
+     * Adds `INNER JOIN $table ON $on`. $table can carry an alias: 'facility_details f'.
+     */
+    public function innerJoin(string $table, string $on): static
+    {
+        $this->join($table, $on, 'INNER');
+        return $this;
+    }
+
+    /**
+     * @param list<int|float|string|null> $params
+     */
+    private function addCondition(string $sql, array $params): static
+    {
+        // The operator slot stays empty: _buildCondition() then writes $sql as given
+        // and binds $params, the path where('a BETWEEN ? AND ?', [$x, $y]) takes.
+        $this->_where[] = [$this->_where === [] ? '' : 'AND', $sql, '', $params];
+        return $this;
+    }
+
+    private function addListCondition(string $column, string $operator, array $values, string $method): static
+    {
+        if ($values === []) {
+            throw new \InvalidArgumentException("{$method}(): the list of values for {$column} is empty.");
+        }
+        $values = array_map(fn($value) => $this->bindableValue($value, $method), array_values($values));
+        $placeholders = implode(', ', array_fill(0, count($values), '?'));
+
+        return $this->addCondition("{$this->columnName($column)} {$operator} ({$placeholders})", $values);
+    }
+
+    private function columnName(string $column): string
+    {
+        if (preg_match(self::COLUMN_NAME, $column) !== 1) {
+            throw new \InvalidArgumentException(
+                "'{$column}' is not a column name. Use whereRaw() for an expression."
+            );
+        }
+        return $column;
+    }
+
+    private function bindableValue(mixed $value, string $method): int|float|string
+    {
+        if (is_int($value) || is_float($value) || is_string($value)) {
+            return $value;
+        }
+        $hint = $value === null ? ' Use whereNull() or whereNotNull().' : '';
+        throw new \InvalidArgumentException(
+            "{$method}(): a value must be an int, float or string, got " . get_debug_type($value) . ".{$hint}"
+        );
     }
 
     public function getTableFieldsAsArray(string $tableName, array $unwantedColumns = []): array
