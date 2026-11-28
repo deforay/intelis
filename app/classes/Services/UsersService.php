@@ -24,9 +24,7 @@ final class UsersService
      * Pages where the STS makes, edits, prints and moves Specimen Referral
      * Manifests. A session working as a lab on the STS (Cloud LIS mode) receives
      * manifests through "Add Samples from Manifest", the same way a LIS does, so
-     * isAllowed() refuses these pages to it. AJAX requests skip the ACL
-     * middleware, so the AJAX endpoints in this list also check the mode
-     * themselves.
+     * isRefusedInCloudLisMode() refuses these pages to it.
      */
     private const array STS_ONLY_PAGES = [
         '/specimen-referral-manifest/view-manifests.php',
@@ -57,7 +55,7 @@ final class UsersService
 
         // Checked before the superadmin bypass: on an STS working as a lab, no
         // one opens the STS manifest pages, not even the superadmin.
-        if ($this->isStsOnlyPage($currentRequest) && $this->commonService->isCloudLISMode()) {
+        if ($this->isRefusedInCloudLisMode($currentRequest)) {
             return false;
         }
 
@@ -95,16 +93,21 @@ final class UsersService
     }
 
     /**
-     * Whether the request is one of the STS_ONLY_PAGES, whatever its query string.
+     * Whether the request is one of the STS_ONLY_PAGES (whatever its query
+     * string) and the session is in Cloud LIS mode. AclMiddleware asks this
+     * before its AJAX and Referer exceptions, so no request reaches these pages
+     * in Cloud LIS mode; isAllowed() asks it so menus and buttons hide them.
      */
-    private function isStsOnlyPage(mixed $currentRequest): bool
+    public function isRefusedInCloudLisMode(mixed $currentRequest): bool
     {
         $uri = $currentRequest instanceof ServerRequestInterface
             ? AppRegistry::get('currentRequestURI')
             : $currentRequest;
         $path = parse_url((string) $uri, PHP_URL_PATH);
 
-        return is_string($path) && in_array($path, self::STS_ONLY_PAGES, true);
+        return is_string($path)
+            && in_array($path, self::STS_ONLY_PAGES, true)
+            && $this->commonService->isCloudLISMode();
     }
 
     private function getRequestArray($currentRequest): array

@@ -7,6 +7,7 @@ use Throwable;
 use RuntimeException;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Services\UsersService;
 use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use Psr\Http\Message\ResponseInterface;
@@ -50,6 +51,10 @@ class AclMiddleware implements MiddlewareInterface
         '/status'
     ];
 
+    public function __construct(private readonly UsersService $usersService)
+    {
+    }
+
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -60,6 +65,12 @@ class AclMiddleware implements MiddlewareInterface
         try {
             $currentURI = $this->getCurrentRequestUri();
             $user = $_SESSION['userName'] ?? null;
+
+            // Before the AJAX, excluded-URI and Referer exceptions below: no
+            // request reaches the STS manifest pages in Cloud LIS mode.
+            if ($this->usersService->isRefusedInCloudLisMode($currentURI)) {
+                $this->handleAccessDenied($currentURI, $user, $request);
+            }
 
             if ($this->isAccessAllowed($request, $currentURI, $user)) {
                 return $handler->handle($request);
