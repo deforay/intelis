@@ -41,10 +41,6 @@ $testTypeForm = [];
 if (!empty($_POST['testTypeForm'])) {
     $testTypeForm = json_decode(base64_decode((string) $_POST['testTypeForm']), true);
 }
-// A fresh "Add Request" has no sample context (no saved per-field values, no sample id),
-// so it must start blank: do NOT pull the cross-sample field_code reuse there. Reuse only
-// applies when editing/cloning an existing sample (which carries its own saved values).
-$allowRecentReuse = !empty($_POST['testTypeForm']) || !empty($_POST['requestSampleId']);
 $disabled = "";
 if (!empty($_POST['formType']) && $_POST['formType'] == 'update-form') {
     $disabled = ' disabled ';
@@ -173,18 +169,11 @@ if (!empty($testTypeAttributes)) {
     $i = 1;
     $arraySection = ['facilitySection', 'patientSection', 'caseInformation', 'specimenSection', 'labSection'];
     foreach ($testTypeAttributes as $currentSectionName => $testAttributeDetails) {
-        $recentData = null;
         if (in_array($currentSectionName, $arraySection)) {
             foreach ($testAttributeDetails as $testAttributeId => $testAttribute) {
-                // Prefill from the most recent matching field_code -- but only with a sample
-                // context (edit/clone). A fresh Add starts blank so dropdowns default to "-- Select --".
-                $recentData = $allowRecentReuse ? $genericTestsService->fetchRelaventDataUsingTestAttributeId($testAttribute['field_code']) : null;
-                if (empty($recentData)) {
-                    $recentData = null;
-                }
                 $isRequired = $testAttribute['mandatory_field'] === 'yes' ? 'isRequired' : '';
                 $mandatory = $testAttribute['mandatory_field'] === 'yes' ? '<span class="mandatory">*</span>' : '';
-                $value = $testTypeForm[$testAttributeId] ?? $recentData ?? null;
+                $value = $testTypeForm[$testAttributeId] ?? null;
 
                 $fieldType = getClassNameFromFieldType($testAttribute['field_type']);
                 if (
@@ -210,15 +199,10 @@ if (!empty($testTypeAttributes)) {
                 $counter = 0;
                 $divContent = '';
                 foreach ($otherSectionFields as $testAttributeId => $testAttribute) {
-                    // Prefill from field_code only with a sample context (edit/clone); Add starts blank.
-                    $recentData = $allowRecentReuse ? $genericTestsService->fetchRelaventDataUsingTestAttributeId($testAttribute['field_code']) : null;
-                    if (empty($recentData)) {
-                        $recentData = null;
-                    }
                     $counter++;
                     $isRequired = $testAttribute['mandatory_field'] === 'yes' ? 'isRequired' : '';
                     $mandatory = $testAttribute['mandatory_field'] === 'yes' ? '<span class="mandatory">*</span>' : '';
-                    $value = $testTypeForm[$testAttributeId] ?? $recentData ?? null;
+                    $value = $testTypeForm[$testAttributeId] ?? null;
                     $fieldType = getClassNameFromFieldType($testAttribute['field_type']);
                     if (
                         !empty($_POST['formType']) &&
