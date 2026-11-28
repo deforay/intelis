@@ -46,31 +46,31 @@ final class GeoLocationsService
 
             $returnArr = [];
             if ($onlyActive) {
-                $this->db->where('geo_status', 'active');
+                $this->db->whereEq('geo_status', 'active');
             }
             if (!empty($geoId) && $geoId > 0) {
-                $this->db->where('geo_id', $geoId);
+                $this->db->whereEq('geo_id', $geoId);
             }
             if (!empty($parent)) {
                 if ($parent == 'all') {
-                    $this->db->where('geo_parent != 0');
+                    $this->db->whereRaw('geo_parent != 0');
                 } else {
-                    $this->db->where('geo_parent', $parent);
+                    $this->db->whereEq('geo_parent', $parent);
                 }
             } else {
-                $this->db->where('geo_parent', 0);
+                $this->db->whereEq('geo_parent', 0);
             }
             if (!empty($mappedProvinceIds)) {
-                $this->db->where('geo_id', $mappedProvinceIds, 'IN');
+                $this->db->whereIn('geo_id', $mappedProvinceIds);
             }
 
             if ($updatedDateTime) {
-                $this->db->where("updated_datetime >= " . $this->db->quote($updatedDateTime));
+                $this->db->whereRaw('updated_datetime >= ?', [(string) $updatedDateTime]);
             }
 
             if (!empty($facilityMap)) {
-                $this->db->join("facility_details", "facility_state_id=geo_id", "INNER");
-                $this->db->where("facility_id IN ($facilityMap)");
+                $this->db->innerJoin("facility_details", "facility_state_id=geo_id");
+                $this->db->whereRaw("facility_id IN ($facilityMap)");
             }
 
             if ($orderByStatus) {
@@ -168,7 +168,7 @@ final class GeoLocationsService
         if (!empty($geo)) {
             // Someone chose "Other" and typed a name that is already listed: reuse it.
             if ($geo['geo_status'] !== 'active') {
-                $this->db->where('geo_id', $geo['geo_id']);
+                $this->db->whereEq('geo_id', $geo['geo_id']);
                 $this->db->update('geographical_divisions', ['geo_status' => 'active', 'updated_datetime' => $now, 'data_sync' => 0]);
             }
             return $geo['geo_id'];
@@ -259,7 +259,7 @@ final class GeoLocationsService
 
     public function getProvinceIdByName($geoName)
     {
-        $this->db->where("geo_name", $geoName);
+        $this->db->whereEq('geo_name', (string) $geoName);
         return $this->db->getValue('geographical_divisions', "geo_id");
     }
 
@@ -311,7 +311,7 @@ final class GeoLocationsService
         if (!empty($selectedProvince)) {
 
             if (is_numeric($selectedProvince)) {
-                $this->db->where("geo_parent", $selectedProvince);
+                $this->db->whereEq('geo_parent', $selectedProvince);
             } else {
                 $ids = $this->db->subQuery();
                 $ids->where("geo_parent", 0);
@@ -336,7 +336,7 @@ final class GeoLocationsService
         }
 
         if (!empty($_SESSION['facilityMap'])) {
-            $this->db->where("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
+            $this->db->whereRaw("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
         }
         $this->db->orderBy("f.facility_name", "ASC");
         $facilityInfo = $this->db->setQueryOption('DISTINCT')
@@ -356,11 +356,11 @@ final class GeoLocationsService
     public function getProvinceDropdown($selectedProvince = null, $option = null)
     {
         if (!empty($_SESSION['facilityMap'])) {
-            $this->db->join("facility_details f", "f.facility_state_id=p.geo_id", "INNER");
-            $this->db->where("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
+            $this->db->innerJoin("facility_details f", "f.facility_state_id=p.geo_id");
+            $this->db->whereRaw("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
         }
 
-        $this->db->where("p.geo_parent = 0");
+        $this->db->whereEq('p.geo_parent', 0);
         $this->db->orderBy("p.geo_name", "ASC");
         $pdResult = $this->db->setQueryOption('DISTINCT')
             ->get('geographical_divisions p', null, 'geo_id,geo_name,geo_code');
