@@ -30,7 +30,7 @@ try {
 }
 
 // Which lab a sample belongs to is decided on the STS, by an administrator.
-$canMove = $module !== '' && $general->isSTSInstance() && !$general->isCloudLisNonAdmin();
+$canMove = $module !== '' && $general->isSTSInstance() && !$general->isCloudLISMode();
 $testingLabs = $canMove ? $facilitiesService->getTestingLabs($module) : [];
 // Only labs with manifests to move from are offered to list.
 $sourceLabs = [];

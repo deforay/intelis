@@ -7,6 +7,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Exceptions\SystemException;
 use App\Services\DatabaseService;
 use App\Helpers\ManifestPdfHelper;
 use App\Registries\ContainerRegistry;
@@ -17,6 +18,12 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+// AJAX requests skip the ACL middleware. A session working as a lab on the STS
+// (Cloud LIS mode) has no access to the STS manifest pages.
+if ($general->isCloudLISMode()) {
+    throw new SystemException(_translate('Specimen referral manifests are managed on the Sample Tracking System'), 403);
+}
 
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);

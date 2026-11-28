@@ -28,7 +28,7 @@ $back = 'view-manifests.php?t=' . urlencode($testType);
 
 // Which lab a sample belongs to is decided on the STS. A lab moving its own
 // samples would be handing them to another lab, which a lab cannot do.
-if (!$general->isSTSInstance() || $general->isCloudLisNonAdmin()) {
+if (!$general->isSTSInstance() || $general->isCloudLISMode()) {
     $_SESSION['alertMsg'] = _translate('Manifests can only be moved by an administrator on the Sample Tracking System');
     header("Location: $back");
     exit;

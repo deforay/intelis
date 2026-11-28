@@ -31,7 +31,7 @@ try {
 // AJAX requests bypass the AclMiddleware, so the page's own gate is checked here.
 if (
     !$general->isSTSInstance()
-    || $general->isCloudLisNonAdmin()
+    || $general->isCloudLISMode()
     || !_isAllowed('/specimen-referral-manifest/move-manifest.php?t=' . $testType)
 ) {
     http_response_code(403);
