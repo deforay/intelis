@@ -28,12 +28,8 @@ try {
         'result_approved_by' => $_POST['defaultApprover']
     ];
 
-    $db->where("(result_approved_by IS NULL OR result_approved_by = '')");
-    if ($_POST['testType'] == 'cd4') {
-        $db->where('cd4_result', null, 'IS NOT');
-    } else {
-        $db->where('result', null, 'IS NOT');
-    }
+    $db->whereRaw("result_approved_by IS NULL OR result_approved_by = ''");
+    $db->whereNotNull($_POST['testType'] == 'cd4' ? 'cd4_result' : 'result');
     $db->update($tableName, $data);
 } catch (Throwable $exc) {
     LoggerUtility::logError($exc->getMessage(), ['trace' => $exc->getTraceAsString()]);

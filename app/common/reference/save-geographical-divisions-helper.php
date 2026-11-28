@@ -39,10 +39,10 @@ try {
 		];
 
 		// Guard against duplicate name + parent before attempting save
-		$db->where('geo_name', $data['geo_name']);
-		$db->where('geo_parent', $geoParent);
+		$db->whereEq('geo_name', $data['geo_name']);
+		$db->whereEq('geo_parent', $geoParent);
 		if (!empty($geoId)) {
-			$db->where('geo_id', $geoId, '!=');
+			$db->whereNotEq('geo_id', $geoId);
 		}
 		$existingDuplicate = $db->getOne('geographical_divisions', 'geo_id');
 		if (!empty($existingDuplicate)) {
@@ -58,7 +58,7 @@ try {
 		$operationSuccessful = false;
 
 		if (!empty($geoId)) {
-			$db->where("geo_id", $geoId);
+			$db->whereEq("geo_id", $geoId);
 			$updateResult = $db->update("geographical_divisions", $data);
 			if ($updateResult !== false) {
 				$operationSuccessful = true;
@@ -99,13 +99,13 @@ try {
 			if ($geoParent === 0) {
 				$facilityData['facility_state'] = $data['geo_name'];
 				$facilityData['facility_state_id'] = $geoId;
-				$db->where("facility_state_id", $geoId);
+				$db->whereEq("facility_state_id", $geoId);
 			} else {
 				$facilityData['facility_state_id'] = $geoParent;
 				$facilityData['facility_state'] = $parentProvinceName;
 				$facilityData['facility_district'] = $data['geo_name'];
 				$facilityData['facility_district_id'] = $geoId;
-				$db->where("facility_district_id", $geoId);
+				$db->whereEq("facility_district_id", $geoId);
 			}
 
 			if (!empty($facilityData)) {
@@ -121,15 +121,15 @@ try {
 							[$targetProvinceId]
 						);
 						if (!empty($targetProvince)) {
-							$db->where('geo_parent', $geoId);
-							$db->where('geo_status', 'active');
+							$db->whereEq('geo_parent', $geoId);
+							$db->whereEq('geo_status', 'active');
 							$db->update('geographical_divisions', [
 								'geo_parent' => $targetProvinceId,
 								'updated_datetime' => $currentDateTime
 							]);
 
-							$db->where('facility_state_id', $geoId);
-							$db->where('status', 'active');
+							$db->whereEq('facility_state_id', $geoId);
+							$db->whereEq('status', 'active');
 							$db->update('facility_details', [
 								'facility_state_id' => $targetProvinceId,
 								'facility_state' => $targetProvince['geo_name'],
@@ -152,8 +152,8 @@ try {
 							[$targetDistrictId]
 						);
 						if (!empty($targetDistrict) && !empty($targetDistrict['province_id'])) {
-							$db->where('facility_district_id', $geoId);
-							$db->where('status', 'active');
+							$db->whereEq('facility_district_id', $geoId);
+							$db->whereEq('status', 'active');
 							$db->update('facility_details', [
 								'facility_district_id' => $targetDistrictId,
 								'facility_district' => $targetDistrict['geo_name'],

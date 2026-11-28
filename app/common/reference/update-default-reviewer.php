@@ -28,12 +28,8 @@ try {
         'result_reviewed_by' => $_POST['defaultReviewer']
     ];
 
-    $db->where("(result_reviewed_by IS NULL OR result_reviewed_by = '')");
-    if ($_POST['testType'] == 'cd4') {
-        $db->where('cd4_result', null, 'IS NOT');
-    } else {
-        $db->where('result', null, 'IS NOT');
-    }
+    $db->whereRaw("result_reviewed_by IS NULL OR result_reviewed_by = ''");
+    $db->whereNotNull($_POST['testType'] == 'cd4' ? 'cd4_result' : 'result');
     $db->update($tableName, $data);
 } catch (Throwable $exc) {
     LoggerUtility::logError($exc->getMessage(), ['trace' => $exc->getTraceAsString()]);

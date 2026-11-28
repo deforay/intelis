@@ -88,7 +88,7 @@ try {
                 if (isset($targetDistrictMap[$nameKey])) {
                     $targetDistrictId = $targetDistrictMap[$nameKey];
 
-                    $db->where('facility_district_id', (int) $district['geo_id']);
+                    $db->whereEq('facility_district_id', (int) $district['geo_id']);
                     $db->update('facility_details', [
                         'facility_district_id' => $targetDistrictId,
                         'facility_district' => $district['geo_name'],
@@ -97,13 +97,13 @@ try {
                         'updated_datetime' => $currentDateTime
                     ]);
 
-                    $db->where('geo_id', (int) $district['geo_id']);
+                    $db->whereEq('geo_id', (int) $district['geo_id']);
                     $db->update('geographical_divisions', [
                         'geo_status' => 'inactive',
                         'updated_datetime' => $currentDateTime
                     ]);
                 } else {
-                    $db->where('geo_id', (int) $district['geo_id']);
+                    $db->whereEq('geo_id', (int) $district['geo_id']);
                     $db->update('geographical_divisions', [
                         'geo_parent' => $primaryProvince,
                         'updated_datetime' => $currentDateTime
@@ -113,20 +113,20 @@ try {
             }
         }
 
-        $db->where('facility_state_id', $otherProvinceIds, 'IN');
+        $db->whereIn('facility_state_id', $otherProvinceIds);
         $db->update('facility_details', [
             'facility_state_id' => $primaryProvince,
             'facility_state' => $primaryProvinceInfo['geo_name'],
             'updated_datetime' => $currentDateTime
         ]);
 
-        $db->where('geo_id', $otherProvinceIds, 'IN');
+        $db->whereIn('geo_id', $otherProvinceIds);
         $db->update('geographical_divisions', [
             'geo_status' => 'inactive',
             'updated_datetime' => $currentDateTime
         ]);
 
-        $db->where('geo_id', $primaryProvince);
+        $db->whereEq('geo_id', $primaryProvince);
         $db->update('geographical_divisions', [
             'geo_status' => 'active',
             'updated_datetime' => $currentDateTime
@@ -179,7 +179,7 @@ try {
         $db->beginTransaction();
         $transactionStarted = true;
 
-        $db->where('facility_district_id', $otherDistrictIds, 'IN');
+        $db->whereIn('facility_district_id', $otherDistrictIds);
         $db->update('facility_details', [
             'facility_district_id' => $primaryDistrict,
             'facility_district' => $primaryDistrictInfo['geo_name'],
@@ -188,13 +188,13 @@ try {
             'updated_datetime' => $currentDateTime
         ]);
 
-        $db->where('geo_id', $otherDistrictIds, 'IN');
+        $db->whereIn('geo_id', $otherDistrictIds);
         $db->update('geographical_divisions', [
             'geo_status' => 'inactive',
             'updated_datetime' => $currentDateTime
         ]);
 
-        $db->where('geo_id', $primaryDistrict);
+        $db->whereEq('geo_id', $primaryDistrict);
         $db->update('geographical_divisions', [
             'geo_status' => 'active',
             'updated_datetime' => $currentDateTime
