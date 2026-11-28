@@ -290,16 +290,16 @@ final class UsersService
                 if (is_string($facilityMap)) {
                     $facilityMap = explode(",", $facilityMap);
                 }
-                $this->db->join("user_facility_map map", "map.user_id=u.user_id", "INNER");
-                $this->db->where('map.facility_id', $facilityMap, 'IN');
+                $this->db->innerJoin("user_facility_map map", "map.user_id=u.user_id");
+                $this->db->whereIn('map.facility_id', $facilityMap);
             }
 
             if ($status == 'active') {
-                $this->db->where("status='active'");
+                $this->db->whereEq('status', 'active');
             }
 
             if ($updatedDateTime) {
-                $this->db->where("updated_datetime >= " . $this->db->quote($updatedDateTime));
+                $this->db->whereRaw('updated_datetime >= ?', [(string) $updatedDateTime]);
             }
 
             $this->db->orderBy("user_name", "asc");
@@ -417,7 +417,7 @@ final class UsersService
         }
         return MemoUtility::remember(function () use ($userId) {
 
-            $this->db->where('user_id', $userId);
+            $this->db->whereEq('user_id', $userId);
             return $this->db->getValue($this->table, 'user_name', 1);
         });
     }
@@ -478,9 +478,9 @@ final class UsersService
             return null;
         }
 
-        $this->db->where('u.api_token', $token);
-        $this->db->where('u.status', 'active');
-        $this->db->join("roles r", "u.role_id=r.role_id", "INNER");
+        $this->db->whereEq('u.api_token', $token);
+        $this->db->whereEq('u.status', 'active');
+        $this->db->innerJoin("roles r", "u.role_id=r.role_id");
         $user = $this->db->getOne("$this->table as u");
 
         // in case of empty access_type, set default access_type
@@ -495,9 +495,9 @@ final class UsersService
     public function findUserByUserId(?string $userId = null, $specificColumns = '*'): ?array
     {
         if ($userId !== null && $userId !== '' && $userId !== '0') {
-            $this->db->where('u.user_id', $userId);
-            $this->db->where('u.status', 'active');
-            $this->db->join("roles r", "u.role_id=r.role_id", "INNER");
+            $this->db->whereEq('u.user_id', $userId);
+            $this->db->whereEq('u.status', 'active');
+            $this->db->innerJoin("roles r", "u.role_id=r.role_id");
             $return = $this->db->getOne("$this->table as u", $specificColumns);
         } else {
             $return = null;
@@ -509,8 +509,8 @@ final class UsersService
     {
         $result = null;
         if ($token !== null && $token !== '' && $token !== '0') {
-            $this->db->where('api_token', $token);
-            $this->db->where('status', 'active');
+            $this->db->whereEq('api_token', $token);
+            $this->db->whereEq('status', 'active');
             $result = $this->db->getOne($this->table, 'user_id');
         }
         return !empty($result);
@@ -567,7 +567,7 @@ final class UsersService
             'api_token_generated_datetime' => DateUtility::getCurrentDateTime(),
         ];
 
-        $this->db->where('user_id', $userId);
+        $this->db->whereEq('user_id', $userId);
         if (!$this->db->update($this->table, $data)) {
             // Log error or handle failed update scenario
             error_log("Failed to update the user token in the database for user ID: $userId");
@@ -672,12 +672,15 @@ final class UsersService
         if (password_verify((string) $password, (string) $hash)) {
             if ($rehash && password_needs_rehash($hash, PASSWORD_BCRYPT, ['cost' => $this->passwordCost])) {
                 $newHash = $this->passwordHash($password);
+                // With neither id there is no row to update. where() wrote "login_id = NULL"
+                // here, which matched nothing.
                 if ($userId !== null && $userId !== '') {
-                    $this->db->where('user_id', $userId);
-                } else {
-                    $this->db->where('login_id', $loginId);
+                    $this->db->whereEq('user_id', $userId);
+                    $this->db->update($this->table, ['password' => $newHash]);
+                } elseif ((string) $loginId !== '') {
+                    $this->db->whereEq('login_id', (string) $loginId);
+                    $this->db->update($this->table, ['password' => $newHash]);
                 }
-                $this->db->update($this->table, ['password' => $newHash]);
             }
             return true;
         }
@@ -752,7 +755,7 @@ final class UsersService
             return null;
         }
         $saveData['user_attributes'] = empty($data) ? null : $this->db->func($data);
-        $this->db->where('user_id', $userId);
+        $this->db->whereEq('user_id', $userId);
         return $this->db->update($this->table, $saveData);
     }
 
