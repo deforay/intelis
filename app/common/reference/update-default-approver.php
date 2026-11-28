@@ -7,6 +7,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
 
 
 /** @var DatabaseService $db */
@@ -16,6 +17,12 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 try {
+
+    // AJAX requests skip the ACL middleware, so this endpoint checks the privilege
+    // itself. The instrument add and edit pages call it.
+    if (!_isAllowed('/instruments/add-instrument.php') && !_isAllowed('/instruments/edit-instrument.php')) {
+        throw new SystemException(_translate('You do not have permission to perform this action.'), 403);
+    }
 
     // Sanitized values from $request object
     /** @var ServerRequestInterface $request */
@@ -30,6 +37,11 @@ try {
 
     $db->whereRaw("result_approved_by IS NULL OR result_approved_by = ''");
     $db->whereNotNull($_POST['testType'] == 'cd4' ? 'cd4_result' : 'result');
+    // A lab sets the default only on its own samples and on samples not yet at a lab.
+    $labScope = $general->labScopeWhere('');
+    if ($labScope !== '') {
+        $db->whereRaw($labScope);
+    }
     $db->update($tableName, $data);
 } catch (Throwable $exc) {
     LoggerUtility::logError($exc->getMessage(), ['trace' => $exc->getTraceAsString()]);
