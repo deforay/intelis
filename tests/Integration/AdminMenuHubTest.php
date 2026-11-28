@@ -336,4 +336,18 @@ final class AdminMenuHubTest extends TestCase
         self::assertArrayNotHasKey('Test Settings', $this->adminGroups());
         self::assertNull($this->menuService()->getHub('/admin/test-settings.php'));
     }
+
+    public function testInsertMenuSkipsARowTheModuleAlreadyHas(): void
+    {
+        $row = ['module' => 'admin', 'is_header' => 'no', 'display_text' => 'Facilities again',
+            'link' => '/facilities/facilities.php', 'has_children' => 'no', 'parent_id' => 2,
+            'display_order' => 99, 'status' => 'active'];
+
+        self::assertSame(6, (int) $this->menuService()->insertMenu($row), 'returns the existing row');
+        $vlId = $this->menuService()->insertMenu(['module' => 'vl', 'parent_id' => 3] + $row);
+        self::assertGreaterThan(6, (int) $vlId, 'another module gets its own row');
+        self::assertCount(2, LegacyAppHarness::db()->rawQuery(
+            "SELECT id FROM s_app_menu WHERE link = '/facilities/facilities.php'"
+        ));
+    }
 }

@@ -37,7 +37,7 @@ final class AppMenuService
 
     public function getMenuDisplayTexts(): array
     {
-        $this->db->where('status', 'active');
+        $this->db->whereEq('status', 'active');
         $this->db->orderBy("display_order", "asc");
         $menuData = $this->db->get($this->table, null, 'display_text');
         $response = [];
@@ -64,16 +64,15 @@ final class AppMenuService
         }
 
         $activeModules = SystemService::getActiveModules();
-        $activeModulesInfo = implode("','", $activeModules);
-        $this->db->where(
-            "module IN ('$activeModulesInfo') AND (sub_module IN ('$activeModulesInfo') OR sub_module IS NULL)"
-        );
-        $this->db->where('status', 'active');
+        $placeholders = implode(', ', array_fill(0, count($activeModules), '?'));
+        $this->db->whereIn('module', $activeModules);
+        $this->db->whereRaw("sub_module IN ($placeholders) OR sub_module IS NULL", $activeModules);
+        $this->db->whereEq('status', 'active');
         if (!empty($menuId) && $menuId > 0) {
-            $this->db->where('id', $menuId);
+            $this->db->whereEq('id', (int) $menuId);
         }
-        $this->db->where($mode);
-        $this->db->where('parent_id', $parentId);
+        $this->db->whereRaw($mode);
+        $this->db->whereEq('parent_id', (int) $parentId);
         $this->db->orderBy("display_order", "asc");
         $menuData = $this->db->get($this->table);
 
@@ -152,8 +151,8 @@ final class AppMenuService
      */
     public function getHub(string $link): ?array
     {
-        $this->db->where('link', $link);
-        $this->db->where('has_children', self::HUB);
+        $this->db->whereEq('link', $link);
+        $this->db->whereEq('has_children', self::HUB);
         $row = $this->db->getOne($this->table, ['id', 'parent_id']);
         if (empty($row)) {
             return null;
@@ -192,8 +191,8 @@ final class AppMenuService
     public function insertMenu(array $menuData): bool|int
     {
         // Check if the item already exists based on parent_id and link
-        $this->db->where('module', $menuData['module']);
-        $this->db->where('link', $menuData['link']);
+        $this->db->whereEq('module', (string) $menuData['module']);
+        $this->db->whereEq('link', (string) $menuData['link']);
         $exists = $this->db->getOne($this->table);
 
         if ($exists) {
