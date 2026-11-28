@@ -72,7 +72,10 @@ final class ManifestGridTest extends TestCase
     private function grid(string $instanceType): array
     {
         LegacyAppHarness::withSession([
-            'userId' => 'admin', 'roleId' => 1, 'instance' => ['type' => $instanceType],
+            // An STS administrator, not a lab working on the STS (Cloud LIS),
+            // which is refused the STS manifest pages.
+            'userId' => 'admin', 'roleId' => 1, 'accessType' => 'collection-site',
+            'instance' => ['type' => $instanceType],
         ]);
         $request = LegacyAppHarness::withPost(
             ['module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10'],

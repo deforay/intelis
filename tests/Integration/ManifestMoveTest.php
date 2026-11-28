@@ -635,7 +635,10 @@ final class ManifestMoveTest extends TestCase
         self::manifest($db, 'M-1');
         self::manifest($db, 'M-2', ['lab_id' => self::OTHER_LAB]);
         LegacyAppHarness::withSession([
-            'userId' => 'admin', 'roleId' => 1, 'instance' => ['type' => 'remoteuser'],
+            // An STS administrator, not a lab working on the STS (Cloud LIS),
+            // which is refused the STS manifest pages.
+            'userId' => 'admin', 'roleId' => 1, 'accessType' => 'collection-site',
+            'instance' => ['type' => 'remoteuser'],
         ]);
         $request = LegacyAppHarness::withPost(
             ['module' => 'vl', 'manifestCodes' => "M-1\nm-2, NOPE;M-1\n", 'testingLab' => (string) self::OLD_LAB],
