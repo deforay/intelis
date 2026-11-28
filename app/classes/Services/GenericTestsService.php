@@ -183,11 +183,11 @@ final class GenericTestsService extends AbstractTestService
         $return = [];
         if ($genericTestId > 0) {
             $labelsResponse = $dynamicJson = $testTypes = [];
-            $this->db->where("sample_id", $genericTestId);
+            $this->db->whereEq('sample_id', (int) $genericTestId);
             $generic = $this->db->getOne('form_generic');
             if ($generic['test_type_form']) {
                 $dynamicJson = (array) json_decode((string) $generic['test_type_form']);
-                $this->db->where('test_type_id', $generic['test_type']);
+                $this->db->whereEq('test_type_id', (int) ($generic['test_type'] ?? 0));
                 $testTypes = $this->db->getOne('r_test_types');
                 $labels = json_decode((string) $testTypes['test_form_config'], true);
 
@@ -328,7 +328,7 @@ final class GenericTestsService extends AbstractTestService
         // resolve the facility from sample_id and confirm it is allowed. A missing
         // sample (facility 0) is refused so the destructive delete can never run on
         // an unauthorized / non-existent id.
-        $this->db->where('sample_id', $sampleId);
+        $this->db->whereEq('sample_id', $sampleId);
         $targetFacilityId = (int) ($this->db->getValue($tableName, 'facility_id') ?? 0);
         if ($sampleId <= 0 || $targetFacilityId <= 0) {
             throw new SystemException(_translate('Invalid or unknown sample.'), 400);
@@ -452,8 +452,8 @@ final class GenericTestsService extends AbstractTestService
             // Upsert: update the existing row in place (test_id preserved) or insert a new one.
             // No blanket delete -- a card the user did not touch is updated, never recreated.
             if ($isExisting) {
-                $this->db->where('test_id', (int) $submittedTestId);
-                $this->db->where('generic_id', $sampleId);
+                $this->db->whereEq('test_id', (int) $submittedTestId)
+                    ->whereEq('generic_id', $sampleId);
                 $written = $this->db->update($testTableName, $row);
                 $keptIds[$submittedTestId] = true;
             } else {
@@ -472,8 +472,8 @@ final class GenericTestsService extends AbstractTestService
             if ($delId === '' || !isset($existingById[$delId]) || isset($keptIds[$delId])) {
                 continue;
             }
-            $this->db->where('test_id', (int) $delId);
-            $this->db->where('generic_id', $sampleId);
+            $this->db->whereEq('test_id', (int) $delId)
+                ->whereEq('generic_id', $sampleId);
             if (!$this->db->delete($testTableName)) {
                 throw new SystemException("Could not delete test $delId on sample $sampleId", 500);
             }
@@ -554,7 +554,7 @@ final class GenericTestsService extends AbstractTestService
             $formUpdate['rejection_on'] = $rej ? $gtDt($post['sampleRejectionDate'] ?? null) : null;
         }
 
-        $this->db->where('sample_id', $sampleId);
+        $this->db->whereEq('sample_id', $sampleId);
         if ($this->db->update($tableName, $formUpdate) !== true) {
             throw new SystemException("Could not save sample $sampleId: " . $this->db->getLastError(), 500);
         }
@@ -627,9 +627,9 @@ final class GenericTestsService extends AbstractTestService
     public function getReasonForFailure($option = true, $updatedDateTime = null)
     {
         $result = [];
-        $this->db->where('test_failure_reason_status', 'active');
+        $this->db->whereEq('test_failure_reason_status', 'active');
         if ($updatedDateTime) {
-            $this->db->where("updated_datetime >= " . $this->db->quote($updatedDateTime));
+            $this->db->whereRaw('updated_datetime >= ?', [(string) $updatedDateTime]);
         }
         $results = $this->db->get('r_generic_test_failure_reasons');
         if ($option) {
@@ -648,7 +648,7 @@ final class GenericTestsService extends AbstractTestService
             return null;
         }
 
-        $this->db->where('test_type_id', $testType);
+        $this->db->whereEq('test_type_id', (string) $testType);
         $testTypeResult = $this->db->getOne('r_test_types');
 
         if (empty($testTypeResult['test_results_config'])) {
@@ -696,7 +696,7 @@ final class GenericTestsService extends AbstractTestService
             }
         } elseif (!empty($genericSampleIds) && !is_array($genericSampleIds)) {
             $this->db->orderBy('test_id');
-            $this->db->where('generic_id', $genericSampleIds);
+            $this->db->whereEq('generic_id', (string) $genericSampleIds);
             $response = $this->db->get('generic_test_results');
         } else {
             $response = $this->db->rawQuery("SELECT * FROM generic_test_results
@@ -750,7 +750,10 @@ final class GenericTestsService extends AbstractTestService
     {
         if (!empty($fcode)) {
             // First get the collection of fcode from the following fcode
-            $this->db->where("(JSON_SEARCH(test_form_config, 'one', " . $this->db->quote($fcode) . ") IS NOT NULL) OR (test_form_config IS NOT NULL)");
+            $this->db->whereRaw(
+                "JSON_SEARCH(test_form_config, 'one', ?) IS NOT NULL OR test_form_config IS NOT NULL",
+                [(string) $fcode]
+            );
 
             $this->db->orderBy('updated_datetime');
             $testTypeResult = $this->db->getOne('r_test_types', 'test_form_config');
@@ -769,7 +772,10 @@ final class GenericTestsService extends AbstractTestService
             // After that we get the list of available values from following fcodes
             if (isset($fcodes) && $fcodes !== []) {
                 foreach ($fcodes as $value) {
-                    $this->db->where("(JSON_SEARCH(test_type_form, 'all', " . $this->db->quote($value) . ") IS NOT NULL) OR (test_type_form IS NOT NULL)");
+                    $this->db->whereRaw(
+                        "JSON_SEARCH(test_type_form, 'all', ?) IS NOT NULL OR test_type_form IS NOT NULL",
+                        [(string) $value]
+                    );
                 }
                 $this->db->orderBy('last_modified_datetime');
                 $result =  $this->db->getOne('form_generic', 'test_type_form');
