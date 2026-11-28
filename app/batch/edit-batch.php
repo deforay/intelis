@@ -103,6 +103,18 @@ $bQuery .= ") UNION
                         ORDER BY vl.last_modified_datetime ASC)";
 $result = $db->rawQuery($bQuery, [$id]);
 $testPlatformResult = $general->getTestingPlatforms($testType, scopeToLab: true);
+// Keep the batch's own instrument, even if it is now inactive or bound to another lab.
+// Without it the required Machine field renders blank and saving changes the machine.
+$batchMachine = (string) ($batchInfo[0]['machine'] ?? '');
+if ($batchMachine !== '' && !in_array($batchMachine, array_column($testPlatformResult, 'instrument_id'), true)) {
+    $savedMachine = $db->rawQueryOne('SELECT * FROM instruments WHERE instrument_id = ?', [$batchMachine]);
+    if (!empty($savedMachine)) {
+        if ($savedMachine['status'] !== 'active') {
+            $savedMachine['machine_name'] .= ' (' . _translate('Inactive') . ')';
+        }
+        $testPlatformResult[] = $savedMachine;
+    }
+}
 
 $sQuery = "SELECT * FROM $sampleTypeTable where status='active'";
 $sResult = $db->rawQuery($sQuery);

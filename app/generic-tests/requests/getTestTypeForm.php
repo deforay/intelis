@@ -32,6 +32,11 @@ $testPlatformResult = $general->getTestingPlatforms('generic-tests');
 foreach ($testPlatformResult as $row) {
     $testPlatformList[$row['machine_name']] = $row['machine_name'];
 }
+// Keep the platforms this sample's tests used, even if now inactive.
+$testPlatformList = $general->withSavedPlatforms(
+    $testPlatformList ?? [],
+    array_column($genericTestInfo, 'testing_platform')
+);
 $testTypeForm = [];
 if (!empty($_POST['testTypeForm'])) {
     $testTypeForm = json_decode(base64_decode((string) $_POST['testTypeForm']), true);

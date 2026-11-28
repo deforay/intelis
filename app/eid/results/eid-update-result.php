@@ -93,6 +93,11 @@ $testPlatformResult = $general->getTestingPlatforms('eid');
 foreach ($testPlatformResult as $row) {
 	$testPlatformList[$row['machine_name'] . '##' . $row['instrument_id']] = $row['machine_name'];
 }
+// Keep the platform this sample used, even if now inactive.
+$testPlatformList = $general->withSavedPlatforms(
+    $testPlatformList ?? [],
+    [($eidInfo['eid_test_platform'] ?? '') . '##' . ($eidInfo['instrument_id'] ?? '')]
+);
 
 $iResultQuery = "SELECT * FROM instrument_machines";
 $iResult = $db->rawQuery($iResultQuery);
