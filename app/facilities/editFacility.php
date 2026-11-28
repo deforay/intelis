@@ -66,9 +66,11 @@ if ($fType == 2) {
 
 $testTypeInfo = $db->rawQuery('SELECT * FROM testing_labs WHERE facility_id = ?', [$id]);
 $availPlatforms = [];
-if (!empty($testTypeInfo) && !empty($testTypeInfo['attributes'])) {
-	$attrValue = json_decode((string) $testTypeInfo['attributes']);
-	$availPlatforms = $attrValue->platforms;
+foreach ($testTypeInfo as $testTypeRow) {
+	if ($testTypeRow['test_type'] === 'tb') {
+		$saved = json_decode((string) ($testTypeRow['attributes'] ?? ''), true);
+		$availPlatforms = is_array($saved) ? (array) ($saved['platforms'] ?? []) : [];
+	}
 }
 
 $signResults = $db->rawQuery('SELECT * FROM lab_report_signatories WHERE lab_id=? ORDER BY display_order, name_of_signatory', [$id]);
@@ -1415,7 +1417,7 @@ if ($showInterfaceConnections) {
 			var facility = $("#facilityType").val();
 			var testType = $("#testType").val();
 
-			if (testType == 'tb') {
+			if ((testType || []).includes('tb')) {
 				$('.availablePlatforms').show();
 			} else {
 				$('.availablePlatforms').hide();

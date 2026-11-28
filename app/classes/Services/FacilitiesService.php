@@ -16,6 +16,9 @@ final class FacilitiesService
         3 => "health_facilities",
     ];
 
+    /** The TB platforms a testing lab can pick in its facility settings. */
+    public const array TB_PLATFORMS = ['microscopy', 'xpert', 'lam'];
+
     protected string $table = 'facility_details';
 
     public function __construct(protected DatabaseService $db)
@@ -427,6 +430,40 @@ final class FacilitiesService
         }
     }
 
+
+    /**
+     * The TB platforms saved for $labId in its facility settings. A lab with
+     * none saved, or no lab, gets every platform, so the TB forms show them all.
+     *
+     * @return list<string>
+     */
+    public function getTbPlatforms(int $labId): array
+    {
+        if ($labId > 0) {
+            $row = $this->db->whereEq('facility_id', $labId)
+                ->whereEq('test_type', 'tb')
+                ->getOne('testing_labs', 'attributes');
+            $saved = json_decode((string) ($row['attributes'] ?? ''), true);
+            $platforms = is_array($saved) ? (array) ($saved['platforms'] ?? []) : [];
+            $platforms = array_values(array_intersect(self::TB_PLATFORMS, $platforms));
+            if ($platforms !== []) {
+                return $platforms;
+            }
+        }
+
+        return self::TB_PLATFORMS;
+    }
+
+    /**
+     * The attributes JSON for a lab's TB row from the platforms picked on the
+     * facility form, or null when none were picked.
+     */
+    public static function tbPlatformAttributes(mixed $picked): ?string
+    {
+        $platforms = array_values(array_intersect(self::TB_PLATFORMS, is_array($picked) ? $picked : []));
+
+        return $platforms === [] ? null : json_encode(['platforms' => $platforms]);
+    }
 
     public function getTestingLabFacilityMap($labId)
     {

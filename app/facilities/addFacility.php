@@ -1062,7 +1062,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			$("#testType").removeClass('isRequired');
 			$(".test-type").find('span').remove();
 		}
-		if (testType == 'tb') {
+		if ((testType || []).includes('tb')) {
 			$('.availablePlatforms').show();
 		} else {
 			$('.availablePlatforms').hide();
