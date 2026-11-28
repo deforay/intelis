@@ -23,6 +23,14 @@ foreach ($nationalityResult as $nrow) {
 foreach ($testPlatformResult as $row) {
     $testPlatformList[$row['machine_name'] . '##' . $row['instrument_id']] = $row['machine_name'];
 }
+// Keep the platforms this sample's tests used, even if now inactive.
+$testPlatformList = $general->withSavedPlatforms(
+    $testPlatformList ?? [],
+    array_map(
+        static fn(array $test): string => $test['testing_platform'] . '##' . ($test['instrument_id'] ?? ''),
+        $covid19TestInfo ?? []
+    )
+);
 
 
 

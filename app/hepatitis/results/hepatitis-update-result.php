@@ -119,6 +119,11 @@ $testPlatformResult = $general->getTestingPlatforms('hepatitis');
 foreach ($testPlatformResult as $row) {
 	$testPlatformList[$row['machine_name'] . '##' . $row['instrument_id']] = $row['machine_name'];
 }
+// Keep the platform this sample used, even if now inactive.
+$testPlatformList = $general->withSavedPlatforms(
+    $testPlatformList ?? [],
+    [($hepatitisInfo['hepatitis_test_platform'] ?? '') . '##' . ($hepatitisInfo['instrument_id'] ?? '')]
+);
 if (!empty($hepatitisInfo['is_encrypted']) && $hepatitisInfo['is_encrypted'] == 'yes') {
 	$key = (string) $general->getGlobalConfig('key');
 	$hepatitisInfo['patient_id'] = $general->crypto('decrypt', $hepatitisInfo['patient_id'], $key);

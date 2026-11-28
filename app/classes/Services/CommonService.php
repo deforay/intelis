@@ -703,18 +703,53 @@ final class CommonService
         // never bleed across labs.
         $labScopeId = $scopeToLab ? (int) ($_SESSION['labId'] ?? 0) : 0;
         return MemoUtility::remember(function () use ($testType, $labScopeId) {
+            $this->db->whereEq('status', 'active');
             if (!empty($testType)) {
-                $this->db->where("(JSON_SEARCH(supported_tests, 'all', " . $this->db->quote($testType) . ") IS NOT NULL) OR (supported_tests IS NULL)");
+                // whereRaw() wraps the OR in parentheses. Without them the status and
+                // lab conditions applied only to "supported_tests IS NULL", and every
+                // instrument that lists the test type showed, inactive or in another lab.
+                $this->db->whereRaw(
+                    "JSON_SEARCH(supported_tests, 'all', ?) IS NOT NULL OR supported_tests IS NULL",
+                    [(string) $testType]
+                );
             }
-            $this->db->where("status", "active");
             // Lab axis (NULL-tolerant): own lab's instruments plus any not bound to a
             // lab, so existing installs (instruments with no lab_id) are unaffected.
             if ($labScopeId > 0) {
-                $this->db->where("(lab_id = $labScopeId OR lab_id IS NULL)");
+                $this->db->whereRaw('lab_id = ? OR lab_id IS NULL', [$labScopeId]);
             }
             $this->db->orderBy('machine_name', "ASC");
             return $this->db->get('instruments');
         });
+    }
+
+    /**
+     * Adds the testing platforms a saved record uses to an edit form's platform list.
+     *
+     * getTestingPlatforms() lists active instruments only. If a record was saved with
+     * an instrument that is now inactive, its platform is missing from the list, the
+     * field renders blank and the next save clears it. Each missing value is added
+     * with the label "<name> (Inactive)", so it stays selected.
+     *
+     * A value is the option value the form selects: "<name>##<instrument id>", or the
+     * name alone on forms keyed by name. A value with no instrument id is skipped.
+     *
+     * @param array<string, string> $platformList Option value => label.
+     * @param iterable<string|null> $savedValues The option values the record selects.
+     * @return array<string, string>
+     */
+    public function withSavedPlatforms(array $platformList, iterable $savedValues): array
+    {
+        foreach ($savedValues as $value) {
+            // Keep the value exactly as stored: the form selects on it byte for byte.
+            $value = (string) $value;
+            if (trim($value) === '' || str_ends_with($value, '##') || isset($platformList[$value])) {
+                continue;
+            }
+            $name = explode('##', $value, 2)[0];
+            $platformList[$value] = trim($name . ' (' . _translate('Inactive') . ')');
+        }
+        return $platformList;
     }
 
     public function getDataFromOneFieldAndValue($tablename, $fieldname, $fieldValue, $condition = null): mixed
