@@ -38135,3 +38135,195 @@ msgstr "Supprimés compte ceux dont le résultat est supprimé."
 
 msgid "Viral Load Suppression - Monthly Target Report"
 msgstr "Suppression de la charge virale - Rapport sur l'objectif mensuel"
+
+msgid "API token"
+msgstr "Jeton API"
+
+msgid "ART regimen"
+msgstr "Régime ART"
+
+msgid "After"
+msgstr "Après"
+
+msgid "Before"
+msgstr "Avant"
+
+msgid "Changes"
+msgstr "Modifications"
+
+msgid "Changes how results are entered or read"
+msgstr "Modifie la saisie ou la lecture des résultats"
+
+msgid "Changes how results or sample codes are handled"
+msgstr "Modifie le traitement des résultats ou des codes d'échantillon"
+
+msgid "Changes what the user can access"
+msgstr "Modifie ce à quoi l'utilisateur a accès"
+
+msgid "Changes where the facility can be selected"
+msgstr "Modifie les endroits où la structure peut être sélectionnée"
+
+msgid "Channel"
+msgstr "Canal"
+
+msgid "Click to filter by this session"
+msgstr "Cliquez pour filtrer sur cette session"
+
+msgid "Contact person"
+msgstr "Personne à contacter"
+
+msgid "Entries from the same save"
+msgstr "Entrées du même enregistrement"
+
+msgid "Facilities removed"
+msgstr "Structures retirées"
+
+msgid "Facility name"
+msgstr "Nom de la structure"
+
+msgid "Facility type"
+msgstr "Type de structure"
+
+msgid "Form fields"
+msgstr "Champs du formulaire"
+
+msgid "Funding source"
+msgstr "Source de financement"
+
+msgid "General settings"
+msgstr "Paramètres généraux"
+
+msgid "Geographical division"
+msgstr "Division géographique"
+
+msgid "History of"
+msgstr "Historique de"
+
+msgid "History of this item"
+msgstr "Historique de cet élément"
+
+msgid "Hub name"
+msgstr "Nom du Hub"
+
+msgid "Implementation partner"
+msgstr "Partenaire de mise en œuvre"
+
+msgid "Important"
+msgstr "Important"
+
+msgid "Important fields changed"
+msgstr "Champs importants modifiés"
+
+msgid "Important only"
+msgstr "Important uniquement"
+
+msgid "Interface user name"
+msgstr "Nom d'utilisateur de l'interface"
+
+msgid "LOINC code"
+msgstr "Code LOINC"
+
+msgid "Lab storage"
+msgstr "Stockage en laboratoire"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "Mobile app access"
+msgstr "Accès à l'application mobile"
+
+msgid "Must change password"
+msgstr "Doit changer le mot de passe"
+
+msgid "Recommended corrective action"
+msgstr "Mesure corrective recommandée"
+
+msgid "Rejection reasons"
+msgstr "Motifs de rejet"
+
+msgid "Removed"
+msgstr "Retiré"
+
+msgid "Report email"
+msgstr "E-mail des rapports"
+
+msgid "Report header text"
+msgstr "Texte d'en-tête du rapport"
+
+msgid "Result settings"
+msgstr "Paramètres des résultats"
+
+msgid "Result units"
+msgstr "Unités de résultat"
+
+msgid "Same save"
+msgstr "Même enregistrement"
+
+msgid "Same session"
+msgstr "Même session"
+
+msgid "Sample types"
+msgstr "Types d'échantillon"
+
+msgid "Scheduled task"
+msgstr "Tâche planifiée"
+
+msgid "Show all entries"
+msgstr "Afficher toutes les entrées"
+
+msgid "Show every activity log entry for this item"
+msgstr "Afficher toutes les entrées du journal d'activité pour cet élément"
+
+msgid "Show the history of this item"
+msgstr "Afficher l'historique de cet élément"
+
+msgid "Targets"
+msgstr "Objectifs"
+
+msgid "Test category"
+msgstr "Catégorie de test"
+
+msgid "Test failure reasons"
+msgstr "Raisons de l'échec des tests"
+
+msgid "Test generic name"
+msgstr "Nom générique du test"
+
+msgid "Test methods"
+msgstr "Méthodes de test"
+
+msgid "Test short code"
+msgstr "Code court du test"
+
+msgid "Test standard name"
+msgstr "Nom standard du test"
+
+msgid "Test types"
+msgstr "Types de test"
+
+msgid "Testing lab"
+msgstr "Laboratoire d'analyse"
+
+msgid "Testing points"
+msgstr "Points de test"
+
+msgid "Testing reasons"
+msgstr "Raisons des tests"
+
+msgid "Web"
+msgstr "Web"
+
+msgid "empty"
+msgstr "vide"
+
+msgid "no changes"
+msgstr "aucune modification"
+
+msgid "recommended corrective action"
+msgstr "mesure corrective recommandée"
+
+msgid "result"
+msgstr "résultat"
