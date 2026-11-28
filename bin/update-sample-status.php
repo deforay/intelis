@@ -108,7 +108,6 @@ try {
                     $db->where("result_status IN  (" . implode(",", $statusCodes) . ")");
                     $db->where("IFNULL(locked, 'no') = 'no'");
                     $db->where("DATEDIFF(CURRENT_DATE, `last_modified_datetime`) > $lockAfterDays");
-                    $db->pageLimit = $batchSize;
                     $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
 
 
@@ -166,7 +165,6 @@ try {
                         $db->where("result_status NOT IN  (" . implode(",", $statusCodes) . ")");
                         $db->where("(result LIKE 'fail%' OR result = 'failed' OR result LIKE 'err%' OR result LIKE 'error')");
                         $db->orderBy($primaryKey, "ASC");
-                        $db->pageLimit = $batchSize;
                         $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
 
 
@@ -290,7 +288,6 @@ try {
                     // status for good. Same COALESCE the indicators use to
                     // decide when a sample was registered.
                     $db->where("DATEDIFF(CURRENT_DATE, COALESCE(`sample_collection_date`, `request_created_datetime`)) > $expiryDays");
-                    $db->pageLimit = $batchSize;
                     $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
 
 

@@ -36,13 +36,6 @@ class MysqliDb
 {
 
     /**
-     * Static instance of self
-     *
-     * @var MysqliDb
-     */
-    protected static $_instance;
-
-    /**
      * Table prefix
      *
      * @var string
@@ -99,13 +92,6 @@ class MysqliDb
     protected $_joinAnd = array();
 
     /**
-     * An array that holds having conditions
-     *
-     * @var array
-     */
-    protected $_having = array();
-
-    /**
      * Dynamic type list for order by condition value
      *
      * @var array
@@ -118,20 +104,6 @@ class MysqliDb
      * @var array
      */
     protected $_groupBy = array();
-
-    /**
-     * Dynamic type list for temporary locking tables.
-     *
-     * @var array
-     */
-	protected $_tableLocks = array();
-
-    /**
-     * Variable which holds the current table lock method.
-     *
-     * @var string
-     */
-	protected $_tableLockMethod = "READ";
 
     /**
      * Dynamic array that holds a combination of where condition/table data value types and parameter references
@@ -176,20 +148,6 @@ class MysqliDb
     protected $isSubQuery = false;
 
     /**
-     * Name of the auto increment column
-     *
-     * @var int
-     */
-    protected $_lastInsertId = null;
-
-    /**
-     * Column names for update when using onDuplicate method
-     *
-     * @var array
-     */
-    protected $_updateColumns = null;
-
-    /**
      * Return type: 'array' to return results as array, 'object' as object
      * 'json' as json string
      *
@@ -231,28 +189,6 @@ class MysqliDb
      * @var string
      */
     protected $_mapKey = null;
-
-    /**
-     * Variables for query execution tracing
-     */
-    protected $traceStartQ = 0;
-    protected $traceEnabled = false;
-    protected $traceStripPrefix = '';
-    public $trace = array();
-
-    /**
-     * Per page limit for pagination
-     *
-     * @var int
-     */
-
-    public $pageLimit = 20;
-    /**
-     * Variable that holds total pages count of last paginate() query
-     *
-     * @var int
-     */
-    public $totalPages = 0;
 
     /**
      * @var array connections settings [profile_name=>[same_as_contruct_args]]
@@ -310,8 +246,6 @@ class MysqliDb
         if ($prefix !== null) {
             $this->setPrefix($prefix);
         }
-
-        self::$_instance = $this;
     }
 
     /**
@@ -350,16 +284,6 @@ class MysqliDb
             $mysqli->set_charset($charset);
         }
         $this->_mysqli[$connectionName] = $mysqli;
-    }
-
-    /**
-     * @throws Exception
-     */
-    public function disconnectAll()
-    {
-        foreach (array_keys($this->_mysqli) as $k) {
-            $this->disconnect($k);
-        }
     }
 
     /**
@@ -444,12 +368,7 @@ class MysqliDb
      */
     protected function reset()
     {
-        if ($this->traceEnabled) {
-            $this->trace[] = array($this->_lastQuery, (microtime(true) - $this->traceStartQ), $this->_traceGetCaller());
-        }
-
         $this->_where = array();
-        $this->_having = array();
         $this->_join = array();
         $this->_joinAnd = array();
         $this->_orderBy = array();
@@ -462,8 +381,6 @@ class MysqliDb
         $this->_forUpdate = false;
         $this->_lockInShareMode = false;
         $this->_tableName = '';
-        $this->_lastInsertId = null;
-        $this->_updateColumns = null;
         $this->_mapKey = null;
         if(!$this->_transaction_in_progress ) {
             $this->defConnectionName = 'default';
@@ -911,22 +828,6 @@ class MysqliDb
     }
 
     /**
-     * This function store update column's name and column name of the
-     * autoincrement column
-     *
-     * @param array  $updateColumns Variable with values
-     * @param string $lastInsertId  Variable value
-     *
-     * @return MysqliDb
-     */
-    public function onDuplicate($updateColumns, $lastInsertId = null)
-    {
-        $this->_lastInsertId = $lastInsertId;
-        $this->_updateColumns = $updateColumns;
-        return $this;
-    }
-
-    /**
      * This method allows you to specify multiple (method chaining optional) OR WHERE statements for SQL queries.
      *
      * @uses $MySqliDb->orWhere('id', 7)->orWhere('title', 'MyTitle');
@@ -1150,18 +1051,13 @@ class MysqliDb
 
         $this->_query = $operation . " " . implode(' ', $this->_queryOptions) . " INTO " . self::$prefix . $tableName;
         $stmt = $this->_buildQuery(null, $insertData);
-        $status = $this->executeStatement($stmt);
+        $this->executeStatement($stmt);
         $this->_stmtError = $stmt->error;
         $this->_stmtErrno = $stmt->errno;
-        $haveOnDuplicate = !empty ($this->_updateColumns);
         $this->reset();
         $this->count = $stmt->affected_rows;
 
         if ($stmt->affected_rows < 1) {
-            // in case of onDuplicate() usage, if no rows were inserted
-            if ($status && $haveOnDuplicate) {
-                return true;
-            }
             return false;
         }
 
@@ -1190,10 +1086,8 @@ class MysqliDb
         $this->_buildInsertQuery($tableData);
         $this->_buildCondition('WHERE', $this->_where);
         $this->_buildGroupBy();
-        $this->_buildCondition('HAVING', $this->_having);
         $this->_buildOrderBy();
         $this->_buildLimit($numRows);
-        $this->_buildOnDuplicate($tableData);
 
         if ($this->_forUpdate) {
             $this->_query .= ' FOR UPDATE';
@@ -1398,34 +1292,6 @@ class MysqliDb
     }
 
     /**
-     * Helper function to add variables into the query statement
-     *
-     * @param array $tableData Variable with values
-     *
-     * @throws Exception
-     */
-    protected function _buildOnDuplicate($tableData)
-    {
-        if (is_array($this->_updateColumns) && !empty($this->_updateColumns)) {
-            $this->_query .= " ON DUPLICATE KEY UPDATE ";
-            if ($this->_lastInsertId) {
-                $this->_query .= $this->_lastInsertId . "=LAST_INSERT_ID (" . $this->_lastInsertId . "), ";
-            }
-
-            foreach ($this->_updateColumns as $key => $val) {
-                // skip all params without a value
-                if (is_numeric($key)) {
-                    $this->_updateColumns[$val] = '';
-                    unset($this->_updateColumns[$key]);
-                } else {
-                    $tableData[$key] = $val;
-                }
-            }
-            $this->_buildDataPairs($tableData, array_keys($this->_updateColumns), false);
-        }
-    }
-
-    /**
      * Abstraction method that will build an INSERT or UPDATE part of the query
      *
      * @param array $tableData
@@ -1585,8 +1451,6 @@ class MysqliDb
         $stmt = $this->mysqli()->prepare($this->_query);
 
         if ($stmt !== false) {
-            if ($this->traceEnabled)
-                $this->traceStartQ = microtime(true);
             return $stmt;
         }
 
@@ -1875,23 +1739,6 @@ class MysqliDb
         $this->_transaction_in_progress = false;
         $this->mysqli()->autocommit(true);
         return $result;
-    }
-
-    /**
-     * Get where and what function was called for query stored in MysqliDB->trace
-     *
-     * @return string with information
-     */
-    private function _traceGetCaller()
-    {
-        $dd = debug_backtrace();
-        $caller = next($dd);
-        while (isset($caller) && $caller["file"] == __FILE__) {
-            $caller = next($dd);
-        }
-
-        return __CLASS__ . "->" . $caller["function"] . "() >>  file \"" .
-        str_replace($this->traceStripPrefix , '', $caller["file"]) . "\" line #" . $caller["line"] . " ";
     }
 
     /**
