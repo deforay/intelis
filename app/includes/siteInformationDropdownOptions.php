@@ -39,6 +39,10 @@ $facilityTypeRequested = empty($_POST['fType']) ? 1 : $_POST['fType'];   // 1 = 
 if (!empty($facilityIdRequested)) {
 	// Fetch District and Province for the selected facility
 	$db->whereEq("f.facility_id", (string) $facilityIdRequested);
+	// Only a facility the user is mapped to, as in the facility drop-down.
+	if (!empty($_SESSION['facilityMap'])) {
+		$db->whereIn("f.facility_id", array_map('intval', explode(',', (string) $_SESSION['facilityMap'])));
+	}
 	$db->leftJoin("user_details u", "u.user_id=f.contact_person");
 
 	$facilityInfo = $db->getOne('facility_details f', 'f.* , u.user_name as contact_person') ?: [];
