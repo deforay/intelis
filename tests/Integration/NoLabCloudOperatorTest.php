@@ -24,7 +24,8 @@ use const SAMPLE_STATUS\REFERRED;
  * A cloud-LIS operator with no testing lab assigned works as no lab. No lab's
  * samples, manifests or referrals are theirs: they save no request, verify and
  * activate no manifest, print no referral manifest and refer no sample. An
- * admin with no lab, and an operator with a lab, are not affected.
+ * admin with no lab, and an operator with a lab, are not affected. An operator
+ * of another lab activates no manifest of this one either.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -161,6 +162,16 @@ final class NoLabCloudOperatorTest extends TestCase
         self::requests()->activateSamplesFromManifest('vl', 'M-1');
 
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) self::sample()['result_status'], 'the sample is received');
+    }
+
+    public function testAnOperatorOfAnotherLabActivatesNoManifestOfThisLab(): void
+    {
+        // The activate page posts any manifest code. Lab 6's operator posts lab 5's.
+        self::signIn(6);
+
+        self::requests()->activateSamplesFromManifest('vl', 'M-1');
+
+        self::assertSame(RECEIVED_AT_CLINIC, (int) self::sample()['result_status'], 'the sample is not received');
     }
 
     public function testTheOperatorPrintsNoReferralManifest(): void

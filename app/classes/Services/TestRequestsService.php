@@ -1412,11 +1412,16 @@ final class TestRequestsService
         }
 
         // Activation stamps the MANIFEST's own lab (specimen_manifests.lab_id,
-        // read below) onto the samples, never the operator's. Which manifests an
-        // operator may reach is decided by verifyManifestLocally(). An operator
-        // with no lab assigned activates nothing, here as well, as not every
-        // caller verifies first.
-        if ($this->commonService->hasNoAssignedLab()) {
+        // read below) onto the samples, never the operator's. On cloud-LIS one
+        // database holds every lab's manifests, so which ones an operator may
+        // activate is decided here, by verifyManifestLocally(): the activate
+        // page posts any code it is given and does not verify first. That
+        // check also refuses an operator with no lab assigned. A lab install
+        // holds only its own lab's manifests.
+        if (
+            $this->commonService->isCloudLISMode()
+            && ($this->verifyManifestLocally((string) $manifestCode, (string) $testType)['status'] ?? '') !== 'match'
+        ) {
             return 0;
         }
 

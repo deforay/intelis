@@ -107,8 +107,6 @@ if ($general->treatAsLIS()) {
                                 <label for="packageCode" class="control-label">
                                     <?php echo _translate("Referral Manifest Code"); ?> <span
                                         class="mandatory">*</span></label>
-                                <input type="hidden" id="manifestId" name="manifestId"
-                                    value="<?php echo htmlspecialchars((string) ($tbResult['RTB25110418QAHO'] ?? ''), ENT_QUOTES); ?>" />
                                 <input type="text" class="form-control isRequired" id="packageCode" name="packageCode"
                                     placeholder="Manifest Code" title="Please enter manifest code" readonly
                                     value="<?php echo htmlspecialchars((string) ($tbResult['referral_manifest_code'] ?? ''), ENT_QUOTES); ?>" />
