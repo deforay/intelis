@@ -159,6 +159,14 @@ final class ApiTrackingRedactionTest extends TestCase
         );
     }
 
+    public function testASecretCutOffOnABackslashAndANewlineIsNotKept(): void
+    {
+        self::assertSame(
+            '{"password":"[redacted]"',
+            ApiTrackingStorageUtility::redactSecrets("{\"password\":\"sensitive\\\n")
+        );
+    }
+
     public function testARedactedValueEndsAtTheLineBreak(): void
     {
         self::assertSame(

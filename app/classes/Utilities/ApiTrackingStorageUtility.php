@@ -148,7 +148,10 @@ final class ApiTrackingStorageUtility
     private static function redactJsonLikePairs(string $body): string
     {
         $cleaned = preg_replace_callback(
-            '/"([^"\\\\]{1,128})"(\s*+:\s*+)("(?:[^"\\\\]++|\\\\.)*+(?:"|\\\\?$)|[-0-9.eE+]++|true|false|null)/',
+            // s: an escape may take any character, a newline included. The value
+            // ends at its closing quote, or at the end of a body cut off inside it.
+            '/"([^"\\\\]{1,128})"(\s*+:\s*+)'
+                . '("(?:[^"\\\\]++|\\\\.)*+(?:"|\\\\?+(?![\s\S]))|[-0-9.eE+]++|true|false|null)/s',
             fn(array $m): string => self::isSecretKey($m[1])
                 ? '"' . $m[1] . '"' . $m[2] . '"' . self::REDACTED . '"'
                 : $m[0],
