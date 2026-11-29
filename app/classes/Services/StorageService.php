@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-
 use Throwable;
 use App\Utilities\DateUtility;
 use App\Utilities\MemoUtility;
@@ -21,16 +20,12 @@ final class StorageService
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
     }
 
-    public function getLabStorage($allColumns = false, $condition = null, $onlyActive = true): mixed
+    public function getLabStorage($allColumns = false, $onlyActive = true): mixed
     {
-        return MemoUtility::remember(function () use ($allColumns, $condition, $onlyActive) {
+        return MemoUtility::remember(function () use ($allColumns, $onlyActive) {
 
             if ($onlyActive) {
-                $this->db->where('storage_status', 'active');
-            }
-
-            if (!empty($condition)) {
-                $this->db->where($condition);
+                $this->db->whereEq('storage_status', 'active');
             }
 
             $this->db->orderBy("storage_code", "asc");
@@ -51,17 +46,44 @@ final class StorageService
     public function saveLabStorage($params)
     {
         try {
-
             if (empty($params['storageCode'])) {
                 return false;
             }
 
             if (isset($params['storageId']) && $params['storageId'] != "" && !empty($params['storageId'])) {
-                $data = ['storage_code'     => $params['storageCode'], 'storage_status' => $params['storageStatus'], 'updated_datetime'    => DateUtility::getCurrentDateTime()];
-                $this->db->where('storage_id', base64_decode((string) $params['storageId']));
+                $storageId = base64_decode((string) $params['storageId']);
+                // A cloud-LIS operator edits only their own lab's storage.
+                if ($this->commonService->isCloudLisNonAdmin()) {
+                    $ownLabId = $this->commonService->getOwnLabId();
+                    $this->db->whereEq('storage_id', $storageId);
+                    if ($ownLabId === null || (int) $this->db->getValue($this->table, 'lab_id') !== $ownLabId) {
+                        return false;
+                    }
+                }
+                $data = [
+                    'storage_code' => $params['storageCode'],
+                    'storage_status' => $params['storageStatus'],
+                    'updated_datetime' => DateUtility::getCurrentDateTime(),
+                ];
+                $this->db->whereEq('storage_id', $storageId);
                 $save = $this->db->update($this->table, $data);
             } else {
-                $data = ['storage_id' => MiscUtility::generateULID(), 'storage_code'     => $params['storageCode'], 'lab_id'     => $_SESSION['instance']['labId'], 'storage_status' => $params['storageStatus'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
+                // A new storage belongs to the lab this session works as. On cloud-LIS
+                // that is the user's lab, never the install's.
+                $labId = $this->commonService->getOwnLabId();
+                if ($labId === null && !$this->commonService->isCloudLISMode()) {
+                    $labId = $_SESSION['instance']['labId'] ?? null;
+                }
+                if (empty($labId)) {
+                    return false;
+                }
+                $data = [
+                    'storage_id' => MiscUtility::generateULID(),
+                    'storage_code' => $params['storageCode'],
+                    'lab_id' => $labId,
+                    'storage_status' => $params['storageStatus'],
+                    'updated_datetime' => DateUtility::getCurrentDateTime(),
+                ];
                 $save = $this->db->insert($this->table, $data);
             }
 
@@ -77,8 +99,8 @@ final class StorageService
     {
         return MemoUtility::remember(function () use ($storageId) {
             if ($storageId !== null && $storageId !== '' && $storageId !== '0') {
-                $this->db->where('storage_id', $storageId);
-                $this->db->where('storage_status', 'active');
+                $this->db->whereEq('storage_id', $storageId);
+                $this->db->whereEq('storage_status', 'active');
                 $return = $this->db->getOne("$this->table");
             } else {
                 $return = null;
@@ -91,8 +113,8 @@ final class StorageService
     {
         return MemoUtility::remember(function () use ($storageCode) {
             if ($storageCode !== null && $storageCode !== '' && $storageCode !== '0') {
-                $this->db->where('storage_code', $storageCode);
-                $this->db->where('storage_status', 'active');
+                $this->db->whereEq('storage_code', $storageCode);
+                $this->db->whereEq('storage_status', 'active');
                 $return = $this->db->getOne("$this->table");
             } else {
                 $return = null;
@@ -105,7 +127,7 @@ final class StorageService
     {
         return MemoUtility::remember(function () use ($historyId) {
             if (!empty($historyId)) {
-                $this->db->where('history_id', $historyId);
+                $this->db->whereEq('history_id', $historyId);
                 $return = $this->db->getOne("lab_storage_history");
             } else {
                 $return = null;
