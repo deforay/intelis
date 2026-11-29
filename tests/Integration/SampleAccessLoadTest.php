@@ -182,10 +182,35 @@ final class SampleAccessLoadTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testACloudLisOperatorWithoutALabOpensEverySample(): void
+    public function testACloudLisOperatorWithoutALabListsNoSample(): void
     {
-        // labScopeWhere() shows this session every sample, so links must open them too.
+        $this->boot(['labId' => null] + self::LAB_10_OPERATOR);
+        $general = ContainerRegistry::get(CommonService::class);
+
+        $scope = $general->labScopeWhere('e');
+        $listed = ContainerRegistry::get(DatabaseService::class)->rawQuery(
+            'SELECT eid_id FROM form_eid e WHERE e.facility_id IN (1,2)' . ($scope !== '' ? " AND $scope" : '')
+        );
+
+        self::assertSame([], $listed, 'not even a sample that is not yet at a lab');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnAdminWithoutALabStillListsEverySample(): void
+    {
+        $this->boot(['labId' => null, 'roleId' => 1] + self::LAB_10_OPERATOR);
+        $general = ContainerRegistry::get(CommonService::class);
+
+        self::assertSame('', $general->labScopeWhere('e'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testACloudLisOperatorWithoutALabOpensNoSample(): void
+    {
+        // An operator with no lab assigned works as no lab: no sample is theirs.
         $access = $this->boot(['labId' => null] + self::LAB_10_OPERATOR);
-        self::assertSame(202, (int) $access->load('eid', $access->encode(202))['eid_id']);
+        $this->expectException(SystemException::class);
+        $this->expectExceptionCode(403);
+        $access->load('eid', $access->encode(202));
     }
 }

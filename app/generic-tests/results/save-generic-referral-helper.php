@@ -1,5 +1,7 @@
 <?php
 
+use App\Utilities\MiscUtility;
+
 use App\Services\TestsService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
@@ -21,6 +23,12 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+// An operator with no lab assigned refers nothing: no lab's samples are theirs.
+if ($general->hasNoAssignedLab()) {
+    $_SESSION['alertMsg'] = _translate("No testing lab is assigned to you. Ask an administrator to assign one.");
+    MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
+}
 
 try {
     // Validate required fields

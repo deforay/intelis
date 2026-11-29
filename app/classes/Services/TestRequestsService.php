@@ -951,10 +951,12 @@ final class TestRequestsService
         // install-wide value is the STS's own setup lab, not this user's.
         $labId = (int) ($this->commonService->getOwnLabId() ?? 0);
 
-        // A cloud-LIS operator with no assigned testing lab is an all-labs user, so
-        // the manifest is left unnarrowed rather than refused -- the same rule this
-        // function already applies on the facility axis below ("no facility map ->
-        // any sample for the code"). An operator WITH a lab stays scoped to it.
+        // A cloud-LIS operator with no testing lab assigned acts on no manifest.
+        // The answer is the one for a code that does not exist, so it does not
+        // reveal which manifests exist. An operator WITH a lab stays scoped to it.
+        if ($this->commonService->hasNoAssignedLab()) {
+            return ['status' => 'not-found', 'message' => 'Manifest not found.'];
+        }
 
         // TB and Custom (generic) tests link samples via referral_manifest_code;
         // their manifest row may not exist even when samples do.
@@ -1409,11 +1411,14 @@ final class TestRequestsService
             return 0;
         }
 
-        // No operator-lab gate here. Activation stamps the MANIFEST's own lab
-        // (specimen_manifests.lab_id, read below) onto the samples, never the
-        // operator's, so an all-labs operator with no assigned lab invents nothing
-        // by activating. Which manifests they may reach at all is decided by
-        // verifyManifestLocally(), which scopes on the same rule.
+        // Activation stamps the MANIFEST's own lab (specimen_manifests.lab_id,
+        // read below) onto the samples, never the operator's. Which manifests an
+        // operator may reach is decided by verifyManifestLocally(). An operator
+        // with no lab assigned activates nothing, here as well, as not every
+        // caller verifies first.
+        if ($this->commonService->hasNoAssignedLab()) {
+            return 0;
+        }
 
         $tableName = TestsService::getTestTableName($testType);
 
@@ -2383,6 +2388,10 @@ final class TestRequestsService
     /** The samples of a referral a lab sent or receives. */
     private static function referralScope(string $alias, int $labId): string
     {
+        // No lab sends or receives a referral for an operator with no lab.
+        if ($labId <= 0) {
+            return '(1=0)';
+        }
         return "($alias.referred_by_lab_id = $labId OR $alias.referred_to_lab_id = $labId)";
     }
 
