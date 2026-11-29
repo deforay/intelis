@@ -60,7 +60,7 @@ final class StsVerifyManifestEndpointTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 's_vlsm_instance', 'roles', 'user_details',
-            'facility_details', 'track_api_requests', 'specimen_manifests',
+            'facility_details', 'track_api_requests', 'specimen_manifests', 'form_tb',
         ]);
         $this->booted = true;
         $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'sts-instance']);
@@ -88,13 +88,13 @@ final class StsVerifyManifestEndpointTest extends TestCase
      *
      * @return array{0: int, 1: mixed} status and decoded body
      */
-    private static function drive(string $manifestCode, string $testType): array
+    private static function drive(string $manifestCode, string $testType, string $hash = 'none'): array
     {
         $_SERVER['HTTP_HOST'] = 'tests.local';
         $_SERVER['REQUEST_URI'] = '/remote/v2/verify-manifest.php';
         $body = json_encode([
             'labId' => self::LAB, 'testType' => $testType,
-            'manifestCode' => $manifestCode, 'manifestHash' => 'none',
+            'manifestCode' => $manifestCode, 'manifestHash' => $hash,
         ], JSON_THROW_ON_ERROR);
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', '/remote/v2/verify-manifest.php')
@@ -142,5 +142,28 @@ final class StsVerifyManifestEndpointTest extends TestCase
         self::assertSame('wrong-lab', $body['status']);
         self::assertSame('Lab 8', $body['labName']);
         self::assertArrayNotHasKey('manifestTestType', $body);
+    }
+
+    #[RunInSeparateProcess]
+    public function testATbManifestMatchesOnItsReferredAndPackagedSamples(): void
+    {
+        $db = $this->boot();
+        // unique ID => [sample_package_code, referral_manifest_code]
+        $samples = [
+            'tb-packaged' => ['TB26112315P0KH', null],
+            'tb-referred' => ['TBPACKAGE-ELSEWHERE', 'TB26112315P0KH'],
+            'tb-unrelated' => ['TBPACKAGE-ELSEWHERE', null],
+        ];
+        foreach ($samples as $uniqueId => [$packageCode, $referralCode]) {
+            $db->insert('form_tb', [
+                'unique_id' => $uniqueId, 'vlsm_instance_id' => 'sts-instance', 'lab_id' => self::LAB,
+                'sample_package_code' => $packageCode, 'referral_manifest_code' => $referralCode,
+            ]);
+        }
+        $hash = hash('sha256', json_encode(['tb-packaged', 'tb-referred']));
+
+        [, $body] = self::drive('TB26112315P0KH', 'tb', $hash);
+
+        self::assertSame('match', $body['status']);
     }
 }

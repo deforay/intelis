@@ -196,10 +196,9 @@ try {
 
             // Lab ID
             if (!empty($formData['lab_id'])) {
-                $db->where("facility_name", $formData['lab_id']);
-                $db->orWhere("other_id", $formData['lab_id']);
+                $db->whereRaw('facility_name = ? OR other_id = ?', [$formData['lab_id'], $formData['lab_id']]);
                 $lab = $db->getOne("facility_details");
-                $formData['lab_id'] = $lab['facility_id'];
+                $formData['lab_id'] = $lab['facility_id'] ?? null;
             } else {
                 $formData['lab_id'] = null;
             }
