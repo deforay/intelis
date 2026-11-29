@@ -13,6 +13,8 @@ use App\Services\DatabaseService;
 use App\Services\SecurityService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
+use App\Exceptions\RedirectException;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -28,13 +30,12 @@ $general = ContainerRegistry::get(CommonService::class);
 /** @var BatchService $batchService */
 $batchService = ContainerRegistry::get(BatchService::class);
 
-$testTable = "form_vl";
-$testTablePrimaryKey = "vl_sample_id";
+$testType = (string) ($_POST['type'] ?? 'vl');
+$testTable = TestsService::getTestTableName($testType);
+$testTablePrimaryKey = TestsService::getPrimaryColumn($testType);
 
-if (isset($_POST['type'])) {
-    $testTable = TestsService::getTestTableName($_POST['type']);
-    $testTablePrimaryKey = TestsService::getPrimaryColumn($_POST['type']);
-}
+/** @var SampleAccessService $sampleAccess */
+$sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
 $instrumentId = $_POST['platform'] ?? ($_POST['machine'] ?? null);
 
@@ -44,10 +45,20 @@ if (!empty($_POST['batchedSamples'])) {
 
 $tableName1 = "batch_details";
 try {
+    // The sample ids are posted. Every one must be a sample the user may
+    // change: their facilities and, in cloud-LIS, their lab. Checked before
+    // anything is written.
+    $sampleAccess->assertCanChangeAll($testType, array_merge(
+        (array) ($_POST['batchedSamples'] ?? []),
+        (array) ($_POST['unbatchedSamples'] ?? [])
+    ));
 
     if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== "") {
         if (!empty($_POST['batchId'])) {
             $id = intval($_POST['batchId']);
+            // The batch id is posted too. The save empties the batch and fills it
+            // again, so every sample now in it must be the user's to change.
+            $ownSampleIds = $sampleAccess->batchSamplesTheUserMayChange($testType, $id);
             $previousBatch = $db->rawQueryOne("SELECT * FROM batch_details WHERE batch_id = ?", [$id]) ?: [];
             $previousBatchCode = trim((string) ($previousBatch['batch_code'] ?? ''));
 
@@ -82,8 +93,10 @@ try {
             $db->where('batch_id', $id);
             $db->update($tableName1, $data);
             if ($id > 0) {
-                $db->where('sample_batch_id', $id);
-                $db->update($testTable, ['sample_batch_id' => null]);
+                if ($ownSampleIds !== []) {
+                    $db->whereIn($testTablePrimaryKey, $ownSampleIds);
+                    $db->update($testTable, ['sample_batch_id' => null]);
+                }
 
 
                 $selectedSamples = $_POST['batchedSamples'] ?? [];
@@ -96,10 +109,11 @@ try {
                     }
                 }
 
-                $uniqueSampleIds = array_unique($selectedSamples);
-
-                $db->where($testTablePrimaryKey, $uniqueSampleIds, "IN");
-                $db->update($testTable, ['sample_batch_id' => $id]);
+                $uniqueSampleIds = array_values(array_unique(array_map('intval', $selectedSamples)));
+                if ($uniqueSampleIds !== []) {
+                    $db->whereIn($testTablePrimaryKey, $uniqueSampleIds);
+                    $db->update($testTable, ['sample_batch_id' => $id]);
+                }
 
                 // Pools are named after the batch code, so a new code drops the pools
                 // that have no result yet. Saving the positions pools the batch again.
@@ -140,8 +154,8 @@ try {
 
             $selectedSamples = $_POST['batchedSamples'] ?? [];
             if ($lastId > 0 && !empty($selectedSamples)) {
-                $uniqueSampleIds = array_unique($selectedSamples);
-                $db->where($testTablePrimaryKey, $uniqueSampleIds, "IN");
+                $uniqueSampleIds = array_values(array_unique(array_map('intval', $selectedSamples)));
+                $db->whereIn($testTablePrimaryKey, $uniqueSampleIds);
                 $db->update($testTable, ['sample_batch_id' => $lastId]);
                 MiscUtility::redirect("add-batch-position.php?type=" . $_POST['type'] . "&id=" . base64_encode($lastId) . "&position=" . $_POST['positions']);
             } else {
@@ -150,6 +164,10 @@ try {
         }
     }
 } catch (Throwable $e) {
+    // A redirect above, or a refusal such as a sample of another lab: not an error.
+    if ($e instanceof RedirectException || ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500)) {
+        throw $e;
+    }
     LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [
         'last_db_query' => $db->getLastQuery(),
         'last_db_error' => $db->getLastError(),

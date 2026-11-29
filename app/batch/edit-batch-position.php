@@ -7,6 +7,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -21,6 +22,14 @@ $batchService = ContainerRegistry::get(BatchService::class);
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
+// The batch id is in the link: every sample in the batch must be the user's to change.
+$ownBatchSampleIds = [];
+if (!empty($_GET['type'])) {
+    $ownBatchSampleIds = ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange(
+        (string) $_GET['type'],
+        (int) base64_decode((string) ($_GET['id'] ?? ''))
+    );
+}
 
 $type = $_GET['type'];
 $testType = $_GET['type'];
@@ -72,13 +81,13 @@ $sortBy = $sby ?? 'sampleCode';
 $sortType = $batchService->getSortType($stype);
 
 $orderBy = $batchService->getOrderBy($sortBy, $sortType);
-$samplesResult = $batchService->getSamplesByBatchId($table, $primaryKeyColumn, $patientIdColumn, $id, $orderBy);
+$samplesResult = $batchService->getSamplesByBatchId($table, $primaryKeyColumn, $patientIdColumn, $id, $orderBy, $ownBatchSampleIds);
 
 $samplesCount = count($samplesResult);
 $configControl = $batchService->getConfigControl($batchInfo['machine']);
 $prevBatchControlNames = $batchService->getPreviousBatchControlNames($batchInfo['machine']);
 $batchControlNames = $batchService->getBatchControlNames($batchInfo, $prevBatchControlNames);
-$content = $batchService->generateContent($samplesResult, $batchInfo, $batchControlNames, $configControl, $samplesCount, $table, $primaryKeyColumn, $patientIdColumn, $testType, $orderBy, $id);
+$content = $batchService->generateContent($samplesResult, $batchInfo, $batchControlNames, $configControl, $samplesCount, $table, $primaryKeyColumn, $patientIdColumn, $testType, $orderBy, $id, $ownBatchSampleIds);
 //echo '<pre>'; print_r($samplesResult); die;
 ?>
 

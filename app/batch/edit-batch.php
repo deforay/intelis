@@ -8,6 +8,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 
 // Sanitized values from $request object
@@ -15,6 +16,12 @@ use App\Registries\ContainerRegistry;
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 $id = isset($_GET['id']) ? base64_decode((string) $_GET['id']) : null;
+// The batch id is in the link: every sample in the batch must be the user's to change.
+$ownBatchSampleIds = [];
+if (!empty($_GET['type'])) {
+    $ownBatchSampleIds = ContainerRegistry::get(SampleAccessService::class)
+        ->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
+}
 
 
 if (empty($_GET['type'])) {
@@ -64,6 +71,16 @@ if (!empty($batchInfo[0]['batch_attributes'])) {
 	$sortBy = $batchAttribute->sort_by;
 	$sortType = $batchAttribute->sort_type;
 }
+// The samples that can be added: the user's facilities and lab, as in the
+// sample picker (get-samples-batch.php).
+$candidateScope = '';
+if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+    $mappedFacilities = array_map('intval', explode(',', (string) $_SESSION['facilityMap']));
+    $candidateScope .= " AND vl.facility_id IN (" . implode(',', $mappedFacilities) . ")";
+}
+if ($labScope = $general->labScopeWhere('vl')) {
+    $candidateScope .= " AND $labScope";
+}
 $bQuery = "(SELECT vl.sample_code,vl.sample_batch_id,
                     vl.$refPrimaryColumn,vl.$patientIdColumn,vl.facility_id,
                     vl.$resultColumn,vl.result_status,vl.lab_assigned_code,
@@ -77,7 +94,9 @@ $bQuery = "(SELECT vl.sample_code,vl.sample_batch_id,
                                 OR vl.reason_for_sample_rejection =''
                                 OR vl.reason_for_sample_rejection = 0)
                     AND vl.sample_code NOT LIKE ''
-                    AND vl.sample_batch_id = ?";
+                    AND vl.sample_batch_id = ?"
+    // Only the batch samples the user may change: another lab's stay unseen.
+    . " AND vl.$refPrimaryColumn IN (" . implode(',', array_merge([0], $ownBatchSampleIds)) . ")";
 
 /* if ($testType == 'generic-tests') {
 	$bQuery .= " AND vl.test_type = ?";
@@ -100,6 +119,7 @@ $bQuery .= ") UNION
                                 OR vl.reason_for_sample_rejection = 0)
                         AND (vl.$resultColumn is NULL or vl.$resultColumn = '')
                         AND vl.sample_code!=''
+                        $candidateScope
                         ORDER BY vl.last_modified_datetime ASC)";
 $result = $db->rawQuery($bQuery, [$id]);
 $testPlatformResult = $general->getTestingPlatforms($testType, scopeToLab: true);

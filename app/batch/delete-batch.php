@@ -7,6 +7,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -27,6 +28,9 @@ if (!isset($_POST['type']) || in_array(trim((string) $_POST['type']), ['', '0'],
     $testTablePrimaryKey = TestsService::getPrimaryColumn($_POST['type']);
 
     $batchId = base64_decode((string) $_POST['id']);
+    // The batch id is posted. Deleting a batch takes every sample out of it, so
+    // every sample in it must be the user's to change.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeBatch((string) $_POST['type'], (int) $batchId);
 
     // Pools that are not fixed go with the batch. A batch whose pools are fixed is
     // not deleted: its cartridges may be in the analyzer, and a new batch could

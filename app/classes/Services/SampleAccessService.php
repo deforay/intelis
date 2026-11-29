@@ -142,6 +142,125 @@ final class SampleAccessService
     }
 
     /**
+     * The samples in this batch, after checking the user may change every one.
+     * A batch has no lab of its own: it is the lab's whose samples are in it. A
+     * batch can also hold a sample a second lab may see: one referred to it, or
+     * one with no lab yet. Letting that lab in on such a sample would let it
+     * rename the batch, change its positions and TB pools, and print it. So the
+     * user must be able to change every sample in the batch.
+     *
+     * Stops when the batch is of another test type, or holds a sample the user
+     * may not change. A batch that does not exist, or is empty, passes.
+     *
+     * @return list<int>
+     * @throws SystemException 403
+     */
+    public function batchSamplesTheUserMayChange(string $testType, int $batchId): array
+    {
+        [$samples, $own] = $this->batchSamples($testType, $batchId);
+        if (count($own) !== count($samples)) {
+            throw new SystemException(_translate('This batch has samples of another lab'), 403);
+        }
+        return $own;
+    }
+
+    /**
+     * SQL that is true for a sample row the user may not change, or '' when
+     * the user may change every sample. The list form of assertCanOpen(), so a
+     * list of batches shows only batches the batch pages then open.
+     *
+     * @param string $alias the sample table's alias in the query
+     */
+    public function cannotChangeSampleSql(string $testType, string $alias): string
+    {
+        $out = [];
+        // The same tests, in the same order, as CommonService::assertFacilityAllowed().
+        $facilityMap = $_SESSION['facilityMap'] ?? '';
+        if (
+            !$this->general->isLISInstance()
+            && (int) ($_SESSION['roleId'] ?? 0) !== 1
+            && $this->general->isSTSInstance()
+            && !empty($facilityMap)
+        ) {
+            $facilities = implode(',', array_map('intval', explode(',', (string) $facilityMap)));
+            // COALESCE throughout: a NULL would make the whole condition NULL, not true.
+            $out[] = "(COALESCE($alias.facility_id, 0) > 0 AND $alias.facility_id NOT IN ($facilities))";
+        }
+        if ($this->general->isCloudLisNonAdmin()) {
+            $labId = (int) ($_SESSION['labId'] ?? 0);
+            if ($labId <= 0) {
+                return '1=1';
+            }
+            $own = ["COALESCE($alias.lab_id, 0) IN (0, $labId)"];
+            if (in_array(TestsService::getTestTableName($testType), ['form_tb', 'form_generic'], true)) {
+                $own[] = "COALESCE($alias.referred_to_lab_id, 0) = $labId";
+                $own[] = "COALESCE($alias.referred_by_lab_id, 0) = $labId";
+            }
+            $out[] = 'NOT (' . implode(' OR ', $own) . ')';
+        }
+        return $out === [] ? '' : '(' . implode(' OR ', $out) . ')';
+    }
+
+    /**
+     * Stops unless the user may change every sample in this batch.
+     *
+     * @throws SystemException 403
+     */
+    public function assertCanChangeBatch(string $testType, int $batchId): void
+    {
+        $this->batchSamplesTheUserMayChange($testType, $batchId);
+    }
+
+    /**
+     * The batch's samples, and the ids of those the user may change.
+     *
+     * @return array{list<array<string, mixed>>, list<int>}
+     * @throws SystemException 403 when the batch is of another test type
+     */
+    private function batchSamples(string $testType, int $batchId): array
+    {
+        if ($batchId <= 0) {
+            return [[], []];
+        }
+        $batch = $this->db->rawQueryOne('SELECT test_type FROM batch_details WHERE batch_id = ?', [$batchId]);
+        if (empty($batch)) {
+            return [[], []];
+        }
+        $batchType = trim((string) ($batch['test_type'] ?? ''));
+        if ($batchType !== '' && $batchType !== $testType) {
+            throw new SystemException(_translate('This batch is of another test type'), 403);
+        }
+        $table = TestsService::getTestTableName($testType);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        // sample_batch_id is a text column: a number would not use its index.
+        $samples = $this->db->rawQuery(
+            "SELECT * FROM $table WHERE sample_batch_id = ?",
+            [(string) $batchId]
+        ) ?: [];
+        $own = [];
+        foreach ($samples as $sample) {
+            if ($this->canOpen($sample)) {
+                $own[] = (int) $sample[$primaryKey];
+            }
+        }
+        return [$samples, $own];
+    }
+
+    /** @param array<string, mixed> $sample */
+    private function canOpen(array $sample): bool
+    {
+        try {
+            $this->assertCanOpen($sample);
+            return true;
+        } catch (SystemException $e) {
+            if ((int) $e->getCode() === 403) {
+                return false;
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Records a row the add page reserved for this session (insertSample), so
      * the add save can fill in that row and no other. Keeps the latest
      * RESERVATIONS_KEPT ids per test type: one for each add page opened.
@@ -154,7 +273,8 @@ final class SampleAccessService
         $ids = $_SESSION[self::RESERVATIONS][$testType] ?? [];
         $ids = is_array($ids) ? array_values(array_filter($ids, 'is_int')) : [];
         $ids[] = $sampleId;
-        $_SESSION[self::RESERVATIONS][$testType] = array_slice(array_values(array_unique($ids)), -self::RESERVATIONS_KEPT);
+        $kept = array_slice(array_values(array_unique($ids)), -self::RESERVATIONS_KEPT);
+        $_SESSION[self::RESERVATIONS][$testType] = $kept;
     }
 
     /**

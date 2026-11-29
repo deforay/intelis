@@ -12,6 +12,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -40,6 +41,9 @@ $id = MiscUtility::desqid((string) $_GET['id']);
 if (empty($id) || !is_numeric($id)) {
     throw new SystemException(_translate('Invalid Batch'), 500);
 }
+// The batch id is in the link: every sample in the batch must be the user's.
+// Printing marks the batch, and a TB batch's pools, as printed.
+ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
 
 $testTableData = TestsService::getAllData($_GET['type']);
 
@@ -229,7 +233,7 @@ if (!empty($id)) {
                                                     $patientLastName
                                                     FROM
                                                     $table
-                                                    WHERE $primaryKey = ?";
+                                                    WHERE $primaryKey = ? AND sample_batch_id = ?";
                         } else {
                             $sampleQuery = "SELECT sample_code,
                                                     remote_sample_code,
@@ -246,10 +250,11 @@ if (!empty($id)) {
                                                     $patientLastName
                                                     FROM
                                                     $table
-                                                    WHERE $primaryKey =?";
+                                                    WHERE $primaryKey = ? AND sample_batch_id = ?";
                         }
 
-                        $sampleResult = $db->rawQuery($sampleQuery, [$xplodJsonToArray[1]]);
+                        // Only a sample in this batch: the saved order names samples by id.
+                        $sampleResult = $db->rawQuery($sampleQuery, [$xplodJsonToArray[1], (string) $id]);
 
                         $lotDetails = '';
                         $lotExpirationDate = '';
@@ -326,7 +331,7 @@ if (!empty($id)) {
                                             $patientFirstName,
                                             $patientLastName
                                             FROM $table
-                                            WHERE $primaryKey =?";
+                                            WHERE $primaryKey = ? AND sample_batch_id = ?";
                         } else {
                             $sampleQuery = "SELECT sample_code,
                                                 remote_sample_code,
@@ -340,10 +345,11 @@ if (!empty($id)) {
                                                 $patientFirstName,
                                                 $patientLastName
                                                 FROM $table
-                                                WHERE $primaryKey =?";
+                                                WHERE $primaryKey = ? AND sample_batch_id = ?";
                         }
 
-                        $sampleResult = $db->rawQuery($sampleQuery, [$xplodJsonToArray[1]]);
+                        // Only a sample in this batch: the saved order names samples by id.
+                        $sampleResult = $db->rawQuery($sampleQuery, [$xplodJsonToArray[1], (string) $id]);
 
                         $lotDetails = '';
                         $lotExpirationDate = '';
