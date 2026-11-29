@@ -83,6 +83,11 @@ try {
     }
 
     $token = $stsTokensService->createToken($labId);
+    if ($token === '') {
+        // No lab with this id on this STS. Answer with an error, so the lab
+        // keeps the token it holds instead of saving an empty one.
+        throw new SystemException("No lab with id $labId on this STS", 404);
+    }
 
     $payload = [
         'status' => 'success',

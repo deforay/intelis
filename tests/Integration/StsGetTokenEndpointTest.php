@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Exceptions\SystemException;
+use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
+use App\Services\STS\TokensService;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Factory\StreamFactory;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * A lab renewing its STS token (remote/v2/get-token.php), driven the way the
+ * app runs it. A lab proves who it is with the token it holds, expired or not,
+ * and gets a fresh one. After that the old token no longer syncs.
+ *
+ * One drive per test: the handler uses require_once.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class StsGetTokenEndpointTest extends TestCase
+{
+    private const LAB = 11;
+
+    private bool $booted = false;
+
+    protected function tearDown(): void
+    {
+        if ($this->booted) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    private function boot(string $token, string $expiry): void
+    {
+        if (!getenv('INTELIS_TEST_DB_HOST') || !getenv('INTELIS_TEST_DB_USER')) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        require_once ROOT_PATH . '/app/system/version.php';
+        $database = TestRun::database('intelis_sts_get_token_endpoint_test');
+        if (!defined('SYSTEM_CONFIG')) {
+            define('SYSTEM_CONFIG', ['database' => ['db' => $database], 'sts' => ['api_key' => 'test-sts-key']]);
+        }
+        $db = LegacyAppHarness::boot($database, [
+            'system_config', 'global_config', 's_vlsm_instance', 'facility_details', 'track_api_requests',
+            'roles', 'user_details',
+        ]);
+        $this->booted = true;
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'sts-instance']);
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->insert('facility_details', [
+            'facility_id' => self::LAB, 'facility_name' => 'Lab Eleven', 'facility_type' => 2, 'status' => 'active',
+            'sts_token' => $token, 'sts_token_expiry' => $expiry,
+        ]);
+    }
+
+    /** @return array{0: int, 1: mixed} status and decoded body */
+    private static function drive(int $labId, array $headers): array
+    {
+        $_SERVER['HTTP_HOST'] = 'tests.local';
+        $_SERVER['REQUEST_URI'] = '/remote/v2/get-token.php';
+        $request = (new ServerRequestFactory())
+            ->createServerRequest('POST', '/remote/v2/get-token.php')
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId])));
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $response = $handler->handle($request);
+        } catch (SystemException $e) {
+            return [(int) $e->getCode(), null];
+        }
+        return [$response->getStatusCode(), json_decode((string) $response->getBody(), true)];
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabWithAnExpiredTokenRenewsItAndTheOldOneStopsWorking(): void
+    {
+        $this->boot('old-token', '2026-01-01 00:00:00');
+
+        // The lab proves who it is with the expired token it holds.
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'old-token']);
+
+        self::assertSame(200, $status);
+        self::assertSame('success', $body['status']);
+        self::assertNotSame('old-token', $body['token'], 'step 1: the lab gets a new token');
+        $tokens = ContainerRegistry::get(TokensService::class);
+        self::assertTrue($tokens->validateToken($body['token'], self::LAB), 'step 2: it syncs with the new token');
+        self::assertFalse($tokens->validateToken('old-token', self::LAB), 'step 3: the old token is refused');
+        self::assertTrue($tokens->validateToken($body['token'], self::LAB), 'step 4: that refusal left the new one');
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabCannotRenewWithAnotherLabsOrAMadeUpToken(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'made-up-token']);
+
+        self::assertNotSame(200, $status, 'no possession proof and no API key');
+        self::assertNotSame('success', $body['status'] ?? null);
+        $stored = LegacyAppHarness::db()
+            ->rawQueryOne('SELECT sts_token FROM facility_details WHERE facility_id = ?', [self::LAB]);
+        self::assertSame('lab-11-token', $stored['sts_token'], 'the stored token is untouched');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnUnknownLabGetsAnErrorNotAnEmptyToken(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $body] = self::drive(99, ['X-API-Key' => 'test-sts-key']);
+
+        // 404, not 401: the key was accepted, and the lab is what is missing.
+        self::assertSame(404, $status);
+        self::assertNotSame('success', $body['status'] ?? null);
+    }
+}

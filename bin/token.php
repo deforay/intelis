@@ -106,14 +106,19 @@ try {
         $response = JsonUtility::decodeJson($jsonResponse);
 
         // Handle the response
-        if (!empty($response['status']) && $response['status'] === 'success') {
+        $newToken = trim((string) ($response['token'] ?? ''));
+        if (($response['status'] ?? '') === 'success' && $newToken !== '') {
             // The first characters are enough to tell tokens apart; the rest stays
             // off the screen, out of terminal scrollback and screenshots.
-            $io->success('STS token created: ' . substr((string) $response['token'], 0, 8) . '…');
-            $data['sts_token'] = $response['token'];
+            $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
+            $data['sts_token'] = $newToken;
             $db->update('s_vlsm_instance', $data);
         } else {
-            $io->error("Could not get an STS token: " . (implode(" | ", $response['error']) ?? 'Unknown error'));
+            // An answer without a token never replaces the token this lab holds.
+            // The STS sends its error as text, or as a list from older versions.
+            $error = implode(' | ', array_map('strval', (array) ($response['error'] ?? [])))
+                ?: _translate('no token was sent');
+            $io->error(_translate('Could not get an STS token:') . ' ' . $error);
         }
     }
 } catch (Throwable $e) {

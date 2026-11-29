@@ -25,34 +25,45 @@ final class TokensService
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
     }
 
+    /**
+     * The lab's STS token: the stored one while it is still valid, else a new one.
+     *
+     * A lab can ask for a token from several requests at once. Each one that
+     * finds the token expired mints a new one, and the last to write would
+     * replace a token an earlier request had already handed to the lab, which
+     * the lab's next sync would then be refused with. So the new token is
+     * written only while the stored one is still the one that was read. A
+     * request that loses returns the token the winner stored.
+     */
     public function createToken(int $facilityId, int $expiryInDays = 90): string
     {
-        // Calculate the new expiry time
         $tokenExpiry = date('Y-m-d H:i:s', strtotime("+$expiryInDays days"));
 
-        // Check if a token already exists and if it is expired
-        $this->db->where('facility_id', $facilityId);
+        $this->db->whereEq('facility_id', $facilityId);
         $existingTokenData = $this->db->getOne($this->facilitiesTable, ['sts_token', 'sts_token_expiry']);
+        $storedToken = (string) ($existingTokenData['sts_token'] ?? '');
 
-        if ($existingTokenData && strtotime((string) $existingTokenData['sts_token_expiry']) > time()) {
-            // Token exists and is still valid, so return it without updating
-            return $existingTokenData['sts_token'];
+        if ($storedToken !== '' && strtotime((string) $existingTokenData['sts_token_expiry']) > time()) {
+            return $storedToken;
         }
 
-        // Token does not exist or has expired; generate a new token
         $token = ApiService::generateAuthToken('sts');
 
-        // Update the database with the new token and expiry time
-        $this->db->where('facility_id', $facilityId);
-        $this->db->update(
-            $this->facilitiesTable,
-            [
-                'sts_token' => $token,
-                'sts_token_expiry' => $tokenExpiry,
-            ]
-        );
+        $this->db->whereEq('facility_id', $facilityId);
+        if ($storedToken === '') {
+            $this->db->whereRaw("sts_token IS NULL OR sts_token = ''");
+        } else {
+            $this->db->whereEq('sts_token', $storedToken);
+        }
+        $this->db->update($this->facilitiesTable, ['sts_token' => $token, 'sts_token_expiry' => $tokenExpiry]);
+        if ($this->db->count > 0) {
+            return $token;
+        }
 
-        return $token;
+        // Another request stored a token first, or there is no such lab.
+        $this->db->whereEq('facility_id', $facilityId);
+        $current = $this->db->getOne($this->facilitiesTable, ['sts_token']);
+        return (string) ($current['sts_token'] ?? '');
     }
 
 
@@ -68,7 +79,7 @@ final class TokensService
         if (empty($token) || $facilityId <= 0) {
             return false;
         }
-        $this->db->where('facility_id', $facilityId);
+        $this->db->whereEq('facility_id', $facilityId);
         $result = $this->db->getOne($this->facilitiesTable, ['sts_token']);
 
         return $result
@@ -90,7 +101,7 @@ final class TokensService
             return false;
         }
 
-        $this->db->where('facility_id', $facilityId);
+        $this->db->whereEq('facility_id', $facilityId);
         $result = $this->db->getOne($this->facilitiesTable, ['facility_name', 'sts_token', 'sts_token_expiry']);
 
         if (empty($result)) {
@@ -142,7 +153,7 @@ final class TokensService
     private function describeFacility(int $facilityId, ?string $facilityName = null): string
     {
         if ($facilityName === null) {
-            $this->db->where('facility_id', $facilityId);
+            $this->db->whereEq('facility_id', $facilityId);
             $row = $this->db->getOne($this->facilitiesTable, ['facility_name']);
             $facilityName = $row['facility_name'] ?? null;
         }
