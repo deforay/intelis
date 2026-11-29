@@ -136,8 +136,8 @@ final class TbTestsService
             ];
 
             if ($isSaved) {
-                $this->db->where('tb_test_id', (int) $testId);
-                $this->db->where('tb_id', $tbId);
+                $this->db->whereEq('tb_test_id', (int) $testId);
+                $this->db->whereEq('tb_id', $tbId);
                 $written = $this->db->update('tb_tests', $row);
                 $kept[$testId] = true;
             } else {
@@ -153,8 +153,8 @@ final class TbTestsService
             if (!isset($existing[$testId]) || isset($kept[$testId])) {
                 continue;
             }
-            $this->db->where('tb_test_id', (int) $testId);
-            $this->db->where('tb_id', $tbId);
+            $this->db->whereEq('tb_test_id', (int) $testId);
+            $this->db->whereEq('tb_id', $tbId);
             if (!$this->db->delete('tb_tests')) {
                 throw new RuntimeException("Could not delete test $testId on TB sample $tbId");
             }
@@ -268,13 +268,13 @@ final class TbTestsService
                     'updated_datetime' => DateUtility::getCurrentDateTime(),
                 ]);
             } elseif ($result === '' && $actualNo === '') {
-                $this->db->where('tb_test_id', (int) $row['tb_test_id']);
+                $this->db->whereEq('tb_test_id', (int) $row['tb_test_id']);
                 $written = $this->db->delete('tb_tests');
             } elseif (
                 $result !== (string) ($row['test_result'] ?? '')
                 || $actualNo !== (string) ($row['actual_no'] ?? '')
             ) {
-                $this->db->where('tb_test_id', (int) $row['tb_test_id']);
+                $this->db->whereEq('tb_test_id', (int) $row['tb_test_id']);
                 $written = $this->db->update('tb_tests', [
                     // A row the lab changed is the lab's.
                     'lab_id' => $row['lab_id'] ?? $newRowLabId,
@@ -432,11 +432,14 @@ final class TbTestsService
                     throw new RuntimeException('Could not save a TB test: ' . $this->db->getLastError());
                 }
             } elseif ((string) $match['test_result'] !== $test['result']) {
-                $this->db->where('tb_test_id', $match['tb_test_id']);
-                $this->db->update('tb_tests', [
+                $this->db->whereEq('tb_test_id', (int) $match['tb_test_id']);
+                $written = $this->db->update('tb_tests', [
                     'test_result' => $test['result'],
                     'updated_datetime' => DateUtility::getCurrentDateTime(),
                 ]);
+                if (!$written) {
+                    throw new RuntimeException('Could not save a TB test: ' . $this->db->getLastError());
+                }
             }
         }
     }
