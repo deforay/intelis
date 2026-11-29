@@ -9,6 +9,8 @@ use App\Services\BulkResultStatusService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
+use App\Services\SampleAccessService;
 use App\Utilities\SampleStatusUtility;
 
 /** @var DatabaseService $db */
@@ -29,6 +31,11 @@ try {
     $_POST = _sanitizeInput($request->getParsedBody());
 
     $id = explode(",", (string) $_POST['id']);
+
+    // The ids are posted. The user must be allowed to change each sample: the
+    // user's facilities and, in cloud-LIS, the user's lab. All are checked
+    // before any is changed.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('eid', $id);
     $counter = count($id);
     $skippedSampleCodes = [];
     $statusUpdated = 0;
@@ -93,6 +100,10 @@ try {
 
     $bulkCompleted = true;
 } catch (Throwable $e) {
+    // A refusal, such as a sample of another lab, is answered as one, not as a failure.
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
+    }
     LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
     LoggerUtility::logError($e->getMessage(), [
         'file' => $e->getFile(),

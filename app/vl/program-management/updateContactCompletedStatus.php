@@ -5,6 +5,8 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
+use App\Services\SampleAccessService;
 use App\Services\DatabaseService;
 
 /** @var DatabaseService $db */
@@ -21,11 +23,17 @@ $_POST = _sanitizeInput($request->getParsedBody());
 $tableName = "form_vl";
 try {
     $id = $_POST['id'];
+    // The id is posted: the user's facilities and, in cloud-LIS, the user's lab.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('vl', (int) $id);
     $status = ['contact_complete_status' => $_POST['value']];
     $db->where('vl_sample_id', $id);
     $db->update($tableName, $status);
     $result = $id;
 } catch (Throwable $exc) {
+    // A refusal, such as a sample of another lab, is answered as one, not as a failure.
+    if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+        throw $exc;
+    }
     LoggerUtility::log("error", $exc->getMessage(), [
         'file' => $exc->getFile(),
         'line' => $exc->getLine(),

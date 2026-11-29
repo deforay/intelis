@@ -17,9 +17,13 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 use Throwable;
 
+use const SAMPLE_STATUS\ACCEPTED;
+use const SAMPLE_STATUS\ON_HOLD;
+use const SAMPLE_STATUS\TEST_FAILED;
+
 /**
- * A cloud-LIS operator saves a request edit or a result only for a sample of
- * their own lab. The edit and result pages refused another lab's sample when
+ * A cloud-LIS operator saves a request edit, a result or a status change only
+ * for a sample of their own lab. The edit and result pages refused another lab's sample when
  * opened, but their save handlers checked only the facility. An operator with
  * every facility, posting another lab's sample id, saved over that lab's sample.
  *
@@ -72,8 +76,8 @@ final class SampleChangeLabScopeTest extends TestCase
         ]);
         $db->rawQuery(
             "INSERT INTO r_sample_status (status_id, status_name) VALUES
-                (4, 'Rejected'), (6, 'Received at lab'), (7, 'Accepted'), (8, 'Awaiting Approval'),
-                (9, 'Received at clinic')"
+                (1, 'On hold'), (2, 'Lost'), (4, 'Rejected'), (5, 'Failed'), (6, 'Received at lab'),
+                (7, 'Accepted'), (8, 'Awaiting Approval'), (9, 'Received at clinic')"
         );
         foreach ([self::LAB, self::OTHER_LAB] as $lab) {
             $db->insert('facility_details', [
@@ -391,6 +395,131 @@ final class SampleChangeLabScopeTest extends TestCase
 
         self::assertSame(403, $refusal?->getCode(), 'refused as forbidden, not as a failed save');
         self::assertEquals($before, self::row($testType, $id), 'the sample is not changed');
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function statusEndpoints(): iterable
+    {
+        yield 'vl' => ['vl', '/vl/results/updateTestStatus.php'];
+        yield 'cd4 approval' => ['cd4', '/cd4/results/updateTestStatus.php'];
+        yield 'cd4 status' => ['cd4', '/cd4/results/update-status.php'];
+        yield 'eid' => ['eid', '/eid/results/update-status.php'];
+        yield 'covid19' => ['covid19', '/covid-19/results/update-status.php'];
+        yield 'hepatitis' => ['hepatitis', '/hepatitis/results/update-status.php'];
+        yield 'tb' => ['tb', '/tb/results/update-status.php'];
+        yield 'generic-tests' => ['generic-tests', '/generic-tests/results/update-test-status.php'];
+    }
+
+    /**
+     * A selection with one sample of another lab is refused whole: the user's
+     * own sample in it is not changed either, so nothing is half done.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('statusEndpoints')]
+    public function testABulkStatusChangeWithAnotherLabsSampleChangesNothing(string $testType, string $path): void
+    {
+        $own = self::seed($testType, self::LAB);
+        $theirs = self::seed($testType, self::OTHER_LAB);
+        $ownBefore = self::row($testType, $own);
+        $theirsBefore = self::row($testType, $theirs);
+        self::signIn();
+
+        $refusal = self::drive($path, ['id' => "$own,$theirs", 'status' => (string) ON_HOLD]);
+
+        self::assertSame(403, $refusal?->getCode(), 'refused as forbidden');
+        self::assertEquals($theirsBefore, self::row($testType, $theirs), "the other lab's sample is not changed");
+        self::assertEquals($ownBefore, self::row($testType, $own), 'the own sample is not changed either');
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('statusEndpoints')]
+    public function testABulkStatusChangeOfTheOperatorsOwnSamplesGoesThrough(string $testType, string $path): void
+    {
+        $first = self::seed($testType, self::LAB);
+        $second = self::seed($testType, self::LAB);
+        self::signIn();
+
+        self::assertNull(self::drive($path, ['id' => "$first,$second", 'status' => (string) ON_HOLD]));
+
+        self::assertSame(ON_HOLD, (int) self::row($testType, $first)['result_status']);
+        self::assertSame(ON_HOLD, (int) self::row($testType, $second)['result_status']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAcceptingFailedResultsRefusesASelectionWithAnotherLabsSample(): void
+    {
+        $failed = ['result_status' => TEST_FAILED, 'result' => '1200'];
+        $own = self::seed('vl', self::LAB, $failed);
+        $theirs = self::seed('vl', self::OTHER_LAB, $failed);
+        self::signIn();
+        $_SESSION['privileges'] = ['/vl/requests/editVlRequest.php' => 'yes'];
+
+        $refusal = self::drive('/vl/results/accept-failed-result.php', [
+            'bulkIds' => 'true', 'vlId' => [(string) $own, (string) $theirs],
+        ]);
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertSame(TEST_FAILED, (int) self::row('vl', $theirs)['result_status']);
+        self::assertSame(TEST_FAILED, (int) self::row('vl', $own)['result_status']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAcceptingTheOperatorsOwnFailedResultGoesThrough(): void
+    {
+        $own = self::seed('vl', self::LAB, ['result_status' => TEST_FAILED, 'result' => '1200']);
+        self::signIn();
+        $_SESSION['privileges'] = ['/vl/requests/editVlRequest.php' => 'yes'];
+
+        $refusal = self::drive('/vl/results/accept-failed-result.php', [
+            'bulkIds' => 'true', 'vlId' => [(string) $own],
+        ]);
+
+        self::assertNull($refusal);
+        self::assertSame(ACCEPTED, (int) self::row('vl', $own)['result_status']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheContactStatusOfAnotherLabsSampleIsNotChanged(): void
+    {
+        $theirs = self::seed('vl', self::OTHER_LAB, ['contact_complete_status' => 'no']);
+        self::signIn();
+
+        $refusal = self::drive('/vl/program-management/updateContactCompletedStatus.php', [
+            'id' => (string) $theirs, 'value' => 'yes',
+        ]);
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertSame('no', self::row('vl', $theirs)['contact_complete_status']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheContactStatusOfTheOperatorsOwnSampleIsChanged(): void
+    {
+        $own = self::seed('vl', self::LAB, ['contact_complete_status' => 'no']);
+        self::signIn();
+
+        $refusal = self::drive('/vl/program-management/updateContactCompletedStatus.php', [
+            'id' => (string) $own, 'value' => 'yes',
+        ]);
+
+        self::assertNull($refusal);
+        self::assertSame('yes', self::row('vl', $own)['contact_complete_status']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testACovid19ConfirmatoryResultForAnotherLabsSampleIsRefused(): void
+    {
+        $theirs = self::seed('covid19', self::OTHER_LAB, ['result' => 'negative']);
+        self::signIn();
+
+        $refusal = self::drive('/covid-19/results/update-record-confirmatory-tests-helper.php', [
+            'covid19SampleId' => (string) $theirs, 'labId' => (string) self::LAB, 'result' => 'positive',
+            'isSampleRejected' => 'no',
+        ]);
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertSame('negative', self::row('covid19', $theirs)['result']);
+        self::assertSame(self::OTHER_LAB, (int) self::row('covid19', $theirs)['lab_id']);
     }
 
     public function testASampleWithNoLabYetCanBeChanged(): void
