@@ -24,7 +24,9 @@ $testTableName = 'covid19_tests';
 try {
 	// The sample id is posted, so the save checks it again: the user's
 	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
-	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', (int) ($_POST['covid19SampleId'] ?? 0));
+	// Read as a number, as the check reads it: anything else matches no sample.
+	$sampleId = is_scalar($_POST['covid19SampleId'] ?? null) ? (int) $_POST['covid19SampleId'] : 0;
+	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', $sampleId);
 	// Acting as a LIS, the testing lab is this install's own lab, as in the other result saves.
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
 
@@ -45,7 +47,7 @@ try {
 		'last_modified_datetime' => DateUtility::getCurrentDateTime()
 	];
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', $sampleId);
 	$getPrevResult = $db->getOne($tableName);
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
@@ -75,7 +77,7 @@ try {
 		foreach ($deleteRows as $delete) {
 			// A test id from the post changes a test of this sample only.
 			$db->whereEq('test_id', (int) base64_decode($delete));
-			$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
+			$db->whereEq('covid19_id', $sampleId);
 			$id = $db->delete($testTableName);
 		}
 	}
@@ -86,7 +88,7 @@ try {
 				if (isset($_POST['testId'][$testKey]) && $_POST['testId'][$testKey] != '') {
 					// A test id from the post changes a test of this sample only.
 					$db->whereEq('test_id', (int) base64_decode((string) $_POST['testId'][$testKey]));
-					$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
+					$db->whereEq('covid19_id', $sampleId);
 					$db->update($testTableName, $covid19TestData);
 				} else {
 					$db->insert($testTableName, $covid19TestData);
@@ -97,11 +99,11 @@ try {
 			}
 		}
 	} else {
-		$db->where('covid19_id', $_POST['covid19SampleId']);
+		$db->whereEq('covid19_id', $sampleId);
 		$id = $db->delete($testTableName);
 		$covid19Data['sample_tested_datetime'] = null;
 	}
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', $sampleId);
 	$id = $db->update($tableName, $covid19Data);
 
 	$_SESSION['alertMsg'] = "Covid-19 result updated successfully";

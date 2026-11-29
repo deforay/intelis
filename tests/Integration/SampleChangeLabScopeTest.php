@@ -445,6 +445,44 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertSame(ON_HOLD, (int) self::row($testType, $second)['result_status']);
     }
 
+    /**
+     * The check reads a posted id as MySQL does in the update: "12abc" is sample
+     * 12. A check that skipped such an id would let it through to the update.
+     */
+    #[RunInSeparateProcess]
+    public function testAnIdWithTrailingTextIsCheckedAsTheSampleItMatches(): void
+    {
+        $theirs = self::seed('vl', self::OTHER_LAB);
+        $before = self::row('vl', $theirs);
+        self::signIn();
+
+        $refusal = self::drive('/vl/results/updateTestStatus.php', [
+            'id' => "{$theirs}abc", 'status' => (string) ON_HOLD,
+        ]);
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertEquals($before, self::row('vl', $theirs));
+    }
+
+    /** An STS user mapped to some facilities changes no sample of another facility. */
+    #[RunInSeparateProcess]
+    public function testABulkStatusChangeOutsideTheUsersFacilitiesIsRefused(): void
+    {
+        $outside = self::seed('vl', self::LAB);
+        $before = self::row('vl', $outside);
+        LegacyAppHarness::withSession([
+            'userId' => 'u1', 'roleId' => 2, 'accessType' => 'collection-site',
+            'instance' => ['type' => 'remoteuser'], 'facilityMap' => (string) self::OTHER_LAB,
+        ]);
+
+        $refusal = self::drive('/vl/results/updateTestStatus.php', [
+            'id' => (string) $outside, 'status' => (string) ON_HOLD,
+        ]);
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertEquals($before, self::row('vl', $outside));
+    }
+
     #[RunInSeparateProcess]
     public function testAcceptingFailedResultsRefusesASelectionWithAnotherLabsSample(): void
     {
