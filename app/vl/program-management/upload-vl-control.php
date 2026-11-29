@@ -103,8 +103,8 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 												<?php echo _translate("-- Select --"); ?>
 											</option>
 											<?php foreach ($testPlatformResult as $machine) { ?>
-												<option value="<?php echo $machine['instrument_id']; ?>">
-													<?= $machine['machine_name']; ?></option>
+												<option value="<?= _sanitizeOutput($machine['instrument_id']); ?>">
+													<?= _sanitizeOutput($machine['machine_name']); ?></option>
 											<?php } ?>
 										</select>
 									</div>
