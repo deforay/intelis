@@ -150,22 +150,22 @@ $pResult = $db->get("form_eid vl", 25, "fd.facility_id,
 									?>
 									<tr>
 										<td><input type="radio" id="patient<?php echo $patient['eid_id']; ?>" name="patient"
-												value='<?php echo $patientDetails; ?>'
+												value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
-											<?php echo $patient['child_id']; ?>
+											<?= _escapeRequestValue($patient['child_id']); ?>
 										</td>
 										<td>
-											<?php echo ($patient['child_name']) . " " . $patient['child_surname']; ?>
+											<?= _escapeRequestValue($patient['child_name'] . ' ' . $patient['child_surname']); ?>
 										</td>
 										<td>
-											<?php echo $patient['child_age']; ?>
+											<?= _escapeRequestValue($patient['child_age']); ?>
 										</td>
 										<td>
-											<?php echo (str_replace("_", " ", (string) $patient['child_gender'])); ?>
+											<?= _escapeRequestValue(str_replace("_", " ", (string) $patient['child_gender'])); ?>
 										</td>
 										<td>
-											<?= $patient['facility_name']; ?>
+											<?= _escapeRequestValue($patient['facility_name']); ?>
 										</td>
 										<td>
 											<?= DateUtility::humanReadableDateFormat($patient['request_created_datetime'], true); ?>

@@ -61,7 +61,7 @@ final class PatientSearchModalTest extends TestCase
         }
     }
 
-    private function search(string $module, string $term): string
+    private function search(string $module, string $term, string $extraName = ''): string
     {
         if (!self::booted()) {
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
@@ -87,6 +87,9 @@ final class PatientSearchModalTest extends TestCase
             4 => [3, 10, 'Asha-other-facility'],
             5 => [1, 10, 'Bina-not-searched'],
         ];
+        if ($extraName !== '') {
+            $rows[6] = [1, 10, $extraName];
+        }
         foreach ($rows as $id => [$facility, $lab, $name]) {
             $row = [
                 $idColumn => $id, 'unique_id' => "$module-$id", 'vlsm_instance_id' => 'test',
@@ -122,5 +125,16 @@ final class PatientSearchModalTest extends TestCase
         self::assertStringNotContainsString('Asha-other-lab', $page, "another lab's sample stays out");
         self::assertStringNotContainsString('Asha-other-facility', $page, 'an unmapped facility stays out');
         self::assertStringNotContainsString('Bina-not-searched', $page, 'a patient who does not match stays out');
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testAPatientNameCannotAddMarkupToThePage(string $module): void
+    {
+        $page = $this->search($module, 'Asha', "Asha' onmouseover='x'><b>bold");
+
+        self::assertStringContainsString('Asha&#039; onmouseover=&#039;x&#039;&gt;&lt;b&gt;bold', $page);
+        self::assertStringNotContainsString("<b>bold", $page, 'the name cell is text');
+        self::assertStringNotContainsString("' onmouseover='x'", $page, 'the radio value stays one attribute');
     }
 }
