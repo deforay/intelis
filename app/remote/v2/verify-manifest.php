@@ -94,9 +94,9 @@ try {
         );
     }
 
-    $db->where('manifest_code', $manifestCode);
-    $db->where('module', $testType);
-    $db->where('lab_id', $labId);
+    $db->whereEq('manifest_code', $manifestCode);
+    $db->whereEq('module', $testType);
+    $db->whereEq('lab_id', $labId);
     $manifestRecord = $db->getOne('specimen_manifests');
 
     // TB and Custom (generic) tests are the only modules with a referral flow;
@@ -114,8 +114,8 @@ try {
         // This lab does not own the lab-scoped row. Is the manifest registered to a
         // different lab, or does it not exist at all?
         $db->reset();
-        $db->where('manifest_code', $manifestCode);
-        $db->where('module', $testType);
+        $db->whereEq('manifest_code', $manifestCode);
+        $db->whereEq('module', $testType);
         $otherLabManifest = $db->getOne('specimen_manifests', ['lab_id']);
 
         if (!empty($otherLabManifest['lab_id'])) {
@@ -151,9 +151,10 @@ try {
         $tableName = TestsService::getTestTableName($testType);
         $primaryKey = TestsService::getPrimaryColumn($testType);
         $db->reset();
-        $db->where('sample_package_code', $manifestCode);
         if ($isReferralModule) {
-            $db->orWhere('referral_manifest_code', $manifestCode);
+            $db->whereRaw('sample_package_code = ? OR referral_manifest_code = ?', [$manifestCode, $manifestCode]);
+        } else {
+            $db->whereEq('sample_package_code', $manifestCode);
         }
         $selectedSamples = $db->getValue($tableName, $primaryKey, null);
         $currentHash = $testRequestsService->getManifestHash($selectedSamples, $testType, $manifestCode);

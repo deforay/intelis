@@ -241,9 +241,10 @@ try {
             }
 
             if (!empty($formData['lab_id'])) {
-                $db->where("facility_type=2");
-                $db->where("facility_name like '" . $formData['lab_id'] . "%'");
-                $db->orWhere("other_id", $formData['lab_id']);
+                // A lab, matched by the start of its name or by its DHIS2 id
+                $labCode = (string) $formData['lab_id'];
+                $db->whereEq('facility_type', 2);
+                $db->whereRaw('facility_name LIKE ? OR other_id = ?', [addcslashes($labCode, '%_\\') . '%', $labCode]);
                 $lab = $db->getOne("facility_details");
                 $formData['lab_id'] = empty($lab) ? null : $lab['facility_id'];
             } else {
@@ -253,10 +254,9 @@ try {
 
             $facility = $tracker['orgUnit'];
 
-            $db->where("other_id", $facility);
-            $db->orWhere("other_id", $facility);
+            $db->whereEq('other_id', $facility);
             $fac = $db->getOne("facility_details");
-            $formData['facility_id'] = $fac['facility_id'];
+            $formData['facility_id'] = $fac['facility_id'] ?? null;
 
             if (!empty($fac['facility_state'])) {
                 $db->where("geo_name", $fac['facility_state']);

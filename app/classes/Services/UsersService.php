@@ -636,6 +636,22 @@ final class UsersService
         $this->db->insert('user_login_history', $data);
     }
 
+    /**
+     * A user's latest login attempts, newest first: the attempts made with
+     * their login ID and the ones recorded against their user ID.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function getLoginHistory(string $loginId, string $userId, int $limit = 25): array
+    {
+        $this->db->reset();
+        $this->db->whereRaw('login_id = ? OR user_id = ?', [$loginId, $userId]);
+        $this->db->orderBy('login_attempted_datetime', 'DESC');
+        $this->db->orderBy('history_id', 'DESC');
+
+        return $this->db->get('user_login_history', $limit) ?: [];
+    }
+
     public function passwordHash($password): ?string
     {
         if (empty($password)) {
