@@ -14,6 +14,7 @@ use App\Exceptions\SystemException;
 use App\Utilities\MiscUtility;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\GenericTestsService;
 
 /** @var DatabaseService $db */
@@ -56,9 +57,9 @@ try {
          $_POST['testResult']['labId'] = $general->resolveTestCardLabIds($_POST['testResult']['labId'], $_POST['labId'] ?? null, 'generic_test_results', 'generic_id', $_POST['requestSampleId'] ?? null);
      }
 
-     $db->where('sample_id', $_POST['requestSampleId'] ?? 0);
-     $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-     $general->assertFacilityAllowed($sampleFacilityId);
+     // The sample id is posted, so the save checks it again: the user's
+     // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+     ContainerRegistry::get(SampleAccessService::class)->assertCanChange('generic-tests', (int) ($_POST['requestSampleId'] ?? 0));
      if (!empty($_POST['facilityId'])) {
           $general->assertFacilityAllowed((int) $_POST['facilityId']);
      }

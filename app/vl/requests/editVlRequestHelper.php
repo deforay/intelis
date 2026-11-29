@@ -92,9 +92,9 @@ try {
      // standalone installs, and on any LIS session with no resolved lab.
      $_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'vl_sample_id', $_POST['vlSampleId'] ?? null);
 
-     $db->where('vl_sample_id', $_POST['vlSampleId'] ?? 0);
-     $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-     $general->assertFacilityAllowed($sampleFacilityId);
+     // The sample id is posted, so the save checks it again: the user's
+     // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+     $sampleAccess->assertCanChange('vl', (int) ($_POST['vlSampleId'] ?? 0));
      if (!empty($_POST['facilityId'])) {
           $general->assertFacilityAllowed((int) $_POST['facilityId']);
      }
@@ -535,5 +535,9 @@ try {
      }
      MiscUtility::redirect("/vl/requests/vl-requests.php");
 } catch (Throwable $exc) {
+     // A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+     if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+          throw $exc;
+     }
      throw new SystemException($exc->getMessage(), 500, $exc);
 }

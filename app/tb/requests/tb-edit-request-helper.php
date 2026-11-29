@@ -10,6 +10,7 @@ use App\Services\TbTestsService;
 use App\Services\TbPoolService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
 use App\Services\GeoLocationsService;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
@@ -106,9 +107,9 @@ try {
         $_POST['testResult']['labId'] = $general->resolveTestCardLabIds($_POST['testResult']['labId'], $_POST['labId'] ?? null, 'tb_tests', 'tb_id', $_POST['tbSampleId'] ?? null);
     }
 
-    $db->where('tb_id', $_POST['tbSampleId'] ?? 0);
-    $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-    $general->assertFacilityAllowed($sampleFacilityId);
+    // The sample id is posted, so the save checks it again: the user's
+    // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+    $sampleAccess->assertCanChange('tb', (int) ($_POST['tbSampleId'] ?? 0));
     if (!empty($_POST['facilityId'])) {
         $general->assertFacilityAllowed((int) $_POST['facilityId']);
     }
@@ -500,6 +501,10 @@ exit;
     }
 } catch (Throwable $e) {
     $db->rollbackTransaction();
+    // A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
+    }
     LoggerUtility::log("error", $e->getMessage(), [
         'file' => $e->getFile(),
         'line' => $e->getLine(),

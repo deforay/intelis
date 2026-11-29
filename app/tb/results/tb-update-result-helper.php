@@ -9,6 +9,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\GeoLocationsService;
 use App\Services\TestAttemptService;
 use App\Services\TbTestsService;
@@ -37,9 +38,9 @@ try {
         $_POST['testResult']['labId'] = $general->resolveTestCardLabIds($_POST['testResult']['labId'], $_POST['labId'] ?? null, 'tb_tests', 'tb_id', $_POST['tbSampleId'] ?? null);
     }
 
-    $db->where('tb_id', $_POST['tbSampleId'] ?? 0);
-    $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-    $general->assertFacilityAllowed($sampleFacilityId);
+    // The sample id is posted, so the save checks it again: the user's
+    // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('tb', (int) ($_POST['tbSampleId'] ?? 0));
 
     $instanceId = '';
     if (!empty($_SESSION['instanceId'])) {

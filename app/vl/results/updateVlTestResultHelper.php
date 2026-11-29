@@ -51,9 +51,9 @@ try {
     $_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'vl_sample_id', $_POST['vlSampleId'] ?? null);
 
 
-    $db->where('vl_sample_id', $_POST['vlSampleId'] ?? 0);
-    $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-    $general->assertFacilityAllowed($sampleFacilityId);
+    // The sample id is posted, so the save checks it again: the user's
+    // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+    $sampleAccess->assertCanChange('vl', (int) ($_POST['vlSampleId'] ?? 0));
 
     $instanceId = $general->getInstanceId();
 
@@ -403,5 +403,9 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 
     MiscUtility::redirect("/vl/results/vlTestResult.php");
 } catch (Throwable $exception) {
+    // A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+    if ($exception instanceof SystemException && $exception->getCode() >= 400 && $exception->getCode() < 500) {
+        throw $exception;
+    }
     throw new SystemException($exception->getMessage(), 500, $exception);
 }

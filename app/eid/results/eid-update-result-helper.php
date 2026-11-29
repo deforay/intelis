@@ -12,6 +12,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
 use App\Services\TestAttemptService;
 
 
@@ -40,9 +41,9 @@ try {
   // this never reassigns someone else's sample. No-op on STS and standalone.
   $_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'eid_id', $_POST['eidSampleId'] ?? null);
 
-  $db->where('eid_id', $_POST['eidSampleId'] ?? 0);
-  $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-  $general->assertFacilityAllowed($sampleFacilityId);
+  // The sample id is posted, so the save checks it again: the user's
+  // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+  ContainerRegistry::get(SampleAccessService::class)->assertCanChange('eid', (int) ($_POST['eidSampleId'] ?? 0));
 
   $_POST['sampleReceivedDate'] = DateUtility::isoDateFormat($_POST['sampleReceivedDate'] ?? '', true);
   $_POST['sampleTestedDateTime'] = DateUtility::isoDateFormat($_POST['sampleTestedDateTime'] ?? '', true);
@@ -262,6 +263,10 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
   ];
   $db->insert($tableName2, $data);
 } catch (Exception $e) {
+  // A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+  if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+    throw $e;
+  }
   LoggerUtility::logError($e->getFile() . ' : ' . $e->getLine() . ' : ' . $db->getLastError());
   LoggerUtility::logError($e->getMessage(), [
     'file' => $e->getFile(),

@@ -80,9 +80,9 @@ try {
 	// standalone installs, and on any LIS session with no resolved lab.
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'eid_id', $_POST['eidSampleId'] ?? null);
 
-	$db->where('eid_id', $_POST['eidSampleId'] ?? 0);
-	$sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-	$general->assertFacilityAllowed($sampleFacilityId);
+	// The sample id is posted, so the save checks it again: the user's
+	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('eid', (int) ($_POST['eidSampleId'] ?? 0));
 	if (!empty($_POST['facilityId'])) {
 		$general->assertFacilityAllowed((int) $_POST['facilityId']);
 	}
@@ -531,5 +531,9 @@ try {
 	}
 	header("Location:/eid/requests/eid-requests.php");
 } catch (Exception $exc) {
+	// A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+	if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+		throw $exc;
+	}
 	throw new SystemException($exc->getMessage(), 500);
 }

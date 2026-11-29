@@ -121,6 +121,29 @@ final class SampleAccessService
         }
     }
 
+    /**
+     * Stops when the user may not change the sample with this id. For save
+     * handlers: the id comes from the posted form, so the check the page made
+     * when it opened the sample does not cover the save. A save needs the same
+     * rule as opening: the user's facilities and, in cloud-LIS, the user's lab.
+     *
+     * An id that matches no sample passes: the save then changes nothing.
+     *
+     * @throws SystemException 403
+     */
+    public function assertCanChange(string $testType, int $sampleId): void
+    {
+        if ($sampleId <= 0) {
+            return;
+        }
+        $table = TestsService::getTestTableName($testType);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $sample = $this->db->rawQueryOne("SELECT * FROM $table WHERE $primaryKey = ?", [$sampleId]);
+        if (!empty($sample)) {
+            $this->assertCanOpen($sample);
+        }
+    }
+
     private function sqids(): Sqids
     {
         return new Sqids('', self::MIN_LENGTH);

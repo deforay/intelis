@@ -13,6 +13,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\TestAttemptService;
 
 /** @var DatabaseService $db */
@@ -45,9 +46,9 @@ try {
     }
 
 
-    $db->where('sample_id', $_POST['requestSampleId'] ?? 0);
-    $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-    $general->assertFacilityAllowed($sampleFacilityId);
+    // The sample id is posted, so the save checks it again: the user's
+    // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('generic-tests', (int) ($_POST['requestSampleId'] ?? 0));
 
     // ---------------------------------------------------------------------
     // Multi-test (TB-style) result entry. One generic_test_results row per
