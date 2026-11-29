@@ -17,6 +17,7 @@ use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Utilities\SampleStatusUtility;
 
 /** @var DatabaseService $db */
@@ -74,9 +75,9 @@ try {
 	// standalone installs, and on any LIS session with no resolved lab.
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
 
-	$db->where('covid19_id', $_POST['covid19SampleId'] ?? 0);
-	$sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-	$general->assertFacilityAllowed($sampleFacilityId);
+	// The sample id is posted, so the save checks it again: the user's
+	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', (int) ($_POST['covid19SampleId'] ?? 0));
 	if (!empty($_POST['facilityId'])) {
 		$general->assertFacilityAllowed((int) $_POST['facilityId']);
 	}

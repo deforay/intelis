@@ -12,6 +12,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\TestAttemptService;
 
 /** @var DatabaseService $db */
@@ -38,9 +39,9 @@ try {
     // this never reassigns someone else's sample. No-op on STS and standalone.
     $_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'cd4_id', $_POST['cd4SampleId'] ?? null);
 
-    $db->where('cd4_id', $_POST['cd4SampleId'] ?? 0);
-    $sampleFacilityId = (int) ($db->getValue($tableName, 'facility_id') ?? 0);
-    $general->assertFacilityAllowed($sampleFacilityId);
+    // The sample id is posted, so the save checks it again: the user's
+    // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('cd4', (int) ($_POST['cd4SampleId'] ?? 0));
 
     $instanceId = $general->getInstanceId();
     $testingPlatform = null;
@@ -225,5 +226,9 @@ try {
 
     header("Location:/cd4/results/cd4-manual-results.php");
 } catch (Exception $exc) {
+    // A refusal, such as a sample of another lab, is shown as one, not as a failed save.
+    if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+        throw $exc;
+    }
     throw new SystemException($exc->getMessage(), 500, $exc);
 }
