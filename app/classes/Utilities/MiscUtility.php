@@ -346,7 +346,6 @@ final class MiscUtility
         }
 
         $mimeType = finfo_file($finfo, $filePath);
-        finfo_close($finfo);
 
         if (!in_array($mimeType, $allowedMimeTypes)) {
             return false;
@@ -385,7 +384,7 @@ final class MiscUtility
             if ($image === false) {
                 return false;
             }
-            imagedestroy($image);
+            unset($image);
         }
 
         // Additional check for PNG files
@@ -394,7 +393,7 @@ final class MiscUtility
             if ($image === false) {
                 return false;
             }
-            imagedestroy($image);
+            unset($image);
         }
 
         // Additional check for GIF files
@@ -403,7 +402,7 @@ final class MiscUtility
             if ($image === false) {
                 return false;
             }
-            imagedestroy($image);
+            unset($image);
         }
 
         // Additional check for WebP files if supported
@@ -412,7 +411,7 @@ final class MiscUtility
             if ($image === false) {
                 return false;
             }
-            imagedestroy($image);
+            unset($image);
         }
 
         return true;
@@ -458,7 +457,6 @@ final class MiscUtility
         }
 
         $mime = finfo_file($finfo, $file);
-        finfo_close($finfo);
 
         return in_array($mime, $allowedMimeTypes) ? $mime : false;
     }
