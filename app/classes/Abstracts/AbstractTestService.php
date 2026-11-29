@@ -152,7 +152,7 @@ abstract class AbstractTestService
             $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
             $code = $facilitiesService->generateFacilityCode((string) ($row['facility_name'] ?? ''), $labId);
             if ($code !== '') {
-                $this->db->where('facility_id', $labId);
+                $this->db->whereEq('facility_id', (int) $labId);
                 $this->db->update('facility_details', ['facility_code' => $code]);
                 return $code;
             }
@@ -540,8 +540,8 @@ abstract class AbstractTestService
                 EXPIRED,
             ];
 
-            $this->db->where('unique_id', $uniqueId);
-            $this->db->where('result_status', $uneditableStatus, 'NOT IN');
+            $this->db->whereEq('unique_id', (string) $uniqueId);
+            $this->db->whereNotIn('result_status', $uneditableStatus);
             $sampleIdValue = $this->db->getValue($this->table, 'unique_id');
 
             return !empty($sampleIdValue);
@@ -563,21 +563,17 @@ abstract class AbstractTestService
                 EXPIRED,
             ];
 
-            $this->db->where('unique_id', $uniqueId);
-            $this->db->where('result_status', $uncancellableStatus, 'NOT IN');
-            $sampleRow = $this->db->getValue($this->table, 'unique_id');
-
-            if (empty($sampleRow)) {
-                return false;
-            }
-
-            $this->db->where('unique_id', $uniqueId);
-            return $this->db->update($this->table, [
+            // The status check is part of the update, so a result approved or
+            // rejected after the sample was read is not cancelled over.
+            $this->db->whereEq('unique_id', $uniqueId);
+            $this->db->whereNotIn('result_status', $uncancellableStatus);
+            $updated = $this->db->update($this->table, [
                 'data_sync' => 0,
                 'result_status' => CANCELLED,
                 'last_modified_by' => $userId ?? ($_SESSION['userId'] ?? null),
                 'last_modified_datetime' => DateUtility::getCurrentDateTime(),
             ]);
+            return $updated && $this->db->count > 0;
         } catch (Throwable $e) {
             throw new SystemException($e->getMessage(), (int) $e->getCode(), $e);
         }
@@ -608,7 +604,7 @@ abstract class AbstractTestService
             return false;
         }
 
-        $this->db->where($this->primaryKey, $sampleId);
+        $this->db->whereEq($this->primaryKey, $sampleId);
         return $this->db->update($this->table, [
             'form_attributes' => $this->db->func($setString),
         ]);
