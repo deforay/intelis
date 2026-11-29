@@ -507,13 +507,11 @@ final class FacilitiesService
         }
 
         if (!empty($testType)) {
-            // subquery
-            $healthFacilities = $this->db->subQuery();
-            // we want to fetch facilities that have test type is not specified as well as this specific test type
-            $healthFacilities->where("test_type is null or test_type like " . $this->db->quote($testType));
-            $healthFacilities->get("health_facilities", null, "facility_id");
-
-            $this->db->where("facility_id", $healthFacilities, 'IN');
+            // Facilities set up for this test.
+            $this->db->whereRaw(
+                'facility_id IN (SELECT facility_id FROM health_facilities WHERE test_type = ?)',
+                [(string) $testType]
+            );
         }
 
         if ($onlyActive) {
@@ -523,7 +521,9 @@ final class FacilitiesService
         if (!empty($condition)) {
             $condition = is_array($condition) ? $condition : [$condition];
             foreach ($condition as $cond) {
-                $this->db->where($cond);
+                // A condition the caller wrote, such as "facility_id = 5". In
+                // parentheses, so an OR in it stays inside.
+                $this->db->whereRaw((string) $cond);
             }
         }
 
@@ -593,13 +593,11 @@ final class FacilitiesService
         }
 
         if (!empty($testType)) {
-            // subquery
-            $testingLabs = $this->db->subQuery();
-            // we want to fetch facilities that have test type is not specified as well as this specific test type
-            $testingLabs->where("test_type is null or test_type like " . $this->db->quote($testType));
-            $testingLabs->get("testing_labs", null, "facility_id");
-
-            $this->db->where("facility_id", $testingLabs, 'IN');
+            // Facilities set up for this test.
+            $this->db->whereRaw(
+                'facility_id IN (SELECT facility_id FROM testing_labs WHERE test_type = ?)',
+                [(string) $testType]
+            );
         }
 
         if ($onlyActive) {
@@ -609,7 +607,9 @@ final class FacilitiesService
         if (!empty($condition)) {
             $condition = is_array($condition) ? $condition : [$condition];
             foreach ($condition as $cond) {
-                $this->db->where($cond);
+                // A condition the caller wrote, such as "facility_id = 5". In
+                // parentheses, so an OR in it stays inside.
+                $this->db->whereRaw((string) $cond);
             }
         }
 
