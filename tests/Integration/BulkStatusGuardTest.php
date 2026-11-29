@@ -50,7 +50,11 @@ final class BulkStatusGuardTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
 
-        LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['form_eid', 'activity_log']);
+        // The configuration tables every install has: the save checks the
+        // user may change each sample, which reads the instance type.
+        LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'form_eid', 'activity_log', 'system_config', 'global_config', 's_vlsm_instance',
+        ]);
         LegacyAppHarness::withSession();
     }
 

@@ -4,6 +4,8 @@ use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
+use App\Services\SampleAccessService;
 use App\Services\CommonService;
 use App\Services\BulkResultStatusService;
 use App\Services\DatabaseService;
@@ -27,6 +29,11 @@ try {
     $_POST = _sanitizeInput($request->getParsedBody());
 
     $id = explode(",", (string) $_POST['id']);
+
+    // The ids are posted. The user must be allowed to change each sample: the
+    // user's facilities and, in cloud-LIS, the user's lab. All are checked
+    // before any is changed.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('generic-tests', $id);
     $counter = count($id);
     for ($i = 0; $i < $counter; $i++) {
         $db->where('sample_id', $id[$i]);
@@ -71,6 +78,10 @@ try {
         $general->activityLog($eventType, $action, $resource);
     }
 } catch (Exception $exc) {
+    // A refusal, such as a sample of another lab, is answered as one, not as a failure.
+    if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+        throw $exc;
+    }
     error_log($exc->getMessage());
 }
 echo _escapeRequestValue($result);

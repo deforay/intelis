@@ -8,6 +8,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -21,6 +22,12 @@ $tableName2 = "log_result_updates";
 $testTableName = 'covid19_tests';
 
 try {
+	// The sample id is posted, so the save checks it again: the user's
+	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
+	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', (int) ($_POST['covid19SampleId'] ?? 0));
+	// Acting as a LIS, the testing lab is this install's own lab, as in the other result saves.
+	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
+
 	$covid19Data = [
 		'sample_received_at_lab_datetime' => DateUtility::isoDateFormat($_POST['sampleReceivedDate'] ?? '', true),
 		'lab_id' => $_POST['labId'] ?? null,

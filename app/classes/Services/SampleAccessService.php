@@ -133,14 +133,40 @@ final class SampleAccessService
      */
     public function assertCanChange(string $testType, int $sampleId): void
     {
-        if ($sampleId <= 0) {
+        $this->assertCanChangeAll($testType, [$sampleId]);
+    }
+
+    /**
+     * Stops when the user may not change any one of these samples. For bulk
+     * actions: every id is checked before any sample is changed, so a refusal
+     * leaves the whole selection as it was.
+     *
+     * Ids are read as integers, as MySQL reads them in the update that follows.
+     * An id that is not positive, or matches no sample, passes.
+     *
+     * @param array<mixed> $sampleIds
+     * @throws SystemException 403
+     */
+    public function assertCanChangeAll(string $testType, array $sampleIds): void
+    {
+        $ids = [];
+        foreach ($sampleIds as $sampleId) {
+            $id = is_scalar($sampleId) ? (int) $sampleId : 0;
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
+        }
+        if ($ids === []) {
             return;
         }
         $table = TestsService::getTestTableName($testType);
         $primaryKey = TestsService::getPrimaryColumn($testType);
-        $sample = $this->db->rawQueryOne("SELECT * FROM $table WHERE $primaryKey = ?", [$sampleId]);
-        if (!empty($sample)) {
-            $this->assertCanOpen($sample);
+        foreach (array_chunk(array_values($ids), 500) as $chunk) {
+            $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+            $samples = $this->db->rawQuery("SELECT * FROM $table WHERE $primaryKey IN ($placeholders)", $chunk) ?: [];
+            foreach ($samples as $sample) {
+                $this->assertCanOpen($sample);
+            }
         }
     }
 

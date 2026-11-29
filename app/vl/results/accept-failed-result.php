@@ -16,6 +16,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 try {
     /** @var DatabaseService $db */
@@ -55,6 +56,11 @@ try {
             $ids[] = (int) $decoded;
         }
     }
+
+    // The ids are posted. The user must be allowed to change each sample: the
+    // user's facilities and, in cloud-LIS, the user's lab. All are checked
+    // before any is changed.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('vl', $ids);
 
     $updated = 0;
 
