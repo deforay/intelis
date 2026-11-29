@@ -69,7 +69,7 @@ final class SampleChangeLabScopeTest extends TestCase
             'form_vl', 'r_vl_test_reasons', 'r_vl_sample_rejection_reasons', 'r_vl_art_regimen',
             'form_eid', 'r_eid_sample_rejection_reasons',
             'form_tb', 'tb_tests',
-            'form_covid19', 'form_cd4', 'form_hepatitis', 'form_generic',
+            'form_covid19', 'covid19_tests', 'form_cd4', 'form_hepatitis', 'form_generic',
         ]);
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
@@ -520,6 +520,72 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertSame(403, $refusal?->getCode());
         self::assertSame('negative', self::row('covid19', $theirs)['result']);
         self::assertSame(self::OTHER_LAB, (int) self::row('covid19', $theirs)['lab_id']);
+    }
+
+    /** @return array{int, int, int, int} sample A, its test, sample B, its test */
+    private static function covid19SamplesWithTests(): array
+    {
+        $db = LegacyAppHarness::db();
+        $tests = [];
+        foreach (['A', 'B'] as $name) {
+            $id = self::seed('covid19', self::LAB);
+            $db->insert('covid19_tests', [
+                'covid19_id' => $id, 'test_name' => "PCR $name", 'result' => 'negative', 'facility_id' => self::LAB,
+            ]);
+            $tests[] = $id;
+            $tests[] = (int) $db->getInsertId();
+        }
+        return $tests;
+    }
+
+    /** @return array<string, mixed>|null */
+    private static function covid19Test(int $testId): ?array
+    {
+        return LegacyAppHarness::db()->rawQueryOne('SELECT * FROM covid19_tests WHERE test_id = ?', [$testId]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function covid19ResultPost(int $sampleId, array $post): array
+    {
+        return $post + [
+            'covid19SampleId' => (string) $sampleId,
+            'sampleCode' => (string) self::row('covid19', $sampleId)['sample_code'],
+            'labId' => (string) self::LAB,
+            'patientId' => 'P-1',
+            'isSampleRejected' => 'no',
+        ];
+    }
+
+    /** Saving sample A with sample B's test id in the deleted rows leaves B's test. */
+    #[RunInSeparateProcess]
+    public function testACovid19ResultSaveDeletesNoTestOfAnotherSample(): void
+    {
+        [$a, $testOfA, , $testOfB] = self::covid19SamplesWithTests();
+        self::signIn();
+
+        $refusal = self::drive('/covid-19/results/covid-19-update-result-helper.php', self::covid19ResultPost($a, [
+            'deletedRow' => base64_encode((string) $testOfB) . ',' . base64_encode((string) $testOfA),
+        ]));
+
+        self::assertNull($refusal);
+        self::assertNotNull(self::covid19Test($testOfB), "sample B's test is not deleted");
+        self::assertNull(self::covid19Test($testOfA), "sample A's own test is deleted");
+    }
+
+    #[RunInSeparateProcess]
+    public function testACovid19ResultSaveChangesNoTestOfAnotherSample(): void
+    {
+        [$a, , , $testOfB] = self::covid19SamplesWithTests();
+        $before = self::covid19Test($testOfB);
+        self::signIn();
+
+        $refusal = self::drive('/covid-19/results/covid-19-update-result-helper.php', self::covid19ResultPost($a, [
+            'testName' => ['PCR'], 'testId' => [base64_encode((string) $testOfB)], 'testResult' => ['positive'],
+            'testDate' => [''], 'testingPlatform' => [''],
+        ]));
+
+        self::assertNull($refusal);
+        self::assertEquals($before, self::covid19Test($testOfB), "sample B's test is not changed");
     }
 
     public function testASampleWithNoLabYetCanBeChanged(): void

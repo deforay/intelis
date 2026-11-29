@@ -343,7 +343,9 @@ try {
 	if (isset($_POST['deletedRow']) && trim((string) $_POST['deletedRow']) !== '' && in_array($rejectionAnswer, ['no', ''], true)) {
 		$deleteRows = explode(',', (string) $_POST['deletedRow']);
 		foreach ($deleteRows as $delete) {
-			$db->where('test_id', base64_decode($delete));
+			// A test id from the post changes a test of this sample only.
+			$db->whereEq('test_id', (int) base64_decode($delete));
+			$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 			$db->delete($testTableName);
 		}
 	}
@@ -411,7 +413,9 @@ try {
 
 					$covid19TestData = ['covid19_id' => $_POST['covid19SampleId'], 'test_name' => ($testName == 'other') ? $_POST['testNameOther'][$testKey] : $testName, 'facility_id' => $_POST['labId'] ?? null, 'sample_tested_datetime' => DateUtility::isoDateFormat($_POST['testDate'][$testKey] ?? '', true), 'testing_platform' => $testingPlatform ?? null, 'instrument_id' => $instrumentId ?? null, 'kit_lot_no' => (str_contains((string) $testName, 'RDT')) ? $_POST['lotNo'][$testKey] : null, 'kit_expiry_date' => (str_contains((string) $testName, 'RDT')) ? DateUtility::isoDateFormat($_POST['expDate'][$testKey]) : null, 'result' => $_POST['testResult'][$testKey]];
 					if (isset($_POST['testId'][$testKey]) && $_POST['testId'][$testKey] != '') {
-						$db->where('test_id', base64_decode((string) $_POST['testId'][$testKey]));
+						// A test id from the post changes a test of this sample only.
+						$db->whereEq('test_id', (int) base64_decode((string) $_POST['testId'][$testKey]));
+						$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 						$db->update($testTableName, $covid19TestData);
 					} else {
 						$db->insert($testTableName, $covid19TestData);
