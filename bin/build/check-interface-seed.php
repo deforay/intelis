@@ -87,11 +87,10 @@ if ($files === []) {
 // job here. This builds a throwaway schema and reads information_schema; it
 // touches no application data and wants none of the service's machinery.
 $config = SYSTEM_CONFIG['database'] ?? [];
-// Each run gets its own databases, so two runs on one server cannot drop each
-// other's work.
-$scratchBase = 'intelis_interface_seed_check_' . bin2hex(random_bytes(4));
-$seedDb = $scratchBase . '_seed';
-$migrationsDb = $scratchBase . '_migrations';
+// Two fixed scratch databases. A server-wide lock, taken below, makes a second
+// run on the same server wait instead of dropping the first run's work.
+$seedDb = 'intelis_interface_seed_check_seed';
+$migrationsDb = 'intelis_interface_seed_check_migrations';
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
@@ -150,19 +149,40 @@ $snapshot = static function (mysqli $link, string $schema): array {
     return $out;
 };
 
-try {
-    foreach ([$seedDb, $migrationsDb] as $db) {
-        $link->query("CREATE DATABASE `$db`");
+$dropScratch = static function (mysqli $link): void {
+    foreach (
+        [
+            'DROP DATABASE IF EXISTS `intelis_interface_seed_check_seed`',
+            'DROP DATABASE IF EXISTS `intelis_interface_seed_check_migrations`',
+        ] as $drop
+    ) {
+        try {
+            $link->query($drop);
+        } catch (Throwable) {
+            // Leaving a scratch database behind is not worth failing over.
+        }
     }
+};
+
+// The lock ends with the connection, so a run that dies cannot hold it.
+$lock = $link->query("SELECT GET_LOCK('intelis_interface_seed_check', 0)")->fetch_row()[0] ?? null;
+if ((int) $lock !== 1) {
+    echo "check-interface-seed: another run is using the scratch databases on this server. Waiting for it.\n";
+    $lock = $link->query("SELECT GET_LOCK('intelis_interface_seed_check', 600)")->fetch_row()[0] ?? null;
+    if ((int) $lock !== 1) {
+        echo "check-interface-seed: still busy after 10 minutes. Run it again when the other run ends.\n";
+        exit(SEED_BEHIND);
+    }
+}
+
+try {
+    $dropScratch($link);
+    $link->query('CREATE DATABASE `intelis_interface_seed_check_seed`');
+    $link->query('CREATE DATABASE `intelis_interface_seed_check_migrations`');
 } catch (Throwable $e) {
     echo "check-interface-seed: cannot create a scratch database — " . trim($e->getMessage()) . "\n";
     echo "check-interface-seed: skipped. This needs an account that can CREATE DATABASE.\n";
-    foreach ([$seedDb, $migrationsDb] as $db) {
-        try {
-            $link->query("DROP DATABASE IF EXISTS `$db`");
-        } catch (Throwable) {
-        }
-    }
+    $dropScratch($link);
     exit(SEED_SKIPPED);
 }
 
@@ -322,16 +342,10 @@ try {
         $exit = SEED_BEHIND;
     }
 } finally {
-    foreach ([$seedDb, $migrationsDb] as $db) {
-        if ($keep) {
-            echo "check-interface-seed: scratch database `$db` kept.\n";
-            continue;
-        }
-        try {
-            $link->query("DROP DATABASE IF EXISTS `$db`");
-        } catch (Throwable) {
-            // Leaving a scratch database behind is not worth failing over.
-        }
+    if ($keep) {
+        echo "check-interface-seed: scratch databases `$seedDb` and `$migrationsDb` kept.\n";
+    } else {
+        $dropScratch($link);
     }
 }
 
