@@ -9,6 +9,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\STS\TokensService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -101,14 +102,27 @@ final class StsGetTokenEndpointTest extends TestCase
         self::assertTrue($tokens->validateToken($body['token'], self::LAB), 'step 4: that refusal left the new one');
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function tokensThatAreNotThisLabs(): iterable
+    {
+        yield "another lab's valid token" => ['lab-8-token'];
+        yield 'a made-up token' => ['made-up-token'];
+    }
+
+    #[DataProvider('tokensThatAreNotThisLabs')]
     #[RunInSeparateProcess]
-    public function testALabCannotRenewWithAnotherLabsOrAMadeUpToken(): void
+    public function testALabCannotRenewWithAnotherLabsOrAMadeUpToken(string $presented): void
     {
         $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 8, 'facility_name' => 'Lab Eight', 'facility_type' => 2, 'status' => 'active',
+            'sts_token' => 'lab-8-token', 'sts_token_expiry' => '2099-01-01 00:00:00',
+        ]);
 
-        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'made-up-token']);
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => $presented]);
 
-        self::assertNotSame(200, $status, 'no possession proof and no API key');
+        // 401: without this lab's token or the API key, nothing is handed out.
+        self::assertSame(401, $status);
         self::assertNotSame('success', $body['status'] ?? null);
         $stored = LegacyAppHarness::db()
             ->rawQueryOne('SELECT sts_token FROM facility_details WHERE facility_id = ?', [self::LAB]);

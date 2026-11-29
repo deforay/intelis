@@ -39,28 +39,44 @@ final class ApiTrackingStorageUtility
     /** What a secret's value becomes in a kept body. */
     public const REDACTED = '[redacted]';
 
+    /** A key whose value is a secret: a password, a secret, an API key, a passphrase or a login header. */
+    private const string SECRET_KEY = '/password|passwd|secret|passphrase|api[-_]?key|authorization/i';
+
     /**
      * A body with every secret's value replaced, to be kept on disk.
      *
      * A mobile login sends the password in plain text and gets the user's API
      * token back, and the profile save sends a new password; the bodies of both
-     * were kept for 30 days as they came. Any key naming a password or secret, or
-     * ending in "token" (token, api_token, new_token, authToken), is replaced at
-     * any depth. A JSON string is decoded, cleaned and encoded again; a string
-     * that is not JSON is kept as it is.
+     * were kept for 30 days as they came. Any key naming a password, a secret,
+     * an API key (x-api-key, apiKey), a passphrase or an authorization header,
+     * or ending in "token" (token, api_token, new_token, authToken), is replaced
+     * at any depth. A JSON string is decoded, cleaned and encoded again. JSON
+     * that does not parse has the value of each secret key replaced where it
+     * stands. In other text, the value of each key=value pair whose key names a
+     * secret is replaced (userName=x&password=y). Text with no such pair is kept
+     * as it is: nothing in it can be told apart as a secret.
      */
     public static function redactSecrets(mixed $body): mixed
     {
         if (is_string($body)) {
             // Most bodies (sync batches of several MB) hold no secret: skip the decode.
-            if (!preg_match('/password|passwd|secret|token"/i', $body)) {
+            if (!self::mayHoldASecret($body) && !(str_contains($body, '%') && self::mayHoldASecret(urldecode($body)))) {
                 return $body;
+            }
+            // A byte-order mark makes JSON fail to parse. It is dropped from the kept copy.
+            if (str_starts_with($body, "\xEF\xBB\xBF")) {
+                $body = substr($body, 3);
             }
             $decoded = json_decode($body, true);
-            if (!is_array($decoded)) {
-                return $body;
+            if (is_array($decoded)) {
+                return JsonUtility::encodeUtf8Json(self::redactSecrets($decoded));
             }
-            return JsonUtility::encodeUtf8Json(self::redactSecrets($decoded));
+            // JSON that did not parse, such as a body cut off in transit, is read
+            // as JSON. Only other text is read as key=value pairs.
+            $start = ltrim($body)[0] ?? '';
+            return $start === '{' || $start === '['
+                ? self::redactJsonLikePairs($body)
+                : self::redactFormPairs($body);
         }
         if (is_object($body)) {
             $body = json_decode((string) json_encode($body), true);
@@ -69,8 +85,7 @@ final class ApiTrackingStorageUtility
             return $body;
         }
         foreach ($body as $key => $value) {
-            $secret = is_string($key)
-                && (preg_match('/password|passwd|secret/i', $key) || str_ends_with(strtolower($key), 'token'));
+            $secret = is_string($key) && self::isSecretKey($key);
             if ($secret && $value !== null && $value !== '') {
                 $body[$key] = self::REDACTED;
             } elseif (is_array($value) || is_object($value)) {
@@ -78,6 +93,68 @@ final class ApiTrackingStorageUtility
             }
         }
         return $body;
+    }
+
+    private static function mayHoldASecret(string $text): bool
+    {
+        return preg_match(self::SECRET_KEY, $text) === 1 || preg_match('/token["=]/i', $text) === 1;
+    }
+
+    private static function isSecretKey(string $key): bool
+    {
+        return preg_match(self::SECRET_KEY, $key) === 1 || str_ends_with(strtolower($key), 'token');
+    }
+
+    /**
+     * A body that is not JSON, with the value of every key=value pair whose key
+     * names a secret replaced. The rest is kept byte for byte: pairs are not
+     * decoded and encoded again, so keys, order and repeats stay as they came,
+     * and a body of any length is read whole. Text with no key=value pair is
+     * left as it is.
+     */
+    private static function redactFormPairs(string $body): string
+    {
+        $pairs = explode('&', $body);
+        foreach ($pairs as $i => $pair) {
+            $equals = strpos($pair, '=');
+            if ($equals === false || $equals === strlen($pair) - 1) {
+                continue;
+            }
+            $key = substr($pair, 0, $equals);
+            // A form key is short and has none of these. A sentence, a CSV row
+            // or an analyzer segment that happens to hold "=" is not a pair.
+            if ($equals > 128 || strpbrk($key, " \t\r\n:|\"{},;") !== false) {
+                continue;
+            }
+            if (self::isSecretKey(urldecode($key))) {
+                // The value ends at the pair's end, or at a line break.
+                $rest = substr($pair, $equals + 1);
+                $end = strcspn($rest, "\r\n");
+                $pairs[$i] = $key . '=' . rawurlencode(self::REDACTED) . substr($rest, $end);
+            }
+        }
+        return implode('&', $pairs);
+    }
+
+    /**
+     * JSON that does not parse, such as a body cut off in transit, with the
+     * value of every "key": value whose key names a secret replaced. A value is
+     * a string, a number or a literal. A string cut off before its closing
+     * quote runs to the end of the body. An array or object value is not
+     * replaced. The repeats are possessive, so a long
+     * value cannot exhaust the matcher. If matching still fails, the body is
+     * not kept: keeping it as sent would keep its secrets.
+     */
+    private static function redactJsonLikePairs(string $body): string
+    {
+        $cleaned = preg_replace_callback(
+            '/"([^"\\\\]{1,128})"(\s*+:\s*+)("(?:[^"\\\\]++|\\\\.)*+(?:"|\\\\?$)|[-0-9.eE+]++|true|false|null)/',
+            fn(array $m): string => self::isSecretKey($m[1])
+                ? '"' . $m[1] . '"' . $m[2] . '"' . self::REDACTED . '"'
+                : $m[0],
+            $body
+        );
+        return $cleaned ?? '[body not kept: it could not be checked for secrets]';
     }
 
     public static function root(): string

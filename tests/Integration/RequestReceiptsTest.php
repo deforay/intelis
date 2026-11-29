@@ -233,6 +233,21 @@ final class RequestReceiptsTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testAnotherLabsValidTokenCannotConfirmThisLabsRequests(): void
+    {
+        $db = $this->bootEndpoint();
+        $db->insert('facility_details', [
+            'facility_id' => 8, 'facility_name' => 'Lab Eight', 'facility_type' => 2, 'status' => 'active',
+            'sts_token' => 'lab-eight-token', 'sts_token_expiry' => date('Y-m-d H:i:s', strtotime('+30 days')),
+        ]);
+
+        // The receipt names lab 7, sent with lab 8's own valid token.
+        self::assertSame(401, self::post(self::RECEIPT, 'lab-eight-token')['status']);
+        self::assertSame(2, self::syncState($db)['u-1'], 'nothing applied');
+        self::assertSame(2, self::syncState($db)['u-3'], 'nothing applied');
+    }
+
+    #[RunInSeparateProcess]
     public function testTheEndpointRejectsAMissingToken(): void
     {
         $db = $this->bootEndpoint();
