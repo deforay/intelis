@@ -72,6 +72,7 @@ final class DatabaseService extends MysqliDb
     public function __construct($host = null, $username = null, $password = null, $db = null, $port = null, $charset = 'utf8mb4')
     {
         // allow array config
+        $persistent = true;
         if (is_array($host)) {
             $cfg = $host;
             $host = $cfg['host'] ?? null;
@@ -80,10 +81,14 @@ final class DatabaseService extends MysqliDb
             $db = $cfg['db'] ?? null;
             $port = $cfg['port'] ?? null;
             $charset = $cfg['charset'] ?? 'utf8mb4';
+            $persistent = ($cfg['persistent'] ?? true) !== false;
         }
 
-        // persistent connection
-        if ($host && is_string($host) && !str_starts_with($host, 'p:')) {
+        // A persistent connection, unless the config turns it off. PHP keeps one
+        // per host, user, password, port and database until the process ends, so
+        // a process that opens many databases, as the test suite does, turns
+        // persistence off and closes each connection when done with it.
+        if ($persistent && $host && is_string($host) && !str_starts_with($host, 'p:')) {
             $host = "p:$host";
         }
 

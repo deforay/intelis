@@ -80,6 +80,10 @@ final class LegacyAppHarness
             'password' => $password,
             'db' => $database,
             'port' => $port,
+            // Each test class opens its own database. A persistent connection
+            // would stay open for every one of them until the process ends, and
+            // a full run would use up the server's connections.
+            'persistent' => false,
         ]);
 
         // Autowiring builds the real services, so a page under test drives the real
@@ -189,8 +193,16 @@ final class LegacyAppHarness
             return;
         }
         self::$db->rawQuery('DROP DATABASE `' . self::$database . '`');
+        self::$db->disconnect();
         self::$db = null;
         self::$database = '';
+
+        // The next test in this process starts signed out, with nothing cached
+        // from this one. A session left behind, such as an STS instance type,
+        // otherwise changes how a later test that sets no session behaves.
+        $_SESSION = [];
+        MemoUtility::clear();
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
     }
 
     /** Pull one CREATE TABLE out of sql/init.sql verbatim. */
