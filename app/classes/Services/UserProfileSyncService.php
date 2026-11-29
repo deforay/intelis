@@ -80,11 +80,11 @@ final class UserProfileSyncService
 
         $existing = null;
         if ($userId !== '') {
-            $this->db->where('user_id', $userId);
+            $this->db->whereEq('user_id', $userId);
             $existing = $this->db->getOne('user_details', ['user_id', 'testing_lab_id']);
         }
         if (empty($existing) && $selfUserId === null && $email !== '') {
-            $this->db->where('email', $email);
+            $this->db->whereEq('email', $email);
             $existing = $this->db->getOne('user_details', ['user_id', 'testing_lab_id']);
         }
         if ($selfUserId !== null && empty($existing)) {
@@ -121,18 +121,18 @@ final class UserProfileSyncService
 
         if (!empty($existing)) {
             $targetId = (string) $existing['user_id'];
-            $this->db->where('user_id', $targetId);
+            $this->db->whereEq('user_id', $targetId);
             if ($labId !== null) {
                 // The ownership rule is part of the write itself, so two labs
                 // claiming the same unstamped user at once cannot both win: the
                 // second update matches no row, and the re-read below says so.
-                $this->db->where('(testing_lab_id IS NULL OR testing_lab_id = ?)', [$labId]);
+                $this->db->whereRaw('testing_lab_id IS NULL OR testing_lab_id = ?', [$labId]);
             }
             if ($this->db->update('user_details', $data) === false) {
                 throw new InvalidArgumentException(_translate('The profile could not be saved'));
             }
             if ($labId !== null) {
-                $this->db->where('user_id', $targetId);
+                $this->db->whereEq('user_id', $targetId);
                 $owner = $this->db->getValue('user_details', 'testing_lab_id');
                 if ($owner === null || (int) $owner !== $labId) {
                     throw new DomainException(_translate('This user belongs to another lab'));
@@ -153,7 +153,7 @@ final class UserProfileSyncService
         // failed save never replaces the signature the user already had.
         $signatureFile = $this->storeSignature($profile['signature'] ?? null, $targetId);
         if ($signatureFile !== null) {
-            $this->db->where('user_id', $targetId);
+            $this->db->whereEq('user_id', $targetId);
             if ($this->db->update('user_details', ['user_signature' => $signatureFile]) === false) {
                 throw new RuntimeException('The signature was stored but could not be recorded for ' . $targetId);
             }
