@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use App\Utilities\DateUtility;
 use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\MailAttachmentUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -134,6 +135,48 @@ final class TestResultsService
             $this->db->whereEq($primaryKey, (int) $val[$primaryKey]);
             $this->db->update($tableName, $data);
         }
+    }
+
+    /**
+     * Queue the result email the Email Results page posted, for
+     * bin/send-email.php. Queued only with a PDF inside the allowed folders, a
+     * recipient, and samples that canEmailResults() allows. The row records
+     * who queued it, which the sender requires. Returns false when nothing was
+     * queued.
+     *
+     * @param array<string, mixed> $post toEmail, reportEmail, subject, message,
+     *                                   pdfFile1 and sample from the page
+     */
+    public function queueResultEmail(string $testType, array $post): bool
+    {
+        $userId = trim((string) ($_SESSION['userId'] ?? ''));
+        $toMail = trim((string) ($post['toEmail'] ?? ''));
+        $attachment = MailAttachmentUtility::queueValue($post['pdfFile1'] ?? null);
+        $sampleIds = self::sampleIds($post['sample'] ?? '');
+        if (
+            $userId === '' || $toMail === '' || $attachment === null
+            || !$this->canEmailResults($testType, $sampleIds)
+        ) {
+            return false;
+        }
+
+        $samples = implode(',', $sampleIds);
+        $queued = $this->db->insert('temp_mail', [
+            'test_type' => $testType,
+            'samples' => $samples,
+            'to_mail' => $toMail,
+            'report_email' => trim((string) ($post['reportEmail'] ?? '')),
+            'subject' => (string) ($post['subject'] ?? ''),
+            'text_message' => (string) ($post['message'] ?? ''),
+            'attachment' => $attachment,
+            'status' => ResultEmailService::PENDING,
+            'queued_by' => $userId,
+        ]);
+        if (!$queued) {
+            return false;
+        }
+        $this->updateEmailTestResultsInfo($testType, ['samples' => $samples, 'to_mail' => $toMail]);
+        return true;
     }
 
     /**

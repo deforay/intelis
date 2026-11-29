@@ -40,6 +40,7 @@ final class ResultEmailQueueTest extends TestCase
             'r_funding_sources', 'r_implementation_partners', 'form_vl', 's_vlsm_instance',
             'other_config', 'temp_mail', 'activity_log', 'system_config', 'global_config',
         ]);
+        LegacyAppHarness::addMigrationColumns('5.9.2', ['temp_mail']);
         LegacyAppHarness::withSession(['roleId' => 1, 'userId' => 'user-1']);
 
         $db->rawQuery("INSERT INTO r_sample_status (status_id, status_name) VALUES (7, 'Accepted')");

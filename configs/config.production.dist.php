@@ -31,6 +31,16 @@ $systemConfig['database']['charset']    = 'utf8mb4';
 
 $systemConfig['tryCrypt'] = 'PUT-A-RANDOM-STRING-HERE';
 
+// Mail server for result emails (bin/send-email.php)
+// Encryption: 'ssl' (implicit TLS, usually port 465), 'tls' (STARTTLS, usually
+// 587) or '' (none, for a local test server such as Mailpit on port 1025).
+// Leave the user name empty for a server that needs no login.
+$systemConfig['adminEmailHost'] = 'smtp.gmail.com';
+$systemConfig['adminEmailPort'] = 465;
+$systemConfig['adminEmailEncryption'] = 'ssl';
+$systemConfig['adminEmailUserName'] = '';
+$systemConfig['adminEmailPassword'] = '';
+
 
 $systemConfig['interfacing'] = [];
 

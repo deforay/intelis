@@ -302,6 +302,13 @@ jobs:
             --innodb-doublewrite=0 --innodb-flush-method=nosync \
             > "$RUNNER_TEMP/mysql-start.log" 2>&1 &
 
+      # A mail server for ResultEmailSendTest, which sends result emails through
+      # SMTP and reads them back from Mailpit's API. The test skips without it.
+      - name: Start Mailpit
+        run: |
+          nohup docker run -d --name mailpit -p 1025:1025 -p 8025:8025 axllent/mailpit:v1.34.0 \
+            > "$RUNNER_TEMP/mailpit-start.log" 2>&1 &
+
       - name: Checkout code
         uses: actions/checkout@v7
 
@@ -452,6 +459,8 @@ jobs:
           INTELIS_TEST_DB_PORT: '3306'
           INTELIS_TEST_DB_USER: root
           INTELIS_TEST_DB_PASS: root
+          INTELIS_TEST_MAILPIT_SMTP: 127.0.0.1:1025
+          INTELIS_TEST_MAILPIT_API: http://127.0.0.1:8025
         # Four workers, one per CPU on the runner. ParaTest runs a file at a
         # time per worker, and each file names its own database.
         run: vendor/bin/paratest -c phpunit-shard.xml --processes=4

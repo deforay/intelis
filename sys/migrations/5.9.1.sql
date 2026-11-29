@@ -32,3 +32,15 @@ ALTER TABLE `activity_log` ADD INDEX `idx_activity_log_important` (`important`, 
 ALTER TABLE `activity_log` ADD INDEX `idx_activity_log_request` (`request_id`);
 
 UPDATE `system_config` SET `value` = '5.9.1' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
