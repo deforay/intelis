@@ -28,18 +28,19 @@ final class InstrumentsService
 
     public function getInstruments($testType = null, $dropDown = false, $withFacility = false)
     {
-        $this->db->where('ins.status', 'active');
+        $this->db->whereEq('ins.status', 'active');
         if (!empty($testType)) {
-            $this->db->where("(JSON_SEARCH(ins.supported_tests, 'all', " . $this->db->quote($testType) . ") IS NOT NULL) AND (ins.supported_tests IS NOT NULL)");
+            $this->db->whereRaw("JSON_SEARCH(ins.supported_tests, 'all', ?) IS NOT NULL", [(string) $testType]);
         }
 
         if ($withFacility) {
-            $this->db->join("facility_details l", "l.facility_id = ins.lab_id", "LEFT");
+            $this->db->leftJoin("facility_details l", "l.facility_id = ins.lab_id");
         }
 
         $this->db->orderBy('ins.machine_name', 'ASC');
         $result = $this->db->get($this->table . ' ins');
         if ($dropDown) {
+            $response = [];
             foreach ($result as $row) {
                 $response[$row['instrument_id']] = $withFacility ? $row['machine_name'] . ' - ' . $row['facility_name'] : $row['machine_name'];
             }

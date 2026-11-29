@@ -1398,26 +1398,4 @@ final class VlService extends AbstractTestService
             return null;
         }, 3600);
     }
-
-    /**
-     * @return non-falsy-string[]
-     */
-    public function getLabStorage($labId = null, $onlyActive = true): array
-    {
-
-        if ($onlyActive) {
-            $this->db->where('status', 'active');
-        }
-        if ($labId) {
-            $this->db->where('lab_id', $labId);
-        }
-        $this->db->join("facility_details f", "f.facility_id=s.lab_id", "INNER");
-
-        $response = [];
-        $results = $this->db->get("lab_storage s");
-        foreach ($results as $row) {
-            $response[$row['storage_id']] = $row['storage_code'] . " - " . $row['facility_name'];
-        }
-        return $response;
-    }
 }

@@ -38,14 +38,14 @@ $facilityTypeRequested = empty($_POST['fType']) ? 1 : $_POST['fType'];   // 1 = 
 
 if (!empty($facilityIdRequested)) {
 	// Fetch District and Province for the selected facility
-	$db->where("f.facility_id", $facilityIdRequested);
-	$db->join("user_details u", "u.user_id=f.contact_person", "LEFT");
+	$db->whereEq("f.facility_id", (string) $facilityIdRequested);
+	$db->leftJoin("user_details u", "u.user_id=f.contact_person");
 
-	$facilityInfo = $db->getOne('facility_details f', 'f.* , u.user_name as contact_person');
+	$facilityInfo = $db->getOne('facility_details f', 'f.* , u.user_name as contact_person') ?: [];
 
-	$provinceOptions = $geoLocationsService->getProvinceDropdown(selectedProvince: $facilityInfo['facility_state_id'], option: $option);
-	$districtOptions = $geoLocationsService->getDistrictDropdown(selectedProvince: $facilityInfo['facility_state_id'], selectedDistrict: $facilityInfo['facility_district_id'], option: $option);
-	echo $provinceOptions . "###" . $districtOptions . "###" . $facilityInfo['contact_person'];
+	$provinceOptions = $geoLocationsService->getProvinceDropdown(selectedProvince: $facilityInfo['facility_state_id'] ?? null, option: $option);
+	$districtOptions = $geoLocationsService->getDistrictDropdown(selectedProvince: $facilityInfo['facility_state_id'] ?? null, selectedDistrict: $facilityInfo['facility_district_id'] ?? null, option: $option);
+	echo $provinceOptions . "###" . $districtOptions . "###" . ($facilityInfo['contact_person'] ?? '');
 } elseif (!empty($provinceRequested) && !empty($districtRequested) && !empty($_POST['requestType']) && $_POST['requestType'] == 'patient') {
 	// Fetch Districts for the selected Province
 	$provinceName = explode("##", (string) $provinceRequested);
