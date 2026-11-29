@@ -49,18 +49,10 @@ foreach ($geResult as $row) {
 }
 
 if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== '') {
-   $tempMailData = ["to_mail" => $_POST['toEmail'], "subject" => $_POST['subject'], "text_message" => $_POST['message'], "report_email" => $_POST['reportEmail'], "test_type" => 'generic-tests', "attachment" => MailAttachmentUtility::queueValue($_POST['pdfFile1'] ?? null), "samples" => $_POST['sample'], "status" => "pending"];
-
-   // Without a PDF that resolves to a real file there is nothing to send; queueing
-   // the row would leave a job the mail sender never picks up.
-   // Only approved or rejected results may go out, whatever the browser posted.
-   $storeMail = $tempMailData['attachment'] !== null
-      && $testResult->canEmailResults($tempMailData['test_type'], $tempMailData['samples'])
-      && $db->insert('temp_mail', $tempMailData);
+   // Queued only with a PDF, a recipient, and samples the user may email.
+   $storeMail = $testResult->queueResultEmail('generic-tests', $_POST);
 
    if ($storeMail) {
-      $updateInfo = $testResult->updateEmailTestResultsInfo('generic-tests', $tempMailData);
-
       $_SESSION['alertMsg'] = 'Email will be sent shortly';
       header('location:email-results.php');
    } else {
