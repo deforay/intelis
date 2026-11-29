@@ -10,13 +10,17 @@
 // depended entirely on the migration run to catch up. Nothing failed, which is
 // why it went unnoticed.
 //
-// The check is the question asked directly rather than by reading the files.
-// Build a database from the seed, run every migration over it, and see whether
-// anything changed. A seed that is current absorbs them all -- every statement
-// either succeeds against nothing or comes back with the duplicate-column and
-// table-exists errors the migration runner already treats as benign, and the
-// schema afterwards is the schema before. Anything that does change is exactly
-// what the seed is missing, named.
+// The check builds two scratch databases. One holds the seed alone. The other
+// holds what the migrations build from an empty database, which is where
+// 001.sql starts. It then compares every column definition and every index in
+// both directions. Anything the migrations build that the seed lacks or defines
+// differently is what a fresh install is missing, named.
+//
+// Replaying the migrations over the seed cannot answer this. A statement that
+// fails there with a benign "already exists" error is skipped whole, so an
+// ALTER that adds a column the seed has and an index it lacks adds nothing,
+// and the gap never shows. The migrations still run over the seed as well,
+// because one that fails outright against a fresh install is a problem too.
 //
 // Needs a MySQL account that can create a database, and a checkout of
 // vlsm-interfacing. Skips cleanly without either, because neither is present on
@@ -25,7 +29,8 @@
 // Usage:
 //   php bin/build/check-interface-seed.php
 //   php bin/build/check-interface-seed.php --migrations=/path/to/mysql-migrations
-//   php bin/build/check-interface-seed.php --keep       leave the scratch database
+//   php bin/build/check-interface-seed.php --seed=/path/to/interface-init.sql
+//   php bin/build/check-interface-seed.php --keep       leave the scratch databases
 
 require_once __DIR__ . '/../../bootstrap.php';
 
@@ -37,15 +42,18 @@ const SEED_SKIPPED = 0;
 $argvOpts = $argv ?? [];
 $keep = in_array('--keep', $argvOpts, true);
 $migrationsDir = null;
+$seedPath = ROOT_PATH . '/sql/interface-init.sql';
 foreach ($argvOpts as $arg) {
     if (str_starts_with((string) $arg, '--migrations=')) {
         $migrationsDir = rtrim(substr((string) $arg, 13), '/');
     }
+    if (str_starts_with((string) $arg, '--seed=')) {
+        $seedPath = substr((string) $arg, 7);
+    }
 }
 
-$seedPath = ROOT_PATH . '/sql/interface-init.sql';
 if (!is_readable($seedPath)) {
-    echo "check-interface-seed: sql/interface-init.sql is not readable.\n";
+    echo "check-interface-seed: $seedPath is not readable.\n";
     exit(SEED_BEHIND);
 }
 
@@ -79,7 +87,11 @@ if ($files === []) {
 // job here. This builds a throwaway schema and reads information_schema; it
 // touches no application data and wants none of the service's machinery.
 $config = SYSTEM_CONFIG['database'] ?? [];
-$scratch = 'intelis_interface_seed_check';
+// Each run gets its own databases, so two runs on one server cannot drop each
+// other's work.
+$scratchBase = 'intelis_interface_seed_check_' . bin2hex(random_bytes(4));
+$seedDb = $scratchBase . '_seed';
+$migrationsDb = $scratchBase . '_migrations';
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 try {
@@ -95,42 +107,62 @@ try {
     exit(SEED_SKIPPED);
 }
 
-/** Every column and index, as one comparable list. */
+/**
+ * Every column and index with its full definition, keyed by table.name.
+ *
+ * @return array{column: array<string, string>, index: array<string, string>}
+ */
 $snapshot = static function (mysqli $link, string $schema): array {
     $out = ['column' => [], 'index' => []];
 
     $stmt = $link->prepare(
-        "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS
+        "SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, EXTRA
+           FROM information_schema.COLUMNS
           WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, COLUMN_NAME"
     );
     $stmt->bind_param('s', $schema);
     $stmt->execute();
     foreach ($stmt->get_result() as $r) {
-        $out['column'][] = $r['TABLE_NAME'] . '.' . $r['COLUMN_NAME'];
+        $out['column'][$r['TABLE_NAME'] . '.' . $r['COLUMN_NAME']] = $r['COLUMN_TYPE']
+            . ($r['IS_NULLABLE'] === 'YES' ? ' NULL' : ' NOT NULL')
+            . ($r['COLUMN_DEFAULT'] === null ? '' : ' DEFAULT ' . $r['COLUMN_DEFAULT'])
+            . ($r['EXTRA'] === '' ? '' : ' ' . $r['EXTRA']);
     }
     $stmt->close();
 
     $stmt = $link->prepare(
-        "SELECT TABLE_NAME, INDEX_NAME, COLUMN_NAME FROM information_schema.STATISTICS
+        "SELECT TABLE_NAME, INDEX_NAME, COLUMN_NAME, SUB_PART, NON_UNIQUE FROM information_schema.STATISTICS
           WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX"
     );
     $stmt->bind_param('s', $schema);
     $stmt->execute();
+    $parts = [];
     foreach ($stmt->get_result() as $r) {
-        $out['index'][$r['TABLE_NAME'] . '.' . $r['INDEX_NAME']][] = $r['COLUMN_NAME'];
+        $key = $r['TABLE_NAME'] . '.' . $r['INDEX_NAME'];
+        $parts[$key]['unique'] = (int) $r['NON_UNIQUE'] === 0;
+        $parts[$key]['cols'][] = $r['COLUMN_NAME'] . ($r['SUB_PART'] === null ? '' : '(' . $r['SUB_PART'] . ')');
     }
     $stmt->close();
+    foreach ($parts as $key => $index) {
+        $out['index'][$key] = ($index['unique'] ? 'UNIQUE ' : '') . '(' . implode(', ', $index['cols']) . ')';
+    }
 
     return $out;
 };
 
 try {
-    $link->query("DROP DATABASE IF EXISTS `$scratch`");
-    $link->query("CREATE DATABASE `$scratch`");
-    $link->select_db($scratch);
+    foreach ([$seedDb, $migrationsDb] as $db) {
+        $link->query("CREATE DATABASE `$db`");
+    }
 } catch (Throwable $e) {
     echo "check-interface-seed: cannot create a scratch database — " . trim($e->getMessage()) . "\n";
     echo "check-interface-seed: skipped. This needs an account that can CREATE DATABASE.\n";
+    foreach ([$seedDb, $migrationsDb] as $db) {
+        try {
+            $link->query("DROP DATABASE IF EXISTS `$db`");
+        } catch (Throwable) {
+        }
+    }
     exit(SEED_SKIPPED);
 }
 
@@ -144,9 +176,12 @@ try {
  *
  * @return string[] Problems, empty when the file applied.
  */
-function applyWholeFile(mysqli $link, string $sql, string $scratch): array
-{
-    $sql = preg_replace('/CREATE\s+DATABASE\s+(IF\s+NOT\s+EXISTS\s+)?`?interfacing`?/i', "CREATE DATABASE IF NOT EXISTS `$scratch`", $sql) ?? $sql;
+$applyWholeFile = static function (mysqli $link, string $sql, string $scratch): array {
+    $sql = preg_replace(
+        '/CREATE\s+DATABASE\s+(IF\s+NOT\s+EXISTS\s+)?`?interfacing`?/i',
+        "CREATE DATABASE IF NOT EXISTS `$scratch`",
+        $sql
+    ) ?? $sql;
     $sql = preg_replace('/^\s*USE\s+`?interfacing`?\s*;/im', "USE `$scratch`;", $sql) ?? $sql;
 
     $problems = [];
@@ -163,11 +198,15 @@ function applyWholeFile(mysqli $link, string $sql, string $scratch): array
     }
 
     return $problems;
-}
+};
 
 $applySql = static function (mysqli $link, string $sql, string $scratch): array {
     // The seed names its own database; point it at the scratch one instead.
-    $sql = preg_replace('/CREATE\s+DATABASE\s+(IF\s+NOT\s+EXISTS\s+)?`?interfacing`?/i', "CREATE DATABASE IF NOT EXISTS `$scratch`", $sql) ?? $sql;
+    $sql = preg_replace(
+        '/CREATE\s+DATABASE\s+(IF\s+NOT\s+EXISTS\s+)?`?interfacing`?/i',
+        "CREATE DATABASE IF NOT EXISTS `$scratch`",
+        $sql
+    ) ?? $sql;
     $sql = preg_replace('/^\s*USE\s+`?interfacing`?\s*;/im', "USE `$scratch`;", $sql) ?? $sql;
 
     $benign = [1050, 1054, 1060, 1061, 1068, 1091, 1146, 1826];
@@ -191,9 +230,52 @@ $applySql = static function (mysqli $link, string $sql, string $scratch): array 
 
 $exit = SEED_OK;
 
+/**
+ * Lines for what the seed lacks or defines differently, and notes for what only
+ * the seed has. An extra cannot leave a fresh install short: the migrations run
+ * over the seed there, so a column one of them drops is dropped all the same.
+ *
+ * @param array<string, string> $want
+ * @param array<string, string> $have
+ * @return array{string[], string[]}
+ */
+$compare = static function (string $kind, array $want, array $have): array {
+    $lines = [];
+    $notes = [];
+    foreach ($want as $name => $definition) {
+        if (!array_key_exists($name, $have)) {
+            $lines[] = sprintf('  SEED MISSING %-7s %s  %s', strtoupper($kind), $name, $definition);
+        } elseif ($have[$name] !== $definition) {
+            $lines[] = sprintf(
+                '  SEED DIFFERS %-7s %s  seed: %s  migrations: %s',
+                strtoupper($kind),
+                $name,
+                $have[$name],
+                $definition
+            );
+        }
+    }
+    foreach (array_diff_key($have, $want) as $name => $definition) {
+        $notes[] = sprintf('  seed only    %-7s %s  %s', strtoupper($kind), $name, $definition);
+    }
+    return [$lines, $notes];
+};
+
 try {
-    $link->select_db($scratch);
-    $seedProblems = applyWholeFile($link, (string) file_get_contents($seedPath), $scratch);
+    // What the migrations build on their own.
+    $link->select_db($migrationsDb);
+    foreach ($files as $file) {
+        foreach ($applySql($link, (string) file_get_contents((string) $file), $migrationsDb) as $p) {
+            echo "  ! " . basename((string) $file) . " (from empty): $p\n";
+            $exit = SEED_BEHIND;
+        }
+    }
+    $link->select_db($migrationsDb);
+    $built = $snapshot($link, $migrationsDb);
+
+    // What the seed builds.
+    $link->select_db($seedDb);
+    $seedProblems = $applyWholeFile($link, (string) file_get_contents($seedPath), $seedDb);
     if ($seedProblems !== []) {
         echo "check-interface-seed: the seed itself did not apply cleanly:\n";
         foreach (array_slice($seedProblems, 0, 5) as $p) {
@@ -201,50 +283,55 @@ try {
         }
         $exit = SEED_BEHIND;
     }
+    $link->select_db($seedDb);
+    $seeded = $snapshot($link, $seedDb);
 
-    $link->select_db($scratch);
-    $before = $snapshot($link, $scratch);
-
+    // The migrations must also run over the seed, as they do on a fresh install.
     foreach ($files as $file) {
-        $link->select_db($scratch);
-        $problems = $applySql($link, (string) file_get_contents((string) $file), $scratch);
-        foreach ($problems as $p) {
-            echo "  ! " . basename((string) $file) . ": $p\n";
+        $link->select_db($seedDb);
+        foreach ($applySql($link, (string) file_get_contents((string) $file), $seedDb) as $p) {
+            echo "  ! " . basename((string) $file) . " (over the seed): $p\n";
             $exit = SEED_BEHIND;
         }
     }
 
-    $link->select_db($scratch);
-    $after = $snapshot($link, $scratch);
+    [$columnLines, $columnNotes] = $compare('column', $built['column'], $seeded['column']);
+    [$indexLines, $indexNotes] = $compare('index', $built['index'], $seeded['index']);
+    $lines = array_merge($columnLines, $indexLines);
+    $notes = array_merge($columnNotes, $indexNotes);
 
-    $newColumns = array_values(array_diff($after['column'] ?? [], $before['column'] ?? []));
-    $newIndexes = array_values(array_diff(array_keys($after['index'] ?? []), array_keys($before['index'] ?? [])));
+    echo "check-interface-seed: seed compared with " . count($files) . " migration(s) from " . basename($found) . "\n";
 
-    echo "check-interface-seed: seed + " . count($files) . " migration(s) from " . basename($found) . "\n";
+    if ($notes !== []) {
+        echo "check-interface-seed: in the seed but not built by the migrations (not a failure):\n";
+        foreach ($notes as $note) {
+            echo "$note\n";
+        }
+    }
 
-    if ($newColumns === [] && $newIndexes === [] && $exit === SEED_OK) {
+    if ($lines === [] && $exit === SEED_OK) {
         echo "check-interface-seed: the seed already describes everything the migrations build.\n";
     } else {
-        foreach ($newColumns as $c) {
-            echo "  SEED MISSING COLUMN  $c\n";
+        foreach ($lines as $line) {
+            echo "$line\n";
         }
-        foreach ($newIndexes as $i) {
-            echo "  SEED MISSING INDEX   $i\n";
+        if ($lines !== []) {
+            echo "check-interface-seed: " . count($lines) . " difference(s) between the seed and the migrations.\n";
+            echo "check-interface-seed: a fresh install starts from the seed. Bring sql/interface-init.sql in line.\n";
         }
-        echo "check-interface-seed: " . count($newColumns) . " column(s) and " . count($newIndexes)
-            . " index(es) exist only after the migrations run.\n";
-        echo "check-interface-seed: a fresh install gets them late. Fold them into sql/interface-init.sql.\n";
         $exit = SEED_BEHIND;
     }
 } finally {
-    if (!$keep) {
+    foreach ([$seedDb, $migrationsDb] as $db) {
+        if ($keep) {
+            echo "check-interface-seed: scratch database `$db` kept.\n";
+            continue;
+        }
         try {
-            $link->query("DROP DATABASE IF EXISTS `$scratch`");
+            $link->query("DROP DATABASE IF EXISTS `$db`");
         } catch (Throwable) {
             // Leaving a scratch database behind is not worth failing over.
         }
-    } else {
-        echo "check-interface-seed: scratch database `$scratch` kept.\n";
     }
 }
 
