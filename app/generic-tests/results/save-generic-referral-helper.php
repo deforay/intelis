@@ -1,17 +1,18 @@
 <?php
 
 use App\Utilities\MiscUtility;
-
+use App\Exceptions\RedirectException;
 use App\Services\TestsService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\JsonUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
-use const SAMPLE_STATUS\REFERRED;
 use App\Registries\ContainerRegistry;
 use Psr\Http\Message\ServerRequestInterface;
+
+use const SAMPLE_STATUS\CANCELLED;
+use const SAMPLE_STATUS\REFERRED;
 
 // Sanitized values from $request object
 
@@ -33,9 +34,8 @@ if ($general->hasNoAssignedLab()) {
 try {
     // Validate required fields
     if (empty($_POST['referralToLabId'])) {
-        $response['message'] = _translate("Please select a referral lab");
-        echo JsonUtility::encodeUtf8Json($response);
-        exit;
+        $_SESSION['alertMsg'] = _translate("Please select a referral lab");
+        MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
     }
 
     // The sending lab is authoritative from the session whenever the user acts as
@@ -49,18 +49,17 @@ try {
     // already excludes the sending lab, so getting here means a stale page or a
     // crafted POST -- a dropdown is not a control.
     if ((int) $_POST['referralToLabId'] === $referredBy) {
-        $response['message'] = _translate("A sample cannot be referred to the lab that is sending it");
-        echo JsonUtility::encodeUtf8Json($response);
-        exit;
+        $_SESSION['alertMsg'] = _translate("A sample cannot be referred to the lab that is sending it");
+        MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
     }
 
     if (empty($_POST['referralSamples']) || !is_array($_POST['referralSamples'])) {
-        $response['message'] = _translate("Please select at least one sample");
-        echo JsonUtility::encodeUtf8Json($response);
-        exit;
+        $_SESSION['alertMsg'] = _translate("Please select at least one sample");
+        MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
     }
 
-    $testType = $_POST['type'] ?? 'generic-tests';
+    // This page refers generic-tests samples only. The table is never taken from the post.
+    $testType = 'generic-tests';
     $referralSamples = $_POST['referralSamples'];
     $referredTo = $_POST['referralToLabId'];
 
@@ -75,30 +74,49 @@ try {
     // Current datetime
     $currentDateTime = DateUtility::getCurrentDateTime();
 
-    $errorCount = $updateCount = $manifestId = 0;
-    $numberOfSamples = count($referralSamples);
-    if (isset($_POST['packageCode']) && trim((string) $_POST['packageCode']) !== "") {
-        $currentDateTime = DateUtility::getCurrentDateTime();
-        $data = [
-            'module' => 'generic-tests',
-            'lab_id' => $referredTo,
-            'number_of_samples' => $numberOfSamples,
-            'manifest_type' => 'referral',
-            'manifest_status' => 'pending',
-            'last_modified_datetime' => $currentDateTime
-        ];
-        if (isset($_POST['manifestId']) && !empty($_POST['manifestId'])) {
-            $manifestId = $_POST['manifestId'];
-            $db->where('manifest_id', $manifestId);
-            $db->update('specimen_manifests', $data);
-        } else {
-            $data['manifest_code'] = $_POST['packageCode'];
-            $data['added_by'] = $_SESSION['userId'];
-            $data['request_created_datetime'] = $currentDateTime;
-            $db->insert('specimen_manifests', $data);
-            $manifestId = $db->getInsertId();
+    $errorCount = $updateCount = 0;
+    // The samples and their manifest are saved together or not at all.
+    $db->beginTransaction();
+    $refuse = static function (string $message) use ($db): void {
+        $db->rollbackTransaction();
+        $_SESSION['alertMsg'] = $message;
+        MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
+    };
+
+    // The referral manifest is found by its code, not by an id from the browser.
+    // One that exists is this lab's to change only when no other lab has referred
+    // samples on it. Checked before any sample is touched.
+    $packageCode = trim((string) ($_POST['packageCode'] ?? ''));
+    $manifestExists = false;
+    if ($packageCode !== '') {
+        $manifestRows = $db->rawQuery(
+            "SELECT lab_id, manifest_status FROM specimen_manifests
+                WHERE manifest_code = ? AND module = 'generic-tests' AND manifest_type = 'referral'",
+            [$packageCode]
+        ) ?: [];
+        $manifestExists = $manifestRows !== [];
+        if ($manifestExists) {
+            $foreign = $db->rawQueryOne(
+                "SELECT 1 AS found FROM `$table` WHERE referral_manifest_code = ?
+                    AND referred_by_lab_id IS NOT NULL AND referred_by_lab_id <> ? LIMIT 1",
+                [$packageCode, (int) $referredBy]
+            );
+            if (!empty($foreign)) {
+                $refuse(_translate("This referral manifest belongs to another lab"));
+            }
+            // A manifest goes to one receiving lab. A sample for another lab needs
+            // a new manifest: moving this one would change where samples already on
+            // it are going, which may already be on their way.
+            foreach ($manifestRows as $manifestRow) {
+                if ((int) ($manifestRow['lab_id'] ?? 0) !== (int) $referredTo) {
+                    $refuse(_translate(
+                        "This referral manifest goes to another lab. Start a new manifest for this lab."
+                    ));
+                }
+            }
         }
     }
+
     foreach ($referralSamples as $sampleId) {
         $sampleId = (int) $sampleId;
 
@@ -107,21 +125,9 @@ try {
             continue;
         }
 
-        // Facility-scope guard (IDOR protection): only refer samples the user is
-        // allowed to touch. No-op on LIS and for admins; on STS the sample's
-        // facility must be in the user's facilityMap. Skip + count violations
-        // instead of aborting the whole batch.
-        $sampleFacilityId = (int) $db->where($primaryKeyColumn, $sampleId)->getValue($table, 'facility_id');
-        try {
-            $general->assertFacilityAllowed($sampleFacilityId);
-        } catch (Throwable $scopeEx) {
-            $errorCount++;
-            continue;
-        }
-
         // Update the sample with referral information
         $updateData = [
-            'referral_manifest_code' => $_POST['packageCode'],
+            'referral_manifest_code' => $packageCode,
             'data_sync' => 0,
             'result_status' => REFERRED,
             'referred_by_lab_id' => $referredBy,
@@ -131,10 +137,19 @@ try {
             'last_modified_datetime' => $currentDateTime
         ];
 
-        $db->where($primaryKeyColumn, $sampleId);
+        // Only the sending lab's own sample, in the user's facilities: the rule the
+        // sample picker (get-referral-samples.php) lists by. The ids come from the
+        // browser, so the rule is part of the update itself.
+        $db->whereEq($primaryKeyColumn, $sampleId);
+        $db->whereEq('lab_id', $referredBy);
+        if (!empty($_SESSION['facilityMap'])) {
+            $db->whereIn('facility_id', array_map('intval', explode(',', (string) $_SESSION['facilityMap'])));
+        }
+        $db->whereNotEq('result_status', CANCELLED);
         $update = $db->update($table, $updateData);
 
-        if ($update) {
+        // update() reports whether the statement ran, not whether a sample matched.
+        if ($update && $db->count > 0) {
             $updateCount++;
 
             //Add event log
@@ -147,16 +162,56 @@ try {
         }
     }
 
+    // The manifest is written only once a sample is on it, and counts every
+    // sample on its code, not only those posted now. An existing manifest keeps
+    // its status: a lab adding a sample does not undo its receipt. Every row
+    // with the code is updated, as earlier edits added a row each time.
+    if ($packageCode !== '' && $updateCount > 0) {
+        $onManifest = (int) ($db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM `$table` WHERE referral_manifest_code = ?",
+            [$packageCode]
+        )['n'] ?? 0);
+        $data = [
+            'lab_id' => $referredTo,
+            'number_of_samples' => $onManifest,
+            'last_modified_datetime' => $currentDateTime,
+        ];
+        if ($manifestExists) {
+            $db->whereEq('manifest_code', $packageCode);
+            $db->whereEq('module', 'generic-tests');
+            $db->whereEq('manifest_type', 'referral');
+            $saved = $db->update('specimen_manifests', $data);
+        } else {
+            $saved = $db->insert('specimen_manifests', $data + [
+                'manifest_code' => $packageCode,
+                'module' => 'generic-tests',
+                'manifest_type' => 'referral',
+                'manifest_status' => 'pending',
+                'added_by' => $_SESSION['userId'],
+                'request_created_datetime' => $currentDateTime,
+            ]);
+        }
+        if (!$saved) {
+            throw new RuntimeException('The referral manifest could not be saved: ' . $db->getLastError());
+        }
+    }
+    $db->commitTransaction();
+
     // Set success message
     if ($updateCount > 0) {
-        $_SESSION['alertMsg'] = _translate("Successfully referred") . " $updateCount " . _translate("sample(s) to the lab");
+        $_SESSION['alertMsg'] = _translate("Successfully referred") . " $updateCount "
+            . _translate("sample(s) to the lab");
         if ($errorCount > 0) {
             $_SESSION['alertMsg'] .= ". " . _translate("Failed to refer") . " $errorCount " . _translate("sample(s)");
         }
     } else {
         $_SESSION['alertMsg'] = _translate("Failed to refer samples. Please try again.");
     }
+} catch (RedirectException $e) {
+    // A refusal above, with its own message: not an error.
+    throw $e;
 } catch (Throwable $e) {
+    $db->rollbackTransaction();
 
     LoggerUtility::log("error", "Generic Referral Error: " . $e->getMessage(), [
         'file' => $e->getFile(),
@@ -169,5 +224,4 @@ try {
 }
 
 // Redirect back to the form
-header("Location: /generic-tests/results/generic-referral-list.php");
-exit;
+MiscUtility::redirect("/generic-tests/results/generic-referral-list.php");
