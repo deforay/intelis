@@ -119,10 +119,28 @@ final class BatchService
         }
     }
 
-    public function getSamplesByBatchId($table, $primaryKeyColumn, $patientIdColumn, $id, $orderBy)
+    /**
+     * @param list<int>|null $onlyIds the batch samples the user may see (null: all of them)
+     */
+    public function getSamplesByBatchId($table, $primaryKeyColumn, $patientIdColumn, $id, $orderBy, ?array $onlyIds = null)
     {
-        $samplesQry = "SELECT sample_code,$patientIdColumn,$primaryKeyColumn FROM $table WHERE sample_batch_id = ? ORDER BY $orderBy";
+        $samplesQry = "SELECT sample_code,$patientIdColumn,$primaryKeyColumn FROM $table WHERE sample_batch_id = ?"
+            . self::onlyIdsSql($primaryKeyColumn, $onlyIds) . " ORDER BY $orderBy";
         return $this->db->rawQuery($samplesQry, [$id]);
+    }
+
+    /**
+     * The condition that keeps a list to the samples the user may see. A batch
+     * can hold another lab's sample, and its codes and patient ids stay unseen.
+     *
+     * @param list<int>|null $onlyIds
+     */
+    private static function onlyIdsSql(string $primaryKeyColumn, ?array $onlyIds): string
+    {
+        if ($onlyIds === null) {
+            return '';
+        }
+        return " AND $primaryKeyColumn IN (" . implode(',', array_merge([0], array_map('intval', $onlyIds))) . ")";
     }
 
     public function getPreviousBatchControlNames($machine): mixed
@@ -132,7 +150,7 @@ final class BatchService
         return json_decode((string)$prevMachineControlInfo[0]['control_names'], true);
     }
 
-    public function generateDefaultContent(array $configControl, $primaryKeyColumn, $patientIdColumn, $orderBy, $id, $table, $testType): array
+    public function generateDefaultContent(array $configControl, $primaryKeyColumn, $patientIdColumn, $orderBy, $id, $table, $testType, ?array $onlyIds = null): array
     {
         $content = '';
         $labelNewContent = '';
@@ -158,7 +176,8 @@ final class BatchService
                 $labelNewContent .= ' <tr><th>Calibrator ' . $c . ' :</th><td> <input class="form-control" type="text" name="controls[calibrators_' . $c . ']" value="" placeholder="Enter label name"/></td></tr>';
             }
         }
-        $samplesQuery = "SELECT $primaryKeyColumn ,$patientIdColumn, sample_code FROM $table WHERE sample_batch_id=? ORDER BY $orderBy";
+        $samplesQuery = "SELECT $primaryKeyColumn ,$patientIdColumn, sample_code FROM $table WHERE sample_batch_id=?"
+            . self::onlyIdsSql($primaryKeyColumn, $onlyIds) . " ORDER BY $orderBy";
         $samplesInfo = $this->db->rawQuery($samplesQuery, [$id]);
         foreach ($samplesInfo as $sample) {
             $displayOrder[] = "s_" . $sample[$primaryKeyColumn];
@@ -167,7 +186,7 @@ final class BatchService
         return ['content' => $content, 'labelNewContent' => $labelNewContent, 'displayOrder' => $displayOrder];
     }
 
-    public function generateLabelOrderContent(array $batchInfo, $batchControlNames, $samplesResult, $samplesCount, $primaryKeyColumn, $patientIdColumn, $table, $testType): array
+    public function generateLabelOrderContent(array $batchInfo, $batchControlNames, $samplesResult, $samplesCount, $primaryKeyColumn, $patientIdColumn, $table, $testType, ?array $onlyIds = null): array
     {
         $labelNewContent = '';
         $displayOrder = [];
@@ -203,8 +222,14 @@ final class BatchService
         } else {
             $controls = '';
             foreach ($jsonToArray as $jsonValue) {
-                $displayOrder[] = $jsonValue;
                 $xplodJsonToArray = explode("_", (string)$jsonValue);
+                // The saved order names samples by id. Show only those the user may
+                // see: an id from another lab, or one no longer in the batch, is left out.
+                $isSample = count($xplodJsonToArray) > 1 && $xplodJsonToArray[0] === "s";
+                if ($isSample && $onlyIds !== null && !in_array((int) $xplodJsonToArray[1], $onlyIds, true)) {
+                    continue;
+                }
+                $displayOrder[] = $jsonValue;
 
                 if (count($xplodJsonToArray) > 1 && $xplodJsonToArray[0] === "s") {
                     $sampleQuery = "SELECT sample_code, $patientIdColumn FROM $table WHERE  $primaryKeyColumn = ?";
@@ -225,18 +250,18 @@ final class BatchService
         return ['content' => $content, 'labelNewContent' => $labelNewContent, 'displayOrder' => $displayOrder];
     }
 
-    public function generateContent($samplesResult, $batchInfo, $batchControlNames, $configControl, $samplesCount, $table, $primaryKeyColumn, $patientIdColumn, $testType, $orderBy, $id): array
+    public function generateContent($samplesResult, $batchInfo, $batchControlNames, $configControl, $samplesCount, $table, $primaryKeyColumn, $patientIdColumn, $testType, $orderBy, $id, ?array $onlyIds = null): array
     {
         $content = '';
         $labelNewContent = '';
         $displayOrder = [];
         if (isset($batchInfo['label_order']) && trim((string)$batchInfo['label_order']) !== '') {
-            $contentData = $this->generateLabelOrderContent($batchInfo, $batchControlNames, $samplesResult, $samplesCount, $primaryKeyColumn, $patientIdColumn, $table, $testType);
+            $contentData = $this->generateLabelOrderContent($batchInfo, $batchControlNames, $samplesResult, $samplesCount, $primaryKeyColumn, $patientIdColumn, $table, $testType, $onlyIds);
             $content = $contentData['content'];
             $labelNewContent = $contentData['labelNewContent'];
             $displayOrder = $contentData['displayOrder'];
         } else {
-            $contentData = $this->generateDefaultContent($configControl, $primaryKeyColumn, $patientIdColumn, $orderBy, $id, $table, $testType);
+            $contentData = $this->generateDefaultContent($configControl, $primaryKeyColumn, $patientIdColumn, $orderBy, $id, $table, $testType, $onlyIds);
             $content = $contentData['content'];
             $labelNewContent = $contentData['labelNewContent'];
             $displayOrder = $contentData['displayOrder'];

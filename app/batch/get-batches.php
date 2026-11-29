@@ -12,6 +12,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -88,6 +89,14 @@ try {
     // collection-site STS users and sessions without a resolved lab id.
     if ($labScope = $general->labScopeWhere('vl')) {
         $sWhere[] = $labScope;
+    }
+
+    // A batch with a sample the user may not change is not theirs to open: the
+    // batch pages refuse it, so the list leaves it out too.
+    $cannotChange = ContainerRegistry::get(SampleAccessService::class)->cannotChangeSampleSql($batchType, 'o');
+    if ($cannotChange !== '') {
+        $sWhere[] = " NOT EXISTS (SELECT 1 FROM $formTable o
+                        WHERE o.sample_batch_id = CAST(b.batch_id AS CHAR) AND $cannotChange) ";
     }
 
     if (isset($_POST['testType']) && ($_POST['testType'] != "")) {

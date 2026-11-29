@@ -11,6 +11,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\SecurityService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -29,6 +30,11 @@ $batchService = ContainerRegistry::get(BatchService::class);
 
 $tableName = "batch_details";
 try {
+    // The batch id is posted: every sample in the batch must be the user's to change.
+    $batchSampleIds = ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange(
+        (string) ($_POST['type'] ?? 'vl'),
+        (int) ($_POST['batchId'] ?? 0)
+    );
     $labelOrder = '';
     if (isset($_POST['sortOrders']) && trim((string) $_POST['sortOrders']) !== '') {
 
@@ -44,6 +50,12 @@ try {
         $controlNames = json_encode($namesArr, JSON_FORCE_OBJECT);
 
         $xplodSortOrders = explode(",", (string) $_POST['sortOrders']);
+        // The order names samples as s_<id>. Keep only samples in this batch: an id
+        // from the post that is not would put another sample on the worksheet.
+        $xplodSortOrders = array_values(array_filter($xplodSortOrders, static function (string $entry) use ($batchSampleIds): bool {
+            $parts = explode('_', $entry);
+            return !(count($parts) > 1 && $parts[0] === 's') || in_array((int) $parts[1], $batchSampleIds, true);
+        }));
         $orderArray = [];
         if (isset($_POST['positions']) && $_POST['positions'] == 'alpha-numeric') {
             foreach ($batchService->excelColumnRange('A', 'H') as $value) {
