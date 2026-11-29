@@ -60,7 +60,10 @@ $gtUnits = is_array($genericResultUnitOptions ?? null) ? $genericResultUnitOptio
 // cards default to the own lab. Mirrors the #labId rule in _request-form-body.php.
 $gtAllLabs = is_array($testingLabs ?? null) ? $testingLabs : [];
 $gtOwnLabId = (int) ($general->getOwnLabId() ?? 0);
-if ($gtOwnLabId > 0) {
+if ($general->hasNoAssignedLab()) {
+	// An operator with no lab assigned may pick no lab.
+	$testingLabs = [];
+} elseif ($gtOwnLabId > 0) {
 	$gtOwnLabName = $gtAllLabs[$gtOwnLabId] ?? null;
 	if ($gtOwnLabName === null) {
 		// Misconfigured edge: the own lab is not registered as a testing lab for

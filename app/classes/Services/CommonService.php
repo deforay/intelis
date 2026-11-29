@@ -1183,6 +1183,19 @@ final class CommonService
     }
 
     /**
+     * A cloud-LIS operator, not the super-admin, with no testing lab assigned.
+     *
+     * They work as no lab, so no lab's samples, manifests or referrals are
+     * theirs: every lab-scoped read matches nothing and every lab-scoped write
+     * is refused. Use this, not getOwnLabId() === null, to tell them from an
+     * all-labs user such as an STS admin.
+     */
+    public function hasNoAssignedLab(): bool
+    {
+        return $this->isCloudLisNonAdmin() && (int) ($_SESSION['labId'] ?? 0) <= 0;
+    }
+
+    /**
      * A cloud-LIS operator who is NOT the super-admin (roleId 1).
      *
      * These users get a restricted, lab-scoped admin surface: only User
@@ -1223,6 +1236,10 @@ final class CommonService
      */
     public function resolveRequestLabId($postedLabId, ?string $table = null, ?string $primaryKey = null, $recordId = null): ?int
     {
+        // An operator with no lab assigned saves no request: no lab is theirs.
+        if ($this->hasNoAssignedLab()) {
+            throw new SystemException(_translate('No testing lab is assigned to you. Ask an administrator to assign one.'), 403);
+        }
         $posted = ((int) $postedLabId) ?: null;
         $saved = null;
         $savedLabId = null;
@@ -1366,11 +1383,13 @@ final class CommonService
      * user may see). Apply it IN ADDITION to any facilityMap filter.
      *
      * Returns '' (no scoping) for everyone who does not act as a single lab, and
-     * for any session that has no resolved lab id (e.g. a session predating the
-     * per-user lab feature, or an STS collection-site user). Because of that, the
-     * clause is a strict no-op for every existing LIS/STS user and only narrows
-     * results for a user with a concrete operating lab (LIS install, or a
-     * testing-lab user on STS = cloud-LIS).
+     * on a LIS install whose session has no resolved lab id (a session predating
+     * the per-user lab feature). It narrows results for a user with a concrete
+     * operating lab (LIS install, or a testing-lab user on STS = cloud-LIS).
+     *
+     * A cloud-LIS operator with no lab assigned matches nothing (' 1=0 '). They
+     * work as no lab, so no lab's samples are theirs. A super-admin is exempt,
+     * as in labAdminScopeWhere().
      *
      * NULL-tolerant by design: lab_id is only populated once a sample is
      * processed/activated at a lab, so ~half of pre-result samples have none.
@@ -1387,7 +1406,7 @@ final class CommonService
         }
         $labId = (int) ($_SESSION['labId'] ?? 0);
         if ($labId <= 0) {
-            return '';
+            return $this->hasNoAssignedLab() ? ' 1=0 ' : '';
         }
         $col = $alias !== '' ? "$alias.lab_id" : 'lab_id';
         return " ($col = $labId OR $col IS NULL) ";
@@ -1399,8 +1418,8 @@ final class CommonService
      *
      * - True for everyone who is not a cloud-LIS non-admin. LIS installs hold one
      *   lab's samples, and STS collection-site users have no lab.
-     * - True when the session has no lab, as labScopeWhere() then shows every
-     *   sample.
+     * - False when the operator has no lab assigned, as labScopeWhere() then
+     *   shows no sample.
      * - True when lab_id is the operator's lab, or NULL (not yet at a lab).
      * - True when the sample was referred to or by the operator's lab. A referral
      *   keeps the sending lab in lab_id, so the receiving lab needs
@@ -1415,7 +1434,7 @@ final class CommonService
         }
         $labId = (int) ($_SESSION['labId'] ?? 0);
         if ($labId <= 0) {
-            return true;
+            return false;
         }
         $sampleLab = (int) ($sample['lab_id'] ?? 0);
         return $sampleLab === 0

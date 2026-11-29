@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
 use App\Services\TestAttemptService;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -42,7 +46,7 @@ final class RetestLabScopeTest extends TestCase
 
         LegacyAppHarness::boot(
             TestRun::database(self::DATABASE),
-            ['r_sample_status', 'form_vl', 'test_result_attempts']
+            ['r_sample_status', 'form_vl', 'test_result_attempts', 'system_config', 'global_config']
         );
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl']);
         LegacyAppHarness::addMigrationColumns('5.7.85', ['form_vl']);
@@ -80,6 +84,47 @@ final class RetestLabScopeTest extends TestCase
     {
         $row = LegacyAppHarness::db()->rawQueryOne('SELECT result_status FROM form_vl WHERE vl_sample_id = ?', [$id]);
         return (int) ($row['result_status'] ?? 0);
+    }
+
+    /** Posts both samples to the Failed Results page's retest call, as a cloud-LIS operator. */
+    private function retestThroughThePage(?int $operatorLab, array $ids): string
+    {
+        LegacyAppHarness::db()->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        LegacyAppHarness::withSession([
+            'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => $operatorLab,
+            'instance' => ['type' => 'remoteuser'],
+            'privileges' => ['/vl/results/vl-failed-results.php' => 'yes'],
+        ]);
+        $request = LegacyAppHarness::withPost(
+            ['bulkIds' => 1, 'vlId' => array_map('strval', $ids)],
+            '/vl/results/failed-results-retest.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        return trim((string) $handler->handle($request)->getBody());
+    }
+
+    #[RunInSeparateProcess]
+    public function testThePageResetsOnlyTheOperatorsOwnLabsSamples(): void
+    {
+        $own = $this->seedFailed('OWN-1', 5);
+        $other = $this->seedFailed('OTHER-1', 9);
+
+        self::assertSame('1', $this->retestThroughThePage(5, [$own, $other]));
+        self::assertSame(RECEIVED_AT_TESTING_LAB, self::statusOf($own));
+        self::assertSame(TEST_FAILED, self::statusOf($other), "another lab's failed result stays");
+    }
+
+    #[RunInSeparateProcess]
+    public function testThePageResetsNothingForAnOperatorWithNoLab(): void
+    {
+        $a = $this->seedFailed('A-1', 5);
+        $b = $this->seedFailed('B-1', 9);
+
+        self::assertSame('0', $this->retestThroughThePage(null, [$a, $b]));
+        self::assertSame(TEST_FAILED, self::statusOf($a));
+        self::assertSame(TEST_FAILED, self::statusOf($b));
     }
 
     public function testAnotherLabsSampleIsLeftAlone(): void

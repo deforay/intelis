@@ -525,7 +525,8 @@ final class TbSingleResultFormsTest extends TestCase
     #[RunInSeparateProcess]
     public function testTheRwandaRequestFormOnAnStsTakesNoResult(): void
     {
-        LegacyAppHarness::withSession(['instance' => ['type' => 'remoteuser']]);
+        // An STS admin: a cloud-LIS operator with no lab assigned saves no request.
+        LegacyAppHarness::withSession(['roleId' => 1, 'instance' => ['type' => 'remoteuser']]);
         LegacyAppHarness::db()->insert('global_config', ['name' => 'vl_form', 'value' => '7']);
         // Global config is file-cached across processes.
         self::clearFileCache();

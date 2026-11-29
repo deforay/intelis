@@ -57,7 +57,10 @@ $e     = static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF
 // (edit/result of an older or referred sample) stays selectable so old data never
 // blanks. _test-section.php applies the same rule to the per-card lab selects.
 $ownLabId = (int) ($general->getOwnLabId() ?? 0);
-if ($ownLabId > 0) {
+if ($general->hasNoAssignedLab()) {
+     // An operator with no lab assigned may pick no lab.
+     $lResult = [];
+} elseif ($ownLabId > 0) {
      $savedLabId = (int) ($gri['lab_id'] ?? 0);
      $allowedLabIds = array_unique(array_filter([$ownLabId, $savedLabId]));
      $lResult = array_values(array_filter((array) ($lResult ?? []), static fn($l) => in_array((int) $l['facility_id'], $allowedLabIds, true)));

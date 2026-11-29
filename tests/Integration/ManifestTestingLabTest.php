@@ -68,7 +68,8 @@ final class ManifestTestingLabTest extends TestCase
         }
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), self::TABLES);
-        LegacyAppHarness::withSession();
+        // An admin: a cloud-LIS operator with no lab assigned is shown no sample.
+        LegacyAppHarness::withSession(['roleId' => 1]);
 
         foreach ([self::LAB_A, self::LAB_B] as $lab) {
             $db->insert('facility_details', [
