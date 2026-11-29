@@ -31,21 +31,21 @@ if ($labScope = $general->labScopeWhere('vl')) {
 	$scopeWhere[] = $labScope;
 }
 
-$db->join("facility_details fd", "fd.facility_id=vl.facility_id", "LEFT");
+$db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
 if(!empty($artNo)){
-	$db->where(
-		"(vl.child_id LIKE ? OR vl.child_name LIKE ? OR vl.child_surname LIKE ? OR vl.caretaker_phone_number LIKE ?)",
+	$db->whereRaw(
+		"vl.child_id LIKE ? OR vl.child_name LIKE ? OR vl.child_surname LIKE ? OR vl.caretaker_phone_number LIKE ?",
 		["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
 	);
 }
 if(!empty($motherId)){
-	$db->where(
-		"(vl.mother_id LIKE ? OR vl.mother_name LIKE ? OR vl.mother_surname LIKE ? OR vl.caretaker_address LIKE ? OR vl.caretaker_phone_number LIKE ?)",
+	$db->whereRaw(
+		"vl.mother_id LIKE ? OR vl.mother_name LIKE ? OR vl.mother_surname LIKE ? OR vl.caretaker_address LIKE ? OR vl.caretaker_phone_number LIKE ?",
 		["%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%", "%$motherId%"]
 	);
 }
 foreach ($scopeWhere as $where) {
-	$db->where($where);
+	$db->whereRaw($where);
 }
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");
@@ -141,7 +141,7 @@ $pResult = $db->get("form_eid vl", 25, "fd.facility_id,
 								<?php
 								$artNoList = [];
 								foreach ($pResult as $patient) {
-									$value = $patient['child_id'] . strtolower((string) $patient['child_name']) . strtolower((string) $patient['child_surname']) . $patient['mother_age_in_years'] . strtolower((string) $patient['child_gender']) . strtolower((string) $patient['facility_name']);
+									$value = $patient['child_id'] . strtolower((string) $patient['child_name']) . strtolower((string) $patient['child_surname']) . ($patient['mother_age_in_years'] ?? '') . strtolower((string) $patient['child_gender']) . strtolower((string) $patient['facility_name']);
 									$artNoList[] = $value;
 
 									$patientDetails = json_encode(

@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * The patient search on the VL, EID, CD4 and Custom Tests request forms. It
+ * finds earlier requests by patient ID or name, within the same scope as the
+ * View Requests grid: the user's facilities, and on cloud-LIS the user's lab.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class PatientSearchModalTest extends TestCase
+{
+    private const DATABASE = 'intelis_patient_search_modal_test';
+
+    /** A testing-lab user of lab 10 on the STS, mapped to facilities 1 and 2. */
+    private const array LAB_10_OPERATOR = [
+        'userId' => 'u', 'userName' => 'User', 'roleId' => 2, 'instance' => ['type' => 'remoteuser'],
+        'accessType' => 'testing-lab', 'labId' => 10, 'facilityMap' => '1,2',
+    ];
+
+    /** Module => [page, table, id column, name column, search parameter]. */
+    private const array MODULES = [
+        'vl' => ['/vl/requests/patientModal.php', 'form_vl', 'vl_sample_id', 'patient_first_name', 'artNo'],
+        'eid' => ['/eid/requests/patientModal.php', 'form_eid', 'eid_id', 'child_name', 'artNo'],
+        'cd4' => ['/cd4/requests/patientModal.php', 'form_cd4', 'cd4_id', 'patient_first_name', 'artNo'],
+        'generic-tests' => [
+            '/generic-tests/requests/patientModal.php', 'form_generic', 'sample_id', 'patient_first_name', 'artNo',
+        ],
+    ];
+
+    private static function booted(): bool
+    {
+        return (string) getenv('INTELIS_TEST_DB_HOST') !== '' && (string) getenv('INTELIS_TEST_DB_USER') !== '';
+    }
+
+    protected function tearDown(): void
+    {
+        if (self::booted()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function modules(): iterable
+    {
+        foreach (array_keys(self::MODULES) as $module) {
+            yield $module => [$module];
+        }
+    }
+
+    private function search(string $module, string $term): string
+    {
+        if (!self::booted()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        [$page, $table, $idColumn, $nameColumn, $parameter] = self::MODULES[$module];
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'system_config', 'global_config', 'facility_details', 'r_sample_status', $table,
+        ]);
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->insert('r_sample_status', ['status_id' => 6, 'status_name' => 'Received at lab']);
+        foreach ([1 => 'Clinic One', 3 => 'Clinic Three'] as $id => $name) {
+            $db->insert('facility_details', [
+                'facility_id' => $id, 'facility_name' => $name, 'facility_type' => 1, 'status' => 'active',
+            ]);
+        }
+        // id => [facility, lab, first name]
+        $rows = [
+            1 => [1, 10, 'Asha-own-lab'],
+            2 => [1, null, 'Asha-no-lab-yet'],
+            3 => [1, 20, 'Asha-other-lab'],
+            4 => [3, 10, 'Asha-other-facility'],
+            5 => [1, 10, 'Bina-not-searched'],
+        ];
+        foreach ($rows as $id => [$facility, $lab, $name]) {
+            $row = [
+                $idColumn => $id, 'unique_id' => "$module-$id", 'vlsm_instance_id' => 'test',
+                'facility_id' => $facility, 'lab_id' => $lab, $nameColumn => $name,
+                'sample_collection_date' => '2026-11-01 00:00:00',
+            ];
+            if ($table !== 'form_eid') {
+                $row['result_status'] = 6;
+            }
+            if ($table === 'form_generic') {
+                $row['request_created_by'] = 'u';
+            }
+            $db->insert($table, $row);
+        }
+
+        LegacyAppHarness::withSession(self::LAB_10_OPERATOR);
+        $_GET = [$parameter => $term];
+        $request = (new ServerRequestFactory())->createServerRequest('GET', $page)->withQueryParams($_GET)
+            ->withHeader('User-Agent', 'intelis-tests')->withHeader('X-Forwarded-For', '127.0.0.1');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+
+        return (string) $handler->handle($request)->getBody();
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testTheSearchFindsMatchingPatientsInTheUsersScope(string $module): void
+    {
+        $page = $this->search($module, 'Asha');
+
+        self::assertStringContainsString('Asha-own-lab', $page);
+        self::assertStringContainsString('Asha-no-lab-yet', $page, 'a sample not yet at a lab shows');
+        self::assertStringNotContainsString('Asha-other-lab', $page, "another lab's sample stays out");
+        self::assertStringNotContainsString('Asha-other-facility', $page, 'an unmapped facility stays out');
+        self::assertStringNotContainsString('Bina-not-searched', $page, 'a patient who does not match stays out');
+    }
+}

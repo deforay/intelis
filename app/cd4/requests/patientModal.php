@@ -29,13 +29,13 @@ if ($labScope = $general->labScopeWhere('vl')) {
     $scopeWhere[] = $labScope;
 }
 
-$db->join("facility_details fd", "fd.facility_id=vl.facility_id", "LEFT");
-$db->where(
-    "(vl.patient_art_no LIKE ? OR vl.patient_first_name LIKE ? OR vl.patient_middle_name LIKE ? OR vl.patient_last_name LIKE ?)",
+$db->leftJoin("facility_details fd", "fd.facility_id=vl.facility_id");
+$db->whereRaw(
+    "vl.patient_art_no LIKE ? OR vl.patient_first_name LIKE ? OR vl.patient_middle_name LIKE ? OR vl.patient_last_name LIKE ?",
     ["%$artNo%", "%$artNo%", "%$artNo%", "%$artNo%"]
 );
 foreach ($scopeWhere as $where) {
-    $db->where($where);
+    $db->whereRaw($where);
 }
 $db->orderBy("sample_tested_datetime");
 $db->orderBy("sample_collection_date");
@@ -156,7 +156,7 @@ $pResult = $db->get("form_cd4 vl", 25, "fd.facility_id,
 
 									<tr>
 										<td>
-											<input type="radio" id="patient<?php echo $patient['vl_sample_id']; ?>"
+											<input type="radio" id="patient<?php echo $patient['cd4_id']; ?>"
 												name="patient" value='<?= $patientDetails; ?>'
 												onclick="getPatientDetails(this.value);">
 										</td>
