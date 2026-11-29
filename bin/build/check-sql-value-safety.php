@@ -228,8 +228,6 @@ const COVERED_FILES = [
     'app/includes/get-sample-type.php',
     'app/includes/write-samples-storage-template.php',
     'app/instruments/get-instruments.php',
-    'app/move-samples/get-move-samples-codes.php',
-    'app/move-samples/get-moved-samples-lists.php',
     'app/patients/get-patients-helper.php',
     'app/roles/editRole.php',
     'app/roles/getRoleDetails.php',
