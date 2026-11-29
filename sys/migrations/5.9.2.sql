@@ -18,3 +18,15 @@ ALTER TABLE `temp_mail` ADD COLUMN `queued_by` VARCHAR(64) NULL DEFAULT NULL;
 ALTER TABLE `temp_mail` MODIFY `samples` TEXT NULL DEFAULT NULL;
 
 UPDATE `system_config` SET `value` = '5.9.2' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
