@@ -7,6 +7,8 @@ use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\TestsService;
+use App\Services\TestResultsService;
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\PHPMailer;
 use App\Registries\ContainerRegistry;
@@ -123,35 +125,22 @@ try {
          $mail->msgHTML($message);
          $mail->SMTPOptions = ['ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true]];
 
-         if ($data['test_type'] == "vl") {
-            $testTable = "form_vl";
-            $columnName = "vl_sample_id";
-         } elseif ($data['test_type'] == "eid") {
-            $testTable = "form_eid";
-            $columnName = "eid_id";
-         } elseif ($data['test_type'] == "covid19") {
-            $testTable = "form_covid19";
-            $columnName = "covid19_id";
-         } elseif ($data['test_type'] == "hepatitis") {
-            $testTable = "form_hepatitis";
-            $columnName = "hepatitis_id";
-         } elseif ($data['test_type'] == "tb") {
-            $testTable = "form_tb";
-            $columnName = "tb_id";
-         } elseif ($data['test_type'] == "generic-tests") {
-            $testTable = "form_generic";
-            $columnName = "sample_id";
-         }
-
          if ($mail->send()) {
 
             //update result mail sent flag
-            $updateQuery = "UPDATE $testTable SET is_result_mail_sent = 'yes',result_mail_datetime = '" . DateUtility::getCurrentDateTime() . "' WHERE $columnName IN (" . $data['samples'] . ")";
-            $db->rawQuery($updateQuery);
+            $testType = TestsService::getTestTypes()[(string) $data['test_type']] ?? null;
+            $sampleIds = TestResultsService::sampleIds($data['samples'] ?? '');
+            if ($testType !== null && $sampleIds !== []) {
+                $db->whereIn($testType['primaryKey'], $sampleIds);
+                $db->update($testType['tableName'], [
+                    'is_result_mail_sent' => 'yes',
+                    'result_mail_datetime' => DateUtility::getCurrentDateTime(),
+                ]);
+            }
 
             //Add event log
             $eventType = 'email-results';
-            $action = $_SESSION['userName'] . ' Sent an test results Email to ' . $data['toEmail'];
+            $action = 'Sent a test results email to ' . $data['to_mail'];
             $resource = $data['test_type'] . '-results';
             $general->activityLog($eventType, $action, $resource);
 
