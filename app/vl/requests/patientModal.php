@@ -157,23 +157,23 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
 									<tr>
 										<td>
 											<input type="radio" id="patient<?php echo $patient['vl_sample_id']; ?>"
-												name="patient" value='<?= $patientDetails; ?>'
+												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);">
 										</td>
 										<td>
-											<?php echo $patient['patient_art_no']; ?>
+											<?= _escapeRequestValue($patient['patient_art_no']); ?>
 										</td>
 										<td>
-											<?php echo ($patient['patient_first_name']) . " " . $patient['patient_last_name']; ?>
+											<?= _escapeRequestValue($patient['patient_first_name'] . ' ' . $patient['patient_last_name']); ?>
 										</td>
 										<td>
-											<?php echo $patient['patient_age_in_years']; ?>
+											<?= _escapeRequestValue($patient['patient_age_in_years']); ?>
 										</td>
 										<td>
-											<?= str_replace("_", " ", (string) $patient['patient_gender']); ?>
+											<?= _escapeRequestValue(str_replace("_", " ", (string) $patient['patient_gender'])); ?>
 										</td>
 										<td>
-											<?= $patient['facility_name']; ?>
+											<?= _escapeRequestValue($patient['facility_name']); ?>
 										</td>
 										<td>
 											<?= DateUtility::humanReadableDateFormat($patient['request_created_datetime'], true); ?>
@@ -182,7 +182,7 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
 											<?php echo DateUtility::humanReadableDateFormat($patient['sample_tested_datetime']); ?>
 										</td>
 										<td>
-											<?php echo $patient['result']; ?>
+											<?= _escapeRequestValue($patient['result']); ?>
 										</td>
 									</tr>
 									<?php

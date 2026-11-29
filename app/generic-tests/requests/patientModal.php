@@ -144,22 +144,22 @@ $pResult = $db->get("form_generic vl", 25, "fd.facility_id,
 
 									<tr>
 										<td><input type="radio" id="patient<?php echo $patient['sample_id']; ?>"
-												name="patient" value='<?php echo $patientDetails; ?>'
+												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
-											<?= $patient['patient_id']; ?>
+											<?= _escapeRequestValue($patient['patient_id']); ?>
 										</td>
 										<td>
-											<?php echo ($patient['patient_first_name']) . " " . $patient['patient_last_name']; ?>
+											<?= _escapeRequestValue($patient['patient_first_name'] . ' ' . $patient['patient_last_name']); ?>
 										</td>
 										<td>
-											<?php echo $patient['patient_age_in_years']; ?>
+											<?= _escapeRequestValue($patient['patient_age_in_years']); ?>
 										</td>
 										<td>
-											<?= str_replace("_", " ", (string) $patient['patient_gender']); ?>
+											<?= _escapeRequestValue(str_replace("_", " ", (string) $patient['patient_gender'])); ?>
 										</td>
 										<td>
-											<?= $patient['facility_name']; ?>
+											<?= _escapeRequestValue($patient['facility_name']); ?>
 										</td>
 										<td>
 											<?= DateUtility::humanReadableDateFormat($patient['request_created_datetime'], true); ?>
