@@ -10,6 +10,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\SampleAccessService;
+use App\Services\TestsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -69,7 +70,9 @@ final class SampleChangeLabScopeTest extends TestCase
             'form_vl', 'r_vl_test_reasons', 'r_vl_sample_rejection_reasons', 'r_vl_art_regimen',
             'form_eid', 'r_eid_sample_rejection_reasons',
             'form_tb', 'tb_tests',
-            'form_covid19', 'covid19_tests', 'form_cd4', 'form_hepatitis', 'form_generic',
+            'form_covid19', 'covid19_tests', 'covid19_patient_symptoms', 'covid19_reasons_for_testing',
+            'covid19_patient_comorbidities', 'form_cd4', 'form_hepatitis', 'hepatitis_patient_comorbidities',
+            'hepatitis_risk_factors', 'form_generic', 'queue_sample_code_generation',
         ]);
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
@@ -102,7 +105,7 @@ final class SampleChangeLabScopeTest extends TestCase
     {
         LegacyAppHarness::withSession([
             'userId' => 'u1', 'roleId' => $roleId, 'accessType' => 'testing-lab', 'labId' => self::LAB,
-            'instance' => ['type' => 'remoteuser'],
+            'instance' => ['type' => 'remoteuser'], 'instanceId' => 'test',
         ]);
     }
 
@@ -624,6 +627,249 @@ final class SampleChangeLabScopeTest extends TestCase
 
         self::assertNull($refusal);
         self::assertEquals($before, self::covid19Test($testOfB), "sample B's test is not changed");
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function addHandlers(): iterable
+    {
+        yield 'vl' => ['vl', '/vl/requests/addVlRequestHelper.php', 'vlSampleId'];
+        yield 'eid' => ['eid', '/eid/requests/eid-add-request-helper.php', 'eidSampleId'];
+        yield 'tb' => ['tb', '/tb/requests/tb-add-request-helper.php', 'tbSampleId'];
+        yield 'generic-tests' => ['generic-tests', '/generic-tests/requests/add-request-helper.php', 'requestSampleId'];
+        yield 'cd4' => ['cd4', '/cd4/requests/cd4-add-request-helper.php', 'cd4SampleId'];
+        yield 'covid19' => ['covid19', '/covid-19/requests/covid-19-add-request-helper.php', 'covid19SampleId'];
+        yield 'hepatitis' => ['hepatitis', '/hepatitis/requests/hepatitis-add-request-helper.php', 'hepatitisSampleId'];
+    }
+
+    /** @return array<string, string> */
+    private static function addPost(string $testType, string $idKey, int $id): array
+    {
+        return [
+            $idKey => (string) $id,
+            'sampleCode' => (string) self::row($testType, $id)['sample_code'],
+            'labId' => (string) self::LAB,
+            'facilityId' => (string) self::CLINIC,
+            'sampleCollectionDate' => '2026-09-25 09:00:00',
+            'isSampleRejected' => 'no',
+            // The fields every add form sends, empty.
+            'instanceId' => 'test', 'formId' => '', 'province' => '', 'emailHf' => '',
+            'patientId' => '', 'childId' => '', 'motherTreatment' => [], 'typeOfPatient' => [],
+            'reasonForVLTesting' => '', 'reasonForCD4Testing' => '', 'testType' => '', 'dynamicFields' => [],
+        ];
+    }
+
+    private static function reserve(string $testType, int $id): void
+    {
+        self::access()->recordReservation($testType, $id);
+    }
+
+    /**
+     * The add page fills in only the row this session reserved. The user's own
+     * request from before, approved since, is refused: the add save would
+     * otherwise overwrite it with no Edit privilege, and clear its result.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('addHandlers')]
+    public function testAnAddSaveRefusesARequestThisSessionDidNotReserve(
+        string $testType,
+        string $path,
+        string $idKey
+    ): void {
+        $id = self::seed($testType, self::LAB, [
+            'request_created_by' => 'u1', 'result_status' => ACCEPTED,
+            TestsService::getTestTypes()[$testType]['resultColumn'] => 'Done',
+        ]);
+        $before = self::row($testType, $id);
+        self::signIn();
+
+        $refusal = self::drive($path, self::addPost($testType, $idKey, $id));
+
+        self::assertSame(403, $refusal?->getCode(), 'refused as forbidden, not as a failed save');
+        self::assertEquals($before, self::row($testType, $id), 'the request and its result are not overwritten');
+    }
+
+    /** A row this session reserved is still refused when it is another lab's. */
+    #[RunInSeparateProcess]
+    #[DataProvider('addHandlers')]
+    public function testAnAddSaveRefusesARowOfAnotherLab(string $testType, string $path, string $idKey): void
+    {
+        $id = self::seed($testType, self::OTHER_LAB, ['request_created_by' => 'u1']);
+        $before = self::row($testType, $id);
+        self::signIn();
+        self::reserve($testType, $id);
+
+        $refusal = self::drive($path, self::addPost($testType, $idKey, $id));
+
+        self::assertSame(403, $refusal?->getCode());
+        self::assertEquals($before, self::row($testType, $id));
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('addHandlers')]
+    public function testAnAddSaveFillsInTheRowThisSessionReserved(string $testType, string $path, string $idKey): void
+    {
+        $id = self::seed($testType, self::LAB, ['request_created_by' => 'u1']);
+        $before = self::row($testType, $id);
+        self::signIn();
+        self::reserve($testType, $id);
+
+        $refusal = self::drive($path, self::addPost($testType, $idKey, $id));
+
+        self::assertNull($refusal, (string) $refusal?->getMessage());
+        self::assertNotEquals($before, self::row($testType, $id), 'the reserved row is saved');
+        // Saved, so not given back: under the command line the success redirect
+        // also passes through the save's failure handler.
+        self::assertNotContains($id, $_SESSION['reservedSampleIds'][$testType] ?? [], 'the reservation stays used');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnAddSaveRefusesAnIdThatIsNotASingleValue(): void
+    {
+        $id = self::seed('vl', self::LAB, ['request_created_by' => 'u1']);
+        $before = self::row('vl', $id);
+        self::signIn();
+        self::reserve('vl', $id);
+
+        $post = self::addPost('vl', 'vlSampleId', $id);
+        $post['vlSampleId'] = [(string) $id];
+        $refusal = self::drive('/vl/requests/addVlRequestHelper.php', $post);
+
+        self::assertSame(400, $refusal?->getCode());
+        self::assertEquals($before, self::row('vl', $id));
+    }
+
+    /**
+     * A reservation is used up by its save. A second post of the same id, as
+     * after the lab approved the request, is refused instead of clearing it.
+     */
+    public function testAReservationIsUsedUpByItsSave(): void
+    {
+        $id = self::seed('vl', self::LAB, ['request_created_by' => 'u1']);
+        self::signIn();
+        self::reserve('vl', $id);
+
+        self::access()->assertCanComplete('vl', $id);
+
+        $this->expectException(SystemException::class);
+        $this->expectExceptionCode(403);
+        self::access()->assertCanComplete('vl', $id);
+    }
+
+    public function testUsingUpOneReservationKeepsTheOthers(): void
+    {
+        $first = self::seed('vl', self::LAB);
+        $second = self::seed('vl', self::LAB);
+        self::signIn();
+        self::reserve('vl', $first);
+        self::reserve('vl', $second);
+
+        self::access()->assertCanComplete('vl', $first);
+
+        self::assertSame([$second], $_SESSION['reservedSampleIds']['vl']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function reserveEndpoints(): iterable
+    {
+        foreach (self::addHandlers() as $name => [$testType, $path]) {
+            yield $name => [$testType, dirname($path) . '/insert-sample.php'];
+        }
+    }
+
+    /**
+     * Each module's insert-sample records the row it reserves, under the key its
+     * add save checks. Without it, every add save of that module is refused.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('reserveEndpoints')]
+    public function testInsertSampleRecordsTheRowItReserves(string $testType, string $path): void
+    {
+        [$table, $primaryKey] = self::MODULES[$testType];
+        self::signIn();
+
+        self::assertNull(self::drive($path, [
+            'sampleCollectionDate' => '2026-09-25 09:00:00',
+            'facilityId' => (string) self::CLINIC,
+            'labId' => (string) self::LAB,
+            'province' => '',
+        ]));
+
+        $newest = LegacyAppHarness::db()->rawQueryOne("SELECT MAX($primaryKey) AS id FROM $table");
+        self::assertGreaterThan(0, (int) $newest['id'], 'a row is reserved');
+        self::assertSame([(int) $newest['id']], $_SESSION['reservedSampleIds'][$testType] ?? null);
+    }
+
+    public function testAReservationTakenByAFailedSaveIsGivenBack(): void
+    {
+        $id = self::seed('vl', self::LAB);
+        self::signIn();
+        self::reserve('vl', $id);
+        self::access()->assertCanComplete('vl', $id);
+
+        self::access()->restoreReservation();
+
+        self::assertSame([$id], $_SESSION['reservedSampleIds']['vl']);
+    }
+
+    /** Once the request row is saved, a later failure gives nothing back. */
+    public function testASavedRequestKeepsItsReservationUsed(): void
+    {
+        $id = self::seed('vl', self::LAB);
+        self::signIn();
+        self::reserve('vl', $id);
+        self::access()->assertCanComplete('vl', $id);
+        self::access()->keepReservationUsed();
+
+        self::access()->restoreReservation();
+
+        self::assertSame([], $_SESSION['reservedSampleIds']['vl']);
+    }
+
+    public function testARefusalGivesNoReservationBack(): void
+    {
+        $id = self::seed('vl', self::LAB);
+        self::signIn();
+        try {
+            self::access()->assertCanComplete('vl', $id);
+            self::fail('an id this session did not reserve is refused');
+        } catch (SystemException) {
+        }
+
+        self::access()->restoreReservation();
+
+        self::assertArrayNotHasKey('reservedSampleIds', $_SESSION, 'the refused id is not made a reservation');
+    }
+
+    /** A save that fails writes nothing, so its reservation stays for a second try. */
+    #[RunInSeparateProcess]
+    public function testAFailedAddSaveKeepsItsReservation(): void
+    {
+        $id = self::seed('vl', self::LAB, ['request_created_by' => 'u1']);
+        $before = self::row('vl', $id);
+        // The save fails at the database, after the reservation check.
+        LegacyAppHarness::db()->rawQuery(
+            "ALTER TABLE form_vl ADD CONSTRAINT no_fail_art CHECK (patient_art_no IS NULL OR patient_art_no <> 'FAIL')"
+        );
+        self::signIn();
+        self::reserve('vl', $id);
+
+        $post = self::addPost('vl', 'vlSampleId', $id);
+        $post['artNo'] = 'FAIL';
+        $failure = self::drive('/vl/requests/addVlRequestHelper.php', $post);
+
+        self::assertSame(500, $failure?->getCode(), 'the save failed');
+        self::assertEquals($before, self::row('vl', $id), 'nothing was saved');
+        self::assertSame([$id], $_SESSION['reservedSampleIds']['vl'], 'the reservation is given back');
+    }
+
+    public function testOnlyTheLatestReservationsAreKept(): void
+    {
+        self::signIn();
+        for ($id = 1; $id <= 60; $id++) {
+            self::reserve('vl', $id);
+        }
+
+        self::assertSame(range(11, 60), $_SESSION['reservedSampleIds']['vl']);
     }
 
     public function testASampleWithNoLabYetCanBeChanged(): void

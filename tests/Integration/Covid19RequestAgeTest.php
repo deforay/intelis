@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Exceptions\RedirectException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -76,6 +77,8 @@ final class Covid19RequestAgeTest extends TestCase
     private function seedCovid19(?string $age): int
     {
         LegacyAppHarness::db()->insert('form_covid19', [
+            // Started by the signed-in user, as insertSample records.
+            'request_created_by' => '1',
             'vlsm_instance_id' => 'test',
             'sample_code' => 'C19-1',
             'sample_code_key' => 1,
@@ -86,7 +89,10 @@ final class Covid19RequestAgeTest extends TestCase
             'result_status' => 6,
             'data_sync' => 1,
         ]);
-        return (int) LegacyAppHarness::db()->getInsertId();
+        $id = (int) LegacyAppHarness::db()->getInsertId();
+        // Reserved by this session, as the add page's insert-sample does.
+        ContainerRegistry::get(SampleAccessService::class)->recordReservation('covid19', $id);
+        return $id;
     }
 
     private function savedAge(int $covid19Id): ?string

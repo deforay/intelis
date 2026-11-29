@@ -102,6 +102,8 @@ final class EidResultPlatformTest extends TestCase
     private function seed(array $row): int
     {
         LegacyAppHarness::db()->insert('form_eid', $row + [
+            // Started by the signed-in user, as insertSample records.
+            'request_created_by' => '1',
             'unique_id' => 'U-' . bin2hex(random_bytes(4)),
             'vlsm_instance_id' => 'test',
             'sample_code' => 'EID-1',
@@ -114,7 +116,10 @@ final class EidResultPlatformTest extends TestCase
             'result_status' => RECEIVED_AT_TESTING_LAB,
             'data_sync' => 1,
         ]);
-        return (int) LegacyAppHarness::db()->getInsertId();
+        $id = (int) LegacyAppHarness::db()->getInsertId();
+        // Reserved by this session, as the add page's insert-sample does.
+        ContainerRegistry::get(SampleAccessService::class)->recordReservation('eid', $id);
+        return $id;
     }
 
     private function resultedSample(int $status = ACCEPTED): int

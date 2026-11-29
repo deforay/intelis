@@ -4,6 +4,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\GenericTestsService;
 use App\Services\TestRequestsService;
 
@@ -19,6 +20,8 @@ try {
     $db->beginTransaction();
     $_POST['insertOperation'] = true;
     $inserted = $genericTestsService->insertSample($_POST, true);
+    // The add save fills in this row and no other one.
+    ContainerRegistry::get(SampleAccessService::class)->recordReservation('generic-tests', (int) ($inserted['id'] ?? 0));
     // Commit transaction
     $db->commitTransaction();
     // Assign the code now, not at the next cron run (see assignCodeNow)

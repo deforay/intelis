@@ -5,6 +5,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\TestRequestsService;
 
 /** @var Covid19Service $covid19Service */
@@ -18,6 +19,8 @@ try {
     $db->beginTransaction();
     $_POST['insertOperation'] = true;
     $inserted = $covid19Service->insertSample($_POST, true);
+    // The add save fills in this row and no other one.
+    ContainerRegistry::get(SampleAccessService::class)->recordReservation('covid19', (int) ($inserted['id'] ?? 0));
     $response = $inserted['id'];
     // Commit transaction
     $db->commitTransaction();

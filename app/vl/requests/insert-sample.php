@@ -6,6 +6,7 @@ use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\TestRequestsService;
 
 /** @var DatabaseService $db */
@@ -24,6 +25,8 @@ try {
     $db->beginTransaction();
     $_POST['insertOperation'] = true;
     $inserted = $vlService->insertSample($_POST, true);
+    // The add save fills in this row and no other one.
+    ContainerRegistry::get(SampleAccessService::class)->recordReservation('vl', (int) ($inserted['id'] ?? 0));
     $response = $inserted['id'];
     // Commit transaction
     $db->commitTransaction();

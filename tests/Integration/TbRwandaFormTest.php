@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Exceptions\RedirectException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,8 @@ final class TbRwandaFormTest extends TestCase
     private function seedTb(int $status = 6): int
     {
         LegacyAppHarness::db()->insert('form_tb', [
+            // Started by the signed-in user, as insertSample records.
+            'request_created_by' => '1',
             'vlsm_instance_id' => 'test',
             'vlsm_country_id' => 7,
             'sample_code' => 'TB-RW-1',
@@ -87,7 +90,10 @@ final class TbRwandaFormTest extends TestCase
             'result_status' => $status,
             'data_sync' => 1,
         ]);
-        return (int) LegacyAppHarness::db()->getInsertId();
+        $id = (int) LegacyAppHarness::db()->getInsertId();
+        // Reserved by this session, as the add page's insert-sample does.
+        ContainerRegistry::get(SampleAccessService::class)->recordReservation('tb', $id);
+        return $id;
     }
 
     /** @param array<string, mixed> $columns */

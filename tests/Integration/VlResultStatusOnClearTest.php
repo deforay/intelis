@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Exceptions\RedirectException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\CommonService;
 use mysqli;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -106,6 +107,8 @@ final class VlResultStatusOnClearTest extends TestCase
     private function seed(array $row): int
     {
         LegacyAppHarness::db()->insert('form_vl', $row + [
+            // Started by the signed-in user, as insertSample records.
+            'request_created_by' => '1',
             'unique_id' => 'U-' . bin2hex(random_bytes(4)),
             'vlsm_instance_id' => 'test',
             'vlsm_country_id' => 1,
@@ -118,7 +121,10 @@ final class VlResultStatusOnClearTest extends TestCase
             'sample_received_at_lab_datetime' => '2026-09-26 10:00:00',
             'data_sync' => 1,
         ]);
-        return (int) LegacyAppHarness::db()->getInsertId();
+        $id = (int) LegacyAppHarness::db()->getInsertId();
+        // Reserved by this session, as the add page's insert-sample does.
+        ContainerRegistry::get(SampleAccessService::class)->recordReservation('vl', $id);
+        return $id;
     }
 
     private function rejectedSample(): int
