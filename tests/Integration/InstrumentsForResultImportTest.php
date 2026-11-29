@@ -16,7 +16,8 @@ use Tests\Support\TestRun;
  *
  * Only instruments that support the test and have an import script for it are
  * offered: any other one would fail with "Import Script not found". Instruments
- * saved before supported tests existed have none set and still show (#525).
+ * saved before supported tests existed have none set and still show (#525). A
+ * cloud-LIS operator is offered only their own lab's instruments.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -103,5 +104,28 @@ final class InstrumentsForResultImportTest extends TestCase
             array_column($service->getInstruments(), 'instrument_id')
         );
         self::assertSame([], $service->getInstruments('not-a-test', true), 'an empty list, not null');
+    }
+
+    #[RunInSeparateProcess]
+    public function testACloudLisOperatorIsOfferedOnlyTheirOwnLabsInstruments(): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([11 => 'Lab Eleven', 12 => 'Lab Twelve'] as $id => $name) {
+            $db->insert('facility_details', [
+                'facility_id' => $id, 'facility_name' => $name, 'facility_type' => 2, 'status' => 'active',
+            ]);
+        }
+        $db->rawQuery("UPDATE instruments SET lab_id = 11 WHERE instrument_id = 'vl-only'");
+        $db->rawQuery("UPDATE instruments SET lab_id = 12 WHERE instrument_id = 'legacy-null'");
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $_SESSION = ['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => 11];
+        $service = ContainerRegistry::get(InstrumentsService::class);
+
+        self::assertSame(['vl-only'], array_column($service->getForResultImport('vl'), 'instrument_id'));
+
+        $_SESSION['labId'] = null;
+        self::assertSame([], $service->getForResultImport('vl'), 'an operator with no lab gets none');
     }
 }

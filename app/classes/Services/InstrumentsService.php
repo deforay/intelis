@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Services\DatabaseService;
+use App\Registries\ContainerRegistry;
 use App\Exceptions\SystemException;
 use App\Utilities\FileCacheUtility;
 use App\Utilities\MiscUtility;
@@ -51,7 +52,7 @@ final class InstrumentsService
     }
     public function getInstrumentByName($instrumentName)
     {
-        $this->db->where('machine_name', $instrumentName);
+        $this->db->whereEq('machine_name', (string) $instrumentName);
         return $this->db->getOne($this->table);
     }
 
@@ -61,7 +62,7 @@ final class InstrumentsService
             return null;
         }
 
-        $this->db->where('instrument_id', $instrumentId);
+        $this->db->whereEq('instrument_id', $instrumentId);
         return $this->db->getOne($this->table, $columns ?? '*');
     }
 
@@ -127,7 +128,8 @@ final class InstrumentsService
     /**
      * Active instruments that can import results for this test type: they support
      * the test and have a non-empty import script for it. Any other one would fail
-     * with "Import Script not found".
+     * with "Import Script not found". A cloud-LIS operator gets only their own
+     * lab's instruments, as on the Instruments page.
      *
      * @return list<array<string, mixed>>
      */
@@ -139,7 +141,15 @@ final class InstrumentsService
         $scriptDir = APPLICATION_PATH . DIRECTORY_SEPARATOR . 'instruments' . DIRECTORY_SEPARATOR
             . self::IMPORT_FOLDERS[$testType] . DIRECTORY_SEPARATOR;
 
-        $this->db->where('status', 'active');
+        $general = ContainerRegistry::get(CommonService::class);
+        if ($general->isCloudLisNonAdmin()) {
+            $labId = (int) ($_SESSION['labId'] ?? 0);
+            if ($labId <= 0) {
+                return [];
+            }
+            $this->db->whereEq('lab_id', $labId);
+        }
+        $this->db->whereEq('status', 'active');
         $this->db->orderBy('machine_name', 'ASC');
         $instruments = $this->db->get($this->table) ?: [];
 
