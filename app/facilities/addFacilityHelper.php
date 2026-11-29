@@ -9,6 +9,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\FacilitiesService;
 use App\Services\STS\TokensService;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
@@ -296,11 +297,12 @@ try {
 						'facility_id' => $lastId,
 						'updated_datetime' => DateUtility::getCurrentDateTime()
 					];
-					if (!empty($_POST['availablePlatforms'])) {
-						$attributes['platforms'] = $_POST['availablePlatforms'];
-					}
-					if (!empty($attributes)) {
-						$testTypeData['attributes'] = json_encode($attributes, true);
+					// The platforms are TB's, so only the TB row keeps them.
+					$platformAttributes = $testType === 'tb'
+						? FacilitiesService::tbPlatformAttributes($_POST['availablePlatforms'] ?? [])
+						: null;
+					if ($platformAttributes !== null) {
+						$testTypeData['attributes'] = $platformAttributes;
 					}
 					$db->insert($testingLabsTable, $testTypeData);
 				}

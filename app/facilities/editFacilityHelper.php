@@ -299,11 +299,12 @@ try {
 							'facility_id' => $facilityId,
 							'updated_datetime' => DateUtility::getCurrentDateTime()
 						];
-						if (!empty($_POST['availablePlatforms'])) {
-							$attributes['platforms'] = $_POST['availablePlatforms'];
-						}
-						if (!empty($attributes)) {
-							$data['attributes'] = json_encode($attributes, true);
+						// The platforms are TB's, so only the TB row keeps them.
+						$platformAttributes = $testType === 'tb'
+							? FacilitiesService::tbPlatformAttributes($_POST['availablePlatforms'] ?? [])
+							: null;
+						if ($platformAttributes !== null) {
+							$facilityTypeData['attributes'] = $platformAttributes;
 						}
 						$tid = $db->insert($testingLabsTable, $facilityTypeData);
 					}

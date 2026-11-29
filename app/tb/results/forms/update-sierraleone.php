@@ -73,15 +73,8 @@ $testTypeRequested = json_decode((string) $tbInfo['tests_requested']);
 $diagnosis = (array) $reasonForTbTest->elaboration->diagnosis;
 $followupArr = (array) $reasonForTbTest->elaboration;
 $followup = (array) $followupArr['follow-up'];
-$attributes = null;
-if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
-	$db->where("f.facility_id", $tbInfo['lab_id']);
-	$db->join("testing_labs as l", "l.facility_id=f.facility_id", "INNER");
-	$results = $db->getOne("facility_details as f");
-	if (isset($results['attributes']) && $results['attributes'] != "") {
-		$attributes = json_decode((string) $results['attributes'], true);
-	}
-}
+// Platforms the lab does not have stay hidden.
+$labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0));
 ?>
 
 <div class="content-wrapper">
@@ -630,7 +623,7 @@ if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
 													placeholder="Select rejection date"
 													title="Please select the rejection date" /></td>
 										</tr>
-										<tr class="platform microscopy" <?php echo (isset($attributes) && $attributes != "" && in_array("microscopy", $attributes)) ? 'style="display:none;"' : ''; ?>>
+										<tr class="platform microscopy" <?php echo !in_array("microscopy", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 											<td colspan="4">
 												<table aria-describedby="table" class="table table-bordered table-striped"
 													aria-hidden="true">

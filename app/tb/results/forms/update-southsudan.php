@@ -68,15 +68,8 @@ $reasonForTbTest = json_decode((string) $tbInfo['reason_for_tb_test']);
 $testTypeRequested = json_decode((string) $tbInfo['tests_requested']);
 $diagnosis = (array) $reasonForTbTest->elaboration->diagnosis;
 $followup = (array) $reasonForTbTest->elaboration->followup;
-$attributes = null;
-if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
-	$db->where("f.facility_id", $tbInfo['lab_id']);
-	$db->join("testing_labs as l", "l.facility_id=f.facility_id", "INNER");
-	$results = $db->getOne("facility_details as f");
-	if (isset($results['attributes']) && $results['attributes'] != "") {
-		$attributes = json_decode((string) $results['attributes'], true);
-	}
-}
+// Platforms the lab does not have stay hidden.
+$labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0));
 ?>
 
 <div class="content-wrapper">
@@ -532,7 +525,7 @@ if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
 													placeholder="Select rejection date"
 													title="Please select the rejection date" /></td>
 										</tr>
-										<tr class="platform microscopy" <?php echo (isset($attributes) && $attributes != "" && in_array("microscopy", $attributes)) ? 'style="display:none;"' : ''; ?>>
+										<tr class="platform microscopy" <?php echo !in_array("microscopy", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 											<td colspan="4">
 												<table aria-describedby="table" class="table table-bordered table-striped"
 													aria-hidden="true">
@@ -605,24 +598,24 @@ if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
 											</td>
 										</tr>
 										<tr>
-											<th scope="row" class="platform xpert" <?php echo (isset($attributes) && $attributes != "" && in_array("xpert", $attributes)) ? 'style="display:none;"' : ''; ?>><label class="label-control"
+											<th scope="row" class="platform xpert" <?php echo !in_array("xpert", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>><label class="label-control"
 													for="xPertMTMResult">Xpert MTB Result <span
 														class="mandatory">*</span></label></th>
-											<td class="platform xpert" <?php echo (isset($attributes) && $attributes != "" && in_array("xpert", $attributes)) ? 'style="display:none;"' : ''; ?>>
-												<select class="form-control test-result test-name-table-input isRequired"
+											<td class="platform xpert" <?php echo !in_array("xpert", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
+												<select class="form-control test-result test-name-table-input platform-required <?= in_array("xpert", $labPlatforms, true) ? 'isRequired' : ''; ?>"
 													name="xPertMTMResult" id="xPertMTMResult"
 													title="Please select the Xpert MTM Result">
 													<?= $general->generateSelectOptions($tbXPertResults, $tbInfo['xpert_mtb_result'], '-- Select --'); ?>
 												</select>
 											</td>
 											<th scope="row"
-												class="platform lam <?php echo (isset($attributes) && $attributes != "" && in_array("lam", $attributes)) ? 'style="display:none;"' : ''; ?>">
+												class="platform lam" <?php echo !in_array("lam", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 												<label class="label-control" for="result">TB LAM Result <span
 														class="mandatory">*</span></label>
 											</th>
 											<td
-												class="platform lam <?php echo (isset($attributes) && $attributes != "" && in_array("lam", $attributes)) ? 'style="display:none;"' : ''; ?>">
-												<select class="form-control isRequired" name="tbLamResult" id="tbLamResult"
+												class="platform lam" <?php echo !in_array("lam", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
+												<select class="form-control platform-required <?= in_array("lam", $labPlatforms, true) ? 'isRequired' : ''; ?>" name="tbLamResult" id="tbLamResult"
 													title="Please select the TB LAM result">
 													<?= $general->generateSelectOptions($tbLamResults, $tbInfo['tb_lam_result'], '-- Select --'); ?>
 												</select>
@@ -949,6 +942,10 @@ if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
 							$(".platform").hide();
 							$.each(_data, function (index, value) {
 								$("." + value).show();
+							});
+							// A hidden platform's result cannot be entered, so it is not required.
+							$(".platform-required").each(function () {
+								$(this).toggleClass("isRequired", !this.disabled && $(this).closest(".platform").css("display") !== "none");
 							});
 						}
 					});

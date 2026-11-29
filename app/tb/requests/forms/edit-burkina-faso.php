@@ -54,15 +54,6 @@ $reasonForTbTest = json_decode((string) $tbInfo['reason_for_tb_test']);
 $testTypeRequested =  explode(",", $tbInfo['tests_requested']);
 $diagnosis = (array)$reasonForTbTest->elaboration->diagnosis;
 $followup = (array)$reasonForTbTest->elaboration->followup;
-$attributes = null;
-if (isset($tbInfo['lab_id']) && $tbInfo['lab_id'] > 0) {
-    $db->where("f.facility_id", $tbInfo['lab_id']);
-    $db->join("testing_labs as l", "l.facility_id=f.facility_id", "INNER");
-    $results = $db->getOne("facility_details as f");
-    if (isset($results['attributes']) && $results['attributes'] != "") {
-        $attributes = json_decode((string) $results['attributes'], true);
-    }
-}
 
 //echo "<pre>"; print_r($tbTestInfo); die;
 ?>
