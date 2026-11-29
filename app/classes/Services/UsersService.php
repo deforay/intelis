@@ -810,7 +810,8 @@ final class UsersService
         // successful sign-in never cleared the failures before it
         $attempts = $this->failedLoginsSinceLastSuccess((string) $loginId, (int) $intervalMinutes);
 
-        $ipAddress = $this->commonService->getClientIpAddress();
+        // No request, as from the command line, has no address: '' is the key PHP used for null.
+        $ipAddress = (string) $this->commonService->getClientIpAddress();
 
         // consider failed if there are 3 or more failed attempts since the last
         // successful one in the last $intervalMinutes minutes

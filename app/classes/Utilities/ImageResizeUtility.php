@@ -197,7 +197,6 @@ class ImageResizeUtility implements Stringable
             throw new SystemException('Could not load image');
         }
 
-        finfo_close($finfo);
 
         $this->resize($this->getSourceWidth(), $this->getSourceHeight());
     }
@@ -452,7 +451,7 @@ class ImageResizeUtility implements Stringable
             chmod($filename, $permissions);
         }
 
-        imagedestroy($dest_image);
+        unset($dest_image);
 
         return $this;
     }

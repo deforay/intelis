@@ -154,6 +154,8 @@ final class SecurityService
 
     public static function checkLoginAttempts($ipAddress): void
     {
+        // No request has no address: '' is the key PHP used for null.
+        $ipAddress = (string) $ipAddress;
         $lockoutPeriod = 15 * 60; // Lockout period in seconds (15 minutes)
 
         if (session_status() !== PHP_SESSION_NONE) {
