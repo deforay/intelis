@@ -22,11 +22,12 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 $tableName = "form_vl";
 try {
-    $id = $_POST['id'];
+    // Read as a number, as the check reads it: anything else matches no sample.
+    $id = is_scalar($_POST['id'] ?? null) ? (int) $_POST['id'] : 0;
     // The id is posted: the user's facilities and, in cloud-LIS, the user's lab.
-    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('vl', (int) $id);
+    ContainerRegistry::get(SampleAccessService::class)->assertCanChange('vl', $id);
     $status = ['contact_complete_status' => $_POST['value']];
-    $db->where('vl_sample_id', $id);
+    $db->whereEq('vl_sample_id', $id);
     $db->update($tableName, $status);
     $result = $id;
 } catch (Throwable $exc) {
