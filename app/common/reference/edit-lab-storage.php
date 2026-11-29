@@ -92,7 +92,7 @@ $labNameList = $facilitiesService->getTestingLabs(alwaysIncludeLabId: $sInfo['la
                     </div>
                     <!-- /.box-body -->
                     <div class="box-footer">
-                        <input type="hidden" name="storageId" name="storageId" value="<?php echo _sanitizeOutput($_GET['id']); ?>">
+                        <input type="hidden" id="storageId" name="storageId" value="<?php echo _sanitizeOutput($_GET['id']); ?>">
                         <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>
                         <a href="/common/reference/lab-storage.php" class="btn btn-default"> <?php echo _translate("Cancel"); ?></a>
                     </div>
