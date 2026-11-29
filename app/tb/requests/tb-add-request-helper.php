@@ -14,6 +14,8 @@ use App\Services\PatientsService;
 use App\Services\TbTestsService;
 use App\Services\TbPoolService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
+use App\Services\SampleAccessService;
 use App\Services\GeoLocationsService;
 
 try {
@@ -54,6 +56,9 @@ try {
     $testTableName = 'tb_tests';
 
     $general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+    // The add page reserved a row for this user and posts its id. Only that
+    // row is filled in: any other id would overwrite an existing request.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('tb', $_POST['tbSampleId'] ?? null);
 
     $instanceId = '';
     if (!empty($_SESSION['instanceId'])) {
@@ -409,6 +414,10 @@ try {
     }
     // The tests are kept only with the sample they belong to.
     $id === true ? $db->commitTransaction() : $db->rollbackTransaction();
+    // The request is saved: a failure from here on must not let it be posted again.
+    if ($id === true) {
+        ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+    }
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("TB test request added successfully");
         if ($labCodeWarning !== null) {
@@ -430,7 +439,13 @@ try {
         header("Location:/tb/requests/tb-requests.php");
     }
 } catch (Throwable $e) {
+    // Unless the request row was saved, the user may submit it again.
+    ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
     $db->rollbackTransaction();
+    // A refusal, such as a row of another user or lab, is shown as one, not as a failed save.
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
+    }
     LoggerUtility::logError($e->getMessage(), [
         'trace' => $e->getTraceAsString(),
         'file' => $e->getFile(),

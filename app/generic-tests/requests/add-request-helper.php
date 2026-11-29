@@ -13,6 +13,7 @@ use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\GenericTestsService;
 
 /** @var DatabaseService $db */
@@ -56,6 +57,9 @@ try {
 
 
     $general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+    // The add page reserved a row for this user and posts its id. Only that
+    // row is filled in: any other id would overwrite an existing request.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('generic-tests', $_POST['requestSampleId'] ?? null);
 
     $mandatoryFields = [
         $_POST['sampleCode'],
@@ -289,6 +293,10 @@ try {
     if (isset($_POST['requestSampleId']) && $_POST['requestSampleId'] != '') {
         $db->where('sample_id', $_POST['requestSampleId']);
         $id = $db->update($tableName, $genericData);
+        // The request is saved: a failure from here on must not let it be posted again.
+        if ($id === true) {
+            ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+        }
     } else {
         //check existing sample id
 
@@ -364,6 +372,8 @@ try {
         header("Location:view-requests.php");
     }
 } catch (Throwable $e) {
+    // Unless the request row was saved, the user may submit it again.
+    ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
     LoggerUtility::logError($e->getMessage(), [
         'last_query' => $db->getLastQuery(),
         'last_db_error' => $db->getLastError(),

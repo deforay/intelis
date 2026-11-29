@@ -4,6 +4,7 @@ use App\Services\EidService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use App\Services\TestRequestsService;
 
 
@@ -19,6 +20,8 @@ try {
     $db->beginTransaction();
     $_POST['insertOperation'] = true;
     $inserted = $eidService->insertSample($_POST, true);
+    // The add save fills in this row and no other one.
+    ContainerRegistry::get(SampleAccessService::class)->recordReservation('eid', (int) ($inserted['id'] ?? 0));
     $response = $inserted['id'];
     // Commit transaction
     $db->commitTransaction();

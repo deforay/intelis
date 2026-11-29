@@ -15,6 +15,7 @@ use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -55,6 +56,9 @@ try {
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null);
 
 	$general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+	// The add page reserved a row for this user and posts its id. Only that
+	// row is filled in: any other id would overwrite an existing request.
+	ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('eid', $_POST['eidSampleId'] ?? null);
 
 	$instanceId = '';
 	if (isset($_SESSION['instanceId'])) {
@@ -373,6 +377,10 @@ try {
 	if (isset($_POST['eidSampleId']) && $_POST['eidSampleId'] != '') {
 		$db->where('eid_id', $_POST['eidSampleId']);
 		$id = $db->update($tableName, $eidData);
+		// The request is saved: a failure from here on must not let it be posted again.
+		if ($id === true) {
+			ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+		}
 	}
 
 	if ($id === true) {
@@ -396,5 +404,11 @@ try {
 		header("Location:/eid/requests/eid-requests.php");
 	}
 } catch (Exception $exc) {
+	// Unless the request row was saved, the user may submit it again.
+	ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
+	// A refusal, such as a row of another user or lab, is shown as one, not as a failed save.
+	if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
+		throw $exc;
+	}
 	throw new SystemException($exc->getMessage(), 500);
 }

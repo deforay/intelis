@@ -14,6 +14,8 @@ use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Exceptions\SystemException;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -48,6 +50,9 @@ try {
 
 
 	$general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+	// The add page reserved a row for this user and posts its id. Only that
+	// row is filled in: any other id would overwrite an existing request.
+	ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('covid19', $_POST['covid19SampleId'] ?? null);
 
 	$instanceId = '';
 	if (!empty($_SESSION['instanceId'])) {
@@ -372,6 +377,10 @@ try {
 	if (!empty($_POST['covid19SampleId'])) {
 		$db->where('covid19_id', $_POST['covid19SampleId']);
 		$id = $db->update($tableName, $covid19Data);
+		// The request is saved: a failure from here on must not let it be posted again.
+		if ($id === true) {
+			ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+		}
 	}
 
 	if ($id === true) {
@@ -397,6 +406,12 @@ try {
 		header("Location:/covid-19/requests/covid-19-requests.php");
 	}
 } catch (Exception $e) {
+	// Unless the request row was saved, the user may submit it again.
+	ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
+	// A refusal, such as a row of another user or lab, is shown as one, not as a failed save.
+	if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+		throw $e;
+	}
 	LoggerUtility::log("error", $e->getMessage(), [
 		'file' => $e->getFile(),
 		'line' => $e->getLine(),

@@ -15,6 +15,7 @@ use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -49,6 +50,9 @@ try {
 
 
     $general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+    // The add page reserved a row for this user and posts its id. Only that
+    // row is filled in: any other id would overwrite an existing request.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('vl', $_POST['vlSampleId'] ?? null);
 
     $db->beginTransaction();
 
@@ -427,6 +431,10 @@ try {
     $id = $db->update($tableName, $vlData);
 
     $db->commitTransaction();
+    // The request is saved: a failure from here on must not let it be posted again.
+    if ($id === true) {
+        ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+    }
     $patientId = $_POST['artNo'] ?? '';
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("VL request added successfully");
@@ -467,7 +475,13 @@ try {
         MiscUtility::redirect("/vl/requests/vl-requests.php");
     }
 } catch (Throwable $e) {
+    // Unless the request row was saved, the user may submit it again.
+    ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
     $db->rollbackTransaction();
+    // A refusal, such as a row of another user or lab, is shown as one, not as a failed save.
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
+    }
     LoggerUtility::logError($e->getMessage(), [
         'code' => $e->getCode(),
         'file' => $e->getFile(),

@@ -14,6 +14,7 @@ use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -51,6 +52,9 @@ try {
 
 
     $general->assertFacilityAllowed((int) ($_POST['facilityId'] ?? 0));
+    // The add page reserved a row for this user and posts its id. Only that
+    // row is filled in: any other id would overwrite an existing request.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanComplete('cd4', $_POST['cd4SampleId'] ?? null);
 
     $db->beginTransaction();
 
@@ -313,6 +317,10 @@ try {
     $db->where('cd4_id', $_POST['cd4SampleId']);
     $id = $db->update('form_cd4', $vlData);
     $db->commitTransaction();
+    // The request is saved: a failure from here on must not let it be posted again.
+    if ($id === true) {
+        ContainerRegistry::get(SampleAccessService::class)->keepReservationUsed();
+    }
     if ($id === true) {
         $_SESSION['alertMsg'] = _translate("CD4 request added successfully");
         $eventType = 'add-vl-request-sudan';
@@ -348,6 +356,12 @@ try {
         header("Location:/cd4/requests/cd4-requests.php");
     }
 } catch (Exception $e) {
+    // Unless the request row was saved, the user may submit it again.
+    ContainerRegistry::get(SampleAccessService::class)->restoreReservation();
     $db->rollbackTransaction();
+    // A refusal, such as a row of another user or lab, is shown as one, not as a failed save.
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
+    }
     throw new SystemException($e->getFile() . ":" . $e->getLine() . " - " . $e->getMessage(), 500, $e);
 }
