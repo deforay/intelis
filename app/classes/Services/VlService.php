@@ -5,6 +5,8 @@ namespace App\Services;
 use Override;
 use Throwable;
 use App\Utilities\DateUtility;
+use App\Utilities\FileCacheUtility;
+use App\Registries\ContainerRegistry;
 use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\SampleStatusUtility;
@@ -1270,9 +1272,9 @@ final class VlService extends AbstractTestService
     public function getReasonForFailure($option = true, $updatedDateTime = null)
     {
         $result = [];
-        $this->db->where('status', 'active');
+        $this->db->whereEq('status', 'active');
         if ($updatedDateTime) {
-            $this->db->where("updated_datetime >= " . $this->db->quote($updatedDateTime));
+            $this->db->whereRaw('updated_datetime >= ?', [(string) $updatedDateTime]);
         }
         $results = $this->db->get('r_vl_test_failure_reasons');
         if ($option) {
@@ -1288,16 +1290,18 @@ final class VlService extends AbstractTestService
     public function getVlResults($instrumentId = null): array
     {
         $cacheKey = 'vl_results_for_instrument_' . (empty($instrumentId) ? 'all' : md5((string) $instrumentId));
-        return _getFromFileCache($cacheKey, function () use ($instrumentId) {
+        return ContainerRegistry::get(FileCacheUtility::class)->get($cacheKey, function () use ($instrumentId) {
 
+            $this->db->whereEq('status', 'active');
             if (!empty($instrumentId)) {
-                // Using 'one' instead of 'all' if checking for at least one occurrence is sufficient
-                $this->db->where("(JSON_SEARCH(available_for_instruments, 'all', " . $this->db->quote($instrumentId) . ") IS NOT NULL)
-                        OR available_for_instruments IS NULL
-                        OR available_for_instruments REGEXP '^\\[\\s*\\]$'");
+                // A result with no instrument list, or an empty one, is available
+                // on every instrument.
+                $this->db->whereRaw(
+                    'available_for_instruments IS NULL OR JSON_LENGTH(available_for_instruments) = 0
+                        OR JSON_CONTAINS(available_for_instruments, JSON_QUOTE(?))',
+                    [(string) $instrumentId]
+                );
             }
-
-            $this->db->where('status', 'active');
             return $this->db->get('r_vl_results');
         }, ['r_vl_results']);
     }

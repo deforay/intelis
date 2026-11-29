@@ -22,6 +22,7 @@ if (isset($_POST['instrumentId'])) {
 $vlResults = $vlService->getVlResults($configId);
 $option = "";
 foreach ($vlResults as $res) {
-  $option .= "<option value='" . $res['result'] . "'>" . $res['result'] . "</option>";
+  $result = _escapeRequestValue($res['result']);
+  $option .= "<option value='$result'>$result</option>";
 }
 echo $option;
