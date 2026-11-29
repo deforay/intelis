@@ -210,3 +210,20 @@ CREATE TABLE IF NOT EXISTS `usage_statistics_daily` (
   KEY `idx_usage_statistics_daily_activity` (`activity_date`, `instrument_id`),
   KEY `idx_usage_statistics_daily_remote_pending` (`remote_uploaded_revision`, `revision`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- The result as the analyzer sent it, before the instrument's result rules
+-- change what is stored (mysql-migrations/010.sql)
+ALTER TABLE `orders` ADD COLUMN `results_as_sent` VARCHAR(255) NULL AFTER `results`;
+
+-- Keep each transmission once: tie raw data and orders to the transmission
+-- that carried them, and hash the raw data (mysql-migrations/011.sql)
+ALTER TABLE `raw_data` ADD COLUMN `transmission_id` VARCHAR(36) NULL;
+ALTER TABLE `raw_data` ADD COLUMN `sha256` CHAR(64) NULL;
+ALTER TABLE `orders` ADD COLUMN `transmission_id` VARCHAR(36) NULL;
+CREATE UNIQUE INDEX `idx_raw_data_transmission_id` ON `raw_data` (`transmission_id`);
+CREATE INDEX `idx_raw_data_instrument_added_on` ON `raw_data` (`instrument_id`, `added_on`);
+CREATE INDEX `idx_orders_transmission_id` ON `orders` (`transmission_id`);
+CREATE INDEX `idx_orders_order_id` ON `orders` (`order_id`);
+
+-- The status letter the analyzer sent with each result (mysql-migrations/012.sql)
+ALTER TABLE `orders` ADD COLUMN `result_status_as_sent` VARCHAR(10) NULL;
