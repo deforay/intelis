@@ -30,8 +30,11 @@ final class PatientsService
             $forUpdate = ' FOR UPDATE ';
         }
 
-        $res = $this->db->rawQueryOne("SELECT MAX(`patient_code_key`) AS `max_key`
-                                        FROM $this->table WHERE `patient_code_prefix` = " . $this->db->quote($prefix) . " $forUpdate");
+        $res = $this->db->rawQueryOne(
+            "SELECT MAX(`patient_code_key`) AS `max_key`
+                FROM $this->table WHERE `patient_code_prefix` = ? $forUpdate",
+            [(string) $prefix]
+        );
 
 
         $patientCodeKey = $res && $res['max_key'] !== null ? $res['max_key'] + 1 : 1;
@@ -54,21 +57,20 @@ final class PatientsService
         } else {
             $col = "patient_id";
         }
-        $this->db->where("sample_code", $sampleId);
+        $this->db->whereEq("sample_code", (string) $sampleId);
         $result = $this->db->getOne($testTable, $col);
-        return $result[$col];
+        return $result[$col] ?? null;
     }
     public function getSystemPatientCodeBySampleId($sampleId, $testTable)
     {
-        $this->db->where("sample_code", $sampleId);
+        $this->db->whereEq("sample_code", (string) $sampleId);
         $result = $this->db->getOne($testTable, 'system_patient_code');
-        return $result['system_patient_code'];
+        return $result['system_patient_code'] ?? null;
     }
 
     public function savePatient($params, $testTable)
     {
         try {
-
             $data = [];
 
             if ($testTable == "form_vl" || $testTable == "form_generic") {
@@ -89,7 +91,11 @@ final class PatientsService
                 $data['patient_code'] = $params['patient_id'] ?? null;
             }
 
-            $systemPatientCode = $this->getSystemPatientId($data['patient_code'], $params['patient_gender'], DateUtility::isoDateFormat($params['dob'] ?? ''));
+            $systemPatientCode = $this->getSystemPatientId(
+                $data['patient_code'],
+                $params['patient_gender'],
+                DateUtility::isoDateFormat($params['dob'] ?? '')
+            );
 
             if (empty($systemPatientCode) || $systemPatientCode === '') {
                 $systemPatientCode = MiscUtility::generateULID();
@@ -105,8 +111,10 @@ final class PatientsService
                 $key = base64_decode((string) $this->commonService->getGlobalConfig('key'));
                 $encryptedPatientId = $this->commonService->crypto('encrypt', $data['patient_code'], $key);
                 $encryptedPatientFirstName = $this->commonService->crypto('encrypt', $data['patient_first_name'], $key);
-                $encryptedPatientMiddleName = $this->commonService->crypto('encrypt', $data['patient_middle_name'], $key);
-                $encryptedPatientLastName = $this->commonService->crypto('encrypt', $data['patient_last_name'], $key);
+                $encryptedPatientMiddleName = $this->commonService
+                    ->crypto('encrypt', $data['patient_middle_name'], $key);
+                $encryptedPatientLastName = $this->commonService
+                    ->crypto('encrypt', $data['patient_last_name'], $key);
 
                 $data['patient_code'] = $encryptedPatientId;
                 $data['patient_first_name'] = $encryptedPatientFirstName;
@@ -129,10 +137,11 @@ final class PatientsService
             $data['patient_registered_on'] = DateUtility::getCurrentDateTime();
             $data['patient_registered_by'] = $params['request_created_by'] ?? null;
 
-            $updateColumns = array_keys($data);
-            unset($updateColumns['patient_registered_on']);
-            unset($updateColumns['patient_registered_by']);
-            unset($updateColumns['system_patient_code']);
+            // A patient saved again keeps who registered them, when, and their code.
+            $updateColumns = array_values(array_diff(
+                array_keys($data),
+                ['patient_registered_on', 'patient_registered_by', 'system_patient_code']
+            ));
             $id = $this->db->upsert($this->table, $data, $updateColumns, ['system_patient_code']);
 
             if ($id === false) {
@@ -155,10 +164,14 @@ final class PatientsService
     public function getSystemPatientId($patientCode, $patientGender, $patientDob)
     {
         try {
-            // get system_patient_code for the patient using the above parameters
-            $this->db->where("patient_code", $patientCode);
-            $this->db->where("patient_gender", $patientGender);
-            $this->db->where("patient_dob", $patientDob);
+            // A patient is found by all three. A missing one matches nobody, as
+            // `= NULL` did before.
+            if ($patientCode === null || $patientGender === null || $patientDob === null) {
+                return null;
+            }
+            $this->db->whereEq("patient_code", (string) $patientCode);
+            $this->db->whereEq("patient_gender", (string) $patientGender);
+            $this->db->whereEq("patient_dob", (string) $patientDob);
             $result = $this->db->getOne($this->table, "system_patient_code");
             return $result['system_patient_code'] ?? null;
         } catch (Throwable $e) {
@@ -182,14 +195,27 @@ final class PatientsService
             return null; // Invalid test type
         }
 
+        // The patient's own requests, in the user's scope as on the patient
+        // search: on the STS their facilities, on cloud-LIS their lab. Matched
+        // exactly: with LIKE, a _ in a patient ID matched any character.
+        $where = "`$patientIdColumn` = ?";
+        if ($this->commonService->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
+            $where .= ' AND facility_id IN (' . $this->db->inIntList($_SESSION['facilityMap']) . ')';
+        }
+        $labScope = $this->commonService->labScopeWhere('');
+        if ($labScope !== '') {
+            $where .= " AND $labScope";
+        }
+
         $sQuery = "
         SELECT
             DATE_FORMAT(DATE(request_created_datetime), '%d-%b-%Y') AS request_created_datetime,
             DATE_FORMAT(DATE(sample_collection_date), '%d-%b-%Y') AS sample_collection_date,
-            (SELECT COUNT(unique_id) FROM `$tableName` WHERE `$patientIdColumn` LIKE ?) AS no_of_req_time,
-            (SELECT COUNT(unique_id) FROM `$tableName` WHERE `$patientIdColumn` LIKE ? AND sample_tested_datetime >= '1970-01-02') AS no_of_tested_time
+            (SELECT COUNT(unique_id) FROM `$tableName` WHERE $where) AS no_of_req_time,
+            (SELECT COUNT(unique_id) FROM `$tableName` WHERE $where
+                AND sample_tested_datetime >= '1970-01-02') AS no_of_tested_time
         FROM `$tableName`
-        WHERE `$patientIdColumn` LIKE ?
+        WHERE $where
         ORDER BY DATE(request_created_datetime) DESC
         LIMIT 1";
 
