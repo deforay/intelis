@@ -82,4 +82,26 @@ final class InstrumentsForResultImportTest extends TestCase
 
         self::assertSame([], $service->getForResultImport('not-a-test'));
     }
+
+    #[RunInSeparateProcess]
+    public function testTheInstrumentsListNamesEachActiveInstrumentWithItsLab(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('facility_details', [
+            'facility_id' => 5, 'facility_name' => 'Central Lab', 'facility_type' => 2, 'status' => 'active',
+        ]);
+        $db->rawQuery("UPDATE instruments SET lab_id = 5 WHERE instrument_id = 'vl-only'");
+        $service = ContainerRegistry::get(InstrumentsService::class);
+
+        self::assertSame(
+            ['vl-only' => 'A VL only - Central Lab', 'no-script' => 'E Missing script - '],
+            $service->getInstruments('vl', true, true),
+            'only active instruments that list VL'
+        );
+        self::assertSame(
+            ['vl-only', 'eid-only', 'legacy-null', 'legacy-empty', 'no-script'],
+            array_column($service->getInstruments(), 'instrument_id')
+        );
+        self::assertSame([], $service->getInstruments('not-a-test', true), 'an empty list, not null');
+    }
 }
