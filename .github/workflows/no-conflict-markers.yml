@@ -350,6 +350,19 @@ jobs:
           # server through socket". That temporary server is started with
           # networking off, so a TCP probe is the one that waits for the server
           # still running afterwards.
+          #
+          # A container can be created but fail to start, with "unable to apply
+          # cgroup configuration ... disconnected from message bus", when the
+          # runner's systemd reloads at that moment (the pdf shard installs
+          # poppler with apt at the same time). It is started again, a few times,
+          # rather than failing the run.
+          for name in mysql mailpit; do
+            for _ in 1 2 3 4 5; do
+              [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" = true ] && break
+              docker start "$name" >/dev/null 2>&1 || true
+              sleep 3
+            done
+          done
           for _ in $(seq 1 60); do
             docker exec mysql mysql -uroot -proot --protocol=TCP -h 127.0.0.1 \
               -e 'SELECT 1' >/dev/null 2>&1 && break
