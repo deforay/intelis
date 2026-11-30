@@ -383,4 +383,63 @@ final class Covid19ListingSqlEncodingTest extends TestCase
         }
         self::assertGreaterThan(0, $checked, "no row of $endpoint linked to $page");
     }
+
+    /**
+     * A sample with several positive tests is one row and counts once; a sample
+     * whose only test is negative is not a confirmatory sample at all.
+    */
+    #[RunInSeparateProcess]
+    public function testConfirmatoryTestsListEachPositiveSampleOnceAndNoNegativeOnly(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO covid19_tests (covid19_id, test_name, result)
+             VALUES (1, 'PCR', 'positive'), (1, 'PCR', 'positive'), (1, 'RDT', 'negative'),
+                    (2, 'PCR', 'negative')"
+        );
+
+        $request = LegacyAppHarness::withPost(
+            ['sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => ''],
+            '/covid-19/results/get-record-confirmatory-tests.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $json = json_decode((string) $handler->handle($request)->getBody(), true);
+
+        self::assertIsArray($json);
+        self::assertCount(1, $json['aaData']);
+        self::assertStringContainsString('C19001', implode(' ', array_map('strval', $json['aaData'][0])));
+        self::assertSame(1, $json['iTotalRecords']);
+        self::assertSame(1, $json['iTotalDisplayRecords']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testConfirmatoryTestsKeepTheFacilityFilter(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO covid19_tests (covid19_id, test_name, result) VALUES (1, 'PCR', 'positive'), 
+            (3, 'PCR', 'positive')"
+        );
+
+        self::assertSame(['C19001'], $this->listed('/covid-19/results/get-record-confirmatory-tests.php', [
+            'facilityName' => (string) self::FACILITY_ID,
+        ]));
+    }
+
+    /** An STS user sees only the samples of the facilities they are mapped to. */
+    #[RunInSeparateProcess]
+    public function testConfirmatoryTestsListOnlyTheStsUsersFacilities(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "INSERT INTO covid19_tests (covid19_id, test_name, result) "
+            . "VALUES (1, 'PCR', 'positive'), (3, 'PCR', 'positive')"
+        );
+        $db->insert('system_config', [
+            'display_name' => 'Instance type',
+            'name' => 'sc_user_type',
+            'value' => 'remoteuser',
+        ]);
+        LegacyAppHarness::withSession(['roleId' => 1, 'facilityMap' => (string) self::FACILITY_ID]);
+
+        self::assertSame(['C19001'], $this->listed('/covid-19/results/get-record-confirmatory-tests.php', []));
+    }
 }
