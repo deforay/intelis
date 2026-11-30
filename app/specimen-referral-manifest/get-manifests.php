@@ -101,6 +101,15 @@ $sQuery = "SELECT p.request_created_datetime,
 // for every existing LIS/STS user, so a no-op for them) also admit manifests this
 // lab processes via an additive OR (specimen_manifests.lab_id is backfilled to the
 // processing lab by the UPDATE above).
+// A lab user is scoped by lab, and has no facility map: only their lab's
+// manifests. Cloud LIS mode never reaches this STS page (UsersService::STS_ONLY_PAGES),
+// so this holds only if that ever changes.
+if ($general->hasNoAssignedLab()) {
+    $sWhere[] = ' 1=0 ';
+} elseif ($general->isCloudLisNonAdmin()) {
+    $sWhere[] = ' p.lab_id = ' . (int) $_SESSION['labId'] . ' ';
+}
+
 if (!empty($_SESSION['facilityMap'])) {
     $manifestExists = " EXISTS (SELECT 1 FROM $tableName t WHERE t.sample_package_code = p.manifest_code AND t.facility_id IN(" . $_SESSION['facilityMap'] . ")) ";
     if (!empty($_SESSION['labId'])) {

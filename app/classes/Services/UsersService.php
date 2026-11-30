@@ -281,17 +281,46 @@ final class UsersService
 
     public function getAllUsers($facilityMap = null, $status = null, $type = null, $updatedDateTime = null): mixed
     {
-        return MemoUtility::remember(function () use ($facilityMap, $status, $type, $updatedDateTime) {
+        // With no map passed, the session decides the list. Its map and, for a lab
+        // user, its lab are read here so they are part of the cache key: the list is
+        // cached across requests, and one session's list is not another's.
+        $fromSession = empty($facilityMap);
+        $sessionMap = $fromSession ? ($_SESSION['facilityMap'] ?? null) : null;
+        $sessionLabId = $fromSession && $this->commonService->isLabUserSession()
+            ? (int) ($_SESSION['labId'] ?? 0)
+            : null;
 
-            // Use provided facilityMap or fall back to session facilityMap
-            $facilityMap = $facilityMap ?: ($_SESSION['facilityMap'] ?? null);
+        return MemoUtility::remember(function () use (
+            $facilityMap,
+            $status,
+            $type,
+            $updatedDateTime,
+            $fromSession,
+            $sessionMap,
+            $sessionLabId
+        ) {
+            $facilityMap = $fromSession ? $sessionMap : $facilityMap;
+
+            // A lab user has no map: they see their own lab's users and users with
+            // no lab, never another lab's (as getActiveLabScopedUsers()).
+            if ($sessionLabId !== null) {
+                if ($sessionLabId > 0) {
+                    $this->db->whereRaw('(u.testing_lab_id = ? OR u.testing_lab_id IS NULL)', [$sessionLabId]);
+                } else {
+                    $this->db->whereRaw('u.testing_lab_id IS NULL');
+                }
+            }
 
             if (!empty($facilityMap)) {
                 if (is_string($facilityMap)) {
                     $facilityMap = explode(",", $facilityMap);
                 }
-                $this->db->innerJoin("user_facility_map map", "map.user_id=u.user_id");
-                $this->db->whereIn('map.facility_id', $facilityMap);
+                $facilityIds = array_values(array_filter(array_map('intval', (array) $facilityMap)));
+                if ($facilityIds !== []) {
+                    // A session's map lists its own users and lab users, who have none
+                    [$scopeSql, $scopeParams] = self::mappedUserSql($facilityIds, includeLabUsers: $fromSession);
+                    $this->db->whereRaw($scopeSql, $scopeParams);
+                }
             }
 
             if ($status == 'active') {
@@ -315,6 +344,53 @@ final class UsersService
                 return $this->db->setQueryOption('DISTINCT')->get('user_details u');
             }
         });
+    }
+
+    /**
+     * SQL true for a user (alias u) mapped to one of these facilities, or, with
+     * $includeLabUsers, a lab user (see isLabUserRole()), who is never mapped.
+     *
+     * @param list<int> $facilityIds
+     * @return array{0: string, 1: list<int>}
+     */
+    private static function mappedUserSql(array $facilityIds, bool $includeLabUsers): array
+    {
+        $sql = 'EXISTS (SELECT 1 FROM user_facility_map map WHERE map.user_id = u.user_id'
+            . ' AND map.facility_id IN (' . implode(',', array_fill(0, count($facilityIds), '?')) . '))';
+        if ($includeLabUsers) {
+            $sql = "($sql OR u.role_id IN (SELECT r.role_id FROM roles r WHERE r.access_type = 'testing-lab'"
+                . " AND r.role_id <> 1 AND UPPER(TRIM(IFNULL(r.role_code, ''))) <> 'API'))";
+        }
+        return [$sql, $facilityIds];
+    }
+
+    /**
+     * A user dropdown list with these saved users added when the list leaves them
+     * out. A form shows a saved value only if it is an option, and saves what it
+     * shows: a signer no longer in the list would be blanked by an unrelated edit.
+     *
+     * @param array<string, string> $list user_id => user_name
+     * @param array<mixed> $savedUserIds
+     * @return array<string, string>
+     */
+    public function withSavedUsers(array $list, array $savedUserIds): array
+    {
+        $missing = array_values(array_unique(array_filter(
+            array_map(static fn(mixed $id): string => is_scalar($id) ? trim((string) $id) : '', $savedUserIds),
+            static fn(string $id): bool => $id !== '' && !array_key_exists($id, $list)
+        )));
+        if ($missing === []) {
+            return $list;
+        }
+        $rows = $this->db->rawQuery(
+            'SELECT user_id, user_name FROM user_details WHERE user_id IN ('
+                . implode(',', array_fill(0, count($missing), '?')) . ')',
+            $missing
+        ) ?: [];
+        foreach ($rows as $row) {
+            $list[(string) $row['user_id']] = (string) $row['user_name'];
+        }
+        return $list;
     }
 
     public function getActiveUsers($facilityMap = null, $updatedDateTime = null)
@@ -364,9 +440,10 @@ final class UsersService
                 is_array($facilityMap) ? $facilityMap : explode(',', (string) $facilityMap)
             )));
             if ($facilityIds !== []) {
-                $sql .= " INNER JOIN user_facility_map map ON map.user_id = u.user_id";
-                $where[] = 'map.facility_id IN (' . implode(',', array_fill(0, count($facilityIds), '?')) . ')';
-                $params = array_merge($params, $facilityIds);
+                // Lab users have no map, and are still listed: they enter the results
+                [$scopeSql, $scopeParams] = self::mappedUserSql($facilityIds, includeLabUsers: true);
+                $where[] = $scopeSql;
+                $params = array_merge($params, $scopeParams);
             }
         }
 
@@ -818,6 +895,22 @@ final class UsersService
     /** Failed sign-ins since the last successful one, within LOCK_MINUTES, that lock a login. */
     public const int LOCK_AFTER_FAILURES = 5;
     public const int LOCK_MINUTES = 15;
+
+    /**
+     * Whether a user with this role works as a lab user: a testing-lab role that is
+     * neither the admin role nor an API role. A lab user is scoped by lab and is not
+     * mapped to facilities, which are for collection sites. An admin can be mapped
+     * to limit an STS admin to a region, and an API user's map scopes the app API.
+     */
+    public function isLabUserRole(mixed $roleId): bool
+    {
+        if (!is_scalar($roleId) || (int) $roleId <= 0 || (int) $roleId === 1) {
+            return false;
+        }
+        $role = $this->db->rawQueryOne('SELECT access_type, role_code FROM roles WHERE role_id = ?', [(int) $roleId]);
+        return ($role['access_type'] ?? null) === 'testing-lab'
+            && strtoupper(trim((string) ($role['role_code'] ?? ''))) !== 'API';
+    }
 
     /**
      * Whether a login is locked: LOCK_AFTER_FAILURES failed sign-ins since the last

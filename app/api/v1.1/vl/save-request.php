@@ -103,7 +103,7 @@ try {
 
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
-    $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getUserFacilityMap($user['user_id']);
+    $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
     $responseData = [];
     $duplicateInfo = []; // Track duplicate detection results

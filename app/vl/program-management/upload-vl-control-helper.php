@@ -78,7 +78,7 @@ try {
                         exit();
                     }
 
-                    $userResult = $usersService->getActiveUsers($_SESSION['facilityMap']);
+                    $userResult = $usersService->getActiveUsers();
                     $userMapping = array_column($userResult, 'user_id', 'user_name');
 
                     foreach ($filteredArray as $rowIndex => $rowData) {

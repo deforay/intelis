@@ -41,7 +41,7 @@ try {
     // 'api_facility_scope_enforce'='no' -> log and proceed); flip to
     // 'yes' to reject out-of-scope lookups with 403.
     if ($labId !== null) {
-        $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getUserFacilityMap($user['user_id']);
+        $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
         if (!$general->checkApiFacilityAllowed((int) $labId, $apiUserFacilityMap, $user['user_id'] ?? null, 'api/instruments')
             && $general->isApiFacilityScopeEnforced()) {
             throw new SystemException(_translate('Lab not in your scope'), 403);

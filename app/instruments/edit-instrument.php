@@ -129,7 +129,11 @@ $lowerText = "";
 if (in_array('vl', $sInfo['supported_tests']) || in_array('hapatitis', $sInfo['supported_tests'])) {
 	$lowerText = "style='display:none;'";
 }
-$userList = $usersService->getAllUsers(null, 'active', 'drop-down');
+// The saved signers stay options, or saving the page would blank any the list leaves out
+$userList = $usersService->withSavedUsers(
+	$usersService->getAllUsers(null, 'active', 'drop-down'),
+	array_merge(array_values((array) ($sInfo['reviewed_by'] ?? [])), array_values((array) ($sInfo['approved_by'] ?? [])))
+);
 $activeTests = TestsService::getActiveTests();
 
 ?>

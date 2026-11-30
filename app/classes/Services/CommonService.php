@@ -1196,6 +1196,16 @@ final class CommonService
     }
 
     /**
+     * Whether this session is a lab user's, who is scoped by lab and has no
+     * facility map: a cloud-LIS operator who is neither the admin nor an API user.
+     * The session form of UsersService::isLabUserRole().
+     */
+    public function isLabUserSession(): bool
+    {
+        return $this->isCloudLisNonAdmin() && strtoupper(trim((string) ($_SESSION['roleCode'] ?? ''))) !== 'API';
+    }
+
+    /**
      * A cloud-LIS operator who is NOT the super-admin (roleId 1).
      *
      * These users get a restricted, lab-scoped admin surface: only User
@@ -2142,7 +2152,7 @@ final class CommonService
                     LEFT JOIN geographical_divisions as gd ON gd.geo_id=f.facility_state_id";
         $where = [];
         if (!empty($user)) {
-            $facilityMap = $this->facilitiesService->getUserFacilityMap($user);
+            $facilityMap = $this->facilitiesService->getStoredFacilityMap((string) $user);
             if (!empty($facilityMap)) {
                 $where[] = " f.facility_id IN ($facilityMap)";
             }
@@ -2211,7 +2221,7 @@ final class CommonService
 
         // Add user facility mapping filter if user is provided
         if (!empty($user)) {
-            $facilityMap = $this->facilitiesService->getUserFacilityMap($user);
+            $facilityMap = $this->facilitiesService->getStoredFacilityMap((string) $user);
             if (!empty($facilityMap)) {
                 $where[] = " f.facility_id IN ($facilityMap)";
             }
@@ -2280,7 +2290,7 @@ final class CommonService
         $where = [];
 
         if (!empty($user)) {
-            $facilityMap = $this->facilitiesService->getUserFacilityMap($user);
+            $facilityMap = $this->facilitiesService->getStoredFacilityMap((string) $user);
             if (!empty($facilityMap)) {
                 $where[] = " f.facility_id IN ($facilityMap)";
             }
@@ -2359,7 +2369,7 @@ final class CommonService
                     INNER JOIN geographical_divisions as gd ON gd.geo_id=f.facility_state_id";
         $where = [];
         if (!empty($user)) {
-            $facilityMap = $this->facilitiesService->getUserFacilityMap($user);
+            $facilityMap = $this->facilitiesService->getStoredFacilityMap((string) $user);
             if (!empty($facilityMap)) {
                 $where[] = " f.facility_id IN ($facilityMap)";
             }

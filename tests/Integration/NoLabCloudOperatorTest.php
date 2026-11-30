@@ -40,7 +40,7 @@ final class NoLabCloudOperatorTest extends TestCase
         'roles', 'user_details', 'facility_details', 'geographical_divisions',
         'batch_details', 'r_sample_status', 'r_funding_sources', 'r_implementation_partners',
         'form_vl', 'r_vl_sample_rejection_reasons', 'r_vl_sample_type', 'r_vl_test_reasons',
-        'form_tb', 'tb_tests', 'r_tb_sample_type', 'specimen_manifests',
+        'form_tb', 'tb_tests', 'r_tb_sample_type', 'specimen_manifests', 'vl_contact_notes',
     ];
 
     private static function booted(): bool
@@ -234,5 +234,191 @@ final class NoLabCloudOperatorTest extends TestCase
         self::assertSame(RECEIVED_AT_CLINIC, (int) $row['result_status'], 'the sample is not referred');
         self::assertNull($row['referred_by_lab_id']);
         self::assertStringContainsString('No testing lab is assigned', (string) ($_SESSION['alertMsg'] ?? ''));
+    }
+
+    /** @param array<string, string> $post */
+    private static function page(string $path, array $post): string
+    {
+        $request = LegacyAppHarness::withPost($post, $path);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        ob_start();
+        try {
+            $response = $handler->handle($request);
+        } finally {
+            $echoed = (string) ob_get_clean();
+        }
+        return $echoed . (string) $response->getBody();
+    }
+
+    /** @return list<string> the sample codes the manifest grid lists */
+    private static function manifestGrid(string $manifestCode): array
+    {
+        $json = json_decode(self::page('/vl/requests/getManifestInGridHelper.php', [
+            'manifestCode' => $manifestCode, 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '50',
+        ]), true);
+        return array_map(static fn(array $row): string => (string) $row[0], $json['aaData'] ?? []);
+    }
+
+    /**
+     * A lab user has no facility map, so the facility clause that limited these
+     * pages no longer applies to one. The lab has to carry the rule on its own.
+     */
+    #[RunInSeparateProcess]
+    public function testAnOperatorOfAnotherLabSeesNoSampleOfThisLabsManifest(): void
+    {
+        self::signIn(6);
+
+        self::assertSame([], self::manifestGrid('M-1'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheOperatorSeesNoSampleOfAManifest(): void
+    {
+        self::signIn(null);
+
+        self::assertSame([], self::manifestGrid('M-1'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorOfTheManifestsLabSeesItsSamples(): void
+    {
+        self::signIn(self::LAB);
+
+        self::assertCount(1, self::manifestGrid('M-1'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheOperatorListsNoSampleToReferForAPostedLab(): void
+    {
+        LegacyAppHarness::db()->insert('form_tb', [
+            'unique_id' => 'tb-2', 'sample_code' => 'TB-2', 'facility_id' => 11, 'lab_id' => self::LAB,
+            'vlsm_instance_id' => 'sts', 'result_status' => RECEIVED_AT_TESTING_LAB,
+        ]);
+        $post = ['type' => 'tb', 'packageCode' => '', 'referralLabId' => (string) self::LAB, 'labId' => '6'];
+
+        self::signIn(null);
+        self::assertStringNotContainsString('TB-2', self::page('/tb/results/get-referral-samples.php', $post));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorOfTheSendingLabListsItsSampleToRefer(): void
+    {
+        LegacyAppHarness::db()->insert('form_tb', [
+            'unique_id' => 'tb-2', 'sample_code' => 'TB-2', 'facility_id' => 11, 'lab_id' => self::LAB,
+            'vlsm_instance_id' => 'sts', 'result_status' => RECEIVED_AT_TESTING_LAB,
+        ]);
+        $post = ['type' => 'tb', 'packageCode' => '', 'referralLabId' => '6', 'labId' => '6'];
+
+        self::signIn(self::LAB);
+        self::assertStringContainsString('TB-2', self::page('/tb/results/get-referral-samples.php', $post));
+    }
+
+    public function testAReferralManifestIsVerifiedOnlyByTheLabItWasReferredTo(): void
+    {
+        // A referral manifest with no manifest row: its samples, referred to lab 6.
+        LegacyAppHarness::db()->insert('form_tb', [
+            'unique_id' => 'tb-3', 'sample_code' => 'TB-3', 'facility_id' => 11, 'lab_id' => self::LAB,
+            'vlsm_instance_id' => 'sts', 'result_status' => REFERRED,
+            'referred_by_lab_id' => self::LAB, 'referred_to_lab_id' => 6, 'referral_manifest_code' => 'REF-1',
+        ]);
+
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 7, 'facility_name' => 'Lab 7', 'facility_type' => 2, 'status' => 'active',
+        ]);
+        self::signIn(7);
+        self::assertSame('not-found', self::requests()->verifyManifestHashWithRemote('REF-1', 'tb')['status']);
+
+        self::signIn(6);
+        self::assertSame('match', self::requests()->verifyManifestHashWithRemote('REF-1', 'tb')['status']);
+    }
+
+    /** @return array{0: int, 1: string} the status and what the page printed */
+    private static function contactNotes(bool $save): array
+    {
+        $id = (int) self::sample()['vl_sample_id'];
+        $request = $save
+            ? LegacyAppHarness::withPost(
+                ['treamentId' => (string) $id, 'notes' => 'Called', 'dateVal' => '2026-09-02'],
+                '/vl/program-management/addContactNotesHelper.php'
+            )
+            : LegacyAppHarness::withPost([], '/vl/program-management/addContactNotes.php')
+                ->withMethod('GET')->withQueryParams(['id' => base64_encode((string) $id)]);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        ob_start();
+        try {
+            $response = $handler->handle($request);
+            return [$response->getStatusCode(), (string) ob_get_clean() . (string) $response->getBody()];
+        } catch (SystemException $e) {
+            ob_end_clean();
+            return [(int) $e->getCode(), ''];
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorOfAnotherLabNeitherReadsNorAddsContactNotes(): void
+    {
+        self::signIn(6);
+
+        [$opened, $page] = self::contactNotes(false);
+        [$saved] = self::contactNotes(true);
+
+        self::assertSame(403, $opened);
+        self::assertStringNotContainsString('S-1', $page);
+        self::assertSame(403, $saved);
+        self::assertSame(0, (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM vl_contact_notes'
+        )['n']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorOfTheSamplesLabAddsContactNotes(): void
+    {
+        self::signIn(self::LAB);
+
+        [$opened, $page] = self::contactNotes(false);
+        self::contactNotes(true);
+
+        self::assertSame(200, $opened);
+        self::assertStringContainsString('S-1', $page);
+        self::assertSame(1, (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM vl_contact_notes'
+        )['n']);
+    }
+
+    /** @return list<string> the manifest codes the STS manifest list shows */
+    private static function manifestList(): array
+    {
+        $json = json_decode(self::page('/specimen-referral-manifest/get-manifests.php', [
+            'module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '50',
+        ]), true);
+        return array_map(static fn(array $row): string => strip_tags((string) $row[0]), $json['aaData'] ?? []);
+    }
+
+    /**
+     * Cloud LIS mode never reaches the STS manifest list, but the list does not
+     * rely on that: a lab user, who has no facility map, sees only their lab's.
+     */
+    #[RunInSeparateProcess]
+    public function testTheManifestListShowsAnotherLabsOperatorNothing(): void
+    {
+        self::signIn(6);
+
+        self::assertSame([], self::manifestList());
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheManifestListShowsTheOperatorNothing(): void
+    {
+        self::signIn(null);
+
+        self::assertSame([], self::manifestList());
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheManifestListShowsTheManifestsLabItsManifest(): void
+    {
+        self::signIn(self::LAB);
+
+        self::assertCount(1, self::manifestList());
     }
 }

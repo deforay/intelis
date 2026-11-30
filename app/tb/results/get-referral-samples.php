@@ -5,6 +5,7 @@ use App\Services\TestsService;
 use App\Registries\AppRegistry;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
 
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
@@ -45,6 +46,11 @@ $lisLabId = $_SESSION['labId'] ?? $labId;
 // enumerate patients from facilities outside their map by naming another lab.
 // facilityMap is a clean integer CSV normalised at its source
 // (FacilitiesService::getUserFacilityMap), so it interpolates safely.
+// A lab user has no facility map. One with no lab assigned refers for no lab,
+// whatever lab is posted.
+if (ContainerRegistry::get(CommonService::class)->hasNoAssignedLab()) {
+    return;
+}
 $facilityScope = '';
 if (!empty($_SESSION['facilityMap'])) {
     $facilityScope = " AND vl.facility_id IN (" . $_SESSION['facilityMap'] . ") ";

@@ -100,6 +100,26 @@ $sWhere[] = $cfg['manifestWhere']($db->escape($manifestCode));
 //   2. Referral modules (tb, generic-tests, gated on the 'referrable' flag since
 //      only their tables carry referred_to_lab_id): also admit samples referred
 //      TO this lab via an additive OR.
+// A cloud-LIS operator is scoped by lab: a lab user has no facility map. One
+// with no lab sees nothing. One with a lab sees every sample of a manifest the
+// lab owns, and otherwise only its own lab's samples (or ones not yet at a lab)
+// and, in referral modules, samples referred to it.
+if ($general->hasNoAssignedLab()) {
+    $sWhere[] = ' 1=0 ';
+} elseif ($general->isCloudLisNonAdmin()) {
+    $ownLabId = (int) $_SESSION['labId'];
+    $ownsManifest = !empty($db->rawQueryOne(
+        "SELECT 1 FROM specimen_manifests WHERE manifest_code = ? AND lab_id = ? LIMIT 1",
+        [$manifestCode, $ownLabId]
+    ));
+    if (!$ownsManifest) {
+        $labClause = $general->labScopeWhere('vl');
+        $sWhere[] = !empty($cfg['referrable'])
+            ? " ( $labClause OR vl.referred_to_lab_id = $ownLabId ) "
+            : $labClause;
+    }
+}
+
 if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
     // facilityMap is a clean integer CSV normalized at its source
     // (FacilitiesService::getUserFacilityMap), so interpolating it here is safe.

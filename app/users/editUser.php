@@ -4,6 +4,7 @@ use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
+use App\Services\UsersService;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
 
@@ -68,7 +69,7 @@ $facilityMap = '';
 $preselectedFacilities = [];
 if ($general->isSTSInstance()) {
 
-     $facilityMap = $facilitiesService->getUserFacilityMap($id);
+     $facilityMap = $facilitiesService->getStoredFacilityMap((string) $id);
      $preselectedFacilities = explode(",", (string) $facilityMap);
 
 
@@ -89,7 +90,10 @@ if ($general->isSTSInstance()) {
      }
 
 
-     $display = 'display:block';
+     // A lab user is scoped by lab, not by facility. The map is offered to a lab
+     // user only for the mobile app, whose API it scopes. Admins and API users keep one.
+     $isLabUser = ContainerRegistry::get(UsersService::class)->isLabUserRole($userInfo['role_id'] ?? null);
+     $display = $isLabUser && ($userInfo['app_access'] ?? '') !== 'yes' ? 'display:none' : 'display:block';
 }
 
 $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
@@ -421,14 +425,14 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                               </div>
 
 
-                              <div class="row" style="margin: 15px;<?php echo $display; ?>">
+                              <div class="row facility-map-row" style="margin: 15px;<?php echo $display; ?>">
                                    <div class="col-md-12">
                                         <button type="button" class="btn btn-primary btn-sm pull-left"
                                              style="margin-right:5px;line-height: 2;"
                                              onclick="hideAdvanceSearch();"><span><?= _translate("Show Advanced Search Options"); ?></span></button>
                                    </div>
                               </div>
-                              <div class="row" style="margin: 15px;<?php echo $display; ?>">
+                              <div class="row facility-map-row" style="margin: 15px;<?php echo $display; ?>">
                                    <div class="col-md-12">
                                         <table aria-describedby="table" id="advanceFilter" class="table"
                                              aria-hidden="true" style="display: none;">
@@ -468,7 +472,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                         </table>
                                    </div>
                               </div>
-                              <div class="row" style="margin: 15px;<?php echo $display; ?>">
+                              <div class="row facility-map-row" style="margin: 15px;<?php echo $display; ?>">
 
                                    <div class="col-md-12">
                                         <h4 style="font-weight:bold;">
@@ -594,6 +598,17 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                $("#showFilter").fadeIn();
           });
 
+          // A lab user is scoped by lab; the map is offered only for the mobile app.
+          function showFacilityMap() {
+               <?php if ($general->isSTSInstance()) { ?>
+                    var role = $('#role').find('option:selected');
+                    var labUser = role.attr('data-access-type') === 'testing-lab' && role.val() != '1'
+                         && String(role.attr('data-code') || '').trim().toUpperCase() !== 'API';
+                    $('.facility-map-row').toggle(!labUser || $('#appAccessable').val() === 'yes');
+               <?php } ?>
+          }
+          $('#appAccessable').change(showFacilityMap);
+
           $('#role').change(function (e) {
                var selectedOption = $(this).find("option:selected");
                var selectedText = selectedOption.attr('data-code');
@@ -607,6 +622,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
 
                // Testing Lab applies only to testing-lab roles (STS / cloud-LIS).
                var accessType = selectedOption.attr('data-access-type');
+               showFacilityMap();
                if (accessType === 'testing-lab') {
                     $('#testingLabRow').show();
                     $('#testingLabId').addClass('isRequired');

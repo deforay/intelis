@@ -90,7 +90,7 @@ try {
     // REMOVED: The condition that excludes samples already in manifests
     // $where[] = " ((vl.sample_package_id IS NULL OR vl.sample_package_id = '') AND (vl.sample_package_code IS NULL  OR vl.sample_package_code = ''))";
 
-    $facilityMap = $facilitiesService->getUserFacilityMap($user['user_id']);
+    $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
     // A lab the user is not mapped to gets no manifest. This used to build the
     // failure answer and then make the manifest anyway.
     $labNotMapped = false;

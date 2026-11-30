@@ -46,7 +46,7 @@ $showPatientNames = ContainerRegistry::get(TestRequestsService::class)
 $usersService = ContainerRegistry::get(UsersService::class);
 
 $usersList = [];
-$users = $usersService->getActiveUsers($_SESSION['facilityMap']);
+$users = $usersService->getActiveUsers();
 foreach ($users as $u) {
 	$usersList[$u["user_id"]] = $u['user_name'];
 }
