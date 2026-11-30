@@ -9,6 +9,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use Psr\Http\Message\ServerRequestInterface;
 
 use const SAMPLE_STATUS\CANCELLED;
@@ -29,6 +30,12 @@ if ($general->hasNoAssignedLab()) {
     $_SESSION['alertMsg'] = _translate("No testing lab is assigned to you. Ask an administrator to assign one.");
     MiscUtility::redirect("/tb/results/tb-referral-list.php");
 }
+
+// The sample ids come from the browser: every one must be a sample the user may
+// change. Before the try, so a refusal is answered as a 403, not as a failed save.
+$postedSamples = $_POST['referralSamples'] ?? [];
+ContainerRegistry::get(SampleAccessService::class)
+    ->assertCanChangeAll('tb', is_array($postedSamples) ? $postedSamples : [$postedSamples]);
 
 try {
     // Validate required fields

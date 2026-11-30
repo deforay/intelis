@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -170,12 +171,16 @@ final class ReferralLabUpdateTest extends TestCase
         ]);
         $other = $this->seedReferral('form_tb', 'TB-OTHER', 9);
 
-        $response = $this->drive('/tb/results/update-tb-referral-helper.php', [
-            'newReferralLabId' => 8,
-            'sampleIds' => [$other],
-        ]);
+        try {
+            $this->drive('/tb/results/update-tb-referral-helper.php', [
+                'newReferralLabId' => 8,
+                'sampleIds' => [$other],
+            ]);
+            $this->fail('the move was not refused');
+        } catch (SystemException $e) {
+            $this->assertSame(403, $e->getCode());
+        }
 
-        $this->assertSame('error', $response['status'] ?? null);
         $this->assertSame(7, (int) self::row('form_tb', 'tb_id', $other)['referred_to_lab_id']);
     }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Exceptions\RedirectException;
+use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -144,6 +145,29 @@ final class ReferralLabScopeTest extends TestCase
         }
     }
 
+    /**
+     * Posts a referral the user may not save. Returns the refusal's code.
+     *
+     * @param list<int> $samples
+     */
+    private static function referRefused(
+        array $samples,
+        string $packageCode = 'REF-1',
+        string $page = '/tb/results/save-tb-referral-helper.php'
+    ): int {
+        $request = LegacyAppHarness::withPost([
+            'referralToLabId' => (string) self::RECEIVING_LAB, 'referralSamples' => array_map('strval', $samples),
+            'packageCode' => $packageCode, 'referralReason' => 'second opinion',
+        ], $page);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $handler->handle($request);
+        } catch (SystemException $e) {
+            return (int) $e->getCode();
+        }
+        self::fail('the referral was not refused');
+    }
+
     #[RunInSeparateProcess]
     public function testALabRefersItsOwnSample(): void
     {
@@ -158,15 +182,17 @@ final class ReferralLabScopeTest extends TestCase
         self::assertSame('REF-1', $row['referral_manifest_code']);
     }
 
+    /** One sample of another lab refuses the whole post: nothing is half done. */
     #[RunInSeparateProcess]
     public function testAnotherLabsSampleIsNotReferred(): void
     {
         $own = self::sample('OWN', self::LAB);
         $other = self::sample('OTHER', self::OTHER_LAB);
 
-        self::refer([$own, $other]);
+        self::assertSame(403, self::referRefused([$own, $other]));
 
-        self::assertSame(REFERRED, (int) self::row($own)['result_status']);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) self::row($own)['result_status']);
+        self::assertSame([], self::manifests('REF-1'));
         $row = self::row($other);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status'], "another lab's sample is untouched");
         self::assertNull($row['referred_by_lab_id']);
@@ -177,7 +203,7 @@ final class ReferralLabScopeTest extends TestCase
     {
         $unmapped = self::sample('UNMAPPED', self::LAB, 12);
 
-        self::refer([$unmapped]);
+        self::assertSame(403, self::referRefused([$unmapped]));
 
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) self::row($unmapped)['result_status']);
     }
@@ -244,7 +270,13 @@ final class ReferralLabScopeTest extends TestCase
     #[RunInSeparateProcess]
     public function testAManifestIsNotWrittenWhenNoSampleIsReferred(): void
     {
-        self::refer([self::sample('OTHER', self::OTHER_LAB)], 'REF-NONE');
+        $cancelled = self::sample('CANCELLED', self::LAB);
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE form_tb SET result_status = ? WHERE tb_id = ?',
+            [CANCELLED, $cancelled]
+        );
+
+        self::refer([$cancelled], 'REF-NONE');
 
         self::assertSame([], self::manifests('REF-NONE'), 'no manifest for a referral that referred nothing');
     }
@@ -405,8 +437,8 @@ final class ReferralLabScopeTest extends TestCase
     }
 
     /**
-     * The Custom Tests referral save is a copy of the TB one, and ends in the
-     * same redirect.
+     * The Custom Tests referral save is a copy of the TB one. A post with a
+     * sample of another lab, or of an unmapped facility, is refused whole.
      */
     #[RunInSeparateProcess]
     public function testCustomTestsReferOnlyTheirOwnLabsSample(): void
@@ -428,15 +460,16 @@ final class ReferralLabScopeTest extends TestCase
         $handler = new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class));
         try {
             $handler->handle($request);
-        } catch (\Throwable) {
-            // The page ends in a redirect.
+            self::fail('the referral was not refused');
+        } catch (SystemException $e) {
+            self::assertSame(403, $e->getCode());
         }
 
         $status = static fn(int $id): int => (int) $db->rawQueryOne(
             'SELECT result_status FROM form_generic WHERE sample_id = ?',
             [$id]
         )['result_status'];
-        self::assertSame(REFERRED, $status($ids['OWN']));
+        self::assertSame(RECEIVED_AT_TESTING_LAB, $status($ids['OWN']), 'nothing is half done');
         self::assertSame(RECEIVED_AT_TESTING_LAB, $status($ids['OTHER']), "another lab's sample is untouched");
         self::assertSame(RECEIVED_AT_TESTING_LAB, $status($ids['UNMAPPED']), 'an unmapped facility is untouched');
     }
