@@ -16,6 +16,7 @@ use Tests\Support\TestRun;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\PENDING_APPROVAL;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
+use const SAMPLE_STATUS\TEST_FAILED;
 
 /**
  * What an analyzer result does to a hepatitis sample, through importResult() as
@@ -24,7 +25,9 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
  * An order the Interface Tool flags ready can carry no result. With auto-approval
  * on, the hepatitis branch used to stamp Accepted on such a sample. A sample with
  * no result keeps the status the lab recorded. A real result is accepted with
- * auto-approval on, and waits for approval with it off.
+ * auto-approval on, and waits for approval with it off. A failed run (Invalid,
+ * Failed, Error) is Test Failed, and a bare 0 is no count to accept, as in the
+ * VL branch.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -45,8 +48,11 @@ final class InterfacingHepatitisImportTest extends TestCase
         ]);
         $db->rawQuery("INSERT INTO roles (role_id, role_name, status) VALUES (4, 'Lab Technician', 'active')");
         $db->rawQuery(
-            'INSERT INTO r_sample_status (status_id, status_name) VALUES (?, ?), (?, ?), (?, ?)',
-            [ACCEPTED, 'Accepted', PENDING_APPROVAL, 'Awaiting approval', RECEIVED_AT_TESTING_LAB, 'Received']
+            'INSERT INTO r_sample_status (status_id, status_name) VALUES (?, ?), (?, ?), (?, ?), (?, ?)',
+            [
+                ACCEPTED, 'Accepted', PENDING_APPROVAL, 'Awaiting approval',
+                RECEIVED_AT_TESTING_LAB, 'Received', TEST_FAILED, 'Test failed',
+            ]
         );
         // Stored as reported: the setting is pinned, not left to the seeded default.
         $this->convertResults('no');
@@ -152,6 +158,45 @@ final class InterfacingHepatitisImportTest extends TestCase
         $row = $this->saved($id);
         self::assertSame(PENDING_APPROVAL, (int) $row['result_status']);
         self::assertSame('830', $row['hcv_vl_count']);
+    }
+
+    /** A failed run was stored and Accepted with auto-approval on. */
+    #[RunInSeparateProcess]
+    public function testAnInvalidResultIsTestFailedWithAutoApprovalOn(): void
+    {
+        $id = $this->sample('HBV-INV', 'HBV');
+
+        $this->import('HBV-INV', 'Invalid', true);
+
+        $row = $this->saved($id);
+        self::assertSame(TEST_FAILED, (int) $row['result_status']);
+        self::assertSame('Invalid', $row['hbv_vl_count']);
+    }
+
+    /** A bare 0 was Accepted with auto-approval on; the 0 is still stored. */
+    #[RunInSeparateProcess]
+    public function testAZeroCountKeepsTheStatusTheLabRecorded(): void
+    {
+        $id = $this->sample('HBV-ZERO', 'HBV');
+
+        $this->import('HBV-ZERO', '0 IU/mL', true);
+
+        $row = $this->saved($id);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status'], 'a 0 is not accepted');
+        self::assertSame('0', $row['hbv_vl_count']);
+    }
+
+    /** The control for the two above: a count with its unit is still accepted. */
+    #[RunInSeparateProcess]
+    public function testACountWithItsUnitIsStillAcceptedWithAutoApprovalOn(): void
+    {
+        $id = $this->sample('HCV-1500', 'HCV');
+
+        $this->import('HCV-1500', '1500 IU/mL', true);
+
+        $row = $this->saved($id);
+        self::assertSame(ACCEPTED, (int) $row['result_status']);
+        self::assertSame('1500', $row['hcv_vl_count']);
     }
 
     /** @return iterable<string, array{string, string, string}> */

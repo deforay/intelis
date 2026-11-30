@@ -1082,6 +1082,7 @@ final class InterfacingService
         $unit = trim((string) preg_replace($iuPerMl, '', (string) $row['test_unit']));
 
         $result = null;
+        $interpretedStatus = null;
         if ($reported !== '') {
             $interpreted = $this->vlService->interpretViralLoadResult(
                 $reported,
@@ -1090,6 +1091,8 @@ final class InterfacingService
             );
             // The interpreter reads nothing in "0", which the analyzer did report.
             $result = $interpreted['result'] ?? $reported;
+            // Invalid, Failed or Error come back as TEST_FAILED, as in the VL branch.
+            $interpretedStatus = $interpreted['resultStatus'] ?? null;
         }
 
         $data = [
@@ -1111,9 +1114,13 @@ final class InterfacingService
             'data_sync' => 0,
         ];
 
-        // As in the EID branch: no result means nothing to approve, and the
-        // status the lab already recorded stands.
-        if (trim((string) $result) === '') {
+        if ($interpretedStatus === TEST_FAILED) {
+            // A failed run is Test Failed whatever the approval setting.
+            $data['result_status'] = TEST_FAILED;
+        } elseif (in_array(trim((string) $result), ['', '0'], true)) {
+            // As in the EID branch: no result means nothing to approve, and the
+            // status the lab already recorded stands. A bare 0 is no count either,
+            // as the VL branch reads it; the 0 is still stored as reported.
             unset($data['result_status']);
         }
 
