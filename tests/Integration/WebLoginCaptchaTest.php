@@ -174,6 +174,37 @@ final class WebLoginCaptchaTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testTheCodeMatchesWhateverTheCaseTyped(): void
+    {
+        self::failSignIns(3);
+        $_SESSION['captchaCode'] = 'K7MPX';
+
+        self::signIn(['captcha' => ' k7mpx ']);
+
+        self::assertTrue(self::signedIn(), (string) ($_SESSION['alertMsg'] ?? ''));
+    }
+
+    /**
+     * A refusal never checks the password. Counted as a failure, anyone could post a
+     * login id without a code until the 5- and 10-failure locks shut its owner out.
+     */
+    #[RunInSeparateProcess]
+    public function testARefusedCaptchaIsNotCountedAgainstTheLoginId(): void
+    {
+        self::failSignIns(3);
+
+        for ($i = 0; $i < 10; $i++) {
+            self::signIn();
+        }
+
+        self::assertFalse(self::signedIn());
+        $failed = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM user_login_history WHERE login_id = 'tester' AND login_status = 'failed'"
+        );
+        self::assertSame(3, (int) $failed['n']);
+    }
+
+    #[RunInSeparateProcess]
     public function testACodeIsUsedUpByTheSignInThatChecksIt(): void
     {
         self::failSignIns(3);

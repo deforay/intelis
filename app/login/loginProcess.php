@@ -2,6 +2,7 @@
 
 use App\Services\UsersService;
 use App\Utilities\MiscUtility;
+use App\Utilities\CaptchaUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -73,9 +74,11 @@ try {
         if ($usersService->continuousFailedLogins($_POST['username']) >= 3) {
             // The captcha image puts its code in the session. A session with no code
             // never loaded the image, so it cannot pass. One code checks one sign-in.
-            $captchaCode = (string) ($_SESSION['captchaCode'] ?? '');
+            $captchaCode = $_SESSION['captchaCode'] ?? null;
             unset($_SESSION['captchaCode']);
-            if ($captchaCode === '' || !hash_equals($captchaCode, (string) ($_POST['captcha'] ?? ''))) {
+            // A refusal is not recorded as a failure. It never checks the password, and
+            // counted, anyone could lock a login id out by posting it without a code.
+            if (!CaptchaUtility::matches($captchaCode, $_POST['captcha'] ?? null)) {
                 throw new SystemException(_translate("You have exhausted the maximum number of login attempts. Please retry login after some time."));
             }
         }
