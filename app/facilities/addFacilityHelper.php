@@ -308,18 +308,6 @@ try {
 				}
 			}
 		}
-		// Mapping facility with users
-		// if ($lastId > 0 && trim((string) $_POST['selectedUser']) !== '') {
-		// 	$selectedUser = explode(",", (string) $_POST['selectedUser']);
-		// 	$counter = count($selectedUser);
-		// 	for ($j = 0; $j < $counter; $j++) {
-		// 		$uData = [
-		// 			'user_id' => $selectedUser[$j],
-		// 			'facility_id' => $lastId,
-		// 		];
-		// 		$db->insert('user_facility_map', $uData);
-		// 	}
-		// }
 		if ($lastId > 0 && !empty($_POST['testData'])) {
 			// Mapping facility as a Testing Lab
 			$counter = count($_POST['testData']);

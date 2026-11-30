@@ -251,20 +251,6 @@ try {
 			$db->update('facility_details', ['report_format' => $db->func($reportFormatJson)]);
 		}
 
-		// // Mapping facility with users
-		// $db->where('facility_id', $facilityId);
-		// $delId = $db->delete('user_facility_map');
-		// if ($facilityId > 0 && trim((string) $_POST['selectedUser']) !== '') {
-		// 	$selectedUser = explode(",", (string) $_POST['selectedUser']);
-		// 	if (!empty($_POST['selectedUser'])) {
-		// 		$counter = count($selectedUser);
-		// 		for ($j = 0; $j < $counter; $j++) {
-		// 			$uData = ['user_id' => $selectedUser[$j], 'facility_id' => $facilityId];
-		// 			$db->insert('user_facility_map', $uData);
-		// 		}
-		// 	}
-		// }
-
 		// Mapping facility as a Testing Lab
 		// if (isset($_POST['testType']) && !empty($_POST['testType'])) {
 		// 	$db->where('test_type NOT IN(' . sprintf("'%s'", implode("', '", $_POST['testType'])) . ')');

@@ -974,7 +974,6 @@ if ($showInterfaceConnections) {
 						</table>
 					</div>
 
-					<div class="row" id="userDetails"></div>
 					<div class="row" id="testDetails" style="display:none;">
 						<?php echo $div; ?>
 					</div>
@@ -1120,7 +1119,6 @@ if ($showInterfaceConnections) {
 			</div>
 			<!-- /.box-body -->
 			<div class="box-footer">
-				<input type="hidden" name="selectedUser" id="selectedUser" />
 				<input type="hidden" name="removedLabLogoImage" id="removedLabLogoImage" />
 				<input type="hidden" name="deletedRow" id="deletedRow" />
 				<a class="btn btn-primary" href="javascript:void(0);"
@@ -1235,20 +1233,10 @@ if ($showInterfaceConnections) {
 		<?php } ?>
 
 	});
-	var selVal = [];
 	var first = 0;
-	$('#search_to option').each(function (i, selected) {
-		selVal[i] = $(selected).val();
-	});
-	$("#selectedUser").val(selVal);
 
 	function validateNow() {
 		$('.selectize-control, .selectize-dropdown').removeClass('isRequired');
-		var selVal = [];
-		$('#search_to option').each(function (i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		$("#selectedUser").val(selVal);
 		$('#state').val($("#stateId option:selected").text());
 		$('#district').val($("#districtId option:selected").text());
 
@@ -1372,24 +1360,6 @@ if ($showInterfaceConnections) {
 	//}
 	?>
 
-	function getFacilityUser() {
-		if ($("#facilityType").val() == '1' || $("#facilityType").val() == '4') {
-			$.post("/facilities/getFacilityMapUser.php", {
-				fType: $("#facilityType").val(),
-				facilityId: <?= (int) $id; ?>,
-			},
-				function (data) {
-					$("#userDetails").html(data);
-				});
-		} else {
-			$("#userDetails").html('');
-		}
-		if ($("#facilityType").val() == '2') {
-			$(".logoImage").show();
-		} else {
-			$(".logoImage").hide();
-		}
-	}
 
 	function clearLabImage(img) {
 		$(".labLogo").fileinput("clear");

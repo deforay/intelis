@@ -746,7 +746,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 								</table>
 							</div>
 
-							<div class="row" id="userDetails"></div>
 							<div class="row" id="testDetails" style="display:none;"></div>
 
 							<div class="row labDiv" style="display:none;">
@@ -800,7 +799,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						</div>
 						<!-- /.box-body -->
 						<div class="box-footer">
-							<input type="hidden" name="selectedUser" id="selectedUser" />
 							<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">
 								<?php echo _translate("Submit"); ?>
 							</a>
@@ -905,12 +903,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	});
 
 	function validateNow() {
-		var selVal = [];
-		$('#search_to option').each(function(i, selected) {
-			selVal[i] = $(selected).val();
-		});
-		$("#selectedUser").val(selVal);
-
 		$('#state').val($("#stateId option:selected").text());
 		$('#district').val($("#districtId option:selected").text());
 		tt = $("#testType").val();
@@ -1030,25 +1022,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 	});
 
-	function getFacilityUser() {
-		if ($("#facilityType").val() == '1' || $("#facilityType").val() == '4') {
-			$.post("/facilities/getFacilityMapUser.php", {
-					fType: $("#facilityType").val()
-				},
-				function(data) {
-					$("#userDetails").html(data);
-				});
-		} else {
-			$("#userDetails").html('');
-		}
-		if ($("#facilityType").val() == '2') {
-			$(".logoImage").show();
-			$(".testTypeFileSection").show();
-		} else {
-			$(".logoImage").hide();
-			$(".testTypeFileSection").hide();
-		}
-	}
 
 	function getTestType() {
 		var facility = $("#facilityType").val();
@@ -1236,14 +1209,17 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function showSignature(facilityType) {
 		if (facilityType == 2) {
 			$(".labDiv").show();
-			$(".testTypeFileSection").show(); // Add this line
+			$(".testTypeFileSection").show();
+			// A lab's logo prints on its reports
+			$(".logoImage").show();
 			$("#testSignType1").select2({
 				placeholder: '<?php echo _translate("Select Test Type", true); ?>',
 				width: '100%'
 			});
 		} else {
 			$(".labDiv").hide();
-			$(".testTypeFileSection").hide(); // Add this line
+			$(".testTypeFileSection").hide();
+			$(".logoImage").hide();
 		}
 	}
 </script>
