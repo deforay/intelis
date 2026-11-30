@@ -153,7 +153,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php
 												foreach ($sTypeResult as $type) {
 												?>
-													<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+													<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
 												<?php
 												}
 												?>
@@ -199,7 +199,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php
 												foreach ($pdResult as $province) {
 												?>
-													<option value="<?php echo $province['geo_name']; ?>"><?= $province['geo_name']; ?></option>
+													<option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?= $province['geo_name']; ?></option>
 												<?php } ?>
 											</select>
 										</td>
@@ -226,7 +226,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php
 												foreach ($batchResult as $batch) {
 												?>
-													<option value="<?php echo $batch['batch_id']; ?>"><?php echo $batch['batch_code']; ?></option>
+													<option value="<?= _escapeRequestValue($batch['batch_id']); ?>"><?php echo $batch['batch_code']; ?></option>
 												<?php } ?>
 											</select>
 										</td>

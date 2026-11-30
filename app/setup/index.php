@@ -389,7 +389,7 @@ $testName = TestsService::getTestTypes();
                       <option value=""><?= _translate("-- Choose Modules to Enable --"); ?></option>
                       <?php foreach ($testName as $key => $val) {
                         ?>
-                        <option value="<?= $key; ?>"><?= $val['testName']; ?></option>
+                        <option value="<?= _escapeRequestValue($key); ?>"><?= $val['testName']; ?></option>
                         <?php
                       } ?>
                     </select>
@@ -402,7 +402,7 @@ $testName = TestsService::getTestTypes();
                       <?php
                       foreach ($formResult as $val) {
                         ?>
-                        <option value="<?php echo $val['vlsm_country_id']; ?>" <?php echo ($val['vlsm_country_id'] == $globalConfig['vl_form']) ? "selected='selected'" : "" ?>>
+                        <option value="<?= _escapeRequestValue($val['vlsm_country_id']); ?>" <?php echo ($val['vlsm_country_id'] == $globalConfig['vl_form']) ? "selected='selected'" : "" ?>>
                           <?php echo $val['form_name']; ?>
                         </option>
                         <?php
@@ -423,7 +423,7 @@ $testName = TestsService::getTestTypes();
                       
                       foreach ($timezone_identifiers as $value) {
                         ?>
-                        <option value='<?= $value; ?>'> <?= $value; ?></option>;
+                        <option value='<?= _escapeRequestValue($value); ?>'> <?= $value; ?></option>;
                         <?php
                       }
                       ?>
@@ -436,7 +436,7 @@ $testName = TestsService::getTestTypes();
                       title="<?php echo _translate('Please select the System Locale'); ?>">
                       <option value=""><?= _translate("-- Choose System Language --"); ?></option>
                       <?php foreach ($localeLists as $locale => $localeName) { ?>
-                        <option value="<?php echo $locale; ?>" <?php echo (isset($globalConfig['app_locale']) && $globalConfig['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?>
+                        <option value="<?= _escapeRequestValue($locale); ?>" <?php echo (isset($globalConfig['app_locale']) && $globalConfig['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?>
                         </option>
                       <?php } ?>
                     </select>

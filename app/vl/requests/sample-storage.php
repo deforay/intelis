@@ -343,7 +343,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 													?>
 													<input type="hidden" name="sampleUniqueId[<?= $i; ?>]"
 														id="sampleUniqueId<?= $i; ?>" class="form-control"
-														value="<?php echo $vl['unique_id']; ?>" size="5" />
+														value="<?= _escapeRequestValue($vl['unique_id']); ?>" size="5" />
 												</td>
 												<td class="dataTables_empty">
 													<?php echo $vl['facility_name']; ?>
@@ -422,7 +422,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 															?> </option>
 															<?php
 															foreach ($sRemoveResult as $reason) { ?>
-																<option value="<?php echo $reason['removal_reason_id']; ?>">
+																<option value="<?= _escapeRequestValue($reason['removal_reason_id']); ?>">
 																	<?php echo ($reason['removal_reason_name']); ?></option>
 															<?php }
 															?>

@@ -21,7 +21,7 @@ if (!empty($testingPoints)) { ?>
         <?php echo _translate("-- Select --"); ?>
     </option>
     <?php foreach ($testingPoints as $point) { ?>
-        <option value="<?= $point; ?>" <?php echo (!empty($_POST['oldTestingPoint']) && $_POST['oldTestingPoint'] == $point) ? "selected='selected'" : ""; ?>><?php echo $point; ?></option>
+        <option value="<?= _escapeRequestValue($point); ?>" <?php echo (!empty($_POST['oldTestingPoint']) && $_POST['oldTestingPoint'] == $point) ? "selected='selected'" : ""; ?>><?php echo $point; ?></option>
     <?php } ?>
 <?php
 } else {

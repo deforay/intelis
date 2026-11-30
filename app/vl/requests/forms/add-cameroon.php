@@ -153,7 +153,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                        <select class="form-control isRequired" id="facilityId" name="facilityId" title="<?= _translate('Please select a clinic/health center name'); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this),fillFacilityDetails();">
                                                             <option value=""> <?= _translate('-- Select --'); ?> </option>
                                                             <?php foreach ($healthFacilitiesAllColumns as $hFacility) { ?>
-                                                                 <option value="<?php echo $hFacility['facility_id']; ?>" data-code="<?php echo $hFacility['facility_code']; ?>" <?php echo (isset($_SESSION['vlData']['facility_id']) && $_SESSION['vlData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>><?php echo $hFacility['facility_name']; ?></option>
+                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" data-code="<?php echo $hFacility['facility_code']; ?>" <?php echo (isset($_SESSION['vlData']['facility_id']) && $_SESSION['vlData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>><?php echo $hFacility['facility_name']; ?></option>
                                                             <?php } ?>
                                                        </select>
                                                   </div>
@@ -205,7 +205,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <select name="labId" id="labId" class="select2 form-control isRequired" title="Please choose lab" style="width:100%;">
                                                        <option value="">-- Select --</option>
                                                        <?php foreach ($lResult as $labName) { ?>
-                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?php echo $labName['facility_id']; ?>" <?php echo (isset($_SESSION['vlData']['lab_id']) && $_SESSION['vlData']['lab_id'] == $labName['facility_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
+                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo (isset($_SESSION['vlData']['lab_id']) && $_SESSION['vlData']['lab_id'] == $labName['facility_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
                                                        <?php } ?>
                                                   </select>
                                              </div>
@@ -213,7 +213,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="row">
                                                   <div class="col-xs-3 col-md-3">
                                                        <label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-                                                       <input name="labAssignedCode" value="<?php echo $_SESSION['vlData']['lab_assigned_code'] ?? null; ?>" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" onblur='checkNameValidation("form_vl","lab_assigned_code",this,null,"<?php echo _translate("The Lab Assigned Code that you entered already exists.Enter another Lab Assigned Code"); ?>",null)'>
+                                                       <input name="labAssignedCode" value="<?= _escapeRequestValue($_SESSION['vlData']['lab_assigned_code'] ?? null); ?>" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" onblur='checkNameValidation("form_vl","lab_assigned_code",this,null,"<?php echo _translate("The Lab Assigned Code that you entered already exists.Enter another Lab Assigned Code"); ?>",null)'>
                                                   </div>
                                              </div>
                                    </div>
@@ -376,7 +376,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                       $selected = "selected='selected'";
                                                                  }
                                                                  foreach ($sResult as $name) { ?>
-                                                                      <option <?= $selected; ?> value="<?php echo $name['sample_id']; ?>" <?php echo (isset($_SESSION['vlData']['specimen_type']) && $_SESSION['vlData']['specimen_type'] == $name['sample_id']) ? 'selected="selected"' : ''; ?>><?= _translate($name['sample_name']); ?></option>
+                                                                      <option <?= $selected; ?> value="<?= _escapeRequestValue($name['sample_id']); ?>" <?php echo (isset($_SESSION['vlData']['specimen_type']) && $_SESSION['vlData']['specimen_type'] == $name['sample_id']) ? 'selected="selected"' : ''; ?>><?= _translate($name['sample_name']); ?></option>
                                                                  <?php } ?>
                                                             </select>
                                                        </div>
@@ -385,7 +385,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <div class="col-md-3">
                                                        <div class="form-group">
                                                             <label for="reqClinician" class=""><?= _translate('Name Of Requester'); ?> <i class="fa fa-pen-to-square" aria-hidden="true"></i></label>
-                                                            <select class="form-control editableSelectClinician" id="reqClinician" value="<?php echo $_SESSION['vlData']['request_clinician_name'] ?? null; ?>" name="reqClinician" title="<?= _translate('Please enter request clinician'); ?>">
+                                                            <select class="form-control editableSelectClinician" id="reqClinician" value="<?= _escapeRequestValue($_SESSION['vlData']['request_clinician_name'] ?? null); ?>" name="reqClinician" title="<?= _translate('Please enter request clinician'); ?>">
                                                                  <option value=""> --Choose Request Clinician--</option>
                                                             </select>
                                                        </div>
@@ -393,7 +393,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <div class="col-md-3">
                                                        <div class="form-group">
                                                             <label for="reqClinicianPhoneNumber" class=""><?= _translate('Contact Number'); ?> </label>
-                                                            <input type="text" class="form-control phone-number" value="<?php echo $_SESSION['vlData']['request_clinician_phone_number'] ?? null; ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" />
+                                                            <input type="text" class="form-control phone-number" value="<?= _escapeRequestValue($_SESSION['vlData']['request_clinician_phone_number'] ?? null); ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" />
 
                                                        </div>
                                                   </div>
@@ -438,7 +438,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                                 foreach ($aResult as $regimen) {
                                                                                      if ($heading['headings'] == $regimen['headings']) {
                                                                                 ?>
-                                                                                          <option value="<?php echo $regimen['art_code']; ?>"><?php echo $regimen['art_code']; ?></option>
+                                                                                          <option value="<?= _escapeRequestValue($regimen['art_code']); ?>"><?php echo $regimen['art_code']; ?></option>
                                                                                 <?php
                                                                                      }
                                                                                 }
@@ -474,7 +474,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                            <div class="form-group">
                                                                                 <div class="col-lg-12">
                                                                                      <label class="radio-inline">
-                                                                                          <input type="radio" class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?php echo $key; ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
+                                                                                          <input type="radio" class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?= _escapeRequestValue($key); ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
                                                                                           <strong><?= _translate($title); ?></strong>
                                                                                      </label>
                                                                                 </div>
@@ -499,7 +499,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                                      <select name="controlVlTestingType[<?php echo $key; ?>]" id="controlVlType<?php echo $key; ?>" class="form-control controlVlTypeFields" title="<?= _translate('Please choose a reason for VL testing'); ?>" onchange="checkreasonForVLTesting();">
                                                                                           <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                                           <?php foreach ($subTestReasons[$key] as $testReasonId => $row) { ?>
-                                                                                               <option value="<?php echo $testReasonId; ?>"><?php echo _translate($row); ?></option>
+                                                                                               <option value="<?= _escapeRequestValue($testReasonId); ?>"><?php echo _translate($row); ?></option>
                                                                                           <?php } ?>
                                                                                      </select>
                                                                                 </div>
@@ -532,7 +532,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                            <select name="testingPlatform" id="testingPlatform" class="form-control" title="<?= _translate('Please choose VL Testing Platform'); ?>" <?php echo $labFieldDisabled; ?> onchange="hivDetectionChange();">
                                                                                 <option value=""><?= _translate('-- Select --'); ?></option>
                                                                                 <?php foreach ($importResult as $mName) { ?>
-                                                                                     <option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>"><?php echo $mName['machine_name']; ?></option>
+                                                                                     <option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>"><?php echo $mName['machine_name']; ?></option>
                                                                                 <?php } ?>
                                                                            </select>
                                                                       </div>
@@ -568,7 +568,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                                           <?php foreach ($rejectionResult as $reject) {
                                                                                                if ($type['rejection_type'] == $reject['rejection_type']) {
                                                                                           ?>
-                                                                                                    <option value="<?php echo $reject['rejection_reason_id']; ?>"><?= $reject['rejection_reason_name']; ?></option>
+                                                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= $reject['rejection_reason_name']; ?></option>
                                                                                           <?php }
                                                                                           } ?>
                                                                                      </optgroup>
@@ -707,7 +707,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _translate('Cancel'); ?></a>
                                         </div>
                                         <input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
-                                        <input type="hidden" name="countryFormId" id="countryFormId" value="<?php echo $arr['vl_form']; ?>" />
+                                        <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 
                     </form>
                </div>

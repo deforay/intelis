@@ -358,7 +358,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                             <select class="form-control" name="testNumber" id="testNumber" title="<?= _translate('Number of Times Tested'); ?>" style="width:100%;">
                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                 <?php foreach (range(1, 5) as $element) { ?>
-                                                    <option value="<?= $element; ?>" <?php echo (isset($_SESSION['covid19Data']['test_number']) && $_SESSION['covid19Data']['test_number'] == $element) ? 'selected="selected"' : ''; ?>><?= $element; ?></option>;
+                                                    <option value="<?= _escapeRequestValue($element); ?>" <?php echo (isset($_SESSION['covid19Data']['test_number']) && $_SESSION['covid19Data']['test_number'] == $element) ? 'selected="selected"' : ''; ?>><?= $element; ?></option>;
                                                 <?php
                                                 } ?>
                                             </select>
@@ -496,7 +496,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                                                 <select class="form-control" name="result" id="result">
                                                                     <option value=''> <?= _translate("-- Select --"); ?> </option>
                                                                     <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                        <option value="<?php echo $c19ResultKey; ?>"> <?php echo $c19ResultValue; ?> </option>
+                                                                        <option value="<?= _escapeRequestValue($c19ResultKey); ?>"> <?php echo $c19ResultValue; ?> </option>
                                                                     <?php } ?>
                                                                 </select>
                                                             </td>
@@ -554,8 +554,8 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                     <!-- /.box-body -->
                     <div class="box-footer">
                         <?php if ($arr['covid19_sample_code'] == 'auto' || $arr['covid19_sample_code'] == 'YY' || $arr['covid19_sample_code'] == 'MMYY') { ?>
-                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <input type="hidden" name="saveNext" id="saveNext" />
                             <input type="hidden" name="testData[]" id="testData" />
 
@@ -563,7 +563,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                         <?php } ?>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;">Save and Next</a>
-                        <input type="hidden" name="formId" id="formId" value="<?php echo $arr['vl_form']; ?>" />
+                        <input type="hidden" name="formId" id="formId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
                         <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="" />
                         <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"> Cancel</a>
                     </div>
@@ -660,7 +660,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                             <?php
                                             foreach ($pResult as $province) { ?>
-                                                <option value="<?php echo $province['geo_name']; ?>"><?php echo $province['geo_name']; ?></option>
+                                                <option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?php echo $province['geo_name']; ?></option>
                                             <?php
                                             } ?>
                                             <option value="other"><?= _translate('Other'); ?></option>

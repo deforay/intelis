@@ -159,7 +159,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php echo _translate("-- Select --"); ?>
 															</option>
 															<?php foreach ($batResult as $code) { ?>
-															<option value="<?php echo $code['batch_code']; ?>">
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>">
 															<?php echo $code['batch_code']; ?>
 															</option>
 															<?php } ?>
@@ -177,7 +177,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php echo _translate("-- Select --"); ?>
 															</option>
 															<?php foreach ($sResult as $type) { ?>
-															<option value="<?php echo $type['sample_id']; ?>">
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 															<?= $type['sample_name']; ?>
 															</option>
 															<?php } ?>
@@ -217,7 +217,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php echo _translate("-- Select --"); ?>
 															</option>
 															<?php foreach ($fResult as $name) { ?>
-															<option value="<?php echo $name['facility_id']; ?>">
+															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>
@@ -444,7 +444,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															multiple="multiple"
 															title="<?php echo _htmlTranslate('Please select facility name'); ?>">
 															<?php foreach ($fResult as $name) { ?>
-															<option value="<?php echo $name['facility_id']; ?>">
+															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>
@@ -605,7 +605,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($batResult as $code) {
 															?>
-															<option value="<?php echo $code['batch_code']; ?>">
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>">
 															<?php echo $code['batch_code']; ?>
 															</option>
 															<?php
@@ -627,7 +627,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($sResult as $type) {
 															?>
-															<option value="<?php echo $type['sample_id']; ?>">
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 															<?= $type['sample_name']; ?>
 															</option>
 															<?php
@@ -673,7 +673,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($fResult as $name) {
 															?>
-															<option value="<?php echo $name['facility_id']; ?>">
+															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php
@@ -757,7 +757,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															if ($type['rejection_type'] == $reject['rejection_type']) {
 															?>
 															<option
-															value="<?php echo $reject['rejection_reason_id']; ?>">
+															value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>">
 															<?= $reject['rejection_reason_name']; ?>
 															</option>
 															<?php }
@@ -891,7 +891,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($batResult as $code) {
 															?>
-															<option value="<?php echo $code['batch_code']; ?>">
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>">
 															<?php echo $code['batch_code']; ?>
 															</option>
 															<?php
@@ -913,7 +913,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($sResult as $type) {
 															?>
-															<option value="<?php echo $type['sample_id']; ?>">
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 															<?= $type['sample_name']; ?>
 															</option>
 															<?php
@@ -959,7 +959,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<?php
 															foreach ($fResult as $name) {
 															?>
-															<option value="<?php echo $name['facility_id']; ?>">
+															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php
@@ -1185,7 +1185,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<option value=""><?php echo _translate('-- Select --'); ?>
 															</option>
 															<?php foreach ($fResult as $name) { ?>
-															<option value="<?php echo $name['facility_id']; ?>">
+															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
 															</option>
 															<?php } ?>

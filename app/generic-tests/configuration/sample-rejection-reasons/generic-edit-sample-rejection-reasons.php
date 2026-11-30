@@ -59,7 +59,7 @@ $rsnInfo = $db->query($rsnQuery);
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="rejectionReasonName"
 											name="rejectionReasonName"
-											value="<?php echo $rsnInfo[0]['rejection_reason_name']; ?>"
+											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_name']); ?>"
 											placeholder="Rejection Reason Name"
 											title="Please enter Rejection Reason name"
 											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_name',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'This Rejection reason name that you entered already exists.Try another Rejection reason name',null)" />
@@ -88,7 +88,7 @@ $rsnInfo = $db->query($rsnQuery);
 										Code <span class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired"
-											value="<?php echo $rsnInfo[0]['rejection_reason_code']; ?>"
+											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_code']); ?>"
 											id="rejectionReasonCode" name="rejectionReasonCode"
 											placeholder="Rejection Reason Code"
 											title="Please enter Rejection Reason Code"

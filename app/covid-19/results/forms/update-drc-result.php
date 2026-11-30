@@ -133,13 +133,13 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span id="sampleCodeInText"
                                                 style="width:30%;border-bottom:1px solid #333;"><?php echo $covid19Info[$sampleCode]; ?></span>
                                             <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode"
-                                                name="sampleCode" value="<?php echo $covid19Info[$sampleCode]; ?>" />
+                                                name="sampleCode" value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                                         </td>
                                     <?php } else { ?>
                                         <td><label for="sampleCode">Échantillon ID </label><span class="mandatory">*</span>
                                         </td>
                                         <td>
-                                            <input type="text" readonly value="<?php echo $covid19Info[$sampleCode]; ?>"
+                                            <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                 class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                 placeholder="N°EPID" title="N°EPID" style="width:100%;" onchange="" />
                                         </td>
@@ -207,14 +207,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="lastName" name="lastName"
                                             placeholder="Nom de famille" title="Nom de famille" style="width:100%;"
-                                            value="<?php echo $covid19Info['patient_surname']; ?>" />
+                                            value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label for="firstName">Prénom </label>
                                     </th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control" id="firstName" name="firstName"
                                             placeholder="Prénom" title="Prénom" style="width:100%;"
-                                            value="<?php echo $covid19Info['patient_name']; ?>" />
+                                            value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -223,7 +223,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="patientId"
                                             name="patientId" placeholder="N&deg; EPID" title="Code Patient"
-                                            style="width:100%;" value="<?php echo $covid19Info['patient_id']; ?>" />
+                                            style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                     </td>
                                     <th scope="row"><label for="dob">Date de naissance <span class="mandatory">*</span>
                                         </label></th>
@@ -240,7 +240,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                             class="form-control " id="patientAge" name="patientAge"
                                             placeholder="Age (years)" title="Age (years)" style="width:100%;"
-                                            value="<?php echo $covid19Info['patient_age']; ?>" /></td>
+                                            value="<?= _escapeRequestValue($covid19Info['patient_age']); ?>" /></td>
                                     <th scope="row"><label for="patientGender">Sexe <span class="mandatory">*</span>
                                         </label></th>
                                     <td>
@@ -269,11 +269,11 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
                                             name="patientPhoneNumber" placeholder="Numéro de téléphone"
                                             title="Numéro de téléphone" style="width:100%;"
-                                            value="<?php echo $covid19Info['patient_phone_number']; ?>" /></td>
+                                            value="<?= _escapeRequestValue($covid19Info['patient_phone_number']); ?>" /></td>
                                     <th scope="row">Courriel du patient</th>
                                     <td><input type="text" class="form-control " id="patientEmail" name="patientEmail"
                                             placeholder="Courriel du patient" title="Province du patient"
-                                            style="width:100%;" value="<?php echo $covid19Info['patient_email']; ?>" />
+                                            style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_email']); ?>" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -313,7 +313,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             name="patientNationality" title="Commune">
                                             <?= $general->generateSelectOptions($countyData, $covid19Info['patient_nationality'], '-- Sélectionner --'); ?>
                                         </select>
-                                        <!-- <input type="text" class="form-control" value="<?php echo $covid19Info['patient_nationality']; ?>" id="patientNationality" name="patientNationality" placeholder="Pays de résidence" title="Pays de résidence" style="width:100%;" /> -->
+                                        <!-- <input type="text" class="form-control" value="<?= _escapeRequestValue($covid19Info['patient_nationality']); ?>" id="patientNationality" name="patientNationality" placeholder="Pays de résidence" title="Pays de résidence" style="width:100%;" /> -->
                                     </td>
                                 </tr>
                             </table>
@@ -578,7 +578,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             class="mandatory">*</span> </th>
                                     <td style="width:35% !important;">
                                         <input class="form-control isRequired" type="number"
-                                            value="<?php echo $covid19Info['fever_temp']; ?>" name="feverTemp"
+                                            value="<?= _escapeRequestValue($covid19Info['fever_temp']); ?>" name="feverTemp"
                                             id="feverTemp" placeholder="Fever/Temperature (in &deg;Celcius)" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label
@@ -599,7 +599,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             Respiratoire</label></th>
                                     <td style="width:35% !important;">
                                         <input class="form-control" type="number"
-                                            value="<?php echo $covid19Info['respiratory_rate']; ?>"
+                                            value="<?= _escapeRequestValue($covid19Info['respiratory_rate']); ?>"
                                             name="respiratoryRate" id="respiratoryRate"
                                             placeholder="Fréquence Respiratoire" title="Fréquence Respiratoire" />
                                     </td>
@@ -607,7 +607,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             Saturation en oxygène</label></th>
                                     <td style="width:35% !important;">
                                         <input class="form-control" type="number"
-                                            value="<?php echo $covid19Info['oxygen_saturation']; ?>"
+                                            value="<?= _escapeRequestValue($covid19Info['oxygen_saturation']); ?>"
                                             name="oxygenSaturation" id="oxygenSaturation"
                                             placeholder="Saturation en oxygène" title="Saturation en oxygène" />
                                     </td>
@@ -626,7 +626,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <th scope="row" style="width: 15% !important;"><label for="numberOfDaysSick">Depuis
                                             combien de jours êtes-vous malade?</label></th>
                                     <td style="width:35% !important;">
-                                        <input type="text" value="<?php echo $covid19Info['number_of_days_sick']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($covid19Info['number_of_days_sick']); ?>"
                                             class="form-control" id="numberOfDaysSick" name="numberOfDaysSick"
                                             placeholder="Depuis combien de jours êtes-vous malade?"
                                             title="Date de Result PCR" />
@@ -699,14 +699,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                 <tr class="row<?php echo $index; ?>">
                                                     <!-- <td style="display: flex;">
                                                             <label class="radio-inline" style="width:4%;margin-left:0;">
-                                                                <input type="checkbox" class="checkSymptoms" id="xsymptom<?php echo $symptomId; ?>" name="symptom[]" value="<?php echo $symptomId; ?>" title="Veuillez choisir la valeur pour <?php echo $symptomName; ?>" onclick="checkSubSymptoms(this.value,<?php echo $symptomId; ?>,<?php echo $index; ?>);">
+                                                                <input type="checkbox" class="checkSymptoms" id="xsymptom<?php echo $symptomId; ?>" name="symptom[]" value="<?= _escapeRequestValue($symptomId); ?>" title="Veuillez choisir la valeur pour <?php echo $symptomName; ?>" onclick="checkSubSymptoms(this.value,<?php echo $symptomId; ?>,<?php echo $index; ?>);">
                                                             </label>
                                                             <label class="radio-inline" for="symptom<?php echo $symptomId; ?>" style="padding-left:17px !important;margin-left:0;"><strong><?php echo $symptomName; ?></strong></label>
                                                         </td> -->
                                                     <th style="width:50%;"><?php echo $symptomName; ?></th>
                                                     <td style="width:50%;">
                                                         <input name="symptomId[]" type="hidden"
-                                                            value="<?php echo $symptomId; ?>">
+                                                            value="<?= _escapeRequestValue($symptomId); ?>">
                                                         <select name="symptomDetected[]"
                                                             id="symptomDetected<?php echo $symptomId; ?>"
                                                             class="form-control <?php echo $diarrhea; ?>"
@@ -751,7 +751,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                 id="" name="symptomDetails[13][]"
                                                                 placeholder="Nombre de selles par /24h"
                                                                 title="Nombre de selles par /24h"
-                                                                value="<?php echo $covid19SelectedSymptoms[$symptomId]['sDetails'][2]; ?>">
+                                                                value="<?= _escapeRequestValue($covid19SelectedSymptoms[$symptomId]['sDetails'][2]); ?>">
 
                                                         <?php } ?>
                                                     </td>
@@ -785,7 +785,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                     <th style="width:50%;"><?php echo $comorbiditiesName; ?></th>
                                                     <td style="width:50%;">
                                                         <input name="comorbidityId[]" type="hidden"
-                                                            value="<?php echo $comorbiditiesId; ?>">
+                                                            value="<?= _escapeRequestValue($comorbiditiesId); ?>">
                                                         <select name="comorbidityDetected[]"
                                                             class="form-control comorbidity-select"
                                                             title="<?php echo $comorbiditiesName; ?>" style="width:100%">
@@ -879,7 +879,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <th scope="row" style="width: 15% !important;"><label for="countryName">Si oui, dans
                                             quels pays?</label></th>
                                     <td style="width:35% !important;">
-                                        <input type="text" value="<?php echo $covid19Info['travel_country_names']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($covid19Info['travel_country_names']); ?>"
                                             class="form-control" id="countryName" name="countryName"
                                             placeholder="Si oui, dans quels pays ?" title="Si oui, dans quels pays?" />
                                     </td>
@@ -897,14 +897,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
 
                                     <th scope="row">Compagnie aérienne</th>
                                     <td><input type="text" class="form-control "
-                                            value="<?php echo $covid19Info['flight_airline']; ?>" id="airline"
+                                            value="<?= _escapeRequestValue($covid19Info['flight_airline']); ?>" id="airline"
                                             name="airline" placeholder="Compagnie aérienne" title="Compagnie aérienne"
                                             style="width:100%;" /></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Numéro de siège</th>
                                     <td><input type="text" class="form-control "
-                                            value="<?php echo $covid19Info['flight_seat_no']; ?>" id="seatNo"
+                                            value="<?= _escapeRequestValue($covid19Info['flight_seat_no']); ?>" id="seatNo"
                                             name="seatNo" placeholder="Numéro de siège" title="Numéro de siège"
                                             style="width:100%;" /></td>
 
@@ -918,28 +918,28 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                 <tr>
                                     <th scope="row">Aeroport DE DEPART</th>
                                     <td><input type="text" class="form-control"
-                                            value="<?php echo $covid19Info['flight_airport_of_departure']; ?>"
+                                            value="<?= _escapeRequestValue($covid19Info['flight_airport_of_departure']); ?>"
                                             id="airportOfDeparture" name="airportOfDeparture"
                                             placeholder="Aeroport DE DEPART" title="Aeroport DE DEPART"
                                             style="width:100%;" /></td>
 
                                     <th scope="row">Transit</th>
                                     <td><input type="text" class="form-control"
-                                            value="<?php echo $covid19Info['flight_transit']; ?>" id="transit"
+                                            value="<?= _escapeRequestValue($covid19Info['flight_transit']); ?>" id="transit"
                                             name="transit" placeholder="Transit" title="Transit" style="width:100%;" />
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Raison de la visite (le cas échéant)</th>
                                     <td><input type="text" class="form-control"
-                                            value="<?php echo $covid19Info['reason_of_visit']; ?>" id="reasonOfVisit"
+                                            value="<?= _escapeRequestValue($covid19Info['reason_of_visit']); ?>" id="reasonOfVisit"
                                             name="reasonOfVisit" placeholder="Raison de la visite (le cas échéant)"
                                             title="Raison de la visite (le cas échéant)" style="width:100%;" /></td>
 
                                     <th scope="row">Occupation du patient</th>
                                     <td>
                                         <input class="form-control"
-                                            value="<?php echo $covid19Info['patient_occupation']; ?>" type="text"
+                                            value="<?= _escapeRequestValue($covid19Info['patient_occupation']); ?>" type="text"
                                             name="patientOccupation" id="patientOccupation"
                                             placeholder="Occupation du patient" title="Occupation du patient" />
                                     </td>
@@ -1021,7 +1021,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                         <?php
                                                         foreach ($rejectionResult as $reject) {
                                                             if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                                <option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
+                                                                <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
                                                                     <?= $reject['rejection_reason_name']; ?>
                                                                 </option>
                                                             <?php }
@@ -1105,7 +1105,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         title="<?= sprintf(_translate("Please select the result for row %d"), $indexKey + 1); ?>">
                                                                         <option value=''> -- Sélectionner -- </option>
                                                                         <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                            <option value="<?php echo $c19ResultKey; ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
+                                                                            <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
                                                                                 <?php echo $c19ResultValue; ?>
                                                                             </option>
                                                                         <?php } ?>
@@ -1154,7 +1154,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                     title="Veuillez sélectionner le résultat pour la ligne 1">
                                                                     <option value=''> -- Sélectionner -- </option>
                                                                     <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                        <option value="<?php echo $c19ResultKey; ?>">
+                                                                        <option value="<?= _escapeRequestValue($c19ResultKey); ?>">
                                                                             <?php echo $c19ResultValue; ?>
                                                                         </option>
                                                                     <?php } ?>
@@ -1181,7 +1181,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                 name="result" id="result" title="Résultat final">
                                                                 <option value=''> -- Sélectionner -- </option>
                                                                 <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                    <option value="<?php echo $c19ResultKey; ?>" <?php echo ($covid19Info['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
+                                                                    <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($covid19Info['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
                                                                         <?php echo $c19ResultValue; ?>
                                                                     </option>
                                                                 <?php } ?>
@@ -1236,7 +1236,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         </td>
                                         <th scope="row">Date de Revu</th>
                                         <td><input type="text"
-                                                value="<?php echo $covid19Info['result_reviewed_datetime']; ?>"
+                                                value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                 name="reviewedOn" id="reviewedOn"
                                                 class="dateTime disabled-field form-control isRequired"
                                                 placeholder="Date de revu" title="Date de revu" /></td>
@@ -1278,21 +1278,21 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                             <a class="btn btn-primary" href="javascript:void(0);"
                                 onclick="validateNow();return false;">Save</a>
                             <input type="hidden" id="sampleCode" name="sampleCode"
-                                value="<?php echo $covid19Info[$sampleCode]; ?>" />
+                                value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                             <input type="hidden" name="patientId" id="patientId"
-                                value="<?php echo $covid19Info['patient_id']; ?>" />
+                                value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                             <input type="hidden" name="revised" id="revised" value="no" />
                             <input type="hidden" name="formId" id="formId" value="7" />
                             <input type="hidden" name="deletedRow" id="deletedRow" value="" />
                             <input type="hidden" name="covid19SampleId" id="covid19SampleId"
-                                value="<?php echo $covid19Info['covid19_id']; ?>" />
+                                value="<?= _escapeRequestValue($covid19Info['covid19_id']); ?>" />
                             <input type="hidden" name="sampleCodeCol" id="sampleCodeCol"
-                                value="<?php echo $covid19Info['sample_code']; ?>" />
+                                value="<?= _escapeRequestValue($covid19Info['sample_code']); ?>" />
                             <input type="hidden" name="oldStatus" id="oldStatus"
-                                value="<?php echo $covid19Info['result_status']; ?>" />
+                                value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                             <input type="hidden" name="provinceCode" id="provinceCode" />
                             <input type="hidden" name="provinceId" id="provinceId" />
-                            <input type="hidden" name="labId" id="labId" value="<?= ($covid19Info['lab_id']); ?>" />
+                            <input type="hidden" name="labId" id="labId" value="<?= _escapeRequestValue($covid19Info['lab_id']); ?>" />
                             <a href="/covid-19/results/covid-19-manual-results.php" class="btn btn-default"> Cancel</a>
                         </div>
                         <!-- /.box-footer -->

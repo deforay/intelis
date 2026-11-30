@@ -837,7 +837,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
                             <div class="btn-group" data-toggle="buttons" style="margin:0 10px;">
                                 <?php foreach ($sideLabels as $sideKey => $sideLabel) { ?>
                                     <label class="btn btn-default btn-sm <?= $sideKey === $userSide ? 'active' : ''; ?>">
-                                        <input type="radio" name="qaSide" value="<?= $sideKey; ?>"
+                                        <input type="radio" name="qaSide" value="<?= _escapeRequestValue($sideKey); ?>"
                                             <?= $sideKey === $userSide ? 'checked="checked"' : ''; ?> />
                                         <?= htmlspecialchars($sideLabel, ENT_QUOTES); ?>
                                     </label>

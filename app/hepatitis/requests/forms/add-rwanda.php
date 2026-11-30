@@ -401,13 +401,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                     <!-- /.box-body -->
                     <div class="box-footer">
                         <?php if ($arr['hepatitis_sample_code'] == 'auto' || $arr['hepatitis_sample_code'] == 'YY' || $arr['hepatitis_sample_code'] == 'MMYY') { ?>
-                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <input type="hidden" name="saveNext" id="saveNext" />
                         <?php } ?>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;">Save and Next</a>
-                        <input type="hidden" name="formId" id="formId" value="<?php echo $arr['vl_form']; ?>" />
+                        <input type="hidden" name="formId" id="formId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
                         <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="" />
                         <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"> Cancel</a>
                     </div>

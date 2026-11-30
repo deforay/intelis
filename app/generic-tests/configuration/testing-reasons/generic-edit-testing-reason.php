@@ -51,7 +51,7 @@ $testingReasonInfo = $db->query($tQuery);
                                             name="testReason" placeholder="<?php echo _translate('Testing Reason'); ?>"
                                             title="<?php echo _translate('Please enter test reason'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason',this,'<?php echo "test_reason_id##" . $testingReasonInfo[0]['test_reason_id']; ?>','<?php echo _translate("This test reason that you entered already exists.Try another name"); ?>',null)"
-                                            value="<?php echo $testingReasonInfo[0]['test_reason']; ?>" />
+                                            value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason']); ?>" />
                                         <input type="hidden" name="testReasonId" id="testReasonId"
                                             value="<?php echo base64_encode((string) $testingReasonInfo[0]['test_reason_id']); ?>" />
                                     </div>
@@ -68,7 +68,7 @@ $testingReasonInfo = $db->query($tQuery);
                                             placeholder="<?php echo _translate('Test Reason Code'); ?>"
                                             title="<?php echo _translate('Please enter test reason code'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason_code',this,'<?php echo "test_reason_id##" . $testingReasonInfo[0]['test_reason_id']; ?>','<?php echo _translate("This test reason code that you entered already exists.Try another code"); ?>',null)"
-                                            value="<?php echo $testingReasonInfo[0]['test_reason_code']; ?>" />
+                                            value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason_code']); ?>" />
                                     </div>
                                 </div>
                             </div>

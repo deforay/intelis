@@ -60,7 +60,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                         class="col-lg-4 control-label"><?php echo _translate("Test Kit Name"); ?><span
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" value="<?php echo $resultInfo['testkit_name']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($resultInfo['testkit_name']); ?>"
                                             class=" form-control isRequired" id="testKitName" name="testKitName"
                                             placeholder="<?php echo _translate('Test Kit Name'); ?>"
                                             title="<?php echo _translate('Please enter Test Kit name'); ?>"
@@ -108,7 +108,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                 foreach ($subResult['label'] as $key => $row) { ?>
                                     <tr>
                                         <td>
-                                            <input type="text" value="<?php echo $subResult['label'][$key]; ?>"
+                                            <input type="text" value="<?= _escapeRequestValue($subResult['label'][$key]); ?>"
                                                 name=" qcTestLable[]" id="qcTestLable<?php echo ($key + 1); ?>"
                                                 class="form-control isRequired"
                                                 placeholder='<?php echo _translate("QC Test Label"); ?>'
@@ -223,7 +223,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
         d.setAttribute("style", "vertical-align:middle");
 
         b.innerHTML = '<input type="text" name="qcTestLable[]" id="qcTestLable' + tableRowId + '" class="isRequired form-control" placeholder="<?php echo _translate('QC Test Label'); ?>" title="<?php echo _jsTranslate('Please enter qc test label'); ?>" onblur="checkLabelName(this);"/ >';
-        c.innerHTML = '<select id="expectedResult' + tableRowId + '" name="expectedResult[]" class="isRequired form-control" title="Please enter the expected results"><option value="">--Select--</option><?php foreach ($covid19Results as $key => $row) { ?><option value="<?php echo $key; ?>"><?php echo $row; ?></option><?php } ?></select>';
+        c.innerHTML = '<select id="expectedResult' + tableRowId + '" name="expectedResult[]" class="isRequired form-control" title="Please enter the expected results"><option value="">--Select--</option><?php foreach ($covid19Results as $key => $row) { ?><option value="<?= _escapeRequestValue($key); ?>"><?php echo $row; ?></option><?php } ?></select>';
         d.innerHTML = '<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
         $(a).fadeIn(800);
         tableRowId++;

@@ -91,7 +91,7 @@ $state = $geolocationService->getProvinces("yes");
                       <?php
                       foreach ($fResult as $type) {
                         ?>
-                        <option value="<?php echo $type['facility_type_id']; ?>">
+                        <option value="<?= _escapeRequestValue($type['facility_type_id']); ?>">
                           <?php echo $type['facility_type_name']; ?></option>
                         <?php
                       }

@@ -114,7 +114,7 @@ if ($general->isSTSInstance()) {
                                                        title="<?= _translate("Please select this user's role"); ?>">
                                                        <option value=""><?= _translate("--Select--"); ?></option>
                                                        <?php foreach ($result as $row) { ?>
-                                                            <option value="<?= $row['role_id']; ?>"
+                                                            <option value="<?= _escapeRequestValue($row['role_id']); ?>"
                                                                  data-code="<?= $row['role_code']; ?>"
                                                                  data-access-type="<?= $row['access_type'] ?? ''; ?>">
                                                                  <?= $row['role_name']; ?>

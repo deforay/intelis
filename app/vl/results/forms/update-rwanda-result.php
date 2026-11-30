@@ -113,7 +113,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="sampleCode">Sample ID <span class="mandatory">*</span></label>
-										<input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= ($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
+										<input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
@@ -130,7 +130,7 @@ $disable = "disabled = 'disabled'";
 									<select class="form-control isRequired" name="province" id="province" title="Please choose province" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDetails(this);">
 										<option value=""> -- Select -- </option>
 										<?php foreach ($pdResult as $provinceName) { ?>
-											<option value="<?php echo $provinceName['geo_name'] . "##" . $provinceName['geo_code']; ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
+											<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
 										<?php } ?>
 									</select>
 								</div>
@@ -141,7 +141,7 @@ $disable = "disabled = 'disabled'";
 										<?php
 										foreach ($districtResult as $districtName) {
 										?>
-											<option value="<?php echo $districtName['facility_district']; ?>" <?php echo ($facilityResult[0]['facility_district'] == $districtName['facility_district']) ? "selected='selected'" : "" ?>><?php echo ($districtName['facility_district']); ?></option>
+											<option value="<?= _escapeRequestValue($districtName['facility_district']); ?>" <?php echo ($facilityResult[0]['facility_district'] == $districtName['facility_district']) ? "selected='selected'" : "" ?>><?php echo ($districtName['facility_district']); ?></option>
 										<?php
 										}
 										?>
@@ -156,7 +156,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="facilityCode">Clinic/Health Center Code </label>
-										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Clinic/Health Center Code" title="Please enter clinic/health center code" value="<?php echo $facilityResult[0]['facility_code']; ?>" <?php echo $disable; ?>>
+										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Clinic/Health Center Code" title="Please enter clinic/health center code" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>" <?php echo $disable; ?>>
 									</div>
 								</div>
 							</div>
@@ -188,24 +188,24 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="artNo">ART (TRACNET) No. <span class="mandatory">*</span></label>
-										<input type="text" name="artNo" id="artNo" class="form-control isRequired" placeholder="Enter ART Number" title="Enter art number" value="<?= ($vlQueryInfo['patient_art_no']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="artNo" id="artNo" class="form-control isRequired" placeholder="Enter ART Number" title="Enter art number" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="dob">Date of Birth <span class="mandatory">*</span></label>
-										<input type="text" name="dob" id="dob" class="form-control date isRequired" placeholder="Enter DOB" title="Enter dob" value="<?= ($vlQueryInfo['patient_dob']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="dob" id="dob" class="form-control date isRequired" placeholder="Enter DOB" title="Enter dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="ageInYears">If DOB unknown, Age in Year </label>
-										<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="Age in Year" title="Enter age in years" <?php echo $disable; ?> value="<?= ($vlQueryInfo['patient_age_in_years']); ?>" />
+										<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="Age in Year" title="Enter age in years" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
-										<label for="ageInMonths">If Age < 1, Age in Month </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="Age in Month" title="Enter age in months" <?php echo $disable; ?> value="<?= ($vlQueryInfo['patient_age_in_months']); ?>" />
+										<label for="ageInMonths">If Age < 1, Age in Month </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="Age in Month" title="Enter age in months" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -213,7 +213,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="patientFirstName">Patient Name / Code </label>
-										<input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="Enter Patient Name" title="Enter patient name" <?php echo $disable; ?> value="<?php echo $patientFirstName; ?>" />
+										<input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="Enter Patient Name" title="Enter patient name" <?php echo $disable; ?> value="<?= _escapeRequestValue($patientFirstName); ?>" />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
@@ -233,7 +233,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="patientPhoneNumber">Phone Number</label>
-										<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="Enter Phone Number" title="Enter phone number" value="<?= ($vlQueryInfo['patient_mobile_number']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="Enter Phone Number" title="Enter phone number" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 							</div>
@@ -247,7 +247,7 @@ $disable = "disabled = 'disabled'";
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="">Date of Sample Collection <span class="mandatory">*</span></label>
-											<input type="text" class="form-control isRequired" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="Please select sample collection date" value="<?php echo $vlQueryInfo['sample_collection_date']; ?>" <?php echo $disable; ?>>
+											<input type="text" class="form-control isRequired" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="Please select sample collection date" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" <?php echo $disable; ?>>
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
@@ -258,7 +258,7 @@ $disable = "disabled = 'disabled'";
 												<?php
 												foreach ($sResult as $name) {
 												?>
-													<option value="<?php echo $name['sample_id']; ?>" <?php echo ($vlQueryInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : "" ?>><?= $name['sample_name']; ?></option>
+													<option value="<?= _escapeRequestValue($name['sample_id']); ?>" <?php echo ($vlQueryInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : "" ?>><?= $name['sample_name']; ?></option>
 												<?php
 												}
 												?>
@@ -276,7 +276,7 @@ $disable = "disabled = 'disabled'";
 										<div class="col-xs-3 col-md-3">
 											<div class="form-group">
 												<label for="">Date of Treatment Initiation</label>
-												<input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="Date Of Treatment Initiated" title="Date Of treatment initiated" value="<?php echo $vlQueryInfo['treatment_initiated_date']; ?>" <?php echo $disable; ?> style="width:100%;">
+												<input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="Date Of Treatment Initiated" title="Date Of treatment initiated" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" <?php echo $disable; ?> style="width:100%;">
 											</div>
 										</div>
 										<div class="col-xs-3 col-md-3">
@@ -292,7 +292,7 @@ $disable = "disabled = 'disabled'";
 															foreach ($aResult as $regimen) {
 																if ($heading['headings'] == $regimen['headings']) {
 															?>
-																	<option value="<?php echo $regimen['art_code']; ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
+																	<option value="<?= _escapeRequestValue($regimen['art_code']); ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
 															<?php
 																}
 															}
@@ -311,7 +311,7 @@ $disable = "disabled = 'disabled'";
 												<label for="">Date of Initiation of Current Regimen
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
-												<input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Current Regimen Initiated On" title="Please enter current regimen initiated on" <?php echo $disable; ?> value="<?php echo $vlQueryInfo['date_of_initiation_of_current_regimen']; ?>">
+												<input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Current Regimen Initiated On" title="Please enter current regimen initiated on" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['date_of_initiation_of_current_regimen']); ?>">
 											</div>
 										</div>
 										<div class="col-xs-3 col-md-3">
@@ -400,7 +400,7 @@ $disable = "disabled = 'disabled'";
 												<label for="rmTestingVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?php echo $vlValue; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlValue); ?>" <?php echo $disable; ?> />
 													(copies/mL)<br>
 													<input type="checkbox" id="rmTestingVlCheckValuelt20" name="rmTestingVlCheckValue" <?php echo ($vlQueryInfo['last_vl_result_routine'] == '<20') ? 'checked="checked"' : ''; ?> value="<20" <?php echo $disable; ?> title="Please check VL Result">
 													&lt; 20<br>
@@ -446,7 +446,7 @@ $disable = "disabled = 'disabled'";
 												<label for="suspendTreatmentVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?php echo $vlValue; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlValue); ?>" <?php echo $disable; ?> />
 													(copies/mL)<br>
 													<input type="checkbox" id="suspendTreatmentVlCheckValuelt20" name="suspendTreatmentVlCheckValue" <?php echo ($vlQueryInfo['last_vl_result_failure'] == '<20') ? 'checked="checked"' : ''; ?> value="<20" <?php echo $disable; ?> title="Please check VL Result">
 													< 20<br>
@@ -494,7 +494,7 @@ $disable = "disabled = 'disabled'";
 												<label for="repeatTestingVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?php echo $vlValue; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlValue); ?>" <?php echo $disable; ?> />
 													(copies/mL)<br>
 													<input type="checkbox" id="repeatTestingVlCheckValuelt20" name="repeatTestingVlCheckValue" <?php echo ($vlQueryInfo['last_vl_result_failure_ac'] == '<20') ? 'checked="checked"' : ''; ?> value="<20" <?php echo $disable; ?> title="Please check VL Result">
 													< 20<br>
@@ -526,7 +526,7 @@ $disable = "disabled = 'disabled'";
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinician" name="reqClinician" placeholder="Requesting Clinician" title="Please enter request clinician" value="<?php echo $vlQueryInfo['request_clinician_name']; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinician" name="reqClinician" placeholder="Requesting Clinician" title="Please enter request clinician" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
@@ -534,7 +534,7 @@ $disable = "disabled = 'disabled'";
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter request clinician phone number" value="<?php echo $vlQueryInfo['request_clinician_phone_number']; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter request clinician phone number" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
@@ -542,7 +542,7 @@ $disable = "disabled = 'disabled'";
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="requestDate" name="requestDate" placeholder="Request Date" title="Please select request date" value="<?php echo $vlQueryInfo['test_requested_on']; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="requestDate" name="requestDate" placeholder="Request Date" title="Please select request date" value="<?= _escapeRequestValue($vlQueryInfo['test_requested_on']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 										</div>
@@ -553,7 +553,7 @@ $disable = "disabled = 'disabled'";
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="vlFocalPerson" name="vlFocalPerson" placeholder="VL Focal Person" title="Please enter vl focal person name" value="<?= ($vlQueryInfo['vl_focal_person']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="vlFocalPerson" name="vlFocalPerson" placeholder="VL Focal Person" title="Please enter vl focal person name" value="<?= _escapeRequestValue($vlQueryInfo['vl_focal_person']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
@@ -562,14 +562,14 @@ $disable = "disabled = 'disabled'";
 													<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?>
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter vl focal person phone number" value="<?= ($vlQueryInfo['vl_focal_person_phone_number']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter vl focal person phone number" value="<?= _escapeRequestValue($vlQueryInfo['vl_focal_person_phone_number']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
 												<label class="col-lg-5 control-label" for="emailHf">Email for HF
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control" id="emailHf" name="emailHf" placeholder="Email for HF" title="Please enter email for hf" value="<?php echo $facilityResult[0]['facility_emails']; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control" id="emailHf" name="emailHf" placeholder="Email for HF" title="Please enter email for hf" value="<?= _escapeRequestValue($facilityResult[0]['facility_emails']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 										</div>
@@ -597,7 +597,7 @@ $disable = "disabled = 'disabled'";
 														<select name="testingPlatform" id="testingPlatform" class="isRequired form-control labSection" title="Please choose VL Testing Platform" onchange="hivDetectionChange();">
 															<option value="">-- Select --</option>
 															<?php foreach ($importResult as $mName) { ?>
-																<option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit']; ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?></option>
+																<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit']); ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?></option>
 															<?php } ?>
 														</select>
 													</div>
@@ -608,13 +608,13 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="sampleReceivedDate">Date
 														Sample Received at Testing Lab <span class="mandatory">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control labSection isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="Sample Received Date" title="Please select sample received date" value="<?php echo $vlQueryInfo['sample_received_at_lab_datetime']; ?>" />
+														<input type="text" class="form-control labSection isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="Sample Received Date" title="Please select sample received date" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" />
 													</div>
 												</div>
 												<div class="col-md-4">
 													<label class="col-lg-5 control-label" for="sampleTestingDateAtLab">Sample Testing Date <span class="mandatory">*</span> </label>
 													<div class="col-lg-7">
-														<input type="text" class="isRequired form-control labSection" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="Sample Testing Date" title="Please select sample testing date" value="<?php echo $vlQueryInfo['sample_tested_datetime']; ?>" />
+														<input type="text" class="isRequired form-control labSection" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="Sample Testing Date" title="Please select sample testing date" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" />
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -641,7 +641,7 @@ $disable = "disabled = 'disabled'";
 																	foreach ($rejectionResult as $reject) {
 																		if ($type['rejection_type'] == $reject['rejection_type']) {
 																	?>
-																			<option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+																			<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
 																	<?php
 																		}
 																	}
@@ -664,7 +664,7 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="vlResult">
 														Viral Load Result<span class="mandatory">*</span> (copies/mL) </label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="Select or Type VL Result" title="Please enter viral load result" value="<?= $vlQueryInfo['result']; ?>" onchange="calculateLogValue(this)">
+														<input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="Select or Type VL Result" title="Please enter viral load result" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 														<datalist id="possibleVlResults">
 														</datalist>
 													</div>
@@ -673,7 +673,7 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="vlLog">Viral Load Log
 													</label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control labSection" id="vlLog" name="vlLog" placeholder="Viral Load Log" title="Please enter viral load log" value="<?= ($vlQueryInfo['result_value_log']); ?>" <?php echo ($vlQueryInfo['result'] == 'Target Not Detected' || $vlQueryInfo['result'] == 'Below Detection Level') ? 'readonly="readonly"' : ''; ?> style="width:100%;" onchange="calculateLogValue(this);" />
+														<input type="text" class="form-control labSection" id="vlLog" name="vlLog" placeholder="Viral Load Log" title="Please enter viral load log" value="<?= _escapeRequestValue($vlQueryInfo['result_value_log']); ?>" <?php echo ($vlQueryInfo['result'] == 'Target Not Detected' || $vlQueryInfo['result'] == 'Below Detection Level') ? 'readonly="readonly"' : ''; ?> style="width:100%;" onchange="calculateLogValue(this);" />
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -692,7 +692,7 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="reviewedOn">Reviewed On
 													</label>
 													<div class="col-lg-7">
-														<input type="text" value="<?php echo $vlQueryInfo['result_reviewed_datetime']; ?>" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="Reviewed on" title="Please enter the Reviewed on" />
+														<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="Reviewed on" title="Please enter the Reviewed on" />
 													</div>
 												</div>
 												<div class="col-md-4">
@@ -714,7 +714,7 @@ $disable = "disabled = 'disabled'";
 												<div class="col-md-4">
 													<label class="col-lg-5 control-label" for="approvedOnDateTime">Approved On </label>
 													<div class="col-lg-7">
-														<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="Approved on" value="<?php echo $vlQueryInfo['result_approved_datetime']; ?>" title="Please enter the approved on date" />
+														<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="Approved on" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" title="Please enter the approved on date" />
 													</div>
 												</div>
 											</div>
@@ -725,7 +725,7 @@ $disable = "disabled = 'disabled'";
 													<label class="col-lg-5 control-label" for="resultDispatchedOn">Date
 														Results Dispatched </label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control labSection" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatched Date" title="Please select result dispatched date" value="<?php echo $vlQueryInfo['result_dispatched_datetime']; ?>" />
+														<input type="text" class="form-control labSection" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatched Date" title="Please select result dispatched date" value="<?= _escapeRequestValue($vlQueryInfo['result_dispatched_datetime']); ?>" />
 													</div>
 												</div>
 												<div class="col-md-6">
@@ -747,10 +747,10 @@ $disable = "disabled = 'disabled'";
 							</div>
 							<div class="box-footer">
 								<input type="hidden" name="revised" id="revised" value="no" />
-								<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= ($vlQueryInfo['vl_sample_id']); ?>" />
+								<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
 								<input type="hidden" name="reasonForResultChangesHistory" id="reasonForResultChangesHistory" value="<?php echo base64_encode((string) $vlQueryInfo['reason_for_result_changes']); ?>" />
-								<input type="hidden" name="sampleCode" value="<?= ($vlQueryInfo['sample_code']); ?>" />
-								<input type="hidden" name="artNo" value="<?= ($vlQueryInfo['patient_art_no']); ?>" />
+								<input type="hidden" name="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
+								<input type="hidden" name="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 								<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>&nbsp;
 								<a href="vlTestResult.php" class="btn btn-default"> Cancel</a>
 							</div>

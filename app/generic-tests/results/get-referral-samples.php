@@ -101,6 +101,6 @@ foreach ($result as $sample) {
         $displayText .= " - " . $sample['facility_name'];
     }
     ?>
-    <option value="<?php echo $sample[$primaryKeyColumn]; ?>" <?php echo (isset($packageCodeId) && isset($sample['referral_manifest_code']) && $sample['referral_manifest_code'] == $packageCodeId) ? 'selected="selected"' : ''; ?>><?php echo htmlspecialchars((string) $displayText); ?></option>
+    <option value="<?= _escapeRequestValue($sample[$primaryKeyColumn]); ?>" <?php echo (isset($packageCodeId) && isset($sample['referral_manifest_code']) && $sample['referral_manifest_code'] == $packageCodeId) ? 'selected="selected"' : ''; ?>><?php echo htmlspecialchars((string) $displayText); ?></option>
     <?php
 }

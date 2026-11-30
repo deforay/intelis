@@ -134,7 +134,7 @@ $globalConfig = $general->getGlobalConfig();
                         <select class="form-control select2" name="sc_testing_lab_id" id="sc_testing_lab_id" style="width:100%;" title="<?php echo _translate('Please select the lab name'); ?>">
                           <option value=""><?php echo _translate("-- Select --"); ?></option>
                           <?php foreach ($fResult as $labName) { ?>
-                            <option value="<?php echo $labName['facility_id']; ?>" <?php echo ($labName['facility_id'] == $sarr['sc_testing_lab_id']) ? "selected='selected'" : "" ?>><?php echo $labName['facility_name']; ?></option>
+                            <option value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo ($labName['facility_id'] == $sarr['sc_testing_lab_id']) ? "selected='selected'" : "" ?>><?php echo $labName['facility_name']; ?></option>
                           <?php } ?>
                         </select>
                       </div>
@@ -148,7 +148,7 @@ $globalConfig = $general->getGlobalConfig();
                           <option value=""><?= _translate("-- Choose Modules to Enable --"); ?></option>
                           <?php foreach ($testName as $key => $val) {
                           ?>
-                            <option value="<?= $key; ?>" <?php if (isset(SYSTEM_CONFIG['modules'][$key]) && SYSTEM_CONFIG['modules'][$key] == true) {
+                            <option value="<?= _escapeRequestValue($key); ?>" <?php if (isset(SYSTEM_CONFIG['modules'][$key]) && SYSTEM_CONFIG['modules'][$key] == true) {
                               echo "selected='selected'";
                           } ?>><?= $val['testName']; ?></option>
                           <?php
@@ -166,7 +166,7 @@ $globalConfig = $general->getGlobalConfig();
                           <?php
                           foreach ($formResult as $val) {
                           ?>
-                            <option value="<?php echo $val['vlsm_country_id']; ?>" <?php echo ($val['vlsm_country_id'] == $globalConfig['vl_form']) ? "selected='selected'" : "" ?>><?php echo $val['form_name']; ?></option>
+                            <option value="<?= _escapeRequestValue($val['vlsm_country_id']); ?>" <?php echo ($val['vlsm_country_id'] == $globalConfig['vl_form']) ? "selected='selected'" : "" ?>><?php echo $val['form_name']; ?></option>
                           <?php
                           }
                           ?>
@@ -185,7 +185,7 @@ $globalConfig = $general->getGlobalConfig();
 
                           foreach ($timezone_identifiers as $value) {
                           ?>
-                            <option <?= ($arr['default_time_zone'] == $value ? 'selected=selected' : ''); ?> value='<?= $value; ?>'> <?= $value; ?></option>;
+                            <option <?= ($arr['default_time_zone'] == $value ? 'selected=selected' : ''); ?> value='<?= _escapeRequestValue($value); ?>'> <?= $value; ?></option>;
                           <?php
                           }
                           ?>

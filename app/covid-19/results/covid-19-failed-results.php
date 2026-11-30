@@ -121,7 +121,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php
                                     foreach ($sResult as $type) {
                                     ?>
-                                        <option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?>
+                                        <option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?>
                                         </option>
                                     <?php
                                     }

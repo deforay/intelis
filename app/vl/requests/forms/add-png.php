@@ -254,7 +254,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<?php
 												foreach ($aResult as $parentRow) {
 												?>
-													<option value="<?php echo $parentRow['art_code']; ?>"><?php echo $parentRow['art_code']; ?></option>
+													<option value="<?= _escapeRequestValue($parentRow['art_code']); ?>"><?php echo $parentRow['art_code']; ?></option>
 												<?php
 												}
 												?>
@@ -401,7 +401,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="rejectionReason" id="rejectionReason" class="form-control" title="Please choose reason" style="width: 100%">
 													<option value="">-- Select --</option>
 													<?php foreach ($rejectionResult as $reject) { ?>
-														<option value="<?php echo $reject['rejection_reason_id']; ?>"><?= $reject['rejection_reason_name']; ?></option>
+														<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"><?= $reject['rejection_reason_name']; ?></option>
 													<?php } ?>
 												</select>
 											</td>
@@ -421,7 +421,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="specimenType" id="specimenType" class="form-control" title="Please choose Specimen type" style="width: 100%">
 													<option value=""> -- Select -- </option>
 													<?php foreach ($sResult as $name) { ?>
-														<option value="<?php echo $name['sample_id']; ?>"><?= $name['sample_name']; ?></option>
+														<option value="<?= _escapeRequestValue($name['sample_id']); ?>"><?= $name['sample_name']; ?></option>
 													<?php } ?>
 												</select>
 											</td>
@@ -445,7 +445,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="testingPlatform" id="testingPlatform" class="form-control" title="Please choose VL Testing Platform" style="width: 100%" onchange="getVlResults('testingPlatform','possibleVlResults', 'cphlVlResult');getVlResults('testingPlatform','finalPossibleVlResults', 'finalViralLoadResult');getFailedVlResults();">
 													<option value="">-- Select --</option>
 													<?php foreach ($importResult as $mName) { ?>
-														<option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>">
+														<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>">
 															<?php echo $mName['machine_name']; ?></option>
 													<?php } ?>
 												</select>
@@ -486,7 +486,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="batchNo" id="batchNo" class="form-control batchSelect2" title="Please choose batch number" style="width:100%">
 													<option value="">-- Select --</option>
 													<?php foreach ($bResult as $bName) { ?>
-														<option value="<?php echo $bName['batch_id']; ?>"><?php echo $bName['batch_code']; ?></option>
+														<option value="<?= _escapeRequestValue($bName['batch_id']); ?>"><?php echo $bName['batch_code']; ?></option>
 													<?php } ?>
 												</select>
 											</td>
@@ -505,7 +505,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="failedTestingTech" id="failedTestingTech" onchange="getFailedVlResults();" class="form-control" title="Please choose VL Testing Platform" style="width: 100%">
 													<option value="">-- Select --</option>
 													<?php foreach ($importResult as $mName) { ?>
-														<option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>">
+														<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>">
 															<?php echo $mName['machine_name']; ?></option>
 													<?php } ?>
 												</select>
@@ -542,7 +542,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 												<select name="failedbatchNo" id="failedbatchNo" class="form-control batchSelect2" title="Please choose batch number" style="width: 100%">
 													<option value="">-- Select --</option>
 													<?php foreach ($bResult as $bName) { ?>
-														<option value="<?php echo $bName['batch_id']; ?>"><?php echo $bName['batch_code']; ?></option>
+														<option value="<?= _escapeRequestValue($bName['batch_id']); ?>"><?php echo $bName['batch_code']; ?></option>
 													<?php
 													}
 													?>
@@ -622,7 +622,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 						<input type="hidden" name="vlSampleId" id="vlSampleId" />
 						<input type="hidden" name="formId" id="formId" value="5" />
 						<input type="hidden" name="provinceId" id="provinceId" />
-						<input type="hidden" name="countryFormId" id="countryFormId" value="<?php echo $arr['vl_form']; ?>" />
+						<input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
 						<a href="/vl/requests/vl-requests.php" class="btn btn-default"> Cancel</a>
 					</div>

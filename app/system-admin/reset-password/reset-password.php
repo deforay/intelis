@@ -42,7 +42,7 @@ $sResult = $usersService->getAllUsers();
 								<select style="width:100%" class="form-control select2" name="userId" id="userId" placeholder="<?php echo _translate('User'); ?>" onchange="viewUser()">
 									<option value="">--Select--</option>
 									<?php foreach ($sResult as $data) { ?>
-										<option value="<?php echo $data['user_id'] ?>"><?= $data['login_id']; ?> (<?= $data['status']; ?>)</option>
+										<option value="<?= _escapeRequestValue($data['user_id']); ?>"><?= $data['login_id']; ?> (<?= $data['status']; ?>)</option>
 									<?php } ?>
 								</select>
 							</td>

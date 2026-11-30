@@ -171,7 +171,7 @@ if ($priInfo) {
 										<input type="text" class="form-control isRequired" id="roleName" name="roleName"
 											placeholder="<?php echo _translate('Role Name'); ?>"
 											title="<?php echo _translate('Please enter a name for this role'); ?>"
-											value="<?php echo $roleInfo['role_name']; ?>"
+											value="<?= _escapeRequestValue($roleInfo['role_name']); ?>"
 											onblur="checkNameValidation('roles','role_name',this,'<?php echo "role_id##" . $roleInfo['role_id']; ?>','<?php echo _translate("This role name that you entered already exists.Try another role name"); ?>',null)"
 											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
 										<input type="hidden" name="roleId" id="roleId"
@@ -188,7 +188,7 @@ if ($priInfo) {
 										<input type="text" class="form-control isRequired" id="roleCode" name="roleCode"
 											placeholder="<?php echo _translate('Role Code'); ?>"
 											title="<?php echo _translate('Please enter role code'); ?>"
-											value="<?php echo $roleInfo['role_code']; ?>"
+											value="<?= _escapeRequestValue($roleInfo['role_code']); ?>"
 											onblur="checkNameValidation('roles','role_code',this,'<?php echo "role_id##" . $roleInfo['role_id']; ?>','<?php echo _translate("This role code that you entered already exists.Try another role code"); ?>',null)"
 											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
 									</div>

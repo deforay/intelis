@@ -280,7 +280,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 					</div>
 					<form id="loginForm" name="loginForm" class="form-horizontal" method="post"
 						action="/login/loginProcess.php" onsubmit="validateNow();return false;">
-						<input type="hidden" name="csrf_token" value="<?= $_SESSION['csrf_token']; ?>" />
+						<input type="hidden" name="csrf_token" value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
 						<div style="margin-bottom: 5px" class="input-group hpot">
 							<span class="input-group-addon"><em class="fa-solid fa-x"></em></span>
 							<input id="labname_<?= MiscUtility::generateRandomNumber(4) ?>" type="text"

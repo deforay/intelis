@@ -421,7 +421,7 @@ $summary = $db->rawQueryOne(
                                             ENT_QUOTES,
                                             'UTF-8'
                                         ); ?>
-                                        <option value="<?= $value; ?>"><?= $value; ?></option>
+                                        <option value="<?= _escapeRequestValue($value); ?>"><?= $value; ?></option>
                                     <?php } ?>
                                 </select>
                             </td>

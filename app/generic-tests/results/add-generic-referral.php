@@ -88,7 +88,7 @@ if ($general->treatAsLIS()) {
                                     onchange="updateManifestCode();" required>
                                     <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                     <?php foreach ($testTypeResult as $row) { ?>
-                                        <option value="<?php echo $row['test_type_id']; ?>"
+                                        <option value="<?= _escapeRequestValue($row['test_type_id']); ?>"
                                             data-short="<?php echo htmlspecialchars((string) $row['test_short_code']); ?>">
                                             <?php echo htmlspecialchars((string) $row['test_standard_name']); ?>
                                         </option>
@@ -195,7 +195,7 @@ if ($general->treatAsLIS()) {
                         </div>
                     </div>
                     <div class="box-footer sampleSelectionArea" style="margin-top: 20px;display:none;">
-                        <input type="hidden" name="type" id="type" value="<?php echo $testType; ?>" />
+                        <input type="hidden" name="type" id="type" value="<?= _escapeRequestValue($testType); ?>" />
                         <button type="submit" class="btn btn-primary" onclick="return validateForm();">
                             <em class="fa-solid fa-save"></em> <?php echo _translate("Save Referral"); ?>
                         </button>

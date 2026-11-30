@@ -146,7 +146,7 @@ $userInfo = $usersService->getActiveLabScopedUsers();
 									<?php
 									foreach ($batResult as $code) {
 									?>
-										<option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+										<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
 									<?php
 									}
 									?>

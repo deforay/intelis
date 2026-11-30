@@ -168,7 +168,7 @@ if ($general->treatAsLIS()) {
                         </div>
                     </div>
                     <div class="box-footer sampleSelectionArea" style="margin-top: 20px;display:none;">
-                        <input type="hidden" name="type" id="type" value="<?php echo $testType; ?>" />
+                        <input type="hidden" name="type" id="type" value="<?= _escapeRequestValue($testType); ?>" />
                         <button type="submit" class="btn btn-primary" onclick="return validateForm();">
                             <em class="fa-solid fa-save"></em> <?php echo _translate("Save Referral"); ?>
                         </button>

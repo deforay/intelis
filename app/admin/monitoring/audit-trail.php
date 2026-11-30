@@ -264,7 +264,7 @@ try {
                                         <select id="testType" name="testType" class="form-control isRequired">
                                             <option value=""><?= _translate("-- Choose Test Type --"); ?></option>
                                             <?php foreach ($activeTests as $module): ?>
-                                                <option value="<?php echo $module; ?>"
+                                                <option value="<?= _escapeRequestValue($module); ?>"
                                                     <?php echo (isset($_POST['testType']) && $_POST['testType'] == $module) ? "selected='selected'" : ""; ?>>
                                                     <?php echo TestsService::getTestName($module); ?>
                                                 </option>
@@ -582,7 +582,7 @@ try {
                                                             <label for="versionFrom">From Version:</label>
                                                             <select id="versionFrom" class="form-control">
                                                                 <?php foreach ($posts as $post): ?>
-                                                                    <option value="<?= $post['revision'] ?>">
+                                                                    <option value="<?= _escapeRequestValue($post['revision']); ?>">
                                                                         <?= _translate("Revision"); ?> <?= $post['revision'] ?>
                                                                         (<?= ucfirst((string) $post['action']) ?> -
                                                                         <?= date('Y-m-d H:i:s', strtotime((string) $post['dt_datetime'])) ?>)
@@ -599,7 +599,7 @@ try {
                                                                 foreach ($posts as $i => $post):
                                                                     $selected = ($i === count($posts) - 1) ? 'selected' : '';
                                                                 ?>
-                                                                    <option value="<?= $post['revision'] ?>" <?= $selected ?>>
+                                                                    <option value="<?= _escapeRequestValue($post['revision']); ?>" <?= $selected ?>>
                                                                         <?= _translate("Revision"); ?> <?= $post['revision'] ?>
                                                                         (<?= ucfirst((string) $post['action']) ?> -
                                                                         <?= date('Y-m-d H:i:s', strtotime((string) $post['dt_datetime'])) ?>)

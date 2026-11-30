@@ -13,7 +13,7 @@ if (!empty($labNameList)) { ?>
         <?php echo _translate("-- Choose Testing Lab --"); ?>
     </option>
     <?php foreach ($labNameList as $key => $value) { ?>
-        <option value="<?= $key; ?>"><?php echo $value; ?></option>
+        <option value="<?= _escapeRequestValue($key); ?>"><?php echo $value; ?></option>
     <?php } ?>
 <?php
 } else {

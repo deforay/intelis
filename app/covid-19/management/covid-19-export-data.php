@@ -127,7 +127,7 @@ $state = $geolocationService->getProvinces("yes");
 								<select class="filter-input form-control" id="result" name="result" title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($covid19Results as $covid19ResultKey => $covid19ResultValue) { ?>
-										<option value="<?php echo $covid19ResultKey; ?>"> <?php echo $covid19ResultValue; ?> </option>
+										<option value="<?= _escapeRequestValue($covid19ResultKey); ?>"> <?php echo $covid19ResultValue; ?> </option>
 									<?php } ?>
 								</select>
 							</td>
@@ -228,7 +228,7 @@ $state = $geolocationService->getProvinces("yes");
 								if (!$general->isStandaloneInstance()) {
 									$i = 1; ?>
 									<div class="col-md-3">
-										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?php echo $i; ?>" id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code" class="showhideCheckBox" /> <label for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>
+										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?= _escapeRequestValue($i); ?>" id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code" class="showhideCheckBox" /> <label for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>
 									</div>
 								<?php } ?>
 								<div class="col-md-3">

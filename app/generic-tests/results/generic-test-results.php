@@ -94,7 +94,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control"
 									placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
-									style="width:220px;background:#fff;" value="<?php echo $collectionDate; ?>" />
+									style="width:220px;background:#fff;" value="<?= _escapeRequestValue($collectionDate); ?>" />
 							</td>
 							<td>&nbsp;<strong>
 									<?php echo _translate("Batch Code"); ?>&nbsp;:
@@ -106,7 +106,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 										<?php echo _translate("-- Select --"); ?>
 									</option>
 									<?php foreach ($batResult as $code) { ?>
-										<option value="<?php echo $code['batch_code']; ?>" <?php echo ($batchCode == $code['batch_code']) ? "selected='selected'" : "" ?>>
+										<option value="<?= _escapeRequestValue($code['batch_code']); ?>" <?php echo ($batchCode == $code['batch_code']) ? "selected='selected'" : "" ?>>
 											<?php echo $code['batch_code']; ?></option>
 									<?php } ?>
 								</select>
@@ -194,7 +194,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								if (!$general->isStandaloneInstance()) {
 									$i = 1; ?>
 									<div class="col-md-3">
-										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?php echo $i; ?>"
+										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?= _escapeRequestValue($i); ?>"
 											id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code"
 											class="showhideCheckBox" /> <label
 											for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>

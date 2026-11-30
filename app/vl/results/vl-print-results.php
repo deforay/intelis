@@ -182,7 +182,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															<?php
 															foreach ($sResult as $type) {
 																?>
-																<option value="<?php echo $type['sample_id']; ?>">
+																<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 																	<?= $type['sample_name']; ?>
 																</option>
 																<?php
@@ -322,7 +322,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															$i = 2; ?>
 															<div class="col-md-3">
 																<input type="checkbox" onclick="fnShowHide(this.value);"
-																	value="<?php echo $i; ?>" id="iCol<?php echo $i; ?>"
+																	value="<?= _escapeRequestValue($i); ?>" id="iCol<?php echo $i; ?>"
 																	data-showhide="remote_sample_code"
 																	class="showhideCheckBox" /> <label
 																	for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>
@@ -549,7 +549,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															<?php
 															foreach ($sResult as $type) {
 																?>
-																<option value="<?php echo $type['sample_id']; ?>">
+																<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 																	<?= $type['sample_name']; ?>
 																</option>
 																<?php
@@ -692,7 +692,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															<div class="col-md-3">
 																<input type="checkbox"
 																	onclick="printfnShowHide(this.value);"
-																	value="<?php echo $i; ?>"
+																	value="<?= _escapeRequestValue($i); ?>"
 																	id="printiCol<?php echo $i; ?>"
 																	data-showhide="remote_sample_code"
 																	class="printShowhideCheckBox" /> <label

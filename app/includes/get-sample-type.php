@@ -40,7 +40,7 @@ if ($knownTestType) {
         <?php echo _translate("-- Select --"); ?>
     </option>
     <?php foreach ($sampleTypes as $sample) { ?>
-        <option value="<?php echo $sample['sample_id']; ?>" <?php echo (!empty($_POST['sampleId']) && $_POST['sampleId'] == $sample['sample_id']) ? "selected='selected'" : ""; ?>><?php echo $sample['sample_name']; ?>
+        <option value="<?= _escapeRequestValue($sample['sample_id']); ?>" <?php echo (!empty($_POST['sampleId']) && $_POST['sampleId'] == $sample['sample_id']) ? "selected='selected'" : ""; ?>><?php echo $sample['sample_name']; ?>
         </option>
     <?php } ?>
 <?php } else { ?>

@@ -502,7 +502,7 @@ try {
             <div class="number">
                 <h3 style="color:#2ab4c0;">
                     <span data-counter="counterup"
-                        data-value="<?= $receivedTotal; ?>"><?php echo $receivedTotal; ?></span>
+                        data-value="<?= _escapeRequestValue($receivedTotal); ?>"><?php echo $receivedTotal; ?></span>
                 </h3>
                 <small style="color:#2ab4c0;">
                     <?= _translate("SAMPLES COLLECTED"); ?>
@@ -524,7 +524,7 @@ try {
             <div class="number">
                 <h3 style="color:#7cb72a;">
                     <span data-counter="counterup"
-                        data-value="<?php echo $acceptedTotal; ?>"><?php echo $acceptedTotal; ?></span>
+                        data-value="<?= _escapeRequestValue($acceptedTotal); ?>"><?php echo $acceptedTotal; ?></span>
                 </h3>
                 <small style="color:#7cb72a;">
                     <?php echo _translate("SAMPLES TESTED"); ?>
@@ -550,7 +550,7 @@ try {
             <div class="number">
                 <h3 style="color:#5C9BD1;">
                     <span data-counter="counterup"
-                        data-value="<?php echo $rejectedTotal; ?>"><?php echo $rejectedTotal; ?></span>
+                        data-value="<?= _escapeRequestValue($rejectedTotal); ?>"><?php echo $rejectedTotal; ?></span>
                 </h3>
                 <small style="color:#5C9BD1;">
                     <?php echo _translate("SAMPLES REJECTED"); ?>
@@ -769,7 +769,7 @@ try {
             </span>
         </div>
         <div class="lh-metric" style="color:#8877a9;">
-            <span data-counter="counterup" data-value="<?= $waitingTotal; ?>"><?= $waitingTotal; ?></span>
+            <span data-counter="counterup" data-value="<?= _escapeRequestValue($waitingTotal); ?>"><?= $waitingTotal; ?></span>
         </div>
         <div class="lh-sublabel"><?= _translate("awaiting results"); ?></div>
         <div class="lh-body">
@@ -818,7 +818,7 @@ try {
         </div>
         <?php if ($topRejectionReasonsTotal > 0) { ?>
             <div class="lh-metric" style="color:#c0392b;">
-                <span data-counter="counterup" data-value="<?= $topRejectionReasonsTotal; ?>"><?= $topRejectionReasonsTotal; ?></span>
+                <span data-counter="counterup" data-value="<?= _escapeRequestValue($topRejectionReasonsTotal); ?>"><?= $topRejectionReasonsTotal; ?></span>
             </div>
             <div class="lh-sublabel"><?= _translate("rejections across top reasons"); ?></div>
             <div class="lh-body">
@@ -858,7 +858,7 @@ try {
             </span>
         </div>
         <div class="lh-metric" style="color:#039BE6;">
-            <span data-counter="counterup" data-value="<?= $backlogTotal; ?>"><?= $backlogTotal; ?></span>
+            <span data-counter="counterup" data-value="<?= _escapeRequestValue($backlogTotal); ?>"><?= $backlogTotal; ?></span>
         </div>
         <div class="lh-sublabel"><?= _translate("samples in queue"); ?></div>
         <div class="lh-body">

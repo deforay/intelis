@@ -154,7 +154,7 @@ if ($general->hasNoAssignedLab()) {
                                                        onchange="<?= $onTestTypeChange ?>">
                                                        <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                        <?php foreach ($testTypeResult as $testType) { ?>
-                                                            <option value="<?php echo $testType['test_type_id'] ?>" <?= $pfSel('test_type', $testType['test_type_id']) ?>
+                                                            <option value="<?= _escapeRequestValue($testType['test_type_id']); ?>" <?= $pfSel('test_type', $testType['test_type_id']) ?>
                                                                  data-short="<?php echo $testType['test_short_code']; ?>">
                                                                  <?= $e($testType['test_standard_name'] . ' (' . $testType['test_loinc_code'] . ')') ?>
                                                             </option>
@@ -289,7 +289,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  <option
                                                                       data-focalperson="<?= $e($labName['contact_person']) ?>"
                                                                       data-focalphone="<?= $e($labName['facility_mobile_numbers']) ?>"
-                                                                      value="<?php echo $labName['facility_id']; ?>" <?= $labSelected ?>>
+                                                                      value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?= $labSelected ?>>
                                                                       <?= $e($labName['facility_name']) ?></option>
                                                             <?php } ?>
                                                        </select>
@@ -606,7 +606,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  <option value=""> <?= _translate("-- Select --"); ?>
                                                                  </option>
                                                                  <?php foreach ($sResult as $name) { ?>
-                                                                      <option value="<?php echo $name['sample_type_id']; ?>" <?= $pfSel('specimen_type', $name['sample_type_id']) ?>>
+                                                                      <option value="<?= _escapeRequestValue($name['sample_type_id']); ?>" <?= $pfSel('specimen_type', $name['sample_type_id']) ?>>
                                                                            <?= $e($name['sample_type_name']) ?></option>
                                                                  <?php } ?>
                                                             </select>
@@ -624,7 +624,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  </option>
                                                                  <?php foreach ($testReason as $treason) { ?>
                                                                       <option
-                                                                           value="<?php echo $treason['test_reason_id']; ?>" <?= $pfSel('reason_for_testing', $treason['test_reason_id']) ?>>
+                                                                           value="<?= _escapeRequestValue($treason['test_reason_id']); ?>" <?= $pfSel('reason_for_testing', $treason['test_reason_id']) ?>>
                                                                            <?= $e($treason['test_reason']) ?></option>
                                                                  <?php } ?>
                                                             </select>
@@ -718,7 +718,7 @@ if ($general->hasNoAssignedLab()) {
                                                                       <option value="">-- Select --</option>
                                                                       <?php foreach ($importResult as $mName) { ?>
                                                                            <option
-                                                                                value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>" <?= (((string) ($pfRaw('test_platform') ?? '')) === (string) $mName['machine_name']) ? "selected='selected'" : '' ?>>
+                                                                                value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>" <?= (((string) ($pfRaw('test_platform') ?? '')) === (string) $mName['machine_name']) ? "selected='selected'" : '' ?>>
                                                                                 <?= $e($mName['machine_name']) ?></option>
                                                                       <?php } ?>
                                                                  </select>
@@ -758,7 +758,7 @@ if ($general->hasNoAssignedLab()) {
                                                                                 <?php foreach ($rejectionResult as $reject) {
                                                                                      if ($type['rejection_type'] == $reject['rejection_type']) { ?>
                                                                                           <option
-                                                                                               value="<?php echo $reject['rejection_reason_id']; ?>" <?= $pfSel('reason_for_sample_rejection', $reject['rejection_reason_id']) ?>>
+                                                                                               value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?= $pfSel('reason_for_sample_rejection', $reject['rejection_reason_id']) ?>>
                                                                                                <?= $e($reject['rejection_reason_name']) ?>
                                                                                           </option>
                                                                                      <?php }
@@ -1005,12 +1005,12 @@ if ($general->hasNoAssignedLab()) {
                                              onclick="validateNow();return false;"><?= _translate("Save"); ?></a>
                                         <input type="hidden" name="saveNext" id="saveNext" />
                                         <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
-                                             value="<?php echo $arr['sample_code']; ?>" />
+                                             value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                                         <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
                                              <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                                                  value="<?php echo $sFormat; ?>" />
+                                                  value="<?= _escapeRequestValue($sFormat); ?>" />
                                              <input type="hidden" name="sampleCodeKey" id="sampleCodeKey"
-                                                  value="<?php echo $sKey; ?>" />
+                                                  value="<?= _escapeRequestValue($sKey); ?>" />
                                         <?php } ?>
                                         <?php if ($formMode !== 'add') { ?>
                                              <input type="hidden" name="revised" id="revised" value="no" />
@@ -1036,7 +1036,7 @@ if ($general->hasNoAssignedLab()) {
                </div>
           </div>
           <input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
-          <input type="hidden" name="countryFormId" id="countryFormId" value="<?php echo $arr['vl_form']; ?>" />
+          <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
           <?php // requestSampleId must always render (outside every mode conditional) so the result
           // page can submit it -- otherwise the hidden sample id is missing on some flows. ?>
           <input type="hidden" name="requestSampleId" id="requestSampleId" value="<?= $pf('sample_id') ?>" />

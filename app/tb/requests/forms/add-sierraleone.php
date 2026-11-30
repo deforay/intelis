@@ -625,7 +625,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 													<option value="">-- Select --</option>
 													<?php foreach ($correctiveActions as $action) { ?>
 														<option
-															value="<?php echo $action['recommended_corrective_action_id']; ?>">
+															value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>">
 															<?= $action['recommended_corrective_action_name']; ?>
 														</option>
 													<?php } ?>
@@ -867,8 +867,8 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 					<div class="box-footer">
 						<?php if ($arr['tb_sample_code'] == 'auto' || $arr['tb_sample_code'] == 'YY' || $arr['tb_sample_code'] == 'MMYY') { ?>
 							<input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-								value="<?php echo $sFormat; ?>" />
-							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+								value="<?= _escapeRequestValue($sFormat); ?>" />
+							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
 							<input type="hidden" name="saveNext" id="saveNext" />
 						<?php } ?>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"

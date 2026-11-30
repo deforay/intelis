@@ -423,7 +423,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                                 <select class="form-control" id="provinceId" name="provinceId" style="width:100%;">
                                     <option value=""><?= _htmlTranslate("-- Select --"); ?></option>
                                     <?php foreach ($provinces as $p) { ?>
-                                        <option value="<?= $p['province_id']; ?>">
+                                        <option value="<?= _escapeRequestValue($p['province_id']); ?>">
                                             <?= htmlspecialchars((string) $p['province_name']); ?>
                                         </option>
                                     <?php } ?>

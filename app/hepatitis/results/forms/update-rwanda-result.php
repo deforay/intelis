@@ -75,17 +75,17 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                                     <td><label for="sampleCode">Sample ID </label> </td>
                                     <td>
                                         <span id="sampleCodeInText" style="width:30%;border-bottom:1px solid #333;"><?php echo $hepatitisInfo[$sampleCode]; ?></span>
-                                        <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?php echo $hepatitisInfo[$sampleCode]; ?>" />
+                                        <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($hepatitisInfo[$sampleCode]); ?>" />
                                     </td>
                                 <?php } else { ?>
                                     <td><label for="sampleCode">Sample ID </label><span class="mandatory">*</span> </td>
                                     <td>
-                                        <input type="text" readonly value="<?php echo $hepatitisInfo[$sampleCode]; ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="" />
+                                        <input type="text" readonly value="<?= _escapeRequestValue($hepatitisInfo[$sampleCode]); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="" />
                                     </td>
                                 <?php } ?>
                                 <th scope="row" style="width:15% !important"><label for="patientId">Patient Code <span class="mandatory">*</span> </label></th>
                                 <td style="width:35% !important">
-                                    <input type="text" class="form-control isRequired" id="patientId" name="patientId" placeholder="Patient Identification" title="Please enter Patient ID" style="width:100%;" value="<?php echo $hepatitisInfo['patient_id']; ?>" />
+                                    <input type="text" class="form-control isRequired" id="patientId" name="patientId" placeholder="Patient Identification" title="Please enter Patient ID" style="width:100%;" value="<?= _escapeRequestValue($hepatitisInfo['patient_id']); ?>" />
                                 </td>
                                 <td><label for="hepatitisTestType">Hepatitis Test Type </label><span class="mandatory">*</span></td>
                                 <td>
@@ -127,11 +127,11 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                                 <?php } ?>
                                 <td style="width:15% !important">Sample Collection Date <span class="mandatory">*</span> </td>
                                 <td style="width:35% !important;">
-                                    <input value="<?php echo ($hepatitisInfo['sample_collection_date']); ?>" class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" />
+                                    <input value="<?= _escapeRequestValue($hepatitisInfo['sample_collection_date']); ?>" class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" />
                                 </td>
                                 <td style="width:15% !important">DHIS2 Case ID </td>
                                 <td>
-                                    <input value="<?php echo ($hepatitisInfo['external_sample_code']); ?>" class="form-control" type="text" name="externalSampleCode" id="externalSampleCode" placeholder="DHIS2 Case ID" />
+                                    <input value="<?= _escapeRequestValue($hepatitisInfo['external_sample_code']); ?>" class="form-control" type="text" name="externalSampleCode" id="externalSampleCode" placeholder="DHIS2 Case ID" />
                                 </td>
                             </tr>
 
@@ -147,16 +147,16 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                             <tr>
                                 <th scope="row" style="width:15% !important"><label for="firstName">First Name <span class="mandatory">*</span> </label></th>
                                 <td style="width:35% !important">
-                                    <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="First Name" title="Please enter patient first name" style="width:100%;" value="<?php echo $hepatitisInfo['patient_name']; ?>" />
+                                    <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="First Name" title="Please enter patient first name" style="width:100%;" value="<?= _escapeRequestValue($hepatitisInfo['patient_name']); ?>" />
                                 </td>
                                 <th scope="row" style="width:15% !important"><label for="lastName">Last name </label></th>
                                 <td style="width:35% !important">
-                                    <input type="text" class="form-control " id="lastName" name="lastName" placeholder="Last name" title="Please enter patient last name" style="width:100%;" value="<?php echo $hepatitisInfo['patient_surname']; ?>" />
+                                    <input type="text" class="form-control " id="lastName" name="lastName" placeholder="Last name" title="Please enter patient last name" style="width:100%;" value="<?= _escapeRequestValue($hepatitisInfo['patient_surname']); ?>" />
                                 </td>
                             </tr>
                             <tr>
                                 <th scope="row"><label for="patientPhoneNumber">Phone number</label></th>
-                                <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="Patient Phone Number" title="Patient Phone Number" style="width:100%;" value="<?php echo $hepatitisInfo['patient_phone_number']; ?>" /></td>
+                                <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="Patient Phone Number" title="Patient Phone Number" style="width:100%;" value="<?= _escapeRequestValue($hepatitisInfo['patient_phone_number']); ?>" /></td>
 
                                 <th scope="row"><label for="dob">Date of Birth <span class="mandatory">*</span> </label></th>
                                 <td>
@@ -165,7 +165,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                             </tr>
                             <tr>
                                 <td>Patient Age (years)</td>
-                                <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="Patient Age (in years)" title="Patient Age" style="width:100%;" value="<?php echo $hepatitisInfo['patient_age']; ?>" /></td>
+                                <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="Patient Age (in years)" title="Patient Age" style="width:100%;" value="<?= _escapeRequestValue($hepatitisInfo['patient_age']); ?>" /></td>
                                 <th scope="row"><label for="patientGender">Sex <span class="mandatory">*</span> </label></th>
                                 <td>
                                     <select class="form-control isRequired" name="patientGender" id="patientGender">
@@ -179,14 +179,14 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                             </tr>
                             <tr>
                                 <td>Province</td>
-                                <td><input type="text" value="<?php echo $hepatitisInfo['patient_province']; ?>" class="form-control " id="patientProvince" name="patientProvince" placeholder="Patient Province" title="Please enter the patient province" style="width:100%;" /></td>
+                                <td><input type="text" value="<?= _escapeRequestValue($hepatitisInfo['patient_province']); ?>" class="form-control " id="patientProvince" name="patientProvince" placeholder="Patient Province" title="Please enter the patient province" style="width:100%;" /></td>
 
                                 <td>District</td>
-                                <td><input class="form-control" value="<?php echo $hepatitisInfo['patient_district']; ?>" id="patientDistrict" name="patientDistrict" placeholder="Patient District" title="Please enter the patient district" style="width:100%;"></td>
+                                <td><input class="form-control" value="<?= _escapeRequestValue($hepatitisInfo['patient_district']); ?>" id="patientDistrict" name="patientDistrict" placeholder="Patient District" title="Please enter the patient district" style="width:100%;"></td>
                             </tr>
                             <tr>
                                 <th scope="row"><label for="patientCity">Village</label></th>
-                                <td><input type="text" class="form-control" value="<?php echo $hepatitisInfo['patient_city']; ?>" id="patientCity" name="patientCity" placeholder="Patient Village" title="Please enter the patient village" style="width:100%;" /></td>
+                                <td><input type="text" class="form-control" value="<?= _escapeRequestValue($hepatitisInfo['patient_city']); ?>" id="patientCity" name="patientCity" placeholder="Patient Village" title="Please enter the patient village" style="width:100%;" /></td>
 
                                 <th scope="row"><label for="patientGender">Insurance</label></th>
                                 <td>
@@ -316,11 +316,11 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                                     <tr>
                                         <th scope="row" class="hcvFields"><label for="hcvCount">HCV VL Count</label></th>
                                         <td class="hcvFields">
-                                            <input value="<?php echo $hepatitisInfo['hcv_vl_count']; ?>" type="text" class="hcvFields form-control rejected-input" placeholder="Enter HCV Count" title="Please enter HCV Count" name="hcvCount" id="hcvCount">
+                                            <input value="<?= _escapeRequestValue($hepatitisInfo['hcv_vl_count']); ?>" type="text" class="hcvFields form-control rejected-input" placeholder="Enter HCV Count" title="Please enter HCV Count" name="hcvCount" id="hcvCount">
                                         </td>
                                         <th scope="row" class="hbvFields"><label for="hbvCount">HBV VL Count</label></th>
                                         <td class="hbvFields">
-                                            <input value="<?php echo $hepatitisInfo['hbv_vl_count']; ?>" type="text" class="hbvFields form-control rejected-input" placeholder="Enter HBV Count" title="Please enter HBV Count" name="hbvCount" id="hbvCount">
+                                            <input value="<?= _escapeRequestValue($hepatitisInfo['hbv_vl_count']); ?>" type="text" class="hbvFields form-control rejected-input" placeholder="Enter HBV Count" title="Please enter HBV Count" name="hbvCount" id="hbvCount">
                                         </td>
                                     </tr>
                                     <tr>
@@ -365,16 +365,16 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
             <!-- /.box-body -->
             <div class="box-footer">
                 <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
-                    <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo $sFormat; ?>" />
-                    <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                    <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
+                    <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                 <?php } ?>
                 <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
                 <input type="hidden" name="revised" id="revised" value="no" />
                 <input type="hidden" name="formId" id="formId" value="7" />
                 <input type="hidden" name="deletedRow" id="deletedRow" value="" />
-                <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="<?php echo ($hepatitisInfo['hepatitis_id']); ?>" />
-                <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?php echo $arr['sample_code']; ?>" />
-                <input type="hidden" id="sampleCode" name="sampleCode" value="<?php echo $hepatitisInfo['sample_code'] ?>" />
+                <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="<?= _escapeRequestValue($hepatitisInfo['hepatitis_id']); ?>" />
+                <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
+                <input type="hidden" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($hepatitisInfo['sample_code']); ?>" />
                 <a href="/hepatitis/results/hepatitis-manual-results.php" class="btn btn-default"> Cancel</a>
             </div>
             <!-- /.box-footer -->

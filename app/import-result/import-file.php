@@ -248,7 +248,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 									<div class="row form-group">
 										<div class="box-footer">
 											<input type="hidden" id="vltestPlatform" name="vltestPlatform" value="" />
-											<input type="hidden" id="type" name="type" value="<?php echo $type; ?>" />
+											<input type="hidden" id="type" name="type" value="<?= _escapeRequestValue($type); ?>" />
 											<!-- <input type="hidden" id="dateFormat" name="dateFormat" value="" /> -->
 											<input type="hidden" id="fileName" name="fileName" value="" />
 

@@ -96,7 +96,7 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                   <input type="hidden" id="sample" name="sample" value="<?php echo implode(',', $resultOlySamples); ?>" />
                   <input type="hidden" id="pdfFile1" name="pdfFile1"
                      value="<?php echo htmlspecialchars((string) $_POST['pdfFile']); ?>" />
-                  <input type="hidden" id="pdfFile2" name="pdfFile2" value="<?php echo $filename; ?>" />
+                  <input type="hidden" id="pdfFile2" name="pdfFile2" value="<?= _escapeRequestValue($filename); ?>" />
                   <input type="hidden" id="storeFile" name="storeFile" value="no" />
                   <div class="col-lg-12" style="text-align:center;padding-left:0;">
                      <a href="/covid-19/results/email-results.php" class="btn btn-default"> Cancel</a>&nbsp;

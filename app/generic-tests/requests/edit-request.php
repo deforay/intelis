@@ -1313,7 +1313,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 					<select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Please enter test result unit"); ?>'>
 						 <option value="">--Select--</option>
 						 <?php foreach ($testResultUnits as $key => $unit) { ?>
-							  <option value="<?php echo $key; ?>"><?php echo $unit; ?></option>
+							  <option value="<?= _escapeRequestValue($key); ?>"><?php echo $unit; ?></option>
 						 <?php } ?>
 					</select>
 					</td>`;

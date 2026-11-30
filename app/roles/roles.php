@@ -82,7 +82,7 @@ if ($activeModules !== []) {
                       style="width:100%;" title="<?php echo _translate('Filter roles having this permission enabled'); ?>">
                       <option value=""><?php echo _translate("-- Select Permission --"); ?></option>
                       <?php foreach ($permissions as $permission) { ?>
-                        <option value="<?php echo $permission['privilege_id']; ?>">
+                        <option value="<?= _escapeRequestValue($permission['privilege_id']); ?>">
                           <?php echo _translate($permission['permission_name']); ?></option>
                       <?php } ?>
                     </select>
