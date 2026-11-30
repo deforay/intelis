@@ -6,6 +6,7 @@ use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
 use App\Services\SampleAccessService;
 use App\Services\TestRequestsService;
 
@@ -25,6 +26,8 @@ try {
     // Start transaction
     $db->beginTransaction();
     $_POST['insertOperation'] = true;
+    // The lab the add save will keep: on a LIS, the operator's own lab, not a posted one.
+    $_POST['labId'] = ContainerRegistry::get(CommonService::class)->resolveRequestLabId($_POST['labId'] ?? null);
     $inserted = $cd4Service->insertSample($_POST, true);
     // The add save fills in this row and no other one.
     ContainerRegistry::get(SampleAccessService::class)->recordReservation('cd4', (int) ($inserted['id'] ?? 0));
