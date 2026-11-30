@@ -14,6 +14,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use App\Abstracts\AbstractTestService;
+use App\Registries\ContainerRegistry;
 
 final class Covid19Service extends AbstractTestService
 {
@@ -480,5 +481,157 @@ final class Covid19Service extends AbstractTestService
         $number = empty($exist['qc_code_key']) ? 001 : $exist['qc_code_key'] + 1;
         $sampleCodeGenerator = "C19QC" . substr(date("Y"), -2) . date("md") . substr(str_repeat(0, 3) . $number, -3);
         return ["code" => $sampleCodeGenerator, "key" => substr(str_repeat(0, 3) . $number, -3)];
+    }
+
+    /**
+     * Saves one row of the COVID-19 bulk import spreadsheet, keyed by column letter
+     * as SpreadsheetUtility::readRowsByColumnLetter() reads it, with its tests.
+     * Adds the sample, or updates the one already saved under that sample code.
+     * Returns its covid19_id.
+     *
+     * The testing lab is not the spreadsheet's to choose: the lab named in it goes
+     * through CommonService::resolveRequestLabId() like any posted lab, so a user of
+     * one lab cannot import samples into another by typing its name.
+     *
+     * @param array<string, mixed> $rowData
+     */
+    public function saveBulkImportRow(array $rowData): int
+    {
+        $general = $this->commonService;
+        $tableName = 'form_covid19';
+        $testTableName = 'covid19_tests';
+        $globalConfig = $general->getGlobalConfig();
+
+        $sampleCode = $general->getDataFromOneFieldAndValue($tableName, 'sample_code', $rowData['A']);
+        $existingId = !empty($sampleCode) ? (int) $sampleCode['covid19_id'] : null;
+
+        $provinceId = $general->getDataFromOneFieldAndValue('geographical_divisions', 'geo_name', $rowData['D'] ?? null);
+        $facility = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['F'] ?? null);
+        $testReason = $general->getDataFromOneFieldAndValue('r_covid19_test_reasons', 'test_reason_name', $rowData['AT'] ?? null);
+        $sampleType = $general->getDataFromOneFieldAndValue('r_covid19_sample_type', 'sample_name', $rowData['AV'] ?? null);
+        $labName = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['AY'] ?? null, 'facility_type = 2');
+        $rejectionReason = $general->getDataFromOneFieldAndValue('r_covid19_sample_rejection_reasons', 'rejection_reason_name', $rowData['BA'] ?? null);
+        $result = $general->getDataFromOneFieldAndValue('r_covid19_results', 'result', $rowData['BK'] ?? null);
+        $resultStatus = $general->getDataFromOneFieldAndValue('r_sample_status', 'status_name', $rowData['BO'] ?? null);
+
+        $labId = $existingId === null
+            ? $general->resolveRequestLabId($labName['facility_id'] ?? null)
+            : $general->resolveRequestLabId($labName['facility_id'] ?? null, $tableName, 'covid19_id', $existingId);
+
+        /** @var UsersService $usersService */
+        $usersService = ContainerRegistry::get(UsersService::class);
+        $labTechnician = $usersService->getOrCreateUser($rowData['BR'] ?? null);
+
+        $sampleCollectionDate = trim((string) ($rowData['AU'] ?? '')) !== ''
+            ? DateUtility::isoDateFormat($rowData['AU'], true)
+            : null;
+        $sampleReceivedDate = trim((string) ($rowData['AX'] ?? '')) !== ''
+            ? DateUtility::isoDateFormat($rowData['AX'], true)
+            : null;
+        $isRejected = strtolower((string) ($rowData['AZ'] ?? ''));
+
+        $data = [
+            'vlsm_instance_id' => $general->getInstanceId(),
+            'sample_code' => $rowData['A'],
+            'unique_id' => MiscUtility::generateULID(),
+            'vlsm_country_id' => $globalConfig['vl_form'] ?? null,
+            'source_of_alert' => (isset($rowData['B']) && $rowData['B'] != "") ? strtolower(str_replace(" ", "-", (string) $rowData['B'])) : null,
+            'source_of_alert_other' => $rowData['C'] ?? null,
+            'province_id' => $provinceId['geo_id'] ?? null,
+            'facility_id' => $facility['facility_id'] ?? null,
+            'patient_name' => $rowData['G'] ?? null,
+            'patient_id' => $rowData['H'] ?? null,
+            'external_sample_code' => $rowData['I'] ?? null,
+            'patient_dob' => DateUtility::isoDateFormat($rowData['J'] ?? ''),
+            'patient_age' => $rowData['K'] ?? null,
+            'patient_gender' => strtolower((string) ($rowData['L'] ?? '')),
+            'patient_phone_number' => $rowData['M'] ?? null,
+            'patient_email' => $rowData['N'] ?? null,
+            'patient_address' => $rowData['O'] ?? null,
+            'is_patient_pregnant' => $rowData['P'] ?? null,
+            'patient_province' => $rowData['Q'] ?? null,
+            'patient_district' => $rowData['R'] ?? null,
+            'patient_city' => $rowData['S'] ?? null,
+            'patient_nationality' => $rowData['T'] ?? null,
+            'testing_point' => $rowData['U'] ?? null,
+            'fever_temp' => $rowData['W'] ?? null,
+            'temperature_measurement_method' => $rowData['X'] ?? null,
+            'medical_history' => strtolower((string) ($rowData['Z'] ?? '')),
+            'recent_hospitalization' => $rowData['AB'] ?? null,
+            'patient_lives_with_children' => $rowData['AC'] ?? null,
+            'patient_cares_for_children' => $rowData['AD'] ?? null,
+            'close_contacts' => $rowData['AE'] ?? null,
+            'has_recent_travel_history' => $rowData['AF'] ?? null,
+            'travel_country_names' => $rowData['AG'] ?? null,
+            'travel_return_date' => $rowData['AH'] ?? null,
+            'flight_airline' => $rowData['AI'] ?? null,
+            'flight_seat_no' => $rowData['AJ'] ?? null,
+            'flight_arrival_datetime' => $rowData['AK'] ?? null,
+            'flight_airport_of_departure' => $rowData['AL'] ?? null,
+            'flight_transit' => $rowData['AM'] ?? null,
+            'reason_of_visit' => $rowData['AN'] ?? null,
+            'number_of_days_sick' => $rowData['AO'] ?? null,
+            'date_of_symptom_onset' => DateUtility::isoDateFormat($rowData['AP'] ?? ''),
+            'date_of_initial_consultation' => DateUtility::isoDateFormat($rowData['AQ'] ?? ''),
+            'type_of_test_requested' => $rowData['AS'] ?? null,
+            'reason_for_covid19_test' => $testReason['test_reason_id'] ?? null,
+            'sample_collection_date' => $sampleCollectionDate,
+            'specimen_type' => $sampleType['sample_id'] ?? null,
+            'test_number' => $rowData['AW'] ?? null,
+            'sample_received_at_lab_datetime' => $sampleReceivedDate,
+            'lab_id' => $labId,
+            'is_sample_rejected' => $isRejected,
+            'reason_for_sample_rejection' => $isRejected === 'yes' ? ($rejectionReason['rejection_reason_id'] ?? 9999) : null,
+            'rejection_on' => DateUtility::isoDateFormat($rowData['BB'] ?? ''),
+            'result' => $result['result_id'] ?? null,
+            'is_result_authorised' => strtolower((string) ($rowData['BL'] ?? '')),
+            'authorized_by' => $rowData['BM'] ?? null,
+            'authorized_on' => DateUtility::isoDateFormat($rowData['BN'] ?? ''),
+            'last_modified_datetime' => DateUtility::getCurrentDateTime(),
+            'last_modified_by' => $_SESSION['userId'] ?? null,
+            'result_status' => $resultStatus['status_id'] ?? null,
+            'sample_condition' => strtolower((string) ($rowData['BP'] ?? '')),
+            'patient_passport_number' => $rowData['BQ'] ?? null,
+            'lab_technician' => $labTechnician ?? null,
+        ];
+
+        if ($existingId === null) {
+            $this->db->insert($tableName, $data);
+            $id = (int) $this->db->getInsertId();
+        } else {
+            $id = $existingId;
+            $this->db->where('covid19_id', $id);
+            $this->db->update($tableName, $data);
+        }
+
+        $tests = [
+            ['testRequest' => $rowData['BC'] ?? null, 'testDate' => $rowData['BD'] ?? null, 'testingPlatform' => $rowData['BE'] ?? null, 'testResult' => $rowData['BF'] ?? null],
+            ['testRequest' => $rowData['BG'] ?? null, 'testDate' => $rowData['BH'] ?? null, 'testingPlatform' => $rowData['BI'] ?? null, 'testResult' => $rowData['BJ'] ?? null],
+        ];
+        $this->db->where('covid19_id', $id);
+        $this->db->delete($testTableName);
+
+        $testedOn = null;
+        foreach ($tests as $test) {
+            // A test with no method was not done (rejected samples, or only one test)
+            if (trim((string) $test['testRequest']) === '') {
+                continue;
+            }
+            $testedOn = DateUtility::isoDateFormat($test['testDate'] ?? '', true);
+            $this->db->insert($testTableName, [
+                'covid19_id' => $id,
+                'test_name' => $test['testRequest'],
+                'facility_id' => $labId,
+                'testing_platform' => $test['testingPlatform'],
+                'sample_tested_datetime' => $testedOn,
+                'result' => strtolower((string) $test['testResult']),
+            ]);
+        }
+        if ($testedOn !== null) {
+            $this->db->where('covid19_id', $id);
+            $this->db->update($tableName, ['sample_tested_datetime' => $testedOn]);
+        }
+
+        return $id;
     }
 }
