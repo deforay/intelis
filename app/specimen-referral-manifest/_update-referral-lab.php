@@ -14,6 +14,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 use Psr\Http\Message\ServerRequestInterface;
 
 use const SAMPLE_STATUS\CANCELLED;
@@ -30,6 +31,12 @@ $general = ContainerRegistry::get(CommonService::class);
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
+
+// The sample ids come from the browser: every one must be a sample the user may
+// change. Before the try, so a refusal is answered as a 403, not as a failed save.
+$postedSampleIds = $_POST['sampleIds'] ?? [];
+ContainerRegistry::get(SampleAccessService::class)
+    ->assertCanChangeAll($referralTestType, is_array($postedSampleIds) ? $postedSampleIds : [$postedSampleIds]);
 
 $response = [
     'status' => 'error',

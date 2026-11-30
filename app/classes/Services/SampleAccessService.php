@@ -379,6 +379,29 @@ final class SampleAccessService
         }
     }
 
+    /**
+     * Stops unless the user may change every sample on this referral. For the
+     * referral edit pages: the manifest code is in the link, so changing it
+     * would otherwise open another lab's referral. A code that matches no
+     * sample passes: the page then shows an empty referral.
+     *
+     * @throws SystemException 403
+     */
+    public function assertCanChangeReferral(string $testType, string $manifestCode): void
+    {
+        $manifestCode = trim($manifestCode);
+        if ($manifestCode === '') {
+            return;
+        }
+        $table = TestsService::getTestTableName($testType);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $rows = $this->db->rawQuery(
+            "SELECT $primaryKey FROM $table WHERE referral_manifest_code = ?",
+            [$manifestCode]
+        ) ?: [];
+        $this->assertCanChangeAll($testType, array_column($rows, $primaryKey));
+    }
+
     private function sqids(): Sqids
     {
         return new Sqids('', self::MIN_LENGTH);

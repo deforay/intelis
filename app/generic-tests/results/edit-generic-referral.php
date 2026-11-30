@@ -6,10 +6,10 @@ use App\Services\TestsService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 $testType = 'generic-tests';
 $title = "Custom Tests | Edit Referral";
-require_once APPLICATION_PATH . '/header.php';
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -83,6 +83,13 @@ WHERE vl.referred_to_lab_id IS NOT NULL
 GROUP BY vl.referral_manifest_code, f2.facility_name, f2.facility_code";
 
 $genericResult = $db->rawQuery($sQuery, [$codeId]);
+
+// The code is in the link, so the user must be allowed to change every sample
+// on this referral: the user's facilities and, in cloud-LIS, the user's lab.
+// Checked before the page shows anything.
+ContainerRegistry::get(SampleAccessService::class)->assertCanChangeReferral($testType, (string) $codeId);
+
+require_once APPLICATION_PATH . '/header.php';
 
 
 ?>

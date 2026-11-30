@@ -5,10 +5,10 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 $testType = 'tb';
 $title = "TB | Edit Referral";
-require_once APPLICATION_PATH . '/header.php';
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -35,6 +35,13 @@ $db->where('referral_manifest_code', $codeId);
 $db->where('reason_for_referral != ""');
 $db->where('reason_for_referral IS NOT NULL');
 $tbResult = $db->getOne('form_tb');
+
+// The code is in the link, so the user must be allowed to change every sample
+// on this referral: the user's facilities and, in cloud-LIS, the user's lab.
+// Checked before the page shows anything.
+ContainerRegistry::get(SampleAccessService::class)->assertCanChangeReferral($testType, (string) $codeId);
+
+require_once APPLICATION_PATH . '/header.php';
 /* Testing lab list */
 $testingLabs = $facilitiesService->getTestingLabs('tb');
 // "Receiving Lab" is deliberately EVERY active testing lab, not only those
