@@ -163,6 +163,22 @@ final class ResultEmailSendTest extends TestCase
         self::assertNotNull($sent[0]['result_mail_datetime']);
     }
 
+    /**
+     * The Email Results page stores the subject sanitized, & as &amp;. The
+     * subject is a plain-text header, so it goes out as the user typed it.
+     */
+    public function testTheSubjectGoesOutAsTyped(): void
+    {
+        $typed = "Results & reports <LDL {$this->token}";
+        self::assertTrue($this->queue('vl', '1', ['subject' => _sanitizeInput($typed)]));
+
+        $this->sender()->sendQueued();
+
+        $messages = $this->delivered();
+        self::assertCount(1, $messages);
+        self::assertSame($typed, $messages[0]['Subject']);
+    }
+
     public function testACd4EmailMarksItsSample(): void
     {
         self::assertTrue($this->queue('cd4', '1'));

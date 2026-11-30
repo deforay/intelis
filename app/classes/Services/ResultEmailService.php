@@ -9,6 +9,7 @@ use PHPMailer\PHPMailer\PHPMailer;
 use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Utilities\MailAttachmentUtility;
+use App\Utilities\OutputEscapeUtility;
 
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
@@ -100,7 +101,8 @@ final class ResultEmailService
             try {
                 $mail = $this->mailer();
                 $mail->setFrom($from);
-                $mail->Subject = trim((string) ($row['subject'] ?? ''));
+                // Stored sanitized (& as &amp;). A subject is plain text, so send it as typed.
+                $mail->Subject = trim((string) OutputEscapeUtility::plainText($row['subject'] ?? ''));
                 foreach ($to as $address) {
                     $mail->addAddress($address);
                 }
