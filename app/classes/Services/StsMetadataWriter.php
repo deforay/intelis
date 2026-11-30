@@ -85,6 +85,12 @@ final class StsMetadataWriter
             unset($sign['signatory_id']);
             $signature = (string) ($sign['signature'] ?? '');
             if ($signature !== '') {
+                // The name comes from the STS and becomes a path: keep only the file name.
+                $signature = basename(str_replace('\\', '/', $signature));
+                if ($signature === '' || $signature === '.' || $signature === '..') {
+                    continue;
+                }
+                $sign['signature'] = $signature;
                 $downloadSignature($labId, $signature, $folder);
             }
             $this->db->insert('lab_report_signatories', $sign);
