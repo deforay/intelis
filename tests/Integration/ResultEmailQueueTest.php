@@ -91,6 +91,54 @@ final class ResultEmailQueueTest extends TestCase
         self::assertSame([], self::queued());
     }
 
+    /**
+     * Only the grant the PDF generator gave this user is taken. A posted path names
+     * any file in the upload or temporary folders, such as another lab's imported
+     * result file, and the form mails it to the address it names.
+     */
+    #[RunInSeparateProcess]
+    public function testAPostedPathInsideTheUploadFolderIsNeverQueued(): void
+    {
+        // The app defines UPLOAD_PATH in its bootstrap; the test bootstrap does not.
+        if (!defined('UPLOAD_PATH')) {
+            define('UPLOAD_PATH', WEB_ROOT . '/uploads');
+        }
+        $upload = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'intelis-result-queue-test.csv';
+        if (!is_dir(dirname($upload))) {
+            mkdir(dirname($upload), 0777, true);
+        }
+        self::assertNotFalse(file_put_contents($upload, 'patient,result'));
+        try {
+            $this->submit(base64_encode($upload));
+        } finally {
+            @unlink($upload);
+        }
+
+        self::assertSame([], self::queued());
+    }
+
+    /** A result PDF in the temporary folder is still not this user's without a grant. */
+    #[RunInSeparateProcess]
+    public function testAPostedFileNameIsNeverQueued(): void
+    {
+        $this->submit(basename($this->pdf));
+
+        self::assertSame([], self::queued());
+    }
+
+    /** A grant is spendable only by the user it was made for. */
+    #[RunInSeparateProcess]
+    public function testAGrantMadeForAnotherUserIsNeverQueued(): void
+    {
+        $_SESSION['userId'] = 'user-2';
+        $grant = _downloadToken($this->pdf);
+        $_SESSION['userId'] = 'user-1';
+
+        $this->submit($grant);
+
+        self::assertSame([], self::queued());
+    }
+
     #[RunInSeparateProcess]
     public function testTheGeneratedResultPdfIsQueuedAsItsPath(): void
     {

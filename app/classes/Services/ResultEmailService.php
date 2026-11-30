@@ -78,7 +78,7 @@ final class ResultEmailService
 
             $testType = TestsService::getTestTypes()[(string) ($row['test_type'] ?? '')] ?? null;
             $sampleIds = TestResultsService::sampleIds($row['samples'] ?? '');
-            $attachment = MailAttachmentUtility::resolve($row['attachment'] ?? null);
+            $attachment = MailAttachmentUtility::resolveQueued($row['attachment'] ?? null);
             $to = $this->recipients((string) ($row['to_mail'] ?? ''));
             $cc = $this->recipients((string) ($row['report_email'] ?? ''));
             $reason = match (true) {

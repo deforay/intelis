@@ -112,7 +112,7 @@ final class ResultEmailSendTest extends TestCase
         return ContainerRegistry::get(TestResultsService::class)->queueResultEmail($testType, $post + [
             'toEmail' => 'clinic@example.org', 'reportEmail' => 'district@example.org',
             'subject' => "Results {$this->token}", 'message' => "Two results.\nA & B <b>bold</b>",
-            'pdfFile1' => basename($this->pdf), 'sample' => $samples,
+            'pdfFile1' => _downloadToken($this->pdf), 'sample' => $samples,
         ]);
     }
 
