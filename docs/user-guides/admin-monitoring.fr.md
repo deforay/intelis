@@ -11,16 +11,17 @@ reviewed_against: 5.8.10
 Trouver qui a modifié une fiche, vérifier que les données et les résultats des
 automates circulent, et lire la performance du laboratoire. La plupart des
 pages se trouvent sous **ADMIN → Surveillance**. **Activité des
-instruments**, **Indicateurs de performance du laboratoire** et **Réseau de
-référence des échantillons** se trouvent sous **ADMIN → Rapports**.
+instruments**, **Indicateurs de performance du laboratoire**, **Tests répétés**
+et **Réseau de référence des échantillons** se trouvent sous **ADMIN →
+Rapports**.
 
 ## Avant de commencer
 
 - Un compte dont le rôle porte les pages de Surveillance nécessaires. Le rôle
   Admin intégré les voit toutes
 - Sur la page des rôles, **Indicateurs de performance du laboratoire**,
-  **Activité des instruments** et **Réseau de référence des échantillons**
-  s'accordent sous **Rapports**, et non sous Surveillance
+  **Activité des instruments**, **Tests répétés** et **Réseau de référence des
+  échantillons** s'accordent sous **Rapports**, et non sous Surveillance
 
 ??? info "Quelles pages apparaissent"
 
@@ -47,6 +48,7 @@ référence des échantillons** se trouvent sous **ADMIN → Rapports**.
 | Cet automate envoie-t-il toujours ? | Activité des instruments |
 | Combien de tests ont été réalisés sur chaque instrument et chaque test ? | Activité des instruments |
 | Combien de temps le laboratoire met-il, et à quelle fréquence les tests échouent-ils ? | Indicateurs de performance du laboratoire |
+| Quels échantillons en échec ou invalides ont été testés à nouveau, et avec quel résultat ? | Tests répétés |
 | Où les échantillons se perdent-ils entre la demande et le résultat ? | Source des demandes |
 | Que contient InteLIS derrière un résultat ? | Métadonnées des résultats des tests |
 | Quelles structures envoient des échantillons à quel laboratoire ? | Réseau de référence des échantillons |
@@ -332,6 +334,34 @@ taux d'échec entre instruments et entre tests.
 **Comment ces chiffres sont-ils calculés ?** sur la page explique chaque
 chiffre. Un échantillon testé deux fois compte pour deux tests : une reprise ne
 masque donc pas un échec.
+
+## Lister les échantillons testés à nouveau
+
+1. Aller à **ADMIN → Rapports → Tests répétés**.
+2. Renseigner **Test**, **Premier échec le** et **Laboratoire**.
+   **Laboratoire** n'apparaît que si l'instance compte des laboratoires d'analyse.
+3. Sélectionner **Rechercher**.
+4. Lire une ligne par échantillon dont le test a échoué et a été repassé :
+
+    | Colonne | Contenu |
+    | --- | --- |
+    | Premier échec le | Date et heure du premier passage en échec ou invalide |
+    | Résultat du premier échec | Le résultat de ce passage, par exemple `Invalid` |
+    | Passages | Chaque passage de l'échantillon, y compris ceux en échec |
+    | Dernier résultat | Le résultat que porte l'échantillon aujourd'hui |
+    | Résultat | **Valides après retest**, **Toujours en échec**, **Rejeté** ou **En attente de résultat** |
+
+5. Pour réduire la liste, choisir une valeur dans la colonne **Laboratoire
+   d'analyse** ou **Résultat**. La ligne sous le tableau compte les
+   échantillons restants, par résultat.
+6. Pour garder une copie, sélectionner **Exporter vers Excel**. Le fichier
+   contient les lignes que les filtres laissent, sans limite de lignes.
+
+Un passage compte comme une répétition lorsque sa date et son heure de test
+diffèrent de celles du passage en échec, à la minute près. C'est vrai pour le
+bouton **Retester**, un automate, un fichier de résultats et le formulaire de
+résultat. La même heure de test est une correction du même passage : cet
+échantillon n'est donc pas listé. Les échantillons annulés ne sont pas listés.
 
 ## Trouver où se perdent les échantillons
 

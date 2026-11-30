@@ -10,16 +10,16 @@ reviewed_against: 5.8.10
 
 Find who changed a record, check that data and analyzer results are moving, and
 read how the lab is performing. Most pages sit under **ADMIN → Monitoring**.
-**Instrument Activity**, **Lab Performance Indicators** and **Sample Referral
-Network** sit under **ADMIN → Reports**.
+**Instrument Activity**, **Lab Performance Indicators**, **Repeated Tests** and
+**Sample Referral Network** sit under **ADMIN → Reports**.
 
 ## Before starting
 
 - An account whose role holds the Monitoring pages needed. The built-in Admin
   role sees them all
-- On the Roles page, **Lab Performance Indicators**, **Instrument Activity**
-  and **Sample Referral Network** are granted under **Reports**, not under
-  Monitoring
+- On the Roles page, **Lab Performance Indicators**, **Instrument Activity**,
+  **Repeated Tests** and **Sample Referral Network** are granted under
+  **Reports**, not under Monitoring
 
 ??? info "Which pages appear"
 
@@ -45,6 +45,7 @@ Network** sit under **ADMIN → Reports**.
 | Is this analyzer still sending? | Instrument Activity |
 | How many tests ran on each instrument and assay? | Instrument Activity |
 | How long is the lab taking, and how often do tests fail? | Lab Performance Indicators |
+| Which failed or invalid samples were tested again, and what did they come to? | Repeated Tests |
 | Where are samples lost between request and result? | Source of Requests |
 | What does InteLIS hold behind a result? | Test Results Metadata |
 | Which facilities send samples to which lab? | Sample Referral Network |
@@ -302,6 +303,32 @@ rates between instruments and assays.
 
 **How are these numbers calculated?** on the page explains each figure. A
 sample tested twice counts as two tests, so a retest does not hide a failure.
+
+## List the samples that were tested again
+
+1. Go to **ADMIN → Reports → Repeated Tests**.
+2. Set **Test**, **First Failed On** and **Lab**. **Lab** appears only when the
+   instance has testing labs.
+3. Select **Search**.
+4. Read one row per sample whose test failed and was run again:
+
+    | Column | Content |
+    | --- | --- |
+    | First Failed On | Date and time of the first failed or invalid run |
+    | First Failed Result | The result of that run, such as `Invalid` |
+    | Runs | Every run of the sample, the failed ones included |
+    | Latest Result | The result the sample holds now |
+    | Outcome | **Valid After Re-test**, **Still Failed**, **Rejected** or **Awaiting Result** |
+
+5. To narrow the list, pick a value in the **Testing Lab** or **Outcome**
+   column. The line under the table counts the samples left, by outcome.
+6. To keep a copy, select **Export to Excel**. The file holds the rows the
+   filters leave, with no row limit.
+
+A run counts as a repeat when its tested date and time differ from the failed
+run's, to the minute. This holds for the **Retest** button, an analyzer, a
+result file and the result form. The same tested time is a correction of the
+same run, so that sample is not listed. Cancelled samples are not listed.
 
 ## Find where samples are lost
 

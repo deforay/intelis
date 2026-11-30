@@ -116,4 +116,36 @@ UPDATE `test_result_attempts` AS a
        <> DATE_FORMAT(a.`sample_tested_datetime`, '%Y-%m-%d %H:%i');
 
 
+-- Repeated Tests: one row per sample whose test failed and was run again, under
+-- REPORTS. The roles that can open Lab Performance Indicators, where the re-test
+-- counts are, get the list behind them too.
+INSERT IGNORE INTO `privileges`
+  (`privilege_id`, `resource_id`, `privilege_name`, `shared_privileges`, `display_name`, `display_order`, `show_mode`)
+VALUES
+  (NULL, 'reports', '/reports/repeated-tests.php', NULL, 'Repeated Tests', NULL, 'always');
+
+INSERT INTO `roles_privileges_map` (`role_id`, `privilege_id`)
+SELECT DISTINCT rp.`role_id`, np.`privilege_id`
+  FROM `roles_privileges_map` rp
+  JOIN `privileges` sp ON sp.`privilege_id` = rp.`privilege_id`
+                      AND sp.`privilege_name` = '/reports/lab-performance-indicators.php'
+  JOIN `privileges` np ON np.`privilege_name` = '/reports/repeated-tests.php'
+ WHERE NOT EXISTS (
+     SELECT 1 FROM `roles_privileges_map` x
+      WHERE x.`role_id` = rp.`role_id` AND x.`privilege_id` = np.`privilege_id`
+ );
+
+INSERT INTO `s_app_menu`
+  (`module`, `sub_module`, `is_header`, `display_text`, `link`, `inner_pages`, `show_mode`,
+   `icon`, `has_children`, `additional_class_names`, `parent_id`, `display_order`, `status`,
+   `updated_datetime`)
+SELECT 'reports', NULL, 'no', 'Repeated Tests', '/reports/repeated-tests.php', NULL, 'always',
+       'fa-solid fa-caret-right', 'no', 'allMenu repeatedTestsReport', parent.`id`,
+       (SELECT IFNULL(MAX(c.`display_order`), 0) + 1 FROM `s_app_menu` c WHERE c.`parent_id` = parent.`id`),
+       'active', CURRENT_TIMESTAMP
+  FROM `s_app_menu` parent
+ WHERE parent.`id` = (SELECT p.`id` FROM `s_app_menu` p WHERE p.`link` = '#reports' ORDER BY p.`id` LIMIT 1)
+   AND NOT EXISTS (SELECT 1 FROM `s_app_menu` x WHERE x.`link` = '/reports/repeated-tests.php');
+
+
 UPDATE `system_config` SET `value` = '5.9.4' WHERE `system_config`.`name` = 'sc_version';

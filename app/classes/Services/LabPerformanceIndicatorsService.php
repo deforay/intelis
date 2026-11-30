@@ -349,6 +349,99 @@ final class LabPerformanceIndicatorsService
         return $rows;
     }
 
+    /** What a repeated sample came to, by its result now. */
+    public const REPEATED_OUTCOMES = ['valid_after_retest', 'still_failed', 'rejected', 'awaiting_result'];
+
+    /** Most samples the Repeated Tests page shows; its export has them all. */
+    public const REPEATED_LIST_LIMIT = 10000;
+
+    /**
+     * Samples whose test failed and was run again, one row each, newest failure first:
+     * the first failed run, how many runs the sample has had, and what it came to.
+     *
+     * A sample is listed once a failed run of it was kept as a re-test (see
+     * TestAttemptService::isRetestOfFailedRun), whichever way the repeat was recorded.
+     * The date range applies to the first failed run, so a month's list is the
+     * failures of that month and where each one ended.
+     *
+     * Returned as SQL so the page can cap it and the export can stream it whole.
+     */
+    public function repeatedTestsQuery(array $f): string
+    {
+        $testKey = $f['testKey'];
+        if ($testKey === 'all' || $testKey === 'recency') {
+            throw new SystemException('Select a test for the repeated tests list');
+        }
+        $table = TestsService::getTestTableName($testKey);
+        $primaryKey = TestsService::getPrimaryColumn($testKey);
+        $resultColumn = TestsService::getResultColumn($testKey);
+        $formTable = $this->db->escape($table);
+        $failed = \SAMPLE_STATUS\TEST_FAILED;
+        $rejected = \SAMPLE_STATUS\REJECTED;
+        $resulted = $this->resultedExpr($testKey, 't');
+        $where = $this->buildWhere($f, dateClause: $this->inRange($f, 'first.sample_tested_datetime'));
+
+        return "SELECT COALESCE(NULLIF(t.sample_code, ''), t.remote_sample_code) AS sample_code,
+                       lab.facility_name AS lab_name,
+                       clinic.facility_name AS facility_name,
+                       first.sample_tested_datetime AS first_failed_on,
+                       first.result AS first_failed_result,
+                       r.earlier_runs + ($resulted OR t.result_status = $failed) AS runs,
+                       t.`$resultColumn` AS latest_result,
+                       t.sample_tested_datetime AS latest_tested_on,
+                       CASE WHEN t.result_status = $failed THEN 'still_failed'
+                            WHEN t.result_status = $rejected THEN 'rejected'
+                            WHEN $resulted THEN 'valid_after_retest'
+                            ELSE 'awaiting_result'
+                       END AS outcome
+                  FROM (SELECT record_id,
+                               COUNT(*) AS earlier_runs,
+                               MIN(CASE WHEN result_failed = 1 THEN attempt_number END) AS first_failed
+                          FROM test_result_attempts
+                         WHERE form_table = '$formTable'
+                           AND superseded_by = '" . TestAttemptService::BY_RETEST . "'
+                         GROUP BY record_id
+                        HAVING first_failed IS NOT NULL) AS r
+                  JOIN test_result_attempts AS first
+                    ON first.form_table = '$formTable'
+                   AND first.record_id = r.record_id
+                   AND first.attempt_number = r.first_failed
+                  JOIN `$table` AS t ON t.`$primaryKey` = r.record_id
+                  LEFT JOIN facility_details AS lab ON lab.facility_id = t.lab_id
+                  LEFT JOIN facility_details AS clinic ON clinic.facility_id = t.facility_id
+                $where
+                 ORDER BY first.sample_tested_datetime DESC, sample_code ASC";
+    }
+
+    /**
+     * The repeated samples for the page, at most REPEATED_LIST_LIMIT of them.
+     *
+     * @return list<array{sampleCode: string, lab: string, facility: string, firstFailedOn: string,
+     *                    firstFailedResult: string, runs: int, latestResult: string,
+     *                    latestTestedOn: string, outcome: string}>
+     */
+    public function getRepeatedTests(array $f): array
+    {
+        $rows = $this->db->rawQuery($this->repeatedTestsQuery($f) . ' LIMIT ' . self::REPEATED_LIST_LIMIT) ?: [];
+        return array_map(self::repeatedTestRow(...), $rows);
+    }
+
+    /** One row of repeatedTestsQuery(), with the names the page and export use. */
+    public static function repeatedTestRow(array $row): array
+    {
+        return [
+            'sampleCode' => (string) ($row['sample_code'] ?? ''),
+            'lab' => (string) ($row['lab_name'] ?? ''),
+            'facility' => (string) ($row['facility_name'] ?? ''),
+            'firstFailedOn' => (string) ($row['first_failed_on'] ?? ''),
+            'firstFailedResult' => (string) ($row['first_failed_result'] ?? ''),
+            'runs' => (int) $row['runs'],
+            'latestResult' => (string) ($row['latest_result'] ?? ''),
+            'latestTestedOn' => (string) ($row['latest_tested_on'] ?? ''),
+            'outcome' => (string) $row['outcome'],
+        ];
+    }
+
     /** What a sample came to, by its latest run in the range. */
     public const SAMPLE_OUTCOMES = ['valid_first_time', 'valid_after_retest', 'still_failed'];
 
@@ -1138,13 +1231,7 @@ final class LabPerformanceIndicatorsService
         $resultColumn = TestsService::getResultColumn($testKey);
         $failed = \SAMPLE_STATUS\TEST_FAILED;
         $isGeneric = $testKey === 'generic-tests';
-
-        $liveResulted = "(live.`$resultColumn` IS NOT NULL AND live.`$resultColumn` != '')";
-        if ($isGeneric) {
-            $liveResulted = "($liveResulted OR EXISTS (SELECT 1 FROM generic_test_results AS gtr
-                                WHERE gtr.generic_id = live.`$primaryKey`
-                                  AND COALESCE(gtr.final_result, gtr.result, '') != ''))";
-        }
+        $liveResulted = $this->resultedExpr($testKey, 'live');
 
         // Only generic-tests filters on a test_type column, and the two sides mean different
         // things: form_generic.test_type is the custom test type id, while
@@ -1237,6 +1324,24 @@ final class LabPerformanceIndicatorsService
                      WHERE a.form_table = '" . $this->db->escape($table) . "'
                        AND a.superseded_by = '" . TestAttemptService::BY_RETEST . "'
                 ) AS t";
+    }
+
+    /**
+     * Whether a form row carries a result. A Custom Test can hold its results only in
+     * generic_test_results, so that table counts too.
+     */
+    private function resultedExpr(string $testKey, string $alias): string
+    {
+        $resultColumn = TestsService::getResultColumn($testKey);
+        $resulted = "($alias.`$resultColumn` IS NOT NULL AND $alias.`$resultColumn` != '')";
+        if ($testKey !== 'generic-tests') {
+            return $resulted;
+        }
+
+        $primaryKey = TestsService::getPrimaryColumn($testKey);
+        return "($resulted OR EXISTS (SELECT 1 FROM generic_test_results AS gtr
+                                WHERE gtr.generic_id = $alias.`$primaryKey`
+                                  AND COALESCE(gtr.final_result, gtr.result, '') != ''))";
     }
 
     private function rejectionReasonTable(string $testKey): string

@@ -38327,3 +38327,30 @@ msgstr "mesure corrective recommandée"
 
 msgid "result"
 msgstr "résultat"
+
+msgid "Repeated Tests"
+msgstr "Tests répétés"
+
+msgid "Samples whose test failed and was run again, by the date of the first failed run."
+msgstr "Échantillons dont le test a échoué et a été repassé, selon la date du premier passage en échec."
+
+msgid "First Failed On"
+msgstr "Premier échec le"
+
+msgid "First Failed Result"
+msgstr "Résultat du premier échec"
+
+msgid "Latest Tested On"
+msgstr "Dernier test le"
+
+msgid "Awaiting Result"
+msgstr "En attente de résultat"
+
+msgid "No repeated tests in this period"
+msgstr "Aucun test répété sur cette période"
+
+msgid "Showing the 10,000 most recent samples. The export has them all."
+msgstr "Seuls les 10 000 échantillons les plus récents sont affichés. L'export les contient tous."
+
+msgid "Runs counts every run of the sample, the failed ones included. Cancelled samples are not listed."
+msgstr "Passages compte chaque passage de l'échantillon, y compris ceux en échec. Les échantillons annulés ne sont pas listés."
