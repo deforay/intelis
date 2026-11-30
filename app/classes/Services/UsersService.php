@@ -797,7 +797,7 @@ final class UsersService
     {
         $value = MiscUtility::toUtf8($password);
         $value = MiscUtility::cleanString($value);
-        return InputSanitizer::clean(is_string($value) ? $value : '');
+        return InputSanitizer::purifiedAsBefore(is_string($value) ? $value : '');
     }
 
     /** The rule the password forms show: 8+ characters, a letter and a number. */

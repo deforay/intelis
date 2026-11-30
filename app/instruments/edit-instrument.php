@@ -366,7 +366,7 @@ $activeTests = TestsService::getActiveTests();
 										<textarea class="form-control richtextarea" id="additionalText"
 											name="additionalText"
 											placeholder='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>'
-											title='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>'><?php echo htmlspecialchars_decode((string) $sInfo['additional_text'], ENT_QUOTES); ?></textarea>
+											title='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>'><?php echo htmlspecialchars((string) ($sInfo['additional_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
 									</div>
 								</div>
 							</div>

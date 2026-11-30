@@ -9,6 +9,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\InstrumentsService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\InputSanitizer;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -55,7 +56,7 @@ try {
             'higher_limit' => $_POST['higherLimit'] ?? null,
             'max_no_of_samples_in_a_batch' => $_POST['maxNOfSamplesInBatch'] ?? null,
             'low_vl_result_text' => $_POST['lowVlResultText'] ?? null,
-            'additional_text' => $_POST['additionalText'] ?? null,
+            'additional_text' => InputSanitizer::richText(_rawInput('additionalText')) ?: null,
             'reviewed_by' => $_POST['reviewedBy'] ?? null,
             'approved_by' => $_POST['approvedBy'] ?? null,
             'status' => 'active',

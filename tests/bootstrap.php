@@ -160,14 +160,27 @@ if (!function_exists('_jsAttributeEscape')) {
     }
 }
 
-// Same reasoning for the request helpers the swept endpoints call. The real
-// _sanitizeInput() runs HTML Purifier; a test drives endpoints with plain values,
-// so a passthrough keeps the framework out of the suite. _rawInput() mirrors the
-// real lookup order: the registered request's parsed body, then $_POST.
+// Same reasoning for the request helpers the swept endpoints call. _sanitizeInput()
+// does what the real one does to a string, so a test sees the value a page stores:
+// "<" and "&" arrive as "&lt;" and "&amp;". A passthrough here hid that the real one
+// deleted "<LDL". _rawInput() mirrors the real lookup order: the registered
+// request's parsed body, then $_POST.
 if (!function_exists('_sanitizeInput')) {
     function _sanitizeInput(mixed $input, bool $nullifyEmptyStrings = false): mixed
     {
-        return $input;
+        if (is_array($input)) {
+            foreach ($input as $key => $value) {
+                $input[$key] = _sanitizeInput($value, $nullifyEmptyStrings);
+            }
+            return $input;
+        }
+        if (!is_string($input)) {
+            return $input;
+        }
+        $input = \App\Utilities\MiscUtility::toUtf8($input);
+        $input = \App\Utilities\MiscUtility::cleanString($input);
+        $input = \App\Utilities\InputSanitizer::clean(is_string($input) ? $input : '');
+        return ($nullifyEmptyStrings && $input === '') ? null : $input;
     }
 }
 
