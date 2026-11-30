@@ -803,6 +803,57 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertSame([(int) $newest['id']], $_SESSION['reservedSampleIds'][$testType] ?? null);
     }
 
+    /**
+     * A row reserved with another lab's id carries the operator's own lab. Kept
+     * as posted, the add save then refused the row the operator had just reserved.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('reserveEndpoints')]
+    public function testInsertSampleReservesTheRowForTheOperatorsOwnLab(string $testType, string $path): void
+    {
+        [$table, $primaryKey] = self::MODULES[$testType];
+        self::signIn();
+
+        self::assertNull(self::drive($path, [
+            'sampleCollectionDate' => '2026-09-25 09:00:00',
+            'facilityId' => (string) self::CLINIC,
+            'labId' => (string) self::OTHER_LAB,
+            'province' => '',
+        ]));
+
+        $newest = LegacyAppHarness::db()->rawQueryOne("SELECT MAX($primaryKey) AS id FROM $table");
+        $id = (int) $newest['id'];
+        self::assertGreaterThan(0, $id, 'a row is reserved');
+        $row = self::row($testType, $id);
+        self::assertSame(self::LAB, (int) $row['lab_id']);
+        $queued = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT lab_id FROM queue_sample_code_generation WHERE unique_id = ?",
+            [$row['unique_id']]
+        );
+        self::assertSame(self::LAB, (int) ($queued['lab_id'] ?? 0), 'the code is made for the own lab');
+        self::access()->assertCanComplete($testType, $id);
+    }
+
+    /** An operator with no lab assigned reserves no row: no lab is theirs. */
+    #[RunInSeparateProcess]
+    public function testInsertSampleReservesNothingForAnOperatorWithNoLab(): void
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u1', 'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => null,
+            'instance' => ['type' => 'remoteuser'], 'instanceId' => 'test',
+        ]);
+
+        self::assertNull(self::drive('/vl/requests/insert-sample.php', [
+            'sampleCollectionDate' => '2026-09-25 09:00:00',
+            'facilityId' => (string) self::CLINIC,
+            'labId' => (string) self::OTHER_LAB,
+            'province' => '',
+        ]));
+
+        self::assertSame(0, (int) LegacyAppHarness::db()->rawQueryOne('SELECT COUNT(*) AS n FROM form_vl')['n']);
+        self::assertArrayNotHasKey('reservedSampleIds', $_SESSION);
+    }
+
     public function testAReservationTakenByAFailedSaveIsGivenBack(): void
     {
         $id = self::seed('vl', self::LAB);
