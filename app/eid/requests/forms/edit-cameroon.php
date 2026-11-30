@@ -100,13 +100,13 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 <span id="sampleCodeInText"
                                                     style="width:100%;border-bottom:1px solid #333;"><?php echo $eidInfo[$sampleCode]; ?></span>
                                                 <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode"
-                                                    name="sampleCode" value="<?php echo $eidInfo[$sampleCode]; ?>" />
+                                                    name="sampleCode" value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" />
                                             </td>
                                         <?php } else { ?>
                                             <td><label for="sampleCode"><?= _translate('Sample ID'); ?> </label><span
                                                     class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" readonly value="<?php echo $eidInfo[$sampleCode]; ?>"
+                                                <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                     placeholder="<?= _translate('Sample ID'); ?>"
                                                     title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
@@ -144,7 +144,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 <?php //echo $facility;
                                                 foreach ($healthFacilitiesAllColumns as $hFacility) {
                                                     ?>
-                                                    <option value="<?php echo $hFacility['facility_id']; ?>" <?php echo ($eidInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?>
+                                                    <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($eidInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?>
                                                         data-code="<?php echo $hFacility['facility_code']; ?>">
                                                         <?php echo $hFacility['facility_name']; ?>
                                                     </option>
@@ -159,7 +159,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 name="facilityCode" id="facilityCode"
                                                 placeholder="<?= _translate('Clinic/Health Center Code'); ?>"
                                                 title="<?= _translate('Please enter clinic/health center code'); ?>"
-                                                value="<?php echo $facilityResult[0]['facility_code']; ?>">
+                                                value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>">
                                         </td>
                                     </tr>
 
@@ -251,7 +251,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 name="childId"
                                                 placeholder="<?= _translate('Infant Identification (Patient)'); ?>"
                                                 title="<?= _translate('Please enter Exposed Infant Identification'); ?>"
-                                                style="width:100%;" value="<?php echo $eidInfo['child_id']; ?>"
+                                                style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>"
                                                 onchange="" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label
@@ -309,7 +309,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         </td>
                                         <th scope="row"><?= _translate('Universal Health Coverage'); ?></th>
                                         <td><input type="text" name="healthInsuranceCode" id="healthInsuranceCode"
-                                                class="form-control" value="<?= $eidInfo['health_insurance_code']; ?>"
+                                                class="form-control" value="<?= _escapeRequestValue($eidInfo['health_insurance_code']); ?>"
                                                 placeholder="<?= _translate('Enter Universal Health Coverage'); ?>"
                                                 title="<?= _translate('Enter Universal Health Coverage'); ?>"
                                                 maxlength="32" /></td>
@@ -321,7 +321,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 name="childWeight"
                                                 placeholder="<?= _translate('Infant weight of the day in Kg'); ?>"
                                                 title="<?= _translate('Infant weight of the day'); ?>"
-                                                style="width:100%;" value="<?= $eidInfo['child_weight']; ?>" /></td>
+                                                style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_weight']); ?>" /></td>
 
                                         <th scope="row"><?= _translate('Caretaker phone number'); ?></th>
                                         <td><input type="text" class="form-control phone-number"
@@ -360,7 +360,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             </select>
                                             <input type="text" name="childProphylacticArvOther"
                                                 id="childProphylacticArvOther"
-                                                value="<?php echo ($eidInfo['child_prophylactic_arv_other']); ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['child_prophylactic_arv_other']); ?>"
                                                 class="form-control"
                                                 placeholder="<?= _translate('Please specify other prophylactic ARV given'); ?>"
                                                 title="<?= _translate('Please specify other prophylactic ARV given'); ?>"
@@ -402,7 +402,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 placeholder="<?= _translate('Mother name'); ?>"
                                                 title="<?= _translate('Please enter Infant Name'); ?>"
                                                 style="width:100%;" onchange=""
-                                                value="<?= $eidInfo['mother_name'] ?>" />
+                                                value="<?= _escapeRequestValue($eidInfo['mother_name']); ?>" />
                                         </td>
                                         <th scope="row"><label for="dob"><?= _translate('Date of Birth'); ?> <span
                                                     class="mandatory">*</span> </label></th>
@@ -443,7 +443,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         </th>
                                         <td>
                                             <input class="form-control forceNumeric" type="text"
-                                                value="<?php echo ($eidInfo['no_of_exposed_children']); ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['no_of_exposed_children']); ?>"
                                                 name="noOfExposedChildren" id="noOfExposedChildren"
                                                 placeholder="<?= _translate('Please enter number of exposed children'); ?>" />
                                         </td>
@@ -453,7 +453,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input class="form-control forceNumeric" type="text"
                                                 name="noOfInfectedChildren"
-                                                value="<?php echo ($eidInfo['no_of_infected_children']); ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['no_of_infected_children']); ?>"
                                                 id="noOfInfectedChildren"
                                                 placeholder="<?= _translate('Please enter number of infected children'); ?>" />
                                         </td>
@@ -618,7 +618,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 style="max-width:200px;display:inline;"
                                                 placeholder="<?= _translate('Age (months) breastfeeding stopped'); ?>"
                                                 type="text" name="ageBreastfeedingStopped" id="ageBreastfeedingStopped"
-                                                value="<?php echo ($eidInfo['age_breastfeeding_stopped_in_months']); ?>" />
+                                                value="<?= _escapeRequestValue($eidInfo['age_breastfeeding_stopped_in_months']); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -627,7 +627,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td><select class="form-control editableSelectClinician" id="clinicianName"
                                                 name="clinicianName"
                                                 title="<?= _translate('Please enter request clinician'); ?>"
-                                                value="<?php echo $eidInfo['clinician_name']; ?>">
+                                                value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>">
                                                 <?= $general->generateSelectOptions($reqClinicianList, $eidInfo['clinician_name'], '-- Choose Requesting Clinician --') ?>
                                             </select>
                                         </td>
@@ -677,13 +677,13 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         </td>
                                         <td>
                                             <?= _translate('Results'); ?><br><br>
-                                            <input value="<?php echo ($eidInfo['pcr_1_test_result']); ?>" type="text"
+                                            <input value="<?= _escapeRequestValue($eidInfo['pcr_1_test_result']); ?>" type="text"
                                                 class="form-control input-sm" name="pcr1TestResult"
                                                 id="pcr1TestResult" /><br>
-                                            <input value="<?php echo ($eidInfo['pcr_2_test_result']); ?>" type="text"
+                                            <input value="<?= _escapeRequestValue($eidInfo['pcr_2_test_result']); ?>" type="text"
                                                 class="form-control input-sm" name="pcr2TestResult"
                                                 id="pcr1TestResult" /><br>
-                                            <input value="<?php echo ($eidInfo['pcr_3_test_result']); ?>" type="text"
+                                            <input value="<?= _escapeRequestValue($eidInfo['pcr_3_test_result']); ?>" type="text"
                                                 class="form-control input-sm" name="pcr3TestResult"
                                                 id="pcr1TestResult" /><br>
 
@@ -740,7 +740,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 title="<?= _translate('Please specify other point of entry') ?>"
                                                 placeholder="<?= _translate('Please specify other point of entry') ?>"
                                                 style="display:<?php echo ($eidInfo['lab_testing_point'] == 'other') ? 'none' : '' ?>;"
-                                                value="<?php echo ($eidInfo['lab_testing_point_other']); ?>" />
+                                                value="<?= _escapeRequestValue($eidInfo['lab_testing_point_other']); ?>" />
                                         </td>
                                     </tr>
                                         <tr>
@@ -751,7 +751,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     name="labAssignedCode"
                                                     placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
-                                                    value="<?php echo $eidInfo['lab_assigned_code']; ?>" onchange=""
+                                                    value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onchange=""
                                                     style="width:100%;"
                                                     onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?php echo "eid_id##" . $id; ?>','This Lab Assigned Code that you entered already exists.Try another Lab Assigned Code',null)" />
                                             </td>
@@ -774,7 +774,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input class="form-control dateTime isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
                                                 placeholder="<?= _translate('Sample Collection Date'); ?>"
-                                                value="<?php echo $eidInfo['sample_collection_date']; ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['sample_collection_date']); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
@@ -804,7 +804,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input class="form-control" type="text" name="sampleRequestorName"
                                                 id="sampleRequestorName"
                                                 placeholder="<?= _translate('Requesting Officer'); ?>"
-                                                value="<?= $eidInfo['sample_requestor_name'] ?>" />
+                                                value="<?= _escapeRequestValue($eidInfo['sample_requestor_name']); ?>" />
                                         </td>
 
                                     </tr>
@@ -815,7 +815,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 name="sampleRequestorPhone" id="sampleRequestorPhone"
                                                 maxlength="<?= $maxPhoneLength; ?>"
                                                 placeholder="<?= _translate('Requesting Officer Phone'); ?>"
-                                                value="<?= $eidInfo['sample_requestor_phone'] ?>" />
+                                                value="<?= _escapeRequestValue($eidInfo['sample_requestor_phone']); ?>" />
                                         </td>
                                         <?php if ($general->isLISInstance()) { ?>
                                             <th scope="row"><label for=""><?= _translate('Sample Received Date'); ?>
@@ -825,7 +825,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     name="sampleReceivedDate"
                                                     placeholder="<?= _translate("Please enter date"); ?>"
                                                     title="Please enter sample receipt date"
-                                                    value="<?php echo $eidInfo['sample_received_at_lab_datetime']; ?>"
+                                                    value="<?= _escapeRequestValue($eidInfo['sample_received_at_lab_datetime']); ?>"
                                                     onchange="" style="width:100%;" />
                                             </td>
 
@@ -849,7 +849,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 <input name="eidNumber" id="eidNumber" class="form-control"
                                                     placeholder="<?= _translate('Enter EID Number'); ?>"
                                                     title="<?= _translate('Please enter EID Number'); ?>"
-                                                    value="<?php echo $eidInfo['eid_number']; ?>">
+                                                    value="<?= _escapeRequestValue($eidInfo['eid_number']); ?>">
                                             </td>
                                             <th><?= _translate('Testing Platform'); ?> </th>
                                             <td>
@@ -884,7 +884,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                             <?php
                                                             foreach ($rejectionResult as $reject) {
                                                                 if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                                    <option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
+                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
                                                                         <?= $reject['rejection_reason_name']; ?>
                                                                     </option>
                                                                 <?php }
@@ -909,7 +909,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     name="sampleTestedDateTime"
                                                     placeholder="<?= _translate("Please enter date"); ?>"
                                                     title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange=""
-                                                    value="<?php echo $eidInfo['sample_tested_datetime']; ?>"
+                                                    value="<?= _escapeRequestValue($eidInfo['sample_tested_datetime']); ?>"
                                                     style="width:100%;" />
                                             </td>
 
@@ -918,7 +918,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 <select class="form-control result-focus" name="result" id="result">
                                                     <option value=''><?= _translate('-- Select --'); ?> </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                        <option value="<?php echo $eidResultKey; ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>
+                                                        <option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>
                                                     <?php } ?>
                                                 </select>
                                             </td>
@@ -926,7 +926,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <tr>
                                             <th scope="row"><?= _translate('Reviewed On'); ?></th>
                                             <td><input type="text"
-                                                    value="<?php echo $eidInfo['result_reviewed_datetime']; ?>"
+                                                    value="<?= _escapeRequestValue($eidInfo['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
                                                     class="dateTime disabled-field form-control"
                                                     placeholder="<?= _translate('Reviewed on'); ?>"
@@ -943,7 +943,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <tr>
                                             <th scope="row"><?= _translate('Approved On'); ?></th>
                                             <td><input type="text"
-                                                    value="<?php echo $eidInfo['result_approved_datetime']; ?>"
+                                                    value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>"
                                                     name="approvedOnDateTime" id="approvedOnDateTime"
                                                     class="dateTime disabled-field form-control"
                                                     placeholder="<?= _translate('Approved on'); ?>"
@@ -978,8 +978,8 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                     <div class="box-footer">
                         <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
                             <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                                value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                                value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                         <?php } ?>
                         <a class="btn btn-primary" href="javascript:void(0);"
                             onclick="validateNow();return false;">Save</a>

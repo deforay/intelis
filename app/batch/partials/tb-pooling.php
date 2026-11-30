@@ -44,7 +44,7 @@ $runAloneIds = array_map(
 		<select class="form-control" name="poolSize" id="poolSize" <?= $poolsLocked ? 'disabled' : ''; ?>>
 			<option value="0" <?= $poolSize < 2 ? "selected='selected'" : ''; ?>><?= _translate("Do not pool"); ?></option>
 			<?php foreach (range(2, TbPoolService::MAX_POOL_SIZE) as $size) { ?>
-				<option value="<?= $size; ?>" <?= $poolSize === $size ? "selected='selected'" : ''; ?>>
+				<option value="<?= _escapeRequestValue($size); ?>" <?= $poolSize === $size ? "selected='selected'" : ''; ?>>
 					<?= sprintf(_translate("%d samples per pool"), $size); ?>
 				</option>
 			<?php } ?>

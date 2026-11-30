@@ -146,7 +146,7 @@ $stages = [
                                                 onchange="getSourceRequest(this.value);">
                                                 <?php foreach ($testTypeLabels as $testTypeKey => $testTypeLabel) {
                                                     if (in_array($testTypeKey, $activeTests, true)) { ?>
-                                                        <option value="<?= $testTypeKey; ?>"><?= htmlspecialchars($testTypeLabel); ?></option>
+                                                        <option value="<?= _escapeRequestValue($testTypeKey); ?>"><?= htmlspecialchars($testTypeLabel); ?></option>
                                                 <?php }
                                                 } ?>
                                             </select>
@@ -165,7 +165,7 @@ $stages = [
                                             <select class="form-control" id="stage" name="stage">
                                                 <option value=""><?= _htmlTranslate("All"); ?></option>
                                                 <?php foreach ($stages as $stageKey => $stageLabel) { ?>
-                                                    <option value="<?= $stageKey; ?>"><?= htmlspecialchars($stageLabel); ?></option>
+                                                    <option value="<?= _escapeRequestValue($stageKey); ?>"><?= htmlspecialchars($stageLabel); ?></option>
                                                 <?php } ?>
                                             </select>
                                         </div>

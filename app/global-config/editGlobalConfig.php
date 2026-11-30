@@ -488,7 +488,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<?php
 														foreach ($formResult as $val) {
 															?>
-															<option value="<?php echo $val['vlsm_country_id']; ?>" <?php echo ($val['vlsm_country_id'] == $arr['vl_form']) ? "selected='selected'" : "" ?>>
+															<option value="<?= _escapeRequestValue($val['vlsm_country_id']); ?>" <?php echo ($val['vlsm_country_id'] == $arr['vl_form']) ? "selected='selected'" : "" ?>>
 																<?php echo $val['form_name']; ?>
 															</option>
 															<?php
@@ -515,7 +515,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
 														foreach ($timezone_identifiers as $value) {
 															?>
-															<option <?= ($arr['default_time_zone'] == $value ? 'selected=selected' : ''); ?> value='<?= $value; ?>'>
+															<option <?= ($arr['default_time_zone'] == $value ? 'selected=selected' : ''); ?> value='<?= _escapeRequestValue($value); ?>'>
 																<?= $value; ?>
 															</option>;
 															<?php
@@ -539,7 +539,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														id="app_locale"
 														title="<?php echo _translate('Please select the System Locale'); ?>">
 														<?php foreach ($localeLists as $locale => $localeName) { ?>
-															<option value="<?php echo $locale; ?>" <?php echo (isset($arr['app_locale']) && $arr['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?></option>
+															<option value="<?= _escapeRequestValue($locale); ?>" <?php echo (isset($arr['app_locale']) && $arr['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?></option>
 														<?php } ?>
 													</select>
 												</div>
@@ -647,7 +647,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="radio" class="readPage" id="training_mode_no"
 														name="training_mode" value="no" <?php echo ($arr['training_mode'] == 'no') ? 'checked' : ''; ?>>&nbsp;&nbsp;<?php echo _translate("No"); ?>
 													<input type="text" <?php echo ($arr['training_mode'] == 'yes') ? '' : 'style="display:none"'; ?>
-														value="<?php echo $arr['training_mode_text']; ?>"
+														value="<?= _escapeRequestValue($arr['training_mode_text']); ?>"
 														id="training_mode_text" name="training_mode_text"
 														class="form-control readPage"
 														placeholder="Enter the training mode text"
@@ -754,7 +754,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														name="support_email"
 														placeholder="'e.g. manager1@example.com, manager2@example.com"
 														title="<?php echo _translate('Please enter manager email'); ?>"
-														value="<?php echo $arr['support_email']; ?>" />
+														value="<?= _escapeRequestValue($arr['support_email']); ?>" />
 												</div>
 											</div>
 										</div>
@@ -801,7 +801,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control" id="default_csv_delimiter"
 														name="default_csv_delimiter" style="max-width:60px;"
 														title="<?php echo _translate('Please enter CSV delimiter'); ?>"
-														value="<?php echo $arr['default_csv_delimiter']; ?>" />
+														value="<?= _escapeRequestValue($arr['default_csv_delimiter']); ?>" />
 												</div>
 											</div>
 										</div>
@@ -813,7 +813,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control" id="default_csv_enclosure"
 														name="default_csv_enclosure" style="max-width:60px;"
 														title="<?php echo _translate('Please enter CSV enclosure'); ?>"
-														value='<?php echo $arr['default_csv_enclosure']; ?>' />
+														value='<?= _escapeRequestValue($arr['default_csv_enclosure']); ?>' />
 												</div>
 											</div>
 										</div>
@@ -829,7 +829,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														id="default_phone_prefix" name="default_phone_prefix"
 														placeholder="<?php echo _translate('e.g. +232, +91'); ?>"
 														title="<?php echo _translate('Please enter manager email'); ?>"
-														value="<?php echo $arr['default_phone_prefix']; ?>" />
+														value="<?= _escapeRequestValue($arr['default_phone_prefix']); ?>" />
 												</div>
 											</div>
 										</div>
@@ -890,7 +890,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													class="col-lg-4 control-label"><?php echo _translate("Sample Expiry Days"); ?>
 													<span class="mandatory">*</span> </label>
 												<div class="col-lg-4">
-													<input value="<?php echo $arr['sample_expiry_after_days']; ?>"
+													<input value="<?= _escapeRequestValue($arr['sample_expiry_after_days']); ?>"
 														type="text" id="sample_expiry_after_days"
 														name="sample_expiry_after_days"
 														placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
@@ -909,7 +909,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													class="col-lg-4 control-label"><?php echo _translate("Sample Lock Days"); ?>
 													<span class="mandatory">*</span> </label>
 												<div class="col-lg-4">
-													<input value="<?php echo $arr['sample_lock_after_days']; ?>"
+													<input value="<?= _escapeRequestValue($arr['sample_lock_after_days']); ?>"
 														type="text" id="sample_lock_after_days"
 														name="sample_lock_after_days"
 														placeholder="<?php echo _translate('Enter the sample lock days'); ?>"
@@ -1021,7 +1021,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																						onclick="deleteReport(<?php echo $n; ?>);removeReport(<?php echo $n; ?>);"><i
 																							class="icon-trash"></i> Remove</a>
 																					<input type="hidden"
-																						value="<?php echo $file->file; ?>"
+																						value="<?= _escapeRequestValue($file->file); ?>"
 																						name="reportFormat[old_template][<?php echo ($n - 1); ?>]"
 																						id="oldTemplate<?php echo $n; ?>" />
 																				</div>
@@ -1034,7 +1034,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																				title="<?php echo _translate('Please upload PDF file'); ?>">
 																		</td>
 																		<td>
-																			<input value="<?php echo $file->mtop; ?>"
+																			<input value="<?= _escapeRequestValue($file->mtop); ?>"
 																				type="text" class="form-control"
 																				name="reportFormat[header_margin][<?php echo ($n - 1); ?>]"
 																				id="headerMargin<?php echo $n; ?>"
@@ -1154,7 +1154,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																name="viral_load_threshold_limit"
 																placeholder="<?php echo _translate('Viral Load Threshold Limit'); ?>"
 																title="<?php echo _translate('Please enter VL threshold limit'); ?>"
-																value="<?php echo $arr['viral_load_threshold_limit']; ?>" />
+																value="<?= _escapeRequestValue($arr['viral_load_threshold_limit']); ?>" />
 															<span
 																class="input-group-addon"><?php echo _translate("cp/mL"); ?></span>
 														</div>
@@ -1193,7 +1193,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="boxWidth prefixYY readPage" id="prefixYY"
 															name="sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
 															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
@@ -1204,7 +1204,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="boxWidth prefixMMYY readPage" id="prefixMMYY"
 															name="sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
 															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
@@ -1473,7 +1473,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="eid_boxWidth eid_prefixYY readPage" id="eid_prefixYY"
 															name="eid_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
@@ -1483,7 +1483,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="eid_boxWidth eid_prefixMMYY readPage" id="eid_prefixMMYY"
 															name="eid_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
@@ -1684,7 +1684,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo $sPrefixYYDisplay; ?> type="text"
 															class="covid19_boxWidth covid19_prefixYY readPage"
 															id="covid19_prefixYY" name="covid19_sample_code_prefix"
-															title="Enter Prefix" value="<?php echo $sPrefixYY; ?>" />
+															title="Enter Prefix" value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														YY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="Please select the Covid-19 Sample ID Format"
@@ -1694,7 +1694,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
 															class="covid19_boxWidth covid19_prefixMMYY readPage"
 															id="covid19_prefixMMYY" name="covid19_sample_code_prefix"
-															title="Enter Prefix" value="<?php echo $sPrefixMMYY; ?>" />
+															title="Enter Prefix" value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														MMYY&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="Please select the Covid-19 Sample ID Format"
@@ -1871,7 +1871,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="hepatitis_boxWidth hepatitis_prefixYY"
 															id="hepatitis_prefixYY" name="hepatitis_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
@@ -1882,7 +1882,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="hepatitis_boxWidth hepatitis_prefixMMYY"
 															id="hepatitis_prefixMMYY" name="hepatitis_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
@@ -2038,7 +2038,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="tb_boxWidth tb_prefixYY readPage" id="tb_prefixYY"
 															name="tb_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
@@ -2049,7 +2049,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="tb_boxWidth tb_prefixMMYY readPage" id="tb_prefixMMYY"
 															name="tb_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
@@ -2246,7 +2246,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="cd4_boxWidth cd4_prefixYY readPage" id="cd4_prefixYY"
 															name="cd4_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
@@ -2256,7 +2256,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="cd4_boxWidth cd4_prefixMMYY readPage" id="cd4_prefixMMYY"
 															name="cd4_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
@@ -2411,7 +2411,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="generic_boxWidth generic_prefixYY readPage"
 															id="generic_prefixYY" name="generic_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
@@ -2422,7 +2422,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="generic_boxWidth generic_prefixMMYY readPage"
 															id="generic_prefixMMYY" name="generic_sample_code_prefix"
 															title="<?php echo _translate('Enter Prefix'); ?>"
-															value="<?php echo $sPrefixMMYY; ?>" />
+															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
 															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
@@ -2526,7 +2526,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															class="col-lg-4 control-label"><?php echo _translate("Sample Expiry Days"); ?></label>
 														<div class="col-lg-4">
 															<input
-																value="<?php echo $arr['generic_sample_expiry_after_days']; ?>"
+																value="<?= _escapeRequestValue($arr['generic_sample_expiry_after_days']); ?>"
 																type="text" id="generic_sample_expiry_after_days"
 																name="generic_sample_expiry_after_days"
 																placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
@@ -2578,7 +2578,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														name="app_menu_name"
 														placeholder="<?php echo _translate('Name'); ?>"
 														title="<?php echo _translate('Please enter name'); ?>"
-														value="<?php echo $arr['app_menu_name']; ?>" />
+														value="<?= _escapeRequestValue($arr['app_menu_name']); ?>" />
 												</div>
 											</div>
 										</div>
@@ -2600,7 +2600,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														id="vldashboard_url" name="vldashboard_url"
 														placeholder="https://dashboard.example.org"
 														title="<?php echo _translate('Please enter the National Dashboard URL'); ?>"
-														value="<?php echo $arr['vldashboard_url']; ?>" />
+														value="<?= _escapeRequestValue($arr['vldashboard_url']); ?>" />
 												</div>
 											</div>
 										</div>
@@ -2685,7 +2685,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<select class="form-control readPage" id="patient_name_pdf"
 														name="patient_name_pdf"
 														title="<?php echo _translate('Choose one option'); ?>"
-														value="<?php echo $arr['patient_name_pdf']; ?>">
+														value="<?= _escapeRequestValue($arr['patient_name_pdf']); ?>">
 														<option value="flname" <?php echo ('flname' == $arr['patient_name_pdf']) ? "selected='selected'" : "" ?>><?php echo _translate("First Name"); ?> +
 															<?php echo _translate("Last Name"); ?>
 														</option>
@@ -2708,7 +2708,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 							<div class="box-footer hideFooter config-footer-actions">
 								<input type="hidden" class="readPage" name="removedLogoImage" id="removedLogoImage" />
 								<input type="hidden" class="" name="csrf_token" id="csrf_token"
-									value="<?= $_SESSION['csrf_token']; ?>" />
+									value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
 								<a class="btn btn-primary" href="javascript:void(0);"
 									onclick="validateNow();return false;">
 									<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>

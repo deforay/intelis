@@ -143,10 +143,10 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                        <?php if ($general->isSTSInstance()) { ?>
                                                             <label for="sampleCode"><?= _translate('Sample ID'); ?> </label><br>
                                                             <span id="sampleCodeInText" style="width:100%;border-bottom:1px solid #333;"><?php echo $vlQueryInfo[$sampleCode]; ?></span>
-                                                            <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?php echo $vlQueryInfo[$sampleCode]; ?>" />
+                                                            <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" />
                                                        <?php } else { ?>
                                                             <label for="sampleCode"><?= _translate('Sample ID'); ?> <span class="mandatory">*</span></label>
-                                                            <input type="text" value="<?= ($vlQueryInfo['sample_code']); ?>" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" readonly="readonly" <?php echo $maxLength; ?> placeholder="<?= _translate('Enter Sample ID'); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onblur="checkSampleNameValidation('form_vl','<?php echo $sampleCode; ?>',this.id,null,'This sample id already exists. Try another',null)" />
+                                                            <input type="text" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" readonly="readonly" <?php echo $maxLength; ?> placeholder="<?= _translate('Enter Sample ID'); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onblur="checkSampleNameValidation('form_vl','<?php echo $sampleCode; ?>',this.id,null,'This sample id already exists. Try another',null)" />
                                                        <?php } ?>
                                                   </div>
                                              </div>
@@ -193,7 +193,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                             <?php //echo $facility;
                                                             foreach ($healthFacilitiesAllColumns as $hFacility) {
                                                             ?>
-                                                                 <option value="<?php echo $hFacility['facility_id']; ?>" <?php echo ($vlQueryInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo $hFacility['facility_code']; ?>"><?php echo $hFacility['facility_name']; ?></option>
+                                                                 <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>" <?php echo ($vlQueryInfo['facility_id'] == $hFacility['facility_id']) ? "selected='selected'" : ""; ?> data-code="<?php echo $hFacility['facility_code']; ?>"><?php echo $hFacility['facility_name']; ?></option>
                                                             <?php
                                                             }
                                                             ?>
@@ -203,7 +203,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="">
                                                        <label for="facilityCode"><?= _translate('Facility code'); ?> </label>
-                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _translate('Clinic/Health Center Code'); ?>" title="<?= _translate('Please enter clinic/health center code'); ?>" value="<?php echo $facilityResult[0]['facility_code']; ?>">
+                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _translate('Clinic/Health Center Code'); ?>" title="<?= _translate('Please enter clinic/health center code'); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>">
                                                   </div>
                                              </div>
                                         </div>
@@ -247,7 +247,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                   <select name="labId" id="labId" class="select2 form-control isRequired" title="Please choose lab" style="width:100%;">
                                                        <option value="">-- Select --</option>
                                                        <?php foreach ($lResult as $labName) { ?>
-                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?php echo $labName['facility_id']; ?>" <?php echo ($labName['facility_id'] == $vlQueryInfo['lab_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
+                                                            <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo ($labName['facility_id'] == $vlQueryInfo['lab_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
                                                        <?php } ?>
                                                   </select>
                                              </div>
@@ -255,7 +255,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="row">
                                                   <div class="col-xs-3 col-md-3">
                                                        <label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-                                                       <input name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" value="<?= $vlQueryInfo['lab_assigned_code']; ?>" <?php echo $labFieldDisabled; ?> onblur="checkNameValidation('form_vl','lab_assigned_code',this,'<?php echo "vl_sample_id##" . $id; ?>','This Lab Assigned Code that you entered already exists.Try another Lab Assigned Code',null)">
+                                                       <input name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['lab_assigned_code']); ?>" <?php echo $labFieldDisabled; ?> onblur="checkNameValidation('form_vl','lab_assigned_code',this,'<?php echo "vl_sample_id##" . $id; ?>','This Lab Assigned Code that you entered already exists.Try another Lab Assigned Code',null)">
                                                   </div>
                                              </div>
                                    </div>
@@ -284,14 +284,14 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="artNo"><?= _translate('Unique ART (TRACNET) No.'); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" value="<?= $vlQueryInfo['patient_art_no'] ?>" class="form-control isRequired patientId" placeholder="<?= _translate('Enter ART Number'); ?>" title="<?= _translate('Enter art number'); ?>" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
+                                                       <input type="text" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" class="form-control isRequired patientId" placeholder="<?= _translate('Enter ART Number'); ?>" title="<?= _translate('Enter art number'); ?>" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="dob"><?= _translate('Date of Birth'); ?> <span class='mandatory'>*</span></label>
-                                                       <input type="text" name="dob" id="dob" value="<?= $vlQueryInfo['patient_dob'] ?>" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();checkARTInitiationDate();" <?php if ($ageInfo === "ageUnreported") {
+                                                       <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();checkARTInitiationDate();" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                                                         echo "readonly";
                                                                                                                                                                                                                                                                                    } ?> />
                                                        <?php if ($general->isLISInstance()) { ?>
@@ -304,14 +304,14 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="ageInYears"><?= _translate('If DOB unknown, Age in Year(s)'); ?><span class='mandatory'>*</span> </label>
-                                                       <input type="text" name="ageInYears" id="ageInYears" value="<?= $vlQueryInfo['patient_age_in_years'] ?>" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year(s)'); ?>" title="<?= _translate('Enter age in years'); ?>" <?php if ($ageInfo === "ageUnreported") {
+                                                       <input type="text" name="ageInYears" id="ageInYears" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year(s)'); ?>" title="<?= _translate('Enter age in years'); ?>" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                                                                                            echo "readonly";
                                                                                                                                                                                                                                                                                                                       } ?> />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
-                                                       <label for="ageInMonths"><?= _translate('If Age < 1, Age in Month(s)'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" value="<?= $vlQueryInfo['patient_age_in_months'] ?>" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month(s)'); ?>" title="<?= _translate('Enter age in months'); ?>" />
+                                                       <label for="ageInMonths"><?= _translate('If Age < 1, Age in Month(s)'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month(s)'); ?>" title="<?= _translate('Enter age in months'); ?>" />
                                                   </div>
                                              </div>
                                         </div>
@@ -319,13 +319,13 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientFirstName"><?= _translate('Patient First Name'); ?> </label>
-                                                       <input type="text" name="patientFirstName" id="patientFirstName" value="<?= $vlQueryInfo['patient_first_name'] ?>" class="form-control" placeholder="<?= _translate('Enter Patient First Name'); ?>" title="<?= _translate('Enter patient First name'); ?>" />
+                                                       <input type="text" name="patientFirstName" id="patientFirstName" value="<?= _escapeRequestValue($vlQueryInfo['patient_first_name']); ?>" class="form-control" placeholder="<?= _translate('Enter Patient First Name'); ?>" title="<?= _translate('Enter patient First name'); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientLastName"><?= _translate('Patient Last Name'); ?> </label>
-                                                       <input type="text" name="patientLastName" id="patientLastName" value="<?= $vlQueryInfo['patient_last_name'] ?>" class="form-control" placeholder="<?= _translate('Enter Patient Last Name'); ?>" title="<?= _translate('Enter patient last name'); ?>" />
+                                                       <input type="text" name="patientLastName" id="patientLastName" value="<?= _escapeRequestValue($vlQueryInfo['patient_last_name']); ?>" class="form-control" placeholder="<?= _translate('Enter Patient Last Name'); ?>" title="<?= _translate('Enter patient last name'); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
@@ -345,7 +345,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="healthInsuranceCode"><?= _translate('Universal Health Coverage'); ?></label>
-                                                       <input type="text" name="healthInsuranceCode" id="healthInsuranceCode" value="<?= ($vlQueryInfo['health_insurance_code']); ?>" class="form-control" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" />
+                                                       <input type="text" name="healthInsuranceCode" id="healthInsuranceCode" value="<?= _escapeRequestValue($vlQueryInfo['health_insurance_code']); ?>" class="form-control" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" />
                                                   </div>
                                              </div>
                                         </div>
@@ -353,7 +353,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPhoneNumber"><?= _translate('Phone Number'); ?></label>
-                                                       <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" value="<?= ($vlQueryInfo['patient_mobile_number']); ?>" class="form-control phone-number" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Enter Phone Number'); ?>" title="<?= _translate('Enter phone number'); ?>" />
+                                                       <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" class="form-control phone-number" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Enter Phone Number'); ?>" title="<?= _translate('Enter phone number'); ?>" />
                                                   </div>
                                              </div>
 
@@ -373,7 +373,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPregnant"><?= _translate('If Yes, Number of weeks of pregnancy?'); ?> </label>
-                                                       <input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" value="<?= ($vlQueryInfo['no_of_pregnancy_weeks']); ?>" title="<?= _translate('Number of weeks of pregnancy'); ?>" placeholder="<?= _translate('Number of weeks of pregnancy'); ?>">
+                                                       <input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" value="<?= _escapeRequestValue($vlQueryInfo['no_of_pregnancy_weeks']); ?>" title="<?= _translate('Number of weeks of pregnancy'); ?>" placeholder="<?= _translate('Number of weeks of pregnancy'); ?>">
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
@@ -390,7 +390,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPregnant"><?= _translate('If Yes, For how many weeks?'); ?> </label>
-                                                       <input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" value="<?= ($vlQueryInfo['no_of_breastfeeding_weeks']); ?>" title="<?= _translate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _translate('Number of weeks of breastfeeding'); ?>">
+                                                       <input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" value="<?= _escapeRequestValue($vlQueryInfo['no_of_breastfeeding_weeks']); ?>" title="<?= _translate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _translate('Number of weeks of breastfeeding'); ?>">
                                                   </div>
                                              </div>
                                         </div>
@@ -404,7 +404,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                   <div class="col-md-3">
                                                        <div class="form-group">
                                                             <label for=""><?= _translate('Date of Sample Collection'); ?> <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _translate('Sample Collection Date'); ?>" title="<?= _translate('Please select sample collection date'); ?>" value="<?php echo $vlQueryInfo['sample_collection_date']; ?>" onchange="checkSampleTestingDate(); checkCollectionDate(this.value);">
+                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _translate('Sample Collection Date'); ?>" title="<?= _translate('Please select sample collection date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" onchange="checkSampleTestingDate(); checkCollectionDate(this.value);">
                                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                                        </div>
                                                   </div>
@@ -423,7 +423,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                                          echo "selected='selected'";
                                                                                                     } else {
                                                                                                          echo "";
-                                                                                                    } ?> value="<?php echo $name['sample_id']; ?>"><?= _translate($name['sample_name']); ?></option>
+                                                                                                    } ?> value="<?= _escapeRequestValue($name['sample_id']); ?>"><?= _translate($name['sample_name']); ?></option>
                                                                  <?php } ?>
                                                             </select>
                                                        </div>
@@ -441,7 +441,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                   <div class="col-md-3">
                                                        <div class="form-group">
                                                             <label for="reqClinicianPhoneNumber" class=""><?= _translate('Contact Number'); ?> </label>
-                                                            <input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" value="<?= $vlQueryInfo['request_clinician_phone_number']; ?>" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" />
+                                                            <input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" />
                                                        </div>
                                                   </div>
                                              </div>
@@ -450,7 +450,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                        <div class="col-md-3">
                                                             <div class="form-group">
                                                                  <label class="" for="sampleReceivedDate"><?= _translate('Date Sample Received at Testing Lab'); ?> </label>
-                                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate('Sample Received Date'); ?>" value="<?php echo $vlQueryInfo['sample_received_at_lab_datetime']; ?>" title="<?= _translate('Please select sample received date'); ?>" <?php echo $labFieldDisabled; ?> />
+                                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate('Sample Received Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" title="<?= _translate('Please select sample received date'); ?>" <?php echo $labFieldDisabled; ?> />
                                                             </div>
                                                        </div>
                                                   </div>
@@ -466,7 +466,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                             <div class="col-xs-3 col-md-3">
                                                                  <div class="form-group">
                                                                       <label for=""><?= _translate('Treatment Start Date'); ?></label>
-                                                                      <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" value="<?= $vlQueryInfo['treatment_initiated_date']; ?>" placeholder="<?= _translate('Treatment Start Date'); ?>" title="<?= _translate('Treatment Start Date'); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
+                                                                      <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" placeholder="<?= _translate('Treatment Start Date'); ?>" title="<?= _translate('Treatment Start Date'); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
                                                                  </div>
                                                             </div>
 
@@ -479,7 +479,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                 <optgroup label="<?= $heading['headings']; ?>">
                                                                                      <?php foreach ($aResult as $regimen) {
                                                                                           if ($heading['headings'] == $regimen['headings']) { ?>
-                                                                                               <option value="<?php echo $regimen['art_code']; ?>" <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
+                                                                                               <option value="<?= _escapeRequestValue($regimen['art_code']); ?>" <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
                                                                                      <?php }
                                                                                      } ?>
                                                                                 </optgroup>
@@ -507,7 +507,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                     <?php
                                                                       foreach ($vlTestReasonResult as $tReason) {
                                                                       ?>
-                                                                        <option value="<?php echo $tReason['test_reason_id']; ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $tReason['test_reason_id']) ? 'selected="selected"' : ''; ?>><?php echo ($tReason['test_reason_name']); ?></option>
+                                                                        <option value="<?= _escapeRequestValue($tReason['test_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $tReason['test_reason_id']) ? 'selected="selected"' : ''; ?>><?php echo ($tReason['test_reason_name']); ?></option>
                                                                     <?php } ?>
                                                                     <option value="other">Other</option>
                                                                 </select>
@@ -528,7 +528,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                 <div class="form-group">
                                                                                      <div class="col-lg-12">
                                                                                           <label class="radio-inline">
-                                                                                               <input type="radio" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $key || (isset($subTestReasons[$key]) && in_array($vlQueryInfo['reason_for_vl_testing'], array_keys($subTestReasons[$key])))) ? "checked='checked'" : ""; ?> class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?php echo $key; ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
+                                                                                               <input type="radio" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $key || (isset($subTestReasons[$key]) && in_array($vlQueryInfo['reason_for_vl_testing'], array_keys($subTestReasons[$key])))) ? "checked='checked'" : ""; ?> class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?= _escapeRequestValue($key); ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
                                                                                                <strong><?= _translate($title); ?></strong>
                                                                                           </label>
                                                                                      </div>
@@ -540,7 +540,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                 <div class="col-md-6">
                                                                                      <label class="col-lg-5 control-label"><?= _translate('Please specify other reasons'); ?></label>
                                                                                      <div class="col-lg-7">
-                                                                                          <input type="text" value="<?php echo $vlQueryInfo['reason_for_vl_testing_other'] ?? null; ?>" class="form-control" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _translate('Please specify other test reason') ?>" title="<?= _translate('Please specify other test reason') ?>" />
+                                                                                          <input type="text" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other'] ?? null); ?>" class="form-control" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _translate('Please specify other test reason') ?>" title="<?= _translate('Please specify other test reason') ?>" />
                                                                                      </div>
                                                                                 </div>
                                                                            </div>
@@ -553,7 +553,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                           <select name="controlVlTestingType[<?php echo $key; ?>]" id="controlVlType<?php echo $key; ?>" class="form-control controlVlTypeFields" title="<?= _translate('Please choose a reason for VL testing'); ?>" onchange="checkreasonForVLTesting();">
                                                                                                <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                                                <?php foreach ($subTestReasons[$key] as $testReasonId => $row) { ?>
-                                                                                                    <option value="<?php echo $testReasonId; ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $testReasonId) ? "selected='selected'" : ""; ?>><?php echo _translate($row); ?></option>
+                                                                                                    <option value="<?= _escapeRequestValue($testReasonId); ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $testReasonId) ? "selected='selected'" : ""; ?>><?php echo _translate($row); ?></option>
                                                                                                <?php } ?>
                                                                                           </select>
                                                                                      </div>
@@ -577,7 +577,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6">
                                                                            <label for="cvNumber" class="col-lg-5 control-label"><?= _translate('CV Number'); ?> </label>
                                                                            <div class="col-lg-7">
-                                                                                <input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _translate('Enter CV Number'); ?>" title="<?= _translate('Please enter CV Number'); ?>" value="<?= $vlQueryInfo['cv_number']; ?>" <?php echo $labFieldDisabled; ?>>
+                                                                                <input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _translate('Enter CV Number'); ?>" title="<?= _translate('Please enter CV Number'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['cv_number']); ?>" <?php echo $labFieldDisabled; ?>>
                                                                            </div>
                                                                       </div>
 
@@ -587,7 +587,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                 <select name="testingPlatform" id="testingPlatform" class="form-control" title="<?= _translate('Please choose VL Testing Platform'); ?>" <?php echo $labFieldDisabled; ?> onchange="hivDetectionChange();">
                                                                                      <option value=""><?= _translate('-- Select --'); ?></option>
                                                                                      <?php foreach ($importResult as $mName) { ?>
-                                                                                          <option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?><?php echo (($mName['status'] ?? '') !== 'active') ? ' (' . _translate('Inactive') . ')' : ''; ?></option>
+                                                                                          <option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?><?php echo (($mName['status'] ?? '') !== 'active') ? ' (' . _translate('Inactive') . ')' : ''; ?></option>
                                                                                      <?php } ?>
                                                                                 </select>
                                                                            </div>
@@ -598,7 +598,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6">
                                                                            <label class="col-lg-5 control-label" for="sampleTestingDateAtLab"><?= _translate('Sample Testing Date'); ?> </label>
                                                                            <div class="col-lg-7">
-                                                                                <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate('Sample Testing Date'); ?>" value="<?php echo $vlQueryInfo['sample_tested_datetime']; ?>" title="<?= _translate('Please select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
+                                                                                <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate('Sample Testing Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" title="<?= _translate('Please select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
                                                                            </div>
                                                                       </div>
                                                                       <div class="col-md-6">
@@ -623,7 +623,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                                                <?php foreach ($rejectionResult as $reject) {
                                                                                                     if ($type['rejection_type'] == $reject['rejection_type']) {
                                                                                                ?>
-                                                                                                         <option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>> <?= $reject['rejection_reason_name']; ?></option>
+                                                                                                         <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>> <?= $reject['rejection_reason_name']; ?></option>
                                                                                                <?php }
                                                                                                } ?>
                                                                                           </optgroup>
@@ -645,7 +645,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6 vlResult">
                                                                            <label class="col-lg-5 control-label" for="vlResult"><?= _translate('Viral Load Result (copies/mL)'); ?> </label>
                                                                            <div class="col-lg-7 resultInputContainer">
-                                                                                <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _translate('Viral Load Result'); ?>" title="<?= _translate('Please enter viral load result'); ?>" value="<?= ($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
+                                                                                <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _translate('Viral Load Result'); ?>" title="<?= _translate('Please enter viral load result'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
                                                                                 <datalist id="possibleVlResults">
 
                                                                                 </datalist>
@@ -671,7 +671,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6">
                                                                            <label class="col-lg-5 control-label" for="reviewedOn"><?= _translate('Reviewed On'); ?> </label>
                                                                            <div class="col-lg-7">
-                                                                                <input type="text" name="reviewedOn" id="reviewedOn" value="<?php echo $vlQueryInfo['result_reviewed_datetime']; ?>" class="dateTime form-control" placeholder="<?= _translate('Reviewed on'); ?>" title="<?= _translate('Please enter the Reviewed on'); ?>" />
+                                                                                <input type="text" name="reviewedOn" id="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" class="dateTime form-control" placeholder="<?= _translate('Reviewed on'); ?>" title="<?= _translate('Please enter the Reviewed on'); ?>" />
                                                                            </div>
                                                                       </div>
                                                                       <div class="col-md-6">
@@ -687,7 +687,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6">
                                                                            <label class="col-lg-5 control-label" for="approvedOnDateTime"><?= _translate('Approved On'); ?> </label>
                                                                            <div class="col-lg-7">
-                                                                                <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?php echo $vlQueryInfo['result_approved_datetime']; ?>" class="dateTime form-control" placeholder="Approved on" title="Please enter the approved on date" />
+                                                                                <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="dateTime form-control" placeholder="Approved on" title="Please enter the approved on date" />
                                                                            </div>
                                                                       </div>
                                                                       <div class="col-md-6">
@@ -707,7 +707,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                                       <div class="col-md-6">
                                                                            <label class="col-lg-5 control-label" for="resultDispatchedOn"><?= _translate('Date Results Dispatched'); ?> </label>
                                                                            <div class="col-lg-7">
-                                                                                <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _translate('Result Dispatched Date'); ?>" value="<?php echo $vlQueryInfo['result_dispatched_datetime']; ?>" title="<?= _translate('Please select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
+                                                                                <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _translate('Result Dispatched Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_dispatched_datetime']); ?>" title="<?= _translate('Please select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
                                                                            </div>
                                                                       </div>
                                                                       <div class="col-md-6">
@@ -761,19 +761,19 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                   <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;"><?= _translate('Save'); ?></a>
                                                   <input type="hidden" name="saveNext" id="saveNext" />
                                                   <?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
-                                                       <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo $sFormat; ?>" />
-                                                       <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                                                       <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
+                                                       <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                                                   <?php } ?>
-                                                  <input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= ($vlQueryInfo['vl_sample_id']); ?>" />
-                                                  <input type="hidden" name="isRemoteSample" value="<?= ($vlQueryInfo['remote_sample']); ?>" />
-                                                  <input type="hidden" name="oldStatus" value="<?= ($vlQueryInfo['result_status']); ?>" />
-                                                  <input type="hidden" name="countryFormId" id="countryFormId" value="<?php echo $arr['vl_form']; ?>" />
+                                                  <input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
+                                                  <input type="hidden" name="isRemoteSample" value="<?= _escapeRequestValue($vlQueryInfo['remote_sample']); ?>" />
+                                                  <input type="hidden" name="oldStatus" value="<?= _escapeRequestValue($vlQueryInfo['result_status']); ?>" />
+                                                  <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 
                                                   <input type="hidden" name="provinceId" id="provinceId" />
                                                   <a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _translate('Cancel'); ?></a>
                                              </div>
                                              <input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
-                                             <input type="hidden" name="countryFormId" id="countryFormId" value="<?php echo $arr['vl_form']; ?>" />
+                                             <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 
                     </form>
                </div>

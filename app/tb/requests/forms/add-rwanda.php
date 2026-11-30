@@ -712,7 +712,7 @@ if ($isLisInstance) {
                                                 title="<?php echo _translate('Please enter the final interpretation'); ?>" />
                                             <datalist id="possibleFinalResults">
                                                 <?php foreach ($tbResults as $resultValue) { ?>
-                                                    <option value="<?php echo $resultValue; ?>"><?php echo $resultValue; ?>
+                                                    <option value="<?= _escapeRequestValue($resultValue); ?>"><?php echo $resultValue; ?>
                                                     </option>
                                                 <?php } ?>
                                             </datalist>
@@ -723,7 +723,7 @@ if ($isLisInstance) {
                                             for="finalResult"><?php echo _translate("Final Interpretation"); ?></label>
                                         <div class="resultInputContainer">
                                             <?php $resultValues = implode(',', $tbResults); ?>
-                                            <input id="finalResult" name="finalResult" value="<?php echo $resultValues; ?>" title="<?php echo _translate('Please enter the final interpretation'); ?>" autocomplete="off"
+                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _translate('Please enter the final interpretation'); ?>" autocomplete="off"
                                                 placeholder="<?php echo _translate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
                                         </div>
                                     </div>
@@ -736,8 +736,8 @@ if ($isLisInstance) {
                     <div class="box-footer">
                         <?php if ($arr['tb_sample_code'] == 'auto' || $arr['tb_sample_code'] == 'YY' || $arr['tb_sample_code'] == 'MMYY') { ?>
                             <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                                value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                                value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <input type="hidden" name="saveNext" id="saveNext" />
                         <?php } ?>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);"

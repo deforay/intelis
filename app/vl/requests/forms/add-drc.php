@@ -346,7 +346,7 @@ $sFormat = '';
 												onchange="checkARTRegimenValue();">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
 												<?php foreach ($aResult as $arv) { ?>
-													<option value="<?php echo $arv['art_code']; ?>">
+													<option value="<?= _escapeRequestValue($arv['art_code']); ?>">
 														<?php echo $arv['art_code']; ?></option>
 												<?php }
 												if ($general->isLISInstance() === false) { ?>
@@ -449,7 +449,7 @@ $sFormat = '';
 												<?php
 												foreach ($testReason as $tReason) {
 													?>
-													<option value="<?php echo $tReason['test_reason_id']; ?>">
+													<option value="<?= _escapeRequestValue($tReason['test_reason_id']); ?>">
 														<?php echo ($tReason['test_reason_name']); ?></option>
 												<?php } ?>
 												<option value="other">Autre</option>
@@ -529,7 +529,7 @@ $sFormat = '';
 													onchange="checkSpecimenType();" style="width:100%;">
 													<option value=""><?= _translate("-- Select --"); ?> </option>
 													<?php foreach ($sResult as $type) { ?>
-														<option value="<?php echo $type['sample_id']; ?>">
+														<option value="<?= _escapeRequestValue($type['sample_id']); ?>">
 															<?php echo ($type['sample_name']); ?></option>
 													<?php } ?>
 												</select>
@@ -655,7 +655,7 @@ $sFormat = '';
 													<option value=""><?= _translate("-- Select --"); ?> </option>
 													<?php foreach ($importResult as $mName) { ?>
 														<option
-															value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>">
+															value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>">
 															<?php echo $mName['machine_name']; ?>
 														</option>
 													<?php } ?>
@@ -683,7 +683,7 @@ $sFormat = '';
 													onchange="checkRejectionReason();" style="width:100%;">
 													<option value=""><?= _translate("-- Select --"); ?> </option>
 													<?php foreach ($rejectionResult as $rjctReason) { ?>
-														<option value="<?php echo $rjctReason['rejection_reason_id']; ?>">
+														<option value="<?= _escapeRequestValue($rjctReason['rejection_reason_id']); ?>">
 															<?php echo ($rjctReason['rejection_reason_name']); ?></option>
 													<?php }
 													if ($general->isLISInstance() === false) { ?>
@@ -786,8 +786,8 @@ $sFormat = '';
 					<div class="box-footer">
 						<?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
 							<input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-								value="<?php echo $sFormat; ?>" />
-							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+								value="<?= _escapeRequestValue($sFormat); ?>" />
+							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
 						<?php } ?>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
 							onclick="validateNow();return false;">Save</a>
@@ -795,9 +795,9 @@ $sFormat = '';
 						<input type="hidden" name="vlSampleId" id="vlSampleId" value="" />
 						<input type="hidden" name="provinceId" id="provinceId" />
 						<input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
-							value="<?php echo $arr['sample_code']; ?>" />
+							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
 						<input type="hidden" name="countryFormId" id="countryFormId"
-							value="<?php echo $arr['vl_form']; ?>" />
+							value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 						<a href="/vl/requests/vl-requests.php" class="btn btn-default"> Cancel</a>
 					</div>
 					<!-- /.box-footer -->

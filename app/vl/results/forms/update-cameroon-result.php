@@ -183,7 +183,7 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-4 col-md-4">
 									<div class="form-group">
 										<label for="sampleCode"><?= _translate('Sample ID'); ?> <span class="mandatory">*</span></label>
-										<input type="text" class="form-control " id="sampleCode" name="sampleCode" placeholder="<?= _translate('Enter Sample ID'); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= ($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
+										<input type="text" class="form-control " id="sampleCode" name="sampleCode" placeholder="<?= _translate('Enter Sample ID'); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
 									</div>
 								</div>
 								<div class="col-xs-4 col-md-4">
@@ -212,7 +212,7 @@ foreach ($testReasonsResultDetails as $row) {
 										<select class="form-control " name="province" id="province" title="<?= _translate('Please choose state'); ?>" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDetails(this);">
 											<option value=""> <?= _translate('-- Select --'); ?> </option>
 											<?php foreach ($pdResult as $provinceName) { ?>
-												<option value="<?php echo $provinceName['geo_name'] . "##" . $provinceName['geo_code']; ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
+												<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
 											<?php } ?>
 										</select>
 									</div>
@@ -224,7 +224,7 @@ foreach ($testReasonsResultDetails as $row) {
 											<option value=""> <?= _translate('-- Select --'); ?>' </option>
 											<?php
 											foreach ($districtResult as $districtName) { ?>
-												<option value="<?php echo $districtName['facility_district']; ?>" <?php echo ($facilityResult[0]['facility_district'] == $districtName['facility_district']) ? "selected='selected'" : "" ?>><?php echo ($districtName['facility_district']); ?></option>
+												<option value="<?= _escapeRequestValue($districtName['facility_district']); ?>" <?php echo ($facilityResult[0]['facility_district'] == $districtName['facility_district']) ? "selected='selected'" : "" ?>><?php echo ($districtName['facility_district']); ?></option>
 											<?php
 											} ?>
 										</select>
@@ -241,7 +241,7 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="facilityCode"><?= _translate('Facility Code'); ?> </label>
-										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _translate('Clinic/Health Center Code'); ?>" title="<?= _translate('Please enter clinic/health center code'); ?>" value="<?php echo $facilityResult[0]['facility_code']; ?>" <?php echo $disable; ?>>
+										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _translate('Clinic/Health Center Code'); ?>" title="<?= _translate('Please enter clinic/health center code'); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>" <?php echo $disable; ?>>
 									</div>
 								</div>
 							</div>
@@ -292,7 +292,7 @@ foreach ($testReasonsResultDetails as $row) {
 									<select <?php echo $disable; ?> name="labId" id="labId" class="select2 form-control isRequired" title="Please choose lab" onchange="autoFillFocalDetails();setSampleDispatchDate();" style="width:100%;">
 										<option value="">-- Select --</option>
 										<?php foreach ($lResult as $labName) { ?>
-											<option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?php echo $labName['facility_id']; ?>" <?php echo ($labName['facility_id'] == $vlQueryInfo['lab_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
+											<option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo ($labName['facility_id'] == $vlQueryInfo['lab_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
 										<?php } ?>
 									</select>
 								</div>
@@ -300,7 +300,7 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="row">
 									<div class="col-md-3">
 										<label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-										<input <?php echo $disable; ?> name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" value="<?= $vlQueryInfo['lab_assigned_code']; ?>" <?php echo $labFieldDisabled; ?> onblur="checkNameValidation('form_vl','lab_assigned_code',this,'<?php echo "vl_sample_id##" . $vlQueryInfo['vl_sample_id']; ?>','<?= _translate('This Lab Assigned Code that you entered already exists. Try another Lab Assigned Code', true); ?>',null)">
+										<input <?php echo $disable; ?> name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _translate('Please enter Lab Assigned Code'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['lab_assigned_code']); ?>" <?php echo $labFieldDisabled; ?> onblur="checkNameValidation('form_vl','lab_assigned_code',this,'<?php echo "vl_sample_id##" . $vlQueryInfo['vl_sample_id']; ?>','<?= _translate('This Lab Assigned Code that you entered already exists. Try another Lab Assigned Code', true); ?>',null)">
 									</div>
 								</div>
 						</div>
@@ -314,24 +314,24 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="artNo"><?= _translate('ART (TRACNET) No.'); ?> <span class="mandatory">*</span></label>
-										<input type="text" name="artNo" id="artNo" class="form-control " placeholder="<?= _translate('Enter ART Number'); ?>" title="<?= _translate('Enter art number'); ?>" value="<?= ($vlQueryInfo['patient_art_no']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="artNo" id="artNo" class="form-control " placeholder="<?= _translate('Enter ART Number'); ?>" title="<?= _translate('Enter art number'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="dob"><?= _translate('Date of Birth'); ?> </label>
-										<input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="<?= _translate('Enter dob'); ?>" value="<?= ($vlQueryInfo['patient_dob']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="<?= _translate('Enter dob'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="ageInYears"><?= _translate('If DOB unknown, Age in Year'); ?> </label>
-										<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year'); ?>" title="<?= _translate('Enter age in years'); ?>" <?php echo $disable; ?> value="<?= ($vlQueryInfo['patient_age_in_years']); ?>" />
+										<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year'); ?>" title="<?= _translate('Enter age in years'); ?>" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
-										<label for="ageInMonths"><?= _translate('If Age < 1, Age in Month'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month'); ?>" title="<?= _translate('Enter age in months'); ?>" <?php echo $disable; ?> value="<?= ($vlQueryInfo['patient_age_in_months']); ?>" />
+										<label for="ageInMonths"><?= _translate('If Age < 1, Age in Month'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month'); ?>" title="<?= _translate('Enter age in months'); ?>" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -339,13 +339,13 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="patientFirstName"><?= _translate('Patient First Name'); ?> </label>
-										<input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="<?= _translate('Enter Patient Name'); ?>" title="<?= _translate('Enter patient name'); ?>" <?php echo $disable; ?> value="<?= $vlQueryInfo['patient_first_name'] ?>" />
+										<input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="<?= _translate('Enter Patient Name'); ?>" title="<?= _translate('Enter patient name'); ?>" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['patient_first_name']); ?>" />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="patientLastName"><?= _translate('Patient Last Name'); ?> </label>
-										<input type="text" name="patientLastName" id="patientLastName" value="<?= $vlQueryInfo['patient_last_name'] ?>" class="form-control" placeholder="<?= _translate('Enter Patient Last Name'); ?>" title="<?= _translate('Enter patient last name'); ?>" <?php echo $disable; ?> />
+										<input type="text" name="patientLastName" id="patientLastName" value="<?= _escapeRequestValue($vlQueryInfo['patient_last_name']); ?>" class="form-control" placeholder="<?= _translate('Enter Patient Last Name'); ?>" title="<?= _translate('Enter patient last name'); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-xs-3 col-md-3">
@@ -366,14 +366,14 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="healthInsuranceCode"><?= _translate('Universal Health Coverage'); ?></label>
-										<input type="text" name="healthInsuranceCode" id="healthInsuranceCode" value="<?= ($vlQueryInfo['health_insurance_code']); ?>" class="form-control" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" <?php echo $disable; ?> title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" />
+										<input type="text" name="healthInsuranceCode" id="healthInsuranceCode" value="<?= _escapeRequestValue($vlQueryInfo['health_insurance_code']); ?>" class="form-control" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" <?php echo $disable; ?> title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" />
 									</div>
 								</div>
 
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="patientPhoneNumber"><?= _translate('Phone Number'); ?></label>
-										<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="<?= _translate('Enter Phone Number'); ?>" title="<?= _translate('Enter phone number'); ?>" value="<?= ($vlQueryInfo['patient_mobile_number']); ?>" <?php echo $disable; ?> />
+										<input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="<?= _translate('Enter Phone Number'); ?>" title="<?= _translate('Enter phone number'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="row femaleSection" style="display:<?php echo ($vlQueryInfo['patient_gender'] == 'female') ? "" : "none" ?>" ;>
@@ -391,7 +391,7 @@ foreach ($testReasonsResultDetails as $row) {
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="patientPregnant"><?= _translate('If Yes, Number of weeks of pregnancy?'); ?> </label>
-											<input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" value="<?= ($vlQueryInfo['no_of_pregnancy_weeks']); ?>" title="<?= _translate('Number of weeks of pregnancy'); ?>" placeholder="<?= _translate('Number of weeks of pregnancy'); ?>">
+											<input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" value="<?= _escapeRequestValue($vlQueryInfo['no_of_pregnancy_weeks']); ?>" title="<?= _translate('Number of weeks of pregnancy'); ?>" placeholder="<?= _translate('Number of weeks of pregnancy'); ?>">
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
@@ -408,7 +408,7 @@ foreach ($testReasonsResultDetails as $row) {
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="patientPregnant"><?= _translate('If Yes, For how many weeks?'); ?> </label>
-											<input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" value="<?= ($vlQueryInfo['no_of_breastfeeding_weeks']); ?>" title="<?= _translate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _translate('Number of weeks of breastfeeding'); ?>">
+											<input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" value="<?= _escapeRequestValue($vlQueryInfo['no_of_breastfeeding_weeks']); ?>" title="<?= _translate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _translate('Number of weeks of breastfeeding'); ?>">
 										</div>
 									</div>
 								</div>
@@ -424,7 +424,7 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for=""><?= _translate('Date of Sample Collection'); ?> <span class="mandatory">*</span></label>
-										<input type="text" class="form-control " style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="Please select sample collection date" value="<?php echo $vlQueryInfo['sample_collection_date']; ?>" <?php echo $disable; ?>>
+										<input type="text" class="form-control " style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="Please select sample collection date" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" <?php echo $disable; ?>>
 									</div>
 								</div>
 
@@ -435,7 +435,7 @@ foreach ($testReasonsResultDetails as $row) {
 											<option value=""> <?= _translate('-- Select --'); ?> </option>
 											<?php
 											foreach ($sResult as $name) { ?>
-												<option value="<?php echo $name['sample_id']; ?>" <?php echo ($vlQueryInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : "" ?>><?= _translate($name['sample_name']); ?></option>
+												<option value="<?= _escapeRequestValue($name['sample_id']); ?>" <?php echo ($vlQueryInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : "" ?>><?= _translate($name['sample_name']); ?></option>
 											<?php
 											} ?>
 										</select>
@@ -445,13 +445,13 @@ foreach ($testReasonsResultDetails as $row) {
 									<div class="form-group">
 										<label for="reqClinician" class=""><?= _translate('Requesting Clinician Name'); ?></label>
 
-										<input type="text" class="form-control" id="reqClinician" name="reqClinician" value="<?= $vlQueryInfo['request_clinician_name']; ?>" placeholder="<?= _translate('Requesting Clinician name'); ?>" title="<?= _translate('Please enter request clinician'); ?>" <?php echo $disable; ?> />
+										<input type="text" class="form-control" id="reqClinician" name="reqClinician" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" placeholder="<?= _translate('Requesting Clinician name'); ?>" title="<?= _translate('Please enter request clinician'); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 								<div class="col-md-3">
 									<div class="form-group">
 										<label for="reqClinicianPhoneNumber" class=""><?= _translate('Contact Number'); ?> </label>
-										<input type="text" class="form-control forceNumeric" id="reqClinicianPhoneNumber" value="<?= $vlQueryInfo['request_clinician_phone_number']; ?>" name="reqClinicianPhoneNumber" maxlength="15" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" <?php echo $disable; ?> />
+										<input type="text" class="form-control forceNumeric" id="reqClinicianPhoneNumber" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" name="reqClinicianPhoneNumber" maxlength="15" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _translate('Please enter request clinician phone number'); ?>" <?php echo $disable; ?> />
 									</div>
 								</div>
 							</div>
@@ -465,7 +465,7 @@ foreach ($testReasonsResultDetails as $row) {
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for=""><?= _translate('Treatment Start Date'); ?></label>
-											<input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _translate('Treatment Start Date'); ?>" title="<?= _translate('Treatment Start Date'); ?>" value="<?php echo $vlQueryInfo['treatment_initiated_date']; ?>" <?php echo $disable; ?> style="width:100%;">
+											<input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _translate('Treatment Start Date'); ?>" title="<?= _translate('Treatment Start Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" <?php echo $disable; ?> style="width:100%;">
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
@@ -491,7 +491,7 @@ foreach ($testReasonsResultDetails as $row) {
 														foreach ($aResult as $regimen) {
 															if ($heading['headings'] == $regimen['headings']) {
 														?>
-																<option value="<?php echo $regimen['art_code']; ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
+																<option value="<?= _escapeRequestValue($regimen['art_code']); ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['current_regimen'] == $regimen['art_code']) ? "selected='selected'" : "" ?>><?php echo $regimen['art_code']; ?></option>
 														<?php
 															}
 														}
@@ -518,7 +518,7 @@ foreach ($testReasonsResultDetails as $row) {
 													<div class="form-group">
 														<div class="col-lg-12">
 															<label class="radio-inline">
-																<input type="radio" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $key || (isset($subTestReasons[$key]) && in_array($vlQueryInfo['reason_for_vl_testing'], array_keys($subTestReasons[$key])))) ? "checked='checked'" : ""; ?> class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?php echo $key; ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
+																<input type="radio" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $key || (isset($subTestReasons[$key]) && in_array($vlQueryInfo['reason_for_vl_testing'], array_keys($subTestReasons[$key])))) ? "checked='checked'" : ""; ?> class="isRequired" id="rmTesting<?php echo $key; ?>" name="reasonForVLTesting" value="<?= _escapeRequestValue($key); ?>" title="<?= _translate('Please check viral load indication testing type'); ?>" onclick="showTesting('rmTesting<?php echo $key; ?>', <?php echo $key; ?>);">
 																<strong><?= _translate($title); ?></strong>
 															</label>
 														</div>
@@ -530,7 +530,7 @@ foreach ($testReasonsResultDetails as $row) {
 													<div class="col-md-6">
 														<label class="col-lg-5 control-label"><?= _translate('Please specify other reasons'); ?></label>
 														<div class="col-lg-7">
-															<input type="text" value="<?php echo $vlQueryInfo['reason_for_vl_testing_other'] ?? null; ?>" class="form-control reasonfortest" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _translate('Please specify other test reason') ?>" title="<?= _translate('Please specify other test reason') ?>" />
+															<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other'] ?? null); ?>" class="form-control reasonfortest" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _translate('Please specify other test reason') ?>" title="<?= _translate('Please specify other test reason') ?>" />
 														</div>
 													</div>
 												</div>
@@ -543,7 +543,7 @@ foreach ($testReasonsResultDetails as $row) {
 															<select name="controlVlTestingType[<?php echo $key; ?>]" id="controlVlType" class="form-control reasonfortest" title="<?= _translate('Please choose a reason for VL testing'); ?>" onchange="checkreasonForVLTesting();">
 																<option value=""> <?= _translate("-- Select --"); ?> </option>
 																<?php foreach ($subTestReasons[$key] as $testReasonId => $row) { ?>
-																	<option value="<?php echo $testReasonId; ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $testReasonId) ? "selected='selected'" : ""; ?>><?php echo _translate($row); ?></option>
+																	<option value="<?= _escapeRequestValue($testReasonId); ?>" <?php echo ($vlQueryInfo['reason_for_vl_testing'] == $testReasonId) ? "selected='selected'" : ""; ?>><?php echo _translate($row); ?></option>
 																<?php } ?>
 															</select>
 														</div>
@@ -567,7 +567,7 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6">
 													<label for="cvNumber" class="col-lg-5 control-label"><?= _translate('CV Number'); ?> </label>
 													<div class="col-lg-7">
-														<input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _translate('Enter CV Number'); ?>" title="<?= _translate('Please enter CV Number'); ?>" value="<?= $vlQueryInfo['cv_number']; ?>" <?php echo $labFieldDisabled; ?>>
+														<input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _translate('Enter CV Number'); ?>" title="<?= _translate('Please enter CV Number'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['cv_number']); ?>" <?php echo $labFieldDisabled; ?>>
 													</div>
 												</div>
 
@@ -577,7 +577,7 @@ foreach ($testReasonsResultDetails as $row) {
 														<select name="testingPlatform" id="testingPlatform" class="form-control isRequired result-optional" title="<?= _translate('Please choose VL Testing Platform'); ?>" <?php echo $labFieldDisabled; ?> onchange="hivDetectionChange();">
 															<option value=""><?= _translate('-- Select --'); ?></option>
 															<?php foreach ($importResult as $mName) { ?>
-																<option value="<?php echo $mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']; ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?></option>
+																<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?></option>
 															<?php } ?>
 														</select>
 													</div>
@@ -588,13 +588,13 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="sampleReceivedDate"><?= _translate('Date Sample Received at Testing Lab'); ?><span class="mandatory">*</span> </label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate('Sample Received Date'); ?>" value="<?php echo $vlQueryInfo['sample_received_at_lab_datetime']; ?>" title="<?= _translate('Please select sample received date'); ?>" <?php echo $labFieldDisabled; ?> />
+														<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate('Sample Received Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" title="<?= _translate('Please select sample received date'); ?>" <?php echo $labFieldDisabled; ?> />
 													</div>
 												</div>
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="sampleTestingDateAtLab"><?= _translate('Sample Testing Date'); ?> <span class="mandatory">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate('Sample Testing Date'); ?>" value="<?php echo $vlQueryInfo['sample_tested_datetime']; ?>" title="<?= _translate('Please select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
+														<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate('Sample Testing Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" title="<?= _translate('Please select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
 													</div>
 												</div>
 
@@ -622,7 +622,7 @@ foreach ($testReasonsResultDetails as $row) {
 																	<?php foreach ($rejectionResult as $reject) {
 																		if ($type['rejection_type'] == $reject['rejection_type']) {
 																	?>
-																			<option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>> <?= $reject['rejection_reason_name']; ?></option>
+																			<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($vlQueryInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>> <?= $reject['rejection_reason_name']; ?></option>
 																	<?php }
 																	} ?>
 																</optgroup>
@@ -642,7 +642,7 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6 vlResult">
 													<label class="col-lg-5 control-label" for="vlResult"><?= _translate('Viral Load Result (copies/mL)'); ?> </label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _translate('Viral Load Result'); ?>" title="<?= _translate('Please enter viral load result'); ?>" value="<?= ($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" <?= (empty($vlQueryInfo['vl_test_platform']) && trim((string) $vlQueryInfo['result']) === '') ? 'disabled' : ''; ?> />
+														<input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _translate('Viral Load Result'); ?>" title="<?= _translate('Please enter viral load result'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" <?= (empty($vlQueryInfo['vl_test_platform']) && trim((string) $vlQueryInfo['result']) === '') ? 'disabled' : ''; ?> />
 														<datalist id="possibleVlResults">
 
 														</datalist>
@@ -659,7 +659,7 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="reviewedOn"><?= _translate('Reviewed On'); ?> <span class="mandatory">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" name="reviewedOn" id="reviewedOn" value="<?php echo $vlQueryInfo['result_reviewed_datetime']; ?>" class="dateTime form-control" placeholder="<?= _translate('Reviewed on'); ?>" title="<?= _translate('Please enter the Reviewed on'); ?>" />
+														<input type="text" name="reviewedOn" id="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" class="dateTime form-control" placeholder="<?= _translate('Reviewed on'); ?>" title="<?= _translate('Please enter the Reviewed on'); ?>" />
 													</div>
 												</div>
 												<div class="col-md-6">
@@ -675,7 +675,7 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="approvedOnDateTime"><?= _translate('Approved On'); ?> <span class="mandatory">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?php echo $vlQueryInfo['result_approved_datetime']; ?>" class="dateTime form-control" placeholder="Approved on" title="Please enter the approved on date" />
+														<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="dateTime form-control" placeholder="Approved on" title="Please enter the approved on date" />
 													</div>
 												</div>
 												<div class="col-md-6">
@@ -695,7 +695,7 @@ foreach ($testReasonsResultDetails as $row) {
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="resultDispatchedOn"><?= _translate('Date Results Dispatched'); ?><span class="mandatory">*</span> </label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _translate('Result Dispatched Date'); ?>" value="<?php echo $vlQueryInfo['result_dispatched_datetime']; ?>" title="<?= _translate('Please select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
+														<input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _translate('Result Dispatched Date'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_dispatched_datetime']); ?>" title="<?= _translate('Please select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
 													</div>
 												</div>
 												<div class="col-md-6">
@@ -720,10 +720,10 @@ foreach ($testReasonsResultDetails as $row) {
 						</div>
 						<div class="box-footer">
 							<input type="hidden" name="revised" id="revised" value="no" />
-							<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= ($vlQueryInfo['vl_sample_id']); ?>" />
+							<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
 							<input type="hidden" name="reasonForResultChangesHistory" id="reasonForResultChangesHistory" value="<?php echo base64_encode((string) $vlQueryInfo['reason_for_result_changes']); ?>" />
-							<input type="hidden" name="sampleCode" id="sampleCode" value="<?= ($vlQueryInfo['sample_code']); ?>" />
-							<input type="hidden" name="artNo" id="artNo" value="<?= ($vlQueryInfo['patient_art_no']); ?>" />
+							<input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
+							<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 							<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _translate('Save'); ?></a>&nbsp;
 							<a href="vlTestResult.php" class="btn btn-default"> <?= _translate('Cancel'); ?></a>
 						</div>

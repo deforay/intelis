@@ -137,7 +137,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     </tr>
                                     <tr>
                                         <th scope="row"><?= _translate('Requesting Clinician Name'); ?></th>
-                                        <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="Please enter request clinician" value="<?php echo $eidInfo['clinician_name']; ?>" /></td>
+                                        <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="Please enter request clinician" value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" /></td>
                                         <th scope="row">Requesting Officer</th>
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorName" id="sampleRequestorName" placeholder="Requesting Officer" />
@@ -433,7 +433,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <select class="form-control" name="rapidTestResult" id="rapidTestResult">
                                                 <option value=''> -- Select -- </option>
                                                 <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                    <option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?> </option>
+                                                    <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
                                                 <?php } ?>
 
                                             </select>
@@ -542,7 +542,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <select class="form-control" name="result" id="result">
                                                     <option value=''> -- Select -- </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                        <option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?> </option>
+                                                        <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
                                                     <?php } ?>
                                                 </select>
                                             </td>
@@ -587,7 +587,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <select class="form-control" name="test1Result" id="test1Result">
                                                     <option value=''> -- Select -- </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                        <option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?> </option>
+                                                        <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
                                                     <?php } ?>
                                                 </select>
                                             </td>
@@ -641,7 +641,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <select class="form-control" name="test2Result" id="test2Result">
                                                     <option value=''> -- Select -- </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                        <option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?> </option>
+                                                        <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
                                                     <?php } ?>
                                                 </select>
                                             </td>
@@ -703,13 +703,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                     <!-- /.box-body -->
                     <div class="box-footer">
                         <?php if (isset($arr['eid_sample_code'])) { ?>
-                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                            <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                         <?php } ?>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
                         <input type="hidden" name="formId" id="formId" value="5" />
                         <input type="hidden" name="eidSampleId" id="eidSampleId" value="" />
-                        <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?php echo $arr['sample_code']; ?>" />
+                        <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                         <input type="hidden" name="provinceId" id="provinceId" />
                         <a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
                     </div>

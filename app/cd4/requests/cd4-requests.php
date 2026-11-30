@@ -160,7 +160,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 										<?php echo _translate("-- Select --"); ?>
 									</option>
 									<?php foreach ($sResult as $type) { ?>
-											<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?>
+											<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?>
 											</option>
 									<?php } ?>
 								</select>
@@ -219,7 +219,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								<select name="status" id="status" class="form-control" multiple="multiple"
 									title="<?php echo _translate('Please choose status'); ?>">
 									<?php foreach ($sampleStatusData as $sample) { ?>
-											<option value="<?= $sample['status_id']; ?>"><?= $sample['status_name'] ?></option>
+											<option value="<?= _escapeRequestValue($sample['status_id']); ?>"><?= $sample['status_name'] ?></option>
 									<?php } ?>
 								</select>
 							</td>
@@ -512,7 +512,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								if (!$general->isStandaloneInstance()) {
 									$i = 1; ?>
 										<div class="col-md-3">
-											<input type="checkbox" onclick="fnShowHide(this.value);" value="<?php echo $i; ?>"
+											<input type="checkbox" onclick="fnShowHide(this.value);" value="<?= _escapeRequestValue($i); ?>"
 												id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code"
 												class="showhideCheckBox" /> <label
 												for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>

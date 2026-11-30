@@ -65,11 +65,11 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         class="col-lg-4 control-label"><?php echo _translate("QC Code"); ?><span
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" value="<?php echo $code['code']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($code['code']); ?>"
                                             class="form-control isRequired" id="qcCode" name="qcCode"
                                             placeholder="<?php echo _translate('QC Code'); ?>"
                                             title="<?php echo _translate('Please enter QC Code'); ?>" readonly />
-                                        <input type="hidden" value="<?php echo $code['key']; ?>" id="qcKey"
+                                        <input type="hidden" value="<?= _escapeRequestValue($code['key']); ?>" id="qcKey"
                                             name="qcKey" />
                                     </div>
                                 </div>

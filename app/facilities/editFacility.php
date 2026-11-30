@@ -203,7 +203,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control isRequired" id="facilityName"
 											name="facilityName" placeholder="<?php echo _translate('Facility Name'); ?>"
 											title="<?php echo _translate('Please enter facility name'); ?>"
-											value="<?= ((string) $facilityInfo['facility_name']); ?>"
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_name']); ?>"
 											onblur="checkFacilityNameInArea()" />
 										<input type="hidden" class="form-control isRequired" id="facilityId"
 											name="facilityId"
@@ -220,7 +220,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control" id="facilityCode" name="facilityCode"
 											placeholder="<?php echo _translate('Facility Code'); ?>"
 											title="<?php echo _translate('Please enter facility code'); ?>"
-											value="<?= ((string) $facilityInfo['facility_code']); ?>" autocomplete="off" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_code']); ?>" autocomplete="off" />
 										<small id="facilityCodeMsg" class="form-text text-muted"></small>
 									</div>
 								</div>
@@ -235,7 +235,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="otherId" name="otherId"
 											placeholder="<?php echo _translate('Other/External Code'); ?>"
-											value="<?= ((string) $facilityInfo['other_id']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['other_id']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -253,7 +253,7 @@ if ($showInterfaceConnections) {
 											$k = 10;
 											foreach ($fResult as $type) { ?>
 												<option data-disable="<?php echo $k; ?>"
-													value="<?= ((string) $type['facility_type_id']); ?>" <?php echo ($facilityInfo['facility_type'] == $type['facility_type_id']) ? "selected='selected'" : "" ?>>
+													value="<?= _escapeRequestValue((string) $type['facility_type_id']); ?>" <?php echo ($facilityInfo['facility_type'] == $type['facility_type_id']) ? "selected='selected'" : "" ?>>
 													<?php echo _translate((string) $type['facility_type_name']); ?>
 												</option>
 												<?php
@@ -273,7 +273,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="email" name="email"
 											placeholder="e.g. email1@gmail.com,email2@gmail.com"
-											value="<?= ((string) $facilityInfo['facility_emails']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_emails']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -312,7 +312,7 @@ if ($showInterfaceConnections) {
 										?>
 										<input type="text" class="form-control" id="testingPoints" name="testingPoints"
 											placeholder="<?php echo _translate('eg. VCT, PMTCT'); ?>"
-											value="<?= $testingPoints ?>" />
+											value="<?= _escapeRequestValue($testingPoints); ?>" />
 									</div>
 								</div>
 							</div>
@@ -340,7 +340,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo"
 											placeholder="<?php echo _translate('Phone Number'); ?>"
-											value="<?= ((string) $facilityInfo['facility_mobile_numbers']); ?>"
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_mobile_numbers']); ?>"
 											onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,'<?php echo "facility_id##" . $facilityInfo['facility_id']; ?>','<?php echo _translate("The mobile no that you entered already exists.Enter another mobile no."); ?>',null)" />
 									</div>
 								</div>
@@ -362,10 +362,10 @@ if ($showInterfaceConnections) {
 												title="<?php echo _translate('Please enter province/state'); ?>"
 												style="margin-top:4px;display:none;" />
 											<input type="hidden" name="state" id="state"
-												value="<?= ((string) $facilityInfo['facility_state']); ?>" />
+												value="<?= _escapeRequestValue((string) $facilityInfo['facility_state']); ?>" />
 										<?php }
 										if ((!isset($facilityInfo['facility_state_id']) || $facilityInfo['facility_state_id'] == "") && (isset($facilityInfo['facility_state']) || $facilityInfo['facility_state'] != "")) { ?>
-											<input type="text" value="<?= ((string) $facilityInfo['facility_state']); ?>"
+											<input type="text" value="<?= _escapeRequestValue((string) $facilityInfo['facility_state']); ?>"
 												class="form-control isRequired" name="oldState" id="oldState"
 												placeholder="<?php echo _translate('Enter Province/State'); ?>"
 												title="<?php echo _translate('Please enter province/state'); ?>" />
@@ -393,9 +393,9 @@ if ($showInterfaceConnections) {
 											title="<?php echo _translate('Please enter District/County'); ?>"
 											style="margin-top:4px;display:none;" />
 										<input type="hidden" id="district" name="district"
-											value="<?= ((string) $facilityInfo['facility_district']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_district']); ?>" />
 										<?php if ((!isset($facilityInfo['facility_district_id']) || $facilityInfo['facility_district_id'] == "") && (isset($facilityInfo['facility_district']) || $facilityInfo['facility_district'] != "")) { ?>
-											<input type="text" value="<?= ((string) $facilityInfo['facility_district']); ?>"
+											<input type="text" value="<?= _escapeRequestValue((string) $facilityInfo['facility_district']); ?>"
 												class="form-control isRequired" name="oldDistrict" id="oldDistrict"
 												placeholder="<?php echo _translate('Enter District/County'); ?>"
 												title="<?php echo _translate('Please enter district/county'); ?>" />
@@ -411,7 +411,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control" id="hubName" name="hubName"
 											placeholder="<?php echo _translate('Hub Name'); ?>"
 											title="<?php echo _translate('Please enter hub name'); ?>"
-											value="<?= ((string) $facilityInfo['facility_hub_name']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['facility_hub_name']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -436,7 +436,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="country" name="country"
 											placeholder="<?php echo _translate('Country'); ?>"
-											value="<?= ((string) $facilityInfo['country']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['country']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -451,7 +451,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control forceNumeric" id="latitude"
 											name="latitude" placeholder="<?php echo _translate('Latitude'); ?>"
 											title="<?php echo _translate('Please enter latitude'); ?>"
-											value="<?= ((string) $facilityInfo['latitude']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['latitude']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -464,7 +464,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control forceNumeric" id="longitude"
 											name="longitude" placeholder="<?php echo _translate('Longitude'); ?>"
 											title="<?php echo _translate('Please enter longitude'); ?>"
-											value="<?= ((string) $facilityInfo['longitude']); ?>" />
+											value="<?= _escapeRequestValue((string) $facilityInfo['longitude']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -574,7 +574,7 @@ if ($showInterfaceConnections) {
 											<?php } ?>
 											<?php foreach ($reportFormats['vl'] as $key => $value) {
 												foreach ($value as $k => $v) { ?>
-													<option value="<?php echo $k; ?>" <?php echo (!empty($formats) && $formats['vl'] == $k) ? "selected='selected'" : ""; ?>><?php echo ($v); ?>
+													<option value="<?= _escapeRequestValue($k); ?>" <?php echo (!empty($formats) && $formats['vl'] == $k) ? "selected='selected'" : ""; ?>><?php echo ($v); ?>
 													</option>
 													<?php
 												}
@@ -599,7 +599,7 @@ if ($showInterfaceConnections) {
 											<?php } ?>
 											<?php foreach ($reportFormats['eid'] as $key => $value) { ?>
 												<?php foreach ($value as $k => $v) { ?>
-													<option value="<?php echo $k; ?>" <?php echo (!empty($formats) && $formats['eid'] == $k) ? "selected='selected'" : ""; ?>><?php echo ($v); ?>
+													<option value="<?= _escapeRequestValue($k); ?>" <?php echo (!empty($formats) && $formats['eid'] == $k) ? "selected='selected'" : ""; ?>><?php echo ($v); ?>
 													</option>
 												<?php }
 											} ?>
@@ -623,7 +623,7 @@ if ($showInterfaceConnections) {
 											<?php } ?>
 											<?php foreach ($reportFormats['covid19'] as $key => $value) {
 												foreach ($value as $k => $v) { ?>
-													<option value="<?php echo $k; ?>" <?php echo (!empty($formats) && $formats['covid19'] == $k) ? "selected='selected'" : ""; ?>>
+													<option value="<?= _escapeRequestValue($k); ?>" <?php echo (!empty($formats) && $formats['covid19'] == $k) ? "selected='selected'" : ""; ?>>
 														<?php echo ($v); ?>
 													</option>
 												<?php }
@@ -647,7 +647,7 @@ if ($showInterfaceConnections) {
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 											<?php } ?>
 											<?php foreach ($reportFormats['hepatitis'] as $key => $value) { ?>
-												<option value="<?php echo $key; ?>" <?php echo (!empty($formats) && $formats['hepatitis'] == $key) ? "selected='selected'" : ""; ?>>
+												<option value="<?= _escapeRequestValue($key); ?>" <?php echo (!empty($formats) && $formats['hepatitis'] == $key) ? "selected='selected'" : ""; ?>>
 													<?php echo ($value); ?>
 												</option>
 											<?php } ?>
@@ -670,7 +670,7 @@ if ($showInterfaceConnections) {
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 											<?php } ?>
 											<?php foreach ($reportFormats['tb'] as $key => $value) { ?>
-												<option value="<?php echo $key; ?>" <?php echo (!empty($formats) && $formats['tb'] == $key) ? "selected='selected'" : ""; ?>>
+												<option value="<?= _escapeRequestValue($key); ?>" <?php echo (!empty($formats) && $formats['tb'] == $key) ? "selected='selected'" : ""; ?>>
 													<?php echo ($value); ?>
 												</option>
 											<?php } ?>
@@ -731,7 +731,7 @@ if ($showInterfaceConnections) {
 									<input type="text" class="form-control " id="headerText" name="headerText"
 										placeholder="<?php echo _translate('Header Text'); ?>"
 										title="<?php echo _translate('Please enter header text'); ?>"
-										value="<?= ((string) $facilityInfo['header_text']); ?>" />
+										value="<?= _escapeRequestValue((string) $facilityInfo['header_text']); ?>" />
 								</div>
 							</div>
 						</div>
@@ -855,14 +855,14 @@ if ($showInterfaceConnections) {
 										<tr>
 											<td style="vertical-align:middle;width:15%;"><input type="hidden" name="signId[]"
 													id="signId<?php echo ($key + 1); ?>"
-													value="<?php echo $row['signatory_id'] ?>" /><input
-													value="<?php echo $row['name_of_signatory'] ?>" type="text"
+													value="<?= _escapeRequestValue($row['signatory_id']); ?>" /><input
+													value="<?= _escapeRequestValue($row['name_of_signatory']); ?>" type="text"
 													class="form-control" name="signName[]"
 													id="signName<?php echo ($key + 1); ?>"
 													placeholder="<?php echo _translate('Name'); ?>"
 													title="<?php echo _translate('Please enter the name'); ?>"></td>
 											<td style="vertical-align:middle;width:10%;"><input
-													value="<?php echo $row['designation'] ?>" type="text" class="form-control"
+													value="<?= _escapeRequestValue($row['designation']); ?>" type="text" class="form-control"
 													name="designation[]" id="designation<?php echo ($key + 1); ?>"
 													placeholder="<?php echo _translate('Designation'); ?>"
 													title="<?php echo _translate('Please enter the Designation'); ?>"></td>
@@ -902,7 +902,7 @@ if ($showInterfaceConnections) {
 												</select>
 											</td>
 											<td style="vertical-align:middle;width:5%;"><input
-													value="<?php echo $row['display_order'] ?>" type="number"
+													value="<?= _escapeRequestValue($row['display_order']); ?>" type="number"
 													class="form-control" name="sortOrder[]" id="sortOrder<?= $key + 1; ?>"
 													placeholder="<?php echo _translate('Display Order'); ?>"
 													title="<?php echo _translate('Please enter the Display Order'); ?>"></td>
@@ -1059,7 +1059,7 @@ if ($showInterfaceConnections) {
 																	class="icon-trash"></i> Remove</a>
 															<input type="hidden" name="deleteTemplate[<?php echo ($n - 1); ?>]"
 																id="deleteTemplate<?php echo $n; ?>" />
-															<input type="hidden" value="<?php echo $file->file; ?>"
+															<input type="hidden" value="<?= _escapeRequestValue($file->file); ?>"
 																name="oldTemplate[<?php echo ($n - 1); ?>]"
 																id="oldTemplate<?php echo $n; ?>" />
 														</div>
@@ -1070,7 +1070,7 @@ if ($showInterfaceConnections) {
 														title="<?php echo _translate('Please upload PDF file'); ?>">
 												</td>
 												<td>
-													<input value="<?php echo $file->mtop; ?>" type="text" class="form-control"
+													<input value="<?= _escapeRequestValue($file->mtop); ?>" type="text" class="form-control"
 														name="headerMargin[<?php echo ($n - 1); ?>]"
 														id="headerMargin<?php echo $n; ?>"
 														placeholder="<?php echo _translate('Top margin'); ?>"

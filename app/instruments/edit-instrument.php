@@ -182,7 +182,7 @@ $activeTests = TestsService::getActiveTests();
 											name="configurationName"
 											placeholder="<?php echo _translate('eg. Roche or Abbott'); ?>"
 											title="<?php echo _translate('Please enter instrument name'); ?>"
-											value="<?php echo $sInfo['machine_name']; ?>"
+											value="<?= _escapeRequestValue($sInfo['machine_name']); ?>"
 											onblur="checkNameValidation('instruments','machine_name',this,'<?php echo "instrument_id##" . $sInfo['instrument_id']; ?>','<?php echo _jsTranslate('This instrument name already exists.Try another name'); ?>',null);" />
 									</div>
 								</div>
@@ -255,7 +255,7 @@ $activeTests = TestsService::getActiveTests();
 											<option value=""><?php echo _translate("Select Test Types"); ?></option>
 
 											<?php foreach ($activeTests as $testType) { ?>
-												<option value="<?= $testType; ?>" <?php echo (in_array($testType, $sInfo['supported_tests'])) ? "selected='selected'" : ''; ?>>
+												<option value="<?= _escapeRequestValue($testType); ?>" <?php echo (in_array($testType, $sInfo['supported_tests'])) ? "selected='selected'" : ''; ?>>
 													<?php echo TestsService::getTestName($testType); ?></option>
 											<?php } ?>
 										</select>
@@ -270,7 +270,7 @@ $activeTests = TestsService::getActiveTests();
 										<?= _translate("Instrument File Name"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<!--<input type="text" class="form-control isRequired" id="configurationFile" name="configurationFile" placeholder="<?php echo _translate('eg. roche.php or abbott.php'); ?>" title="<?php echo _translate('Please enter file name'); ?>" value="<?php echo $sInfo['import_machine_file_name']; ?>" />-->
+										<!--<input type="text" class="form-control isRequired" id="configurationFile" name="configurationFile" placeholder="<?php echo _translate('eg. roche.php or abbott.php'); ?>" title="<?php echo _translate('Please enter file name'); ?>" value="<?= _escapeRequestValue($sInfo['import_machine_file_name']); ?>" />-->
 										<select name="configurationFile" id="configurationFile"
 											class="form-control select2">
 											<option value=""><?php echo _translate('Select File'); ?></option>
@@ -283,7 +283,7 @@ $activeTests = TestsService::getActiveTests();
 												<?php
 											}
 											foreach ($fileList as $fileName) { ?>
-												<option value="<?= $fileName; ?>" <?php if ($sInfo['import_machine_file_name'] == $fileName) {
+												<option value="<?= _escapeRequestValue($fileName); ?>" <?php if ($sInfo['import_machine_file_name'] == $fileName) {
 													  echo "selected='selected'";
 												  } ?>><?= $fileName; ?></option>
 												<?php
@@ -303,7 +303,7 @@ $activeTests = TestsService::getActiveTests();
 										<input type="text" class="form-control forceNumeric" id="lowerLimit"
 											name="lowerLimit" placeholder="<?php echo _translate('eg. 20'); ?>"
 											title="<?php echo _translate('Please enter lower limit'); ?>"
-											value="<?php echo $sInfo['lower_limit']; ?>" />
+											value="<?= _escapeRequestValue($sInfo['lower_limit']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -318,7 +318,7 @@ $activeTests = TestsService::getActiveTests();
 										<input type="text" class="form-control forceNumeric" id="higherLimit"
 											name="higherLimit" placeholder="<?php echo _translate('eg. 10000000'); ?>"
 											title="<?php echo _translate('Please enter lower limit'); ?>"
-											value="<?php echo $sInfo['higher_limit']; ?>" />
+											value="<?= _escapeRequestValue($sInfo['higher_limit']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -335,7 +335,7 @@ $activeTests = TestsService::getActiveTests();
 											id="maxNOfSamplesInBatch" name="maxNOfSamplesInBatch"
 											placeholder="<?php echo _translate('Max. no of samples'); ?>"
 											title="<?php echo _translate('Please enter max no of samples in a row'); ?>"
-											value="<?php echo $sInfo['max_no_of_samples_in_a_batch']; ?>" />
+											value="<?= _escapeRequestValue($sInfo['max_no_of_samples_in_a_batch']); ?>" />
 									</div>
 								</div>
 							</div>
@@ -618,20 +618,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="vl" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['vl']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['vl']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in vl'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in vl'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['vl']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['vl']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in vl'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in vl'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['vl']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['vl']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in vl'); ?>"
@@ -646,20 +646,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="eid" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['eid']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['eid']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in eid'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in eid'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['eid']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['eid']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in eid'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in eid'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['eid']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['eid']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in eid'); ?>"
@@ -674,20 +674,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="covid-19" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['covid-19']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['covid-19']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in covid-19'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['covid-19']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['covid-19']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in covid-19'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['covid-19']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['covid-19']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in covid-19'); ?>"
@@ -702,20 +702,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="hepatitis" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['hepatitis']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['hepatitis']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in hepatitis'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in hepatitis'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['hepatitis']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['hepatitis']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in hepatitis'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in hepatitis'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['hepatitis']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['hepatitis']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in hepatitis'); ?>"
@@ -730,20 +730,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="tb" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['tb']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['tb']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in TB'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in TB'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['tb']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['tb']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in TB'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in TB'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['tb']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['tb']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in TB'); ?>"
@@ -758,20 +758,20 @@ $activeTests = TestsService::getActiveTests();
 														id="testType1" value="cd4" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['cd4']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['cd4']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in CD4'); ?>"
 														title="<?php echo _translate('Please enter No of In-House Controls in CD4'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['cd4']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['cd4']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in CD4'); ?>"
 														title="<?php echo _translate('Please enter No of Manufacturer Controls in CD4'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['cd4']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['cd4']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in CD4'); ?>"
@@ -786,20 +786,20 @@ $activeTests = TestsService::getActiveTests();
 														name="testType[]" id="testType1" value="generic-tests" />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['generic-tests']['noHouseCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['generic-tests']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder='<?php echo _htmlTranslate("No of In-House Controls in Other Lab Tests"); ?>'
 														title='<?php echo _htmlTranslate("Please enter No of In-House Controls in Other Lab Tests"); ?>' />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['generic-tests']['noManufacturerCtrl']; ?>"
+														value="<?= _escapeRequestValue($configControl['generic-tests']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in Other Lab Tests"); ?>'
 														title='<?php echo _htmlTranslate("Please enter No of Manufacturer Controls in Other Lab Tests"); ?>' />
 												</td>
 												<td><input type="text"
-														value="<?php echo $configControl['generic-tests']['noCalibrators']; ?>"
+														value="<?= _escapeRequestValue($configControl['generic-tests']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder='<?php echo _htmlTranslate("No of Calibrators in Other Lab Tests"); ?>'
@@ -854,13 +854,13 @@ $activeTests = TestsService::getActiveTests();
 											<tr>
 												<td>
 													<input type="hidden" name="configMachineId[]"
-														value="<?php echo $machine['config_machine_id']; ?>" />
+														value="<?= _escapeRequestValue($machine['config_machine_id']); ?>" />
 													<input type="text" name="configMachineName[]"
 														id="configMachineName<?php echo $i; ?>"
 														class="form-control configMachineName isRequired"
 														placeholder="<?= _translate('Machine Name'); ?>"
 														title="<?= _translate('Please enter machine name'); ?>"
-														value="<?php echo $machine['config_machine_name']; ?>"
+														value="<?= _escapeRequestValue($machine['config_machine_name']); ?>"
 														onblur="checkDuplication(this, 'configMachineName');" ; />
 												</td>
 												<td class="smart-date-cell">
@@ -876,7 +876,7 @@ $activeTests = TestsService::getActiveTests();
 															data-hidden-field="dateFormat<?php echo $i; ?>"
 															data-manual-input="manualFormatInput<?php echo $i; ?>"
 															data-row-id="<?php echo $i; ?>" data-default-format="d/m/Y H:i"
-															value="<?php echo $machine['date_format'] ?: ''; ?>" />
+															value="<?= _escapeRequestValue($machine['date_format'] ?: ''); ?>" />
 														<small style="color: #666; font-size: 11px;">💡
 															<?= _translate("Enter any date from your instrument to auto-detect format"); ?></small>
 													</div>
@@ -887,7 +887,7 @@ $activeTests = TestsService::getActiveTests();
 
 													<!-- Hidden field to store selected format (this is what gets submitted) -->
 													<input type="hidden" name="dateFormat[]" id="dateFormat<?php echo $i; ?>"
-														value="<?php echo $machine['date_format'] ?: 'd/m/Y H:i'; ?>" />
+														value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>" />
 
 													<!-- Manual Format Input (hidden by default) -->
 													<div id="manualFormatInput<?php echo $i; ?>"
@@ -907,7 +907,7 @@ $activeTests = TestsService::getActiveTests();
 														<?php
 														foreach ($fileList as $fileName) {
 															?>
-															<option value="<?= $fileName; ?>" <?php if ($machine['file_name'] == $fileName) {
+															<option value="<?= _escapeRequestValue($fileName); ?>" <?php if ($machine['file_name'] == $fileName) {
 																  echo "selected='selected'";
 															  } ?>><?= $fileName; ?></option>
 															<?php
@@ -924,7 +924,7 @@ $activeTests = TestsService::getActiveTests();
 													<div class="latLong<?php echo $i; ?> " style="<?php echo $style; ?>">
 														<div class="col-md-4">
 															<input type="text" name="latitude[]" id="latitude<?php echo $i; ?>"
-																value="<?php echo $machine['latitude']; ?>"
+																value="<?= _escapeRequestValue($machine['latitude']); ?>"
 																class="form-control "
 																placeholder="<?= _translate('Latitude'); ?>"
 																data-placement="bottom"
@@ -933,7 +933,7 @@ $activeTests = TestsService::getActiveTests();
 														<div class="col-md-4">
 															<input type="text" name="longitude[]"
 																id="longitude<?php echo $i; ?>"
-																value="<?php echo $machine['longitude']; ?>"
+																value="<?= _escapeRequestValue($machine['longitude']); ?>"
 																class="form-control "
 																placeholder="<?= _translate('Longitude'); ?>"
 																data-placement="bottom"
@@ -999,7 +999,7 @@ $activeTests = TestsService::getActiveTests();
 													<?php
 													foreach ($fileList as $fileName) {
 														?>
-														<option value="<?= $fileName; ?>"><?= $fileName; ?></option>
+														<option value="<?= _escapeRequestValue($fileName); ?>"><?= $fileName; ?></option>
 														<?php
 													}
 													?>

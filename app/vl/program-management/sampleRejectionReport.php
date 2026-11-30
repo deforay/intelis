@@ -94,7 +94,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 									</option>
 									<?php
 									foreach ($sResult as $type) { ?>
-										<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?>
+										<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?>
 										</option>
 									<?php
 									} ?>

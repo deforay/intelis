@@ -110,7 +110,7 @@ $result = $db->rawQuery($query);
         foreach ($result as $sample) {
           if (trim((string) $sample['sample_code']) !== '') {
             ?>
-            <option value="<?php echo $sample['cd4_id']; ?>">
+            <option value="<?= _escapeRequestValue($sample['cd4_id']); ?>">
               <?= ($sample['sample_code']) . " - " . ($sample['facility_name']); ?></option>
             <?php
           }

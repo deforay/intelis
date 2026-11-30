@@ -117,7 +117,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                         <?php
                         foreach ($fResult as $type) {
                           ?>
-                          <option value="<?php echo $type['facility_type_id']; ?>">
+                          <option value="<?= _escapeRequestValue($type['facility_type_id']); ?>">
                             <?php echo ($type['facility_type_name']); ?></option>
                           <?php
                         }
@@ -175,7 +175,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                       <?php
                       foreach ($pResult as $province) {
                         ?>
-                        <option value="<?php echo $province['geo_name']; ?>"><?php echo $province['geo_name']; ?></option>
+                        <option value="<?= _escapeRequestValue($province['geo_name']); ?>"><?php echo $province['geo_name']; ?></option>
                         <?php
                       }
                       ?>

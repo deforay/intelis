@@ -124,7 +124,7 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 
 									<tr>
 										<td><input type="radio" id="patient<?php echo $patient['covid19_id']; ?>"
-												name="patient" value='<?php echo $patientDetails; ?>'
+												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
 											<?= $patient['patient_id']; ?>

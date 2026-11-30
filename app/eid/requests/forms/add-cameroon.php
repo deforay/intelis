@@ -118,7 +118,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 onchange="getfacilityProvinceDetails(this),fillFacilityDetails();">
                                                 <option value=""> <?= _translate('-- Select --'); ?> </option>
                                                 <?php foreach ($healthFacilitiesAllColumns as $hFacility) { ?>
-                                                    <option value="<?php echo $hFacility['facility_id']; ?>"
+                                                    <option value="<?= _escapeRequestValue($hFacility['facility_id']); ?>"
                                                         data-code="<?php echo $hFacility['facility_code']; ?>" <?php echo (isset($_SESSION['eidData']['facility_id']) && $_SESSION['eidData']['facility_id'] == $hFacility['facility_id']) ? 'selected="selected"' : ''; ?>>
                                                         <?php echo $hFacility['facility_name']; ?>
                                                     </option>
@@ -464,7 +464,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         </th>
                                         <td style="width:30% !important">
                                             <input type="text"
-                                                value="<?php echo $_SESSION['eidData']['date_of_weaning']; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['date_of_weaning']); ?>"
                                                 class="form-control date" name="dateOfWeaning" id="dateOfWeaning"
                                                 title="<?= _translate('Enter date of weaning'); ?>"
                                                 placeholder="<?= _translate('Enter date of weaning'); ?>" />
@@ -559,7 +559,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Age (months) breastfeeding stopped'); ?> </th>
                                         <td>
                                             <input type="number"
-                                                value="<?php echo $_SESSION['eidData']['age_breastfeeding_stopped_in_months'] ?? ''; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['age_breastfeeding_stopped_in_months'] ?? ''); ?>"
                                                 class="form-control" style="max-width:200px;display:inline;"
                                                 placeholder="<?= _translate('Age (months) breastfeeding stopped'); ?>"
                                                 type="text" name="ageBreastfeedingStopped"
@@ -571,7 +571,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Requesting Clinician Name'); ?> <i
                                                 class="fa fa-pen-to-square" aria-hidden="true"></i></th>
                                         <td> <select
-                                                value="<?php echo $_SESSION['eidData']['clinician_name'] ?? null; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['clinician_name'] ?? null); ?>"
                                                 class="form-control editableSelectClinician" id="clinicianName"
                                                 name="clinicianName"
                                                 placeholder="<?= _translate('Requesting Clinician Name'); ?>"
@@ -623,13 +623,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <?= _translate('Results'); ?><br><br>
                                             <input type="text" class="form-control input-sm"
-                                                value="<?php echo $_SESSION['eidData']['pcr_1_test_result']; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['pcr_1_test_result']); ?>"
                                                 name="pcr1TestResult" id="pcr1TestResult" /><br>
                                             <input type="text" class="form-control input-sm"
-                                                value="<?php echo $_SESSION['eidData']['pcr_2_test_result']; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['pcr_2_test_result']); ?>"
                                                 name="pcr2TestResult" id="pcr2TestResult" /><br>
                                             <input type="text" class="form-control input-sm"
-                                                value="<?php echo $_SESSION['eidData']['pcr_3_test_result']; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['pcr_3_test_result']); ?>"
                                                 name="pcr3TestResult" id="pcr3TestResult" /><br>
 
                                         </td>
@@ -694,7 +694,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             </th>
                                             <td>
                                                 <input type="text"
-                                                    value="<?php echo $_SESSION['eidData']['lab_assigned_code']; ?>"
+                                                    value="<?= _escapeRequestValue($_SESSION['eidData']['lab_assigned_code']); ?>"
                                                     class="form-control" id="labAssignedCode" name="labAssignedCode"
                                                     placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
@@ -747,7 +747,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Name of health personnel'); ?></th>
                                         <td>
                                             <input
-                                                value="<?php echo $_SESSION['eidData']['sample_requestor_name'] ?? null; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['sample_requestor_name'] ?? null); ?>"
                                                 class="form-control" type="text" name="sampleRequestorName"
                                                 id="sampleRequestorName"
                                                 placeholder="<?= _translate('Requesting Officer'); ?>" />
@@ -757,7 +757,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Contact Number'); ?></th>
                                         <td>
                                             <input
-                                                value="<?php echo $_SESSION['eidData']['sample_requestor_phone'] ?? null; ?>"
+                                                value="<?= _escapeRequestValue($_SESSION['eidData']['sample_requestor_phone'] ?? null); ?>"
                                                 class="form-control phone-number" type="text"
                                                 name="sampleRequestorPhone" id="sampleRequestorPhone"
                                                 maxlength="<?= $maxPhoneLength; ?>"
@@ -846,7 +846,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <select class="form-control" name="result" id="result">
                                                     <option value=''> <?= _translate('-- Select --'); ?> </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                        <option value="<?php echo $eidResultKey; ?>">
+                                                        <option value="<?= _escapeRequestValue($eidResultKey); ?>">
                                                             <?php echo $eidResultValue; ?>
                                                         </option>
                                                     <?php } ?>
@@ -893,8 +893,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                     <div class="box-footer">
                         <?php if ($arr['eid_sample_code'] == 'auto' || $arr['eid_sample_code'] == 'YY' || $arr['eid_sample_code'] == 'MMYY') { ?>
                             <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                                value="<?php echo $sFormat; ?>" />
-                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                                value="<?= _escapeRequestValue($sFormat); ?>" />
+                            <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <input type="hidden" name="saveNext" id="saveNext" />
                             <!-- <input type="hidden" name="pageURL" id="pageURL" value="<?php echo htmlspecialchars((string) $_SERVER['PHP_SELF']); ?>" /> -->
                         <?php } ?>
@@ -905,7 +905,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                         <input type="hidden" name="formId" id="formId" value="7" />
                         <input type="hidden" name="eidSampleId" id="eidSampleId" value="" />
                         <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
-                            value="<?php echo $arr['sample_code']; ?>" />
+                            value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                         <a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
                     </div>
                     <!-- /.box-footer -->

@@ -225,7 +225,7 @@ require_once APPLICATION_PATH . '/header.php';
                         </div>
                     </div>
                     <div class="box-footer sampleSelectionArea" style="margin-top: 20px;">
-                        <input type="hidden" name="type" id="type" value="<?php echo $testType; ?>" />
+                        <input type="hidden" name="type" id="type" value="<?= _escapeRequestValue($testType); ?>" />
                         <button type="submit" class="btn btn-primary" onclick="return validateForm();">
                             <em class="fa-solid fa-save"></em> <?php echo _translate("Save Referral"); ?>
                         </button>

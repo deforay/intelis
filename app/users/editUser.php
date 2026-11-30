@@ -138,7 +138,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        name="userName"
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
-                                                       value="<?php echo $userInfo['user_name']; ?>"
+                                                       value="<?= _escapeRequestValue($userInfo['user_name']); ?>"
                                                        onblur="checkNameValidation('user_details','user_name',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _translate("A user with this full name already exists. Please use a different name."); ?>',null)" />
                                                   <input type="hidden" name="userId" id="userId"
                                                        value="<?php echo base64_encode((string) $userInfo['user_id']); ?>" />
@@ -154,7 +154,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <input type="text" class="form-control" id="email" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
                                                        title="<?php echo _translate('Please enter email'); ?>"
-                                                       value="<?php echo $userInfo['email']; ?>"
+                                                       value="<?= _escapeRequestValue($userInfo['email']); ?>"
                                                        onblur="checkNameValidation('user_details','email',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This email id that you entered already exists.Try another email id"); ?>',null)" />
                                              </div>
                                         </div>
@@ -170,7 +170,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        name="phoneNo"
                                                        placeholder="<?php echo _translate('Phone Number'); ?>"
                                                        title="<?php echo _translate('Please enter phone number'); ?>"
-                                                       value="<?php echo $userInfo['phone_number']; ?>" />
+                                                       value="<?= _escapeRequestValue($userInfo['phone_number']); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -186,7 +186,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        <option value=""><?= _translate("--Select--"); ?></option>
                                                        <?php foreach ($result as $row) {
                                                             ?>
-                                                            <option value="<?= $row['role_id']; ?>"
+                                                            <option value="<?= _escapeRequestValue($row['role_id']); ?>"
                                                                  data-code="<?= $row['role_code']; ?>"
                                                                  data-access-type="<?= $row['access_type'] ?? ''; ?>" <?php echo (isset($userInfo['role_id']) && $userInfo['role_id'] == $row['role_id']) ? "selected='selected'" : ""; ?>>
                                                                  <?= $row['role_name']; ?>
@@ -230,7 +230,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
 
 
                                                   <div class="input-group">
-                                                       <input type="text" value="<?php echo $userInfo['api_token']; ?>"
+                                                       <input type="text" value="<?= _escapeRequestValue($userInfo['api_token']); ?>"
                                                             class="form-control" id="authToken" name="authToken"
                                                             placeholder="<?php echo _translate('Auth Token'); ?>"
                                                             title="<?= _translate('Please generate the auth token'); ?>"
@@ -256,7 +256,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <label for="interfaceUserName"
                                                   class="col-lg-4 control-label"><?= _translate("Interface User Name (from your Molecular testing machine)"); ?></label>
                                              <div class="col-lg-7">
-                                                  <input type="text" value="<?= $interfaceUsers ?>" class="form-control"
+                                                  <input type="text" value="<?= _escapeRequestValue($interfaceUsers); ?>" class="form-control"
                                                        id="interfaceUserName" name="interfaceUserName"
                                                        placeholder="<?= _translate('Interface User Name'); ?>"
                                                        title="<?= _translate('Please enter interface user name'); ?>" />
@@ -345,7 +345,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
                                                        title="<?php echo _translate('Please enter Login ID'); ?>"
-                                                       value="<?php echo $userInfo['login_id']; ?>"
+                                                       value="<?= _escapeRequestValue($userInfo['login_id']); ?>"
                                                        onblur="checkNameValidation('user_details','login_id',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This login id that you entered already exists.Try another login id"); ?>',null)" />
                                                   <input type="hidden" id="originalLoginId"
                                                        value="<?php echo htmlspecialchars((string) $userInfo['login_id'], ENT_QUOTES); ?>" />
@@ -505,7 +505,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   multiple="multiple">
                                                   <?php foreach ($preselectedFacilities as $value) {
                                                        if ($activeFacilities !== [] && array_key_exists($value, $activeFacilities)) { ?>
-                                                            <option value="<?php echo $value; ?>">
+                                                            <option value="<?= _escapeRequestValue($value); ?>">
                                                                  <?php echo $activeFacilities[$value]; ?>
                                                             </option>
                                                        <?php }

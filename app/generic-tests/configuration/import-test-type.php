@@ -189,7 +189,7 @@ if ($test === null) {
                             <h3 class="box-title"><?php echo _translate("Upload an exported test"); ?></h3>
                         </div>
                         <form method="post" action="import-test-type.php" enctype="multipart/form-data" id="importForm">
-                            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>" />
+                            <input type="hidden" name="csrf_token" value="<?= _escapeRequestValue($_SESSION['csrf_token'] ?? ''); ?>" />
                             <div class="box-body">
                                 <p class="text-muted">
                                     <?php echo _translate("Select a Custom Test file (.json) exported from another InteLIS instance. You will be taken to an editable form where you can review and adjust the test before saving it here."); ?>
@@ -368,7 +368,7 @@ if ($importMode === null && $existingTest !== null) {
                             <h3 class="box-title"><?php echo _translate("This test already exists here"); ?></h3>
                         </div>
                         <form method="post" action="import-test-type.php">
-                            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>" />
+                            <input type="hidden" name="csrf_token" value="<?= _escapeRequestValue($_SESSION['csrf_token'] ?? ''); ?>" />
                             <input type="hidden" name="payloadJson" value="<?php echo htmlspecialchars($payloadB64, ENT_QUOTES, 'UTF-8'); ?>" />
                             <div class="box-body">
                                 <p>
@@ -439,7 +439,7 @@ if ($importMode === null && $existingTest === null) {
                             <h3 class="box-title"><?php echo _htmlTranslate("This will be imported as a new test"); ?></h3>
                         </div>
                         <form method="post" action="import-test-type.php">
-                            <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>" />
+                            <input type="hidden" name="csrf_token" value="<?= _escapeRequestValue($_SESSION['csrf_token'] ?? ''); ?>" />
                             <input type="hidden" name="payloadJson" value="<?php echo htmlspecialchars($payloadB64, ENT_QUOTES, 'UTF-8'); ?>" />
                             <div class="box-body">
                                 <?php if ($hasNameClash) { ?>

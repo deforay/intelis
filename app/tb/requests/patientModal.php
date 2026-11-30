@@ -120,7 +120,7 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm]);
 									?>
 									<tr>
 										<td><input type="radio" id="patient<?php echo $patient['tb_id']; ?>" name="patient"
-												value='<?php echo $patientDetails; ?>'
+												value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
 											<?= $patient['patient_id']; ?>

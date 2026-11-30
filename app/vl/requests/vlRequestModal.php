@@ -56,7 +56,7 @@ $batResult = $db->rawQuery($batQuery);
                   <?php
                   foreach ($batResult as $code) {
                   ?>
-                    <option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+                    <option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
                   <?php
                   }
                   ?>
@@ -71,7 +71,7 @@ $batResult = $db->rawQuery($batQuery);
                   <?php
                   foreach ($sResult as $type) {
                   ?>
-                    <option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+                    <option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
                   <?php
                   }
                   ?>
@@ -85,7 +85,7 @@ $batResult = $db->rawQuery($batQuery);
                   <?php
                   foreach ($fResult as $name) {
                   ?>
-                    <option value="<?php echo $name['facility_id']; ?>"><?php echo ($name['facility_name'] . "-" . $name['facility_code']); ?></option>
+                    <option value="<?= _escapeRequestValue($name['facility_id']); ?>"><?php echo ($name['facility_name'] . "-" . $name['facility_code']); ?></option>
                   <?php
                   }
                   ?>

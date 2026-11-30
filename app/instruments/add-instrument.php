@@ -153,7 +153,7 @@ sort($fileList);
 										<select multiple class="" id="supportedTests" name="supportedTests[]">
 											<option value=""><?php echo _translate("Select Test Types"); ?></option>
 											<?php foreach ($activeTests as $testType) { ?>
-												<option value="<?= $testType; ?>"><?php echo TestsService::getTestName($testType); ?></option>
+												<option value="<?= _escapeRequestValue($testType); ?>"><?php echo TestsService::getTestName($testType); ?></option>
 											<?php } ?>
 										</select>
 									</div>
@@ -171,7 +171,7 @@ sort($fileList);
 											<option value=""><?php echo _translate('Select File'); ?></option>
 											<?php
 											foreach ($fileList as $fileName) { ?>
-												<option value="<?= $fileName; ?>"><?= $fileName; ?></option>
+												<option value="<?= _escapeRequestValue($fileName); ?>"><?= $fileName; ?></option>
 											<?php
 											} ?>
 										</select>
@@ -571,7 +571,7 @@ sort($fileList);
 													<select name="fileName[]" id="fileName1" class="form-control select2 instrumentFile">
 														<option value=""><?php echo _translate('Select File'); ?></option>
 														<?php foreach ($fileList as $fileName) { ?>
-															<option value="<?= $fileName; ?>"><?= $fileName; ?></option>
+															<option value="<?= _escapeRequestValue($fileName); ?>"><?= $fileName; ?></option>
 														<?php } ?>
 													</select>
 												</td>
@@ -605,8 +605,8 @@ sort($fileList);
 												} ?>
 												<tr>
 													<td>
-														<input type="hidden" name="configMachineId[]" value="<?php echo $machine['config_machine_id']; ?>" />
-														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _translate('Please enter machine name'); ?>" value="<?php echo $machine['config_machine_name']; ?>" onblur="checkDuplication(this, 'configMachineName');" />
+														<input type="hidden" name="configMachineId[]" value="<?= _escapeRequestValue($machine['config_machine_id']); ?>" />
+														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _translate('Please enter machine name'); ?>" value="<?= _escapeRequestValue($machine['config_machine_name']); ?>" onblur="checkDuplication(this, 'configMachineName');" />
 													</td>
 													<td class="smart-date-cell">
 														<!-- Smart Date Format Detection Interface for Edit -->
@@ -626,7 +626,7 @@ sort($fileList);
 														<div id="formatSuggestions<?php echo $i; ?>" class="format-suggestions-container"></div>
 
 														<!-- Hidden field with current format -->
-														<input type="hidden" name="dateFormat[]" id="dateFormat<?php echo $i; ?>" value="<?php echo $machine['date_format'] ?: 'd/m/Y H:i'; ?>" />
+														<input type="hidden" name="dateFormat[]" id="dateFormat<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>" />
 
 														<!-- Manual Format Input (hidden by default) -->
 														<div id="manualFormatInput<?php echo $i; ?>" style="display: none; margin-top: 8px;">
@@ -635,7 +635,7 @@ sort($fileList);
 																placeholder="<?= _translate("Manual: d/m/Y H:i", true); ?>"
 																title="<?= _translate("Enter date format manually", true); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
-																value="<?php echo $machine['date_format'] ?: 'd/m/Y H:i'; ?>"
+																value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>"
 																onchange="document.getElementById('dateFormat<?php echo $i; ?>').value = this.value;" />
 														</div>
 
@@ -652,7 +652,7 @@ sort($fileList);
 														<select name="fileName[]" id="fileName<?php echo $i; ?>" class="form-control select2 instrumentFile">
 															<option value=""><?php echo _translate('Select File'); ?></option>
 															<?php foreach ($fileList as $fileName) { ?>
-																<option value="<?= $fileName; ?>" <?php if ($machine['file_name'] == $fileName) {
+																<option value="<?= _escapeRequestValue($fileName); ?>" <?php if ($machine['file_name'] == $fileName) {
 																										echo "selected='selected'";
 																									} ?>><?= $fileName; ?></option>
 															<?php } ?>
@@ -664,10 +664,10 @@ sort($fileList);
 														</div>
 														<div class="latLong<?php echo $i; ?>" style="<?php echo $style; ?>">
 															<div class="col-md-4">
-																<input type="text" name="latitude[]" id="latitude<?php echo $i; ?>" value="<?php echo $machine['latitude']; ?>" class="form-control" placeholder="<?php echo _translate('Latitude'); ?>" data-placement="bottom" title="<?php echo _translate('Latitude'); ?>" />
+																<input type="text" name="latitude[]" id="latitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['latitude']); ?>" class="form-control" placeholder="<?php echo _translate('Latitude'); ?>" data-placement="bottom" title="<?php echo _translate('Latitude'); ?>" />
 															</div>
 															<div class="col-md-4">
-																<input type="text" name="longitude[]" id="longitude<?php echo $i; ?>" value="<?php echo $machine['longitude']; ?>" class="form-control" placeholder="<?php echo _translate('Longitude'); ?>" data-placement="bottom" title="<?php echo _translate('Longitude'); ?>" />
+																<input type="text" name="longitude[]" id="longitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['longitude']); ?>" class="form-control" placeholder="<?php echo _translate('Longitude'); ?>" data-placement="bottom" title="<?php echo _translate('Longitude'); ?>" />
 															</div>
 														</div>
 													</td>

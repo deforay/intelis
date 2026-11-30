@@ -45,7 +45,7 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
                       title="<?php echo _translate('Please select Role'); ?>">
                       <option value=""><?php echo _translate("-- Select --"); ?></option>
                       <?php foreach ($roles as $role) { ?>
-                        <option value="<?php echo $role['role_id']; ?>"><?php echo $role['role_name']; ?></option>
+                        <option value="<?= _escapeRequestValue($role['role_id']); ?>"><?php echo $role['role_name']; ?></option>
                       <?php } ?>
                     </select>
                   </td>

@@ -95,12 +95,12 @@ $storageInfo = $storageService->getLabStorage();
 												<span id="sampleCodeInText" style="width:100%;border-bottom:1px solid #333;">
 													<?php echo $eidInfo[$sampleCode]; ?>
 												</span>
-												<input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?php echo $eidInfo[$sampleCode]; ?>" />
+												<input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" />
 											</td>
 										<?php } else { ?>
 											<td style=" width: 20%; "><label for="sampleCode">Échantillon ID <span class="mandatory">*</span></label></td>
 											<td>
-												<input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?php echo $eidInfo[$sampleCode]; ?>" style="width:100%;" readonly="readonly" />
+												<input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" />
 												<input type="hidden" name="sampleCodeCol" value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" />
 											</td>
 										<?php } ?>
@@ -132,7 +132,7 @@ $storageInfo = $storageService->getLabStorage();
 										</td>
 										<th scope="row"><label for="email">Adresse Email</label></th>
 										<td>
-											<input type="email" value="<?php echo $eidInfo['infant_email']; ?>" class="form-control isEmail" id="email" name="email" placeholder="Adresse Email" title="Please enter Adresse Email" style="width:100%;" />
+											<input type="email" value="<?= _escapeRequestValue($eidInfo['infant_email']); ?>" class="form-control isEmail" id="email" name="email" placeholder="Adresse Email" title="Please enter Adresse Email" style="width:100%;" />
 										</td>
 									</tr>
 									<tr>
@@ -167,13 +167,13 @@ $storageInfo = $storageService->getLabStorage();
 										</td>
 										<td><label for="clinicianName">Demandeur <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control isRequired" id="clinicianName" name="clinicianName" placeholder="Demandeur" title="<?= _translate("Please enter requesting clinician name"); ?>" style="width:100%;" value="<?= $eidInfo['clinician_name']; ?>" />
+											<input type="text" class="form-control isRequired" id="clinicianName" name="clinicianName" placeholder="Demandeur" title="<?= _translate("Please enter requesting clinician name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" />
 										</td>
 									</tr>
 									<tr>
 										<td><label for="reqClinicianPhoneNumber">Demander le numéro de téléphone du clinicien <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="Téléphone" title="Veuillez entrer le téléphone" style="width:100%;" value="<?= $eidInfo['request_clinician_phone_number']; ?>" />
+											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="Téléphone" title="Veuillez entrer le téléphone" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['request_clinician_phone_number']); ?>" />
 										</td>
 										<td><label for="labId">Nom du Laboratoire <span class="mandatory">*</span></label> </td>
 										<td>
@@ -215,7 +215,7 @@ $storageInfo = $storageService->getLabStorage();
 										</td>
 										<th scope="row" style="width:15%;"><label for="mothersName">Nom <span class="mandatory">*</span></label></th>
 										<td style="width:35%;">
-											<input type="text" class="form-control isRequired" id="mothersName" name="mothersName" placeholder="Nom du mère" title="Please enter nom du mère" style="width:100%;" value="<?php echo $eidInfo['mother_name'] ?>" />
+											<input type="text" class="form-control isRequired" id="mothersName" name="mothersName" placeholder="Nom du mère" title="Please enter nom du mère" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['mother_name']); ?>" />
 										</td>
 									</tr>
 									<tr>
@@ -244,7 +244,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<th scope="row"><label for="childId">Code de l’enfant (Patient) <span class="mandatory">*</span></label></th>
 										<td>
-											<input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="Code (Patient)" title="Please enter code du enfant" style="width:100%;" value="<?php echo $eidInfo['child_id']; ?>" />
+											<input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="Code (Patient)" title="Please enter code du enfant" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" />
 										</td>
 										<th scope="row"><label for="childName">Nom <span class="mandatory">*</span></label></th>
 										<td>
@@ -254,7 +254,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<th scope="row"><label for="phone">N° Téléphone</label></th>
 										<td>
-											<input type="text" value="<?php echo $eidInfo['infant_phone']; ?>" class="form-control isMobile" id="phone" name="phone" placeholder="N° Téléphone" title="Please enter N° Téléphone" style="width:100%;" />
+											<input type="text" value="<?= _escapeRequestValue($eidInfo['infant_phone']); ?>" class="form-control isMobile" id="phone" name="phone" placeholder="N° Téléphone" title="Please enter N° Téléphone" style="width:100%;" />
 										</td>
 										<th scope="row"><label for="childGender"><?= _translate("Sex"); ?> <span class="mandatory">*</span></label></th>
 										<td>
@@ -272,7 +272,7 @@ $storageInfo = $storageService->getLabStorage();
 											<input type="text" class="form-control date isRequired" id="childDob" name="childDob" placeholder="Date de naissance" title="Please enter Date de naissance" style="width:100%;" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_dob']) ?>" onchange="calculateAgeInMonths();" />
 										</td>
 										<th scope="row">Age en Jour</th>
-										<td><input type="number" value="<?php echo $eidInfo['child_age_in_days']; ?>" class="form-control " id="childAgeInDays" name="childAgeInDays" placeholder="Age en Jour" title="Age en Jour" style="width:100%;" /></td>
+										<td><input type="number" value="<?= _escapeRequestValue($eidInfo['child_age_in_days']); ?>" class="form-control " id="childAgeInDays" name="childAgeInDays" placeholder="Age en Jour" title="Age en Jour" style="width:100%;" /></td>
 									</tr>
 									<tr>
 										<th scope="row">Age en mois <span class="mandatory">*</span></th>
@@ -302,7 +302,7 @@ $storageInfo = $storageService->getLabStorage();
 											<input type="checkbox" class="isRequired" name="motherTreatment[]" value="AZT/3TC/NVP" <?php echo in_array('AZT/3TC/NVP', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> AZT/3TC/NVP &nbsp;&nbsp;&nbsp;&nbsp;
 											<input type="checkbox" class="isRequired" name="motherTreatment[]" value="TDF/3TC/EFV" <?php echo in_array('TDF/3TC/EFV', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> TDF/3TC/EFV &nbsp;&nbsp;&nbsp;&nbsp;
 											<input type="checkbox" class="isRequired" name="motherTreatment[]" value="Other" <?php echo in_array('Other', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> onclick="$('#motherTreatmentOther').prop('disabled', function(i, v) { return !v; });" />
-											Autres (à préciser): <input class="form-control" style="max-width:200px;display:inline;" disabled="disabled" placeholder="Autres" type="text" name="motherTreatmentOther" id="motherTreatmentOther" value="<?php echo $eidInfo['mother_treatment_other']; ?>" />
+											Autres (à préciser): <input class="form-control" style="max-width:200px;display:inline;" disabled="disabled" placeholder="Autres" type="text" name="motherTreatmentOther" id="motherTreatmentOther" value="<?= _escapeRequestValue($eidInfo['mother_treatment_other']); ?>" />
 											&nbsp;&nbsp;&nbsp;&nbsp;
 											<input type="checkbox" class="isRequired" name="motherTreatment[]" value="Unknown" <?php echo in_array('Unknown', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> Inconnu
 										</td>
@@ -311,14 +311,14 @@ $storageInfo = $storageService->getLabStorage();
 										<th scope="row" style="vertical-align:middle;">CD4</th>
 										<td style="vertical-align:middle;">
 											<div class="input-group">
-												<input type="text" class="form-control" id="mothercd4" name="mothercd4" placeholder="CD4" title="CD4" style="width:100%;" value="<?php echo $eidInfo['mother_cd4']; ?>" />
+												<input type="text" class="form-control" id="mothercd4" name="mothercd4" placeholder="CD4" title="CD4" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['mother_cd4']); ?>" />
 												<div class="input-group-addon">/mm3</div>
 											</div>
 										</td>
 										<th scope="row" style="vertical-align:middle;">Viral Load</th>
 										<td style="vertical-align:middle;">
 											<div class="input-group">
-												<input type="number" class="form-control" id="motherViralLoadCopiesPerMl" name="motherViralLoadCopiesPerMl" placeholder="Viral Load in copies/mL" title="Mother's Viral Load" style="width:100%;" value="<?php echo $eidInfo['mother_vl_result']; ?>" />
+												<input type="number" class="form-control" id="motherViralLoadCopiesPerMl" name="motherViralLoadCopiesPerMl" placeholder="Viral Load in copies/mL" title="Mother's Viral Load" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['mother_vl_result']); ?>" />
 												<div class="input-group-addon">copies/mL</div>
 											</div>
 										</td>
@@ -387,7 +387,7 @@ $storageInfo = $storageService->getLabStorage();
 												<option value="maternel (6 semaines au moins après arrêt allaitement)" <?php echo ($eidInfo['specific_infant_treatment'] == 'maternel (6 semaines au moins après arrêt allaitement)') ? "selected='selected'" : ""; ?>>maternel (6 semaines au moins après arrêt allaitement)</option>
 												<option value="Autres" <?php echo ($eidInfo['specific_infant_treatment'] == 'Autres') ? "selected='selected'" : ""; ?>>Autres (à préciser)</option>
 											</select>
-											<input type="text" placeholder="Veuillez préciser si autre" title="Veuillez préciser si autre" id="specificInfantTreatmentOther" name="specificInfantTreatmentOther" class="form-control" value="<?= $eidInfo['specific_infant_treatment_other'] ?? ''; ?>" style="display: <?php echo ($eidInfo['specific_infant_treatment'] == 'Autres') ? 'block' : 'none'; ?>;" />
+											<input type="text" placeholder="Veuillez préciser si autre" title="Veuillez préciser si autre" id="specificInfantTreatmentOther" name="specificInfantTreatmentOther" class="form-control" value="<?= _escapeRequestValue($eidInfo['specific_infant_treatment_other'] ?? ''); ?>" style="display: <?php echo ($eidInfo['specific_infant_treatment'] == 'Autres') ? 'block' : 'none'; ?>;" />
 										</td>
 										<th scope="row">Bébé a arrêté allaitement maternel ?<span class="mandatory">*</span></th>
 										<td>
@@ -402,7 +402,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<th scope="row"><label for="ageBreastfeedingStopped">Age (mois) arrêt allaitement : <span class="mandatory" style="display:none;">*</span></label></th>
 										<td>
-											<input type="number" class="form-control" style="max-width:200px;display:inline;" placeholder="Age (mois) arrêt allaitement" type="text" name="ageBreastfeedingStopped" id="ageBreastfeedingStopped" value="<?php echo $eidInfo['age_breastfeeding_stopped_in_months'] ?>" />
+											<input type="number" class="form-control" style="max-width:200px;display:inline;" placeholder="Age (mois) arrêt allaitement" type="text" name="ageBreastfeedingStopped" id="ageBreastfeedingStopped" value="<?= _escapeRequestValue($eidInfo['age_breastfeeding_stopped_in_months']); ?>" />
 										</td>
 
 										<th scope="row"><label for="choiceOfFeeding">Choix d’allaitement de bébé : <span class="mandatory" style="display:none;">*</span></label></th>
@@ -457,7 +457,7 @@ $storageInfo = $storageService->getLabStorage();
 											<select name="specimenType" id="specimenType" class="form-control isRequired" title="Veuillez choisir le type d'échantillon" style="width:100%">
 												<option value="">-- Selecione --</option>
 												<?php foreach ($sampleResult as $name) { ?>
-													<option value="<?php echo $name['sample_id']; ?>" <?php echo ($eidInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : ""; ?>><?= $name['sample_name']; ?></option>
+													<option value="<?= _escapeRequestValue($name['sample_id']); ?>" <?php echo ($eidInfo['specimen_type'] == $name['sample_id']) ? "selected='selected'" : ""; ?>><?= $name['sample_name']; ?></option>
 												<?php } ?>
 											</select>
 										</td>
@@ -512,7 +512,7 @@ $storageInfo = $storageService->getLabStorage();
 											<select class="form-control" name="rapidTestResult" id="rapidTestResult">
 												<option value=''> -- Sélectionner -- </option>
 												<?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-													<option value="<?php echo $eidResultKey; ?>" <?php echo ($eidInfo['rapid_test_result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?>
+													<option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['rapid_test_result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?>
 													</option>
 												<?php } ?>
 											</select>
@@ -549,25 +549,25 @@ $storageInfo = $storageService->getLabStorage();
 											</td>
 											<td style="width: 25%;"><label for="rack"><?php echo _translate('Rack'); ?> : </label> </td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="rack" name="rack" value="<?= $storageObj->rack; ?>" placeholder="<?php echo _translate('Rack'); ?>" title="<?php echo _translate('Please enter rack'); ?>" value="<?= $storageObj->rack; ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="rack" name="rack" value="<?= _escapeRequestValue($storageObj->rack); ?>" placeholder="<?php echo _translate('Rack'); ?>" title="<?php echo _translate('Please enter rack'); ?>" value="<?= _escapeRequestValue($storageObj->rack); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Box'); ?> :
 												</label></td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="box" name="box" value="<?= $storageObj->box; ?>" placeholder="<?php echo _translate('Box'); ?>" title="<?php echo _translate('Please enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="box" name="box" value="<?= _escapeRequestValue($storageObj->box); ?>" placeholder="<?php echo _translate('Box'); ?>" title="<?php echo _translate('Please enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for="position"><?php echo _translate('Position'); ?> : </label> </td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="position" name="position" value="<?= $storageObj->position; ?>" placeholder="<?php echo _translate('Position'); ?>" title="<?php echo _translate('Please enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="position" name="position" value="<?= _escapeRequestValue($storageObj->position); ?>" placeholder="<?php echo _translate('Position'); ?>" title="<?php echo _translate('Please enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Volume (ml)'); ?> :
 												</label></td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="volume" name="volume" value="<?= $storageObj->volume; ?>" placeholder="<?php echo _translate('Volume'); ?>" title="<?php echo _translate('Please enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="volume" name="volume" value="<?= _escapeRequestValue($storageObj->volume); ?>" placeholder="<?php echo _translate('Volume'); ?>" title="<?php echo _translate('Please enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<th scope="row">Is Sample Rejected?<span class="mandatory decision-mandatory" style="display:none;">*</span></th>
 											<td>
@@ -588,7 +588,7 @@ $storageInfo = $storageService->getLabStorage();
 															<?php
 															foreach ($rejectionResult as $reject) {
 																if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-																	<option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+																	<option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
 															<?php }
 															} ?>
 														</optgroup>
@@ -608,7 +608,7 @@ $storageInfo = $storageService->getLabStorage();
 												<select class="form-control result-focus" name="result" id="result">
 													<option value=''> -- Sélectionner -- </option>
 													<?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-														<option value="<?php echo $eidResultKey; ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>
+														<option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>
 													<?php } ?>
 
 												</select>
@@ -616,7 +616,7 @@ $storageInfo = $storageService->getLabStorage();
 										</tr>
 										<tr>
 											<th scope="row">Revu le<span class="mandatory review-mandatory" style="display:none;">*</span></th>
-											<td><input type="text" value="<?php echo $eidInfo['result_reviewed_datetime']; ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Revu le" title="Please enter the Revu le" /></td>
+											<td><input type="text" value="<?= _escapeRequestValue($eidInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Revu le" title="Please enter the Revu le" /></td>
 											<th scope="row">Revu par<span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>
 												<select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="Please choose Revu par" style="width: 100%;">
@@ -627,7 +627,7 @@ $storageInfo = $storageService->getLabStorage();
 										<tr>
 											<th scope="row">Approuvé le<span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>
-												<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?php echo $eidInfo['result_approved_datetime']; ?>" class="dateTime form-control" placeholder="Approuvé le" title="Please enter the Approuvé le" />
+												<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>" class="dateTime form-control" placeholder="Approuvé le" title="Please enter the Approuvé le" />
 											</td>
 											<th scope="row">Approuvé par<span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>

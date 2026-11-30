@@ -143,7 +143,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											</option>
 											<?php
 											foreach ($fResult as $type) { ?>
-												<option value="<?php echo $type['facility_type_id']; ?>"><?php echo _translate((string) $type['facility_type_name']); ?></option>
+												<option value="<?= _escapeRequestValue($type['facility_type_id']); ?>"><?php echo _translate((string) $type['facility_type_name']); ?></option>
 											<?php
 											} ?>
 										</select>
@@ -420,7 +420,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 													<?php foreach ($reportFormats['vl'] as $key => $value) {
 														foreach ($value as $k => $v) { ?>
-															<option value="<?php echo $k; ?>"><?php echo ($v); ?></option>
+															<option value="<?= _escapeRequestValue($k); ?>"><?php echo ($v); ?></option>
 													<?php
 														}
 													} ?>
@@ -445,7 +445,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 													<?php foreach ($reportFormats['eid'] as $key => $value) {
 														foreach ($value as $k => $v) { ?>
-															<option value="<?php echo $k; ?>"><?php echo ($v); ?></option>
+															<option value="<?= _escapeRequestValue($k); ?>"><?php echo ($v); ?></option>
 													<?php
 														}
 													} ?>
@@ -470,7 +470,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 													<?php foreach ($reportFormats['covid19'] as $key => $value) {
 														foreach ($value as $k => $v) { ?>
-															<option value="<?php echo $k; ?>"><?php echo ($v); ?></option>
+															<option value="<?= _escapeRequestValue($k); ?>"><?php echo ($v); ?></option>
 													<?php
 														}
 													} ?>
@@ -495,7 +495,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 													<?php foreach ($reportFormats['hepatitis'] as $key => $value) {
 														foreach ($value as $k => $v) { ?>
-															<option value="<?php echo $k; ?>"><?php echo ($v); ?></option>
+															<option value="<?= _escapeRequestValue($k); ?>"><?php echo ($v); ?></option>
 													<?php
 														}
 													} ?>
@@ -520,7 +520,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 													<?php foreach ($reportFormats['tb'] as $key => $value) {
 														foreach ($value as $k => $v) { ?>
-															<option value="<?php echo $k; ?>"><?php echo ($v); ?></option>
+															<option value="<?= _escapeRequestValue($k); ?>"><?php echo ($v); ?></option>
 													<?php
 														}
 													} ?>

@@ -134,7 +134,7 @@ $sampleStatusData = $general->getSampleStatus();
 									title="Please choose test type" style="width:100%;">
 									<option value=""> -- Select -- </option>
 									<?php foreach ($testTypeResult as $testType) { ?>
-										<option value="<?php echo $testType['test_type_id'] ?>"
+										<option value="<?= _escapeRequestValue($testType['test_type_id']); ?>"
 											data-short="<?php echo $testType['test_short_code']; ?>">
 											<?php echo $testType['test_standard_name'] . ' (' . $testType['test_loinc_code'] . ')' ?>
 										</option>
@@ -150,7 +150,7 @@ $sampleStatusData = $general->getSampleStatus();
 								<select class="form-control" name="status" id="statusFilter" multiple="multiple"
 									title="<?php echo _translate('Please choose status'); ?>" style="width:100%;">
 									<?php foreach ($sampleStatusData as $sample) { ?>
-										<option value="<?= $sample['status_id']; ?>"><?= $sample['status_name'] ?></option>
+										<option value="<?= _escapeRequestValue($sample['status_id']); ?>"><?= $sample['status_name'] ?></option>
 									<?php } ?>
 								</select>
 							</td>

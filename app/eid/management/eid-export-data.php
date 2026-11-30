@@ -100,7 +100,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Please select sample type'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($sResult as $type) { ?>
-										<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+										<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
 									<?php } ?>
 								</select>
 							</td>
@@ -142,7 +142,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 								<select class="form-control" id="result" name="result" title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-										<option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?> </option>
+										<option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
 									<?php } ?>
 								</select>
 							</td>
@@ -258,7 +258,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 								if (!$general->isStandaloneInstance()) {
 									$i = 1; ?>
 									<div class="col-md-3">
-										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?php echo $i; ?>" id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code" class="showhideCheckBox" /> <label for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>
+										<input type="checkbox" onclick="fnShowHide(this.value);" value="<?= _escapeRequestValue($i); ?>" id="iCol<?php echo $i; ?>" data-showhide="remote_sample_code" class="showhideCheckBox" /> <label for="iCol<?php echo $i; ?>"><?php echo _translate("Remote Sample ID"); ?></label>
 									</div>
 								<?php } ?>
 								<div class="col-md-3">

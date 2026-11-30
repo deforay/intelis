@@ -89,7 +89,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php
                               foreach ($facilityResult as $lab) {
                               ?>
-                                <option value="<?php echo $lab['facility_id']; ?>"><?php echo ($lab['facility_name'] . "-" . $lab['facility_code']); ?></option>
+                                <option value="<?= _escapeRequestValue($lab['facility_id']); ?>"><?php echo ($lab['facility_name'] . "-" . $lab['facility_code']); ?></option>
                               <?php
                               }
                               ?>
@@ -217,7 +217,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php
                               foreach ($facilityResult as $lab) {
                               ?>
-                                <option value="<?php echo $lab['facility_id']; ?>"><?php echo ($lab['facility_name'] . "-" . $lab['facility_code']); ?></option>
+                                <option value="<?= _escapeRequestValue($lab['facility_id']); ?>"><?php echo ($lab['facility_name'] . "-" . $lab['facility_code']); ?></option>
                               <?php
                               }
                               ?>

@@ -95,12 +95,12 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                             <td><label for="sampleCode"><?= _translate("Sample ID"); ?> </label> </td>
                                             <td>
                                                 <span id="sampleCodeInText" style="width:100%;border-bottom:1px solid #333;"><?php echo $covid19Info[$sampleCode]; ?></span>
-                                                <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?php echo $covid19Info[$sampleCode]; ?>" />
+                                                <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                                             </td>
                                         <?php } else { ?>
                                             <td><label for="sampleCode"><?= _translate("Sample ID"); ?> </label><span class="mandatory">*</span> </td>
                                             <td>
-                                                <input type="text" readonly value="<?php echo $covid19Info[$sampleCode]; ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _translate("Sample ID"); ?>" title="<?= _translate("Please enter Sample ID"); ?>" style="width:100%;" onchange="" />
+                                                <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _translate("Sample ID"); ?>" title="<?= _translate("Please enter Sample ID"); ?>" style="width:100%;" onchange="" />
                                             </td>
                                         <?php } ?>
                                         <td><label for="sourceOfAlertPOE"><?= _translate("Source of Alert / POE"); ?></label></td>
@@ -119,7 +119,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                         </td>
                                         <td class="show-alert-poe" style="<?php echo (isset($covid19Info['source_of_alert']) && $covid19Info['source_of_alert'] == 'others') ? "" : "display:none;"; ?>"><label for="sourceOfAlertPOE"><?= _translate("Source of Alert / POE Others"); ?><span class="mandatory">*</span></label></td>
                                         <td class="show-alert-poe" style="<?php echo (isset($covid19Info['source_of_alert']) && $covid19Info['source_of_alert'] == 'others') ? "" : "display:none;"; ?>">
-                                            <input type="text" value="<?php echo $covid19Info['source_of_alert_other']; ?>" class="form-control" name="alertPoeOthers" id="alertPoeOthers" placeholder="<?= _translate('Source of Alert / POE Others'); ?>" title="<?= _translate('Please choose source of Alert / POE'); ?>" style="width:100%;">
+                                            <input type="text" value="<?= _escapeRequestValue($covid19Info['source_of_alert_other']); ?>" class="form-control" name="alertPoeOthers" id="alertPoeOthers" placeholder="<?= _translate('Source of Alert / POE Others'); ?>" title="<?= _translate('Please choose source of Alert / POE'); ?>" style="width:100%;">
                                         </td>
                                     </tr>
                                     <tr>
@@ -207,25 +207,25 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="patientId"><?= _translate("Case ID"); ?> <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="<?= _translate("Identification"); ?>" title="<?= _translate("Please enter ID"); ?>" style="width:100%;" value="<?php echo $covid19Info['patient_id']; ?>" />
+                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="<?= _translate("Identification"); ?>" title="<?= _translate("Please enter ID"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="externalSampleCode"><?= _translate("DHIS2 Case ID"); ?> </label></th>
-                                        <td style="width:35% !important"><input type="text" class="form-control" id="externalSampleCode" name="externalSampleCode" placeholder="<?= _translate("DHIS2 Case ID"); ?>" title="<?= _translate("Please enter DHIS2 Case ID"); ?>" style="width:100%;" value="<?php echo $covid19Info['external_sample_code']; ?>" /></td>
+                                        <td style="width:35% !important"><input type="text" class="form-control" id="externalSampleCode" name="externalSampleCode" placeholder="<?= _translate("DHIS2 Case ID"); ?>" title="<?= _translate("Please enter DHIS2 Case ID"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['external_sample_code']); ?>" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="firstName"><?= _translate("First Name"); ?> <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="<?= _translate("First Name"); ?>" title="<?= _translate("Please enter Case first name"); ?>" style="width:100%;" value="<?php echo $covid19Info['patient_name']; ?>" />
+                                            <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="<?= _translate("First Name"); ?>" title="<?= _translate("Please enter Case first name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="lastName"><?= _translate("Last name"); ?> </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control " id="lastName" name="lastName" placeholder="<?= _translate("Last name"); ?>" title="<?= _translate("Please enter Case last name"); ?>" style="width:100%;" value="<?php echo $covid19Info['patient_surname']; ?>" />
+                                            <input type="text" class="form-control " id="lastName" name="lastName" placeholder="<?= _translate("Last name"); ?>" title="<?= _translate("Please enter Case last name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><label for="dob"><?= _translate("Date of Birth"); ?> <span class="mandatory">*</span></label></th>
                                         <td>
-                                            <input type="text" name="dob" id="dob" value="<?= $covid19Info['patient_dob'] ?>" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();" <?php if ($ageInfo === "ageUnreported") {
+                                            <input type="text" name="dob" id="dob" value="<?= _escapeRequestValue($covid19Info['patient_dob']); ?>" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="Enter dob" onchange="getAge();" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                     echo "readonly";
                                                                                                                                                                                                                                                 } ?> />
 
@@ -234,7 +234,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                                                                                                                         } ?> /> <label for="dob"><?= _translate('Unreported'); ?> </label>
                                         </td>
                                         <th scope="row"><?= _translate("Case Age (years)"); ?></th>
-                                        <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="ageInYears" name="ageInYears" placeholder="<?= _translate("Age (in years)"); ?>" title="<?= _translate("Age"); ?>" style="width:100%;" value="<?php echo $covid19Info['patient_age']; ?>" <?php if ($ageInfo === "ageUnreported") {
+                                        <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="ageInYears" name="ageInYears" placeholder="<?= _translate("Age (in years)"); ?>" title="<?= _translate("Age"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_age']); ?>" <?php if ($ageInfo === "ageUnreported") {
                                                                                                                                                                                                                                                                                                                                                                                     echo "readonly";
                                                                                                                                                                                                                                                                                                                                                                                 } ?> /></td>
                                     </tr>
@@ -251,12 +251,12 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                             </select>
                                         </td>
                                         <th scope="row"><?= _translate('Universal Health Coverage'); ?></th>
-                                        <td><input type="text" name="healthInsuranceCode" id="healthInsuranceCode" class="form-control" value="<?= $covid19Info['health_insurance_code']; ?>" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" /></td>
+                                        <td><input type="text" name="healthInsuranceCode" id="healthInsuranceCode" class="form-control" value="<?= _escapeRequestValue($covid19Info['health_insurance_code']); ?>" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" title="<?= _translate('Enter Universal Health Coverage'); ?>" maxlength="32" /></td>
 
                                     </tr>
                                     <tr>
                                         <th scope="row"><?= _translate("Phone number"); ?></th>
-                                        <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate("Phone Number"); ?>" title="<?= _translate("Phone Number"); ?>" style="width:100%;" value="<?php echo $covid19Info['patient_phone_number']; ?>" /></td>
+                                        <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate("Phone Number"); ?>" title="<?= _translate("Phone Number"); ?>" style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_phone_number']); ?>" /></td>
 
                                         <th scope="row"><?= _translate("Case address"); ?></th>
                                         <td><textarea class="form-control " id="patientAddress" name="patientAddress" placeholder="<?= _translate("Address"); ?>" title="<?= _translate("Address"); ?>" style="width:100%;" onchange=""><?php echo $covid19Info['patient_address']; ?></textarea></td>
@@ -280,10 +280,10 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                     </tr>
                                     <tr>
                                         <th scope="row"><?= _translate("Payam"); ?></th>
-                                        <td><input class="form-control" id="patientZone" value="<?php echo $covid19Info['patient_zone']; ?>" name="patientZone" placeholder="<?= _translate('Case Payam'); ?>" title="<?= _translate("Please enter the Case Payam"); ?>" style="width:100%;"></td>
+                                        <td><input class="form-control" id="patientZone" value="<?= _escapeRequestValue($covid19Info['patient_zone']); ?>" name="patientZone" placeholder="<?= _translate('Case Payam'); ?>" title="<?= _translate("Please enter the Case Payam"); ?>" style="width:100%;"></td>
 
                                         <th scope="row"><?= _translate("Boma/Village"); ?></th>
-                                        <td><input class="form-control" value="<?php echo $covid19Info['patient_city']; ?>" id="patientCity" name="patientCity" placeholder="<?= _translate("Case Boma/Village"); ?>" title="<?= _translate("Please enter the Case Boma/Village"); ?>" style="width:100%;"></td>
+                                        <td><input class="form-control" value="<?= _escapeRequestValue($covid19Info['patient_city']); ?>" id="patientCity" name="patientCity" placeholder="<?= _translate("Case Boma/Village"); ?>" title="<?= _translate("Please enter the Case Boma/Village"); ?>" style="width:100%;"></td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><?= _translate("Nationality"); ?></th>
@@ -294,7 +294,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                         </td>
 
                                         <th scope="row"><?= _translate("Passport Number"); ?></th>
-                                        <td><input class="form-control" id="patientPassportNumber" name="patientPassportNumber" value="<?php echo $covid19Info['patient_passport_number']; ?>" placeholder="<?= _translate("Passport Number"); ?>" title="<?= _translate("Please enter Passport Number"); ?>" style="width:100%;"></td>
+                                        <td><input class="form-control" id="patientPassportNumber" name="patientPassportNumber" value="<?= _escapeRequestValue($covid19Info['patient_passport_number']); ?>" placeholder="<?= _translate("Passport Number"); ?>" title="<?= _translate("Please enter Passport Number"); ?>" style="width:100%;"></td>
 
                                     </tr>
                                 </table>
@@ -335,7 +335,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                     <tr>
                                         <th scope="row" style="width:15% !important"><?= _translate("Sample Collection Date"); ?> <span class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _translate("Sample Collection Date"); ?>" value="<?php echo ($covid19Info['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);" />
+                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _translate("Sample Collection Date"); ?>" value="<?= _escapeRequestValue($covid19Info['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
                                         <th scope="row" style="width:15% !important"><?= _translate("Sample Dispatched On"); ?> <span class="mandatory">*</span> </th>
@@ -432,7 +432,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                                             <?php
                                                             foreach ($rejectionResult as $reject) {
                                                                 if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                                    <option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
+                                                                    <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($covid19Info['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>><?= $reject['rejection_reason_name']; ?></option>
                                                             <?php }
                                                             } ?>
                                                         </optgroup>
@@ -508,12 +508,12 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                                                             } ?>
                                                                         </select>
                                                                     </td>
-                                                                    <td class="kitlabels" style="display: none;"><input type="text" value="<?php echo $rows['kit_lot_no']; ?>" name="lotNo[]" id="lotNo<?= ($indexKey + 1); ?>" class="form-control kit-fields<?= ($indexKey + 1); ?>" placeholder="<?= _translate("Kit lot no"); ?>" title="<?= _translate("Please enter the kit lot no. for row 1"); ?>" style="<?php echo $display; ?>" /></td>
+                                                                    <td class="kitlabels" style="display: none;"><input type="text" value="<?= _escapeRequestValue($rows['kit_lot_no']); ?>" name="lotNo[]" id="lotNo<?= ($indexKey + 1); ?>" class="form-control kit-fields<?= ($indexKey + 1); ?>" placeholder="<?= _translate("Kit lot no"); ?>" title="<?= _translate("Please enter the kit lot no. for row 1"); ?>" style="<?php echo $display; ?>" /></td>
                                                                     <td class="kitlabels" style="display: none;"><input type="text" value="<?php echo DateUtility::humanReadableDateFormat($rows['kit_expiry_date']); ?>" name="expDate[]" id="expDate<?= ($indexKey + 1); ?>" class="form-control expDate kit-fields<?= ($indexKey + 1); ?>" placeholder="<?= _translate("Expiry date"); ?>" title="<?= _translate("Please enter the expiry date for row 1"); ?>" style="<?php echo $display; ?>" /></td>
                                                                     <td><select class="form-control test-result test-name-table-input result-focus" name="testResult[]" id="testResult<?= ($indexKey + 1); ?>" title="<?= sprintf(_translate("Please select the result for row %d"), $indexKey + 1); ?>">
                                                                             <option value=''> <?= _translate("-- Select --"); ?> </option>
                                                                             <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                                <option value="<?php echo $c19ResultKey; ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>> <?php echo $c19ResultValue; ?> </option>
+                                                                                <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>> <?php echo $c19ResultValue; ?> </option>
                                                                             <?php } ?>
                                                                         </select>
                                                                     </td>
@@ -534,7 +534,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                                                 <select class="form-control result-focus" name="result" id="result">
                                                                     <option value=''> <?= _translate("-- Select --"); ?> </option>
                                                                     <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
-                                                                        <option value="<?php echo $c19ResultKey; ?>" <?php echo ($covid19Info['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>> <?php echo $c19ResultValue; ?> </option>
+                                                                        <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($covid19Info['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>> <?php echo $c19ResultValue; ?> </option>
                                                                     <?php } ?>
                                                                 </select>
                                                             </td>
@@ -551,7 +551,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                                                 </select>
                                             </td>
                                             <th scope="row"><?= _translate("Reviewed On"); ?></th>
-                                            <td><input type="text" value="<?php echo $covid19Info['result_reviewed_datetime']; ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _translate("Reviewed on"); ?>" title="<?= _translate("Please enter the Reviewed on"); ?>" /></td>
+                                            <td><input type="text" value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _translate("Reviewed on"); ?>" title="<?= _translate("Please enter the Reviewed on"); ?>" /></td>
                                         </tr>
                                         <tr>
                                             <th scope="row"><?= _translate("Tested By"); ?></th>
@@ -603,9 +603,9 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                         <input type="hidden" name="revised" id="revised" value="no" />
                         <input type="hidden" name="formId" id="formId" value="7" />
                         <input type="hidden" name="deletedRow" id="deletedRow" value="" />
-                        <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="<?php echo $covid19Info['covid19_id']; ?>" />
-                        <input type="hidden" name="sampleCodeCol" id="sampleCodeCol" value="<?php echo $arr['sample_code']; ?>" />
-                        <input type="hidden" name="oldStatus" id="oldStatus" value="<?php echo $covid19Info['result_status']; ?>" />
+                        <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="<?= _escapeRequestValue($covid19Info['covid19_id']); ?>" />
+                        <input type="hidden" name="sampleCodeCol" id="sampleCodeCol" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
+                        <input type="hidden" name="oldStatus" id="oldStatus" value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />
                         <input type="hidden" name="provinceId" id="provinceId" />
                         <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"> Cancel</a>

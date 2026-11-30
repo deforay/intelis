@@ -51,7 +51,7 @@ $symptomInfo = $db->query($tQuery);
                                             name="symptomName" placeholder="<?php echo _translate('Symptom Name'); ?>"
                                             title="<?php echo _translate('Please enter symptom name'); ?>"
                                             onblur="checkNameValidation('r_generic_symptoms','symptom_name',this,'<?php echo "symptom_id##" . $symptomInfo[0]['symptom_id']; ?>','<?php echo _translate("This symptom name that you entered already exists.Try another name"); ?>',null)"
-                                            value="<?php echo $symptomInfo[0]['symptom_name']; ?>" />
+                                            value="<?= _escapeRequestValue($symptomInfo[0]['symptom_name']); ?>" />
                                         <input type="hidden" name="symptomId" id="symptomId"
                                             value="<?php echo base64_encode((string) $symptomInfo[0]['symptom_id']); ?>" />
                                     </div>
@@ -67,7 +67,7 @@ $symptomInfo = $db->query($tQuery);
                                             name="symptomCode" placeholder="<?php echo _translate('Symptom Code'); ?>"
                                             title="<?php echo _translate('Please enter symptom code'); ?>"
                                             onblur="checkNameValidation('r_generic_symptoms','symptom_code',this,'<?php echo "symptom_id##" . $symptomInfo[0]['symptom_id']; ?>','<?php echo _translate("This symptom code that you entered already exists.Try another code"); ?>',null)"
-                                            value="<?php echo $symptomInfo[0]['symptom_code']; ?>" />
+                                            value="<?= _escapeRequestValue($symptomInfo[0]['symptom_code']); ?>" />
                                     </div>
                                 </div>
                             </div>

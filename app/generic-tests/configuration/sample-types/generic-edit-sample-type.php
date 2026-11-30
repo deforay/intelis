@@ -53,7 +53,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                             placeholder="<?php echo _translate('Sample Type Name'); ?>"
                                             title="<?php echo _translate('Please enter sample type name'); ?>"
                                             onblur="checkNameValidation('r_generic_sample_types','sample_type_name',this,'<?php echo "sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']; ?>','<?php echo _jsTranslate("This sample type name that you entered already exists.Try another name"); ?>',null)"
-                                            value="<?php echo $sampleTypeInfo[0]['sample_type_name']; ?>" />
+                                            value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_name']); ?>" />
                                         <input type="hidden" name="sampleTypeId" id="sampleTypeId"
                                             value="<?php echo base64_encode((string) $sampleTypeInfo[0]['sample_type_id']); ?>" />
                                     </div>
@@ -70,7 +70,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                             placeholder="<?php echo _translate('Sample Type Code'); ?>"
                                             title="<?php echo _translate('Please enter sample type code'); ?>"
                                             onblur="checkNameValidation('r_generic_sample_types','sample_type_code',this,'<?php echo "sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']; ?>','<?php echo _jsTranslate("This sample type code that you entered already exists.Try another code"); ?>',null)"
-                                            value="<?php echo $sampleTypeInfo[0]['sample_type_code']; ?>" />
+                                            value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_code']); ?>" />
                                     </div>
                                 </div>
                             </div>

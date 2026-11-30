@@ -55,7 +55,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                 <div class="form-group">
                   <label for="userName" class="col-lg-2 control-label"><?php echo _translate("Your Full Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-10">
-                    <input type="text" class="form-control isRequired" id="userName" name="userName" placeholder="<?php echo _translate('Your Full Name'); ?>" title="<?php echo _translate('Please enter user name'); ?>" value="<?php echo $userInfo['user_name']; ?>" />
+                    <input type="text" class="form-control isRequired" id="userName" name="userName" placeholder="<?php echo _translate('Your Full Name'); ?>" title="<?php echo _translate('Please enter user name'); ?>" value="<?= _escapeRequestValue($userInfo['user_name']); ?>" />
                     <input type="hidden" name="userId" id="userId" value="<?php echo base64_encode((string) $userInfo['user_id']); ?>" />
                   </div>
                 </div>
@@ -71,7 +71,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                       <?php
                       $selectedLocale = $userInfo['user_locale'] ?? $globalConfig['app_locale'] ?? 'en_US';
                       foreach ($localeLists as $locale => $localeName) { ?>
-                        <option value="<?php echo $locale; ?>" <?php echo ($selectedLocale == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?></option>
+                        <option value="<?= _escapeRequestValue($locale); ?>" <?php echo ($selectedLocale == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?></option>
                       <?php } ?>
                     </select>
                   </div>
@@ -85,7 +85,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                 <div class="form-group">
                   <label for="email" class="col-lg-4 control-label"><?php echo _translate("Official Email"); ?> </label>
                   <div class="col-lg-8">
-                    <input type="text" class="form-control" id="email" name="email" placeholder="<?php echo _translate('Official Email'); ?>" title="<?php echo _translate('Please enter email'); ?>" value="<?php echo $userInfo['email']; ?>" onblur="checkNameValidation('user_details','email',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This email id that you entered already exists.Try another email id"); ?>',null)" />
+                    <input type="text" class="form-control" id="email" name="email" placeholder="<?php echo _translate('Official Email'); ?>" title="<?php echo _translate('Please enter email'); ?>" value="<?= _escapeRequestValue($userInfo['email']); ?>" onblur="checkNameValidation('user_details','email',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This email id that you entered already exists.Try another email id"); ?>',null)" />
                   </div>
                 </div>
               </div>
@@ -93,7 +93,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                 <div class="form-group">
                   <label for="phoneNo" class="col-lg-4 control-label"><?php echo _translate("Phone Number"); ?></label>
                   <div class="col-lg-8">
-                    <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _translate('Phone Number'); ?>" title="<?php echo _translate('Please enter phone number'); ?>" value="<?php echo $userInfo['phone_number']; ?>" />
+                    <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _translate('Phone Number'); ?>" title="<?php echo _translate('Please enter phone number'); ?>" value="<?= _escapeRequestValue($userInfo['phone_number']); ?>" />
                   </div>
                 </div>
               </div>

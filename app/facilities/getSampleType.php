@@ -80,7 +80,7 @@ if (!empty($sampleType)) { ?>
                         <select name="sampleType[<?= _escapeRequestValue($test); ?>][]" id="sampleType<?= _escapeRequestValue($test); ?>"
                             title="Please select the sample type for <?= htmlspecialchars((string) $test); ?>" multiple>
                             <?php foreach ($sampleType[$test] as $id => $type) { ?>
-                                <option value="<?php echo $id; ?>" <?php echo (in_array($id, $selectedType[$test])) ? "selected='selected'" : ""; ?>><?php echo $type; ?></option>
+                                <option value="<?= _escapeRequestValue($id); ?>" <?php echo (in_array($id, $selectedType[$test])) ? "selected='selected'" : ""; ?>><?php echo $type; ?></option>
                             <?php } ?>
                         </select>
                     </td>

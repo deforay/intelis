@@ -106,7 +106,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($batResult as $code) {
 															?>
-															<option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
 															<?php
 															}
 															?>
@@ -121,7 +121,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($sResult as $type) {
 															?>
-															<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
 															<?php
 															}
 															?>
@@ -239,7 +239,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($batResult as $code) {
 															?>
-															<option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
 															<?php
 															}
 															?>
@@ -254,7 +254,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($sResult as $type) {
 															?>
-															<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
 															<?php
 															}
 															?>
@@ -367,7 +367,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($batResult as $code) {
 															?>
-															<option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+															<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
 															<?php
 															}
 															?>
@@ -382,7 +382,7 @@ foreach ($rejectionTypeResult as $type) {
 															<?php
 															foreach ($sResult as $type) {
 															?>
-															<option value="<?php echo $type['sample_id']; ?>"><?= $type['sample_name']; ?></option>
+															<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
 															<?php
 															}
 															?>

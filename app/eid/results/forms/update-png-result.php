@@ -90,13 +90,13 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <span id="sampleCodeInText"
                                                     style="width:100%;border-bottom:1px solid #333;"><?php echo $eidInfo[$sampleCode] ?></span>
                                                 <input type="hidden" id="sampleCode" name="sampleCode"
-                                                    value="<?php echo $eidInfo[$sampleCode] ?>" />
+                                                    value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" />
                                             </td>
                                         <?php } else { ?>
                                             <td><label for="sampleCode">Sample ID </label><span class="mandatory">*</span>
                                             </td>
                                             <td>
-                                                <input type="text" readonly value="<?php echo $eidInfo[$sampleCode]; ?>"
+                                                <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                     placeholder="Sample ID"
                                                     title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
@@ -186,7 +186,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <td> <input type="text" class="form-control" id="clinicianName"
                                                 name="clinicianName" placeholder="Requesting Clinician Name"
                                                 title="Please enter request clinician"
-                                                value="<?php echo $eidInfo['clinician_name']; ?>" /></td>
+                                                value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" /></td>
                                     </tr>
                                 </table>
                                 <br><br>
@@ -199,7 +199,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <input type="text" class="form-control isRequired" id="childId"
                                                 name="childId" placeholder="Exposed Infant Identification (Patient)"
                                                 title="Please enter Exposed Infant Identification" style="width:100%;"
-                                                onchange="" value="<?php echo $eidInfo['child_id']; ?>" />
+                                                onchange="" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="childName">Infant name
                                             </label></th>
@@ -320,7 +320,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <select class="form-control" name="rapidTestResult" id="rapidTestResult">
                                                 <option value=''> -- Select -- </option>
                                                 <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                    <option value="<?php echo $eidResultKey; ?>" <?php echo ($eidInfo['rapid_test_result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?>
+                                                    <option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['rapid_test_result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?>
                                                     </option>
                                                 <?php } ?>
 
@@ -342,7 +342,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">Age (months) breastfeeding stopped :</th>
                                         <td>
                                             <input type="number" class="form-control"
-                                                value="<?php echo $eidInfo['age_breastfeeding_stopped_in_months'] ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['age_breastfeeding_stopped_in_months']); ?>"
                                                 style="max-width:200px;display:inline;"
                                                 placeholder="Age (months) breastfeeding stopped" type="text"
                                                 name="ageBreastfeedingStopped" id="ageBreastfeedingStopped" />
@@ -415,14 +415,14 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorName"
                                                 id="sampleRequestorName"
-                                                value="<?php echo $eidInfo['sample_requestor_name'] ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['sample_requestor_name']); ?>"
                                                 placeholder="Requesting Officer" />
                                         </td>
                                         <th scope="row">Sample Requestor Phone</th>
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorPhone"
                                                 id="sampleRequestorPhone"
-                                                value="<?php echo $eidInfo['sample_requestor_phone'] ?>"
+                                                value="<?= _escapeRequestValue($eidInfo['sample_requestor_phone']); ?>"
                                                 placeholder="Requesting Officer Phone" />
                                         </td>
                                     </tr>
@@ -491,7 +491,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                     <?php
                                                     foreach ($rejectionResult as $reject) {
                                                         if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                            <option value="<?php echo $reject['rejection_reason_id']; ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
+                                                            <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>" <?php echo ($eidInfo['reason_for_sample_rejection'] == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
                                                                 <?= $reject['rejection_reason_name']; ?></option>
                                                         <?php }
                                                     } ?>
@@ -523,7 +523,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             title="Please choose the EID result">
                                             <option value=''> -- Select -- </option>
                                             <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
-                                                <option value="<?php echo $eidResultKey; ?>"> <?php echo $eidResultValue; ?>
+                                                <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?>
                                                 </option>
                                             <?php } ?>
                                         </select>
@@ -564,7 +564,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                     <input type="hidden" name="sampleCodeCol" id="sampleCodeCol"
                         value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" />
                     <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
-                        value="<?php echo $arr['sample_code']; ?>" />
+                        value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                     <input type="hidden" name="oldStatus" id="oldStatus"
                         value="<?= htmlspecialchars((string) $eidInfo['result_status']); ?>" />
                     <input type="hidden" name="provinceId" id="provinceId" />
@@ -573,7 +573,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                     <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
                     <input type="hidden" id="sampleCode" name="sampleCode"
                         value="<?= htmlspecialchars((string) $eidInfo[$sampleCode]); ?>" />
-                    <input type="hidden" id="childId" name="childId" value="<?php echo $eidInfo['child_id']; ?>" />
+                    <input type="hidden" id="childId" name="childId" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" />
                     <a href="/eid/results/eid-manual-results.php" class="btn btn-default"> Cancel</a>
                 </form>
 
@@ -582,8 +582,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                 <div class="box-footer">
                     <?php if (isset($arr['eid_sample_code'])) { ?>
                         <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                            value="<?php echo $sFormat; ?>" />
-                        <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                            value="<?= _escapeRequestValue($sFormat); ?>" />
+                        <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                     <?php } ?>
 
                 </div>

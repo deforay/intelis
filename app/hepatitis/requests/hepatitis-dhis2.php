@@ -86,7 +86,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									</option>
 									<?php
 									foreach ($batResult as $code) { ?>
-										<option value="<?php echo $code['batch_code']; ?>"><?php echo $code['batch_code']; ?></option>
+										<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
 									<?php
 									} ?>
 								</select>

@@ -92,7 +92,7 @@ if ($isLisInstance) {
                                     <span style="width: 20%;"><label class="label-control"
                                             for="sampleCode"><?php echo _translate("Sample ID"); ?><span
                                                 class="mandatory">*</span></label></span>
-                                    <input style="width: 80%;" value="<?php echo $tbInfo['sample_code']; ?>" type="text"
+                                    <input style="width: 80%;" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>" type="text"
                                         class="form-control isRequired" id="sampleCode" name="sampleCode" readonly
                                         placeholder="Sample ID"
                                         title="<?php echo _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" />
@@ -145,7 +145,7 @@ if ($isLisInstance) {
                                         for="affiliatedDistrictHospital"><?php echo _translate("Affiliated District Hospital"); ?></label>
                                     <input type="text" class="form-control" id="affiliatedDistrictHospital"
                                         name="affiliatedDistrictHospital"
-                                        value="<?php echo $tbInfo['affiliated_district_hospital'] ?? ''; ?>"
+                                        value="<?= _escapeRequestValue($tbInfo['affiliated_district_hospital'] ?? ''); ?>"
                                         placeholder="<?php echo _translate("Enter affiliated district hospital"); ?>"
                                         title="<?php echo _translate("Please enter affiliated district hospital"); ?>" />
                                 </td> -->
@@ -208,7 +208,7 @@ if ($isLisInstance) {
                             <tr>
                                 <td style="width: 33.33%;">
                                     <label for="trackerNo"><?= _translate('e-TB tracker No.'); ?></label>
-                                    <input type="text" value="<?php echo $tbInfo['etb_tracker_number']; ?>"
+                                    <input type="text" value="<?= _escapeRequestValue($tbInfo['etb_tracker_number']); ?>"
                                         class="form-control" id="trackerNo" name="trackerNo"
                                         placeholder="<?php echo _translate("Enter the e-TB tracker number"); ?>"
                                         title="<?php echo _translate("Please enter the e-TB tracker number"); ?>" />
@@ -224,7 +224,7 @@ if ($isLisInstance) {
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="patientAge"><?= _translate('Age (years)'); ?></label>
-                                    <input type="number" value="<?php echo $tbInfo['patient_age']; ?>" max="150"
+                                    <input type="number" value="<?= _escapeRequestValue($tbInfo['patient_age']); ?>" max="150"
                                         maxlength="3" class="form-control" id="patientAge" name="patientAge"
                                         placeholder="<?php echo _translate("Age (in years)"); ?>"
                                         title="<?php echo _translate("Patient Age"); ?>" />
@@ -233,7 +233,7 @@ if ($isLisInstance) {
                             <tr>
                                 <td style="width: 33.33%;">
                                     <label for="patientId"><?php echo _translate("Patient ID"); ?></label>
-                                    <input type="text" value="<?php echo $tbInfo['patient_id']; ?>"
+                                    <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>"
                                         class="form-control patientId" id="patientId" name="patientId"
                                         placeholder="Patient Identification"
                                         title="<?php echo _translate("Please enter Patient ID"); ?>" />
@@ -253,7 +253,7 @@ if ($isLisInstance) {
                                 <td style="width: 33.33%;">
                                     <label for="firstName"><?php echo _translate("First Name"); ?><span
                                             class="mandatory">*</span></label>
-                                    <input type="text" value="<?php echo $tbInfo['patient_name']; ?>"
+                                    <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>"
                                         class="form-control isRequired" id="firstName" name="firstName"
                                         placeholder="<?php echo _translate("First Name"); ?>"
                                         title="<?php echo _translate("Please enter First name"); ?>" />
@@ -262,14 +262,14 @@ if ($isLisInstance) {
                             <tr>
                                 <td style="width: 33.33%;">
                                     <label for="lastName"><?php echo _translate("Surname"); ?></label>
-                                    <input type="text" value="<?php echo $tbInfo['patient_surname']; ?>"
+                                    <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>"
                                         class="form-control" id="lastName" name="lastName"
                                         placeholder="<?php echo _translate("Last name"); ?>"
                                         title="<?php echo _translate("Please enter Last name"); ?>" />
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="patientPhoneNumber"><?php echo _translate("Phone contact"); ?>:</label>
-                                    <input type="text" value="<?php echo $tbInfo['patient_phone']; ?>"
+                                    <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_phone']); ?>"
                                         class="form-control checkNum" pattern="[0-9]+" id="patientPhoneNumber"
                                         name="patientPhoneNumber"
                                         placeholder="<?php echo _translate("Phone Number"); ?>"
@@ -353,7 +353,7 @@ if ($isLisInstance) {
                                     </select>
                                     <input
                                         style="<?php echo (isset($tbInfo['risk_factor_other']) && !empty($tbInfo['risk_factor_other'])) ? "" : "display: none"; ?>"
-                                        value="<?php echo $tbInfo['risk_factor_other'] ?? ''; ?>" type="text"
+                                        value="<?= _escapeRequestValue($tbInfo['risk_factor_other'] ?? ''); ?>" type="text"
                                         id="riskFactorsOther" name="riskFactorsOther" class="form-control"
                                         placeholder="Enter the other risk factor"
                                         title="Please enter the other risk factor" />
@@ -471,7 +471,7 @@ if ($isLisInstance) {
                                         for="sampleCollectionDate"><?php echo _translate("Date and Time of Specimen Collection"); ?><span
                                             class="mandatory">*</span></label>
                                     <input class="form-control isRequired date-time"
-                                        value="<?php echo $tbInfo['sample_collection_date']; ?>" type="text"
+                                        value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>" type="text"
                                         name="sampleCollectionDate" id="sampleCollectionDate"
                                         placeholder="<?php echo _translate("Sample Collection Date"); ?>"
                                         onchange="generateSampleCode(); checkCollectionDate(this.value);" />
@@ -575,7 +575,7 @@ if ($isLisInstance) {
                                                                     <?= $general->generateSelectOptions($testingLabs, $testLabId, '-- Select lab --'); ?>
                                                                 </select>
                                                                 <input type="hidden" name="testResult[labId][]"
-                                                                    value="<?= $testLabId; ?>" />
+                                                                    value="<?= _escapeRequestValue($testLabId); ?>" />
                                                             <?php } else { ?>
                                                                 <select name="testResult[labId][]" id="labId<?php echo $n; ?>"
                                                                     class="isRequired form-control select2"
@@ -589,10 +589,10 @@ if ($isLisInstance) {
                                                                 for="sampleReceivedDate<?php echo $n; ?>"><?php echo _translate("Date specimen received at TB testing site"); ?></label>
                                                             <?php if (!empty($testReceivedDate)) { ?>
                                                                 <input type="text" class="form-control"
-                                                                    value="<?= $testReceivedDate; ?>"
+                                                                    value="<?= _escapeRequestValue($testReceivedDate); ?>"
                                                                     id="sampleReceivedDate<?php echo $n; ?>" readonly="readonly" />
                                                                 <input type="hidden" name="testResult[sampleReceivedDate][]"
-                                                                    value="<?= $testReceivedDate; ?>" />
+                                                                    value="<?= _escapeRequestValue($testReceivedDate); ?>" />
                                                             <?php } else { ?>
                                                                 <input type="text" class="date-time isRequired form-control"
                                                                     id="sampleReceivedDate<?php echo $n; ?>"
@@ -635,7 +635,7 @@ if ($isLisInstance) {
                                                                 <option value=""><?php echo _translate("Select test result"); ?>
                                                                 </option>
                                                                 <?php if (isset($test['test_result']) && !empty($test['test_result'])) { ?>
-                                                                    <option value="<?php echo $test['test_result']; ?>"
+                                                                    <option value="<?= _escapeRequestValue($test['test_result']); ?>"
                                                                         selected="selected">
                                                                         <?php echo $test['test_result']; ?>
                                                                     </option>
@@ -772,7 +772,7 @@ if ($isLisInstance) {
                                                                 <?= $general->generateSelectOptions($testingLabs, $emptyLabId, '-- Select lab --'); ?>
                                                             </select>
                                                             <input type="hidden" name="testResult[labId][]"
-                                                                value="<?= $emptyLabId; ?>" />
+                                                                value="<?= _escapeRequestValue($emptyLabId); ?>" />
                                                         <?php } else { ?>
                                                             <select name="testResult[labId][]" id="labId1"
                                                                 class="isRequired form-control select2"
@@ -786,10 +786,10 @@ if ($isLisInstance) {
                                                             for="sampleReceivedDate1"><?php echo _translate("Date specimen received at TB testing site"); ?></label>
                                                         <?php if (!empty($emptyReceivedDate)) { ?>
                                                             <input type="text" class="form-control"
-                                                                value="<?= $emptyReceivedDate; ?>" id="sampleReceivedDate1"
+                                                                value="<?= _escapeRequestValue($emptyReceivedDate); ?>" id="sampleReceivedDate1"
                                                                 readonly="readonly" />
                                                             <input type="hidden" name="testResult[sampleReceivedDate][]"
-                                                                value="<?= $emptyReceivedDate; ?>" />
+                                                                value="<?= _escapeRequestValue($emptyReceivedDate); ?>" />
                                                         <?php } else { ?>
                                                             <input type="text" class="date-time isRequired form-control"
                                                                 id="sampleReceivedDate1" name="testResult[sampleReceivedDate][]"
@@ -958,7 +958,7 @@ if ($isLisInstance) {
                                                 <optgroup label="<?php echo strtoupper((string) $type['rejection_type']); ?>">
                                                     <?php foreach ($rejectionResult as $reject) {
                                                         if ($type['rejection_type'] == $reject['rejection_type']) { ?>
-                                                            <option value="<?php echo $reject['rejection_reason_id']; ?>"
+                                                            <option value="<?= _escapeRequestValue($reject['rejection_reason_id']); ?>"
                                                                 <?php echo (($tbInfo['reason_for_sample_rejection'] ?? '') == $reject['rejection_reason_id']) ? 'selected="selected"' : ''; ?>>
                                                                 <?= $reject['rejection_reason_name']; ?>
                                                             </option>
@@ -1002,7 +1002,7 @@ if ($isLisInstance) {
                                         </label>
                                         <div class="resultInputContainer">
                                             <?php $resultValues = implode(',',$tbResults); ?>
-                                            <input id="finalResult" name="finalResult" value="<?php echo $resultValues; ?>" title="<?php echo _translate('Please enter the final interpretation'); ?>" autocomplete="off"
+                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _translate('Please enter the final interpretation'); ?>" autocomplete="off"
                                             placeholder="<?php echo _translate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
                                         </div>
                                     </div>
@@ -1014,8 +1014,8 @@ if ($isLisInstance) {
                         <div class="box-footer">
                             <?php if ($arr['tb_sample_code'] == 'auto' || $arr['tb_sample_code'] == 'YY' || $arr['tb_sample_code'] == 'MMYY') { ?>
                                 <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
-                                    value="<?php echo $sFormat; ?>" />
-                                <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo $sKey; ?>" />
+                                    value="<?= _escapeRequestValue($sFormat); ?>" />
+                                <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <?php } ?>
                             <a class="btn btn-primary btn-disabled" href="javascript:void(0);"
                                 onclick="validateNow();return false;"><?php echo _translate("Save"); ?></a>

@@ -83,7 +83,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         class="col-lg-4 control-label"><?php echo _translate("QC Code"); ?><span
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" value="<?php echo $qcDataInfo['qc_code']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($qcDataInfo['qc_code']); ?>"
                                             class="form-control isRequired" id="qcCode" name="qcCode"
                                             placeholder="<?php echo _translate('QC Code'); ?>"
                                             title="<?php echo _translate('Please enter QC Code'); ?>" readonly />
@@ -112,7 +112,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         class="col-lg-4 control-label"><?php echo _translate("Lot number"); ?> <span
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" value="<?php echo $qcDataInfo['lot_no']; ?>"
+                                        <input type="text" value="<?= _escapeRequestValue($qcDataInfo['lot_no']); ?>"
                                             class="form-control isRequired" id="lotNo" name="lotNo"
                                             placeholder="<?php echo _translate('Lot number'); ?>"
                                             title="<?php echo _translate('Please enter lot no'); ?>" />
@@ -248,9 +248,9 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                 <tr>
                                     <td>
                                         <?php echo $row['test_label']; ?>
-                                        <input type="hidden" value="<?php echo $row['qc_test_id']; ?>"
+                                        <input type="hidden" value="<?= _escapeRequestValue($row['qc_test_id']); ?>"
                                             id="qcTestId<?php echo ($key + 1); ?>" name="qcTestId[]" />
-                                        <input type="hidden" value="<?php echo $row['test_label']; ?>"
+                                        <input type="hidden" value="<?= _escapeRequestValue($row['test_label']); ?>"
                                             id="testLabel<?php echo ($key + 1); ?>" name="testLabel[]" />
                                     </td>
                                     <td><select class="form-control" id="testResults<?php echo ($key + 1); ?>"

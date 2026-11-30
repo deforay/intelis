@@ -135,7 +135,7 @@ $result = $db->rawQuery($query, [$id]);
                     <select id='sampleCode' name="sampleCode[]" multiple='multiple' class="search">
                       <?php foreach ($result as $sample) {
                         if (!empty($sample[$sCode])) { ?>
-                          <option value="<?php echo $sample['covid19_id']; ?>" <?php echo ($sample['positive_test_manifest_id'] == $id) ? 'selected="selected"' : ''; ?>>
+                          <option value="<?= _escapeRequestValue($sample['covid19_id']); ?>" <?php echo ($sample['positive_test_manifest_id'] == $id) ? 'selected="selected"' : ''; ?>>
                             <?php echo $sample[$sCode]; ?></option>
                         <?php }
                       } ?>
@@ -148,7 +148,7 @@ $result = $db->rawQuery($query, [$id]);
           </div>
           <!-- /.box-body -->
           <div class="box-footer">
-            <input type="hidden" name="manifestId" value="<?php echo $pResult['manifest_id']; ?>" />
+            <input type="hidden" name="manifestId" value="<?= _escapeRequestValue($pResult['manifest_id']); ?>" />
             <input type="hidden" class="form-control isRequired" id="module" name="module" placeholder="" title=""
               readonly value="<?= htmlspecialchars($module); ?>" />
             <a id="manifestSubmit" class="btn btn-primary" href="javascript:void(0);"

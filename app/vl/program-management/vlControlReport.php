@@ -67,7 +67,7 @@ $sResult = $db->rawQuery($sQuery);
                   <?php
                   foreach ($sResult as $control) {
                   ?>
-                    <option value="<?php echo $control['r_sample_control_name']; ?>"><?php echo $control['r_sample_control_name']; ?></option>
+                    <option value="<?= _escapeRequestValue($control['r_sample_control_name']); ?>"><?php echo $control['r_sample_control_name']; ?></option>
                   <?php
                   }
                   ?>
