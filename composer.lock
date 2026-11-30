@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6ce9cc6d5fdda123c122b91c5f6c3e85",
+    "content-hash": "79d4d2f651de6e6d403a997ff28dad77",
     "packages": [
         {
             "name": "amitdugar/archiveutil",

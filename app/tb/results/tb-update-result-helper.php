@@ -238,7 +238,12 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     /** @var TestAttemptService $attempts */
     $attempts = ContainerRegistry::get(TestAttemptService::class);
     $db->beginTransaction();
-    $attempts->archive('tb', (int) $_POST['tbSampleId'], TestAttemptService::BY_RESULT_EDIT);
+    $attempts->archive(
+        'tb',
+        (int) $_POST['tbSampleId'],
+        TestAttemptService::BY_RESULT_EDIT,
+        incomingTestedAt: $tbData['sample_tested_datetime'] ?? null
+    );
 
 //echo "<pre>"; print_r($tbData); die;
     $id = 0;

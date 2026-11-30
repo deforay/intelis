@@ -205,7 +205,8 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
           'eid',
           (int) $_POST['eidSampleId'],
           TestAttemptService::BY_RESULT_EDIT,
-          $_POST['reasonForResultChanges'] ?? $_POST['reasonForChanging'] ?? null
+          $_POST['reasonForResultChanges'] ?? $_POST['reasonForChanging'] ?? null,
+          $eidData['sample_tested_datetime'] ?? null
       );
 
       // Drop every one this form did not send.

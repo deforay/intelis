@@ -119,7 +119,8 @@ try {
 			'hepatitis',
 			(int) $_POST['hepatitisSampleId'],
 			TestAttemptService::BY_RESULT_EDIT,
-			$_POST['reasonForResultChanges'] ?? $_POST['reasonForChanging'] ?? null
+			$_POST['reasonForResultChanges'] ?? $_POST['reasonForChanging'] ?? null,
+			$hepatitisData['sample_tested_datetime'] ?? null
 		);
 
 		// A rejection used to be saved as Awaiting Approval, with no reason or date.

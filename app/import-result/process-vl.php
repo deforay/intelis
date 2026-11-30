@@ -224,7 +224,7 @@ try {
                         // has no "already has a result" guard, so re-importing a file replaces
                         // whatever was there, including a failure.
                         // Nothing is written when there is no prior result to keep.
-                        $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT);
+                        $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
                         $db->where('vl_sample_id', $match['id']);
                         $db->update('form_vl', $data);
@@ -363,7 +363,7 @@ try {
             $data['data_sync'] = 0;
 
             // Retain the outgoing result before the import overwrites it.
-            $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT);
+            $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
             $db->where('vl_sample_id', $match['id']);
             $db->update('form_vl', $data);

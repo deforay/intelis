@@ -170,7 +170,7 @@ try {
                         // Retain the outgoing result before the import overwrites it. This path
                         // has no "already has a result" guard, so re-importing a file replaces
                         // whatever was there, including a failure.
-                        $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT);
+                        $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
                         $db->where('covid19_id', $match['id']);
 
@@ -280,7 +280,7 @@ try {
             $data['data_sync'] = 0;
 
             // Retain the outgoing result before the import overwrites it.
-            $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT);
+            $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
             $db->where('covid19_id', $match['id']);
             $result = $db->update($tableName1, $data);

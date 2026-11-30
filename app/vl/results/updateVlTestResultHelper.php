@@ -360,7 +360,8 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
                 'vl',
                 (int) $_POST['vlSampleId'],
                 TestAttemptService::BY_RESULT_EDIT,
-                $_POST['reasonForResultChanges'] ?? null
+                $_POST['reasonForResultChanges'] ?? null,
+                $vlData['sample_tested_datetime'] ?? null
             );
         }
 

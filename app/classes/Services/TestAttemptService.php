@@ -70,14 +70,24 @@ final class TestAttemptService
      * Archiving is skipped for a sample with nothing worth keeping -- no result and no
      * failed/rejected status -- so ordinary first-time result entry adds no rows.
      *
+     * A failed run is also filed as a re-test when the result replacing it comes from a
+     * run tested at another time. See isRetestOfFailedRun().
+     *
      * @param string    $testType     Key from TestsService::getTestTypes().
      * @param int|int[] $recordIds    form_* primary key(s).
      * @param string    $supersededBy One of the BY_* constants.
      * @param string|null $reason     Operator-supplied reason, where the path collects one.
+     * @param string|null $incomingTestedAt Tested date and time of the result about to be
+     *                                written, where the path knows it.
      * @return int Number of attempts archived.
      */
-    public function archive(string $testType, int|array $recordIds, string $supersededBy = self::BY_RETEST, ?string $reason = null): int
-    {
+    public function archive(
+        string $testType,
+        int|array $recordIds,
+        string $supersededBy = self::BY_RETEST,
+        ?string $reason = null,
+        ?string $incomingTestedAt = null
+    ): int {
         $testType = trim($testType);
         $ids = self::positiveIds((array) $recordIds);
 
@@ -112,8 +122,9 @@ final class TestAttemptService
                 }
 
                 $childRows = $this->fetchChildRows($child, $recordId);
+                $label = self::isRetestOfFailedRun($row, $incomingTestedAt) ? self::BY_RETEST : $supersededBy;
 
-                if ($this->insertAttempt($testType, $table, $recordId, $row, $childRows, $resultColumn, $platformColumn, $supersededBy, $reason)) {
+                if ($this->insertAttempt($testType, $table, $recordId, $row, $childRows, $resultColumn, $platformColumn, $label, $reason)) {
                     $archived++;
                 }
             }
@@ -195,6 +206,31 @@ final class TestAttemptService
         }
 
         return \count($ids);
+    }
+
+    /**
+     * Whether a failed run being replaced was tested again, rather than corrected.
+     *
+     * Labs often keep enough specimen to repeat an invalid run without pressing Retest:
+     * the invalid result arrives from the analyzer or a result file, and the repeat run's
+     * result later arrives over it. Filed under the path that brought it in, that failure
+     * was invisible to every re-test figure, so the sample read as valid first time.
+     *
+     * The tested time tells the two cases apart. A different time means another run on
+     * the analyzer. The same time means the same run, re-sent or corrected, which is not
+     * a second test. Minutes only, because the result forms carry no seconds while an
+     * analyzer does. No time on either side means it cannot be told, so it is not counted.
+     */
+    public static function isRetestOfFailedRun(array $row, ?string $incomingTestedAt): bool
+    {
+        if ((int) ($row['result_status'] ?? 0) !== \SAMPLE_STATUS\TEST_FAILED) {
+            return false;
+        }
+
+        $before = DateUtility::isoDateFormat($row['sample_tested_datetime'] ?? null, true);
+        $after = DateUtility::isoDateFormat($incomingTestedAt, true);
+
+        return $before !== null && $after !== null && substr($before, 0, 16) !== substr($after, 0, 16);
     }
 
     /**

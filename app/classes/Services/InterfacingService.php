@@ -233,7 +233,8 @@ final class InterfacingService
             $this->attempts()->archive(
                 $testType,
                 (int) $existing[$sample['primaryKey']],
-                TestAttemptService::BY_INTERFACE
+                TestAttemptService::BY_INTERFACE,
+                incomingTestedAt: $data['sample_tested_datetime'] ?? null
             );
         }
 
@@ -1552,7 +1553,12 @@ final class InterfacingService
             return $this->outcome(true, false, 'form_tb', 'already_up_to_date');
         }
 
-        $this->attempts()->archive('tb', $tbId, TestAttemptService::BY_INTERFACE);
+        $this->attempts()->archive(
+            'tb',
+            $tbId,
+            TestAttemptService::BY_INTERFACE,
+            incomingTestedAt: $data['sample_tested_datetime'] ?? null
+        );
 
         $data['data_sync'] = 0;
         if ($updateModifiedTime) {

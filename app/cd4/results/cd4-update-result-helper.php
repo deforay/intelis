@@ -177,7 +177,8 @@ try {
             'cd4',
             (int) $_POST['cd4SampleId'],
             TestAttemptService::BY_RESULT_EDIT,
-            $_POST['reasonForResultChanges'] ?? null
+            $_POST['reasonForResultChanges'] ?? null,
+            $vlData['sample_tested_datetime'] ?? null
         );
 
         // Awaiting Approval needs a result. A result cleared, or a rejection undone with

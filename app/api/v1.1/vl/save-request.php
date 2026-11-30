@@ -684,7 +684,12 @@ try {
             if (SavedResultGuard::replacesResult($vlFulldata, $storedSample)) {
                 /** @var TestAttemptService $attempts */
                 $attempts = ContainerRegistry::get(TestAttemptService::class);
-                $attempts->archive('vl', (int) $data['vlSampleId'], TestAttemptService::BY_API);
+                $attempts->archive(
+                    'vl',
+                    (int) $data['vlSampleId'],
+                    TestAttemptService::BY_API,
+                    incomingTestedAt: $vlFulldata['sample_tested_datetime'] ?? null
+                );
             }
             $db->where('vl_sample_id', $data['vlSampleId']);
             $id = $db->update('form_vl', $vlFulldata);

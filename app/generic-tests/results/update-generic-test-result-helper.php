@@ -205,7 +205,8 @@ try {
         'generic-tests',
         (int) ($_POST['requestSampleId'] ?? 0),
         TestAttemptService::BY_RESULT_EDIT,
-        $_POST['reasonForResultChanges'] ?? null
+        $_POST['reasonForResultChanges'] ?? null,
+        $_POST['sampleTestingDateAtLab'] ?? null
     );
 
     $_POST['reviewedOn'] = DateUtility::isoDateFormat($_POST['reviewedOn'] ?? '', true);
