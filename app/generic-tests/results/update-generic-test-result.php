@@ -71,6 +71,8 @@ $testReason = $db->query($vlTestReasonQuery);
 
 //get suspected treatment failure at
 $genericResultInfo = $sampleAccess->load('generic-tests', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $genericResultInfo;
 $id = (int) $genericResultInfo['sample_id'];
 
 $genericTestQuery = "SELECT * from generic_test_results where generic_id=? ORDER BY test_id ASC";
@@ -1321,6 +1323,5 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 <?php
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'generic-tests';
-$runHistorySample = $genericResultInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 require_once APPLICATION_PATH . '/footer.php';

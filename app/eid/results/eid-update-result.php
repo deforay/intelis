@@ -56,6 +56,8 @@ $vlTestReasonResult = $db->query($vlTestReasonQuery);
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 // Stops with 404 for a bad link and 403 for a sample outside the user's facilities.
 $eidInfo = $sampleAccess->load('eid', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $eidInfo;
 $id = (int) $eidInfo['eid_id'];
 
 // A saved signer may now be outside the lab scope; keep them selectable so the
@@ -208,7 +210,6 @@ require_once($fileArray[$arr['vl_form']]);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'eid';
-$runHistorySample = $eidInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 <?php

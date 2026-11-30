@@ -69,6 +69,8 @@ $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
 $tbInfo = $sampleAccess->load('tb', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $tbInfo;
 $id = (int) $tbInfo['tb_id'];
 
 
@@ -164,7 +166,6 @@ require_once($fileArray[$arr['vl_form']]);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'tb';
-$runHistorySample = $tbInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 

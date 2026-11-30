@@ -78,6 +78,8 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 
 
 $cd4QueryInfo = $sampleAccess->load('cd4', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $cd4QueryInfo;
 $id = (int) $cd4QueryInfo['cd4_id'];
 
 // A saved signer may now be outside the lab scope; keep them selectable so the
@@ -310,7 +312,6 @@ require_once($fileArray[$formId]);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'cd4';
-$runHistorySample = $cd4QueryInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 <script type="text/javascript"

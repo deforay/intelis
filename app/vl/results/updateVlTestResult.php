@@ -54,6 +54,8 @@ $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 
 $vlQueryInfo = $sampleAccess->load('vl', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $vlQueryInfo;
 $id = (int) $vlQueryInfo['vl_sample_id'];
 
 // get instruments
@@ -317,7 +319,6 @@ require_once($fileArray[$formId]);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'vl';
-$runHistorySample = $vlQueryInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 <script type="text/javascript"

@@ -62,6 +62,8 @@ $riskFactorsData = $hepatitisService->getHepatitisRiskFactors();
 $riskFactorsInfo = $hepatitisService->getRiskFactorsByHepatitisId($id);
 
 $hepatitisInfo = $sampleAccess->load('hepatitis', $_GET['id'] ?? null);
+// The stored row, for the run history: the country forms rewrite some values for display.
+$runHistorySample = $hepatitisInfo;
 $id = (int) $hepatitisInfo['hepatitis_id'];
 
 if (empty($id)) {
@@ -209,7 +211,6 @@ require_once($fileArray[$arr['vl_form']]);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'hepatitis';
-$runHistorySample = $hepatitisInfo;
 require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 
