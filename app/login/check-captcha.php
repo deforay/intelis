@@ -4,13 +4,12 @@
 /** @var ServerRequestInterface $request */
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
+use App\Utilities\CaptchaUtility;
 
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$guess = htmlspecialchars((string) ($_POST['challenge_field'] ?? ''), ENT_QUOTES);
-$captchaCode = (string) ($_SESSION['captchaCode'] ?? '');
-if ($captchaCode !== '' && $guess !== '' && hash_equals($captchaCode, $guess)) {
+if (CaptchaUtility::matches($_SESSION['captchaCode'] ?? null, $_POST['challenge_field'] ?? null)) {
     // The sign-in checks this code again and uses it up.
     $_SESSION['captchaStatus'] = 'success';
 } else {
