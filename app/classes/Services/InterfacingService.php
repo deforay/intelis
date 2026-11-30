@@ -1071,14 +1071,25 @@ final class InterfacingService
             return null;
         }
 
+        // The count is stored without its unit, as the result-file import stores it.
+        // The interpreter drops copy units but not IU/mL, so "1500 IU/mL" was kept as
+        // text, and a bare "1500" had the unit added back. Readers compare the stored
+        // value as a number: the Rwanda DHIS2 send read "1500 IU/mL" as not detected.
+        // A log unit keeps its "Log", which tells the interpreter how to read the value,
+        // and a prefixed unit such as kIU/mL is left whole.
+        $iuPerMl = '~\s*(?<![a-z])(IU|UI)\s*/\s*ml\b~i';
+        $reported = trim((string) preg_replace($iuPerMl, '', (string) $row['results']));
+        $unit = trim((string) preg_replace($iuPerMl, '', (string) $row['test_unit']));
+
         $result = null;
-        if (trim((string) $row['results']) !== '') {
+        if ($reported !== '') {
             $interpreted = $this->vlService->interpretViralLoadResult(
-                trim((string) $row['results']),
-                trim((string) $row['test_unit']),
+                $reported,
+                $unit,
                 $instrument['low_vl_result_text'] ?? null
             );
-            $result = $interpreted['result'];
+            // The interpreter reads nothing in "0", which the analyzer did report.
+            $result = $interpreted['result'] ?? $reported;
         }
 
         $data = [
