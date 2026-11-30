@@ -14,6 +14,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\TestRequestsService;
+use App\Services\TestAttemptService;
 use App\Services\RejectionReasonMappingService;
 use App\Utilities\SampleCodeVariantUtility;
 use App\Utilities\QueryLoggerUtility;
@@ -52,8 +53,14 @@ final class ResultsService
      */
     public const RESULTS_FROM_LAB = 'resultsFromLab';
 
-    public function __construct(DatabaseService $db, protected CommonService $commonService, protected UsersService $usersService, protected TestRequestsService $testRequestsService, protected RejectionReasonMappingService $rejectionReasonMappingService)
-    {
+    public function __construct(
+        DatabaseService $db,
+        protected CommonService $commonService,
+        protected UsersService $usersService,
+        protected TestRequestsService $testRequestsService,
+        protected RejectionReasonMappingService $rejectionReasonMappingService,
+        protected TestAttemptService $attempts
+    ) {
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
     }
 
@@ -375,6 +382,13 @@ final class ResultsService
                                     $incomingAttributes
                                 );
                             }
+                            // A repeat replacing a failed run: the failed run is kept first, as
+                            // the lab keeps it, so the STS can count and list re-tests too.
+                            $this->attempts->keepFailedRunReplacedBySync(
+                                $this->testType,
+                                (int) $primaryKeyValue,
+                                $resultFromLab
+                            );
                             $this->db->where($this->primaryKeyName, $localRecord[$this->primaryKeyName]);
                             $id = $this->db->update($this->tableName, $resultFromLab);
                         }

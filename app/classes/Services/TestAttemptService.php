@@ -234,6 +234,56 @@ final class TestAttemptService
     }
 
     /**
+     * On the STS, keep a failed run that a lab's synced result is about to replace.
+     *
+     * The lab's LIS keeps its own failed runs, but those never reach the STS, and the
+     * STS overwrote its copy of the sample when the repeat's result arrived. A program
+     * looking at the STS then saw no re-test at all. Two arrivals replace a failed run
+     * with a repeat:
+     *
+     * - a result tested at another time (isRetestOfFailedRun), from an analyzer, a
+     *   result file or the result form on the lab
+     * - the sample sent back with Retest on the lab: no result, back to received. The
+     *   failed run is kept now, or the repeat's result later lands on an empty row and
+     *   the failure is lost.
+     *
+     * Every other sync keeps nothing, so approvals, prints and re-sends add no rows.
+     * Call it inside the transaction that writes the incoming row, before the write.
+     *
+     * @param array<string, mixed> $incoming the row as the lab sent it
+     * @return bool whether a failed run was kept
+     */
+    public function keepFailedRunReplacedBySync(string $testType, int $recordId, array $incoming): bool
+    {
+        $module = TestsService::getTestTypes()[$testType] ?? null;
+        if ($recordId <= 0 || empty($module['tableName']) || empty($module['primaryKey'])) {
+            return false;
+        }
+        $resultColumn = $module['resultColumn'] ?? 'result';
+
+        $stored = $this->db->rawQueryOne(
+            "SELECT result_status, sample_tested_datetime FROM `{$module['tableName']}`
+              WHERE `{$module['primaryKey']}` = ?",
+            [$recordId]
+        );
+        if (empty($stored) || (int) ($stored['result_status'] ?? 0) !== \SAMPLE_STATUS\TEST_FAILED) {
+            return false;
+        }
+
+        $sentBackForRetest = trim((string) ($incoming[$resultColumn] ?? '')) === ''
+            && \in_array(
+                (int) ($incoming['result_status'] ?? 0),
+                [\SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB, \SAMPLE_STATUS\RECEIVED_AT_CLINIC],
+                true
+            );
+        if (!$sentBackForRetest && !self::isRetestOfFailedRun($stored, $incoming['sample_tested_datetime'] ?? null)) {
+            return false;
+        }
+
+        return $this->archive($testType, $recordId, self::BY_RETEST) > 0;
+    }
+
+    /**
      * A row is worth archiving when it carries a result, or when its status records a
      * failure or rejection. The status check matters on its own: a rejected sample has its
      * result NULLed at save time, so status is the only remaining evidence it was handled.
