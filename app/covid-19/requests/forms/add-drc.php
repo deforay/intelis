@@ -1420,7 +1420,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 //cache: true
             },
             escapeMarkup: function(markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1470,7 +1470,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 //cache: true
             },
             escapeMarkup: function(markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1504,7 +1504,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                 //cache: true
             },
             escapeMarkup: function(markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 

@@ -612,7 +612,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 
@@ -669,7 +669,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

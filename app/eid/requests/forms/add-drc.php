@@ -1115,7 +1115,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 	}

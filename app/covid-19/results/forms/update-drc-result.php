@@ -1573,7 +1573,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1623,7 +1623,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1657,7 +1657,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 

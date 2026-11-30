@@ -11,13 +11,17 @@ declare(strict_types=1);
  * place it lands: _escapeRequestValue() in HTML, _jsEscape() in <script>, and
  * _jsAttributeEscape() inside an inline handler such as onclick.
  *
- * Two shapes are caught, across every PHP file under app/:
+ * Three shapes are caught, across every PHP file under app/:
  *
  * - a superglobal printed as is: `<?= $_GET['x'] ?>`, `echo $_POST['x']`, or the
  *   request URI. Comparisons (`echo $_GET['x'] == 'y' ? ... : ...`) are fine.
  * - htmlspecialchars() output inside a quoted JS string in an on*="..." handler.
  *   The browser decodes the attribute before running the handler, so &#039;
  *   turns back into a quote that ends the JS string.
+ * - a select2 escapeMarkup that returns the markup unchanged. select2 then
+ *   writes the option text into the page as HTML, and the browser has already
+ *   read the stored &lt; back into <. Use select2Text from main.js.php.
+ *   This one is also checked in public/assets/js.
  *
  * A value copied into a variable first is not traced: this is a guardrail
  * against the copy-paste shapes the sweep removed, not a proof.
@@ -38,6 +42,10 @@ const COMPARISON_PATTERN = '/' . SUPERGLOBAL . '[^\]]*\]\s*(?:==|!=|<>)/';
 
 /** An inline handler whose quoted JS string holds htmlspecialchars() output. */
 const HANDLER_PATTERN = '/\bon[a-z]+\s*=\s*"[^"]*\'<\?(?:=|php\s+echo)[^?]*htmlspecialchars/i';
+
+/** A select2 escapeMarkup that hands the markup back unchanged. */
+const PASS_THROUGH_PATTERN = '/escapeMarkup\s*:\s*(?:function\s*\(\s*(\w+)\s*\)\s*\{\s*return\s+\1\s*;?\s*\}'
+    . '|\(?\s*(\w+)\s*\)?\s*=>\s*\{?\s*(?:return\s+)?\2\b\s*;?\s*\}?)/';
 
 $violations = [];
 $checked = 0;
@@ -69,6 +77,27 @@ foreach ($files as $file) {
     }
 }
 
+$scripts = glob(REPO_DIR . '/public/assets/js/*.php') ?: [];
+$pages = new RecursiveIteratorIterator(
+    new RecursiveDirectoryIterator(REPO_DIR . '/app', FilesystemIterator::SKIP_DOTS)
+);
+foreach ([...iterator_to_array($pages, false), ...$scripts] as $file) {
+    $path = (string) $file;
+    if (!str_ends_with($path, '.php')) {
+        continue;
+    }
+    $source = (string) file_get_contents($path);
+    if (preg_match_all(PASS_THROUGH_PATTERN, $source, $found, PREG_OFFSET_CAPTURE) === 0) {
+        continue;
+    }
+    foreach ($found[0] as [, $offset]) {
+        $violations[] = [
+            'where' => substr($path, strlen(REPO_DIR) + 1) . ':' . (substr_count($source, "\n", 0, $offset) + 1),
+            'hint' => 'select2 escapeMarkup returns the markup unchanged: use select2Text(markup)',
+        ];
+    }
+}
+
 echo "check-request-output-escaping: {$checked} files scanned" . PHP_EOL;
 
 if ($violations === []) {
@@ -85,5 +114,6 @@ echo PHP_EOL;
 echo 'Escape for where the value lands: _escapeRequestValue() in HTML text or a' . PHP_EOL;
 echo 'quoted attribute, _jsEscape() in <script> (it adds the quotes), and' . PHP_EOL;
 echo '_jsAttributeEscape() inside onclick="..." and other handlers.' . PHP_EOL;
+echo 'A select2 escapeMarkup returns select2Text(markup).' . PHP_EOL;
 
 exit(1);

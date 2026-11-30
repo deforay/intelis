@@ -392,7 +392,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/vl.js.php";
 				//cache: true
 			},
 			escapeMarkup: function (markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

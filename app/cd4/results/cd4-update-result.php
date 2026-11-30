@@ -375,7 +375,7 @@ require APPLICATION_PATH . '/includes/_run-history.php';
 				//cache: true
 			},
 			escapeMarkup: function (markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

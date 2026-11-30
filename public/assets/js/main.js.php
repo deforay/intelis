@@ -50,6 +50,27 @@ $remoteURL = $general->getRemoteURL();
     let stsURL = '<?= $remoteURL; ?>';
     window.csrf_token = '<?= $_SESSION['csrf_token']; ?>';
 
+    // A select2 escapeMarkup that shows an option's text as text.
+    // select2 writes option text into the page as HTML through escapeMarkup.
+    // Stored text keeps < > and & as entities ("&lt; 40", "Tom &amp; Jerry"),
+    // so the entities are read once and the result is escaped. The option shows
+    // the text as it was typed, and no tag in it is ever built.
+    // A textarea's content is never parsed as markup, so reading the entities
+    // through one creates no element.
+    window.select2Text = function(markup) {
+        if (typeof markup !== 'string') {
+            return markup;
+        }
+        const reader = document.createElement('textarea');
+        reader.innerHTML = markup;
+        return reader.value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    };
+
     Highcharts.setOptions({
         chart: {
             style: {
@@ -695,7 +716,7 @@ $remoteURL = $general->getRemoteURL();
                 //cache: true
             },
             escapeMarkup: function(markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
     }

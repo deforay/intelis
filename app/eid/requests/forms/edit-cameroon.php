@@ -1342,7 +1342,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
     }
