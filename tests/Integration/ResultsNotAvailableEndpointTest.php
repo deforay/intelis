@@ -28,6 +28,8 @@ final class ResultsNotAvailableEndpointTest extends TestCase
 
     private const LAB_ID = 801;
     private const FACILITY_ID = 802;
+    private const OTHER_FACILITY_ID = 803;
+    private const OTHER_LAB_ID = 804;
 
     private static function booted(): bool
     {
@@ -132,5 +134,46 @@ final class ResultsNotAvailableEndpointTest extends TestCase
             $this->listed(),
             'failed, accepted, rejected and cancelled samples are left out'
         );
+    }
+
+    /**
+     * An STS user mapped to one facility lists only that facility's samples. A
+     * sample from another facility, waiting at the same lab, is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testAFacilityMappedStsUserListsOnlyTheirFacilities(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
+             VALUES (" . self::OTHER_FACILITY_ID . ", 'Hilltop Clinic', 1, 'test', 'active')"
+        );
+        $this->seed('OTHER-FACILITY', ['result_status' => 6, 'facility_id' => self::OTHER_FACILITY_ID]);
+        LegacyAppHarness::withSession([
+            'userId' => 'sts-user', 'roleId' => 2, 'accessType' => 'collection-site',
+            'instance' => ['type' => 'remoteuser'], 'labId' => null,
+            'facilityMap' => (string) self::FACILITY_ID,
+        ]);
+
+        self::assertSame(['WAITING'], $this->listed(), 'the Hilltop Clinic sample is not this user\'s');
+    }
+
+    /**
+     * A cloud-LIS lab user lists the samples of their own lab. A sample waiting
+     * at another lab is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testACloudLisLabUserListsOnlyTheirLab(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
+             VALUES (" . self::OTHER_LAB_ID . ", 'Other Lab', 2, 'test', 'active')"
+        );
+        $this->seed('OTHER-LAB', ['result_status' => 6, 'lab_id' => self::OTHER_LAB_ID]);
+        LegacyAppHarness::withSession([
+            'userId' => 'lab-user', 'roleId' => 2, 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'remoteuser'], 'labId' => self::LAB_ID, 'facilityMap' => null,
+        ]);
+
+        self::assertSame(['WAITING'], $this->listed(), 'the Other Lab sample is not this user\'s');
     }
 }

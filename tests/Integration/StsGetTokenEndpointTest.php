@@ -114,10 +114,16 @@ final class StsGetTokenEndpointTest extends TestCase
     public function testALabCannotRenewWithAnotherLabsOrAMadeUpToken(string $presented): void
     {
         $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        // Lab 8 sorts before lab 11, so a token check that ignored the lab would
+        // read lab 8's row first and accept lab 8's token.
         LegacyAppHarness::db()->insert('facility_details', [
             'facility_id' => 8, 'facility_name' => 'Lab Eight', 'facility_type' => 2, 'status' => 'active',
             'sts_token' => 'lab-8-token', 'sts_token_expiry' => '2099-01-01 00:00:00',
         ]);
+        self::assertTrue(
+            ContainerRegistry::get(TokensService::class)->validateToken('lab-8-token', 8),
+            "lab 8's token is a real, valid token for lab 8"
+        );
 
         [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => $presented]);
 

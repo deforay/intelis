@@ -74,11 +74,16 @@ final class RequestSyncPendingTest extends TestCase
             4 => ['u-failed-now', $late, 0],
             // Behind the window, waiting, first failed ten days ago: given up on.
             5 => ['u-failed-long', $late, 0],
+            // Lab 8's requests, from a clinic not mapped to lab 7: in the window and
+            // waiting, but never lab 7's to receive.
+            6 => ['u-other-new', $recent, 0, 8, 11],
+            7 => ['u-other-late', $late, 0, 8, 11],
         ];
         foreach ($rows as $id => [$uniqueId, $modified, $sync]) {
             $db->insert('form_vl', [
-                'vl_sample_id' => $id, 'unique_id' => $uniqueId, 'sample_code' => "S-$id", 'lab_id' => 7,
-                'facility_id' => 10, 'data_sync' => $sync, 'last_modified_datetime' => $modified,
+                'vl_sample_id' => $id, 'unique_id' => $uniqueId, 'sample_code' => "S-$id",
+                'lab_id' => $rows[$id][3] ?? 7, 'facility_id' => $rows[$id][4] ?? 10,
+                'data_sync' => $sync, 'last_modified_datetime' => $modified,
                 'vlsm_instance_id' => 'sts', 'result_status' => 6,
             ]);
         }
@@ -261,7 +266,8 @@ final class RequestSyncPendingTest extends TestCase
         self::pull(['labId' => 7, 'testType' => 'vl', 'pendingOnly' => 1]);
 
         self::assertSame(
-            ['u-new' => 1, 'u-late' => 0, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0],
+            ['u-new' => 1, 'u-late' => 0, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0,
+                'u-other-new' => 0, 'u-other-late' => 0],
             self::syncState($db),
             'the plain window, marked 1, as for any lab without receipts'
         );
@@ -276,7 +282,8 @@ final class RequestSyncPendingTest extends TestCase
         self::pull(['labId' => 7, 'testType' => 'vl', 'receipts' => 1, 'pendingOnly' => 1]);
 
         self::assertSame(
-            ['u-new' => 1, 'u-late' => 2, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0],
+            ['u-new' => 1, 'u-late' => 2, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0,
+                'u-other-new' => 0, 'u-other-late' => 0],
             self::syncState($db),
             'only u-late went out'
         );
@@ -313,7 +320,8 @@ final class RequestSyncPendingTest extends TestCase
         self::pull(['labId' => 7, 'testType' => 'vl', 'receipts' => 1]);
 
         self::assertSame(
-            ['u-new' => 2, 'u-late' => 2, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0],
+            ['u-new' => 2, 'u-late' => 2, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0,
+                'u-other-new' => 0, 'u-other-late' => 0],
             self::syncState($db)
         );
     }
@@ -326,7 +334,8 @@ final class RequestSyncPendingTest extends TestCase
         self::pull(['labId' => 7, 'testType' => 'vl']);
 
         self::assertSame(
-            ['u-new' => 1, 'u-late' => 0, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0],
+            ['u-new' => 1, 'u-late' => 0, 'u-done' => 1, 'u-failed-now' => 0, 'u-failed-long' => 0,
+                'u-other-new' => 0, 'u-other-late' => 0],
             self::syncState($db),
             'exactly as before: the window only, marked 1'
         );

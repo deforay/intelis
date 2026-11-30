@@ -57,4 +57,27 @@ final class ExportJobSessionTest extends TestCase
         $this->assertSame('SELECT 1', $snapshot['highViralResult']);
         $this->assertArrayNotHasKey('other', $snapshot);
     }
+
+    /**
+     * The worker scopes the export by these. A missing facility map means no
+     * restriction, so losing it would export every facility. A cloud-LIS user
+     * is scoped by access type and lab.
+     */
+    public function testTheUsersScopeIsCarried(): void
+    {
+        $_SESSION = [
+            'userId' => 'u-1',
+            'facilityMap' => '3,7',
+            'accessType' => 'testing-lab',
+            'labId' => 5,
+            'instance' => ['type' => 'remoteuser'],
+        ];
+
+        $snapshot = ExportJobUtility::sessionSnapshot();
+
+        $this->assertSame('3,7', $snapshot['facilityMap'] ?? null);
+        $this->assertSame('testing-lab', $snapshot['accessType'] ?? null);
+        $this->assertSame(5, $snapshot['labId'] ?? null);
+        $this->assertSame(['type' => 'remoteuser'], $snapshot['instance'] ?? null);
+    }
 }

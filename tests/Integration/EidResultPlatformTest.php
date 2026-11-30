@@ -151,7 +151,8 @@ final class EidResultPlatformTest extends TestCase
             (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
         );
         $statement = $mysqli->prepare(
-            'SELECT result, result_status, is_sample_rejected, eid_test_platform, child_id, result_approved_by
+            'SELECT result, result_status, is_sample_rejected, eid_test_platform, child_id, result_approved_by,
+                    data_sync
                FROM form_eid WHERE eid_id = ?'
         );
         $statement->bind_param('i', $id);
@@ -269,6 +270,7 @@ final class EidResultPlatformTest extends TestCase
         $row = $this->saved($id);
         self::assertSame('positive', $row['result']);
         self::assertSame('Abbott', $row['eid_test_platform']);
+        self::assertSame(0, (int) $row['data_sync'], 'the saved result is queued to sync');
     }
 
     #[RunInSeparateProcess]
@@ -285,6 +287,7 @@ final class EidResultPlatformTest extends TestCase
         $row = $this->saved($id);
         self::assertSame('positive', $row['result']);
         self::assertSame('Abbott', $row['eid_test_platform']);
+        self::assertSame(0, (int) $row['data_sync'], 'the saved result is queued to sync');
         self::assertSame('C-1', $row['child_id']);
     }
 
@@ -376,6 +379,7 @@ final class EidResultPlatformTest extends TestCase
         $row = $this->saved($id);
         self::assertSame('positive', $row['result']);
         self::assertSame(PENDING_APPROVAL, (int) $row['result_status']);
+        self::assertSame(0, (int) $row['data_sync'], 'the saved result is queued to sync');
     }
 
     /** The sample the redirect opens, read the way the page reads it. */
