@@ -1030,6 +1030,13 @@ paths:
                     message: Login failed. Please contact system administrator.
                     timestamp: 1756800000
                     transactionId: 01J6Z0000000000000000000
+                locked:
+                  summary: 5 failed sign-ins in 15 minutes; the password is not checked
+                  value:
+                    status: 2
+                    message: Too many failed login attempts. Please try again after 15 minutes.
+                    timestamp: 1756800000
+                    transactionId: 01J6Z0000000000000000000
                 invalid:
                   value:
                     status: failed

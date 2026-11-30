@@ -36,8 +36,8 @@ final readonly class VerifyLoginHandler
     /** A shorter key is treated as no key: the endpoint stays off. */
     public const int MIN_KEY_LENGTH = 32;
 
-    public const int LOCK_AFTER_FAILURES = 5;
-    public const int LOCK_MINUTES = 15;
+    public const int LOCK_AFTER_FAILURES = UsersService::LOCK_AFTER_FAILURES;
+    public const int LOCK_MINUTES = UsersService::LOCK_MINUTES;
 
     /** Requests a minute from one address, valid or not. */
     public const int MAX_REQUESTS_PER_MINUTE = 60;

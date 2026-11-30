@@ -92,9 +92,14 @@ if (isset($_POST['loginId']) && trim((string) $_POST['loginId']) !== '') {
     $cWhere[] = ' ul.login_id = "' . $db->escape((string) $_POST['loginId']) . '"';
 }
 
-if ((isset($sWhere) && $sWhere !== "") || ($cWhere !== [])) {
-    $sWhere = " WHERE $sWhere";
-    $sQuery = $sQuery . ' ' . $sWhere . implode(" AND ", $cWhere);
+// The search and the filters are joined with AND. They were run together with
+// nothing between them, so searching while a filter was set broke the query.
+$whereParts = $cWhere;
+if ($sWhere !== '') {
+    array_unshift($whereParts, $sWhere);
+}
+if ($whereParts !== []) {
+    $sQuery .= ' WHERE ' . implode(' AND ', $whereParts);
 }
 
 
@@ -106,9 +111,6 @@ if (!empty($sOrder) && $sOrder !== '') {
 if (isset($sLimit) && isset($sOffset)) {
     $sQuery = "$sQuery LIMIT $sOffset,$sLimit";
 }
-
-$rResult = $db->rawQuery($sQuery);
-
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
@@ -122,12 +124,14 @@ $output = [
 
 foreach ($rResult as $aRow) {
     $row = [];
-    $row[] = $aRow['login_id'];
-    $row[] = $aRow['login_attempted_datetime'];
-    $row[] = $aRow['ip_address'];
-    $row[] = $aRow['browser'];
-    $row[] = $aRow['operating_system'];
-    $row[] = $aRow['login_status'];
+    // Escaped: the login id is what was typed, even through the app API, and the
+    // browser and system come from the request's User-Agent header.
+    $row[] = htmlspecialchars((string) $aRow['login_id'], ENT_QUOTES);
+    $row[] = htmlspecialchars((string) $aRow['login_attempted_datetime'], ENT_QUOTES);
+    $row[] = htmlspecialchars((string) $aRow['ip_address'], ENT_QUOTES);
+    $row[] = htmlspecialchars((string) $aRow['browser'], ENT_QUOTES);
+    $row[] = htmlspecialchars((string) $aRow['operating_system'], ENT_QUOTES);
+    $row[] = htmlspecialchars((string) $aRow['login_status'], ENT_QUOTES);
     $output['aaData'][] = $row;
 }
 

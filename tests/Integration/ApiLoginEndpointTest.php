@@ -31,6 +31,7 @@ final class ApiLoginEndpointTest extends TestCase
     private const TABLES = [
         's_vlsm_instance', 'system_config', 'global_config', 'track_api_requests',
         'resources', 'privileges', 'roles', 'roles_privileges_map', 'user_details',
+        'user_login_history',
     ];
 
     private static function booted(): bool
@@ -145,5 +146,61 @@ final class ApiLoginEndpointTest extends TestCase
         self::assertSame('failed', $payload['status']);
         self::assertStringContainsString('could not process the login', $payload['message']);
         self::assertNotSame(2, $payload['status']);
+    }
+
+    private static function failLogins(int $count): void
+    {
+        for ($i = 0; $i < $count; $i++) {
+            LegacyAppHarness::db()->insert('user_login_history', [
+                'login_id' => 'labuser',
+                'login_attempted_datetime' => \App\Utilities\DateUtility::getCurrentDateTime(),
+                'login_status' => 'failed',
+            ]);
+        }
+    }
+
+    private static function failedCount(): int
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM user_login_history WHERE login_id = 'labuser' AND login_status = 'failed'"
+        );
+        return (int) $row['n'];
+    }
+
+    /**
+     * The app login had no limit: passwords could be guessed without end. After 5
+     * failures in 15 minutes it now refuses without checking the password.
+     */
+    #[RunInSeparateProcess]
+    public function testFiveFailuresLockTheLoginEvenWithTheRightPassword(): void
+    {
+        self::failLogins(5);
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
+
+        self::assertSame(2, $payload['status']);
+        self::assertStringContainsString('Too many failed login attempts', $payload['message']);
+        self::assertArrayNotHasKey('data', $payload);
+    }
+
+    /** Counted, a refusal would let anyone keep the login locked by sending it. */
+    #[RunInSeparateProcess]
+    public function testARefusalOfALockedLoginIsNotCounted(): void
+    {
+        self::failLogins(5);
+
+        $this->login(['userName' => 'labuser', 'password' => 'wrong']);
+
+        self::assertSame(5, self::failedCount());
+    }
+
+    #[RunInSeparateProcess]
+    public function testFourFailuresStillLetTheRightPasswordIn(): void
+    {
+        self::failLogins(4);
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
+
+        self::assertSame(1, $payload['status']);
     }
 }

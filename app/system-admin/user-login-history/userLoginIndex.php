@@ -43,7 +43,7 @@ $sResult = $db->rawQuery($sQuery);
                   <?php
                   foreach ($sResult as $type) {
                     ?>
-                    <option value="<?php echo $type['login_id']; ?>"><?php echo ($type['login_id']); ?></option>
+                    <option value="<?php echo htmlspecialchars((string) $type['login_id'], ENT_QUOTES); ?>"><?php echo htmlspecialchars((string) $type['login_id'], ENT_QUOTES); ?></option>
                     <?php
                   }
                   ?>
