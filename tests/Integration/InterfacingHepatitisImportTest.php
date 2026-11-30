@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
 use App\Services\InterfacingService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -47,6 +48,8 @@ final class InterfacingHepatitisImportTest extends TestCase
             'INSERT INTO r_sample_status (status_id, status_name) VALUES (?, ?), (?, ?), (?, ?)',
             [ACCEPTED, 'Accepted', PENDING_APPROVAL, 'Awaiting approval', RECEIVED_AT_TESTING_LAB, 'Received']
         );
+        // Stored as reported: the setting is pinned, not left to the seeded default.
+        $this->convertResults('no');
     }
 
     protected function tearDown(): void
@@ -81,7 +84,7 @@ final class InterfacingHepatitisImportTest extends TestCase
     }
 
     /** @return array{synced: bool, updated: bool, table: ?string, reason: string} */
-    private function import(string $code, string $result, bool $autoApprove): array
+    private function import(string $code, string $result, bool $autoApprove, string $unit = 'IU/mL'): array
     {
         $service = ContainerRegistry::get(InterfacingService::class);
         $reflection = new ReflectionClass(InterfacingService::class);
@@ -94,7 +97,7 @@ final class InterfacingHepatitisImportTest extends TestCase
             'order_id' => $code,
             'test_id' => '',
             'results' => $result,
-            'test_unit' => 'IU/mL',
+            'test_unit' => $unit,
             'machine_used' => 'Abbott m2000',
             'tested_by' => 'Example Operator',
             'authorised_date_time' => null,
@@ -135,7 +138,7 @@ final class InterfacingHepatitisImportTest extends TestCase
         $row = $this->saved($id);
         self::assertSame('updated', $outcome['reason']);
         self::assertSame(ACCEPTED, (int) $row['result_status']);
-        self::assertStringStartsWith('1250', (string) $row['hbv_vl_count']);
+        self::assertSame('1250', $row['hbv_vl_count']);
         self::assertNull($row['hcv_vl_count'], 'an HBV result goes to the HBV column only');
     }
 
@@ -148,6 +151,56 @@ final class InterfacingHepatitisImportTest extends TestCase
 
         $row = $this->saved($id);
         self::assertSame(PENDING_APPROVAL, (int) $row['result_status']);
-        self::assertStringStartsWith('830', (string) $row['hcv_vl_count']);
+        self::assertSame('830', $row['hcv_vl_count']);
+    }
+
+    /** @return iterable<string, array{string, string, string}> */
+    public static function reportedCounts(): iterable
+    {
+        yield 'a count with its unit' => ['1500 IU/mL', 'IU/mL', '1500'];
+        yield 'a count with the French unit' => ['1500 UI/mL', 'UI/mL', '1500'];
+        yield 'a count below the limit' => ['< 15 IU/mL', 'IU/mL', '< 15'];
+        yield 'a count above the limit' => ['>1.7E+08 IU/mL', 'IU/mL', '>1.7E+08'];
+        yield 'a count of zero' => ['0 IU/mL', 'IU/mL', '0'];
+        yield 'a prefixed unit left whole' => ['1.5 kIU/mL', 'kIU/mL', '1.5 kIU/mL'];
+        yield 'a text result' => ['Target Not Detected', 'IU/mL', 'Target Not Detected'];
+    }
+
+    /**
+     * The count is stored without its unit, as the result-file import stores it.
+     * Kept as "1500 IU/mL", it read as not detected where the count is compared.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('reportedCounts')]
+    public function testTheCountIsStoredWithoutItsUnit(string $reported, string $unit, string $stored): void
+    {
+        $id = $this->sample('HBV-UNIT', 'HBV');
+
+        $this->import('HBV-UNIT', $reported, true, $unit);
+
+        self::assertSame($stored, $this->saved($id)['hbv_vl_count']);
+    }
+
+    /** With results converted, a count is still stored without its unit. */
+    #[RunInSeparateProcess]
+    public function testAConvertedCountIsStoredWithoutItsUnit(): void
+    {
+        $this->convertResults('yes');
+        $id = $this->sample('HCV-CONV', 'HCV');
+
+        $this->import('HCV-CONV', '1500 IU/mL', true);
+
+        self::assertSame('1500', $this->saved($id)['hcv_vl_count']);
+    }
+
+    private function convertResults(string $setting): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("DELETE FROM global_config WHERE name = 'vl_interpret_and_convert_results'");
+        $db->insert('global_config', [
+            'display_name' => 'Interpret and Convert VL Results',
+            'name' => 'vl_interpret_and_convert_results',
+            'value' => $setting,
+        ]);
     }
 }
