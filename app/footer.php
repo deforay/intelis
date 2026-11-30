@@ -85,6 +85,7 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 <?php require_once WEB_ROOT . '/assets/js/main.js.php'; ?>
 <?php require_once WEB_ROOT . '/assets/js/dates.js.php'; ?>
 <?php require_once APPLICATION_PATH . '/_spotlight.php'; ?>
+<?php require_once APPLICATION_PATH . '/includes/_no-lab-notice.php'; ?>
 
 <?php // Background exports keep their progress tray, and still download, on whatever page the user moves to. ?>
 <?php if (!empty($_SESSION['userId'])) { ?>
