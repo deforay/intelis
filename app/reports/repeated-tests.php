@@ -243,7 +243,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
             var date = function (d, type) { return type === 'display' ? rtEscape(d.display) : d.sort; };
             rtTable = $('#rtTable').DataTable({
                 data: [],
-                dom: 'frtip',
+                dom: 'rtip',
                 pageLength: 50,
                 orderCellsTop: true,
                 order: [[3, 'desc']],

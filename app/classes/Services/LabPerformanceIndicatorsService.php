@@ -380,13 +380,30 @@ final class LabPerformanceIndicatorsService
         $rejected = \SAMPLE_STATUS\REJECTED;
         $resulted = $this->resultedExpr($testKey, 't');
         $where = $this->buildWhere($f, dateClause: $this->inRange($f, 'first.sample_tested_datetime'));
+        $retest = TestAttemptService::BY_RETEST;
+        $minute = static fn(string $column): string => "DATE_FORMAT($column, '%Y-%m-%d %H:%i')";
+
+        // Runs are told apart by their tested time to the minute, the rule that files a
+        // repeat (TestAttemptService::isRetestOfFailedRun). Kept copies of one run, such as
+        // a corrected result, share its time and count once. A valid run later replaced by
+        // another run is not a re-test, but it is still a run. A bulk status change only
+        // rejects the sample, so it adds no run. A kept re-test with no tested time is a
+        // run of its own.
+        $currentRunIsNew = "(($resulted OR t.result_status = $failed)
+                             AND (t.sample_tested_datetime IS NULL OR NOT EXISTS (
+                                 SELECT 1 FROM test_result_attempts AS seen
+                                  WHERE seen.form_table = '$formTable'
+                                    AND seen.record_id = r.record_id
+                                    AND seen.superseded_by != '" . TestAttemptService::BY_BULK_STATUS . "'
+                                    AND " . $minute('seen.sample_tested_datetime') . "
+                                        = " . $minute('t.sample_tested_datetime') . ")))";
 
         return "SELECT COALESCE(NULLIF(t.sample_code, ''), t.remote_sample_code) AS sample_code,
                        lab.facility_name AS lab_name,
                        clinic.facility_name AS facility_name,
                        first.sample_tested_datetime AS first_failed_on,
                        first.result AS first_failed_result,
-                       r.earlier_runs + ($resulted OR t.result_status = $failed) AS runs,
+                       r.earlier_runs + $currentRunIsNew AS runs,
                        t.`$resultColumn` AS latest_result,
                        t.sample_tested_datetime AS latest_tested_on,
                        CASE WHEN t.result_status = $failed THEN 'still_failed'
@@ -395,11 +412,13 @@ final class LabPerformanceIndicatorsService
                             ELSE 'awaiting_result'
                        END AS outcome
                   FROM (SELECT record_id,
-                               COUNT(*) AS earlier_runs,
-                               MIN(CASE WHEN result_failed = 1 THEN attempt_number END) AS first_failed
+                               COUNT(DISTINCT CASE WHEN superseded_by != '" . TestAttemptService::BY_BULK_STATUS . "'
+                                                   THEN " . $minute('sample_tested_datetime') . " END)
+                               + SUM(superseded_by = '$retest' AND sample_tested_datetime IS NULL) AS earlier_runs,
+                               MIN(CASE WHEN superseded_by = '$retest' AND result_failed = 1
+                                        THEN attempt_number END) AS first_failed
                           FROM test_result_attempts
                          WHERE form_table = '$formTable'
-                           AND superseded_by = '" . TestAttemptService::BY_RETEST . "'
                          GROUP BY record_id
                         HAVING first_failed IS NOT NULL) AS r
                   JOIN test_result_attempts AS first

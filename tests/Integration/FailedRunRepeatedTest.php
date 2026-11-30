@@ -307,6 +307,12 @@ final class FailedRunRepeatedTest extends TestCase
         $service->importResult($this->analyzerRun('N-CANCELLED', 'Invalid', '2026-09-16 10:00:00'), 1);
         $service->importResult($this->analyzerRun('N-CANCELLED', '1250', '2026-09-17 10:00:00'), 1);
         $db->rawQuery('UPDATE form_vl SET result_status = 12 WHERE vl_sample_id = ?', [$cancelled]);
+        // Invalid, valid, invalid, valid: four runs, though only the failed ones are re-tests.
+        $this->seedVl('R-FOUR');
+        $service->importResult($this->analyzerRun('R-FOUR', 'Invalid', '2026-09-03 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('R-FOUR', '1250', '2026-09-04 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('R-FOUR', 'Error', '2026-09-05 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('R-FOUR', '1500', '2026-09-06 10:00:00'), 1);
         $otherLab = $this->seedVl('R-LAB-TWO');
         $service->importResult($this->analyzerRun('R-LAB-TWO', 'Invalid', '2026-09-18 10:00:00'), 1);
         $service->importResult($this->analyzerRun('R-LAB-TWO', '1250', '2026-09-19 10:00:00'), 1);
@@ -317,7 +323,12 @@ final class FailedRunRepeatedTest extends TestCase
         $listed = $indicators->getRepeatedTests($indicators->resolveFilters($september));
         $rows = array_column($listed, null, 'sampleCode');
 
-        self::assertSame(['R-LAB-TWO', 'R-WAITING', 'R-FAILED', 'R-VALID'], array_keys($rows), 'newest failure first');
+        self::assertSame(
+            ['R-LAB-TWO', 'R-WAITING', 'R-FAILED', 'R-VALID', 'R-FOUR'],
+            array_keys($rows),
+            'newest failure first'
+        );
+        self::assertSame(4, $rows['R-FOUR']['runs']);
         self::assertSame('valid_after_retest', $rows['R-VALID']['outcome']);
         self::assertSame('2026-09-10 10:00:00', $rows['R-VALID']['firstFailedOn']);
         self::assertSame('Invalid', $rows['R-VALID']['firstFailedResult']);
@@ -332,7 +343,7 @@ final class FailedRunRepeatedTest extends TestCase
 
         $labOne = $indicators->resolveFilters($september + ['labId' => 1]);
         self::assertSame(
-            ['R-WAITING', 'R-FAILED', 'R-VALID'],
+            ['R-WAITING', 'R-FAILED', 'R-VALID', 'R-FOUR'],
             array_column($indicators->getRepeatedTests($labOne), 'sampleCode')
         );
         $august = $indicators->resolveFilters(['testType' => 'vl', 'dateRange' => '01-Aug-2026 to 31-Aug-2026']);
@@ -352,9 +363,11 @@ final class FailedRunRepeatedTest extends TestCase
     }
 
     /** One request to a report endpoint. A process runs one: the handler loads each script once. */
-    private function request(string $path, array $post, array $privileges): string
+    private function request(string $path, array $post, array $privileges, array $session = []): string
     {
-        LegacyAppHarness::withSession(['privileges' => $privileges, 'roleId' => 4, 'instance' => ['type' => 'vluser']]);
+        LegacyAppHarness::withSession($session + [
+            'privileges' => $privileges, 'roleId' => 4, 'instance' => ['type' => 'vluser'],
+        ]);
         $request = LegacyAppHarness::withPost($post + [
             'testType' => 'vl', 'dateRange' => '01-Sep-2026 to 30-Sep-2026',
         ], $path);
@@ -421,6 +434,66 @@ final class FailedRunRepeatedTest extends TestCase
         self::assertSame('Invalid', $sample['First Failed Result']);
         self::assertSame(2, (int) $sample['Runs']);
         self::assertSame('Still Failed', $sample['Outcome']);
+    }
+
+    /**
+     * A testing-lab user on the STS works as a cloud LIS: whatever the filters ask for,
+     * the list and its export hold only that user's lab.
+     */
+    private function cloudLisWithTwoLabs(): array
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type) VALUES (2, 'Lab Two', 2)"
+        );
+        $this->twoRepeatedSamples();
+        $service = $this->interfacing();
+        $otherLab = $this->seedVl('R-LAB-TWO');
+        $service->importResult($this->analyzerRun('R-LAB-TWO', 'Invalid', '2026-09-18 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('R-LAB-TWO', '1250', '2026-09-19 10:00:00'), 1);
+        $db->rawQuery('UPDATE form_vl SET lab_id = 2 WHERE vl_sample_id = ?', [$otherLab]);
+
+        return ['accessType' => 'testing-lab', 'labId' => 1, 'facilityMap' => '1'];
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserSeesOnlyTheirLabsRepeatedSamples(): void
+    {
+        $labOneUser = $this->cloudLisWithTwoLabs();
+
+        $reply = json_decode($this->request(
+            '/reports/get-repeated-tests.php',
+            ['labId' => '2'],
+            self::CAN_OPEN_REPORT,
+            $labOneUser
+        ), true);
+
+        self::assertSame([], $reply['samples'] ?? null, json_encode($reply));
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUsersExportHoldsOnlyTheirLab(): void
+    {
+        $labOneUser = $this->cloudLisWithTwoLabs();
+
+        $token = trim($this->request('/reports/export-repeated-tests.php', [], self::CAN_OPEN_REPORT, $labOneUser));
+        $file = DownloadTokenUtility::resolve($token, $reason);
+        self::assertNotNull($file, "the token resolves to the workbook: $reason");
+        $reader = new XlsxReader();
+        $reader->open($file);
+        $codes = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $codes[] = $row->toArray()[0];
+            }
+        }
+        $reader->close();
+        unlink($file);
+
+        self::assertSame(['Sample ID', 'R-FAILED', 'R-VALID'], $codes);
     }
 
     #[RunInSeparateProcess]
