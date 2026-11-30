@@ -1174,7 +1174,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 
@@ -1231,7 +1231,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

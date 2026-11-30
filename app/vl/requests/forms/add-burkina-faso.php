@@ -834,7 +834,7 @@ foreach ($testReasonsResultDetails as $row) {
                     //cache: true
                },
                escapeMarkup: function(markup) {
-                    return markup;
+                    return select2Text(markup);
                }
           });
 
@@ -887,7 +887,7 @@ foreach ($testReasonsResultDetails as $row) {
                     //cache: true
                },
                escapeMarkup: function(markup) {
-                    return markup;
+                    return select2Text(markup);
                }
           });
           $("#patientDistrict").select2({
@@ -920,7 +920,7 @@ foreach ($testReasonsResultDetails as $row) {
                     //cache: true
                },
                escapeMarkup: function(markup) {
-                    return markup;
+                    return select2Text(markup);
                }
           });
           $("#patientZone").select2({
@@ -953,7 +953,7 @@ foreach ($testReasonsResultDetails as $row) {
                     //cache: true
                },
                escapeMarkup: function(markup) {
-                    return markup;
+                    return select2Text(markup);
                }
           });
      });

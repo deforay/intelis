@@ -1016,7 +1016,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 
@@ -1073,7 +1073,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 				//cache: true
 			},
 			escapeMarkup: function(markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

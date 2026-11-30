@@ -1881,7 +1881,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1931,7 +1931,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 
@@ -1965,7 +1965,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                 //cache: true
             },
             escapeMarkup: function (markup) {
-                return markup;
+                return select2Text(markup);
             }
         });
 

@@ -646,7 +646,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 				//cache: true
 			},
 			escapeMarkup: function (markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 
@@ -703,7 +703,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 				//cache: true
 			},
 			escapeMarkup: function (markup) {
-				return markup;
+				return select2Text(markup);
 			}
 		});
 

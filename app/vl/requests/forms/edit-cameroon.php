@@ -889,7 +889,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                     //cache: true
                },
                escapeMarkup: function(markup) {
-                    return markup;
+                    return select2Text(markup);
                }
           });
      }
