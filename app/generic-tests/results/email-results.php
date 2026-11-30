@@ -104,7 +104,7 @@ $batchResult = $db->rawQuery($batchQuery);
 											<?php
 											foreach ($facilityResult as $facility) { ?>
 												?>
-												<option data-name="<?php echo $facility['facility_name']; ?>" data-email="<?php echo $facility['facility_emails']; ?>" data-report-email="<?php echo $facility['report_email']; ?>" data-id="<?= $facility['facility_id'] ?>" value="<?php echo base64_encode((string) $facility['facility_id']); ?>"><?php echo ($facility['facility_name']); ?></option>
+												<option data-name="<?= _escapeRequestValue($facility['facility_name']); ?>" data-email="<?= _escapeRequestValue($facility['facility_emails']); ?>" data-report-email="<?= _escapeRequestValue($facility['report_email']); ?>" data-id="<?= $facility['facility_id'] ?>" value="<?php echo base64_encode((string) $facility['facility_id']); ?>"><?= _escapeRequestValue($facility['facility_name']); ?></option>
 											<?php } ?>
 										</select>
 									</div>
@@ -548,7 +548,7 @@ $batchResult = $db->rawQuery($batchQuery);
 				$("#requestSubmit").css("pointer-events", "none");
 
 			} else {
-				$('.emailSection').html("<mark><?php echo _jsTranslate("This email will be sent to the facility with an email id"); ?> <strong>" + toEmailId + "</strong></mark>");
+				$('.emailSection').empty().append($('<mark>').text("<?php echo _jsTranslate("This email will be sent to the facility with an email id"); ?> ").append($('<strong>').text(toEmailId)));
 				$("#requestSubmit").attr("disabled", false);
 				$("#requestSubmit").css("pointer-events", "auto");
 			}

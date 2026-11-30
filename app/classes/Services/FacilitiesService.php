@@ -821,7 +821,7 @@ final class FacilitiesService
                 foreach ($facilityInfo as $fDetails) {
                     $fcode = (isset($fDetails['facility_code']) && $fDetails['facility_code'] != "") ? ' - ' . $fDetails['facility_code'] : '';
 
-                    $facility .= "<option data-code='" . OutputEscapeUtility::requestValue($fDetails['facility_code']) . "' data-emails='" . OutputEscapeUtility::requestValue($fDetails['facility_emails']) . "' data-mobile-nos='" . OutputEscapeUtility::requestValue($fDetails['facility_mobile_numbers']) . "' data-contact-person='" . OutputEscapeUtility::requestValue($fDetails['contact_person']) . "' value='" . (int) $fDetails['facility_id'] . "'>" . (htmlspecialchars((string) $labels[$fDetails['facility_id']])) . OutputEscapeUtility::requestValue($fcode) . "</option>";
+                    $facility .= "<option data-code='" . OutputEscapeUtility::requestValue($fDetails['facility_code']) . "' data-emails='" . OutputEscapeUtility::html($fDetails['facility_emails']) . "' data-mobile-nos='" . OutputEscapeUtility::html($fDetails['facility_mobile_numbers']) . "' data-contact-person='" . OutputEscapeUtility::html($fDetails['contact_person']) . "' value='" . (int) $fDetails['facility_id'] . "'>" . (htmlspecialchars((string) $labels[$fDetails['facility_id']])) . OutputEscapeUtility::requestValue($fcode) . "</option>";
                 }
             } else {
                 $facility .= $option;
