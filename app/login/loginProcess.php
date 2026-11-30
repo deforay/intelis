@@ -70,12 +70,14 @@ try {
         }
 
 
-        if (
-            ($usersService->continuousFailedLogins($_POST['username']) >= 3) &&
-            ((!empty($_SESSION['captchaCode']) && empty($_POST['captcha'])) ||
-                ($_POST['captcha'] != $_SESSION['captchaCode']))
-        ) {
-            throw new SystemException(_translate("You have exhausted the maximum number of login attempts. Please retry login after some time."));
+        if ($usersService->continuousFailedLogins($_POST['username']) >= 3) {
+            // The captcha image puts its code in the session. A session with no code
+            // never loaded the image, so it cannot pass. One code checks one sign-in.
+            $captchaCode = (string) ($_SESSION['captchaCode'] ?? '');
+            unset($_SESSION['captchaCode']);
+            if ($captchaCode === '' || !hash_equals($captchaCode, (string) ($_POST['captcha'] ?? ''))) {
+                throw new SystemException(_translate("You have exhausted the maximum number of login attempts. Please retry login after some time."));
+            }
         }
 
         $userRow = $db->rawQueryOne(
