@@ -11,6 +11,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Utilities\OutputEscapeUtility;
 
 
 // Sanitized values from $request object
@@ -119,7 +120,7 @@ try {
     $payload = [
         'status' => 'success',
         'timestamp' => time(),
-        'data' => $rowData ?? []
+        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? [])
     ];
 } catch (Throwable $exc) {
     $payload = [

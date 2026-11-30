@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Utilities;
 
+use App\Utilities\InputSanitizer;
 use App\Utilities\OutputEscapeUtility;
 use PHPUnit\Framework\TestCase;
 
@@ -62,5 +63,40 @@ final class OutputEscapeUtilityTest extends TestCase
         $this->assertSame($payload, json_decode($decoded));
         $this->assertStringNotContainsString('"', $attribute);
         $this->assertStringNotContainsString("'", $attribute);
+    }
+
+    /**
+     * Whatever a lab types, the API, an export or DHIS2 must get back exactly
+     * that, after _sanitizeInput() has stored it.
+     */
+    public function testPlainTextGivesBackWhatWasTypedBeforeItWasStored(): void
+    {
+        foreach (['< 40', '>1.7E+08', 'a & b', '<LDL', 'Below <LDL', 'say "hi"'] as $typed) {
+            $stored = InputSanitizer::clean($typed);
+            $this->assertSame($typed, OutputEscapeUtility::plainText($stored), "stored as: $stored");
+        }
+    }
+
+    public function testPlainTextLeavesTextThatWasNeverEncodedAlone(): void
+    {
+        foreach (['< 40', 'Target Not Detected', 'R&D', '&quot;quoted&quot;', '&nbsp;'] as $raw) {
+            $this->assertSame($raw, OutputEscapeUtility::plainText($raw));
+        }
+        // One decode only: a stored "&amp;lt;" was a typed "&lt;" and stays that.
+        $this->assertSame('&lt; &gt; &amp;', OutputEscapeUtility::plainText('&amp;lt; &amp;gt; &amp;amp;'));
+        $this->assertNull(OutputEscapeUtility::plainText(null));
+        $this->assertSame(40, OutputEscapeUtility::plainText(40));
+    }
+
+    public function testPlainTextDeepDecodesEveryStringInNestedRows(): void
+    {
+        $rows = [
+            ['result' => '&lt; 40', 'count' => 3, 'empty' => null, 'tests' => [['result' => '&gt;1.7E+08']]],
+        ];
+
+        $this->assertSame(
+            [['result' => '< 40', 'count' => 3, 'empty' => null, 'tests' => [['result' => '>1.7E+08']]]],
+            OutputEscapeUtility::plainTextDeep($rows)
+        );
     }
 }

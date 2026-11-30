@@ -12,6 +12,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Utilities\OutputEscapeUtility;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -86,7 +87,7 @@ try {
         'status' => 'success',
         'timestamp' => time(),
         'transactionId' => $transactionId,
-        'data' => $rowData
+        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? [])
     ];
 } catch (Throwable $exc) {
 

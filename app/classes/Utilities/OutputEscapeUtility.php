@@ -38,6 +38,38 @@ final class OutputEscapeUtility
     }
 
     /**
+     * Stored text as plain text, for anything that is not an HTML page: an API
+     * answer, an export cell, a DHIS2 or FHIR value, a plain-text email.
+     *
+     * _sanitizeInput() stores < > & as &lt; &gt; &amp;, and nothing else, so a
+     * lab's "< 40" is saved as "&lt; 40". This reverses exactly those three, once:
+     * "&amp;lt;" (a typed "&lt;") comes back as "&lt;". Text saved before the
+     * encoding started, or by a result import, holds none of them and passes
+     * through unchanged. Other entities such as &quot; are left as they are.
+     *
+     * Never print the result into HTML: it is raw text again.
+     */
+    public static function plainText(mixed $value): mixed
+    {
+        if (!is_string($value) || !str_contains($value, '&')) {
+            return $value;
+        }
+        return strtr($value, ['&lt;' => '<', '&gt;' => '>', '&amp;' => '&']);
+    }
+
+    /**
+     * plainText() for every string in a row or a list of rows, at any depth.
+     * Keys, numbers and nulls are left as they are.
+     */
+    public static function plainTextDeep(mixed $value): mixed
+    {
+        if (is_array($value)) {
+            return array_map(self::plainTextDeep(...), $value);
+        }
+        return self::plainText($value);
+    }
+
+    /**
      * A complete, quoted JS literal, safe inside <script> (no </script> breakout)
      * and, wrapped in html(), inside an inline handler. Do not add quotes around it.
      */

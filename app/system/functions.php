@@ -599,6 +599,17 @@ function _escapeRequestValue($value): string
 }
 
 /**
+ * Stored text as plain text, for an API answer, an export cell or any other
+ * place that is not an HTML page. Reverses the &lt; &gt; &amp; that
+ * _sanitizeInput() stored. Never print the result into HTML. See
+ * OutputEscapeUtility::plainText().
+ */
+function _plainText(mixed $value): mixed
+{
+    return \App\Utilities\OutputEscapeUtility::plainText($value);
+}
+
+/**
  * Build a title="..." attribute for a tooltipster tooltip, from a list of lines.
  *
  * The request grids initialise tooltipster with contentAsHTML, so it re-renders
