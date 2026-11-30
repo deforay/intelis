@@ -505,12 +505,19 @@ final class ApiService
             $allowedMimeTypes = MiscUtility::getMimeTypeStrings($allowedFileTypes);
         }
 
+        $this->deleteStalePartFiles($resolvedDownloadPath);
+
         $fileResource = null;
         $partFile = $targetFile . '.' . bin2hex(random_bytes(4)) . '.part';
         try {
             // Not followed: the STS answers a file it does not have with a redirect
             // to its login page, and that page was saved as the lab's logo.
-            $response = $this->client->request('GET', $fileUrl, ['stream' => true, 'allow_redirects' => false]);
+            // http_errors off: Guzzle would throw on a 404 before the check below.
+            $response = $this->client->request('GET', $fileUrl, [
+                'stream' => true,
+                'allow_redirects' => false,
+                'http_errors' => false,
+            ]);
             $statusCode = $response->getStatusCode();
             if ($statusCode === 404 || ($statusCode >= 300 && $statusCode < 400)) {
                 LoggerUtility::logInfo('downloadFile: Remote file not found', [
@@ -597,6 +604,21 @@ final class ApiService
                 'trace' => $e->getTraceAsString(),
             ]);
             return false;
+        }
+    }
+
+    /**
+     * A download killed mid-way leaves its .part file behind. One older than an
+     * hour belongs to no download still running.
+     */
+    private function deleteStalePartFiles(string $folder): void
+    {
+        $cutoff = time() - 3600;
+        foreach (glob($folder . DIRECTORY_SEPARATOR . '*.part') ?: [] as $partFile) {
+            $modified = @filemtime($partFile);
+            if (is_file($partFile) && $modified !== false && $modified < $cutoff) {
+                @unlink($partFile);
+            }
         }
     }
 

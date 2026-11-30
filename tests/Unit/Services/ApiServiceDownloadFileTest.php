@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use App\Services\ApiService;
+use App\Utilities\LoggerUtility;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -143,5 +145,57 @@ final class ApiServiceDownloadFileTest extends TestCase
 
         self::assertNotFalse($result);
         self::assertSame(['logo-ab.png'], $this->files());
+    }
+
+    /** Records what the application logger is given while $run runs. */
+    private function logsOf(callable $run): TestHandler
+    {
+        $handler = new TestHandler();
+        $logger = LoggerUtility::getLogger();
+        $logger->pushHandler($handler);
+        try {
+            $run();
+        } finally {
+            $logger->popHandler();
+        }
+        return $handler;
+    }
+
+    /** A file the STS does not have is normal on every sync, not an error. */
+    public function testAFileTheStsDoesNotHaveIsLoggedAsInfo(): void
+    {
+        $logs = $this->logsOf(function (): void {
+            self::assertFalse($this->download([new Response(404, [], 'Not Found')], true));
+        });
+
+        self::assertFalse($logs->hasErrorRecords());
+        self::assertTrue($logs->hasInfoThatContains('Remote file not found'));
+        self::assertSame([], $this->files());
+    }
+
+    public function testAServerErrorIsStillLoggedAsAnError(): void
+    {
+        $logs = $this->logsOf(function (): void {
+            self::assertFalse($this->download([new Response(500, [], 'boom')], true));
+        });
+
+        self::assertTrue($logs->hasErrorThatContains('HTTP error while downloading'));
+        self::assertFalse($logs->hasInfoThatContains('Remote file not found'));
+        self::assertSame([], $this->files());
+    }
+
+    /** A download killed mid-way leaves its .part file; the next one clears it. */
+    public function testAStalePartFileIsDeletedAndAFreshOneKept(): void
+    {
+        file_put_contents($this->dir . '/logo-ab.png.dead0001.part', 'half');
+        touch($this->dir . '/logo-ab.png.dead0001.part', time() - 7200);
+        file_put_contents($this->dir . '/other.png.live0001.part', 'in progress');
+
+        $result = $this->download([new Response(200, ['Content-Type' => 'image/png'], self::png())], true);
+
+        self::assertSame(strlen(self::png()), $result);
+        $files = $this->files();
+        sort($files);
+        self::assertSame(['logo-ab.png', 'other.png.live0001.part'], $files);
     }
 }

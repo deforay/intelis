@@ -188,4 +188,38 @@ final class StsMetadataWriterTest extends TestCase
         self::assertSame(['1/a.png', '1/b.png', '1/gone.png'], $downloaded);
         self::assertSame(['a.png', 'b.png'], $files);
     }
+
+    /** The signature name comes from the STS and becomes a path. */
+    #[RunInSeparateProcess]
+    public function testASignatureNameCannotLeaveTheSignaturesFolder(): void
+    {
+        $db = $this->boot();
+        $db->insert('facility_details', [
+            'facility_id' => 1, 'facility_name' => 'Lab 1', 'facility_type' => 2, 'status' => 'active',
+        ]);
+        $uploads = sys_get_temp_dir() . '/intelis-signatures-' . bin2hex(random_bytes(4));
+
+        $downloaded = [];
+        $saved = ContainerRegistry::get(StsMetadataWriter::class)->replaceSignatories(
+            [
+                ['name_of_signatory' => 'A', 'signature' => '../../x.png', 'lab_id' => 1],
+                ['name_of_signatory' => 'B', 'signature' => '..', 'lab_id' => 1],
+                ['name_of_signatory' => 'C', 'signature' => '/', 'lab_id' => 1],
+            ],
+            $uploads,
+            static function (int $labId, string $signature, string $folder) use (&$downloaded): void {
+                $downloaded[] = [$signature, $folder];
+            }
+        );
+
+        $rows = $db->rawQuery('SELECT name_of_signatory, signature FROM lab_report_signatories');
+        rmdir("$uploads/labs/1/signatures");
+        rmdir("$uploads/labs/1");
+        rmdir("$uploads/labs");
+        rmdir($uploads);
+
+        self::assertSame(1, $saved);
+        self::assertSame([['x.png', "$uploads/labs/1/signatures"]], $downloaded);
+        self::assertSame([['name_of_signatory' => 'A', 'signature' => 'x.png']], $rows);
+    }
 }
