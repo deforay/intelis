@@ -27,7 +27,7 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $usersService = ContainerRegistry::get(UsersService::class);
 
 $usersList = [];
-$users = $usersService->getActiveUsers($_SESSION['facilityMap']);
+$users = $usersService->getActiveUsers();
 foreach ($users as $u) {
 	$usersList[$u["user_id"]] = $u['user_name'];
 }
@@ -42,6 +42,8 @@ $m = $module = $_GET['t'] ?? 'vl';
 
 $pQuery = "SELECT * FROM specimen_manifests WHERE manifest_id = ?";
 $pResult = $db->rawQueryOne($pQuery, [$id]);
+// The saved user stays an option, or saving the page would blank it
+$usersList = $usersService->withSavedUsers($usersList, [$pResult['added_by'] ?? null]);
 // The manifest's own module, not the link's: the labs listed and the module the
 // save checks them against have to be the manifest's.
 if (!empty($pResult['module'])) {

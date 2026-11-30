@@ -1084,6 +1084,11 @@ final class TestRequestsService
         // $labId is an int; facilityMap is a clean integer CSV normalized at its
         // source (FacilitiesService::getUserFacilityMap), so both interpolate safely.
         $sampleScope = "(sample_package_code = ? OR referral_manifest_code = ?)";
+        // A lab user has no facility map, so the lab carries the rule on its own:
+        // only samples referred to this lab.
+        if ($labId > 0 && empty($_SESSION['facilityMap'])) {
+            $sampleScope .= " AND referred_to_lab_id = $labId";
+        }
         if (!empty($_SESSION['facilityMap'])) {
             $ownLabClause = $labId > 0 ? "referred_to_lab_id = $labId OR " : '';
             $sampleScope .= " AND (" . $ownLabClause

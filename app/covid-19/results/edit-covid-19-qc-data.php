@@ -41,6 +41,8 @@ $_GET = _sanitizeInput($request->getQueryParams());
 $id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
 $qcDataInfo = $db->rawQueryOne("SELECT * FROM qc_covid19 WHERE qc_id =" . (int) $id . " limit 1");
+// The saved tester stays an option, or saving the page would blank it
+$users = $usersService->withSavedUsers($users, [$qcDataInfo['tested_by'] ?? null]);
 $qcResultDataInfo = $db->rawQuery("SELECT * FROM qc_covid19_tests WHERE qc_id =" . (int) $id);
 
 $display = "display:none;";

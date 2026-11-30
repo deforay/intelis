@@ -7,6 +7,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 
 // Sanitized values from $request object
@@ -22,6 +23,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 $tableName = "vl_contact_notes";
+
+// The sample id is posted: the user must be allowed to change that sample.
+ContainerRegistry::get(SampleAccessService::class)->assertCanChange('vl', (int) ($_POST['treamentId'] ?? 0));
 
 try {
     $result = '';

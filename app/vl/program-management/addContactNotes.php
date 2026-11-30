@@ -5,6 +5,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 
 // Sanitized values from $request object
@@ -21,13 +22,14 @@ $general = ContainerRegistry::get(CommonService::class);
 $contactInfo = "SELECT * from vl_contact_notes where treament_contact_id=" . (int) $id;
 $contact = $db->query($contactInfo);
 //get patient info
-$vlInfo = "SELECT sample_code,patient_first_name,patient_last_name,patient_art_no,sample_collection_date,facility_id from form_vl where vl_sample_id=" . (int) $id;
+$vlInfo = "SELECT sample_code,patient_first_name,patient_last_name,patient_art_no,sample_collection_date,facility_id,lab_id
+             FROM form_vl WHERE vl_sample_id=" . (int) $id;
 $vlResult = $db->query($vlInfo);
 
-// Facility isolation: a mapped STS user may only open samples for facilities in
-// their facilityMap. No-op on LIS and for unmapped (all-access) users.
-if (!empty($vlResult[0]['facility_id'])) {
-    $general->assertFacilityAllowed((int) $vlResult[0]['facility_id']);
+// The id is in the link, so the user must be allowed to open this sample: the
+// user's facilities and, in cloud-LIS, the user's lab.
+if (!empty($vlResult[0])) {
+    ContainerRegistry::get(SampleAccessService::class)->assertCanOpen($vlResult[0]);
 }
 
 if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0]['sample_collection_date']) !== '' && $vlResult[0]['sample_collection_date'] != '0000-00-00 00:00:00') {

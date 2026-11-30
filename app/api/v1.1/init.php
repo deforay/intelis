@@ -121,7 +121,7 @@ try {
         $commonResultsList[$key]['show'] = ($result);
     }
     /* Lab Technician Details */
-    $facilityMap = $facilitiesService->getUserFacilityMap($user['user_id']);
+    $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
     $userResult = $usersService->getActiveUsers($facilityMap, $updatedDateTime);
     $labTechniciansList = [];
     $userList = [];

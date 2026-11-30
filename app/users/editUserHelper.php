@@ -229,7 +229,11 @@ try {
         $db->where('user_id', $userId);
         $delId = $db->delete("user_facility_map");
 
-        if ($userId != '' && trim((string) $_POST['selectedFacility']) !== '') {
+        // A lab user is scoped by lab, not by facility, on the web. The map still
+        // scopes the mobile app's API, so a lab user with app access keeps one, as
+        // do admins (it can limit an STS admin to a region) and API users.
+        $keepsMap = !$usersService->isLabUserRole($_POST['role'] ?? null) || ($_POST['appAccessable'] ?? '') === 'yes';
+        if ($userId != '' && $keepsMap && trim((string) ($_POST['selectedFacility'] ?? '')) !== '') {
             $selectedFacility = MiscUtility::desqid($_POST['selectedFacility'], returnArray: true);
 
             $uniqueFacilityId = array_unique($selectedFacility);

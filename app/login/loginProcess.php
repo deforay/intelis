@@ -152,7 +152,10 @@ try {
         }
         $_SESSION['email'] = $userRow['email'];
         $_SESSION['forcePasswordReset'] = $userRow['force_password_reset'] ?? 0;
-        $_SESSION['facilityMap'] = $facilitiesService->getUserFacilityMap($userRow['user_id']);
+        // Not for a lab user, who is scoped by lab: see FacilitiesService::getUserFacilityMap().
+        $_SESSION['facilityMap'] = $general->isLabUserSession()
+            ? null
+            : $facilitiesService->getUserFacilityMap($userRow['user_id']);
         $_SESSION['userLocale'] = $userRow['user_locale'] ?? null;
         $_SESSION['mappedProvinces'] = null;
 

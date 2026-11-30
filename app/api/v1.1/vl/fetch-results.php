@@ -201,7 +201,7 @@ try {
 
     $where = [];
     if (!empty($user)) {
-        $facilityMap = $facilitiesService->getUserFacilityMap($user['user_id']);
+        $facilityMap = $facilitiesService->getStoredFacilityMap((string) $user['user_id']);
         if (!empty($facilityMap)) {
             $where[] = " vl.facility_id IN ($facilityMap)";
         } else {

@@ -375,6 +375,16 @@ final class FacilitiesService
 
         // Self lookups can reuse the session-cached scope map.
         $isSelf = session_status() !== PHP_SESSION_NONE && $userId == ($_SESSION['userId'] ?? null);
+
+        // A lab user's work is scoped by lab, never by facility: the facility map
+        // is for collection sites. Rows kept from before cloud-LIS are ignored.
+        // An admin keeps a map, which can limit an STS admin to a region, and an
+        // API user keeps one, which scopes the app API.
+        if ($isSelf && ContainerRegistry::get(CommonService::class)->isLabUserSession()) {
+            $_SESSION['facilityMap'] = null;
+            return null;
+        }
+
         if ($isSelf && isset($_SESSION['facilityMap'])) {
             return $_SESSION['facilityMap'];
         }
@@ -403,6 +413,20 @@ final class FacilitiesService
         }
 
         return $userfacilityMap;
+    }
+
+    /**
+     * The facilities this user is mapped to, as stored: what the user edit page
+     * shows and saves. Unlike getUserFacilityMap(), never the session's map, which
+     * a lab user signs in without while their stored map still scopes the app API.
+     */
+    public function getStoredFacilityMap(string $userId): ?string
+    {
+        $ids = array_values(array_filter(array_map(
+            'intval',
+            array_column($this->db->rawQuery('SELECT facility_id FROM user_facility_map WHERE user_id = ?', [$userId]) ?: [], 'facility_id')
+        )));
+        return $ids !== [] ? implode(',', $ids) : null;
     }
 
     private static function userFacilityMapCacheKey($userId): string

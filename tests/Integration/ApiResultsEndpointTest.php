@@ -252,6 +252,36 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     /**
+     * A lab user on the STS signs in to the web with no facility map. The app API
+     * reads the user's stored map, never the web session's, so their app still
+     * gets their mapped facilities' results when a web session is open too.
+     */
+    #[RunInSeparateProcess]
+    public function testALabUsersWebSessionDoesNotChangeTheirAppResults(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        $db->insert('roles', [
+            'role_id' => 3, 'role_name' => 'Lab Technician', 'role_code' => 'LABTECH', 'access_type' => 'testing-lab',
+        ]);
+        $db->rawQuery('UPDATE user_details SET role_id = 3, testing_lab_id = 1 WHERE user_id = ?', [self::USER]);
+        ini_set('session.use_cookies', '0');
+        session_start();
+        LegacyAppHarness::withSession([
+            'userId' => self::USER, 'roleId' => 3, 'roleCode' => 'LABTECH', 'accessType' => 'testing-lab',
+            'labId' => 1, 'facilityMap' => null, 'instance' => ['type' => 'remoteuser'],
+        ]);
+        $this->seedEid('CH-1', 1);
+        $this->seedEid('CH-3', 2);
+
+        $payload = $this->drive('/api/v1.1/eid/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]);
+
+        self::assertSame(['CH-1'], array_column($payload['data'] ?? [], 'childId'), (string) json_encode($payload));
+    }
+
+    /**
      * patientId is the cross-test-type name; on VL it filters patient_art_no. The
      * row the filter left out is in the same facility and must not be stamped:
      * the stamp covers what was returned, not what the user could see.
