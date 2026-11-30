@@ -130,6 +130,27 @@ final class StsResultsReceiveTest extends TestCase
         self::assertFalse($db->isTransactionActive());
     }
 
+    /**
+     * Batch ids are local to each install. The lab's batch number names an
+     * unrelated STS batch with the same number, so the STS keeps its own.
+     */
+    #[RunInSeparateProcess]
+    public function testTheLabsBatchNumberDoesNotPutTheSampleInAnStsBatch(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_vl', 'u-1', ['vl_sample_id' => 1, 'sample_batch_id' => '7']);
+
+        self::sts()->receiveResults('vl', self::payload([
+            self::vlResult('u-1', ['sample_batch_id' => '801']),
+            self::vlResult('u-new', ['remote_sample_code' => null, 'sample_batch_id' => '801']),
+        ]));
+
+        $rows = $this->committed('form_vl');
+        self::assertSame('7', (string) $rows['u-1']['sample_batch_id'], "the STS's own batch is kept");
+        self::assertNull($rows['u-new']['sample_batch_id'], 'a new sample from a lab comes in with no batch');
+        self::assertSame('40', $rows['u-1']['result'], 'the rest of the result is taken');
+    }
+
     #[RunInSeparateProcess]
     public function testAMoveIsNotUndoneByTheLabsOldCopy(): void
     {

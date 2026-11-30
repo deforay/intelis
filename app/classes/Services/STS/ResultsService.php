@@ -193,7 +193,11 @@ final class ResultsService
             'sample_package_code',
             'request_created_by',
             'result_printed_on_sts_datetime',
-            'result_printed_datetime'
+            'result_printed_datetime',
+            // The lab's own batch number: batch ids are local to each install, so
+            // here it names an unrelated STS batch with the same number. The STS
+            // row keeps its own, as the lab drops the STS's on its side.
+            'sample_batch_id',
         ];
 
         // Create an array with all column names set to null
