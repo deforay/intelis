@@ -15,13 +15,17 @@ use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 
 /**
- * Activating a manifest a second time keeps the test dates of samples already
- * tested.
+ * Activating a manifest a second time keeps the test and reception dates of
+ * samples already tested.
  *
- * Activation with a reception date re-dates every sample on the manifest, and it
+ * Activation with a reception date re-dates the samples on the manifest, and it
  * used to clear sample_tested_datetime on all of them. Samples arriving now start
  * untested, so clearing theirs is right. A sample already accepted is not
- * arriving: activating its manifest again erased the date its result was tested.
+ * arriving: activating its manifest again erased the date its result was tested,
+ * and moved its reception date past it.
+ *
+ * A sample received but not yet tested is still re-dated: that is how a lab
+ * corrects the reception date of a whole manifest.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -94,6 +98,27 @@ final class ManifestActivationTestDateTest extends TestCase
             'sample_tested_datetime' => self::TESTED,
         ]);
 
+        // Received, not yet tested: the lab may correct its reception date.
+        $db->insert('form_vl', [
+            'unique_id' => 'uid-waiting',
+            'sample_code' => 'S-WAITING',
+            'sample_package_code' => self::MANIFEST,
+            'result_status' => RECEIVED_AT_TESTING_LAB,
+            'sample_collection_date' => '2026-09-01 10:00:00',
+            'sample_received_at_lab_datetime' => self::FIRST_RECEIPT,
+        ]);
+
+        // Received with a result entered but not yet approved: tested all the same.
+        $db->insert('form_vl', [
+            'unique_id' => 'uid-resulted',
+            'sample_code' => 'S-RESULTED',
+            'sample_package_code' => self::MANIFEST,
+            'result_status' => RECEIVED_AT_TESTING_LAB,
+            'result' => '1250',
+            'sample_collection_date' => '2026-09-01 10:00:00',
+            'sample_received_at_lab_datetime' => self::FIRST_RECEIPT,
+        ]);
+
         // Still at the clinic: this one is arriving now, so it starts untested.
         $db->insert('form_vl', [
             'unique_id' => 'uid-arriving',
@@ -113,15 +138,24 @@ final class ManifestActivationTestDateTest extends TestCase
         }
     }
 
-    public function testReactivationKeepsTheTestDateOfATestedSample(): void
+    public function testReactivationKeepsTheDatesOfATestedSample(): void
     {
         $this->activate();
 
         $tested = $this->row('uid-tested');
         self::assertSame(self::TESTED, $tested['sample_tested_datetime']);
         self::assertSame(ACCEPTED, (int) $tested['result_status']);
-        // The bulk re-dating of reception is deliberate and still applies.
-        self::assertSame(self::NEW_RECEIPT, $tested['sample_received_at_lab_datetime']);
+        self::assertSame(self::FIRST_RECEIPT, $tested['sample_received_at_lab_datetime']);
+        self::assertSame(self::FIRST_RECEIPT, $this->row('uid-resulted')['sample_received_at_lab_datetime']);
+    }
+
+    public function testReactivationReDatesASampleNotYetTested(): void
+    {
+        $this->activate();
+
+        $waiting = $this->row('uid-waiting');
+        self::assertSame(self::NEW_RECEIPT, $waiting['sample_received_at_lab_datetime']);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $waiting['result_status']);
     }
 
     public function testASampleKeptAtAnotherLabIsNotTakenIn(): void
