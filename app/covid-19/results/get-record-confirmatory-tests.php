@@ -246,7 +246,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 if ($labScope = $general->labScopeWhere('vl')) {
     $dWhere .= " AND $labScope";
 }
-$sQuery = $sQuery ;
+
+$sQuery = $sQuery . ' ' . $sWhere . ' AND ct.result LIKE "positive" GROUP BY vl.covid19_id';
 // Counted over the grid's own query, joins and grouping included, so the totals
 // match the rows shown.
 $countQuery = $sQuery;
