@@ -208,6 +208,27 @@ final class ManifestTestingLabTest extends TestCase
         self::assertNull($this->row($x)['sample_package_id']);
     }
 
+    /** One code, one manifest: a second add of a code in use saves nothing. */
+    #[RunInSeparateProcess]
+    public function testAddingAManifestWithACodeInUseSavesNothing(): void
+    {
+        $existing = $this->manifest('M-TAKEN', self::LAB_A);
+        $a = $this->sample('A', self::LAB_A);
+
+        $url = $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+            'module' => 'vl', 'testingLab' => self::LAB_A, 'packageCode' => 'M-TAKEN',
+            'selectedSample' => (new Sqids())->encode([$a]),
+        ]);
+
+        self::assertStringContainsString('add-manifest.php', (string) $url);
+        self::assertSame([$existing], array_map('intval', LegacyAppHarness::db()->getValue(
+            'specimen_manifests',
+            'manifest_id',
+            null
+        ) ?: []));
+        self::assertNull($this->row($a)['sample_package_id']);
+    }
+
     #[RunInSeparateProcess]
     public function testAddingAManifestWithoutALabSavesNothing(): void
     {

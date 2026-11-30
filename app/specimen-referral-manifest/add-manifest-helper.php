@@ -63,6 +63,9 @@ try {
         $refusal = _translate("Please enter manifest code");
     } elseif ($selectedSamples === []) {
         $refusal = _translate("Please select one or more samples", true);
+    } elseif ($db->rawQueryOne('SELECT 1 AS found FROM specimen_manifests WHERE manifest_code = ? LIMIT 1', [$manifestCode])) {
+        // One code, one manifest. A second save of the same code used to add a second row.
+        $refusal = _translate("This manifest code is already in use. Please generate a new one.", true);
     } else {
         $currentDateTime = DateUtility::getCurrentDateTime();
         $db->insert('specimen_manifests', [

@@ -149,3 +149,15 @@ SELECT 'reports', NULL, 'no', 'Repeated Tests', '/reports/repeated-tests.php', N
 
 
 UPDATE `system_config` SET `value` = '5.9.4' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
