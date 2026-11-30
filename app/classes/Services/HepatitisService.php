@@ -40,6 +40,32 @@ final class HepatitisService extends AbstractTestService
 
     public string $testType = 'hepatitis';
 
+    /**
+     * Reads a stored HBV/HCV VL count as a number and reports it as 'Detected'
+     * (above 20) or 'Not Detected'. Compared as text, "< 15" read as Detected
+     * and "1,500" as Not Detected. Returns '' when no number can be read, so an
+     * unreadable value is not reported as a result.
+     */
+    public function interpretVlCount(mixed $count): string
+    {
+        if (is_int($count) || is_float($count)) {
+            return $count > 20 ? 'Detected' : 'Not Detected';
+        }
+        $value = trim((string) $count);
+        if (in_array(strtolower($value), $this->suppressedArray, true)) {
+            return 'Not Detected';
+        }
+        // Optional < or >, then a number: thousands commas, decimal, exponent.
+        $number = '(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?';
+        if (preg_match('/^([<>])?\s*(' . $number . ')$/', $value, $match) !== 1) {
+            return '';
+        }
+        if ($match[1] === '<') {
+            return 'Not Detected';
+        }
+        return (float) str_replace(',', '', $match[2]) > 20 ? 'Detected' : 'Not Detected';
+    }
+
 
     #[Override]
     public function getSampleCode($params)

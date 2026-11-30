@@ -113,7 +113,7 @@ foreach ($formResults as $row) {
       $row['hbv_vl_count'] = 10;
     }
 
-    $interpretaion = $row['hbv_vl_count'] > 20 ? 'Detected' : 'Not Detected';
+    $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
     $dataValues[$programStagesVariables['labResultHbvVlCount']] = $row['hbv_vl_count'];
     $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
     $dataValues[$programStagesVariables['hbvSampleId']] = $row['sample_code'];
@@ -126,7 +126,7 @@ foreach ($formResults as $row) {
       $row['hcv_vl_count'] = 10;
     }
 
-    $interpretaion = $row['hcv_vl_count'] > 20 ? 'Detected' : 'Not Detected';
+    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
     $dataValues[$programStagesVariables['labResultHcvVlCount']] = $row['hcv_vl_count'];
     $dataValues[$programStagesVariables['dateHcvResultsAvailable']] = $row['sample_tested_datetime'];
     $dataValues[$programStagesVariables['hcvSampleId']] = $row['sample_code'];
@@ -139,7 +139,7 @@ foreach ($formResults as $row) {
       $row['hbv_vl_count'] = 10;
     }
 
-    $interpretaion = $row['hbv_vl_count'] > 20 ? 'Detected' : 'Not Detected';
+    $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
 
     $dataValues[$programStagesVariables['followUpHbvVlCount']] = $row['hbv_vl_count'];
     $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
@@ -154,7 +154,7 @@ foreach ($formResults as $row) {
       $row['hcv_vl_count'] = 10;
     }
 
-    $interpretaion = $row['hcv_vl_count'] > 20 ? 'Detected' : 'Not Detected';
+    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
     $dataValues[$programStagesVariables['finalConfirmationHcvVlCount']] = $row['hcv_vl_count'];
     $dataValues[$programStagesVariables['hcvResultInterpretaion']] = $interpretaion;
     $dataValues[$programStagesVariables['sampleCollectionDate']] = $row['sample_collection_date'];
@@ -171,7 +171,7 @@ foreach ($formResults as $row) {
       $row['hcv_vl_count'] = 10;
     }
 
-    $interpretaion = $row['hcv_vl_count'] > 20 ? 'Detected' : 'Not Detected';
+    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
     $dataValues[$programStagesVariables['2LlabResultHcvVlCount']] = $row['hcv_vl_count'];
     $dataValues[$programStagesVariables['2LhcvResultInterpretaion']] = $interpretaion;
     $dataValues[$programStagesVariables['2LsampleTestedDate']] = $row['sample_tested_datetime'];
