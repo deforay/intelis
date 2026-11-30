@@ -607,11 +607,15 @@ try {
                                 $remoteFileUrl = $remoteURL . '/uploads/facility-logo/' . $tableData['facility_id'] . '/' . "actual-" . $tableData['facility_logo'];
                                 $localFilePath = $labLogoFolder . "/" . "actual-" . $tableData['facility_logo'];
 
-                                $apiService->downloadFile($remoteFileUrl, $localFilePath);
+                                $apiService->downloadFile($remoteFileUrl, $localFilePath, mustBeImage: true);
+                                // Syncs before the download checks saved the STS's login page as
+                                // the logo. A failed download keeps the file there, so remove it.
+                                MiscUtility::deleteIfNotAnImage($localFilePath);
 
                                 $remoteFileUrl = $remoteURL . '/uploads/facility-logo/' . $tableData['facility_id'] . '/' . $tableData['facility_logo'];
                                 $localFilePath = $labLogoFolder . "/" . $tableData['facility_logo'];
-                                $apiService->downloadFile($remoteFileUrl, $localFilePath);
+                                $apiService->downloadFile($remoteFileUrl, $localFilePath, mustBeImage: true);
+                                MiscUtility::deleteIfNotAnImage($localFilePath);
                             }
 
                             $facilityAttributes = empty($tableData['facility_attributes']) ? [] : json_decode((string) $tableData['facility_attributes'], true);
@@ -654,35 +658,17 @@ try {
                     }
                 }
                 if ($dataType === 'labReportSignatories') {
-                    foreach ($dataValues as $key => $sign) {
-
-                        // Delete old signatures, before we save new ones
-                        $db->where('lab_id  = ' . $sign['lab_id']);
-                        $id = $db->delete('lab_report_signatories');
-
-                        $signaturesFolder = UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . $sign['lab_id'] . DIRECTORY_SEPARATOR . 'signatures';
-
-                        if (!file_exists($signaturesFolder)) {
-                            // make new folder
-                            MiscUtility::makeDirectory($signaturesFolder);
-                        } else {
-                            // in case folder exists, we can delete all old files
-                            $images = glob("$signaturesFolder/*.{jpg,png,gif,jpeg}", GLOB_BRACE);
-                            foreach ($images as $image) {
-                                MiscUtility::deleteFile($image);
-                            }
+                    $stsMetadataWriter->replaceSignatories(
+                        $dataValues,
+                        UPLOAD_PATH,
+                        static function (int $labId, string $signature, string $folder) use ($apiService, $general): void {
+                            $apiService->downloadFile(
+                                $general->getRemoteURL() . '/uploads/labs/' . $labId . '/signatures/' . $signature,
+                                $folder . DIRECTORY_SEPARATOR . $signature,
+                                mustBeImage: true
+                            );
                         }
-                        // Save Data to DB
-                        unset($sign['signatory_id']);
-                        if (isset($sign['signature']) && $sign['signature'] != "") {
-                            /* To save file from the url */
-                            $remoteFileUrl = $general->getRemoteURL() . '/uploads/labs/' . $sign['lab_id'] . '/signatures/' . $sign['signature'];
-                            $localFileLocation = $signaturesFolder . DIRECTORY_SEPARATOR . $sign['signature'];
-                            if ($apiService->downloadFile($remoteFileUrl, $localFileLocation)) {
-                                $db->insert('lab_report_signatories', $sign);
-                            }
-                        }
-                    }
+                    );
                 }
 
                 // invalidate cache by tags or by deleting specific cache keys

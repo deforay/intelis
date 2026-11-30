@@ -39,6 +39,7 @@ final class StsMetadataWriterTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 'roles', 'user_details', 'facility_details',
+            'lab_report_signatories',
         ]);
         $this->booted = true;
         $db->rawQuery("INSERT INTO roles (role_id, role_name, role_code, status) VALUES
@@ -116,5 +117,75 @@ final class StsMetadataWriterTest extends TestCase
         self::assertNull(self::write('facility_details', 'junk', 'facility_id'));
         self::assertNull(self::write('facility_details', ['not_a_column' => 1], 'facility_id'));
         self::assertSame([], $db->rawQuery('SELECT * FROM facility_details'));
+    }
+
+    /**
+     * The receiver cleared a lab's signatories for every row the STS sent, so a
+     * lab kept only its last one. A signatory whose image did not download was
+     * also dropped from reports, name and designation included.
+     */
+    #[RunInSeparateProcess]
+    public function testEverySignatoryOfALabIsKept(): void
+    {
+        $db = $this->boot();
+        foreach ([1, 2, 3] as $id) {
+            $db->insert('facility_details', [
+                'facility_id' => $id, 'facility_name' => "Lab $id", 'facility_type' => 2, 'status' => 'active',
+            ]);
+        }
+        $db->insert('lab_report_signatories', ['name_of_signatory' => 'Old A', 'lab_id' => 1]);
+        $db->insert('lab_report_signatories', ['name_of_signatory' => 'Other lab', 'lab_id' => 3]);
+
+        $uploads = sys_get_temp_dir() . '/intelis-signatures-' . bin2hex(random_bytes(4));
+        mkdir("$uploads/labs/1/signatures", 0777, true);
+        file_put_contents("$uploads/labs/1/signatures/old.png", 'old');
+
+        $downloaded = [];
+        $saved = ContainerRegistry::get(StsMetadataWriter::class)->replaceSignatories(
+            [
+                ['signatory_id' => 7, 'name_of_signatory' => 'A', 'signature' => 'a.png', 'lab_id' => 1],
+                ['signatory_id' => 8, 'name_of_signatory' => 'B', 'signature' => 'b.png', 'lab_id' => 1],
+                ['signatory_id' => 9, 'name_of_signatory' => 'C', 'signature' => 'gone.png', 'lab_id' => 1],
+                ['signatory_id' => 10, 'name_of_signatory' => 'D', 'signature' => '', 'lab_id' => 2],
+            ],
+            $uploads,
+            static function (int $labId, string $signature, string $folder) use (&$downloaded): void {
+                $downloaded[] = "$labId/$signature";
+                if ($signature !== 'gone.png') {
+                    file_put_contents("$folder/$signature", 'image');
+                }
+            }
+        );
+
+        $rows = $db->rawQuery(
+            'SELECT lab_id, name_of_signatory FROM lab_report_signatories ORDER BY lab_id, name_of_signatory'
+        );
+        $files = array_map('basename', glob("$uploads/labs/1/signatures/*") ?: []);
+        array_map('unlink', glob("$uploads/labs/*/signatures/*") ?: []);
+        foreach ([1, 2] as $id) {
+            if (is_dir("$uploads/labs/$id/signatures")) {
+                rmdir("$uploads/labs/$id/signatures");
+                rmdir("$uploads/labs/$id");
+            }
+        }
+        rmdir("$uploads/labs");
+        rmdir($uploads);
+
+        self::assertSame(4, $saved);
+        self::assertSame([
+            ['lab_id' => 1, 'name_of_signatory' => 'A'],
+            ['lab_id' => 1, 'name_of_signatory' => 'B'],
+            ['lab_id' => 1, 'name_of_signatory' => 'C'],
+            ['lab_id' => 2, 'name_of_signatory' => 'D'],
+            ['lab_id' => 3, 'name_of_signatory' => 'Other lab'],
+        ], array_map(
+            static fn(array $r): array => [
+                'lab_id' => (int) $r['lab_id'],
+                'name_of_signatory' => $r['name_of_signatory'],
+            ],
+            $rows
+        ));
+        self::assertSame(['1/a.png', '1/b.png', '1/gone.png'], $downloaded);
+        self::assertSame(['a.png', 'b.png'], $files);
     }
 }
