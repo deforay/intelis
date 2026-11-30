@@ -7,6 +7,7 @@ use Normalizer;
 use const COUNTRY\PNG;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
+use const SAMPLE_STATUS\REJECTED;
 use COUNTRY;
 use Throwable;
 use SAMPLE_STATUS;
@@ -291,5 +292,116 @@ final class EidService extends AbstractTestService
         } else {
             return max($id, 0);
         }
+    }
+
+    /**
+     * Saves one row of the EID bulk import spreadsheet, keyed by column letter as
+     * SpreadsheetUtility::readRowsByColumnLetter() reads it. Adds the sample, or
+     * updates the one already saved under that sample code. Returns its eid_id.
+     *
+     * The testing lab is not the spreadsheet's to choose: the lab named in it goes
+     * through CommonService::resolveRequestLabId() like any posted lab, so a user of
+     * one lab cannot import samples into another by typing its name.
+     *
+     * @param array<string, mixed> $rowData
+     */
+    public function saveBulkImportRow(array $rowData): int
+    {
+        $general = $this->commonService;
+        $tableName = 'form_eid';
+
+        $sampleCode = $general->getDataFromOneFieldAndValue($tableName, 'sample_code', $rowData['B']);
+        $existingId = !empty($sampleCode) ? (int) $sampleCode['eid_id'] : null;
+
+        $sampleType = $general->getDataFromOneFieldAndValue('r_eid_sample_type', 'sample_name', $rowData['AF'] ?? null);
+        $facility = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['E'] ?? null);
+        $state = $general->getDataFromOneFieldAndValue('geographical_divisions', 'geo_name', $rowData['C'] ?? null);
+        $labName = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['AA'] ?? null, 'facility_type = 2');
+        $rejectionReason = $general->getDataFromOneFieldAndValue('r_eid_sample_rejection_reasons', 'rejection_reason_name', $rowData['AC'] ?? null);
+        $result = $general->getDataFromOneFieldAndValue('r_eid_results', 'result', $rowData['AE'] ?? null);
+        // The sheet carries whatever wording the instrument used, so try to
+        // interpret anything that isn't already one of our results, and import
+        // the cell as it stands when even that fails. Dropping the result
+        // would leave the sample looking untested.
+        if (empty($result) && trim((string) ($rowData['AE'] ?? '')) !== '') {
+            $result = [
+                'result_id' => self::interpretEidResult($rowData['AE']) ?? trim((string) $rowData['AE'])
+            ];
+        }
+
+        $labId = $existingId === null
+            ? $general->resolveRequestLabId($labName['facility_id'] ?? null)
+            : $general->resolveRequestLabId($labName['facility_id'] ?? null, $tableName, 'eid_id', $existingId);
+
+        $status = RECEIVED_AT_TESTING_LAB;
+        if ($general->isSTSInstance() && ($_SESSION['accessType'] ?? null) == 'collection-site') {
+            $status = RECEIVED_AT_CLINIC;
+        }
+
+        if (isset($rowData['AB']) && strtolower((string) $rowData['AB']) === 'yes') {
+            $result['result_id'] = null;
+            $status = REJECTED;
+        }
+
+        $gender = null;
+        if (!empty($rowData['I'])) {
+            $gender = strtolower((string) $rowData['I']);
+            if ($gender === 'm' || $gender === 'male') {
+                $gender = 'male';
+            } elseif ($gender === 'f' || $gender === 'female') {
+                $gender = 'female';
+            } else {
+                $gender = null;
+            }
+        }
+
+        $eidData = [
+            'vlsm_instance_id' => $_SESSION['instanceId'] ?? '',
+            'vlsm_country_id' => 1,
+            'sample_code' => $rowData['B'] ?? null,
+            'province_id' => $state['geo_id'] ?? null,
+            'facility_id' => $facility['facility_id'] ?? null,
+            'child_id' => $rowData['F'] ?? null,
+            'child_name' => $rowData['G'] ?? null,
+            'child_gender' => $gender,
+            'child_age' => $rowData['H'] ?? null,
+            'mother_id' => $rowData['J'] ?? null,
+            'caretaker_phone_number' => $rowData['K'] ?? null,
+            'caretaker_address' => $rowData['L'] ?? null,
+            'mother_hiv_status' => $rowData['M'] ?? null,
+            'mother_treatment' => $rowData['N'] ?? null,
+            'rapid_test_performed' => isset($rowData['O']) ? strtolower((string) $rowData['O']) : null,
+            'rapid_test_date' => DateUtility::isoDateFormat($rowData['P'] ?? ''),
+            'rapid_test_result' => isset($rowData['Q']) ? strtolower((string) $rowData['Q']) : null,
+            'has_infant_stopped_breastfeeding' => isset($rowData['R']) ? strtolower((string) $rowData['R']) : null,
+            'age_breastfeeding_stopped_in_months' => $rowData['S'] ?? null,
+            'pcr_test_performed_before' => isset($rowData['T']) ? strtolower((string) $rowData['T']) : null,
+            'last_pcr_date' => DateUtility::isoDateFormat($rowData['U'] ?? ''),
+            'reason_for_pcr' => $rowData['V'] ?? null,
+            'sample_collection_date' => DateUtility::isoDateFormat($rowData['W'] ?? '', true),
+            'sample_requestor_name' => $rowData['X'] ?? null,
+            'sample_requestor_phone' => $rowData['Y'] ?? null,
+            'sample_received_at_lab_datetime' => DateUtility::isoDateFormat($rowData['Z'] ?? '', true),
+            'lab_id' => $labId,
+            'sample_tested_datetime' => DateUtility::isoDateFormat($rowData['AD'] ?? '', true),
+            'is_sample_rejected' => isset($rowData['AB']) ? strtolower((string) $rowData['AB']) : null,
+            'reason_for_sample_rejection' => $rejectionReason['rejection_reason_id'] ?? null,
+            'result' => $result['result_id'] ?? null,
+            'result_status' => $status,
+            'specimen_type' => $sampleType['sample_id'] ?? null,
+            'data_sync' => 0,
+            'request_created_datetime' => DateUtility::getCurrentDateTime(),
+            'last_modified_by' => $_SESSION['userId'] ?? null,
+            'last_modified_datetime' => DateUtility::getCurrentDateTime(),
+        ];
+
+        if ($existingId === null) {
+            $eidData['request_created_by'] = $_SESSION['userId'] ?? null;
+            $this->db->insert($tableName, $eidData);
+            return (int) $this->db->getInsertId();
+        }
+        $this->db->where('eid_id', $existingId);
+        $this->db->update($tableName, $eidData);
+        return $existingId;
     }
 }
