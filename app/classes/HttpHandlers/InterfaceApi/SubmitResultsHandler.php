@@ -133,7 +133,9 @@ final readonly class SubmitResultsHandler
             $this->assertRowShape($row, (int) $index);
         }
 
-        return $rows;
+        // The import reads every optional field, so a field left out arrives as null.
+        $absent = array_fill_keys(self::OPTIONAL_FIELDS, null);
+        return array_map(static fn(array $row): array => $row + $absent, $rows);
     }
 
     /** @throws InterfaceApiException */

@@ -32,7 +32,9 @@ $type = $_POST['type'];
 $uploadDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results";
 MiscUtility::makeDirectory($uploadDir);
 if (!is_dir($uploadDir) || !is_writable($uploadDir)) {
-    throw new SystemException(_translate("The upload directory is not available or not writable. Please contact your system administrator."));
+    throw new SystemException(
+        _translate("The upload directory is not available or not writable. Please contact your system administrator.")
+    );
 }
 
 if (!isset(InstrumentsService::IMPORT_FOLDERS[$type])) {
@@ -47,8 +49,7 @@ $directoryName = InstrumentsService::IMPORT_FOLDERS[$type];
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 if (!$facilitiesService->canUploadResultsFor($type, base64_decode((string) ($_POST['labId'] ?? '')))) {
     $_SESSION['alertMsg'] = _translate("Results cannot be imported for this lab");
-    header("Location:/import-result/import-file.php?t=" . urlencode($type));
-    exit;
+    MiscUtility::redirect("/import-result/import-file.php?t=" . urlencode($type));
 }
 
 // basename() strips any path-traversal sequences (../, absolute paths) from the

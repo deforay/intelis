@@ -213,6 +213,35 @@ final class ApiGenerateManifestTest extends TestCase
         self::assertSame(0, (int) $made['n']);
     }
 
+    /**
+     * The lab is one the user may use, but one named sample was collected at a
+     * facility the user is not mapped to. That sample stays out of the manifest,
+     * and the user's own sample still goes in.
+     */
+    #[RunInSeparateProcess]
+    public function testASampleAtAFacilityTheUserIsNotMappedToStaysOut(): void
+    {
+        $this->seedVl('ART-1', 1);
+        $this->seedVl('ART-2', 2);
+
+        $payload = $this->drive('/api/v1.1/generate-manifest.php', [
+            'testType' => 'vl',
+            'labId' => 1,
+            'sampleCode' => ['VL-ART-1', 'VL-ART-2'],
+        ]);
+
+        self::assertSame('success', $payload['status']);
+        $manifests = self::manifests();
+        self::assertSame($payload['manifestCode'], $manifests['VL-ART-1']);
+        self::assertNull($manifests['VL-ART-2']);
+        $manifest = LegacyAppHarness::db()->rawQueryOne('SELECT number_of_samples FROM specimen_manifests');
+        self::assertSame(1, (int) $manifest['number_of_samples']);
+        self::assertSame(['VL-ART-1'], array_column($payload['data']['addedToManifest'], 'sampleCode'));
+        // The old key name lists the codes that were asked for and not found.
+        self::assertSame(['VL-ART-2'], $payload['data']['alreadyInManifest']);
+        self::assertArrayNotHasKey('existingManifests', $payload['data']);
+    }
+
     #[RunInSeparateProcess]
     public function testUniqueIdsPutOnlyThoseSamplesInTheManifest(): void
     {

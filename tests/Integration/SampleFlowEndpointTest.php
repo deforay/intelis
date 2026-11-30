@@ -32,6 +32,8 @@ final class SampleFlowEndpointTest extends TestCase
 
     private const LAB_ID = 501;
     private const FACILITY_ID = 502;
+    private const OTHER_FACILITY_ID = 503;
+    private const OTHER_LAB_ID = 504;
 
     private static function booted(): bool
     {
@@ -521,6 +523,93 @@ final class SampleFlowEndpointTest extends TestCase
             glob(dirname(TEMP_PATH) . DIRECTORY_SEPARATOR . '*') ?: []
         );
         self::assertSame($before, $after, 'the forged stage must not create a file, inside or outside TEMP_PATH');
+    }
+
+    /**
+     * The awaiting-approval stage as one user sees it: its count and its sample codes.
+     *
+     * @return array{0: mixed, 1: list<string>}
+     */
+    private function awaitingApprovalAsSeen(): array
+    {
+        $flow = $this->drive(['section' => 'flow', 'testType' => 'eid', 'dateRange' => ''])['flow'] ?? [];
+        $listing = $this->listing('awaitingApproval');
+        return [$flow['awaitingApproval']['total'] ?? null, $listing];
+    }
+
+    /** @return list<string> sample codes the drilldown lists for a stage */
+    private function listing(string $stage): array
+    {
+        // Each page is required once per process, so the listing is read
+        // straight from the service the endpoint hands the request to.
+        $service = ContainerRegistry::get(\App\Services\SampleFlowService::class);
+        $filters = $service->resolveFilters(['testType' => 'eid', 'dateRange' => '']);
+        $codes = array_column($service->getSamples($filters, $stage, '', '', '', 0, 100, '')['rows'], 'sampleCode');
+        sort($codes);
+        return $codes;
+    }
+
+    /**
+     * An STS user mapped to one facility sees only that facility's samples. A
+     * sample from another facility, waiting at the same lab, is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testAFacilityMappedStsUserCountsOnlyTheirFacilities(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
+             VALUES (" . self::OTHER_FACILITY_ID . ", 'Hilltop Clinic', 1, 'test', 'active')"
+        );
+        $this->seed([
+            'sample_code' => 'OTHER-FACILITY',
+            'facility_id' => self::OTHER_FACILITY_ID,
+            'lab_id' => self::LAB_ID,
+            'sample_tested_datetime' => self::daysAgo(2),
+            'result' => 'negative',
+            'result_status' => 8,
+        ]);
+        LegacyAppHarness::withSession([
+            'userId' => 'sts-user', 'roleId' => 2, 'accessType' => 'collection-site',
+            'instance' => ['type' => 'remoteuser'], 'labId' => null,
+            'facilityMap' => (string) self::FACILITY_ID,
+            'privileges' => ['/reports/sample-ageing.php' => 'yes'],
+        ]);
+
+        [$count, $codes] = $this->awaitingApprovalAsSeen();
+        self::assertSame(2, $count, 'the two from Riverside Clinic, not the one from Hilltop Clinic');
+        self::assertNotContains('OTHER-FACILITY', $codes);
+        self::assertCount(2, $codes);
+    }
+
+    /**
+     * A cloud-LIS lab user sees the samples of their own lab and those no lab
+     * has taken yet. A sample tested at another lab is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testACloudLisLabUserCountsOnlyTheirLab(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
+             VALUES (" . self::OTHER_LAB_ID . ", 'Other Lab', 2, 'test', 'active')"
+        );
+        $this->seed([
+            'sample_code' => 'OTHER-LAB',
+            'lab_id' => self::OTHER_LAB_ID,
+            'sample_received_at_lab_datetime' => self::daysAgo(4),
+            'sample_tested_datetime' => self::daysAgo(2),
+            'result' => 'negative',
+            'result_status' => 8,
+        ]);
+        LegacyAppHarness::withSession([
+            'userId' => 'lab-user', 'roleId' => 2, 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'remoteuser'], 'labId' => self::LAB_ID, 'facilityMap' => null,
+            'privileges' => ['/reports/sample-ageing.php' => 'yes'],
+        ]);
+
+        [$count, $codes] = $this->awaitingApprovalAsSeen();
+        self::assertSame(2, $count, 'Central Lab\'s one and the one with no lab, not Other Lab\'s');
+        self::assertNotContains('OTHER-LAB', $codes);
+        self::assertCount(2, $codes);
     }
 
     #[RunInSeparateProcess]

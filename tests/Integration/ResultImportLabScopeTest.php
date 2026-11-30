@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\RedirectException;
+use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Services\CommonService;
@@ -14,6 +16,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
+use Throwable;
 
 /**
  * Results imported from an instrument file reach only the samples of the lab the file
@@ -394,6 +397,73 @@ final class ResultImportLabScopeTest extends TestCase
         $_SESSION = ['instance' => ['type' => 'vluser'], 'roleId' => 4, 'labId' => 1];
         self::assertTrue($facilities->canUploadResultsFor('vl', '2'));
         self::assertFalse($facilities->canUploadResultsFor('vl', '10'), 'a clinic is no testing lab');
+    }
+
+    /**
+     * Drives import-file-helper.php, the page the upload form posts to, as one lab's
+     * operator on a server shared by many labs.
+     *
+     * @return array{0: ?string, 1: ?int} where it redirected to, or the error status it raised
+     */
+    private function upload(string $labId, string $fileName): array
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO testing_labs (test_type, facility_id) VALUES ('vl', 1), ('vl', 2)"
+        );
+        LegacyAppHarness::withSession([
+            'userId' => 'importer', 'userName' => 'Importer', 'instance' => ['type' => 'remoteuser'],
+            'accessType' => 'testing-lab', 'roleId' => 4, 'labId' => 1,
+        ]);
+        $request = LegacyAppHarness::withPost(
+            ['type' => 'vl', 'fileName' => $fileName, 'labId' => base64_encode($labId), 'machineName' => '1'],
+            '/import-result/import-file-helper.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $handler->handle($request);
+        } catch (Throwable $e) {
+            for ($cause = $e; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
+                if ($cause instanceof RedirectException) {
+                    return [$cause->getUrl(), null];
+                }
+            }
+            return [null, $e instanceof SystemException ? (int) $e->getCode() : -1];
+        }
+        return [null, null];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function stagedRows(): array
+    {
+        return LegacyAppHarness::db()->rawQuery('SELECT * FROM temp_sample_import ORDER BY temp_sample_id') ?: [];
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheUploadPageRefusesAnotherLabAndChangesNothing(): void
+    {
+        $theirs = $this->sample('S-THEIRS', 2);
+        // A row this operator staged earlier. The instrument script clears it first thing.
+        $this->staged('S-THEIRS');
+        $before = [$this->row($theirs), $this->stagedRows()];
+
+        [$redirect, $error] = $this->upload('2', 'abbott.php');
+
+        self::assertSame('/import-result/import-file.php?t=vl', $redirect, 'sent back to the upload form');
+        self::assertNull($error);
+        self::assertSame('Results cannot be imported for this lab', $_SESSION['alertMsg'] ?? null);
+        self::assertSame($before, [$this->row($theirs), $this->stagedRows()], 'no sample or staged row changed');
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheUploadPageLetsAnOperatorImportForTheirOwnLab(): void
+    {
+        // The lab check passes and the page goes on to the instrument script. One that
+        // does not exist stops it there, before any file is read.
+        [$redirect, $error] = $this->upload('1', 'no-such-instrument.php');
+
+        self::assertNull($redirect, 'not sent back as a lab it may not import for');
+        self::assertSame(404, $error, 'it reached the instrument script lookup');
+        self::assertArrayNotHasKey('alertMsg', $_SESSION);
     }
 
     #[RunInSeparateProcess]

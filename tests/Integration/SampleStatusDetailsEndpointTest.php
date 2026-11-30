@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Services\CommonService;
 use App\Services\SampleStatusDetailsService;
+use App\Utilities\ExportJobUtility;
 use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +32,7 @@ final class SampleStatusDetailsEndpointTest extends TestCase
     private const LAB_ID = 601;
     private const OTHER_LAB_ID = 602;
     private const FACILITY_ID = 603;
+    private const OTHER_FACILITY_ID = 604;
 
     private static function booted(): bool
     {
@@ -228,6 +230,66 @@ final class SampleStatusDetailsEndpointTest extends TestCase
         self::assertSame('10', $row['turnaround'], 'collected 30 days ago, tested 20 days ago');
     }
 
+    /**
+     * A background export runs in the worker with only the session slice the job
+     * carries. A user mapped to one facility must get that facility's samples in
+     * the file and no other facility's: without the facility map in the slice,
+     * the worker would export every facility.
+     */
+    #[RunInSeparateProcess]
+    public function testABackgroundExportKeepsTheUsersFacilityScope(): void
+    {
+        $otherFacility = self::FACILITY_ID + 1;
+        $this->seed(['result_status' => 7, 'lab_id' => self::LAB_ID, 'facility_id' => $otherFacility,
+            'sample_code' => 'VL-OTHER-FACILITY', 'result' => '<20']);
+        LegacyAppHarness::withSession([
+            'userId' => 'u-scoped', 'roleId' => 2, 'accessType' => 'collection-site',
+            'privileges' => [], 'modules' => ['vl' => 'vl'], 'facilityMap' => (string) self::FACILITY_ID,
+        ]);
+
+        // The job as the page queues it: the session slice the worker restores.
+        $id = bin2hex(random_bytes(16));
+        $dir = VAR_PATH . '/export-jobs';
+        is_dir($dir) || mkdir($dir, 0770, true);
+        file_put_contents("$dir/$id.json", json_encode([
+            'id' => $id,
+            'script' => realpath(APPLICATION_PATH . '/reports/get-sample-status-details.php'),
+            'userId' => 'u-scoped',
+            'status' => 'queued',
+            'processed' => 0,
+            'total' => null,
+            'countsRows' => true,
+            'file' => null,
+            'error' => null,
+            'claimed' => false,
+            'createdAt' => time(),
+            'updatedAt' => time(),
+            'post' => ['testType' => 'vl', 'status' => '7', 'section' => 'export'],
+            'get' => [],
+            'session' => ExportJobUtility::sessionSnapshot(),
+        ], JSON_THROW_ON_ERROR));
+        $_SESSION = [];
+
+        self::assertSame(0, ExportJobUtility::run($id), 'the worker finished the export');
+
+        $job = json_decode((string) file_get_contents("$dir/$id.json"), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('done', $job['status']);
+        $reader = new \OpenSpout\Reader\XLSX\Reader();
+        $reader->open((string) $job['file']);
+        $codes = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $codes[] = $row->toArray()[0];
+            }
+        }
+        $reader->close();
+        unlink((string) $job['file']);
+
+        self::assertCount(2, $codes, 'a heading row and the one accepted sample of the user\'s facility');
+        self::assertContains('VL00007', $codes, 'the accepted sample of the user\'s facility');
+        self::assertNotContains('VL-OTHER-FACILITY', $codes);
+    }
+
     #[RunInSeparateProcess]
     public function testCancelledSamplesAreNeverListed(): void
     {
@@ -255,6 +317,60 @@ final class SampleStatusDetailsEndpointTest extends TestCase
     {
         $json = $this->drive(['status' => 99]);
         self::assertArrayHasKey('error', $json);
+    }
+
+    /**
+     * One column of a listing, every row.
+     *
+     * @return list<string>
+     */
+    private static function column(int $status, array $json, string $column): array
+    {
+        $rows = array_map(static fn(array $row): array => self::keyed($status, $row), $json['data']);
+        return array_column($rows, $column);
+    }
+
+    /**
+     * An STS user mapped to one facility lists only that facility's samples. A
+     * sample from another facility, waiting at the same lab, is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testAFacilityMappedStsUserListsOnlyTheirFacilities(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
+             VALUES (" . self::OTHER_FACILITY_ID . ", 'Hilltop Clinic', 1, 'test', 'active')"
+        );
+        $this->seed(['sample_code' => 'OTHER-FACILITY', 'facility_id' => self::OTHER_FACILITY_ID,
+            'result_status' => 6, 'lab_id' => self::LAB_ID, 'sample_received_at_lab_datetime' => self::daysAgo(5)]);
+        LegacyAppHarness::withSession([
+            'userId' => 'sts-user', 'roleId' => 2, 'accessType' => 'collection-site',
+            'instance' => ['type' => 'remoteuser'], 'labId' => null,
+            'facilityMap' => (string) self::FACILITY_ID,
+            'privileges' => ['/reports/sample-status-details.php?testType=vl' => 'yes'],
+        ]);
+
+        $json = $this->drive(['status' => 6]);
+        self::assertSame(3, $json['recordsTotal'], 'the three VL samples from Riverside Clinic');
+        self::assertNotContains('OTHER-FACILITY', self::column(6, $json, 'sampleCode'));
+    }
+
+    /**
+     * A cloud-LIS lab user lists the samples of their own lab. A sample received
+     * at another lab is not theirs.
+     */
+    #[RunInSeparateProcess]
+    public function testACloudLisLabUserListsOnlyTheirLab(): void
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'lab-user', 'roleId' => 2, 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'remoteuser'], 'labId' => self::LAB_ID, 'facilityMap' => null,
+            'privileges' => ['/reports/sample-status-details.php?testType=vl' => 'yes'],
+        ]);
+
+        $json = $this->drive(['status' => 6]);
+        self::assertSame(2, $json['recordsTotal'], 'Central Lab\'s two VL samples, not Other Lab\'s');
+        self::assertSame(['Central Lab', 'Central Lab'], self::column(6, $json, 'lab'));
     }
 
     #[RunInSeparateProcess]

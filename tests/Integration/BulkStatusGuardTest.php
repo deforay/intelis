@@ -93,6 +93,12 @@ final class BulkStatusGuardTest extends TestCase
         return json_decode($body, true) ?? [];
     }
 
+    private function syncFlagOf(int $id): int
+    {
+        return (int) LegacyAppHarness::db()
+            ->rawQueryOne('SELECT data_sync FROM form_eid WHERE eid_id = ?', [$id])['data_sync'];
+    }
+
     private function statusOf(int $id): int
     {
         return (int) LegacyAppHarness::db()
@@ -122,6 +128,11 @@ final class BulkStatusGuardTest extends TestCase
 
         self::assertSame(1, $reply['updated'] ?? null);
         self::assertSame(['EID0002', 'EID0003'], $reply['skipped'] ?? null);
+
+        // The accepted sample is queued to sync. The skipped ones were not changed.
+        self::assertSame(0, $this->syncFlagOf($resulted));
+        self::assertSame(1, $this->syncFlagOf($empty));
+        self::assertSame(1, $this->syncFlagOf($blank));
     }
 
     /** Named, not counted: a count is not something anyone can go and act on. */
@@ -154,6 +165,7 @@ final class BulkStatusGuardTest extends TestCase
 
         self::assertSame(REJECTED, $this->statusOf($empty));
         self::assertSame([], $reply['skipped'] ?? null);
+        self::assertSame(0, $this->syncFlagOf($empty), 'the rejection is queued to sync');
     }
 
     /**
@@ -175,5 +187,23 @@ final class BulkStatusGuardTest extends TestCase
         self::assertSame(ACCEPTED, $this->statusOf($second));
         self::assertSame(2, $reply['updated'] ?? null);
         self::assertSame([], $reply['skipped'] ?? null);
+    }
+
+    /**
+     * Naming an approver without a status change still changes the sample, so it
+     * must be queued to sync like any other change.
+     */
+    #[RunInSeparateProcess]
+    public function testSettingOnlyTheApproverQueuesTheSampleToSync(): void
+    {
+        $sample = $this->seedSample('EID0001', 'Positive');
+
+        $this->drive(['id' => (string) $sample, 'status' => '', 'approver' => 'approver-1']);
+
+        $row = LegacyAppHarness::db()
+            ->rawQueryOne('SELECT result_approved_by, result_status FROM form_eid WHERE eid_id = ?', [$sample]);
+        self::assertSame('approver-1', $row['result_approved_by']);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
+        self::assertSame(0, $this->syncFlagOf($sample));
     }
 }

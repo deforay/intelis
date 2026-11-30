@@ -439,14 +439,17 @@ final class SampleChangeLabScopeTest extends TestCase
     #[DataProvider('statusEndpoints')]
     public function testABulkStatusChangeOfTheOperatorsOwnSamplesGoesThrough(string $testType, string $path): void
     {
-        $first = self::seed($testType, self::LAB);
-        $second = self::seed($testType, self::LAB);
+        // Both were already sent to the other side. The change must go there too.
+        $first = self::seed($testType, self::LAB, ['data_sync' => 1]);
+        $second = self::seed($testType, self::LAB, ['data_sync' => 1]);
         self::signIn();
 
         self::assertNull(self::drive($path, ['id' => "$first,$second", 'status' => (string) ON_HOLD]));
 
         self::assertSame(ON_HOLD, (int) self::row($testType, $first)['result_status']);
         self::assertSame(ON_HOLD, (int) self::row($testType, $second)['result_status']);
+        self::assertSame(0, (int) self::row($testType, $first)['data_sync'], 'the change is queued to sync');
+        self::assertSame(0, (int) self::row($testType, $second)['data_sync'], 'the change is queued to sync');
     }
 
     /**

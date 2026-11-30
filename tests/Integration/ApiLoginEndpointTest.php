@@ -8,6 +8,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\UsersService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -26,6 +27,9 @@ use Tests\Support\TestRun;
 final class ApiLoginEndpointTest extends TestCase
 {
     private const DATABASE = 'intelis_api_login_test';
+
+    private const WRONG_PASSWORD_MESSAGE = 'Login failed. Please contact system administrator.';
+    private const REFUSAL_KEYS = ['status', 'message', 'timestamp', 'transactionId'];
 
     // Parents before children: roles_privileges_map references privileges and roles.
     private const TABLES = [
@@ -122,6 +126,42 @@ final class ApiLoginEndpointTest extends TestCase
 
         self::assertSame(2, $payload['status']);
         self::assertArrayNotHasKey('data', $payload);
+        self::assertSame(self::WRONG_PASSWORD_MESSAGE, $payload['message']);
+        self::assertSame(self::REFUSAL_KEYS, array_keys($payload));
+    }
+
+    /** @return array<string, array{array<string, mixed>}> */
+    public static function accountsWithoutAppLogin(): array
+    {
+        return [
+            'inactive user' => [['status' => 'inactive']],
+            'app access no' => [['app_access' => 'no']],
+            'app access not set' => [['app_access' => null]],
+        ];
+    }
+
+    /**
+     * An inactive account or one without app access must not get a token, even
+     * with the right password. The answer must be the same as for a wrong
+     * password, so it does not confirm the password was right.
+     *
+     * @param array<string, mixed> $change
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('accountsWithoutAppLogin')]
+    public function testAccountWithoutAppLoginIsRefusedLikeAWrongPassword(array $change): void
+    {
+        LegacyAppHarness::db()->where('user_id', 'user-1')->update('user_details', $change);
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
+
+        self::assertSame(2, $payload['status']);
+        self::assertArrayNotHasKey('data', $payload);
+        self::assertStringNotContainsString('existing-token', json_encode($payload, JSON_THROW_ON_ERROR));
+        self::assertSame(self::WRONG_PASSWORD_MESSAGE, $payload['message']);
+        self::assertSame(self::REFUSAL_KEYS, array_keys($payload), 'Same shape as a wrong password');
+        $token = LegacyAppHarness::db()->rawQueryOne("SELECT api_token FROM user_details WHERE user_id = 'user-1'");
+        self::assertSame('existing-token', $token['api_token'], 'No new token is issued');
     }
 
     #[RunInSeparateProcess]
