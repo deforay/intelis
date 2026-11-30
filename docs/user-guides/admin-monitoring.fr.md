@@ -340,6 +340,8 @@ masque donc pas un échec.
 1. Aller à **ADMIN → Rapports → Tests répétés**.
 2. Renseigner **Test**, **Premier échec le** et **Laboratoire**.
    **Laboratoire** n'apparaît que si l'instance compte des laboratoires d'analyse.
+   Pour vérifier un seul échantillon, saisir son **ID de l'échantillon**. Un ID
+   d'échantillon est recherché à toutes les dates.
 3. Sélectionner **Rechercher**.
 4. Lire une ligne par échantillon dont le test a échoué et a été repassé :
 
@@ -362,6 +364,11 @@ diffèrent de celles du passage en échec, à la minute près. C'est vrai pour l
 bouton **Retester**, un automate, un fichier de résultats et le formulaire de
 résultat. La même heure de test est une correction du même passage : cet
 échantillon n'est donc pas listé. Les échantillons annulés ne sont pas listés.
+
+La page **Saisir le résultat** d'un échantillon passé plus d'une fois affiche un
+encadré **Historique des passages** en haut : chaque passage avec sa date de
+test et son résultat, les passages en échec marqués **Échec**, et le dernier
+marqué **Actuel**.
 
 ## Trouver où se perdent les échantillons
 

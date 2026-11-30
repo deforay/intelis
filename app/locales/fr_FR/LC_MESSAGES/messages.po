@@ -38354,3 +38354,21 @@ msgstr "Seuls les 10 000 échantillons les plus récents sont affichés. L'expor
 
 msgid "Runs counts every run of the sample, the failed ones included. Cancelled samples are not listed."
 msgstr "Passages compte chaque passage de l'échantillon, y compris ceux en échec. Les échantillons annulés ne sont pas listés."
+
+msgid "Run history"
+msgstr "Historique des passages"
+
+msgid "This sample was run more than once. The last run is its current result."
+msgstr "Cet échantillon a été passé plus d'une fois. Le dernier passage est son résultat actuel."
+
+msgid "Run"
+msgstr "Passage"
+
+msgid "Current"
+msgstr "Actuel"
+
+msgid "All samples"
+msgstr "Tous les échantillons"
+
+msgid "A Sample ID is looked up at any date."
+msgstr "Un ID d'échantillon est recherché à toutes les dates."

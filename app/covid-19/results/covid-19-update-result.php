@@ -180,6 +180,11 @@ if (!$canEdit) {
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 }
 require_once($fileArray[$formId]);
+
+// Every run of the sample, when it was run more than once.
+$runHistoryTestType = 'covid19';
+$runHistorySample = $covid19Info;
+require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 
 <script>

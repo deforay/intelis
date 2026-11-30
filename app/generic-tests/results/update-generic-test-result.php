@@ -1318,4 +1318,9 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	}
 </script>
 
-<?php require_once APPLICATION_PATH . '/footer.php';
+<?php
+// Every run of the sample, when it was run more than once.
+$runHistoryTestType = 'generic-tests';
+$runHistorySample = $genericResultInfo;
+require APPLICATION_PATH . '/includes/_run-history.php';
+require_once APPLICATION_PATH . '/footer.php';

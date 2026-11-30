@@ -31,7 +31,7 @@ try {
     $samples = array_map(static fn(array $sample): array => $sample + [
         'firstFailedOnDisplay' => DateUtility::humanReadableDateFormat($sample['firstFailedOn'], true),
         'latestTestedOnDisplay' => DateUtility::humanReadableDateFormat($sample['latestTestedOn'], true),
-    ], $indicators->getRepeatedTests($filters));
+    ], $indicators->getRepeatedTests($filters, (string) ($_POST['sampleCode'] ?? '')));
     echo JsonUtility::encodeUtf8Json([
         'samples' => $samples,
         'limited' => count($samples) >= LabPerformanceIndicatorsService::REPEATED_LIST_LIMIT,

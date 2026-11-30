@@ -75,6 +75,12 @@ $testingLabs = $facilitiesService->getTestingLabs();
                                     <input type="text" id="rtDateRange" class="form-control daterangefield"
                                         style="width:100%;max-width:260px;" />
                                 </td>
+                                <td><strong><?= _htmlTranslate('Sample ID'); ?>&nbsp;:</strong></td>
+                                <td>
+                                    <input type="text" id="rtSampleCode" class="form-control"
+                                        style="width:100%;max-width:200px;"
+                                        placeholder="<?= _htmlTranslate('All samples'); ?>" />
+                                </td>
                                 <?php if (!empty($testingLabs)) { ?>
                                     <td><strong><?= _htmlTranslate('Lab'); ?>&nbsp;:</strong></td>
                                     <td>
@@ -140,6 +146,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
                         </p>
                         <p class="rt-note">
                             <?= _htmlTranslate('Runs counts every run of the sample, the failed ones included. Cancelled samples are not listed.'); ?>
+                            <?= _htmlTranslate('A Sample ID is looked up at any date.'); ?>
                         </p>
                     </div>
                 </div>
@@ -188,6 +195,11 @@ $testingLabs = $facilitiesService->getTestingLabs();
             $('#rtLabId').select2({ allowClear: true, placeholder: "<?= _jsTranslate('-- All Labs --'); ?>" });
         }
         $('#rtTestType').on('change', rtLoad);
+        $('#rtSampleCode').on('keydown', function (e) {
+            if (e.key === 'Enter') {
+                rtLoad();
+            }
+        });
         rtLoad();
     });
 
@@ -195,6 +207,7 @@ $testingLabs = $facilitiesService->getTestingLabs();
         return {
             testType: $('#rtTestType').val(),
             dateRange: $('#rtDateRange').val(),
+            sampleCode: $.trim($('#rtSampleCode').val()),
             labId: $('#rtLabId').length ? ($('#rtLabId').val() || '') : ''
         };
     }

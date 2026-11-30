@@ -364,9 +364,12 @@ final class LabPerformanceIndicatorsService
      * The date range applies to the first failed run, so a month's list is the
      * failures of that month and where each one ended.
      *
+     * A sample ID, when given, narrows the list to that sample, by its lab or remote code,
+     * at any date: whoever looks one up does not know when it first failed.
+     *
      * Returned as SQL so the page can cap it and the export can stream it whole.
      */
-    public function repeatedTestsQuery(array $f): string
+    public function repeatedTestsQuery(array $f, string $sampleCode = ''): string
     {
         $testKey = $f['testKey'];
         if ($testKey === 'all' || $testKey === 'recency') {
@@ -379,7 +382,17 @@ final class LabPerformanceIndicatorsService
         $failed = \SAMPLE_STATUS\TEST_FAILED;
         $rejected = \SAMPLE_STATUS\REJECTED;
         $resulted = $this->resultedExpr($testKey, 't');
-        $where = $this->buildWhere($f, dateClause: $this->inRange($f, 'first.sample_tested_datetime'));
+        $sampleCode = trim($sampleCode);
+        $sampleMatch = '';
+        if ($sampleCode !== '') {
+            $code = $this->db->escape($sampleCode);
+            $sampleMatch = "(t.sample_code = '$code' OR t.remote_sample_code = '$code')";
+        }
+        $where = $this->buildWhere(
+            $f,
+            extra: $sampleMatch,
+            dateClause: $sampleMatch === '' ? $this->inRange($f, 'first.sample_tested_datetime') : ''
+        );
         $retest = TestAttemptService::BY_RETEST;
         $minute = static fn(string $column): string => "DATE_FORMAT($column, '%Y-%m-%d %H:%i')";
 
@@ -439,9 +452,10 @@ final class LabPerformanceIndicatorsService
      *                    firstFailedResult: string, runs: int, latestResult: string,
      *                    latestTestedOn: string, outcome: string}>
      */
-    public function getRepeatedTests(array $f): array
+    public function getRepeatedTests(array $f, string $sampleCode = ''): array
     {
-        $rows = $this->db->rawQuery($this->repeatedTestsQuery($f) . ' LIMIT ' . self::REPEATED_LIST_LIMIT) ?: [];
+        $sql = $this->repeatedTestsQuery($f, $sampleCode) . ' LIMIT ' . self::REPEATED_LIST_LIMIT;
+        $rows = $this->db->rawQuery($sql) ?: [];
         return array_map(self::repeatedTestRow(...), $rows);
     }
 

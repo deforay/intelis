@@ -496,6 +496,119 @@ final class FailedRunRepeatedTest extends TestCase
         self::assertSame(['Sample ID', 'R-FAILED', 'R-VALID'], $codes);
     }
 
+    /** @return list<string> each run as "result, tested at" with its marks, oldest first */
+    private function history(string $sampleCode): array
+    {
+        $sample = LegacyAppHarness::db()->rawQueryOne('SELECT * FROM form_vl WHERE sample_code = ?', [$sampleCode]);
+        return array_map(
+            static fn(array $run): string => trim(($run['result'] !== '' ? $run['result'] : 'awaiting')
+                . ' @ ' . ($run['testedAt'] ?? '-')
+                . ($run['failed'] ? ' failed' : '') . ($run['current'] ? ' current' : '')),
+            ContainerRegistry::get(TestAttemptService::class)->getRunHistory('vl', $sample)
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheRunHistoryShowsEachRunOnce(): void
+    {
+        $service = $this->interfacing();
+        $this->seedVl('H-FOUR');
+        $service->importResult($this->analyzerRun('H-FOUR', 'Invalid', '2026-09-03 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('H-FOUR', '1250', '2026-09-04 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('H-FOUR', 'Error', '2026-09-05 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('H-FOUR', '1500', '2026-09-06 10:00:00'), 1);
+        // A run corrected on the same time is one run.
+        $this->seedVl('H-SAME');
+        $service->importResult($this->analyzerRun('H-SAME', 'Invalid', '2026-09-03 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('H-SAME', '1250', '2026-09-03 10:00:00'), 1);
+        // Sent back with Retest: the repeat has not run yet.
+        $waiting = $this->seedVl('H-WAITING');
+        $service->importResult($this->analyzerRun('H-WAITING', 'Invalid', '2026-09-03 10:00:00'), 1);
+        ContainerRegistry::get(TestAttemptService::class)->resetForRetest('vl', [$waiting], 6);
+
+        self::assertSame([
+            'Invalid @ 2026-09-03 10:00 failed',
+            '1250 cp/mL @ 2026-09-04 10:00',
+            'Error @ 2026-09-05 10:00 failed',
+            '1500 cp/mL @ 2026-09-06 10:00 current',
+        ], $this->history('H-FOUR'));
+        self::assertSame(['1250 cp/mL @ 2026-09-03 10:00 current'], $this->history('H-SAME'));
+        self::assertSame(
+            ['Invalid @ 2026-09-03 10:00 failed', 'awaiting @ - current'],
+            $this->history('H-WAITING')
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheRunHistoryBoxAppearsOnlyForASampleRunMoreThanOnce(): void
+    {
+        $service = $this->interfacing();
+        $this->seedVl('H-TWICE');
+        $service->importResult($this->analyzerRun('H-TWICE', 'Invalid', '2026-09-03 10:00:00'), 1);
+        $service->importResult($this->analyzerRun('H-TWICE', '1250', '2026-09-04 10:00:00'), 1);
+        $this->seedVl('H-ONCE');
+        $service->importResult($this->analyzerRun('H-ONCE', '1250', '2026-09-04 10:00:00'), 1);
+        $render = static function (string $sampleCode): string {
+            $runHistoryTestType = 'vl';
+            $runHistorySample = LegacyAppHarness::db()->rawQueryOne(
+                'SELECT * FROM form_vl WHERE sample_code = ?',
+                [$sampleCode]
+            );
+            ob_start();
+            require APPLICATION_PATH . '/includes/_run-history.php';
+            return (string) ob_get_clean();
+        };
+
+        $twice = $render('H-TWICE');
+        $once = $render('H-ONCE');
+
+        self::assertStringContainsString('Run history', $twice);
+        self::assertSame(2, substr_count($twice, '<tr>') - 1, 'two runs under the heading row');
+        self::assertStringContainsString('Invalid', $twice);
+        self::assertSame('', trim($once));
+    }
+
+    #[RunInSeparateProcess]
+    public function testASampleIdFindsThatSampleAtAnyDate(): void
+    {
+        $this->twoRepeatedSamples();
+        $indicators = ContainerRegistry::get(LabPerformanceIndicatorsService::class);
+        $august = $indicators->resolveFilters(['testType' => 'vl', 'dateRange' => '01-Aug-2026 to 31-Aug-2026']);
+
+        self::assertSame([], $indicators->getRepeatedTests($august));
+        self::assertSame(
+            ['R-FAILED'],
+            array_column($indicators->getRepeatedTests($august, ' R-FAILED '), 'sampleCode')
+        );
+        self::assertSame([], $indicators->getRepeatedTests($august, 'R-NONE'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheExportFollowsTheSampleId(): void
+    {
+        $this->twoRepeatedSamples();
+
+        $token = trim($this->request(
+            '/reports/export-repeated-tests.php',
+            ['sampleCode' => 'R-VALID'],
+            self::CAN_OPEN_REPORT
+        ));
+        $file = DownloadTokenUtility::resolve($token, $reason);
+        self::assertNotNull($file, "the token resolves to the workbook: $reason");
+        $reader = new XlsxReader();
+        $reader->open($file);
+        $codes = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $codes[] = $row->toArray()[0];
+            }
+        }
+        $reader->close();
+        unlink($file);
+
+        self::assertSame(['Sample ID', 'R-VALID'], $codes);
+    }
+
     #[RunInSeparateProcess]
     public function testTheMigrationAddsTheReportForTheRolesThatSeeTheIndicators(): void
     {

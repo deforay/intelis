@@ -206,6 +206,11 @@ if (!$canEdit) {
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 }
 require_once($fileArray[$arr['vl_form']]);
+
+// Every run of the sample, when it was run more than once.
+$runHistoryTestType = 'hepatitis';
+$runHistorySample = $hepatitisInfo;
+require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 
 

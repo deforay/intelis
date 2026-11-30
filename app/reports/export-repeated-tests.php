@@ -67,7 +67,8 @@ try {
         _translate('Latest Result'), _translate('Latest Tested On'), _translate('Outcome'),
     ]));
 
-    foreach ($db->rawQueryGenerator($indicators->repeatedTestsQuery($filters)) as $raw) {
+    $sampleCode = (string) ($_POST['sampleCode'] ?? '');
+    foreach ($db->rawQueryGenerator($indicators->repeatedTestsQuery($filters, $sampleCode)) as $raw) {
         $sample = LabPerformanceIndicatorsService::repeatedTestRow($raw);
         if (
             ($labFilter !== '' && $sample['lab'] !== $labFilter)

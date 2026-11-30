@@ -307,6 +307,11 @@ if (!$canEdit) {
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 }
 require_once($fileArray[$formId]);
+
+// Every run of the sample, when it was run more than once.
+$runHistoryTestType = 'cd4';
+$runHistorySample = $cd4QueryInfo;
+require APPLICATION_PATH . '/includes/_run-history.php';
 ?>
 <script type="text/javascript"
 	src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>

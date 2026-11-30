@@ -361,8 +361,90 @@ final class TestAttemptService
     }
 
     /**
-     * Attempts previously recorded for a sample, oldest first. Used by the attempt history
-     * shown on the sample page.
+     * The runs of a sample, oldest first, for the Run history box on its Enter Result page.
+     *
+     * @param array<string, mixed> $sample The sample's form row, as the page loaded it.
+     * @return list<array{testedAt: ?string, result: string, failed: bool, current: bool}>
+     */
+    public function getRunHistory(string $testType, array $sample): array
+    {
+        $module = TestsService::getTestTypes()[$testType] ?? null;
+        if (empty($module['primaryKey'])) {
+            return [];
+        }
+
+        return self::runsOf(
+            $this->getAttemptsForSample($testType, (int) ($sample[$module['primaryKey']] ?? 0)),
+            $sample,
+            $module['resultColumn'] ?? 'result'
+        );
+    }
+
+    /**
+     * The runs among a sample's kept attempts and its current row.
+     *
+     * Runs are told apart by their tested time to the minute, the rule that files a
+     * repeat (isRetestOfFailedRun). A kept copy with the same time as the result after it
+     * was corrected or re-sent, so only what that run came to is shown. A kept copy with
+     * no tested time is a run only when it was filed as a re-test. A bulk status change
+     * only rejected the sample, so it is not a run.
+     *
+     * The current row closes the list. When it has no result yet and is not failed, the
+     * sample was sent back for a repeat that has not run, shown as a run with no result.
+     *
+     * @param list<array<string, mixed>> $attempts oldest first
+     * @param array<string, mixed> $current
+     * @return list<array{testedAt: ?string, result: string, failed: bool, current: bool}>
+     */
+    public static function runsOf(array $attempts, array $current, string $resultColumn): array
+    {
+        $minute = static function (mixed $value): ?string {
+            $iso = DateUtility::isoDateFormat($value, true);
+            return $iso === null ? null : substr($iso, 0, 16);
+        };
+
+        $attempts = array_values(array_filter(
+            $attempts,
+            static fn(array $attempt): bool => ($attempt['superseded_by'] ?? '') !== self::BY_BULK_STATUS
+        ));
+        $currentResult = trim((string) ($current[$resultColumn] ?? ''));
+        $sequence = array_map(static fn(array $attempt): array => [
+            'testedAt' => $minute($attempt['sample_tested_datetime'] ?? null),
+            'result' => trim((string) ($attempt['result'] ?? '')),
+            'failed' => (int) ($attempt['result_failed'] ?? 0) === 1,
+            'current' => false,
+            'retest' => ($attempt['superseded_by'] ?? '') === self::BY_RETEST,
+        ], $attempts);
+        $sequence[] = [
+            'testedAt' => $currentResult === '' && (int) ($current['result_status'] ?? 0) !== \SAMPLE_STATUS\TEST_FAILED
+                ? null
+                : $minute($current['sample_tested_datetime'] ?? null),
+            'result' => $currentResult,
+            'failed' => (int) ($current['result_status'] ?? 0) === \SAMPLE_STATUS\TEST_FAILED,
+            'current' => true,
+            'retest' => true,
+        ];
+
+        $runs = [];
+        $last = \count($sequence) - 1;
+        foreach ($sequence as $i => $run) {
+            if ($i < $last) {
+                $next = $sequence[$i + 1];
+                $sameRun = $run['testedAt'] !== null && $run['testedAt'] === $next['testedAt'];
+                if ($sameRun || ($run['testedAt'] === null && !$run['retest'])) {
+                    continue;
+                }
+            }
+            unset($run['retest']);
+            $runs[] = $run;
+        }
+
+        return $runs;
+    }
+
+    /**
+     * Attempts previously recorded for a sample, oldest first. Used by the Run history
+     * box on the Enter Result pages.
      *
      * @return array<int, array<string, mixed>>
      */

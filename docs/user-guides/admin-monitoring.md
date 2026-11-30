@@ -308,7 +308,8 @@ sample tested twice counts as two tests, so a retest does not hide a failure.
 
 1. Go to **ADMIN → Reports → Repeated Tests**.
 2. Set **Test**, **First Failed On** and **Lab**. **Lab** appears only when the
-   instance has testing labs.
+   instance has testing labs. To check one sample, enter its **Sample ID**. A
+   Sample ID is looked up at any date.
 3. Select **Search**.
 4. Read one row per sample whose test failed and was run again:
 
@@ -329,6 +330,10 @@ A run counts as a repeat when its tested date and time differ from the failed
 run's, to the minute. This holds for the **Retest** button, an analyzer, a
 result file and the result form. The same tested time is a correction of the
 same run, so that sample is not listed. Cancelled samples are not listed.
+
+The **Enter Result** page of a sample run more than once shows a **Run history**
+box at the top: each run with its tested date and result, failed runs marked
+**Failed**, and the last run marked **Current**.
 
 ## Find where samples are lost
 
