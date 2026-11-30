@@ -1,9 +1,6 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
-use const SAMPLE_STATUS\ON_HOLD;
-use const SAMPLE_STATUS\LOST_OR_MISSING;
-use const SAMPLE_STATUS\TEST_FAILED;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 use App\Utilities\DateUtility;
@@ -15,6 +12,9 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
+use const SAMPLE_STATUS\ON_HOLD;
+use const SAMPLE_STATUS\LOST_OR_MISSING;
+use const SAMPLE_STATUS\TEST_FAILED;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -171,7 +171,6 @@ try {
     }
 
     foreach ($rResult as $aRow) {
-
         if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
             $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
         } else {
@@ -179,7 +178,9 @@ try {
         }
         $row = [];
 
-        $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['covid19_id'] . '"  value="' . $sampleAccess->encode($aRow['covid19_id']) . '" onchange="resetBtnShowHide();" onclick="toggleTest(this);"  />';
+        $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['covid19_id'] . '"'
+            . ' value="' . (int) $aRow['covid19_id'] . '"'
+            . ' onchange="resetBtnShowHide();" onclick="toggleTest(this);" />';
         $row[] = $aRow['sample_code'];
         if (!$general->isStandaloneInstance()) {
             $row[] = $aRow['remote_sample_code'];
@@ -201,7 +202,11 @@ try {
         $row[] = ($aRow['status_name']);
 
         if ($editRequest) {
-            $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Test Sample Again") . '" onclick="retestSample(\'' . trim(base64_encode((string) $aRow['covid19_id'])) . '\')"><em class="fa-solid fa-arrows-rotate"></em> ' . _translate("Retest") . '</a>';
+            $retestId = $sampleAccess->encode((int) $aRow['covid19_id']);
+            $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;"'
+                . ' title="' . _translate("Test Sample Again") . '"'
+                . ' onclick="retestSample(\'' . $retestId . '\')">'
+                . '<em class="fa-solid fa-arrows-rotate"></em> ' . _translate("Retest") . '</a>';
         }
         $output['aaData'][] = $row;
     }

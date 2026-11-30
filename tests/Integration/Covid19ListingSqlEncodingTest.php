@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Services\CommonService;
 use App\Services\SampleAccessService;
+use App\Services\TestAttemptService;
 use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -340,6 +341,44 @@ final class Covid19ListingSqlEncodingTest extends TestCase
             '/covid-19/results/covid-19-samples-for-manual-result-entry.php',
             ['hidesrcofreq' => ''],
             '/covid-19/results/covid-19-update-result.php',
+        );
+    }
+
+    /**
+     * The Failed Results grid's Retest button and its checkbox send the values
+     * failed-results-retest.php reads. After the move to SampleAccessService the
+     * button still sent a base64 id, which decode() rejects, and the checkbox sent
+     * an encoded id to the bulk path, which reads numbers: both retested nothing.
+     */
+    #[RunInSeparateProcess]
+    public function testFailedResultsRetestValuesPointAtTheirOwnSample(): void
+    {
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '', 'status' => '5',
+        ], '/covid-19/results/get-failed-results.php');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $json = json_decode((string) $handler->handle($request)->getBody(), true);
+        self::assertIsArray($json);
+        self::assertCount(1, $json['aaData']);
+
+        $cells = implode(' ', array_map('strval', $json['aaData'][0]));
+        self::assertSame(1, preg_match("/retestSample\\('([^']+)'\\)/", $cells, $button), $cells);
+        self::assertSame(1, preg_match('/name="chk\[\]"[^>]*value="([^"]+)"/', $cells, $checkbox), $cells);
+
+        $failed = (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT covid19_id FROM form_covid19 WHERE sample_code = 'C19003'"
+        )['covid19_id'];
+
+        // As the page posts them: one id with bulkIds "false", or the checked ids with bulkIds "true".
+        self::assertSame(
+            [$failed],
+            TestAttemptService::sampleIdsFromRequest(['covid19Id' => $button[1], 'bulkIds' => 'false'], 'covid19Id'),
+            'the Retest button retests its own sample'
+        );
+        self::assertSame(
+            [$failed],
+            TestAttemptService::sampleIdsFromRequest(['covid19Id' => [$checkbox[1]], 'bulkIds' => 'true'], 'covid19Id'),
+            'a checked row retests its own sample'
         );
     }
 
