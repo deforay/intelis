@@ -373,6 +373,27 @@ final class ReferenceDataRepositoryTest extends TestCase
         $this->assertSame('Serum', $this->row('sample-type', 'vl', $other)['sample_name']);
     }
 
+    /**
+     * The sync sends the reference rows changed since its last run, by
+     * updated_datetime. An edit or a status change that left it behind would
+     * never reach the other side.
+     */
+    public function testAnEditAndAStatusChangeMoveTheRowsUpdatedTime(): void
+    {
+        $edited = $this->repository->save('sample-type', 'vl', 'Plasma', 'active');
+        $toggled = $this->repository->save('sample-type', 'vl', 'Serum', 'active');
+        $untouched = $this->repository->save('sample-type', 'vl', 'DBS', 'active');
+        $old = '2020-01-01 00:00:00';
+        self::$db->rawQuery('UPDATE r_vl_sample_type SET updated_datetime = ?', [$old]);
+
+        $this->repository->save('sample-type', 'vl', 'Whole Blood', 'active', [], $edited);
+        $this->repository->updateStatus('sample-type', 'vl', [$toggled], 'inactive');
+
+        $this->assertGreaterThan($old, $this->row('sample-type', 'vl', $edited)['updated_datetime'], 'edit');
+        $this->assertGreaterThan($old, $this->row('sample-type', 'vl', $toggled)['updated_datetime'], 'status');
+        $this->assertSame($old, $this->row('sample-type', 'vl', $untouched)['updated_datetime'], 'not changed');
+    }
+
     public function testEachModuleWritesItsOwnTableAndOnlyItsOwnTable(): void
     {
         foreach (self::ENTITIES as $entity => $spec) {

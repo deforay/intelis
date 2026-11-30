@@ -331,6 +331,9 @@ final class ActivityLogTest extends TestCase
     public function testTheFeedRefusesAUserWithoutTheActivityLogPrivilege(): void
     {
         $this->boot();
+        // An entry the refused user would see if the privilege check were missing.
+        self::withRequest('/users/editUserHelper.php');
+        self::log()->record('user-update', 'Updated user Sam', 'user');
         LegacyAppHarness::withSession([
             'userId' => 'u-1',
             'roleId' => 2,
@@ -341,8 +344,10 @@ final class ActivityLogTest extends TestCase
             ->withHeader('X-Requested-With', 'XMLHttpRequest');
         $response = self::handler()->handle($request);
 
+        $body = (string) $response->getBody();
         $this->assertSame(403, http_response_code());
-        $this->assertSame([], json_decode((string) $response->getBody(), true)['items']);
+        $this->assertSame([], json_decode($body, true)['items']);
+        $this->assertStringNotContainsString('Updated user Sam', $body);
     }
 
     #[RunInSeparateProcess]

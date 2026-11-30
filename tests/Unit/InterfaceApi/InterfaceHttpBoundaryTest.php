@@ -105,12 +105,7 @@ final class InterfaceHttpBoundaryTest extends TestCase
             self::assertStringNotContainsString('track_api_requests', $contents, $file);
         }
 
-        $guard = file_get_contents(
-            $root . '/app/classes/Middlewares/Api/InterfaceRequestGuardMiddleware.php'
-        );
-        self::assertIsString($guard);
-        self::assertStringContainsString('RateLimitUtility::exceeded', $guard);
-
+        // The activation rate limit is driven in Tests\Integration\InterfaceApiGuardsTest.
         $facilityAction = file_get_contents($root . '/app/facilities/interfaceConnectionAction.php');
         self::assertIsString($facilityAction);
         self::assertStringContainsString("_requirePrivilege('/facilities/editFacility.php')", $facilityAction);
@@ -123,18 +118,12 @@ final class InterfaceHttpBoundaryTest extends TestCase
         }
     }
 
-    public function testFeatureDisabledUiAndApiRemainFailClosed(): void
+    /** The API side of the switch is driven in Tests\Integration\InterfaceApiGuardsTest. */
+    public function testFeatureDisabledUiRemainsFailClosed(): void
     {
         $root = dirname(__DIR__, 3);
-        $middleware = file_get_contents(
-            $root . '/app/classes/Middlewares/Api/InterfaceApiEnabledMiddleware.php'
-        );
         $editFacility = file_get_contents($root . '/app/facilities/editFacility.php');
 
-        self::assertIsString($middleware);
-        self::assertStringContainsString("getGlobalConfig('interface_api_enabled')", $middleware);
-        self::assertStringContainsString("'interface_api_disabled'", $middleware);
-        self::assertStringContainsString('503', $middleware);
         self::assertIsString($editFacility);
         self::assertStringContainsString('$showInterfaceConnections = false;', $editFacility);
         self::assertStringContainsString('$interfaceApiEnabled &&', $editFacility);

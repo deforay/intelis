@@ -24,10 +24,9 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
  *
  * The EID builder is private but takes no dependencies beyond the cached
  * auto-approve flag, so it is driven directly rather than through a database.
- * buildHepatitisData() carries the identical guard and is not driven here: it
- * resolves the tester through UsersService, which is final and reaches the
- * database, so pinning it would mean booting one for two lines that mirror
- * these.
+ * buildHepatitisData() carries the identical guard. It resolves the tester
+ * through UsersService, which reaches the database, so it is driven through
+ * importResult() in Tests\Integration\InterfacingHepatitisImportTest.
  */
 final class InterfacingAutoApproveTest extends TestCase
 {

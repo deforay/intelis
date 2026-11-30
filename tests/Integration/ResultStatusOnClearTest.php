@@ -36,6 +36,9 @@ final class ResultStatusOnClearTest extends TestCase
 {
     private const DATABASE = 'intelis_result_status_on_clear';
 
+    /** When every seeded sample was last changed: a save moves it. */
+    private const SEEDED_AT = '2026-01-01 00:00:00';
+
     private const MODULES = [
         'eid' => [
             'table' => 'form_eid',
@@ -122,6 +125,10 @@ final class ResultStatusOnClearTest extends TestCase
         }
     }
 
+    /**
+     * Runs a helper that is expected to save. These pages leave by header() when they
+     * save, and by a thrown redirect only when they refuse, so a redirect fails the test.
+     */
     private function drive(string $path, array $post): void
     {
         // The Hepatitis result page error_log()s on every save; on stderr that fails an
@@ -134,11 +141,23 @@ final class ResultStatusOnClearTest extends TestCase
         } catch (Throwable $e) {
             for ($cause = $e; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof RedirectException) {
-                    return;
+                    self::fail("The save was refused: redirected to {$cause->getUrl()}, "
+                        . 'alert: ' . ($_SESSION['alertMsg'] ?? 'none'));
                 }
             }
             throw $e;
         }
+    }
+
+    /**
+     * The page wrote the row. Without this, a save that failed or was refused leaves
+     * the seeded row as it was, and every "kept as it was" assert passes.
+     *
+     * @param array<string, mixed> $row
+     */
+    private static function assertWritten(array $row): void
+    {
+        self::assertNotSame(self::SEEDED_AT, $row['last_modified_datetime'], 'the page did not save the sample');
     }
 
     /** @param array<string, mixed> $row */
@@ -155,6 +174,7 @@ final class ResultStatusOnClearTest extends TestCase
             'facility_id' => 1,
             'lab_id' => 1,
             'data_sync' => 1,
+            'last_modified_datetime' => self::SEEDED_AT,
         ]);
         return (int) LegacyAppHarness::db()->getInsertId();
     }
@@ -199,7 +219,8 @@ final class ResultStatusOnClearTest extends TestCase
         $resultColumn = self::MODULES[$module]['resultColumn'];
         $statement = $mysqli->prepare(
             "SELECT $resultColumn AS result, result_status, is_sample_rejected, result_reviewed_by,
-                    result_approved_by, result_approved_datetime, reason_for_sample_rejection, rejection_on
+                    result_approved_by, result_approved_datetime, reason_for_sample_rejection, rejection_on,
+                    last_modified_datetime, data_sync
                FROM $table WHERE $key = ?"
         );
         $statement->bind_param('i', $id);
@@ -272,6 +293,7 @@ final class ResultStatusOnClearTest extends TestCase
         ]));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame('no', $row['is_sample_rejected']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
         self::assertNull($row['result_approved_by']);
@@ -293,6 +315,7 @@ final class ResultStatusOnClearTest extends TestCase
         ]));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame('', (string) $row['result']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
         self::assertNull($row['result_reviewed_by']);
@@ -313,8 +336,10 @@ final class ResultStatusOnClearTest extends TestCase
         ]));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame(self::MODULES[$module]['value'], (string) $row['result']);
         self::assertSame(PENDING_APPROVAL, (int) $row['result_status']);
+        self::assertSame(0, (int) $row['data_sync'], 'the sample was synced before, so the new result must sync again');
         if ($page === 'edit') {
             // The approval was of the rejection, not of this result
             self::assertNull($row['result_approved_by']);
@@ -337,6 +362,7 @@ final class ResultStatusOnClearTest extends TestCase
         $this->drive(self::MODULES[$module]['edit'], self::post($module, $id, 'edit', ['isSampleRejected' => 'no']));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame(self::MODULES[$module]['value'], (string) $row['result']);
         self::assertSame(ACCEPTED, (int) $row['result_status']);
         self::assertSame('approver', $row['result_approved_by']);
@@ -352,6 +378,7 @@ final class ResultStatusOnClearTest extends TestCase
         $this->drive(self::MODULES[$module]['edit'], self::post($module, $id, 'edit', []));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame('yes', $row['is_sample_rejected']);
         self::assertSame(1, (int) $row['reason_for_sample_rejection']);
         self::assertSame('2026-09-27', substr((string) $row['rejection_on'], 0, 10));
@@ -376,7 +403,9 @@ final class ResultStatusOnClearTest extends TestCase
             self::MODULES[$module]['resultField'] => '',
         ]));
 
-        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $this->saved($module, $id)['result_status']);
+        $row = $this->saved($module, $id);
+        self::assertWritten($row);
+        self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
     }
 
     #[DataProvider('pages')]
@@ -395,6 +424,7 @@ final class ResultStatusOnClearTest extends TestCase
         ]));
 
         $row = $this->saved($module, $id);
+        self::assertWritten($row);
         self::assertSame(REJECTED, (int) $row['result_status']);
         self::assertSame('yes', $row['is_sample_rejected']);
         self::assertNull($row['result']);

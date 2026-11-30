@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Services\DatabaseService;
-use PhpMyAdmin\SqlParser\Parser;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
@@ -23,14 +22,43 @@ use Tests\Support\MigrationRunnerFunctions;
  * on facility_details, where every sync writes the lab heartbeat and stamping
  * would re-send every facility to every lab.
  *
- * The file is run the way bin/migrate.php runs it: parsed by the same SQL parser,
- * each statement through handle_idempotent_ddl() and raw otherwise.
+ * The file is run through bin/migrate.php's own functions: migration_statements()
+ * splits it, each statement goes through handle_idempotent_ddl() and, when that
+ * does not handle it, run_tolerating_wide_rows(). The runner forgives some error
+ * codes. This test forgives none.
+ *
+ * Which tables must end up dated is written out here from the old schema, not read
+ * from the migration, so a table the migration leaves out fails the test.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
 final class MetadataDatesMigrationTest extends TestCase
 {
     private const OLD_DATE = '2000-01-01 00:00:00';
+
+    /**
+     * The tables the STS metadata sync moves by updated_datetime whose column let a
+     * row go undated before 5.7.72, as sql/init.sql had them then.
+     */
+    private const UNDATED_BEFORE = [
+        'r_vl_sample_rejection_reasons', 'r_vl_test_reasons', 'r_vl_sample_type', 'r_vl_art_regimen',
+        'r_vl_test_failure_reasons', 'r_vl_results',
+        'r_eid_sample_rejection_reasons', 'r_eid_sample_type', 'r_eid_results', 'r_eid_test_reasons',
+        'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type', 'r_covid19_comorbidities',
+        'r_covid19_results', 'r_covid19_symptoms', 'r_covid19_test_reasons',
+        'r_hepatitis_sample_rejection_reasons', 'r_hepatitis_sample_type', 'r_hepatitis_comorbidities',
+        'r_hepatitis_results', 'r_hepatitis_test_reasons',
+        'r_cd4_sample_rejection_reasons', 'r_cd4_sample_types', 'r_cd4_test_reasons',
+        'r_generic_sample_rejection_reasons', 'r_generic_test_reasons', 'r_generic_test_failure_reasons',
+        'r_funding_sources', 'r_implementation_partners', 'health_facilities', 'testing_labs',
+        'instruments', 'instrument_machines', 'instrument_controls', 'facility_details', 'global_config',
+    ];
+
+    /**
+     * Every sync writes the lab heartbeat into facility_details, and global_config
+     * is sent by its own flag, so a change there must not stamp the row.
+     */
+    private const NOT_STAMPED_ON_CHANGE = ['facility_details', 'global_config'];
 
     private static ?DatabaseService $db = null;
 
@@ -43,6 +71,22 @@ final class MetadataDatesMigrationTest extends TestCase
     {
         if (self::$db === null) {
             $this->markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run.');
+        }
+        // sql/init.sql is built from the migrations, so it already has the dated
+        // columns. Each table goes back to the column it had before 5.7.72, with
+        // every row it holds undated.
+        foreach (self::UNDATED_BEFORE as $table) {
+            self::$db->rawQuery("ALTER TABLE `$table` MODIFY `updated_datetime` DATETIME NULL DEFAULT NULL");
+            // A row in every table, or a table the migration leaves undated passes for want of rows.
+            // IGNORE fills required columns with their type's empty value.
+            if (self::$db->rawQueryOne("SELECT 1 AS found FROM `$table` LIMIT 1") === null) {
+                self::$db->rawQuery("INSERT IGNORE INTO `$table` () VALUES ()");
+            }
+            self::$db->rawQuery("UPDATE `$table` SET `updated_datetime` = NULL");
+            self::assertNotNull(
+                self::$db->rawQueryOne("SELECT 1 AS found FROM `$table` WHERE updated_datetime IS NULL LIMIT 1"),
+                "$table starts with an undated row"
+            );
         }
     }
 
@@ -87,18 +131,13 @@ final class MetadataDatesMigrationTest extends TestCase
         )['d']);
     }
 
-    public function testEveryListedTableIsCoveredAndRerunIsHarmless(): void
+    public function testEveryTableIsDatedAndKeepsItselfDatedAndRerunIsHarmless(): void
     {
         $this->runMigration();
         $this->runMigration();
 
-        $tables = $this->migratedTables();
-        self::assertContains('r_cd4_test_reasons', $tables);
-        self::assertContains('facility_details', $tables);
-        self::assertCount(36, $tables, 'every nullable metadata-sync table');
-
         $undated = [];
-        foreach ($tables as $table) {
+        foreach (self::UNDATED_BEFORE as $table) {
             $column = self::$db->rawQueryOne(
                 "SELECT COLUMN_DEFAULT d, EXTRA e FROM information_schema.COLUMNS
                   WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = 'updated_datetime'",
@@ -112,7 +151,7 @@ final class MetadataDatesMigrationTest extends TestCase
             );
 
             $stampsOnChange = stripos((string) $column['e'], 'on update') !== false;
-            $expectStamp = !in_array($table, ['facility_details', 'global_config'], true);
+            $expectStamp = !in_array($table, self::NOT_STAMPED_ON_CHANGE, true);
             self::assertSame($expectStamp, $stampsOnChange, "$table ON UPDATE");
 
             $nulls = (int) self::$db->rawQueryOne(
@@ -129,26 +168,13 @@ final class MetadataDatesMigrationTest extends TestCase
     {
         $io = new SymfonyStyle(new ArrayInput([]), new NullOutput());
         $sql = (string) file_get_contents(dirname(__DIR__, 2) . '/sys/migrations/5.7.72.sql');
-        $sql = (string) preg_replace('/^(\s*--)(?=\S)/m', '$1 ', $sql);
 
-        foreach ((new Parser($sql))->statements as $statement) {
-            $query = trim($statement->build() ?? '');
-            if ($query === '') {
-                continue;
-            }
+        foreach (migration_statements($sql) as $query) {
             if (handle_idempotent_ddl(self::$db, $io, $query) === MIG_NOT_HANDLED) {
-                self::$db->rawQuery($query);
+                run_tolerating_wide_rows(self::$db, $query);
                 self::assertSame(0, self::$db->getLastErrno(), self::$db->getLastError() . "\n$query");
             }
         }
-    }
-
-    /** @return list<string> */
-    private function migratedTables(): array
-    {
-        $sql = (string) file_get_contents(dirname(__DIR__, 2) . '/sys/migrations/5.7.72.sql');
-        preg_match_all('/^ALTER TABLE `(\w+)` MODIFY `updated_datetime`/m', $sql, $m);
-        return $m[1];
     }
 
     private function reasonDate(string $name): ?string

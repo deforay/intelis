@@ -235,6 +235,40 @@ final class ApiV2UserProfileTest extends TestCase
         self::assertSame([], $rows);
     }
 
+    /** A lab token past its expiry no longer authenticates the lab. */
+    #[RunInSeparateProcess]
+    public function testAnExpiredLabTokenIsRejected(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE facility_details SET sts_token_expiry = '2020-01-01 00:00:00' WHERE facility_id = 7"
+        );
+
+        ['code' => $code, 'payload' => $payload] = $this->post(self::LAB_TOKEN, [
+            'labId' => 7,
+            'profile' => ['userName' => 'X', 'email' => 'x@example.org'],
+        ]);
+
+        self::assertSame(401, $code, json_encode($payload));
+        self::assertSame('invalid_credential', $payload['error']['code']);
+        $rows = LegacyAppHarness::db()->rawQuery("SELECT * FROM user_details WHERE email = 'x@example.org'");
+        self::assertSame([], $rows);
+    }
+
+    /** A deactivated user's token stops working, even on its own profile. */
+    #[RunInSeparateProcess]
+    public function testAnInactiveUsersTokenIsRejected(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE user_details SET status = 'inactive' WHERE user_id = 'api-user'");
+
+        ['code' => $code, 'payload' => $payload] = $this->post(self::USER_TOKEN, [
+            'profile' => ['userName' => 'Reactivated Name', 'email' => 'api@example.org'],
+        ]);
+
+        self::assertSame(401, $code, json_encode($payload));
+        self::assertSame('invalid_credential', $payload['error']['code']);
+        self::assertSame('API User', self::user('api-user')['user_name']);
+    }
+
     #[RunInSeparateProcess]
     public function testNoTokenIsRejectedEvenWithTheLegacyKeyField(): void
     {

@@ -178,7 +178,8 @@ final class VlResultStatusOnClearTest extends TestCase
         $statement = $mysqli->prepare(
             'SELECT result, result_status, is_sample_rejected, reason_for_sample_rejection, rejection_on,
                     vl_test_platform, tested_by, sample_tested_datetime, result_reviewed_by,
-                    result_reviewed_datetime, result_approved_by, result_approved_datetime, data_sync
+                    result_reviewed_datetime, result_approved_by, result_approved_datetime, data_sync,
+                    patient_art_no
                FROM form_vl WHERE vl_sample_id = ?'
         );
         $statement->bind_param('i', $id);
@@ -355,6 +356,7 @@ final class VlResultStatusOnClearTest extends TestCase
         self::assertSame('1200', $row['result']);
         self::assertSame('Abbott', $row['vl_test_platform']);
         self::assertSame(ACCEPTED, (int) $row['result_status']);
+        self::assertSame('ART-1', $row['patient_art_no'], 'nothing else in the form was saved either');
     }
 
     #[RunInSeparateProcess]
@@ -451,5 +453,6 @@ final class VlResultStatusOnClearTest extends TestCase
         $row = $this->saved($id);
         self::assertNull($row['result']);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $row['result_status']);
+        self::assertSame('ART-1', $row['patient_art_no'], 'nothing else in the form was saved either');
     }
 }

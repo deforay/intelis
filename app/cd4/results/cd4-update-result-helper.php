@@ -123,6 +123,7 @@ try {
         'last_modified_datetime' => DateUtility::getCurrentDateTime(),
         'result_modified' => 'no',
         'manual_result_entry' => 'yes',
+        'data_sync' => 0,
     ];
 
     // The result form asks "Is sample re-ordered as part of corrective action?" and marks it

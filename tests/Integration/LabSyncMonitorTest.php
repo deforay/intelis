@@ -317,17 +317,103 @@ final class LabSyncMonitorTest extends TestCase
         self::assertSame([['The lab has saved every request sent to it']], $rows);
     }
 
+    /** A cloud-LIS user, scoped by lab alone. */
+    private static function labUser(?int $labId): void
+    {
+        LegacyAppHarness::withSession([
+            'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => $labId, 'instance' => ['type' => 'remoteuser'],
+        ]);
+    }
+
+    /**
+     * The lab is posted, and AJAX skips the ACL check, so a lab user who posts
+     * another lab's id reads nothing of it.
+     */
     #[RunInSeparateProcess]
-    public function testTheLabScopeLimitsTheFailures(): void
+    public function testALabUserReadsNoCountsOfAnotherLab(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'saved-1', 1);
+        self::request('form_vl', 'out-1', 2);
+        self::labUser(self::OTHER_LAB);
+
+        $rows = self::cells(self::drive('get-sync-status-details.php', ['testType' => 'vl']));
+
+        self::assertSame([], $rows);
+    }
+
+    /** The control for the refusals: the lab's own user reads its counts. */
+    #[RunInSeparateProcess]
+    public function testALabUserReadsTheirOwnLabsCounts(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'saved-1', 1);
+        self::request('form_vl', 'out-1', 2);
+        self::labUser(self::LAB);
+
+        $rows = self::cells(self::drive('get-sync-status-details.php', ['testType' => 'vl']));
+
+        self::assertCount(1, $rows);
+        self::assertSame(['Riverside Clinic', '1', '1'], [$rows[0][0], $rows[0][4], $rows[0][5]]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserWithNoLabReadsNoCounts(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'saved-1', 1);
+        self::labUser(null);
+
+        self::assertSame([], self::cells(self::drive('get-sync-status-details.php', ['testType' => 'vl'])));
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserReadsNoFailuresOfAnotherLab(): void
     {
         $this->boot();
         self::request('form_vl', 'bad-1', 0);
         self::failure('bad-1', 'Unknown facility code 99');
-        $receipts = ContainerRegistry::get(RequestReceiptsService::class);
+        self::labUser(self::OTHER_LAB);
 
-        // What labAdminScopeWhere('lab_id', 'f') gives a cloud-LIS user of another lab.
-        self::assertSame([], $receipts->unsaved(self::LAB, 'vl', ' f.lab_id = ' . self::OTHER_LAB . ' '));
-        self::assertCount(1, $receipts->unsaved(self::LAB, 'vl', ' f.lab_id = ' . self::LAB . ' '));
+        $rows = self::cells(self::drive('get-lab-sync-failures.php', ['testType' => 'vl']));
+
+        self::assertSame([['The lab has saved every request sent to it']], $rows);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserReadsTheirOwnLabsFailures(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'bad-1', 0);
+        self::failure('bad-1', 'Unknown facility code 99');
+        self::labUser(self::LAB);
+
+        $rows = self::cells(self::drive('get-lab-sync-failures.php', ['testType' => 'vl']));
+
+        self::assertSame(['R-bad-1', 'Unknown facility code 99'], [$rows[0][0], $rows[0][2]]);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabUserWithNoLabReadsNoFailures(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'bad-1', 0);
+        self::failure('bad-1', 'Unknown facility code 99');
+        self::labUser(null);
+
+        $rows = self::cells(self::drive('get-lab-sync-failures.php', ['testType' => 'vl']));
+
+        self::assertSame([['The lab has saved every request sent to it']], $rows);
+    }
+
+    #[RunInSeparateProcess]
+    public function testATestTypeThatIsNotAModuleListsNoFailures(): void
+    {
+        $this->boot();
+        self::request('form_vl', 'bad-1', 0);
+        self::failure('bad-1', 'Unknown facility code 99');
+
+        $receipts = ContainerRegistry::get(RequestReceiptsService::class);
         self::assertSame([], $receipts->unsaved(self::LAB, 'not-a-module'));
     }
 }

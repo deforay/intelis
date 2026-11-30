@@ -1054,6 +1054,28 @@ function handle_idempotent_ddl(DatabaseService $db, SymfonyStyle $io, string $qu
     return MIG_NOT_HANDLED;
 }
 
+/**
+ * The statements of one migration file, in order, as the runner executes them.
+ *
+ * "-- comment" needs a space after "--" per the SQL standard, but migration files
+ * sometimes omit it (e.g. "--Insert ..."). Without the space the parser treats the
+ * line as a statement, so the space is added first.
+ *
+ * @return list<string>
+ */
+function migration_statements(string $sqlContents): array
+{
+    $sqlContents = (string) preg_replace('/^(\s*--)(?=\S)/m', '$1 ', $sqlContents);
+    $statements = [];
+    foreach ((new Parser($sqlContents))->statements as $statement) {
+        $query = trim($statement->build() ?? '');
+        if ($query !== '') {
+            $statements[] = $query;
+        }
+    }
+    return $statements;
+}
+
 /* ---------------------- End helpers ---------------------- */
 
 $db->where('name', 'sc_version');
@@ -1145,20 +1167,7 @@ foreach ($versions as $version) {
         $scVersionBefore = $db->getValue('system_config', 'value');
 
         // Parse and pre-build statements, filtering out empties, so we know the total
-        $sql_contents = file_get_contents($file);
-        // Normalize SQL comments: "-- comment" requires a space after "--" per the
-        // SQL standard, but migration files sometimes omit it (e.g. "--Insert ...").
-        // Without the space the parser treats the line as a statement, causing errors.
-        $sql_contents = preg_replace('/^(\s*--)(?=\S)/m', '$1 ', $sql_contents);
-        $parser = new Parser($sql_contents);
-
-        $builtStatements = [];
-        foreach ($parser->statements as $statement) {
-            $q = trim($statement->build() ?? '');
-            if ($q !== '') {
-                $builtStatements[] = $q;
-            }
-        }
+        $builtStatements = migration_statements((string) file_get_contents($file));
         $versionTotal = count($builtStatements);
         $processedForVersion = 0;
 

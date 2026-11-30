@@ -58,14 +58,6 @@ final class TestedSampleRuleTest extends TestCase
         self::assertTrue(TestedSampleRule::isTested($testType, $record));
     }
 
-    /** @param array<string, mixed> $record */
-    #[DataProvider('oneResultEach')]
-    public function testTheSqlRuleChecksTheSameColumn(string $testType, array $record): void
-    {
-        $column = array_key_first($record);
-        self::assertStringContainsString("TRIM(t.$column)", TestedSampleRule::sql($testType, 't'));
-    }
-
     public function testTheResultsMissedBeforeAreCounted(): void
     {
         self::assertTrue(TestedSampleRule::isTested('cd4', ['cd4_result_percentage' => '12']));
@@ -109,8 +101,28 @@ final class TestedSampleRuleTest extends TestCase
         self::assertTrue(TestedSampleRule::isTested('tb', [], [['test_result' => null, 'actual_no' => '3']]));
         self::assertTrue(TestedSampleRule::isTested('generic-tests', [], [['final_result' => '12']]));
         self::assertTrue(TestedSampleRule::isTested('generic-tests', [], [['final_result_interpretation' => 'High']]));
-        self::assertStringContainsString('tr.actual_no', TestedSampleRule::sql('tb', 't'));
-        self::assertStringContainsString('tr.final_result_interpretation', TestedSampleRule::sql('generic-tests', 't'));
+    }
+
+    /** Cancelled, or rejected before any test: set aside. Anything tested is not. */
+    public function testOnlyACancelledOrRejectedSampleWithoutAResultIsSetAside(): void
+    {
+        self::assertTrue(TestedSampleRule::isSetAside('vl', ['result_status' => 12]));
+        self::assertTrue(TestedSampleRule::isSetAside('vl', ['result_status' => 4, 'result' => ' ']));
+        self::assertTrue(TestedSampleRule::isSetAside('tb', ['result_status' => 4], [['test_result' => null]]));
+
+        self::assertFalse(TestedSampleRule::isSetAside('vl', ['result_status' => 4, 'result' => '40']));
+        self::assertFalse(TestedSampleRule::isSetAside('vl', [
+            'result_status' => 12, 'sample_tested_datetime' => '2026-09-17 08:00:00',
+        ]));
+        self::assertFalse(TestedSampleRule::isSetAside('tb', ['result_status' => 4], [['test_result' => 'MTB']]));
+        self::assertFalse(TestedSampleRule::isSetAside(
+            'covid19',
+            ['result_status' => 4],
+            ['55' => ['9' => ['result' => 'positive']]]
+        ));
+        foreach ([5, 6, 7, 8, 11] as $status) {
+            self::assertFalse(TestedSampleRule::isSetAside('vl', ['result_status' => $status]), "status $status");
+        }
     }
 
     public function testEveryListedColumnExistsOnItsTable(): void

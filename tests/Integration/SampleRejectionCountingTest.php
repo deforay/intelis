@@ -55,7 +55,8 @@ final class SampleRejectionCountingTest extends TestCase
         ['nothing-recorded',      null,   null,     null, null],
         // Rejected and carrying a result: a contradiction, and still a rejection.
         ['rejected-with-result',  'yes',  REJECTED, 3,    '2500'],
-        // A reason id minted by a lab, which the STS has no row for.
+        // A reason id minted by a lab, which the STS has no row for. The listing that
+        // shows it is driven in VlSampleRejectionListingTest.
         ['reason-unknown-to-sts', 'yes',  REJECTED, 9999, null],
     ];
 
@@ -98,15 +99,6 @@ final class SampleRejectionCountingTest extends TestCase
                 reason_for_sample_rejection INT NULL,
                 result VARCHAR(32) NULL
             ) ENGINE=InnoDB'
-        );
-        $bootstrap->query(
-            'CREATE TABLE r_vl_sample_rejection_reasons (
-                rejection_reason_id INT PRIMARY KEY,
-                rejection_reason_name VARCHAR(128) NOT NULL
-            ) ENGINE=InnoDB'
-        );
-        $bootstrap->query(
-            "INSERT INTO r_vl_sample_rejection_reasons VALUES (3, 'Haemolysed sample')"
         );
         $bootstrap->close();
 
@@ -192,59 +184,6 @@ final class SampleRejectionCountingTest extends TestCase
             )['r'] ?? 0),
             'the fixture must still carry a reason, or this proves nothing'
         );
-    }
-
-    /**
-     * The incident: a listing INNER JOINed the reason table, so rejections whose reason
-     * id the STS had never seen vanished from the table while the chart above it still
-     * counted them -- 28 rows shown under a total of 417. A LEFT JOIN keeps them.
-     */
-    public function testARejectionWhoseReasonIsUnknownStillAppearsInTheListing(): void
-    {
-        $predicate = SampleRejectionUtility::sqlPredicate('vl');
-
-        $leftJoined = array_column(self::$db->rawQuery(
-            "SELECT vl.label, rsrr.rejection_reason_name
-               FROM form_vl AS vl
-               LEFT JOIN r_vl_sample_rejection_reasons AS rsrr
-                 ON rsrr.rejection_reason_id = vl.reason_for_sample_rejection
-              WHERE $predicate ORDER BY vl.label"
-        ) ?: [], 'label');
-
-        $innerJoined = array_column(self::$db->rawQuery(
-            "SELECT vl.label
-               FROM form_vl AS vl
-               INNER JOIN r_vl_sample_rejection_reasons AS rsrr
-                 ON rsrr.rejection_reason_id = vl.reason_for_sample_rejection
-              WHERE $predicate ORDER BY vl.label"
-        ) ?: [], 'label');
-
-        self::assertContains('reason-unknown-to-sts', $leftJoined);
-        self::assertNotContains(
-            'reason-unknown-to-sts',
-            $innerJoined,
-            'an INNER JOIN must still drop it, or this test would pass for the wrong reason'
-        );
-        self::assertSame(
-            count($this->labelsMatching($predicate)),
-            count($leftJoined),
-            'the listing and the count on the same page must see the same rows'
-        );
-    }
-
-    /** An unmatched reason is named rather than dropped. */
-    public function testAnUnknownReasonIsLabelledRatherThanLeftBlank(): void
-    {
-        $row = self::$db->rawQueryOne(
-            "SELECT rsrr.rejection_reason_name AS name
-               FROM form_vl AS vl
-               LEFT JOIN r_vl_sample_rejection_reasons AS rsrr
-                 ON rsrr.rejection_reason_id = vl.reason_for_sample_rejection
-              WHERE vl.label = 'reason-unknown-to-sts'"
-        );
-
-        self::assertNull($row['name'] ?? null);
-        self::assertNotSame('', SampleRejectionUtility::reasonLabel($row['name'] ?? null));
     }
 
     /**

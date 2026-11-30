@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\SystemException;
 use App\Services\DatabaseService;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -264,13 +265,27 @@ final class DatabaseTransactionNestingTest extends TestCase
      */
     public function testASavepointNameIsValidatedRatherThanInterpolated(): void
     {
-        self::$db->beginTransaction();
+        $bad = 'bad name`; DROP TABLE samples; --';
 
-        $this->expectException(Throwable::class);
-        try {
-            self::$db->createSavepoint('bad name`; DROP TABLE samples; --');
-        } finally {
-            self::$db->rollbackTransaction();
+        foreach (['createSavepoint', 'rollbackToSavepoint', 'releaseSavepoint'] as $method) {
+            self::$db->beginTransaction();
+            self::$db->insert('samples', ['tag' => $method]);
+
+            $refused = null;
+            try {
+                self::$db->$method($bad);
+            } catch (SystemException $e) {
+                $refused = $e;
+            }
+
+            // Refused by the name check, before any statement reached the server.
+            self::assertNotNull($refused, "$method accepted a bad savepoint name");
+            self::assertStringContainsString('Invalid savepoint name', $refused->getMessage(), $method);
+            // The caller's transaction and its work are untouched.
+            self::assertTrue(self::$db->isTransactionActive(), $method);
+            self::$db->commitTransaction();
         }
+
+        self::assertSame(['createSavepoint', 'rollbackToSavepoint', 'releaseSavepoint'], $this->tags());
     }
 }

@@ -15,7 +15,8 @@ use Tests\Support\InMemoryInterfaceInstallationRepository;
  * Covers which installation a row is attributed to. The lookup itself is one IN query;
  * what is worth pinning down is what the answer is used for, so the resolver is built
  * without its constructor and the mapping is exercised against a lookup result supplied
- * here. These run without a database.
+ * here. These run without a database. The lookup itself, held to the caller's lab,
+ * runs against MySQL in Tests\Integration\InstrumentInstallationResolverLabTest.
  */
 final class InstrumentInstallationResolverTest extends TestCase
 {
@@ -305,24 +306,6 @@ final class InstrumentInstallationResolverTest extends TestCase
 
         self::assertSame([self::INSTALLATION], $resolved);
         self::assertSame([], $repository->listInstallations(7));
-    }
-
-    /** Another facility's tool is not this lab's to attribute, so the row stays unnamed. */
-    public function testASourceBelongingToAnotherFacilityStaysUnattributed(): void
-    {
-        $repository = new InMemoryInterfaceInstallationRepository();
-        $repository->registerObserved(
-            '99999999-8888-4777-8666-555555555555',
-            self::SOURCE,
-            101,
-            'Observed at another lab',
-            new \DateTimeImmutable('2026-08-13 00:00:00')
-        );
-
-        self::assertSame(
-            [null],
-            $this->resolverWith($repository)->resolve([['source_installation_id' => self::SOURCE]], 7)
-        );
     }
 
     private function resolverWith(InMemoryInterfaceInstallationRepository $repository): InstrumentInstallationResolver

@@ -146,9 +146,18 @@ final class PasswordVerifyTypedTest extends TestCase
     {
         self::addUser(UsersService::sanitizedAsBefore(self::TYPED));
 
-        $refusal = ContainerRegistry::get(UsersService::class)
-            ->passwordChangeRefusal('tester', self::storedHash(), self::TYPED, self::TYPED, self::TYPED, 'u-1');
+        $users = ContainerRegistry::get(UsersService::class);
+        $hash = self::storedHash();
+        $refusal = $users->passwordChangeRefusal('tester', $hash, self::TYPED, self::TYPED, self::TYPED, 'u-1');
 
-        self::assertNotNull($refusal);
+        self::assertSame(
+            'Your new password cannot be same as the current password. Please try another password.',
+            $refusal
+        );
+
+        // The current password itself was accepted: a different new one goes through.
+        $other = 'Pass&word2';
+        $hash = self::storedHash();
+        self::assertNull($users->passwordChangeRefusal('tester', $hash, self::TYPED, $other, $other, 'u-1'));
     }
 }

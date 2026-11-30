@@ -120,7 +120,7 @@ final class MigrationRunnerFunctions
         $source = (string) file_get_contents(dirname(__DIR__, 2) . '/bin/migrate.php');
         $tokens = token_get_all($source);
 
-        $out = "<?php\nuse App\\Services\\DatabaseService;\n"
+        $out = "<?php\nuse App\\Services\\DatabaseService;\nuse PhpMyAdmin\\SqlParser\\Parser;\n"
             . "use Symfony\\Component\\Console\\Style\\SymfonyStyle;\n"
             . "const MIG_NOT_HANDLED = 0;\nconst MIG_EXECUTED = 1;\nconst MIG_SKIPPED = 2;\n";
         for ($i = 0, $n = count($tokens); $i < $n; $i++) {
