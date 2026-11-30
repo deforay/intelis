@@ -1566,10 +1566,13 @@ final class TestRequestsService
 
             // This is to allow users to just update the SAMPLE RECEIVED AT LAB DATETIME in bulk
             // Case 2: When result_status != RECEIVED_AT_CLINIC and != REFERRED
+            // A tested sample keeps its reception date: activating the manifest
+            // again, days later, made its turnaround time wrong.
             $this->db->reset();
             $this->db->whereNotIn('result_status', [RECEIVED_AT_CLINIC, REFERRED]);
             $this->db->whereNotNull('sample_code');
             $this->db->whereRaw($manifestWhere, $manifestParams);
+            $this->db->whereRaw('NOT ' . TestedSampleRule::sql($testType, $tableName));
             $this->db->update($tableName, $buildUpdateData(false));
 
             // Activation is the lab taking the package in. Where this machine
