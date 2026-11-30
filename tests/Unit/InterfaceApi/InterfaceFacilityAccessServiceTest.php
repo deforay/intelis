@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Unit\InterfaceApi;
 
 use App\Services\InterfaceApi\InterfaceFacilityAccessService;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The policy alone. canManage() with a real session, and the action page refusing
+ * each modifying action for another lab, are driven in
+ * Tests\Integration\InterfaceConnectionAccessTest.
+ */
 final class InterfaceFacilityAccessServiceTest extends TestCase
 {
     public function testLocalLisCanManageOnlyConfiguredTestingLab(): void
@@ -90,32 +94,6 @@ final class InterfaceFacilityAccessServiceTest extends TestCase
             false,
             [202]
         ));
-    }
-
-    #[DataProvider('modifyingActions')]
-    public function testUnauthorizedFacilityUserCannotPerformModifyingAction(string $action): void
-    {
-        self::assertContains($action, ['generate', 'reconnect', 'revoke']);
-        self::assertFalse(InterfaceFacilityAccessService::policyAllows(
-            202,
-            true,
-            false,
-            0,
-            true,
-            101,
-            false,
-            [202]
-        ));
-    }
-
-    /** @return array<string, array{string}> */
-    public static function modifyingActions(): array
-    {
-        return [
-            'generate' => ['generate'],
-            'reconnect' => ['reconnect'],
-            'revoke' => ['revoke'],
-        ];
     }
 
     public function testNonTestingFacilityNeverGetsConnectionManagement(): void

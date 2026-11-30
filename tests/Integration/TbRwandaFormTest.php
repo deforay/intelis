@@ -186,6 +186,8 @@ final class TbRwandaFormTest extends TestCase
         );
         self::assertSame('MTB Not Detected', $sample['result']);
         self::assertSame('yes', $sample['is_result_finalized']);
+        // A final result waits for approval, as the edit and the result page save it.
+        self::assertSame(8, (int) $sample['result_status']);
         self::assertSame('2026-09-16 10:00:00', $sample['sample_received_at_lab_datetime']);
         self::assertSame('user-b', $sample['tested_by']);
     }

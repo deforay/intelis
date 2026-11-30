@@ -263,6 +263,65 @@ final class StsResultsReceiveTest extends TestCase
         self::assertNotSame('4', (string) $row['result_status'], 'the old rejection is not taken');
     }
 
+    /**
+     * A rejection with a test behind it is a decision about a tested sample, not a
+     * sample set aside: the result is the lab's, and the move gives way to it.
+     */
+    #[RunInSeparateProcess]
+    public function testALabASampleWasMovedAwayFromKeepsItIfItRejectedItAfterTesting(): void
+    {
+        $db = $this->boot();
+        $db->rawQuery("INSERT INTO r_sample_status (status_id, status_name) VALUES (4, 'Rejected')");
+        self::stsRequest($db, 'form_vl', 'u-1', ['vl_sample_id' => 1, 'lab_id' => 9, 'referring_lab_id' => self::LAB]);
+
+        $ack = self::sts()->receiveResults('vl', self::payload([self::vlResult('u-1', [
+            'result' => null, 'result_status' => 4, 'is_sample_rejected' => 'yes',
+            'sample_tested_datetime' => '2026-09-02 08:00:00',
+        ])]));
+
+        self::assertSame(['L-u-1'], $ack);
+        $row = $this->committed('form_vl')['u-1'];
+        self::assertSame((string) self::LAB, (string) $row['lab_id'], 'the tested sample is the lab\'s');
+        self::assertSame('4', (string) $row['result_status']);
+        self::assertSame('2026-09-02 08:00:00', $row['sample_tested_datetime']);
+    }
+
+    /** The same when the only result is on a test row the lab sent with it. */
+    #[RunInSeparateProcess]
+    public function testALabATbSampleWasMovedAwayFromKeepsItIfItsTestRowHasAResult(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_tb', 't-1', ['tb_id' => 1, 'lab_id' => 9, 'referring_lab_id' => self::LAB]);
+
+        self::sts()->receiveResults('tb', self::payload([self::tbRecord(
+            [self::tbTest('MTB')],
+            ['result' => null, 'result_status' => 4, 'is_sample_rejected' => 'yes']
+        )]));
+
+        $row = $this->committed('form_tb')['t-1'];
+        self::assertSame((string) self::LAB, (string) $row['lab_id'], 'the tested sample is the lab\'s');
+        self::assertSame(['MTB'], self::tbResults($db));
+    }
+
+    /** A TB rejection with an empty test row is still set aside: the move stands. */
+    #[RunInSeparateProcess]
+    public function testALabATbSampleWasMovedAwayFromCannotRejectItBackWithAnEmptyTestRow(): void
+    {
+        $db = $this->boot();
+        self::stsRequest($db, 'form_tb', 't-1', ['tb_id' => 1, 'lab_id' => 9, 'referring_lab_id' => self::LAB]);
+
+        $ack = self::sts()->receiveResults('tb', self::payload([self::tbRecord(
+            [['tb_test_id' => 9, 'tb_id' => 55, 'test_result' => null, 'test_type' => 'Smear Microscopy']],
+            ['result' => null, 'result_status' => 4, 'is_sample_rejected' => 'yes']
+        )]), ackByUniqueId: true);
+
+        self::assertSame(['t-1'], $ack, 'acknowledged, so the lab stops sending it');
+        $row = $this->committed('form_tb')['t-1'];
+        self::assertSame('9', (string) $row['lab_id'], 'the move stands');
+        self::assertNotSame('4', (string) $row['result_status'], 'the old rejection is not taken');
+        self::assertSame([], self::tbResults($db));
+    }
+
     #[RunInSeparateProcess]
     public function testALabASampleWasMovedAwayFromKeepsItIfItTestedIt(): void
     {

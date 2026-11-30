@@ -114,6 +114,20 @@ final class ApiInitEndpointTest extends TestCase
             $db->insert('health_facilities', ['facility_id' => $id, 'test_type' => 'vl']);
             $db->insert('user_facility_map', ['user_id' => 'user-1', 'facility_id' => $id]);
         }
+        // A clinic of the same district the user is not mapped to. The app must never list it.
+        $db->insert('facility_details', [
+            'facility_id' => 3,
+            'facility_name' => 'Clinic Unmapped',
+            'facility_code' => 'F3',
+            'facility_type' => 1,
+            'facility_state_id' => 1,
+            'facility_state' => 'North',
+            'facility_district_id' => 10,
+            'facility_district' => 'Alpha',
+            'status' => 'active',
+            'updated_datetime' => '2026-01-01 00:00:00',
+        ]);
+        $db->insert('health_facilities', ['facility_id' => 3, 'test_type' => 'vl']);
     }
 
     protected function tearDown(): void
@@ -167,8 +181,9 @@ final class ApiInitEndpointTest extends TestCase
             self::assertArrayHasKey('resultsList', $data[$module], $module);
         }
 
+        // Facility rows: only the clinics the user is mapped to, never the unmapped one.
+        self::assertSame(['1', '2'], array_map('strval', array_column($data['facilitiesList'], 'facility_id')));
         // Facility rows: the ten fields the app stores, and no attributes blob.
-        self::assertCount(2, $data['facilitiesList']);
         $facility = $data['facilitiesList'][0];
         foreach (
             ['facility_id', 'facility_name', 'facility_code', 'facility_state', 'facility_state_id',
@@ -180,7 +195,10 @@ final class ApiInitEndpointTest extends TestCase
 
         // Clinics offering any active test type. The list of types used to be
         // matched as one string ('vl,eid,...'), which no row equals.
-        self::assertCount(2, $data['healthFacilitiesList']);
+        self::assertSame(
+            ['1', '2'],
+            array_map('strval', array_column($data['healthFacilitiesList'], 'facility_id'))
+        );
     }
 
     /**
@@ -204,6 +222,9 @@ final class ApiInitEndpointTest extends TestCase
         $payload = $this->init((string) json_encode(['latestDateTime' => '2025-12-31 00:00:00']));
 
         self::assertSame(1, $payload['status'], json_encode($payload));
-        self::assertCount(2, $payload['data']['facilitiesList']);
+        self::assertSame(
+            ['1', '2'],
+            array_map('strval', array_column($payload['data']['facilitiesList'], 'facility_id'))
+        );
     }
 }

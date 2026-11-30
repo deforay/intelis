@@ -724,6 +724,66 @@ final class TestRowsSavedInPlaceTest extends TestCase
         }
     }
 
+    /**
+     * A test id comes from the browser. On the Custom Test result page, another
+     * sample's id can neither change nor delete that sample's test.
+     */
+    #[RunInSeparateProcess]
+    public function testAnotherSamplesCustomTestIdReachesNothing(): void
+    {
+        $sampleId = $this->seedGeneric();
+        $otherId = $this->seedGeneric(['sample_code' => 'GT-2']);
+        $otherTest = $this->seedGenericTest($otherId, ['result' => 'Negative']);
+        $otherSecond = $this->seedGenericTest($otherId, ['test_name' => 'Method B', 'result' => 'Reactive']);
+
+        $this->driveCustomTestResultPage([
+            'requestSampleId' => (string) $sampleId,
+            'testResult' => [
+                'labId' => ['1'], 'testType' => ['Method A'], 'testResult' => ['Positive'],
+                'sampleTestedDateTime' => ['17-Sep-2026 08:00'], 'testId' => [(string) $otherTest],
+            ],
+            'deletedTestIds' => [(string) $otherSecond],
+        ]);
+
+        $other = $this->genericTests($otherId);
+        self::assertSame([$otherTest, $otherSecond], array_map(static fn($t) => (int) $t['test_id'], $other));
+        self::assertSame(['Negative', 'Reactive'], array_column($other, 'result'));
+        // The card is this sample's new test.
+        self::assertSame(['Positive'], array_column($this->genericTests($sampleId), 'result'));
+    }
+
+    /** The same on the older sub-test rows. */
+    #[RunInSeparateProcess]
+    public function testAnotherSamplesSubTestRowIdReachesNothing(): void
+    {
+        $sampleId = $this->seedGeneric();
+        $otherId = $this->seedGeneric(['sample_code' => 'GT-2']);
+        $otherRow = $this->seedGenericTest($otherId, ['sub_test_name' => 'hiv', 'result' => 'Negative']);
+        $otherSecond = $this->seedGenericTest($otherId, ['sub_test_name' => 'hiv', 'result' => 'Reactive']);
+
+        $this->driveCustomTestResultPage([
+            'requestSampleId' => (string) $sampleId,
+            'isSampleRejected' => 'no',
+            'subTestResult' => ['HIV'],
+            'testName' => ['hiv' => ['Method A']],
+            'testRowId' => ['hiv' => [(string) $otherRow]],
+            'testDate' => ['hiv' => ['17-Sep-2026 08:00']],
+            'testingPlatform' => ['hiv' => ['']],
+            'testResult' => ['hiv' => ['Positive']],
+            'testResultUnit' => ['hiv' => ['']],
+            'resultType' => ['hiv' => 'qualitative'],
+            'finalResult' => ['hiv' => 'Positive'],
+            'finalTestResultUnit' => ['hiv' => ''],
+            'resultInterpretation' => ['hiv' => ''],
+            'deletedTestIds' => [(string) $otherSecond],
+        ]);
+
+        $other = $this->genericTests($otherId);
+        self::assertSame([$otherRow, $otherSecond], array_map(static fn($t) => (int) $t['test_id'], $other));
+        self::assertSame(['Negative', 'Reactive'], array_column($other, 'result'));
+        self::assertSame(['Positive'], array_column($this->genericTests($sampleId), 'result'));
+    }
+
     /** Rejecting the sample removes its tests, each kept in audit_log first. */
     #[RunInSeparateProcess]
     public function testRejectingACustomTestSampleKeepsACopyOfItsTests(): void

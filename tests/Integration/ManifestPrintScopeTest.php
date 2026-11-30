@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\PdfFingerprint;
 use Tests\Support\TestRun;
 
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
@@ -45,19 +46,25 @@ final class ManifestPrintScopeTest extends TestCase
         'batch_details', 'r_sample_status', 'r_funding_sources', 'r_implementation_partners',
         'form_vl', 'r_vl_sample_rejection_reasons', 'r_vl_sample_type', 'r_vl_test_reasons',
         'form_tb', 'tb_tests', 'r_tb_sample_type', 'specimen_manifests',
+        'form_eid', 'form_covid19', 'form_hepatitis', 'form_cd4', 'r_cd4_sample_types',
+        'r_test_types', 'form_generic', 'generic_test_results',
     ];
 
-    /** The manifest prints, each of which must scope what it reads. */
-    private const PRINTS = [
-        'app/specimen-referral-manifest/generateVLManifest.php',
-        'app/specimen-referral-manifest/generateEIDManifest.php',
-        'app/specimen-referral-manifest/generateCovid19Manifest.php',
-        'app/specimen-referral-manifest/generateHepatitisManifest.php',
-        'app/specimen-referral-manifest/generateTBManifest.php',
-        'app/specimen-referral-manifest/generateCD4Manifest.php',
-        'app/specimen-referral-manifest/generateGenericManifest.php',
-        'app/tb/results/pdf/generate-generic-manifest.php',
-        'app/generic-tests/results/pdf/generate-generic-manifest.php',
+    /** The collection manifest prints: page => [module, the table it reads]. */
+    private const COLLECTION_PRINTS = [
+        '/specimen-referral-manifest/generateVLManifest.php' => ['vl', 'form_vl'],
+        '/specimen-referral-manifest/generateEIDManifest.php' => ['eid', 'form_eid'],
+        '/specimen-referral-manifest/generateCovid19Manifest.php' => ['covid19', 'form_covid19'],
+        '/specimen-referral-manifest/generateHepatitisManifest.php' => ['hepatitis', 'form_hepatitis'],
+        '/specimen-referral-manifest/generateTBManifest.php' => ['tb', 'form_tb'],
+        '/specimen-referral-manifest/generateCD4Manifest.php' => ['cd4', 'form_cd4'],
+        '/specimen-referral-manifest/generateGenericManifest.php' => ['generic-tests', 'form_generic'],
+    ];
+
+    /** The referral manifest prints, which read samples by referral manifest code. */
+    private const REFERRAL_PRINTS = [
+        '/tb/results/pdf/generate-generic-manifest.php' => ['tb', 'form_tb'],
+        '/generic-tests/results/pdf/generate-generic-manifest.php' => ['generic-tests', 'form_generic'],
     ];
 
     private static function booted(): bool
@@ -68,52 +75,138 @@ final class ManifestPrintScopeTest extends TestCase
             && getenv('INTELIS_TEST_DB_USER') !== '';
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function prints(): iterable
+    /** @return iterable<string, array{string, string, string}> */
+    public static function collectionPrints(): iterable
     {
-        foreach (self::PRINTS as $path) {
-            yield substr($path, strlen('app/')) => [$path];
+        foreach (self::COLLECTION_PRINTS as $path => [$module, $table]) {
+            yield basename($path) => [$path, $module, $table];
         }
     }
 
-    /**
-     * Every print adds the scope to its sample query and checks the manifests
-     * before printing, recording or marking anything. Only some are driven below;
-     * this holds all nine to the same wiring.
-     */
-    #[DataProvider('prints')]
-    public function testEveryPrintScopesItsSamplesAndChecksTheManifest(string $path): void
+    /** @return iterable<string, array{string, string, string}> */
+    public static function referralPrints(): iterable
     {
-        $source = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $path);
-        $referral = str_contains($path, '/results/pdf/');
-        $referralArgument = $referral ? 'referral:\s*true' : '';
-
-        self::assertMatchesRegularExpression(
-            '/\$printScope\s*=\s*\$testRequestsService->manifestPrintScope\(\s*' . $referralArgument . '\s*\)/',
-            $source
-        );
-        self::assertMatchesRegularExpression('/\$sQuery\s*=\s*"[^;]*"\s*\.\s*\$printScope/s', $source);
-        self::assertMatchesRegularExpression(
-            '/mayPrintManifests\((?:(?!referral)[^;])*?,\s*\'form_\w+\''
-                . ($referral ? ',\s*' . $referralArgument : '')
-                . '\s*\)\)\s*\{\s*\$bResult\s*=\s*\[\];/',
-            $source
-        );
-
-        // The check comes before every write: recording the print on the manifest,
-        // and marking it dispatched.
-        $check = strpos($source, 'mayPrintManifests(');
-        self::assertNotFalse($check, 'the print checks the manifests');
-        preg_match_all(
-            '/->update\(\s*[\'"]specimen_manifests[\'"]|recordManifestPrint\(/',
-            $source,
-            $writes,
-            PREG_OFFSET_CAPTURE
-        );
-        self::assertNotEmpty($writes[0], 'the print records itself');
-        foreach ($writes[0] as [$write, $at]) {
-            self::assertLessThan($at, $check, "$write at offset $at comes before the manifest check");
+        foreach (self::REFERRAL_PRINTS as $path => [$module, $table]) {
+            yield $module => [$path, $module, $table];
         }
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('collectionPrints')]
+    public function testEachPrintPrintsItsOwnLabsManifest(string $path, string $module, string $table): void
+    {
+        $this->boot();
+        $manifest = $this->manifest('M-OWN', self::OWN_LAB, $module);
+        $this->sampleIn($table, 'A1', ['lab_id' => self::OWN_LAB, 'sample_package_id' => $manifest,
+            'sample_package_code' => 'M-OWN']);
+
+        $output = $this->print($path, base64_encode((string) $manifest));
+
+        self::assertNotSame('', $output);
+        self::assertNotNull($this->manifestRow($manifest)['manifest_print_history']);
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('collectionPrints')]
+    public function testEachPrintRefusesAnotherLabsManifest(string $path, string $module, string $table): void
+    {
+        $this->boot();
+        $manifest = $this->manifest('M-OTHER', self::OTHER_LAB, $module);
+        $this->sampleIn($table, 'B1', ['lab_id' => self::OTHER_LAB, 'sample_package_id' => $manifest,
+            'sample_package_code' => 'M-OTHER']);
+
+        $output = $this->print($path, base64_encode((string) $manifest));
+
+        self::assertSame('', $output, 'nothing of the other lab is printed');
+        $row = $this->manifestRow($manifest);
+        self::assertSame(TestRequestsService::MANIFEST_PENDING, $row['manifest_status'], 'not marked dispatched');
+        self::assertNull($row['manifest_print_history'], 'no print recorded');
+    }
+
+    /**
+     * A manifest the lab may print can still hold a sample of another lab, for
+     * example one moved after it was packed. The print lists only the lab's own
+     * sample. The refusal tests cannot see this: they refuse the whole manifest.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('collectionPrints')]
+    public function testEachPrintLeavesOutAnotherLabsSample(string $path, string $module, string $table): void
+    {
+        $this->boot();
+        $manifest = $this->manifest('M-MIX', self::OWN_LAB, $module);
+        $this->sampleIn($table, 'OWN7', ['lab_id' => self::OWN_LAB, 'sample_package_id' => $manifest,
+            'sample_package_code' => 'M-MIX']);
+        $this->sampleIn($table, 'FOREIGN8', ['lab_id' => self::OTHER_LAB, 'sample_package_id' => $manifest,
+            'sample_package_code' => 'M-MIX']);
+
+        $text = $this->printedText($path, base64_encode((string) $manifest));
+
+        self::assertMatchesRegularExpression('/[SR]-OWN7/', $text, 'the lab\'s own sample is printed');
+        self::assertStringNotContainsString('FOREIGN8', $text, 'the other lab\'s sample is not printed');
+    }
+
+    /** A referral the lab receives lists only the samples referred to or by this lab. */
+    #[RunInSeparateProcess]
+    #[DataProvider('referralPrints')]
+    public function testEachReferralPrintLeavesOutASampleBetweenOtherLabs(
+        string $path,
+        string $module,
+        string $table
+    ): void {
+        $this->boot();
+        $this->manifest('REF-MIX', self::OWN_LAB, $module, 'referral');
+        $this->sampleIn($table, 'OWN7', ['lab_id' => self::OTHER_LAB, 'referred_by_lab_id' => self::OTHER_LAB,
+            'referred_to_lab_id' => self::OWN_LAB, 'referral_manifest_code' => 'REF-MIX',
+            'result_status' => REFERRED]);
+        $this->sampleIn($table, 'FOREIGN8', ['lab_id' => self::OTHER_LAB, 'referred_by_lab_id' => self::OTHER_LAB,
+            'referred_to_lab_id' => self::THIRD_LAB, 'referral_manifest_code' => 'REF-MIX',
+            'result_status' => REFERRED]);
+
+        $text = $this->printedText($path, base64_encode('REF-MIX'));
+
+        self::assertMatchesRegularExpression('/[SR]-OWN7/', $text, 'the sample referred to this lab is printed');
+        self::assertStringNotContainsString('FOREIGN8', $text, 'a sample between two other labs is not printed');
+    }
+
+    /** A lab prints a referral it receives. */
+    #[RunInSeparateProcess]
+    #[DataProvider('referralPrints')]
+    public function testEachReferralPrintPrintsAReferralTheLabReceives(
+        string $path,
+        string $module,
+        string $table
+    ): void {
+        $this->boot();
+        $manifest = $this->manifest('REF-IN', self::OWN_LAB, $module, 'referral');
+        $this->sampleIn($table, 'R1', ['lab_id' => self::OTHER_LAB, 'referred_by_lab_id' => self::OTHER_LAB,
+            'referred_to_lab_id' => self::OWN_LAB, 'referral_manifest_code' => 'REF-IN',
+            'result_status' => REFERRED]);
+
+        $output = $this->print($path, base64_encode('REF-IN'));
+
+        self::assertNotSame('', $output);
+        self::assertNotNull($this->manifestRow($manifest)['manifest_print_history']);
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('referralPrints')]
+    public function testEachReferralPrintRefusesAReferralBetweenOtherLabs(
+        string $path,
+        string $module,
+        string $table
+    ): void {
+        $this->boot();
+        $manifest = $this->manifest('REF-OTHER', self::THIRD_LAB, $module, 'referral');
+        $this->sampleIn($table, 'R2', ['lab_id' => self::OTHER_LAB, 'referred_by_lab_id' => self::OTHER_LAB,
+            'referred_to_lab_id' => self::THIRD_LAB, 'referral_manifest_code' => 'REF-OTHER',
+            'result_status' => REFERRED]);
+
+        $output = $this->print($path, base64_encode('REF-OTHER'));
+
+        self::assertSame('', $output);
+        $row = $this->manifestRow($manifest);
+        self::assertSame(TestRequestsService::MANIFEST_PENDING, $row['manifest_status']);
+        self::assertNull($row['manifest_print_history']);
     }
 
     /**
@@ -211,26 +304,6 @@ final class ManifestPrintScopeTest extends TestCase
         }
     }
 
-    #[RunInSeparateProcess]
-    public function testALabCannotPrintAReferralItNeitherSentNorReceives(): void
-    {
-        $this->boot();
-        $manifest = $this->manifest('REF-OTHER', self::THIRD_LAB, 'tb', 'referral');
-        LegacyAppHarness::db()->insert('form_tb', [
-            'unique_id' => 'uid-tb', 'sample_code' => 'TB-1', 'facility_id' => 11,
-            'lab_id' => self::OTHER_LAB, 'referred_by_lab_id' => self::OTHER_LAB,
-            'referred_to_lab_id' => self::THIRD_LAB, 'referral_manifest_code' => 'REF-OTHER',
-            'result_status' => REFERRED, 'sample_collection_date' => '2026-09-01 10:00:00',
-        ]);
-
-        $output = $this->print('/tb/results/pdf/generate-generic-manifest.php', base64_encode('REF-OTHER'));
-
-        self::assertSame('', $output);
-        $row = $this->manifestRow($manifest);
-        self::assertSame(TestRequestsService::MANIFEST_PENDING, $row['manifest_status']);
-        self::assertNull($row['manifest_print_history']);
-    }
-
     private function boot(): void
     {
         if (!self::booted()) {
@@ -254,6 +327,10 @@ final class ManifestPrintScopeTest extends TestCase
         $db->insert('facility_details', [
             'facility_id' => 11, 'facility_name' => 'Clinic', 'facility_type' => 1, 'status' => 'active',
         ]);
+        $db->insert('r_test_types', [
+            'test_type_id' => 1, 'test_standard_name' => 'Example test', 'test_generic_name' => 'Example test',
+            'test_short_code' => 'EXT', 'test_status' => 'active',
+        ]);
 
         // A lab operator on a LIS: the session that is scoped to one lab.
         LegacyAppHarness::withSession(['labId' => self::OWN_LAB, 'instance' => ['type' => 'vluser']]);
@@ -272,6 +349,20 @@ final class ManifestPrintScopeTest extends TestCase
         $request = LegacyAppHarness::withPost(['id' => $id], $path);
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return trim((string) $handler->handle($request)->getBody());
+    }
+
+    /** The text of the PDF a print saved. The print answers with the file name. */
+    private function printedText(string $path, string $id): string
+    {
+        exec('command -v pdftotext', $found, $status);
+        if ($status !== 0) {
+            self::markTestSkipped('Install poppler (pdftotext) to read the printed manifest.');
+        }
+        $file = VAR_TEMP_PATH . '/sample-manifests/' . basename($this->print($path, $id));
+        self::assertFileExists($file, 'the print saved its PDF');
+        $text = PdfFingerprint::plainText((string) file_get_contents($file));
+        unlink($file);
+        return $text;
     }
 
     private function manifest(string $code, ?int $lab, string $module, string $type = 'collection'): int
@@ -300,6 +391,24 @@ final class ManifestPrintScopeTest extends TestCase
             'result_status' => RECEIVED_AT_CLINIC,
             'sample_collection_date' => '2026-09-01 10:00:00',
         ]);
+    }
+
+    /** @param array<string, mixed> $columns */
+    private function sampleIn(string $table, string $code, array $columns): void
+    {
+        $row = $columns + [
+            'vlsm_instance_id' => 'test',
+            'unique_id' => "uid-$table-$code",
+            'sample_code' => "S-$code",
+            'remote_sample_code' => "R-$code",
+            'facility_id' => 11,
+            'result_status' => RECEIVED_AT_CLINIC,
+            'sample_collection_date' => '2026-09-01 10:00:00',
+        ];
+        if ($table === 'form_generic') {
+            $row += ['test_type' => 1, 'request_created_by' => '1'];
+        }
+        LegacyAppHarness::db()->insert($table, $row);
     }
 
     /** @return array<string, mixed> */
