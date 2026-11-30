@@ -16,6 +16,7 @@ use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\OutputEscapeUtility;
 
 session_unset(); // no need of session in json response
 
@@ -310,7 +311,7 @@ try {
         'status' => 'success',
         'timestamp' => time(),
         'transactionId' => $transactionId,
-        'data' => $rowData ?? [],
+        'data' => OutputEscapeUtility::plainTextDeep($rowData ?? []),
         'total' => $total,
         'limit' => $limit,
         'offset' => $offset

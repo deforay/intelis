@@ -480,4 +480,40 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame('negative', $payload['data'][0]['testResult']);
         self::assertSame('sent', self::row('form_covid19', 'covid19_id', $id)['result_sent_to_source']);
     }
+
+    /**
+     * The web form stores a lab's "< 40" as "&lt; 40". An API client gets the
+     * text the lab typed, not the stored entity.
+     */
+    #[RunInSeparateProcess]
+    public function testVlFetchResultsReturnsStoredTextAsTyped(): void
+    {
+        $this->seedVl('ART-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => 'Below &lt;LDL &amp; repeat']);
+
+        $payload = $this->drive('/api/v1.1/vl/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]);
+
+        self::assertSame('< 40', $payload['data'][0]['result']);
+        self::assertSame('Below <LDL & repeat', $payload['data'][0]['labComments']);
+    }
+
+    /** The test rows nested under each COVID-19 sample come back as typed too. */
+    #[RunInSeparateProcess]
+    public function testCovidGetRequestReturnsNestedTestResultsAsTyped(): void
+    {
+        $id = $this->seedCovid('PT-1', 1);
+        LegacyAppHarness::db()->insert('covid19_tests', [
+            'covid19_id' => $id,
+            'test_name' => 'Kit A &amp; B',
+            'sample_tested_datetime' => '2026-08-02 09:00:00',
+            'result' => 'negative',
+        ]);
+
+        $payload = $this->drive('/api/v1.1/covid-19/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]);
+
+        self::assertSame('Kit A & B', $payload['data'][0]['c19Tests'][0]['testName'], (string) json_encode($payload));
+    }
 }
