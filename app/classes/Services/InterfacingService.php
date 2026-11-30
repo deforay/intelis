@@ -163,10 +163,13 @@ final class InterfacingService
             );
         }
 
-        $sample = $this->findSample($orderId, $testId, $includeLocked, $scopedLabId);
+        // An HIV-1 viral load never lands on an EID sample, for the same reason.
+        $skipTables = $this->isHivViralLoadTest($row) ? ['form_eid'] : [];
+
+        $sample = $this->findSample($orderId, $testId, $includeLocked, $scopedLabId, null, $skipTables);
         if ($sample === null) {
             $reason = $explainMisses
-                ? $this->explainMiss($orderId, $testId, $includeLocked, $scopedLabId)
+                ? $this->explainMiss($orderId, $testId, $includeLocked, $scopedLabId, $skipTables)
                 : 'no_matching_sample';
             return $this->outcome(false, false, null, $reason);
         }
@@ -317,11 +320,17 @@ final class InterfacingService
      * Says why a lookup found nothing. Only runs once a row has already failed to
      * match, so the extra queries cost nothing on the happy path.
      */
-    private function explainMiss(string $orderId, string $testId, bool $includeLocked, ?int $scopedLabId): string
-    {
+    /** @param list<string> $skipTables the tables the lookup left out */
+    private function explainMiss(
+        string $orderId,
+        string $testId,
+        bool $includeLocked,
+        ?int $scopedLabId,
+        array $skipTables = []
+    ): string {
         // Safe to report: the lookup is still lab scoped, so this can only ever
         // describe a sample the caller is entitled to see.
-        if (!$includeLocked && $this->findSample($orderId, $testId, true, $scopedLabId) !== null) {
+        if (!$includeLocked && $this->findSample($orderId, $testId, true, $scopedLabId, null, $skipTables) !== null) {
             return 'sample_locked';
         }
 
@@ -329,7 +338,7 @@ final class InterfacingService
         // the response. Telling the caller would turn the endpoint into an oracle for
         // whether a sample code exists anywhere in the fleet, which is enough to
         // enumerate another lab's workload one guess at a time.
-        if ($scopedLabId !== null && $this->findSample($orderId, $testId, true, null) !== null) {
+        if ($scopedLabId !== null && $this->findSample($orderId, $testId, true, null, null, $skipTables) !== null) {
             LoggerUtility::logWarning('Interface result rejected: sample belongs to another lab', [
                 'submittingLabId' => $scopedLabId,
                 'orderId' => $orderId,
@@ -357,6 +366,7 @@ final class InterfacingService
      * one sample carries matches none of them: the result comes back with `ambiguous`
      * set and no row.
      *
+     * @param list<string> $skipTables test tables not to look in
      * @return array{table: string, primaryKey: string, row: array<string, mixed>|null, ambiguous?: bool}|null
      */
     private function findSample(
@@ -364,7 +374,8 @@ final class InterfacingService
         string $testId,
         bool $includeLocked,
         ?int $restrictToLabId = null,
-        ?string $onlyTable = null
+        ?string $onlyTable = null,
+        array $skipTables = []
     ): ?array {
         // NOTE: the pairing is carried over from bin/interface.php so that moving this
         // lookup did not change which samples match: sample_code gets order_id,
@@ -398,7 +409,7 @@ final class InterfacingService
         }
 
         foreach ($this->activeModules() as $primaryKey => $table) {
-            if ($onlyTable !== null && $table !== $onlyTable) {
+            if (($onlyTable !== null && $table !== $onlyTable) || in_array($table, $skipTables, true)) {
                 continue;
             }
 
@@ -652,6 +663,7 @@ final class InterfacingService
                     'testId' => trim((string) ($row['test_id'] ?? '')),
                     'testedAt' => substr(str_replace('T', ' ', $testedAt), 0, 19),
                     'details' => $details,
+                    'hivViralLoad' => $this->isHivViralLoadTest($row),
                 ];
             }
         }
@@ -678,9 +690,12 @@ final class InterfacingService
         foreach ($pending as $index => $result) {
             // Every sample in every module the codes name: which one the message
             // belongs to is settled by the run's test time, and more than one with a
-            // run at that time is no answer.
+            // run at that time is no answer. An HIV-1 viral load is never an EID's.
             $candidates = [];
             foreach ($samples as $table => ['primaryKey' => $primaryKey, 'byCode' => $byCode]) {
+                if ($table === 'form_eid' && $result['hivViralLoad']) {
+                    continue;
+                }
                 $matches = [];
                 foreach (
                     [
@@ -1128,6 +1143,43 @@ final class InterfacingService
         // UV2 and MTBXDR are the host test codes GeneXpert ships with; over HL7 the
         // assay name comes through instead ("MTB-RIF_ULTRA").
         return preg_match('/UV2|MTB|XDR/i', (string) ($row['test_type'] ?? '')) === 1;
+    }
+
+    /**
+     * Whether the analyzer ran an HIV-1 viral load, a quantitative test. The assay
+     * from its message or test code says so in one of these ways, and is not a
+     * qualitative one ("Xpert_HIV-1 Qual", Roche HI2QLD):
+     *
+     *   names HIV and a viral load    "Xpert_HIV-1 Viral Load", "HIV-1_VL"
+     *   names HIV and Quant           "Aptima HIV-1 Quant Dx"
+     *   Abbott m2000 sample volume    HIV0.6ml, HIV1.0mlDBS
+     *   Roche CAP/CTM HIV-1           HI2CAP, "CAP/CTM HIV-1"
+     *
+     * An assay that says none of this is matched in every module as before.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function isHivViralLoadTest(array $row): bool
+    {
+        $message = AnalyzerRawText::read(
+            isset($row['raw_text']) ? (string) $row['raw_text'] : null,
+            (string) ($row['order_id'] ?? ''),
+            (string) ($row['test_id'] ?? '')
+        );
+        foreach ([$message['assay'], (string) ($row['test_type'] ?? '')] as $assay) {
+            $assay = (string) $assay;
+            if (preg_match('/qual|HI2QLD/i', $assay) === 1) {
+                return false;
+            }
+            $hivViralLoad = preg_match('/HIV/i', $assay) === 1
+                && preg_match('/viral\s*load|(?<![a-z])VL(?![a-z])|quant/i', $assay) === 1;
+            $abbottVolume = preg_match('/HIV-?1?\s*\d+(\.\d+)?\s*ml/i', $assay) === 1;
+            $rocheCapCtm = preg_match('/HI2CAP|CAP\s*\/\s*CTM\s*HIV/i', $assay) === 1;
+            if ($hivViralLoad || $abbottVolume || $rocheCapCtm) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

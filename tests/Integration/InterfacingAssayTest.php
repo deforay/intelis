@@ -78,14 +78,12 @@ final class InterfacingAssayTest extends TestCase
         ]);
     }
 
-    private function service(): InterfacingService
+    /** @param array<string, string> $modules primary key => table, in the order they are searched */
+    private function service(array $modules = ['vl_sample_id' => 'form_vl', 'eid_id' => 'form_eid']): InterfacingService
     {
         $service = ContainerRegistry::get(InterfacingService::class);
         $reflection = new ReflectionClass(InterfacingService::class);
-        $reflection->getProperty('activeModules')->setValue(
-            $service,
-            ['vl_sample_id' => 'form_vl', 'eid_id' => 'form_eid']
-        );
+        $reflection->getProperty('activeModules')->setValue($service, $modules);
         $reflection->getProperty('formId')->setValue($service, RWANDA);
         $reflection->getProperty('autoApprove')->setValue($service, false);
 
@@ -232,12 +230,15 @@ final class InterfacingAssayTest extends TestCase
     }
 
     /** A GeneXpert message as the Interface Tool keeps it in raw_text. */
-    private function genexpertMessage(string $sampleCode, string $result): string
+    private function genexpertMessage(string $sampleCode, string $result, bool $qualitative = false): string
     {
+        [$code, $assay] = $qualitative
+            ? ['HIV-1_QUAL 2 2', 'Xpert_HIV-1 Qual']
+            : ['HIV-1_VL 2 2', 'Xpert_HIV-1 Viral Load'];
         return implode('<CR>', [
             'H|@^\\|GXM-00000000001||EXAMPLE HOSPITAL^GeneXpert^6.2|||||Example Hospital||P|1394-97|20261001100000',
-            "O|1|$sampleCode||^^^HIV-1_VL 2 2|R|20261001093000|||||||||ORH||||||||||F",
-            "R|1|^^^HIV-1_VL 2 2^Xpert_HIV-1 Viral Load^2^^|^$result|copies/mL|40.00 to 10000000.00|A||F"
+            "O|1|$sampleCode||^^^$code|R|20261001093000|||||||||ORH||||||||||F",
+            "R|1|^^^$code^$assay^2^^|^$result|copies/mL|40.00 to 10000000.00|A||F"
                 . '||Example Operator|20261001093000|20261001100000'
                 . '|Cepheid-1F21001^806911^630912^1113243530^72203^20260825|',
             'L|1|N',
@@ -268,13 +269,81 @@ final class InterfacingAssayTest extends TestCase
     public function testTheMessagesAssayIsPreferredToTheLabsOwnTestCode(): void
     {
         $this->seed('form_eid', ['sample_code' => 'EID-7']);
-        $row = ['raw_text' => $this->genexpertMessage('EID-7', '1250')]
+        // The lab set up its own test code; the message names the assay that ran.
+        $row = ['raw_text' => $this->genexpertMessage('EID-7', 'NOT DETECTED', true)]
             + $this->analyzerRow('EID-7', 'Negative', 'HIV-1_VL 2 2');
 
         $this->service()->importResult($row, 1);
 
-        self::assertSame('Xpert_HIV-1 Viral Load', $this->row('form_eid', 'EID-7')['assay_name']);
+        self::assertSame('Xpert_HIV-1 Qual', $this->row('form_eid', 'EID-7')['assay_name']);
         self::assertSame('72203', $this->row('form_eid', 'EID-7')['lot_number']);
+    }
+
+    /**
+     * A viral load is quantitative, and an EID needs a qualitative test. A VL run
+     * whose code an EID sample carries is a mix-up of codes, not the EID's result.
+     */
+    #[RunInSeparateProcess]
+    public function testAViralLoadRunNeverFillsAnEidSample(): void
+    {
+        $this->seed('form_eid', ['sample_code' => 'EID-8']);
+        $fromMessage = ['raw_text' => $this->genexpertMessage('EID-8', '1250')]
+            + $this->analyzerRow('EID-8', '1250', '');
+        $fromTestCode = $this->analyzerRow('EID-8', '1250', 'Xpert HIV-1 Viral Load');
+        $byShortCode = $this->analyzerRow('EID-8', '1250', 'HIV-1_VL 2 2');
+
+        $otherAnalyzers = array_map(
+            fn(string $assay): array => $this->analyzerRow('EID-8', '1250', $assay),
+            ['HIV0.6ml', 'HIV1.0mlDBS', 'HI2CAP', 'CAP/CTM HIV-1', 'Aptima HIV-1 Quant Dx']
+        );
+
+        foreach ([$fromMessage, $fromTestCode, $byShortCode, ...$otherAnalyzers] as $row) {
+            $outcome = $this->service()->importResult($row, 1);
+            self::assertSame('no_matching_sample', $outcome['reason']);
+        }
+
+        $stored = $this->row('form_eid', 'EID-8');
+        self::assertNull($stored['result']);
+        self::assertNull($stored['assay_name']);
+        self::assertSame(0, $this->attempts());
+    }
+
+    #[RunInSeparateProcess]
+    public function testAViralLoadRunGoesToTheVlSampleThatSharesAnEidsCode(): void
+    {
+        $this->seed('form_eid', ['sample_code' => 'EID-9', 'lab_assigned_code' => 'LAB-9']);
+        $this->seed('form_vl', ['sample_code' => 'VL-9', 'lab_assigned_code' => 'LAB-9']);
+        $row = ['order_id' => '', 'test_id' => 'LAB-9'] + $this->analyzerRow('LAB-9', '1250', 'Xpert HIV-1 Viral Load');
+
+        // EID searched first: without the rule, the EID sample would take it
+        $outcome = $this->service(['eid_id' => 'form_eid', 'vl_sample_id' => 'form_vl'])->importResult($row, 1);
+
+        self::assertSame('updated', $outcome['reason']);
+        self::assertSame('form_vl', $outcome['table']);
+        self::assertNull($this->row('form_eid', 'EID-9')['result']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAQualitativeRunStillFillsAnEidSample(): void
+    {
+        $codes = ['Xpert HIV-1 Qual', 'Xpert HIV-1 Qual XC', 'HI2QLD', 'HIV-1 Qual DBS', 'HIV-1'];
+        foreach ($codes as $i => $assay) {
+            $this->seed('form_eid', ['sample_code' => "EID-Q$i"]);
+
+            $outcome = $this->service()->importResult($this->analyzerRow("EID-Q$i", 'Negative', $assay), 1);
+
+            self::assertSame('updated', $outcome['reason'], $assay);
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testAViralLoadRunIsNotReportedAsALockedEidSample(): void
+    {
+        $this->seed('form_eid', ['sample_code' => 'EID-10', 'locked' => 'yes']);
+
+        $outcome = $this->service()->importResult($this->analyzerRow('EID-10', '1250', 'Xpert HIV-1 Viral Load'), 1);
+
+        self::assertSame('no_matching_sample', $outcome['reason']);
     }
 
     #[RunInSeparateProcess]
@@ -368,15 +437,18 @@ final class InterfacingAssayTest extends TestCase
     }
 
     /** An Interface Tool orders row as the run-once backfill reads it. */
-    private function storedResult(string $sampleCode, string $testedAt = '2026-10-01 10:00:00'): array
-    {
+    private function storedResult(
+        string $sampleCode,
+        string $testedAt = '2026-10-01 10:00:00',
+        bool $qualitative = false
+    ): array {
         return [
             'id' => 1,
             'order_id' => $sampleCode,
             'test_id' => $sampleCode,
-            'test_type' => 'HIV-1_VL 2 2',
+            'test_type' => $qualitative ? 'HIV-1_QUAL 2 2' : 'HIV-1_VL 2 2',
             'result_accepted_date_time' => $testedAt,
-            'raw_text' => $this->genexpertMessage($sampleCode, '1250'),
+            'raw_text' => $this->genexpertMessage($sampleCode, $qualitative ? 'NOT DETECTED' : '1250', $qualitative),
         ];
     }
 
@@ -458,6 +530,13 @@ final class InterfacingAssayTest extends TestCase
             $service->backfillFromStoredResults([$tb], 1)[0],
             'a TB result never fills a VL sample'
         );
+        $this->seed('form_eid', ['sample_code' => 'EID-22', 'sample_tested_datetime' => '2026-10-01 10:00:00']);
+        self::assertSame(
+            'no_sample',
+            $service->backfillFromStoredResults([$this->storedResult('EID-22')], 1)[0],
+            'a viral load never fills an EID sample'
+        );
+        self::assertNull($this->row('form_eid', 'EID-22')['assay_name']);
         $untimed = ['result_accepted_date_time' => null] + $this->storedResult('VL-22');
         self::assertSame('no_test_time', $service->backfillFromStoredResults([$untimed], 1)[0]);
         $empty = ['raw_text' => '', 'test_type' => ''] + $this->storedResult('VL-22');
@@ -488,7 +567,7 @@ final class InterfacingAssayTest extends TestCase
         $outcomes = $this->service()->backfillFromStoredResults([
             $this->storedResult('VL-30'),
             $this->storedResult('VL-404'),
-            $this->storedResult('EID-30'),
+            $this->storedResult('EID-30', qualitative: true),
             $shared,
         ], 1);
 
@@ -540,7 +619,7 @@ final class InterfacingAssayTest extends TestCase
             'sample_code' => 'EID-50', 'lab_assigned_code' => 'LAB-50',
             'sample_tested_datetime' => '2026-10-01 10:00:00',
         ]);
-        $stored = ['order_id' => '', 'test_id' => 'LAB-50'] + $this->storedResult('LAB-50');
+        $stored = ['order_id' => '', 'test_id' => 'LAB-50'] + $this->storedResult('LAB-50', qualitative: true);
 
         self::assertSame(['filled'], $this->service()->backfillFromStoredResults([$stored], 1));
         self::assertSame('72203', $this->row('form_eid', 'EID-50')['lot_number']);
@@ -567,7 +646,8 @@ final class InterfacingAssayTest extends TestCase
             'attempt_data' => json_encode(['row' => ['sample_code' => 'EID-60']]),
             'created_datetime' => '2026-10-02 08:00:00',
         ]);
-        $stored = ['order_id' => '', 'test_id' => 'LAB-60'] + $this->storedResult('LAB-60');
+        // A qualitative run may be either sample's: VL samples are not passed over.
+        $stored = ['order_id' => '', 'test_id' => 'LAB-60'] + $this->storedResult('LAB-60', qualitative: true);
 
         self::assertSame(['ambiguous'], $this->service()->backfillFromStoredResults([$stored], 1));
         self::assertNull($this->row('form_vl', 'VL-60')['lot_number']);
