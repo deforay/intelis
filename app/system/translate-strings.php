@@ -84,7 +84,6 @@ _translate("Hepatitis Testing Target Report");
 _translate("TB Manifest");
 _translate("Lab Sync Status");
 _translate("Recommended Corrective Actions");
-_translate("Send Result Mail");
 _translate("E-mail Test Result");
 _translate("Lab Storage");
 _translate("CLUSTERS OF DIFFERENTIATION 4");
