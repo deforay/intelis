@@ -249,6 +249,19 @@ final class MiscUtility
     }
 
     /**
+     * Deletes a file that is not an image. Returns true when one was deleted.
+     * A missing file is left alone. Checked without the validation cache, which
+     * a one-off check would only fill.
+     */
+    public static function deleteIfNotAnImage(string $filePath): bool
+    {
+        if (!is_file($filePath) || self::isImageValid($filePath, cacheDays: 0)) {
+            return false;
+        }
+        return self::deleteFile($filePath);
+    }
+
+    /**
      * Check if a file is a valid, non-corrupted image with caching support.
      *
      * @param string $filePath Path to the image file

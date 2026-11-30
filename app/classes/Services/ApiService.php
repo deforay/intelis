@@ -437,9 +437,13 @@ final class ApiService
      * @param string $downloadPath    The local path with filename where the file should be saved.
      * @param array  $allowedFileTypes List of allowed file extensions (e.g. ['png','pdf']).
      * @param string $safePath        Base directory that $downloadPath must reside under.
+     * @param bool   $mustBeImage     Keep the file only if its content is an image.
      * @return int|bool               Number of bytes written on success, false on error.
+     *
+     * The file is written beside the target and moved over it only once it passes
+     * every check, so a failed download keeps the file already there.
      */
-    public function downloadFile(string $fileUrl, string $downloadPath, array $allowedFileTypes = [], $safePath = ROOT_PATH): int|bool
+    public function downloadFile(string $fileUrl, string $downloadPath, array $allowedFileTypes = [], $safePath = ROOT_PATH, bool $mustBeImage = false): int|bool
     {
 
         if (!filter_var($fileUrl, FILTER_VALIDATE_URL)) {
@@ -502,13 +506,17 @@ final class ApiService
         }
 
         $fileResource = null;
+        $partFile = $targetFile . '.' . bin2hex(random_bytes(4)) . '.part';
         try {
-            $response = $this->client->request('GET', $fileUrl, ['stream' => true]);
+            // Not followed: the STS answers a file it does not have with a redirect
+            // to its login page, and that page was saved as the lab's logo.
+            $response = $this->client->request('GET', $fileUrl, ['stream' => true, 'allow_redirects' => false]);
             $statusCode = $response->getStatusCode();
-            if ($statusCode === 404) {
+            if ($statusCode === 404 || ($statusCode >= 300 && $statusCode < 400)) {
                 LoggerUtility::logInfo('downloadFile: Remote file not found', [
                     'url' => $fileUrl,
-                    'destination' => $targetFile
+                    'destination' => $targetFile,
+                    'status_code' => $statusCode,
                 ]);
                 return false;
             }
@@ -530,9 +538,9 @@ final class ApiService
                 }
             }
 
-            $fileResource = fopen($targetFile, 'wb');
+            $fileResource = fopen($partFile, 'wb');
             if ($fileResource === false) {
-                $this->logError(new Exception("Failed to open file"), "Unable to create file at $targetFile");
+                $this->logError(new Exception("Failed to open file"), "Unable to create file at $partFile");
                 return false;
             }
 
@@ -557,11 +565,22 @@ final class ApiService
                 throw new Exception("No data was written to disk");
             }
 
+            $detectedMimeType = strtolower((string) (mime_content_type($partFile) ?: ''));
             if ($allowedMimeTypes !== []) {
-                $detectedMimeType = mime_content_type($targetFile) ?: '';
-                if ($detectedMimeType === '' || !in_array(strtolower($detectedMimeType), $allowedMimeTypes, true)) {
+                if ($detectedMimeType === '' || !in_array($detectedMimeType, $allowedMimeTypes, true)) {
                     throw new Exception("Downloaded file MIME type '$detectedMimeType' is not allowed.");
                 }
+            }
+            // No file the STS shares is a web page: one is an error or login page.
+            if ($detectedMimeType === 'text/html') {
+                throw new Exception("Downloaded file is a web page, not the file asked for.");
+            }
+            if ($mustBeImage && !str_starts_with($detectedMimeType, 'image/')) {
+                throw new Exception("Downloaded file MIME type '$detectedMimeType' is not an image.");
+            }
+
+            if (!rename($partFile, $targetFile)) {
+                throw new Exception("Unable to move the downloaded file to $targetFile");
             }
 
             return $bytesWritten;
@@ -569,8 +588,8 @@ final class ApiService
             if (is_resource($fileResource)) {
                 fclose($fileResource);
             }
-            if (is_file($targetFile)) {
-                MiscUtility::deleteFile($targetFile);
+            if (is_file($partFile)) {
+                MiscUtility::deleteFile($partFile);
             }
             LoggerUtility::logError('downloadFile exception: ' . $e->getMessage(), [
                 'url' => $fileUrl,
