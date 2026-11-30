@@ -34,11 +34,13 @@ $transactionId = MiscUtility::generateULID();
 
 // Three outcomes, each with its own words, so a broken table never reads as a
 // wrong password in the field:
-//   status 2        wrong login, wrong password, or an account without app access
+//   status 2        wrong login, wrong password, an account without app access, or a
+//                   login locked after 5 failures in 15 minutes (its own message)
 //   status 'failed' a request the server could not act on, with the reason
 // HTTP stays 200 on v1.1; the app reads the body.
 $invalidRequest = 400;
 $credentialsRejected = 401;
+$loginLocked = 429;
 
 try {
     if (empty($input) || !is_array($input)) {
@@ -49,6 +51,11 @@ try {
     }
     if (empty($input['password'])) {
         throw new SystemException(_translate('password is required'), $invalidRequest);
+    }
+    // The password is not checked at all, so guessing gets no further. Same rule
+    // as the web sign-in's history and the v2 verify-login.
+    if ($usersService->isLoginLocked((string) $input['userName'])) {
+        throw new SystemException(_translate('Too many failed login attempts. Please try again after 15 minutes.'), $loginLocked);
     }
 
     $userQuery = "SELECT ud.user_id,
@@ -120,6 +127,17 @@ try {
             'timestamp' => time(),
             'transactionId' => $transactionId
         ];
+    } elseif ($code === $loginLocked) {
+        LoggerUtility::logWarning('Login locked for ' . ($input['userName'] ?? ''), [
+            'transactionId' => $transactionId,
+        ]);
+        // Status 2, as for a rejected credential: the app treats it the same way
+        $payload = [
+            'status' => 2,
+            'message' => $exc->getMessage(),
+            'timestamp' => time(),
+            'transactionId' => $transactionId
+        ];
     } elseif ($code === $invalidRequest) {
         $payload = [
             'status' => 'failed',
@@ -144,10 +162,13 @@ try {
 }
 // Record the attempt as a web login does: every attempt in the login history, and a
 // successful one in the activity log too, with the device it came from. A malformed
-// request or a server fault is not an attempt. Logging must never fail the login.
-$outcome = match ($payload['status'] ?? null) {
-    1 => 'successful',
-    2 => 'failed',
+// request or a server fault is not an attempt, and neither is a refusal of a locked
+// login: counted, anyone could keep a login locked by sending it. Logging must never
+// fail the login.
+$outcome = match (true) {
+    isset($code) && $code === $loginLocked => null,
+    ($payload['status'] ?? null) === 1 => 'successful',
+    ($payload['status'] ?? null) === 2 => 'failed',
     default => null,
 };
 if ($outcome !== null) {

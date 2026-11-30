@@ -785,23 +785,50 @@ final class UsersService
      *
      * @return array{count: int, lastFailed: ?string}
      */
-    public function failedLoginsSinceLastSuccess(string $loginId, int $intervalMinutes = 15): array
+    public function failedLoginsSinceLastSuccess(string $loginId, int $intervalMinutes = 15, ?string $userId = null): array
     {
         $now = DateUtility::getCurrentDateTime();
+        // With $userId, only that account's rows count, failures and successes alike
+        $byUser = $userId === null ? '' : ' AND f.user_id = ?';
+        $byUserS = $userId === null ? '' : ' AND s.user_id = ?';
+        $params = [$loginId, $now, $intervalMinutes];
+        if ($userId !== null) {
+            $params[] = $userId;
+        }
+        array_push($params, $loginId, $now, $intervalMinutes);
+        if ($userId !== null) {
+            $params[] = $userId;
+        }
         $row = $this->db->rawQueryOne(
             "SELECT COUNT(*) AS failed, MAX(f.login_attempted_datetime) AS lastFailed
             FROM user_login_history f
             WHERE f.login_id = ? AND f.login_status = 'failed'
-            AND f.login_attempted_datetime >= DATE_SUB(?, INTERVAL ? MINUTE)
+            AND f.login_attempted_datetime >= DATE_SUB(?, INTERVAL ? MINUTE)$byUser
             AND f.history_id > COALESCE((
                 SELECT MAX(s.history_id) FROM user_login_history s
                 WHERE s.login_id = ? AND s.login_status IN ('successful', 'success')
-                AND s.login_attempted_datetime >= DATE_SUB(?, INTERVAL ? MINUTE)
+                AND s.login_attempted_datetime >= DATE_SUB(?, INTERVAL ? MINUTE)$byUserS
             ), 0)",
-            [$loginId, $now, $intervalMinutes, $loginId, $now, $intervalMinutes]
+            $params
         );
 
         return ['count' => (int) ($row['failed'] ?? 0), 'lastFailed' => $row['lastFailed'] ?? null];
+    }
+
+    /** Failed sign-ins since the last successful one, within LOCK_MINUTES, that lock a login. */
+    public const int LOCK_AFTER_FAILURES = 5;
+    public const int LOCK_MINUTES = 15;
+
+    /**
+     * Whether a login is locked: LOCK_AFTER_FAILURES failed sign-ins since the last
+     * successful one, within LOCK_MINUTES. A locked login is refused without checking
+     * the password, and the refusal is not recorded: recorded, anyone could keep a
+     * login locked by sending it. With $userId, only that account's rows count.
+     */
+    public function isLoginLocked(string $loginId, ?string $userId = null): bool
+    {
+        $failures = $this->failedLoginsSinceLastSuccess($loginId, self::LOCK_MINUTES, $userId);
+        return $failures['count'] >= self::LOCK_AFTER_FAILURES;
     }
 
     public function continuousFailedLogins($loginId, $intervalMinutes = 15)
