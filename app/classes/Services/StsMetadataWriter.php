@@ -86,8 +86,8 @@ final class StsMetadataWriter
             $signature = (string) ($sign['signature'] ?? '');
             if ($signature !== '') {
                 // The name comes from the STS and becomes a path: keep only the file name.
-                $signature = basename(str_replace('\\', '/', $signature));
-                if ($signature === '' || $signature === '.' || $signature === '..') {
+                $signature = self::plainFileName($signature);
+                if ($signature === null) {
                     continue;
                 }
                 $sign['signature'] = $signature;
@@ -97,5 +97,114 @@ final class StsMetadataWriter
             $saved++;
         }
         return $saved;
+    }
+
+    /**
+     * A file name the STS sent, reduced to a plain file name, since it becomes a
+     * local path. Null for a name that is not one ('', '.', '..', a folder).
+     */
+    public static function plainFileName(mixed $name): ?string
+    {
+        if (!is_string($name) && !is_int($name)) {
+            return null;
+        }
+        $name = basename(str_replace('\\', '/', (string) $name));
+        if ($name === '' || $name === '.' || $name === '..' || str_contains($name, "\0")) {
+            return null;
+        }
+        return $name;
+    }
+
+    /**
+     * Downloads a facility's logo and report template from the STS.
+     *
+     * Each name is reduced to a plain file name, and each file can only be saved
+     * in its own folder. A report template can only be a PDF, as the facility
+     * forms accept.
+     *
+     * @param array<string, mixed> $facility the facility_details row the STS sent
+     * @param callable(string, string, list<string>, string, bool): void $download
+     *        called with the remote URL, the local path, the allowed file types,
+     *        the folder the file must stay in, and whether it must be an image
+     */
+    public static function downloadFacilityFiles(
+        array $facility,
+        string $uploadPath,
+        string $remoteUrl,
+        callable $download
+    ): void {
+        if (!isset($facility['facility_id']) || !is_numeric($facility['facility_id'])) {
+            return;
+        }
+        $facilityId = (int) $facility['facility_id'];
+
+        $logo = self::plainFileName($facility['facility_logo'] ?? null);
+        if ($logo !== null) {
+            $folder = $uploadPath . DIRECTORY_SEPARATOR . 'facility-logo' . DIRECTORY_SEPARATOR . $facilityId;
+            MiscUtility::makeDirectory($folder);
+            foreach (['actual-' . $logo, $logo] as $name) {
+                $download(
+                    "$remoteUrl/uploads/facility-logo/$facilityId/$name",
+                    $folder . DIRECTORY_SEPARATOR . $name,
+                    [],
+                    $folder,
+                    true
+                );
+            }
+        }
+
+        $attributes = $facility['facility_attributes'] ?? null;
+        if (is_string($attributes)) {
+            $attributes = json_decode($attributes, true);
+        }
+        $template = self::plainFileName(is_array($attributes) ? ($attributes['report_template'] ?? null) : null);
+        if ($template !== null) {
+            $folder = $uploadPath . DIRECTORY_SEPARATOR . 'labs' . DIRECTORY_SEPARATOR . $facilityId
+                . DIRECTORY_SEPARATOR . 'report-template';
+            MiscUtility::makeDirectory($folder);
+            $download(
+                "$remoteUrl/uploads/labs/$facilityId/report-template/$template",
+                $folder . DIRECTORY_SEPARATOR . $template,
+                ['pdf'],
+                $folder,
+                false
+            );
+        }
+    }
+
+    /**
+     * Downloads the report template of each test in global_config.report_format.
+     * The test is a folder name and the file a file name, both from the STS.
+     *
+     * @param mixed $reportFormat the decoded report_format value: test => ['file' => name]
+     * @param callable(string, string, list<string>, string, bool): void $download
+     *        as for downloadFacilityFiles()
+     */
+    public static function downloadReportFormats(
+        mixed $reportFormat,
+        string $uploadPath,
+        string $remoteUrl,
+        callable $download
+    ): void {
+        if (!is_array($reportFormat)) {
+            return;
+        }
+        foreach ($reportFormat as $test => $row) {
+            $test = self::plainFileName($test);
+            $file = self::plainFileName(is_array($row) ? ($row['file'] ?? null) : null);
+            if ($test === null || $file === null) {
+                continue;
+            }
+            $folder = $uploadPath . DIRECTORY_SEPARATOR . 'labs' . DIRECTORY_SEPARATOR . 'report-template'
+                . DIRECTORY_SEPARATOR . $test;
+            MiscUtility::makeDirectory($folder);
+            $download(
+                "$remoteUrl/uploads/labs/report-template/$test/$file",
+                $folder . DIRECTORY_SEPARATOR . $file,
+                ['pdf'],
+                $folder,
+                false
+            );
+        }
     }
 }
