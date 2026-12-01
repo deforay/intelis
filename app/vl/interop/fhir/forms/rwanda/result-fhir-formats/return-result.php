@@ -22,7 +22,7 @@ return [
                         'value' => (string) $formAttributes['fhir']['OHRI_ENCOUNTER_UUID'],
                     ],
                     [
-                        'system' => 'http://openhie.org/fhir/lab-integration/test-order-number',
+                        'system' => 'http://openhie.org/fhir/lab-integration/test-order-number', // NOSONAR: FHIR identifier, never fetched; https would break matching
                         'value' => (string) $row['external_sample_code'],
                     ],
                 ],
@@ -44,7 +44,7 @@ return [
                             'coding' => [
                                 [
                                     'code' => 'result',
-                                    'system' => 'http://openhie.org/fhir/lab-integration/task-output',
+                                    'system' => 'http://openhie.org/fhir/lab-integration/task-output', // NOSONAR: FHIR identifier, never fetched; https would break matching
                                 ],
                             ],
                         ],
@@ -69,7 +69,7 @@ return [
                     'coding' => [
                         [
                             'code' => '10351-5',
-                            'system' => 'http://loinc.org',
+                            'system' => 'http://loinc.org', // NOSONAR: FHIR identifier, never fetched; https would break matching
                         ],
                     ],
                 ],
@@ -124,7 +124,7 @@ return [
                     'coding' => [
                         [
                             'code' => (string) $specimenCode,
-                            'system' => 'http://openhie.org/fhir/lab-integration/specimen-type-code',
+                            'system' => 'http://openhie.org/fhir/lab-integration/specimen-type-code', // NOSONAR: FHIR identifier, never fetched; https would break matching
                         ],
                     ],
                 ],

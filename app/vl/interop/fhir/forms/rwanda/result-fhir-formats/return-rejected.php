@@ -19,7 +19,7 @@ return [
                     'coding' => [
                         [
                             'code' => (string) $rejectionReasonCode,
-                            'system' => 'http://openhie.org/fhir/lab-integration/status-reason',
+                            'system' => 'http://openhie.org/fhir/lab-integration/status-reason', // NOSONAR: FHIR identifier, never fetched; https would break matching
                             'display' => trim((string) $rejectionReason),
                         ],
                     ],
@@ -31,7 +31,7 @@ return [
                         'value' => (string) $formAttributes['fhir']['OHRI_ENCOUNTER_UUID'],
                     ],
                     [
-                        'system' => 'http://openhie.org/fhir/lab-integration/test-order-number',
+                        'system' => 'http://openhie.org/fhir/lab-integration/test-order-number', // NOSONAR: FHIR identifier, never fetched; https would break matching
                         'value' => (string) $row['external_sample_code'],
                     ],
                 ],
