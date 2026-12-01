@@ -325,9 +325,9 @@ class Dhis2
      */
     public static function sendQueueOrder(string $statusColumn, string $idColumn): string
     {
-        // NULL = 'failed' is NULL, which sorts first and takes IF()'s else
-        // branch, so a never-tried NULL row already counts as fresh.
-        $failed = "$statusColumn = 'failed'";
+        // IFNULL: a bare NULL = 'failed' is NULL, which sorts before false and
+        // would put never-tried NULL rows ahead of older 'pending' ones.
+        $failed = "IFNULL($statusColumn, '') = 'failed'";
 
         return "ORDER BY $failed, IF($failed, RAND(), 0), $idColumn";
     }

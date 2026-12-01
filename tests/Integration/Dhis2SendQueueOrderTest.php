@@ -53,9 +53,11 @@ final class Dhis2SendQueueOrderTest extends TestCase
         for ($id = 1; $id <= self::FAILED; $id++) {
             $rows[] = "($id, 'failed')";
         }
-        $rows[] = '(' . (self::FAILED + 1) . ', NULL)';
-        $rows[] = '(' . (self::FAILED + 2) . ", 'pending')";
-        $rows[] = '(' . (self::FAILED + 3) . ", '')";
+        // Fresh results in every status a never-sent row can hold, with NULL
+        // last by id: NULL must not jump ahead of an older 'pending' result.
+        $rows[] = '(' . (self::FAILED + 1) . ", 'pending')";
+        $rows[] = '(' . (self::FAILED + 2) . ", '')";
+        $rows[] = '(' . (self::FAILED + 3) . ', NULL)';
         $rows[] = '(' . (self::FAILED + 4) . ", 'sent')";
         $db->query('INSERT INTO queue VALUES ' . implode(',', $rows));
 
@@ -89,7 +91,7 @@ final class Dhis2SendQueueOrderTest extends TestCase
         return array_map('intval', array_column(self::$db->query($sql)->fetch_all(MYSQLI_ASSOC), 'id'));
     }
 
-    public function testResultsNotYetTriedComeBeforeRefusedOnes(): void
+    public function testResultsNotYetTriedComeFirstInIdOrder(): void
     {
         $batch = $this->nextBatch();
 
@@ -100,11 +102,13 @@ final class Dhis2SendQueueOrderTest extends TestCase
 
     public function testRefusedResultsDoNotFillEveryBatchTheSameWay(): void
     {
-        // The 97 refused results in each batch are a random draw from 150, so
-        // over ten runs every refused result gets its turn. In id order the same
-        // 97 would come back each time and ids 98-150 would never be retried.
+        // Each batch holds a random 97 of the 150 refused results. In id order
+        // the same 97 would come back every run and ids 98-150 would never be
+        // retried. A given result is missed by one random batch with chance
+        // 53/150, so by all 40 with about 1e-18; across 150 results the test
+        // fails by chance about once in 10^16 runs.
         $seen = [];
-        for ($run = 0; $run < 10; $run++) {
+        for ($run = 0; $run < 40; $run++) {
             foreach (array_slice($this->nextBatch(), 3) as $id) {
                 $seen[$id] = true;
             }
