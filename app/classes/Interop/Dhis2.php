@@ -18,9 +18,10 @@ class Dhis2
         public string $currentRequestUrl,
         string $username,
         string $password,
-        private string $contentType = self::DEFAULT_CONTENT_TYPE
+        private string $contentType = self::DEFAULT_CONTENT_TYPE,
+        ?Client $httpClient = null
     ) {
-        $this->httpClient = new Client([
+        $this->httpClient = $httpClient ?? new Client([
             'base_uri' => rtrim($this->currentRequestUrl, '/'),
             'auth' => [$username, $password],
             'headers' => ['Content-Type' => $this->contentType]
@@ -313,6 +314,46 @@ class Dhis2
         }
 
         return true;
+    }
+
+    /**
+     * The ORDER BY for a result send queue. Results not yet tried come first,
+     * in id order. Results DHIS2 refused ('failed') follow in random order,
+     * so no fixed set of refused results can fill every batch and hold up
+     * the results behind them. Column names come from the caller's code,
+     * never from a request.
+     */
+    public static function sendQueueOrder(string $statusColumn, string $idColumn): string
+    {
+        // NULL = 'failed' is NULL, which sorts first and takes IF()'s else
+        // branch, so a never-tried NULL row already counts as fresh.
+        $failed = "$statusColumn = 'failed'";
+
+        return "ORDER BY $failed, IF($failed, RAND(), 0), $idColumn";
+    }
+
+    /**
+     * Creates or updates events under the ids the caller gave them. Every
+     * event must carry a valid id: DHIS2 then updates an event it already
+     * stored instead of adding a copy, so a retry after a lost reply or a
+     * partial import cannot duplicate events.
+     *
+     * @param array<int, array<string, mixed>> $events
+     * @throws \InvalidArgumentException when an event has no valid id
+     */
+    public function upsertEvents(array $events): ?Response
+    {
+        foreach ($events as $event) {
+            if (!is_string($event['event'] ?? null) || !preg_match('/^[a-zA-Z][a-zA-Z0-9]{10}$/', $event['event'])) {
+                throw new \InvalidArgumentException('Every DHIS2 event needs a fixed id, or a retry duplicates it');
+            }
+        }
+
+        return $this->post(
+            '/api/33/events/',
+            ['events' => array_values($events)],
+            ['importStrategy=CREATE_AND_UPDATE']
+        );
     }
 
     /**

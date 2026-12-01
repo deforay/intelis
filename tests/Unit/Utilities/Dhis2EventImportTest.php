@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Tests\Unit\Utilities;
 
 use App\Interop\Dhis2;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -155,5 +160,88 @@ final class Dhis2EventImportTest extends TestCase
     public function testUntrustedLookupIsNotReadAsNoEvent(?Response $reply): void
     {
         $this->assertNull(Dhis2::eventsFromLookup($reply));
+    }
+
+    /**
+     * A client whose HTTP traffic is recorded in $sent. The first reply
+     * answers the constructor's login ping.
+     *
+     * @param array<int, array<string, mixed>> $sent
+     */
+    private static function recordingClient(array &$sent, Response ...$replies): Dhis2
+    {
+        $stack = HandlerStack::create(new MockHandler([new Response(200, [], 'pong'), ...$replies]));
+        $stack->push(Middleware::history($sent));
+
+        return new Dhis2('https://dhis2.test', 'user', 'pass', 'application/json', new Client(['handler' => $stack]));
+    }
+
+    public function testUpsertSendsEventsUnderTheirIdsWithCreateAndUpdate(): void
+    {
+        $sent = [];
+        $dhis2 = self::recordingClient($sent, self::webMessage(200, self::summaries('SUCCESS', 0, 2, 0)));
+        $events = [
+            ['event' => Dhis2::stableUid('tei1|stageA'), 'programStage' => 'stageA'],
+            ['event' => Dhis2::stableUid('tei1|stageB'), 'programStage' => 'stageB'],
+        ];
+
+        $reply = $dhis2->upsertEvents($events);
+
+        $this->assertTrue(Dhis2::eventImportSucceeded($reply));
+        $this->assertCount(2, $sent, 'login ping, then one import');
+        $request = $sent[1]['request'];
+        $this->assertSame('POST', $request->getMethod());
+        $this->assertStringEndsWith('/api/33/events/', $request->getUri()->getPath());
+        parse_str($request->getUri()->getQuery(), $query);
+        // Without CREATE_AND_UPDATE DHIS2 refuses an id it already holds, and the result never leaves the queue.
+        $this->assertSame('CREATE_AND_UPDATE', $query['importStrategy'] ?? null);
+        $body = json_decode((string) $request->getBody(), true);
+        $this->assertSame(array_column($events, 'event'), array_column($body['events'], 'event'));
+    }
+
+    public function testRetryOfTheSameResultSendsTheSameEventIds(): void
+    {
+        $sent = [];
+        $lost = new Response(504, [], 'Gateway Timeout');
+        $dhis2 = self::recordingClient($sent, $lost, self::webMessage(200, self::summaries('SUCCESS', 0, 1, 0)));
+        $buildEvents = fn(): array => [['event' => Dhis2::stableUid('dhis2::tei1|QaAb8G10EKp')]];
+
+        $this->assertFalse(Dhis2::eventImportSucceeded($dhis2->upsertEvents($buildEvents())));
+        $this->assertTrue(Dhis2::eventImportSucceeded($dhis2->upsertEvents($buildEvents())));
+
+        $ids = array_map(
+            fn(array $t): array => array_column(
+                json_decode((string) $t['request']->getBody(), true)['events'],
+                'event'
+            ),
+            array_slice($sent, 1)
+        );
+        $this->assertSame($ids[0], $ids[1]);
+    }
+
+    /** @return iterable<string, array{0: array<string, mixed>}> */
+    public static function eventsWithoutAFixedId(): iterable
+    {
+        yield 'no id' => [['programStage' => 'stageA']];
+        yield 'null id' => [['event' => null]];
+        yield 'empty id' => [['event' => '']];
+        yield 'id too short' => [['event' => 'abc']];
+        yield 'id starts with a digit' => [['event' => '1bcdefghijk']];
+    }
+
+    /** @param array<string, mixed> $event */
+    #[DataProvider('eventsWithoutAFixedId')]
+    public function testUpsertRefusesAnEventWithoutAFixedId(array $event): void
+    {
+        $sent = [];
+        $dhis2 = self::recordingClient($sent);
+        $good = ['event' => Dhis2::stableUid('ok')];
+
+        try {
+            $dhis2->upsertEvents([$good, $event]);
+            $this->fail('An event without a fixed id was accepted');
+        } catch (InvalidArgumentException) {
+            $this->assertCount(1, $sent, 'nothing is sent after the login ping');
+        }
     }
 }

@@ -29,12 +29,8 @@ $query = "SELECT hep.*, fd.facility_name, fd.other_id
           WHERE (hep.source_of_request LIKE 'dhis2' OR hep.unique_id like 'dhis2%')
           AND (hep.result_sent_to_source is null or hep.result_sent_to_source NOT LIKE 'sent')
           AND hep.result_status = " . ACCEPTED . "
-          ORDER BY IFNULL(hep.result_sent_to_source, '') = 'failed',
-              IF(IFNULL(hep.result_sent_to_source, '') = 'failed', RAND(), 0),
-              hep.hepatitis_id
+          " . Dhis2::sendQueueOrder('hep.result_sent_to_source', 'hep.hepatitis_id') . "
           LIMIT 100";
-// Results DHIS2 has not yet refused go first. Refused ones follow in random
-// order, so a batch of results DHIS2 keeps refusing cannot hold up the rest.
 $formResults = $db->rawQuery($query);
 $counter = 0;
 $response = null;
