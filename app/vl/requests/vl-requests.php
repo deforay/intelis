@@ -175,6 +175,12 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 						'cost' => _translate('Accepted is what the printing, emailing and dispatch lists treat as having a result, so these drop silently out of all of them.'),
 						'fix' => _translate('Enter the result, or correct the status to match what happened.'),
 					],
+					'logAsResult' => [
+						'icon' => 'fa-calculator',
+						'title' => _translate('result holds the log value, not the copies'),
+						'cost' => _translate('The suppression category is worked out from the result, so a log of 6.51 counts as 6.51 copies and an unsuppressed patient shows as suppressed.'),
+						'fix' => _translate('Open each record and enter the copies figure as the result.'),
+					],
 				];
 				?>
 				<?php
