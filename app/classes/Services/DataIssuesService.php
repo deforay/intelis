@@ -88,7 +88,7 @@ final class DataIssuesService
         $hasResult = SampleStatusUtility::hasResultSql($testType, $alias);
         $noResult = SampleStatusUtility::noResultSql($testType, $alias);
 
-        return [
+        $predicates = [
             // A rejected sample carrying a result is deliberately absent. It was
             // here, and it was the wrong question to put to a reader: rejection
             // is the lab's own decision and it stands, so a leftover result on a
@@ -114,6 +114,40 @@ final class DataIssuesService
             // every one of them.
             'acceptedWithoutResult' => "($alias.result_status = " . ACCEPTED . " AND $noResult)",
         ];
+
+        if ($testType === 'vl') {
+            $predicates['logAsResult'] = self::logAsResultSql($alias);
+        }
+
+        return $predicates;
+    }
+
+    /**
+     * The result holds the log value while the copies figure says the load is
+     * far higher.
+     *
+     * The suppression category is worked out from the result, so a log of 6.51
+     * read as 6.51 copies files an unsuppressed patient as suppressed. One
+     * server held 311 accepted results like this, with 3.2 million copies
+     * behind a result of 6.51.
+     *
+     * The result must be a bare decimal: a whole number is a copies figure, and
+     * text such as "< 40" is a detection limit, neither of which is this. Each
+     * cast sits behind a CASE that has already checked the value is a number,
+     * since a cast of text inside an INSERT ... SELECT is an error in strict
+     * mode, and CASE, unlike AND, fixes the order things are evaluated in.
+     */
+    private static function logAsResultSql(string $alias): string
+    {
+        $decimal = "'^[[:space:]]*[0-9]+[.][0-9]+[[:space:]]*$'";
+        $number = "'^[[:space:]]*-?[0-9]+([.][0-9]+)?[[:space:]]*$'";
+
+        return "(CASE WHEN $alias.result REGEXP $decimal"
+            . " AND $alias.result_value_log REGEXP $number"
+            . " AND $alias.result_value_absolute_decimal REGEXP $number"
+            . " THEN ABS(CAST($alias.result AS DOUBLE) - CAST($alias.result_value_log AS DOUBLE)) < 0.01"
+            . " AND CAST($alias.result_value_absolute_decimal AS DOUBLE) >= 10"
+            . " ELSE 0 END)";
     }
 
     /** The window, for the card to say out loud what it is counting. */
