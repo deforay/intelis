@@ -45,7 +45,7 @@ final class ApiResultsEndpointTest extends TestCase
         'form_eid', 'r_eid_sample_rejection_reasons', 'r_eid_sample_type', 'r_eid_test_reasons',
         'form_covid19', 'covid19_tests', 'covid19_patient_symptoms', 'covid19_patient_comorbidities',
         'covid19_reasons_for_testing', 'r_covid19_test_reasons', 'r_covid19_sample_rejection_reasons',
-        'r_covid19_sample_type', 'r_countries',
+        'r_covid19_sample_type', 'r_countries', 'health_facilities', 'testing_labs',
     ];
 
     private static function booted(): bool
@@ -515,5 +515,39 @@ final class ApiResultsEndpointTest extends TestCase
         ]);
 
         self::assertSame('Kit A & B', $payload['data'][0]['c19Tests'][0]['testName'], (string) json_encode($payload));
+    }
+
+    /**
+     * init fills the app's dropdowns. A facility the web form saved as
+     * "R&amp;D Clinic" shows in the app as the name that was typed.
+     */
+    #[RunInSeparateProcess]
+    public function testInitReturnsStoredNamesAsTyped(): void
+    {
+        // bootstrap.php defines this in the app; init reads the active modules from it.
+        if (!defined('SYSTEM_CONFIG')) {
+            define('SYSTEM_CONFIG', ['modules' => ['vl' => true]]);
+        }
+        $db = LegacyAppHarness::db();
+        $db->insert('geographical_divisions', ['geo_id' => 1, 'geo_name' => 'North', 'geo_status' => 'active']);
+        $db->where('facility_id', 1);
+        $db->update('facility_details', [
+            'facility_name' => 'R&amp;D Clinic',
+            'facility_type' => 1,
+            'facility_state_id' => 1,
+        ]);
+        $db->insert('health_facilities', ['test_type' => 'vl', 'facility_id' => 1]);
+        $db->insert('r_funding_sources', [
+            'funding_source_name' => 'PEPFAR &amp; GF',
+            'funding_source_status' => 'active',
+        ]);
+
+        $payload = $this->drive('/api/v1.1/init.php', []);
+
+        self::assertSame(1, $payload['status'], (string) json_encode($payload));
+        $names = array_column($payload['data']['facilitiesList'] ?? [], 'facility_name');
+        self::assertContains('R&D Clinic', $names, (string) json_encode($payload['data']['facilitiesList'] ?? null));
+        self::assertNotContains('R&amp;D Clinic', $names);
+        self::assertContains('PEPFAR & GF', array_column($payload['data']['fundingSourceList'], 'show'));
     }
 }
