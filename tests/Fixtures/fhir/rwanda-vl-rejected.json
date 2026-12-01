@@ -1,0 +1,51 @@
+{
+    "resourceType": "Bundle",
+    "id": "LabResultRejectedBundle",
+    "type": "transaction",
+    "entry": [
+        {
+            "fullUrl": "Task/LabOrderTaskRejectedExample",
+            "resource": {
+                "resourceType": "Task",
+                "id": "LabOrderTaskRejectedExample",
+                "status": "rejected",
+                "statusReason": {
+                    "coding": [
+                        {
+                            "code": "3",
+                            "system": "http://openhie.org/fhir/lab-integration/status-reason",
+                            "display": "Hemolyzed"
+                        }
+                    ]
+                },
+                "intent": "order",
+                "identifier": [
+                    {
+                        "system": "OHRI_ENCOUNTER_UUID",
+                        "value": "enc-1"
+                    },
+                    {
+                        "system": "http://openhie.org/fhir/lab-integration/test-order-number",
+                        "value": "EXT-001"
+                    }
+                ],
+                "requester": {
+                    "reference": "Organization/fac-1"
+                },
+                "owner": {
+                    "reference": "Organization/lab-1"
+                },
+                "lastModified": "2026-11-30",
+                "basedOn": [
+                    {
+                        "reference": "ServiceRequest/sr-1"
+                    }
+                ]
+            },
+            "request": {
+                "method": "PUT",
+                "url": "Task/task-1"
+            }
+        }
+    ]
+}

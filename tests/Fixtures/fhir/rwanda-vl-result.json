@@ -1,0 +1,182 @@
+{
+    "resourceType": "Bundle",
+    "id": "LabResultBundle",
+    "type": "transaction",
+    "entry": [
+        {
+            "fullUrl": "Task/LabOrderTaskUpdatedExample",
+            "resource": {
+                "resourceType": "Task",
+                "id": "LabOrderTaskUpdatedExample",
+                "status": "completed",
+                "intent": "order",
+                "identifier": [
+                    {
+                        "system": "OHRI_ENCOUNTER_UUID",
+                        "value": "enc-1"
+                    },
+                    {
+                        "system": "http://openhie.org/fhir/lab-integration/test-order-number",
+                        "value": "EXT-001"
+                    }
+                ],
+                "requester": {
+                    "reference": "Organization/fac-1"
+                },
+                "owner": {
+                    "reference": "Organization/lab-1"
+                },
+                "lastModified": "2026-11-30",
+                "basedOn": [
+                    {
+                        "reference": "ServiceRequest/sr-1"
+                    }
+                ],
+                "output": [
+                    {
+                        "type": {
+                            "coding": [
+                                {
+                                    "code": "result",
+                                    "system": "http://openhie.org/fhir/lab-integration/task-output"
+                                }
+                            ]
+                        },
+                        "valueReference": {
+                            "reference": "DiagnosticReport/DiagnosticReportExample"
+                        }
+                    }
+                ]
+            },
+            "request": {
+                "method": "PUT",
+                "url": "Task/task-1"
+            }
+        },
+        {
+            "fullUrl": "DiagnosticReport/DiagnosticReportExample",
+            "resource": {
+                "resourceType": "DiagnosticReport",
+                "id": "DiagnosticReportExample",
+                "status": "final",
+                "code": {
+                    "coding": [
+                        {
+                            "code": "10351-5",
+                            "system": "http://loinc.org"
+                        }
+                    ]
+                },
+                "performer": [
+                    {
+                        "reference": "Practitioner/LabPractitionerExample"
+                    }
+                ],
+                "conclusion": "not suppressed",
+                "result": [
+                    {
+                        "reference": "Observation/ViralLoadSuppressionMostRecentTestResultExample"
+                    }
+                ]
+            },
+            "request": {
+                "method": "POST",
+                "url": "Task/DiagnosticReportExample"
+            }
+        },
+        {
+            "fullUrl": "Practitioner/LabPractitionerExample",
+            "resource": {
+                "resourceType": "Practitioner",
+                "id": "LabPractitionerExample",
+                "name": [
+                    {
+                        "given": [
+                            "tester"
+                        ],
+                        "family": "tester"
+                    }
+                ],
+                "telecom": [
+                    {
+                        "system": "phone",
+                        "value": "0780000000"
+                    }
+                ]
+            },
+            "request": {
+                "method": "POST",
+                "url": "Task/LabPractitionerExample"
+            }
+        },
+        {
+            "fullUrl": "Specimen/LabSpecimenUpdatedExample",
+            "resource": {
+                "resourceType": "Specimen",
+                "id": "LabSpecimenUpdatedExample",
+                "type": {
+                    "coding": [
+                        {
+                            "code": "venous-blood",
+                            "system": "http://openhie.org/fhir/lab-integration/specimen-type-code"
+                        }
+                    ]
+                },
+                "collection": {
+                    "collectedDateTime": "2026-11-20"
+                },
+                "processing": [
+                    {
+                        "timeDateTime": "2022-07-22"
+                    }
+                ],
+                "receivedTime": "2022-07-22"
+            },
+            "request": {
+                "method": "PUT",
+                "url": "Specimen/spec-1"
+            }
+        },
+        {
+            "fullUrl": "Observation/ViralLoadSuppressionMostRecentTestResultExample",
+            "resource": {
+                "resourceType": "Observation",
+                "id": "ViralLoadSuppressionMostRecentTestResultExample",
+                "meta": {
+                    "profile": [
+                        "http://example.org/StructureDefinition/hiv-viral-load-suppression-most-recent-test-result"
+                    ]
+                },
+                "code": {
+                    "coding": [
+                        {
+                            "code": "VL-MOST-RECENT-TEST-RESULT",
+                            "system": "http://example.org/CodeSystem/cs-hiv-obs-codes",
+                            "display": "VL most recent test result"
+                        }
+                    ]
+                },
+                "status": "final",
+                "subject": {
+                    "reference": "Patient/pat-1"
+                },
+                "effectiveDateTime": "2026-12-01",
+                "valueString": "1200",
+                "interpretation": [
+                    {
+                        "coding": [
+                            {
+                                "code": "not suppressed",
+                                "system": "http://example.org/CodeSystem/cs-vl-interpretation"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "request": {
+                "method": "POST",
+                "url": "Observation/ViralLoadSuppressionMostRecentTestResultExample"
+            }
+        }
+    ]
+}
