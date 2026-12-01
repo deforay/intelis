@@ -49,7 +49,7 @@ try {
         $writer->addRow(Row::fromValues(array_values($columns)));
         foreach ($details->streamSamples($req) as $row) {
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues(array_values($row)));
+            $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
         }
         $writer->close();
         echo _downloadToken($filePath);

@@ -159,6 +159,12 @@ if (!function_exists('_jsAttributeEscape')) {
         return \App\Utilities\OutputEscapeUtility::jsInAttribute($value);
     }
 }
+if (!function_exists('_plainText')) {
+    function _plainText(mixed $value): mixed
+    {
+        return \App\Utilities\OutputEscapeUtility::plainText($value);
+    }
+}
 
 // Same reasoning for the request helpers the swept endpoints call. _sanitizeInput()
 // does what the real one does to a string, so a test sees the value a page stores:

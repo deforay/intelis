@@ -75,7 +75,7 @@ if (isset($_SESSION['hepatitisPositiveResult']) && trim((string) $_SESSION['hepa
           $row[] = ($aRow['hcv_vl_count']);
           $row[] = ($aRow['hbv_vl_count']);
           $vlSampleId[] = $aRow['hepatitis_id'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if ($_POST['markAsComplete'] == 'true') {
           $vlId = implode(",", $vlSampleId);

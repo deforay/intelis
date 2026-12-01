@@ -88,7 +88,7 @@ try {
                 $details[] = $item['list']['title'] . ': ' . implode('; ', $item['list']['rows']);
             }
 
-            $writer->addRow(Row::fromValues(array_map($cell, [
+            $writer->addRow(Row::fromValues(array_map($cell, array_map('_plainText', [
                 $item['timestamp'],
                 $item['action'],
                 $item['important'] ? _translate('Yes') : '',
@@ -107,7 +107,7 @@ try {
                 $item['route'],
                 $item['sessionHash'],
                 $item['requestId'],
-            ])));
+            ]))));
             ExportJobUtility::tick();
             $exported++;
         }

@@ -75,7 +75,7 @@ $writer->addRow(Row::fromValues([
 ]));
 foreach (DataQualityReportUtility::samples($testType, $filters, $db, $general, null) as $sample) {
     ExportJobUtility::tick();
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(Row::fromValues(array_map('_plainText', [
         $sample['sampleCode'],
         $sample['patientId'],
         (string) DateUtility::humanReadableDateFormat($sample['collected']),
@@ -83,7 +83,7 @@ foreach (DataQualityReportUtility::samples($testType, $filters, $db, $general, n
         $sample['facility'],
         $sample['status'],
         implode(', ', array_map(fn($k) => $labels[$k], $sample['missing'])),
-    ]));
+    ])));
 }
 $writer->close();
 

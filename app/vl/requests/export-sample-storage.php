@@ -79,7 +79,7 @@ $writer = new Writer();
 $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
 $writer->addRow(Row::fromValues($headings));
 foreach ($output as $rowData) {
-	$writer->addRow(Row::fromValues($rowData));
+	$writer->addRow(Row::fromValues(array_map('_plainText', $rowData)));
 }
 $writer->close();
 

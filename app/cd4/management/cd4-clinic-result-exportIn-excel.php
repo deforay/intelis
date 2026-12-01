@@ -72,7 +72,7 @@ if (isset($_SESSION['cd4PositiveResult']) && trim((string) $_SESSION['cd4Positiv
           $row[] = $aRow['labName'];
           $row[] = ($aRow['cd4_result']);
           $cd4SampleId[] = $aRow['cd4_id'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if ($_POST['markAsComplete'] == 'true') {
           $vlId = implode(",", $cd4SampleId);

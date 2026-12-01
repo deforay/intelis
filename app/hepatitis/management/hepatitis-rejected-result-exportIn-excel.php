@@ -65,7 +65,7 @@ if (isset($_SESSION['hepatitisRejectionReport']) && trim((string) $_SESSION['hep
           $row[] = $sampleCollectionDate;
           $row[] = $aRow['labName'];
           $row[] = SampleRejectionUtility::reasonLabel($aRow['rejection_reason_name'] ?? null);
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if (isset($_SESSION['hepatitisRejectionReportCount']) && $_SESSION['hepatitisRejectionReportCount'] > 50000) {
           $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Hepatitis-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.csv';

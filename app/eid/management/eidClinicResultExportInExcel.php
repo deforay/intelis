@@ -76,7 +76,7 @@ if (isset($_SESSION['eidPositiveResult']) && trim((string) $_SESSION['eidPositiv
           $row[] = $aRow['result'];
           $row[] = $aRow['i_partner_name'];
           $vlSampleId[] = $aRow['eid_id'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if ($_POST['markAsComplete'] == 'true') {
           $vlId = implode(",", $vlSampleId);

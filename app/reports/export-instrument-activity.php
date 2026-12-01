@@ -87,11 +87,11 @@ try {
             }
             ExportJobUtility::tick();
             $kept[] = $r;
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(Row::fromValues(array_map('_plainText', [
                 $r['lab'], $r['instrumentType'], $instrument, $r['model'], $r['serial'], $assay,
                 $r['tested'], $r['valid'], $r['failed'], $r['failureRate'], $r['retested'],
                 $r['samples'], $r['validFirstTime'], $r['validAfterRetest'], $r['stillFailed'],
-            ]));
+            ])));
         }
         $rawRows = $kept;
 
@@ -134,9 +134,9 @@ try {
                 }
             }
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(Row::fromValues(array_map('_plainText', [
                 ...$shown, $failure['message'] !== '' ? $failure['message'] : $notRecorded, $failure['failed'],
-            ]));
+            ])));
         }
     } else {
         /** @var CommonService $general */
@@ -165,12 +165,12 @@ try {
         $writer->addRow(Row::fromValues($headings));
         foreach ($db->rawQueryGenerator($sQuery) as $r) {
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(Row::fromValues(array_map('_plainText', [
                 DateUtility::humanReadableDateFormat($r['occurred_at'], true),
                 $r['facility_name'], $r['instrument_id'], $r['machine_type'], $r['event_type'],
                 $r['outcome'], $r['failure_code'], $r['protocol'], $r['connection_mode'],
                 $r['app_version'],
-            ]));
+            ])));
         }
     }
     $writer->close();

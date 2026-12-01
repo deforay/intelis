@@ -99,7 +99,7 @@ try {
             foreach (array_keys($columns) as $column) {
                 $cells[] = $row[$column];
             }
-            $writer->addRow(Row::fromValues($cells));
+            $writer->addRow(Row::fromValues(array_map('_plainText', $cells)));
         }
         $writer->close();
         echo _downloadToken($filePath);

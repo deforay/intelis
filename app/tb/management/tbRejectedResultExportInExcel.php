@@ -64,7 +64,7 @@ if (isset($_SESSION['tbRejectedResult']) && trim((string) $_SESSION['tbRejectedR
           $row[] = $aRow['labName'];
           $row[] = $aRow['rejection_reason_name'];
           $row[] = $aRow['recommended_corrective_action_name'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if (isset($_SESSION['tbRejectedResultCount']) && $_SESSION['tbRejectedResultCount'] > 50000) {
 
