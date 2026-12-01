@@ -425,14 +425,19 @@ try {
                 $genericData['request_created_datetime'] = DateUtility::isoDateFormat($data['createdOn'] ?? date('Y-m-d'), true);
                 $genericData['request_created_by'] = $user['user_id'];
             }
-            // Read and locked before the tests: a client posting on a result the lab has
-            // since changed, having said it sends the version it pulled, changes neither.
+            // Read and locked before the tests: a post the lab's saved decision outranks
+            // changes neither. See SavedResultGuard::isStalePost().
             $storedSample = empty($data['genericSampleId'])
                 ? []
                 : SavedResultGuard::lockedSample($db, 'form_generic', 'sample_id', $data['genericSampleId']);
             $storedTests = $storedSample === [] ? [] : SavedResultGuard::testRows($db, 'generic-tests', $data['genericSampleId']);
-            $staleResult = $declaresResultVersion
-                && SavedResultGuard::isStale($storedSample, $data['resultVersion'] ?? null, $storedTests, 'generic-tests');
+            $staleResult = SavedResultGuard::isStalePost(
+                $declaresResultVersion,
+                $storedSample,
+                $data['resultVersion'] ?? null,
+                $storedTests,
+                'generic-tests'
+            );
 
             // A client re-posts its whole dataset, so a test the sample already has,
             // with every field as sent, is not added again. A test that differs in any

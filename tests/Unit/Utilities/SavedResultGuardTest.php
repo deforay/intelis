@@ -354,13 +354,69 @@ final class SavedResultGuardTest extends TestCase
         self::assertSame(['patient_phone' => '777'], $update);
     }
 
-    public function testAClientThatDeclaresNothingIsGuardedAsBefore(): void
+    /**
+     * A client that sends no version cannot say which result it saw, so a result
+     * it posts over the lab's correction is the copy it pulled before. The lab's
+     * decision stays; the request fields are still saved.
+     */
+    public function testAClientThatDeclaresNothingCannotChangeTheLabsDecision(): void
     {
         $revised = ['result' => '40'] + self::RESULTED;
 
-        [$update, $stale] = SavedResultGuard::guard(['result' => '1200'], $revised, 'vl', null, false, null);
+        [$update, $stale] = SavedResultGuard::guard(
+            ['result' => '1200', 'tested_by' => 'app-user', 'patient_phone' => '777'],
+            $revised,
+            'vl',
+            null,
+            false,
+            null
+        );
+
+        self::assertTrue($stale);
+        self::assertSame(['patient_phone' => '777'], $update);
+    }
+
+    public function testAClientThatDeclaresNothingCannotRejectASampleTheLabResulted(): void
+    {
+        [$update, $stale] = SavedResultGuard::guard(
+            ['is_sample_rejected' => 'yes', 'patient_phone' => '777'],
+            self::RESULTED,
+            'vl',
+            null,
+            false,
+            null
+        );
+
+        self::assertTrue($stale);
+        self::assertSame(['patient_phone' => '777'], $update);
+    }
+
+    public function testAClientThatDeclaresNothingStillEntersTheFirstResult(): void
+    {
+        $undecided = ['result' => null, 'tested_by' => null, 'result_status' => RECEIVED_AT_TESTING_LAB]
+            + self::RESULTED;
+        $post = ['result' => '1200', 'tested_by' => 'app-user', 'result_status' => PENDING_APPROVAL];
+
+        [$update, $stale] = SavedResultGuard::guard($post, $undecided, 'vl', null, false, null);
 
         self::assertFalse($stale);
-        self::assertSame(['result' => '1200'], $update);
+        self::assertSame($post, $update);
+    }
+
+    public function testAClientThatDeclaresNothingRepostingTheSavedResultWritesNoLabField(): void
+    {
+        // The saved result, posted back with the client's own tester: the lab's
+        // fields stay as saved, and the request change is still written.
+        [$update, $stale] = SavedResultGuard::guard(
+            ['result' => '1200', 'tested_by' => 'app-user', 'patient_phone' => '777'],
+            self::RESULTED,
+            'vl',
+            null,
+            false,
+            null
+        );
+
+        self::assertTrue($stale);
+        self::assertSame(['patient_phone' => '777'], $update);
     }
 }

@@ -621,11 +621,17 @@ try {
         $storedSample = empty($data['covid19SampleId'])
             ? []
             : SavedResultGuard::lockedSample($db, 'form_covid19', 'covid19_id', $data['covid19SampleId']);
-        // Posted on a result the lab has since changed, by a client that said it
-        // sends the version it pulled: the lab's tests stay, whatever it posts.
+        // Posted on a result the lab has since changed, or by a client that sends no
+        // version on a sample the lab decided: the lab's tests stay, whatever it
+        // posts. See SavedResultGuard::isStalePost().
         $storedTests = $storedSample === [] ? [] : SavedResultGuard::testRows($db, 'covid19', $data['covid19SampleId']);
-        $staleResult = $declaresResultVersion
-            && SavedResultGuard::isStale($storedSample, $data['resultVersion'] ?? null, $storedTests, 'covid19');
+        $staleResult = SavedResultGuard::isStalePost(
+            $declaresResultVersion,
+            $storedSample,
+            $data['resultVersion'] ?? null,
+            $storedTests,
+            'covid19'
+        );
         // The same, posted on the current version without a new result or rejection:
         // the client re-posts the tests it pulled, in its own copy.
         $keepsLabFields = SavedResultGuard::keepsLabFields(
