@@ -222,4 +222,179 @@ final class StsMetadataWriterTest extends TestCase
         self::assertSame([['x.png', "$uploads/labs/1/signatures"]], $downloaded);
         self::assertSame([['name_of_signatory' => 'A', 'signature' => 'x.png']], $rows);
     }
+
+    /**
+     * Runs a download as ApiService::downloadFile() would save it: the file is
+     * written at the local path. Returns what was asked for and what was saved,
+     * relative to the uploads folder, and removes the folder.
+     *
+     * @return array{calls: list<array{string, string, list<string>, string, bool}>, files: list<string>}
+     */
+    private static function downloadInto(callable $run): array
+    {
+        $root = sys_get_temp_dir() . '/intelis-sts-files-' . bin2hex(random_bytes(4));
+        $uploads = "$root/uploads";
+        mkdir($uploads, 0777, true);
+        $calls = [];
+        $relative = static fn(string $path): string => substr($path, strlen($root) + 1);
+        $download = static function (
+            string $url,
+            string $localPath,
+            array $types,
+            string $folder,
+            bool $image
+        ) use (
+            &$calls,
+            $relative
+        ): void {
+            $calls[] = [$url, $relative($localPath), $types, $relative($folder), $image];
+            file_put_contents($localPath, 'file');
+        };
+        $run($uploads, $download);
+
+        $files = [];
+        $items = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($items as $item) {
+            if ($item->isDir()) {
+                rmdir($item->getPathname());
+            } else {
+                $files[] = substr($item->getPathname(), strlen($root) + 1);
+                unlink($item->getPathname());
+            }
+        }
+        rmdir($root);
+        sort($files);
+        return ['calls' => $calls, 'files' => $files];
+    }
+
+    public function testAFileNameFromTheStsIsReducedToAPlainFileName(): void
+    {
+        self::assertSame('x.png', StsMetadataWriter::plainFileName('../../x.png'));
+        self::assertSame('x.php', StsMetadataWriter::plainFileName('..\\..\\x.php'));
+        self::assertSame('logo.png', StsMetadataWriter::plainFileName('logo.png'));
+        self::assertSame('5', StsMetadataWriter::plainFileName(5));
+        foreach (['', '.', '..', '/', '../', "a\0.png", null, [], 1.5] as $name) {
+            self::assertNull(StsMetadataWriter::plainFileName($name), var_export($name, true));
+        }
+    }
+
+    /** The logo and template names come from the STS and become paths. */
+    public function testAFacilitysFilesCannotLeaveTheirFolders(): void
+    {
+        $result = self::downloadInto(static function (string $uploads, callable $download): void {
+            StsMetadataWriter::downloadFacilityFiles([
+                'facility_id' => 7,
+                'facility_logo' => '../../x.png',
+                'facility_attributes' => json_encode(['report_template' => '../../x.php']),
+            ], $uploads, 'https://sts.test', $download);
+        });
+
+        self::assertSame([
+            [
+                'https://sts.test/uploads/facility-logo/7/actual-x.png',
+                'uploads/facility-logo/7/actual-x.png',
+                [],
+                'uploads/facility-logo/7',
+                true,
+            ],
+            [
+                'https://sts.test/uploads/facility-logo/7/x.png',
+                'uploads/facility-logo/7/x.png',
+                [],
+                'uploads/facility-logo/7',
+                true,
+            ],
+            [
+                'https://sts.test/uploads/labs/7/report-template/x.php',
+                'uploads/labs/7/report-template/x.php',
+                ['pdf'],
+                'uploads/labs/7/report-template',
+                false,
+            ],
+        ], $result['calls']);
+        self::assertSame([
+            'uploads/facility-logo/7/actual-x.png',
+            'uploads/facility-logo/7/x.png',
+            'uploads/labs/7/report-template/x.php',
+        ], $result['files']);
+    }
+
+    public function testAFacilitysFilesWithPlainNamesAreSaved(): void
+    {
+        $result = self::downloadInto(static function (string $uploads, callable $download): void {
+            StsMetadataWriter::downloadFacilityFiles([
+                'facility_id' => '7',
+                'facility_logo' => 'logo.png',
+                'facility_attributes' => json_encode(['report_template' => 'template.pdf']),
+            ], $uploads, 'https://sts.test', $download);
+        });
+
+        self::assertSame([
+            'uploads/facility-logo/7/actual-logo.png',
+            'uploads/facility-logo/7/logo.png',
+            'uploads/labs/7/report-template/template.pdf',
+        ], $result['files']);
+    }
+
+    public function testAFacilityWithNoUsableNamesDownloadsNothing(): void
+    {
+        $result = self::downloadInto(static function (string $uploads, callable $download): void {
+            StsMetadataWriter::downloadFacilityFiles([
+                'facility_id' => 7, 'facility_logo' => '..', 'facility_attributes' => '{"report_template":"/"}',
+            ], $uploads, 'https://sts.test', $download);
+            StsMetadataWriter::downloadFacilityFiles([
+                'facility_id' => '../7', 'facility_logo' => 'logo.png',
+            ], $uploads, 'https://sts.test', $download);
+            StsMetadataWriter::downloadFacilityFiles(['facility_id' => 7], $uploads, 'https://sts.test', $download);
+        });
+
+        self::assertSame([], $result['calls']);
+    }
+
+    /** global_config.report_format: the test is a folder name, the file a file name. */
+    public function testReportFormatTemplatesCannotLeaveTheirFolders(): void
+    {
+        $result = self::downloadInto(static function (string $uploads, callable $download): void {
+            StsMetadataWriter::downloadReportFormats([
+                'vl' => ['file' => '../../x.php'],
+                'eid' => ['file' => 'eid.pdf'],
+                '..' => ['file' => 'up.pdf'],
+                '../tb' => ['file' => 'tb.pdf'],
+                'covid19' => ['file' => '..'],
+                'hepatitis' => 'not-a-row',
+            ], $uploads, 'https://sts.test', $download);
+        });
+
+        self::assertSame([
+            [
+                'https://sts.test/uploads/labs/report-template/vl/x.php',
+                'uploads/labs/report-template/vl/x.php',
+                ['pdf'],
+                'uploads/labs/report-template/vl',
+                false,
+            ],
+            [
+                'https://sts.test/uploads/labs/report-template/eid/eid.pdf',
+                'uploads/labs/report-template/eid/eid.pdf',
+                ['pdf'],
+                'uploads/labs/report-template/eid',
+                false,
+            ],
+            [
+                'https://sts.test/uploads/labs/report-template/tb/tb.pdf',
+                'uploads/labs/report-template/tb/tb.pdf',
+                ['pdf'],
+                'uploads/labs/report-template/tb',
+                false,
+            ],
+        ], $result['calls']);
+        self::assertSame([
+            'uploads/labs/report-template/eid/eid.pdf',
+            'uploads/labs/report-template/tb/tb.pdf',
+            'uploads/labs/report-template/vl/x.php',
+        ], $result['files']);
+    }
 }

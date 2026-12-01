@@ -42,6 +42,23 @@ $apiService = ContainerRegistry::get(ApiService::class);
 /** @var App\Services\StsMetadataWriter $stsMetadataWriter */
 $stsMetadataWriter = ContainerRegistry::get(App\Services\StsMetadataWriter::class);
 
+// Saves a logo or report template the STS has. The writer names the folder the
+// file must stay in and the file types it can be.
+$downloadStsFile = static function (
+    string $url,
+    string $localPath,
+    array $allowedFileTypes,
+    string $folder,
+    bool $mustBeImage
+) use ($apiService): void {
+    $apiService->downloadFile($url, $localPath, $allowedFileTypes, $folder, $mustBeImage);
+    if ($mustBeImage) {
+        // Syncs before the download checks saved the STS's login page as
+        // the logo. A failed download keeps the file there, so remove it.
+        MiscUtility::deleteIfNotAnImage($localPath);
+    }
+};
+
 
 $forceFlag = false;
 $truncateFlag = false;
@@ -600,36 +617,12 @@ try {
 
                         // Updating logo and report template
                         if ($dataType === 'facilities') {
-                            if (!empty($tableData['facility_logo'])) {
-                                $labLogoFolder = UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $tableData['facility_id'];
-                                MiscUtility::makeDirectory($labLogoFolder);
-
-                                $remoteFileUrl = $remoteURL . '/uploads/facility-logo/' . $tableData['facility_id'] . '/' . "actual-" . $tableData['facility_logo'];
-                                $localFilePath = $labLogoFolder . "/" . "actual-" . $tableData['facility_logo'];
-
-                                $apiService->downloadFile($remoteFileUrl, $localFilePath, mustBeImage: true);
-                                // Syncs before the download checks saved the STS's login page as
-                                // the logo. A failed download keeps the file there, so remove it.
-                                MiscUtility::deleteIfNotAnImage($localFilePath);
-
-                                $remoteFileUrl = $remoteURL . '/uploads/facility-logo/' . $tableData['facility_id'] . '/' . $tableData['facility_logo'];
-                                $localFilePath = $labLogoFolder . "/" . $tableData['facility_logo'];
-                                $apiService->downloadFile($remoteFileUrl, $localFilePath, mustBeImage: true);
-                                MiscUtility::deleteIfNotAnImage($localFilePath);
-                            }
-
-                            $facilityAttributes = empty($tableData['facility_attributes']) ? [] : json_decode((string) $tableData['facility_attributes'], true);
-
-                            if (!empty($facilityAttributes['report_template'])) {
-                                $labDataFolder = UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . $tableData['facility_id'] . DIRECTORY_SEPARATOR . "report-template";
-                                MiscUtility::makeDirectory($labDataFolder);
-
-                                $remoteFileUrl = $remoteURL . "/uploads/labs/{$tableData['facility_id']}/report-template/{$facilityAttributes['report_template']}";
-
-                                $localFilePath = $labDataFolder . "/" . $facilityAttributes['report_template'];
-                                $apiService->downloadFile($remoteFileUrl, $localFilePath);
-                            }
-
+                            App\Services\StsMetadataWriter::downloadFacilityFiles(
+                                $tableData,
+                                UPLOAD_PATH,
+                                (string) $remoteURL,
+                                $downloadStsFile
+                            );
                         }
                     }
                 }
@@ -646,16 +639,12 @@ try {
                     $reportFormat = empty($reportFormatRow['value'])
                         ? []
                         : json_decode((string) $reportFormatRow['value'], true);
-                    if (!empty($reportFormat) && is_array($reportFormat)) {
-                        foreach ($reportFormat as $test => $row) {
-                            $labDataFolder = UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . "report-template" . DIRECTORY_SEPARATOR . $test;
-                            MiscUtility::makeDirectory($labDataFolder);
-
-                            $remoteFileUrl = $general->getRemoteURL() . "/uploads/labs/report-template/{$test}/{$row['file']}";
-                            $localFilePath = $labDataFolder . "/" . $row['file'];
-                            $apiService->downloadFile($remoteFileUrl, $localFilePath);
-                        }
-                    }
+                    App\Services\StsMetadataWriter::downloadReportFormats(
+                        $reportFormat,
+                        UPLOAD_PATH,
+                        (string) $general->getRemoteURL(),
+                        $downloadStsFile
+                    );
                 }
                 if ($dataType === 'labReportSignatories') {
                     $stsMetadataWriter->replaceSignatories(
