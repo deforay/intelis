@@ -89,7 +89,7 @@ if (isset($_SESSION['highViralResult']) && trim((string) $_SESSION['highViralRes
           $row[] = $aRow['i_partner_name'];
           $vlSampleId[] = $aRow['vl_sample_id'];
 
-          $writer->addRow(Row::fromValues($row));
+          $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
      }
 
      $writer->close();

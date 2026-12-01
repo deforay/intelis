@@ -273,7 +273,7 @@ try {
         $writer->openToFile($filePath);
         $writer->addRow(Row::fromValues($headings));
         foreach ($rows as $row) {
-            $writer->addRow(Row::fromValues($row));
+            $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
         }
         if ($totals !== []) {
             $writer->addRow(Row::fromValues($totals));
@@ -290,7 +290,7 @@ try {
             }
             $writer->addRow(Row::fromValues($secondary['headings']));
             foreach ($secondary['rows'] as $row) {
-                $writer->addRow(Row::fromValues($row));
+                $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
             }
             if (!empty($secondary['totals'])) {
                 $writer->addRow(Row::fromValues($secondary['totals']));

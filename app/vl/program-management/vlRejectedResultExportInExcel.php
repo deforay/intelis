@@ -80,7 +80,7 @@ if (isset($_SESSION['rejectedViralLoadResult']) && trim((string) $_SESSION['reje
           $row[] = $aRow['recommended_corrective_action_name'];
           $row[] = $aRow['i_partner_name'];
 
-          $writer->addRow(Row::fromValues($row));
+          $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
      }
 
      $writer->close();

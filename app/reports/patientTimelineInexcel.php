@@ -79,7 +79,7 @@ $writer->addRow(Row::fromValues([
     _translate('Last Sample'),
     _translate('Facilities'),
 ]));
-$writer->addRow(Row::fromValues([
+$writer->addRow(Row::fromValues(array_map('_plainText', [
     (string) $patient['id'],
     implode(' / ', $patient['names']),
     implode(' / ', $patient['sexes']),
@@ -87,7 +87,7 @@ $writer->addRow(Row::fromValues([
     $dates([$events[0]['collected']]),
     $dates([$events[count($events) - 1]['collected']]),
     implode(', ', $patient['facilities']),
-]));
+])));
 
 $writer->addRow(Row::fromValues([]));
 $writer->addRow(Row::fromValues([_translate('Test History')]));
@@ -108,7 +108,7 @@ foreach ($events as $event) {
     $type = $event['type'] === 'generic-tests'
         ? ($event['note'] ?: _translate('Custom Tests'))
         : ($data['types'][$event['type']] ?? $event['type']);
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(Row::fromValues(array_map('_plainText', [
         (string) $type,
         $event['code'],
         $dates([$event['collected']]),
@@ -117,7 +117,7 @@ foreach ($events as $event) {
         $event['lab'],
         $event['statusName'],
         (string) $event['result'],
-    ]));
+    ])));
 }
 
 $writer->close();

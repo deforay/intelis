@@ -49,7 +49,7 @@ $writer->addRow(Row::fromValues($headings));
 
 foreach ($db->rawQuery($saved['query'], $saved['params'] ?? []) as $aRow) {
     ExportJobUtility::tick();
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(Row::fromValues(array_map('_plainText', [
         $aRow['facility_name'],
         $saved['testName'] ?? '',
         $aRow['province'],
@@ -59,7 +59,7 @@ foreach ($db->rawQuery($saved['query'], $saved['params'] ?? []) as $aRow) {
         (int) $aRow['resultsReceived'],
         DateUtility::humanReadableDateFormat($aRow['lastRequestsSync'], true),
         DateUtility::humanReadableDateFormat($aRow['lastResultsSync'], true),
-    ]));
+    ])));
 }
 $writer->close();
 

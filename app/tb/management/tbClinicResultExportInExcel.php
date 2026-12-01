@@ -75,7 +75,7 @@ if (isset($_SESSION['highTbResult']) && trim((string) $_SESSION['highTbResult'])
           $row[] = $aRow['labName'];
           $row[] = $aRow['result'];
           $tbSampleIds[] = $aRow['tb_id'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if ($_POST['markAsComplete'] == 'true') {
           $tbId = implode(",", $tbSampleIds);

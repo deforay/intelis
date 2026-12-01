@@ -227,7 +227,7 @@ foreach ($grouped as $rows) {
                $row['daysSincePreviousCollection'] = $previousCollectionDate === null
                     ? ''
                     : (DateUtility::dateDiff($previousCollectionDate, $collectionDate, '%a') ?? '');
-               $writer->addRow(Row::fromValues(array_values($row)));
+               $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
                if ($collectionDate !== '' && DateUtility::isDateValid($collectionDate)) {
                     $previousCollectionDate = $collectionDate;
                }
@@ -239,7 +239,7 @@ foreach ($grouped as $rows) {
           $row = $rows[0];
           unset($row['rawCollectionDate']);
           $row['daysSincePreviousCollection'] = '';
-          $writer->addRow(Row::fromValues(array_values($row)));
+          $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
      }
 
      $rowCount++;

@@ -80,7 +80,7 @@ if (isset($_SESSION['resultNotAvailable']) && trim((string) $_SESSION['resultNot
           $row[] = ($aRow['status_name']);
           $row[] = $aRow['i_partner_name'];
 
-          $writer->addRow(Row::fromValues($row));
+          $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
      }
 
      $writer->close();

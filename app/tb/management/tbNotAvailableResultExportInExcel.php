@@ -63,7 +63,7 @@ if (isset($_SESSION['tbResultNotAvailable']) && trim((string) $_SESSION['tbResul
         $row[] = $aRow['labName'];
         $row[] = $aRow['status_name'];
 
-        $writer->addRow(Row::fromValues($row));
+        $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
     }
 
     $writer->close();

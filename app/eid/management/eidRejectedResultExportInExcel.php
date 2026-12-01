@@ -68,7 +68,7 @@ if (isset($_SESSION['eidRejectionReport']) && trim((string) $_SESSION['eidReject
           $row[] = $aRow['rejection_reason_name'];
           $row[] = $aRow['recommended_corrective_action_name'];
           $row[] = $aRow['i_partner_name'];
-          $output[] = $row;
+          $output[] = array_map('_plainText', $row);
      }
      if (isset($_SESSION['eidRejectionReportCount']) && $_SESSION['eidRejectionReportCount'] > 50000) {
           $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Rejected-Data-report' . date('d-M-Y-H-i-s') . '.csv';

@@ -75,13 +75,13 @@ try {
      foreach ($rResult as $aRow) {
           ExportJobUtility::tick();
           $totalRejected += (int) $aRow['total'];
-          $writer->addRow(Row::fromValues([
+          $writer->addRow(Row::fromValues(array_map('_plainText', [
                $aRow['labname'] ?? '',
                $aRow['facility_name'] ?? '',
                SampleRejectionUtility::reasonLabel($aRow['rejection_reason_name'] ?? null),
                trim((string) $aRow['rejection_type']) ?: _translate("Unspecified"),
                (int) $aRow['total']
-          ]));
+          ])));
      }
      $writer->addRow(Row::fromValues([]));
      $writer->addRow(Row::fromValues(['', '', '', _translate("Total"), $totalRejected]));

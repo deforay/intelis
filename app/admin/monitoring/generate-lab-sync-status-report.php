@@ -112,7 +112,7 @@ $writer->addRow(Row::fromValues($headings));
 $statusFill = ['Active' => 'C8E6C9', 'Warning' => 'FFF9C4', 'Critical' => 'FFCDD2'];
 foreach ($output as $rowData) {
     $fill = (new Style())->withBackgroundColor($statusFill[$rowData[5]]);
-    $writer->addRow(Row::fromValuesWithStyles($rowData, array_fill_keys(array_keys($rowData), $fill)));
+    $writer->addRow(Row::fromValuesWithStyles(array_map('_plainText', $rowData), array_fill_keys(array_keys($rowData), $fill)));
 }
 $writer->addRow(Row::fromValues(['']));
 $writer->addRow(Row::fromValues(['']));

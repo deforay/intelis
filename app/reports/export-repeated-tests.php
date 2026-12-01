@@ -77,7 +77,7 @@ try {
             continue;
         }
         ExportJobUtility::tick();
-        $writer->addRow(Row::fromValues([
+        $writer->addRow(Row::fromValues(array_map('_plainText', [
             $sample['sampleCode'],
             $sample['lab'],
             $sample['facility'],
@@ -87,7 +87,7 @@ try {
             $sample['latestResult'],
             DateUtility::humanReadableDateFormat($sample['latestTestedOn'], true),
             $outcomes[$sample['outcome']] ?? $sample['outcome'],
-        ]));
+        ])));
     }
     $writer->close();
 

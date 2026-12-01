@@ -71,7 +71,7 @@ if (isset($_SESSION['eidResultNotAvailable']) && trim((string) $_SESSION['eidRes
         $row[] = $aRow['status_name'];
         $row[] = $aRow['i_partner_name'];
 
-        $writer->addRow(Row::fromValues($row));
+        $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
     }
 
     $writer->close();

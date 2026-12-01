@@ -341,7 +341,7 @@ $rowCount = 0;
 foreach ($db->rawQueryGenerator($eidSql) as $r) {
     $motherKey = PmtctCascadeUtility::idKey($r['mother_id'] ?? '');
     $vlCount = ($motherKey !== '') ? ($vlCountByMother[$motherKey] ?? 0) : 0;
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(Row::fromValues(array_map('_plainText', [
         // Child
         $r['child_id'] ?? '',
         pmtctExportFormatDate($r['child_dob'] ?? null),
@@ -378,7 +378,7 @@ foreach ($db->rawQueryGenerator($eidSql) as $r) {
         // Link indicator
         $vlCount > 0 ? _translate('Yes') : _translate('No'),
         $vlCount,
-    ]));
+    ])));
 
     $rowCount++;
     if ($rowCount % 5000 === 0) {
@@ -452,7 +452,7 @@ foreach ($db->rawQueryGenerator($vlSql) as $r) {
     $patientName = trim(($r['patient_first_name'] ?? '') . ' ' . ($r['patient_last_name'] ?? ''));
     $motherKey = PmtctCascadeUtility::idKey($r['patient_art_no'] ?? '');
     $matchedEidCount = ($motherKey !== '') ? ($eidCountByMother[$motherKey] ?? 0) : 0;
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(Row::fromValues(array_map('_plainText', [
         $r['patient_art_no'] ?? '',
         $patientName,
         pmtctExportFormatDate($r['patient_dob'] ?? null),
@@ -472,7 +472,7 @@ foreach ($db->rawQueryGenerator($vlSql) as $r) {
         $r['vl_testing_lab'] ?? '',
         $r['vl_facility_name'] ?? '',
         $matchedEidCount,
-    ]));
+    ])));
 
     $rowCount++;
     if ($rowCount % 5000 === 0) {
@@ -559,7 +559,7 @@ $writeHistoryRows = static function (array $rows) use ($writer, $positiveChildre
             default => _translate('Unknown (no DOB)'),
         };
 
-        $writer->addRow(Row::fromValues([
+        $writer->addRow(Row::fromValues(array_map('_plainText', [
             $childId,
             pmtctExportFormatDate($r['child_dob'] ?? null),
             $r['child_gender'] ?? '',
@@ -576,7 +576,7 @@ $writeHistoryRows = static function (array $rows) use ($writer, $positiveChildre
             $atTest['result'] ?? '',
             pmtctExportFormatDate($atTest['date'] ?? null),
             $preBirthLabel,
-        ]));
+        ])));
     }
 };
 
