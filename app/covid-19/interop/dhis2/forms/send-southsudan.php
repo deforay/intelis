@@ -8,6 +8,7 @@ use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\OutputEscapeUtility;
 
 $usersService = ContainerRegistry::get(UsersService::class);
 $dhis2 = new Dhis2(DHIS2_URL, DHIS2_USER, DHIS2_PASSWORD);
@@ -80,6 +81,7 @@ $formResults = $db->rawQuery($query);
 $counter = 0;
 
 foreach ($formResults as $row) {
+  $row = OutputEscapeUtility::plainTextDeep($row);
 
   $db->where('covid19_id', $row['covid19_id']);
   $testResults = $db->get('covid19_tests');
@@ -147,6 +149,7 @@ foreach ($formResults as $row) {
   $eventDate = date("Y-m-d");
 
   foreach ($testResults as $testResult) {
+    $testResult = OutputEscapeUtility::plainTextDeep($testResult);
 
     $testName = $testTypes[$testResult['test_name']] ?? 'Others';
     $testPlatform = $testPlatforms[$testResult['testing_platform']] ?? 'Others';
