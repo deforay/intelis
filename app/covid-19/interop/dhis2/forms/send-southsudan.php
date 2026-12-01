@@ -89,15 +89,18 @@ $query = "SELECT
             WHERE source_of_request LIKE 'dhis2'
             AND result_status = 7
             AND result_sent_to_source NOT LIKE 'sent'
-            ORDER BY result_sent_to_source = 'failed',
-                IF(result_sent_to_source = 'failed', RAND(), 0),
-                covid19_id
+            " . Dhis2::sendQueueOrder('result_sent_to_source', 'covid19_id') . "
             LIMIT 100";
-// Results DHIS2 has not yet refused go first. Refused ones follow in random
-// order, so a batch of results DHIS2 keeps refusing cannot hold up the rest.
 
 $formResults = $db->rawQuery($query);
 $counter = 0;
+
+// A result that cannot be sent stays queued as 'failed' and is retried after
+// the results not yet tried, so it cannot hold up the rest of the queue.
+$markFailed = function (array $row) use ($db): void {
+    $db->whereEq('covid19_id', (int) $row['covid19_id']);
+    $db->update('form_covid19', ['result_sent_to_source' => 'failed']);
+};
 
 foreach ($formResults as $row) {
     $row = OutputEscapeUtility::plainTextDeep($row);
@@ -107,17 +110,21 @@ foreach ($formResults as $row) {
     $uniqueIdArray = explode("::", (string) $row['unique_id']);
     $trackedEntityInstance = $uniqueIdArray[1] ?? '';
     if ($trackedEntityInstance === '') {
+        $markFailed($row);
         continue;
     }
 
+    $facResult = null;
     if (!empty($row['facility_id'])) {
         $facQuery = "SELECT facility_id, facility_name, other_id from facility_details where facility_id = "
-            . $row['facility_id'];
+            . (int) $row['facility_id'];
         $facResult = $db->rawQueryOne($facQuery);
-        $orgUnitId = $facResult['other_id'];
-    } else {
+    }
+    if (empty($facResult)) {
+        $markFailed($row);
         continue;
     }
+    $orgUnitId = $facResult['other_id'];
 
     $approver = $usersService->getUserByID($row['result_approved_by'], 'user_name');
     $tester = $usersService->getUserByID($row['tested_by'], 'user_name');
@@ -250,18 +257,13 @@ foreach ($formResults as $row) {
 
 
 
-    $finalPayload['events'] = ($payload);
-  // echo "<br><br><pre>";
-  // var_dump($finalPayload);
-  // echo "</pre>";
     // Each event has a stable id, so a retry after a lost reply or a partial
     // import updates the events DHIS2 already holds instead of adding copies.
-    $postResponse = $dhis2->post("/api/33/events/", $finalPayload, ["importStrategy=CREATE_AND_UPDATE"]);
+    $postResponse = $dhis2->upsertEvents($payload);
     $response = !$postResponse instanceof Response ? null : (string) $postResponse->getBody();
     if (!Dhis2::eventImportSucceeded($postResponse)) {
         // Not confirmed by DHIS2: still unsent, so the next run tries again, after fresh results.
-        $db->whereEq('covid19_id', (int) $row['covid19_id']);
-        $db->update('form_covid19', ['result_sent_to_source' => 'failed']);
+        $markFailed($row);
         continue;
     }
   // echo "<br><br><pre>";
