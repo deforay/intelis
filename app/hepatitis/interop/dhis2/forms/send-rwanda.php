@@ -2,13 +2,14 @@
 
 // this file is included in /hepatitis/interop/dhis2/hepatitis-send.php
 use GuzzleHttp\Psr7\Response;
-use const SAMPLE_STATUS\ACCEPTED;
 use App\Interop\Dhis2;
 use App\Services\DatabaseService;
 use App\Services\HepatitisService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
+
+use const SAMPLE_STATUS\ACCEPTED;
 
 $dhis2 = new Dhis2(DHIS2_URL, DHIS2_USER, DHIS2_PASSWORD);
 
@@ -30,22 +31,34 @@ $query = "SELECT hep.*, fd.facility_name, fd.other_id
           AND hep.result_status = " . ACCEPTED . " LIMIT 100";
 $formResults = $db->rawQuery($query);
 $counter = 0;
+$response = null;
+$payload = [];
 
 $transactionId = MiscUtility::generateULID();
 $url = "/api/events";
 
 $processingErrors = [];
 
+if (!$dhis2->isAuthenticated()) {
+  // post() refuses to send without a login; nothing can be confirmed, so nothing is marked as sent.
+    $processingErrors[] = 'Could not log in to DHIS2';
+    $formResults = [];
+}
+
 $urlData = [];
 $receivedCounter = 0;
 foreach ($formResults as $row) {
-  $receivedCounter++;
-  $uniqueIdArray = explode("::", (string) $row['unique_id']);
-  $trackedEntityInstance = $uniqueIdArray[1];
+    $receivedCounter++;
+    $uniqueIdArray = explode("::", (string) $row['unique_id']);
+    $trackedEntityInstance = $uniqueIdArray[1] ?? '';
+    if ($trackedEntityInstance === '') {
+        $processingErrors[] = "{$row['sample_code']}: no DHIS2 tracked entity in unique id";
+        continue;
+    }
 
-  $programID = 'LEhPhsbgfFB';
-  $orgUnit = 'HsbgfFB';
-  $programStages = [
+    $programID = 'LEhPhsbgfFB';
+    $orgUnit = 'HsbgfFB';
+    $programStages = [
     'Screening' => 'ZBWBirHgmE6',
     'Lab Tests Request' => 'ODgOyrbLkvv',
     'Initial HBV VL' => 'KPBuhvFV5bK',
@@ -53,36 +66,38 @@ foreach ($formResults as $row) {
     'Follow up HBV VL' => 'WAyPhFAJLdv',
     'SVR12 HCV VL' => 'qiqz1esOFKV',
     'SVR12 HCV VL - Second Line' => 'PE0MBFfqSSF',
-  ];
+    ];
 
-  $pStage = empty($row['reason_for_vl_test']) ? 'KPBuhvFV5bK' : $programStages[$row['reason_for_vl_test']];
-
-  $urlData = [];
-  $urlData[] = "trackedEntityInstance=$trackedEntityInstance";
-  $urlData[] = "programStage=" . $pStage;
-  $urlData[] = "paging=false";
-
-  $dhis2Response = $dhis2->get($url, $urlData);
-  $dhis2Response = (string) $dhis2Response->getBody();
-
-  $dhis2Response = json_decode($dhis2Response, true);
-
-
-  $strategy = null;
-  $eventId = null;
-  $eventPayload = [];
-  $eventDate = date("Y-m-d");
-  $payload = [];
-
-
-  if (!empty($row['facility_id'])) {
+    if (empty($row['facility_id'])) {
+        continue;
+    }
     $orgUnitId = $row['other_id'];
-  } else {
-    continue;
-  }
+
+    if (!empty($row['reason_for_vl_test']) && !isset($programStages[$row['reason_for_vl_test']])) {
+        $processingErrors[] = "{$row['sample_code']}: unknown reason for test '{$row['reason_for_vl_test']}'";
+        continue;
+    }
+    $pStage = empty($row['reason_for_vl_test']) ? 'KPBuhvFV5bK' : $programStages[$row['reason_for_vl_test']];
+
+    $urlData = [];
+    $urlData[] = "trackedEntityInstance=$trackedEntityInstance";
+    $urlData[] = "programStage=" . $pStage;
+    $urlData[] = "paging=false";
+
+    $existingEvents = Dhis2::eventsFromLookup($dhis2->get($url, $urlData));
+    if ($existingEvents === null) {
+      // A failed lookup is not "no event yet": creating one now could duplicate it.
+        $processingErrors[] = "{$row['sample_code']}: DHIS2 event lookup failed";
+        continue;
+    }
+
+    $eventId = null;
+    $eventPayload = [];
+    $eventDate = date("Y-m-d");
+    $payload = [];
 
 
-  $programStagesVariables = [
+    $programStagesVariables = [
     'hbvResultInterpretaion' => 'rEWik190gIO',
     'hcvResultInterpretaion' => 'V3kCLddinTF',
     'sampleCollectionDate' => 'q0s6zXe4sI4',
@@ -98,147 +113,160 @@ foreach ($formResults as $row) {
     '2LsampleTestedDate' => 'V7j7aBS4Kju',
     '2LhcvResultInterpretaion' => 'RaBRk1Dw3fu',
     '2LlabResultHcvVlCount' => 'YxcAk32kPRJ'
-  ];
-
-
-  $dataValues = [];
-
-  $row['sample_code'] .= empty($row['remote_sample_code']) ? '' : '/' . $row['remote_sample_code'];
-
-  if ($row['reason_for_vl_test'] == 'Initial HBV VL') {
-    if (
-      !empty($row['hbv_vl_count']) &&
-      in_array(strtolower((string) $row['hbv_vl_count']), $hepatitisService->suppressedArray)
-    ) {
-      $row['hbv_vl_count'] = 10;
-    }
-
-    $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
-    $dataValues[$programStagesVariables['labResultHbvVlCount']] = $row['hbv_vl_count'];
-    $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
-    $dataValues[$programStagesVariables['hbvSampleId']] = $row['sample_code'];
-    $dataValues[$programStagesVariables['hbvResultInterpretaion']] = $interpretaion;
-  } elseif ($row['reason_for_vl_test'] == 'Initial HCV VL') {
-    if (
-      !empty($row['hcv_vl_count']) &&
-      in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
-    ) {
-      $row['hcv_vl_count'] = 10;
-    }
-
-    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
-    $dataValues[$programStagesVariables['labResultHcvVlCount']] = $row['hcv_vl_count'];
-    $dataValues[$programStagesVariables['dateHcvResultsAvailable']] = $row['sample_tested_datetime'];
-    $dataValues[$programStagesVariables['hcvSampleId']] = $row['sample_code'];
-    $dataValues[$programStagesVariables['hcvResultInterpretaion']] = $interpretaion;
-  } elseif ($row['reason_for_vl_test'] == 'Follow up HBV VL') {
-    if (
-      !empty($row['hbv_vl_count']) &&
-      in_array(strtolower((string) $row['hbv_vl_count']), $hepatitisService->suppressedArray)
-    ) {
-      $row['hbv_vl_count'] = 10;
-    }
-
-    $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
-
-    $dataValues[$programStagesVariables['followUpHbvVlCount']] = $row['hbv_vl_count'];
-    $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
-    $dataValues[$programStagesVariables['hbvSampleId']] = $row['sample_code'];
-    $dataValues[$programStagesVariables['hbvResultInterpretaion']] = $interpretaion;
-  } elseif ($row['reason_for_vl_test'] == 'SVR12 HCV VL') {
-    $interpretaion = "";
-    if (
-      !empty($row['hcv_vl_count']) &&
-      in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
-    ) {
-      $row['hcv_vl_count'] = 10;
-    }
-
-    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
-    $dataValues[$programStagesVariables['finalConfirmationHcvVlCount']] = $row['hcv_vl_count'];
-    $dataValues[$programStagesVariables['hcvResultInterpretaion']] = $interpretaion;
-    $dataValues[$programStagesVariables['sampleCollectionDate']] = $row['sample_collection_date'];
-    $dataValues[$programStagesVariables['sampleTestedDate']] = $row['sample_tested_datetime'];
-    $dataValues[$programStagesVariables['dateHcvResultsAvailable']] = $row['sample_tested_datetime'];
-    $dataValues[$programStagesVariables['hcvSampleId']] = $row['sample_code'];
-  } elseif ($row['reason_for_vl_test'] == 'SVR12 HCV VL - Second Line') {
-    $interpretaion = "";
-    $programID = 'LQUdgfzYQCt';
-    if (
-      !empty($row['hcv_vl_count']) &&
-      in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
-    ) {
-      $row['hcv_vl_count'] = 10;
-    }
-
-    $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
-    $dataValues[$programStagesVariables['2LlabResultHcvVlCount']] = $row['hcv_vl_count'];
-    $dataValues[$programStagesVariables['2LhcvResultInterpretaion']] = $interpretaion;
-    $dataValues[$programStagesVariables['2LsampleTestedDate']] = $row['sample_tested_datetime'];
-  }
-
-  if (empty($dhis2Response['events']) || count($dhis2Response['events']) == 0) {
-    $idGeneratorApi = $dhis2->get("/api/system/id?limit=1");
-    $idGeneratorApi = !$idGeneratorApi instanceof Response ? "" : (string) $idGeneratorApi->getBody();
-    $idResponse = (json_decode($idGeneratorApi, true));
-    $eventId = $idResponse['codes'][0];
-
-    $eventPayload = [
-      "event" => $eventId,
-      "eventDate" => $eventDate,
-      "program" => $programID,
-      "orgUnit" => $orgUnitId,
-      "programStage" => $pStage,
-      "status" => "COMPLETED",
-      "trackedEntityInstance" => $trackedEntityInstance,
-      "dataValues" => []
     ];
-    if ($dataValues !== []) {
-      $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
-      $payload = ($eventPayload);
-      $response = $dhis2->post("/api/33/events/", $payload);
-      $response = !$response instanceof Response ? null : (string) $response->getBody();
-    }
-  } else {
-    foreach ($dhis2Response['events'] as $eventPayload) {
-      if ($dataValues !== []) {
-        $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
-        $payload = ($eventPayload);
-        $urlParams = [];
-        $urlParams[] = "mergeMode=REPLACE";
-        $urlParams[] = "strategy=UPDATE";
-        $urlParams[] = "importStrategy=CREATE_AND_UPDATE";
-        $response = $dhis2->post("/api/33/events/", $payload, $urlParams);
-        $response = !$response instanceof Response ? null : (string) $response->getBody();
-      }
-    }
-  }
 
-  $updateData = [
+
+    $dataValues = [];
+
+    $row['sample_code'] .= empty($row['remote_sample_code']) ? '' : '/' . $row['remote_sample_code'];
+
+    if ($row['reason_for_vl_test'] == 'Initial HBV VL') {
+        if (
+            !empty($row['hbv_vl_count']) &&
+            in_array(strtolower((string) $row['hbv_vl_count']), $hepatitisService->suppressedArray)
+        ) {
+            $row['hbv_vl_count'] = 10;
+        }
+
+        $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
+        $dataValues[$programStagesVariables['labResultHbvVlCount']] = $row['hbv_vl_count'];
+        $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
+        $dataValues[$programStagesVariables['hbvSampleId']] = $row['sample_code'];
+        $dataValues[$programStagesVariables['hbvResultInterpretaion']] = $interpretaion;
+    } elseif ($row['reason_for_vl_test'] == 'Initial HCV VL') {
+        if (
+            !empty($row['hcv_vl_count']) &&
+            in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
+        ) {
+            $row['hcv_vl_count'] = 10;
+        }
+
+        $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
+        $dataValues[$programStagesVariables['labResultHcvVlCount']] = $row['hcv_vl_count'];
+        $dataValues[$programStagesVariables['dateHcvResultsAvailable']] = $row['sample_tested_datetime'];
+        $dataValues[$programStagesVariables['hcvSampleId']] = $row['sample_code'];
+        $dataValues[$programStagesVariables['hcvResultInterpretaion']] = $interpretaion;
+    } elseif ($row['reason_for_vl_test'] == 'Follow up HBV VL') {
+        if (
+            !empty($row['hbv_vl_count']) &&
+            in_array(strtolower((string) $row['hbv_vl_count']), $hepatitisService->suppressedArray)
+        ) {
+            $row['hbv_vl_count'] = 10;
+        }
+
+        $interpretaion = $hepatitisService->interpretVlCount($row['hbv_vl_count']);
+
+        $dataValues[$programStagesVariables['followUpHbvVlCount']] = $row['hbv_vl_count'];
+        $dataValues[$programStagesVariables['dateHbvResultsAvailable']] = $row['sample_tested_datetime'];
+        $dataValues[$programStagesVariables['hbvSampleId']] = $row['sample_code'];
+        $dataValues[$programStagesVariables['hbvResultInterpretaion']] = $interpretaion;
+    } elseif ($row['reason_for_vl_test'] == 'SVR12 HCV VL') {
+        $interpretaion = "";
+        if (
+            !empty($row['hcv_vl_count']) &&
+            in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
+        ) {
+            $row['hcv_vl_count'] = 10;
+        }
+
+        $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
+        $dataValues[$programStagesVariables['finalConfirmationHcvVlCount']] = $row['hcv_vl_count'];
+        $dataValues[$programStagesVariables['hcvResultInterpretaion']] = $interpretaion;
+        $dataValues[$programStagesVariables['sampleCollectionDate']] = $row['sample_collection_date'];
+        $dataValues[$programStagesVariables['sampleTestedDate']] = $row['sample_tested_datetime'];
+        $dataValues[$programStagesVariables['dateHcvResultsAvailable']] = $row['sample_tested_datetime'];
+        $dataValues[$programStagesVariables['hcvSampleId']] = $row['sample_code'];
+    } elseif ($row['reason_for_vl_test'] == 'SVR12 HCV VL - Second Line') {
+        $interpretaion = "";
+        $programID = 'LQUdgfzYQCt';
+        if (
+            !empty($row['hcv_vl_count']) &&
+            in_array(strtolower((string) $row['hcv_vl_count']), $hepatitisService->suppressedArray)
+        ) {
+            $row['hcv_vl_count'] = 10;
+        }
+
+        $interpretaion = $hepatitisService->interpretVlCount($row['hcv_vl_count']);
+        $dataValues[$programStagesVariables['2LlabResultHcvVlCount']] = $row['hcv_vl_count'];
+        $dataValues[$programStagesVariables['2LhcvResultInterpretaion']] = $interpretaion;
+        $dataValues[$programStagesVariables['2LsampleTestedDate']] = $row['sample_tested_datetime'];
+    }
+
+    if ($dataValues === []) {
+      // Nothing to send, so nothing DHIS2 could confirm.
+        $processingErrors[] = "{$row['sample_code']}: no result values to send";
+        continue;
+    }
+
+  // The row is marked as sent only when DHIS2 confirms every event it was sent.
+    $accepted = true;
+    if ($existingEvents === []) {
+        $idGeneratorApi = $dhis2->get("/api/system/id?limit=1");
+        $idGeneratorApi = !$idGeneratorApi instanceof Response ? "" : (string) $idGeneratorApi->getBody();
+        $idResponse = json_decode($idGeneratorApi, true);
+        $eventId = $idResponse['codes'][0] ?? null;
+
+        $eventPayload = [
+        "eventDate" => $eventDate,
+        "program" => $programID,
+        "orgUnit" => $orgUnitId,
+        "programStage" => $pStage,
+        "status" => "COMPLETED",
+        "trackedEntityInstance" => $trackedEntityInstance,
+        "dataValues" => []
+        ];
+        if (!empty($eventId)) {
+          // Without a reserved id DHIS2 assigns one itself.
+            $eventPayload = ["event" => $eventId] + $eventPayload;
+        }
+        $payload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
+        $postResponse = $dhis2->post("/api/33/events/", $payload);
+        $accepted = Dhis2::eventImportSucceeded($postResponse);
+        $response = !$postResponse instanceof Response ? null : (string) $postResponse->getBody();
+    } else {
+        $urlParams = [
+        "mergeMode=REPLACE",
+        "strategy=UPDATE",
+        "importStrategy=CREATE_AND_UPDATE",
+        ];
+        foreach ($existingEvents as $eventPayload) {
+            $payload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
+            $postResponse = $dhis2->post("/api/33/events/", $payload, $urlParams);
+            $accepted = Dhis2::eventImportSucceeded($postResponse) && $accepted;
+            $response = !$postResponse instanceof Response ? null : (string) $postResponse->getBody();
+        }
+    }
+
+    if (!$accepted) {
+        $processingErrors[] = "{$row['sample_code']}: DHIS2 did not accept the result";
+        continue;
+    }
+
+    $updateData = [
     'result_sent_to_source' => 'sent',
     'result_dispatched_datetime' => DateUtility::getCurrentDateTime(),
     'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime()
-  ];
-  $db->where('hepatitis_id', $row['hepatitis_id']);
-  $db->update('form_hepatitis', $updateData);
-  $counter++;
+    ];
+    $db->where('hepatitis_id', $row['hepatitis_id']);
+    $db->update('form_hepatitis', $updateData);
+    $counter++;
 
-  if ($db->getLastErrno() > 0) {
-    $processingErrors[] = $db->getLastError();
-  }
+    if ($db->getLastErrno() > 0) {
+        $processingErrors[] = $db->getLastError();
+    }
 }
 
 
 $general->addApiTracking(
-  $transactionId,
-  'intelis-system',
-  $counter,
-  $syncType,
-  'hepatitis',
-  $dhis2->getCurrentRequestUrl(),
-  $payload,
-  $response,
-  'json'
+    $transactionId,
+    'intelis-system',
+    $counter,
+    $syncType,
+    'hepatitis',
+    $dhis2->getCurrentRequestUrl(),
+    $payload,
+    $response,
+    'json'
 );
 
 echo json_encode([

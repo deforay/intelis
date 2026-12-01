@@ -47,8 +47,21 @@ $eventsDataElementMapping = [
 ];
 
 $sampleRejection = ['yes' => 'Rejected/Recollect', 'no' => 'Accepted'];
-$testTypes = ['GeneXpert' => 'GeneXpert', 'Real Time RT-PCR' => 'RT-PCR', 'RDT-Antibody' => 'Antigen RDT', 'RDT-Antigen' => 'Antibody RDT'];
-$testPlatforms = ['Abbott d/m/y' => 'Abbott m2000 System', 'Abbott m/d/y' => 'Abbott m2000 System', 'Abbott' => 'Abbott m2000 System', 'ABI7500' => 'ABI7500 System', 'BioRad PCR' => 'BioRad PCR System', 'GeneXpert' => 'GeneXpert System', 'Rotor Gene' => 'Rotor Gene PCR System'];
+$testTypes = [
+    'GeneXpert' => 'GeneXpert',
+    'Real Time RT-PCR' => 'RT-PCR',
+    'RDT-Antibody' => 'Antigen RDT',
+    'RDT-Antigen' => 'Antibody RDT',
+];
+$testPlatforms = [
+    'Abbott d/m/y' => 'Abbott m2000 System',
+    'Abbott m/d/y' => 'Abbott m2000 System',
+    'Abbott' => 'Abbott m2000 System',
+    'ABI7500' => 'ABI7500 System',
+    'BioRad PCR' => 'BioRad PCR System',
+    'GeneXpert' => 'GeneXpert System',
+    'Rotor Gene' => 'Rotor Gene PCR System',
+];
 
 //get facility map id
 $query = "SELECT
@@ -81,43 +94,49 @@ $formResults = $db->rawQuery($query);
 $counter = 0;
 
 foreach ($formResults as $row) {
-  $row = OutputEscapeUtility::plainTextDeep($row);
+    $row = OutputEscapeUtility::plainTextDeep($row);
+    $db->where('covid19_id', $row['covid19_id']);
+    $testResults = $db->get('covid19_tests');
 
-  $db->where('covid19_id', $row['covid19_id']);
-  $testResults = $db->get('covid19_tests');
+    $uniqueIdArray = explode("::", (string) $row['unique_id']);
+    $trackedEntityInstance = $uniqueIdArray[1];
 
-  $uniqueIdArray = explode("::", (string) $row['unique_id']);
-  $trackedEntityInstance = $uniqueIdArray[1];
+    if (!empty($row['facility_id'])) {
+        $facQuery = "SELECT facility_id, facility_name, other_id from facility_details where facility_id = "
+            . $row['facility_id'];
+        $facResult = $db->rawQueryOne($facQuery);
+        $orgUnitId = $facResult['other_id'];
+    } else {
+        continue;
+    }
 
-  if (!empty($row['facility_id'])) {
-    $facQuery = "SELECT facility_id, facility_name, other_id from facility_details where facility_id = " . $row['facility_id'];
-    $facResult = $db->rawQueryOne($facQuery);
-    $orgUnitId = $facResult['other_id'];
-  } else {
-    continue;
-  }
-
-  $approver = $usersService->getUserByID($row['result_approved_by'], 'user_name');
-  $tester = $usersService->getUserByID($row['tested_by'], 'user_name');
-  $labTechnician = $usersService->getUserByID($row['lab_technician'], 'user_name');
+    $approver = $usersService->getUserByID($row['result_approved_by'], 'user_name');
+    $tester = $usersService->getUserByID($row['tested_by'], 'user_name');
+    $labTechnician = $usersService->getUserByID($row['lab_technician'], 'user_name');
 
 
 
   // LAB RECEPTION
-  $eventId = null;
-  $eventPayload = [];
-  $eventDate = date("Y-m-d");
-  $payload = [];
+    $eventId = null;
+    $eventPayload = [];
+    $eventDate = date("Y-m-d");
+    $payload = [];
 
 
-  $dataValues = ['f48odhAyNtd' => isset($row['remote_sample_code']) ? $row['sample_code'] : $row['remote_sample_code'], 'lHekjJANaNi' => $row['sample_received_at_lab_datetime'], 'P61FWjSAjjA' => ($row['sample_condition']), 'LbIwAbaSV6r' => $sampleRejection[$row['is_sample_rejected']], 'GeR4aHFlc1O' => $labTechnician['user_name']];
+    $dataValues = [
+        'f48odhAyNtd' => isset($row['remote_sample_code']) ? $row['sample_code'] : $row['remote_sample_code'],
+        'lHekjJANaNi' => $row['sample_received_at_lab_datetime'],
+        'P61FWjSAjjA' => ($row['sample_condition']),
+        'LbIwAbaSV6r' => $sampleRejection[$row['is_sample_rejected']],
+        'GeR4aHFlc1O' => $labTechnician['user_name'],
+    ];
 
 
-  if ($row['is_sample_rejected'] == 'yes') {
-    $db->where("rejection_reason_id", $row['reason_for_sample_rejection']);
-    $rejectionReason = $db->getOne("r_covid19_sample_rejection_reasons");
-    $dataValues[$rejectionReason['rejection_reason_code']] = "true";
-  }
+    if ($row['is_sample_rejected'] == 'yes') {
+        $db->where("rejection_reason_id", $row['reason_for_sample_rejection']);
+        $rejectionReason = $db->getOne("r_covid19_sample_rejection_reasons");
+        $dataValues[$rejectionReason['rejection_reason_code']] = "true";
+    }
 
   // $idGeneratorApi = $dhis2->get("/api/system/id.json");
   // $idResponse = (json_decode($idGeneratorApi, true));
@@ -125,7 +144,7 @@ foreach ($formResults as $row) {
 
   // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
-  $eventPayload = [
+    $eventPayload = [
       //"event" => $eventId,
       "eventDate" => date("Y-m-d"),
       "program" => "uYjxkTbwRNf",
@@ -134,27 +153,26 @@ foreach ($formResults as $row) {
       "status" => "ACTIVE",
       "trackedEntityInstance" => $trackedEntityInstance,
       "dataValues" => [],
-  ];
+    ];
 
 
-  if ($dataValues !== []) {
-    $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
-    $payload[] = $eventPayload;
-  }
+    if ($dataValues !== []) {
+        $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
+        $payload[] = $eventPayload;
+    }
 
 
   //Updating Test Results
-  $eventId = null;
-  $eventPayload = [];
-  $eventDate = date("Y-m-d");
+    $eventId = null;
+    $eventPayload = [];
+    $eventDate = date("Y-m-d");
 
-  foreach ($testResults as $testResult) {
-    $testResult = OutputEscapeUtility::plainTextDeep($testResult);
+    foreach ($testResults as $testResult) {
+        $testResult = OutputEscapeUtility::plainTextDeep($testResult);
+        $testName = $testTypes[$testResult['test_name']] ?? 'Others';
+        $testPlatform = $testPlatforms[$testResult['testing_platform']] ?? 'Others';
 
-    $testName = $testTypes[$testResult['test_name']] ?? 'Others';
-    $testPlatform = $testPlatforms[$testResult['testing_platform']] ?? 'Others';
-
-    $dataValues = [
+        $dataValues = [
         //'f48odhAyNtd' => !isset($row['remote_sample_code']) ? $row['remote_sample_code'] : $row['sample_code'],
         'b4PEeF4OOwc' => $testName,
         'w9R4l7O9Sau' => $testPlatform,
@@ -162,15 +180,15 @@ foreach ($formResults as $row) {
         'ovY6E8BSdto' => ($testResult['result']),
         'mJFhS108OdO' => $approver['user_name'],
         'S0dl5jidUnW' => $tester['user_name'],
-    ];
+        ];
 
-    // $idGeneratorApi = $dhis2->get("/api/system/id.json");
-    // $idResponse = (json_decode($idGeneratorApi, true));
-    // $eventId = $idResponse['codes'][0];
+      // $idGeneratorApi = $dhis2->get("/api/system/id.json");
+      // $idResponse = (json_decode($idGeneratorApi, true));
+      // $eventId = $idResponse['codes'][0];
 
-    // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
+      // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
-    $eventPayload = [
+        $eventPayload = [
         //"event" => $eventId,
         "eventDate" => date("Y-m-d"),
         "program" => "uYjxkTbwRNf",
@@ -179,22 +197,22 @@ foreach ($formResults as $row) {
         "status" => "ACTIVE",
         "trackedEntityInstance" => $trackedEntityInstance,
         "dataValues" => [],
-    ];
-    if ($dataValues !== []) {
-      $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
-      $payload[] = $eventPayload;
+        ];
+        if ($dataValues !== []) {
+            $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
+            $payload[] = $eventPayload;
+        }
     }
-  }
 
 
 
   // Final Result
-  $eventId = null;
-  $eventPayload = [];
-  $eventDate = date("Y-m-d");
+    $eventId = null;
+    $eventPayload = [];
+    $eventDate = date("Y-m-d");
 
 
-  $dataValues = ['ovY6E8BSdto' => ($row['result'])];
+    $dataValues = ['ovY6E8BSdto' => ($row['result'])];
 
   // $idGeneratorApi = $dhis2->get("/api/system/id.json");
   // $idResponse = (json_decode($idGeneratorApi, true));
@@ -202,7 +220,7 @@ foreach ($formResults as $row) {
 
   // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
-  $eventPayload = [
+    $eventPayload = [
       //"event" => $eventId,
       "eventDate" => date("Y-m-d"),
       "program" => "uYjxkTbwRNf",
@@ -211,31 +229,39 @@ foreach ($formResults as $row) {
       "status" => "ACTIVE",
       "trackedEntityInstance" => $trackedEntityInstance,
       "dataValues" => [],
-  ];
+    ];
 
 
-  if ($dataValues !== []) {
-    $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
-    $payload[] = $eventPayload;
-  }
+    if ($dataValues !== []) {
+        $eventPayload = $dhis2->addDataValuesToEventPayload($eventPayload, $dataValues);
+        $payload[] = $eventPayload;
+    }
 
 
 
-  $finalPayload['events'] = ($payload);
+    $finalPayload['events'] = ($payload);
   // echo "<br><br><pre>";
   // var_dump($finalPayload);
   // echo "</pre>";
-  $response = $dhis2->post("/api/33/events/", $finalPayload);
-  $response = !$response instanceof Response ? null : (string) $response->getBody();
+    $postResponse = $dhis2->post("/api/33/events/", $finalPayload);
+    $response = !$postResponse instanceof Response ? null : (string) $postResponse->getBody();
+    if (!Dhis2::eventImportSucceeded($postResponse)) {
+      // Not confirmed by DHIS2: leave the row unsent so the next run tries again.
+        continue;
+    }
   // echo "<br><br><pre>";
   // var_dump($response);
   // echo "</pre>";
 
 
-  $updateData = ['result_sent_to_source' => 'sent', 'result_dispatched_datetime' => DateUtility::getCurrentDateTime(), 'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime()];
-  $db->where('covid19_id', $row['covid19_id']);
-  $db->update('form_covid19', $updateData);
-  $counter++;
+    $updateData = [
+        'result_sent_to_source' => 'sent',
+        'result_dispatched_datetime' => DateUtility::getCurrentDateTime(),
+        'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime(),
+    ];
+    $db->where('covid19_id', $row['covid19_id']);
+    $db->update('form_covid19', $updateData);
+    $counter++;
 }
 
 

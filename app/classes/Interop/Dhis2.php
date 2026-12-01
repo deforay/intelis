@@ -4,259 +4,341 @@ namespace App\Interop;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
 use App\Utilities\LoggerUtility;
 use GuzzleHttp\Exception\GuzzleException;
 
 class Dhis2
 {
-	private const string DEFAULT_CONTENT_TYPE = 'application/json';
-	private readonly Client $httpClient;
-	private bool $authenticated = false;
+    private const string DEFAULT_CONTENT_TYPE = 'application/json';
+    private readonly Client $httpClient;
+    private bool $authenticated = false;
 
-	public function __construct(public string $currentRequestUrl, string $username, string $password, private string $contentType = self::DEFAULT_CONTENT_TYPE)
-	{
-		$this->httpClient = new Client([
-			'base_uri' => rtrim($this->currentRequestUrl, '/'),
-			'auth' => [$username, $password],
-			'headers' => ['Content-Type' => $this->contentType]
-		]);
+    public function __construct(
+        public string $currentRequestUrl,
+        string $username,
+        string $password,
+        private string $contentType = self::DEFAULT_CONTENT_TYPE
+    ) {
+        $this->httpClient = new Client([
+            'base_uri' => rtrim($this->currentRequestUrl, '/'),
+            'auth' => [$username, $password],
+            'headers' => ['Content-Type' => $this->contentType]
+        ]);
 
-		try {
-			$response = $this->httpClient->get('/api/33/system/ping');
-			$this->authenticated = $response->getStatusCode() === 200;
-		} catch (GuzzleException) {
-			$this->authenticated = false;
-		}
-	}
+        try {
+            $response = $this->httpClient->get('/api/33/system/ping');
+            $this->authenticated = $response->getStatusCode() === 200;
+        } catch (GuzzleException) {
+            $this->authenticated = false;
+        }
+    }
 
-	public function isAuthenticated(): bool
-	{
-		return $this->authenticated;
-	}
+    public function isAuthenticated(): bool
+    {
+        return $this->authenticated;
+    }
 
-	public function setContentType(string $contentType): void
-	{
-		$this->contentType = $contentType;
-	}
+    public function setContentType(string $contentType): void
+    {
+        $this->contentType = $contentType;
+    }
 
-	public function getContentType(): string
-	{
-		return $this->contentType;
-	}
-
-
-	// Returns all orgs if $orgUnitID is not specified
-	public function getOrgUnits($orgUnitID = null): false|Response|null
-	{
-		if (!$this->isAuthenticated()) {
-      return false;
-  }
-
-		$urlParams[] = "paging=false";
-
-		$path = $orgUnitID == null ? "/api/organisationUnits" : "/api/organisationUnits/" . $orgUnitID;
+    public function getContentType(): string
+    {
+        return $this->contentType;
+    }
 
 
-		return $this->get($path, $urlParams);
-	}
+    // Returns all orgs if $orgUnitID is not specified
+    public function getOrgUnits($orgUnitID = null): false|Response|null
+    {
+        if (!$this->isAuthenticated()) {
+            return false;
+        }
 
-	// Returns all programs if programId is not specified
-	public function getPrograms($orgUnitID, $programId = null): false|Response|null
-	{
-		if (!$this->isAuthenticated() || empty($orgUnitID)) {
-      return false;
-  }
+        $urlParams[] = "paging=false";
 
-		$urlParams[] = "paging=false";
-
-		if ($programId == null) {
-			$urlParams[] = "fields=programs[:all]";
-			$path = "/api/organisationUnits/$orgUnitID";
-		} else {
-			$path = "/api/$orgUnitID/programs/$programId";
-		}
-
-		return $this->get($path, $urlParams);
-	}
-
-	//Get all data sets for specified orgUnit
-	public function getDataSets($orgUnitID, $dataSetId = ""): false|Response|null
-	{
-
-		if (!$this->isAuthenticated() || empty($orgUnitID)) {
-      return false;
-  }
+        $path = $orgUnitID == null ? "/api/organisationUnits" : "/api/organisationUnits/" . $orgUnitID;
 
 
-		$urlParams[] = "paging=false";
+        return $this->get($path, $urlParams);
+    }
 
-		if ($dataSetId == null) {
-			$urlParams[] = "fields=dataSets[:all]";
-			$path = "/api/organisationUnits/$orgUnitID";
-		} else {
-			$path = "/api/$orgUnitID/dataSets/$dataSetId";
-		}
+    // Returns all programs if programId is not specified
+    public function getPrograms($orgUnitID, $programId = null): false|Response|null
+    {
+        if (!$this->isAuthenticated() || empty($orgUnitID)) {
+            return false;
+        }
 
-		return $this->get($path, $urlParams);
-	}
+        $urlParams[] = "paging=false";
 
-	//Get all data set elements for specified data set
-	public function getDataElements(?string $dataSetID): false|Response|null
-	{
+        if ($programId == null) {
+            $urlParams[] = "fields=programs[:all]";
+            $path = "/api/organisationUnits/$orgUnitID";
+        } else {
+            $path = "/api/$orgUnitID/programs/$programId";
+        }
 
-		if (!$this->isAuthenticated() || ($dataSetID === null || $dataSetID === '' || $dataSetID === '0')) {
-      return false;
-  }
+        return $this->get($path, $urlParams);
+    }
 
-		$urlParams[] = "paging=false";
-		$urlParams[] = "filter=dataSetElements.dataSet.id:eq:" . $dataSetID;
-		$path = "/api/dataElements";
+    //Get all data sets for specified orgUnit
+    public function getDataSets($orgUnitID, $dataSetId = ""): false|Response|null
+    {
 
-		return $this->get($path, $urlParams);
-	}
-
-	public function getCurrentRequestUrl(): string
-	{
-		return $this->currentRequestUrl;
-	}
-
-	//Get all data set elements combo for specified data set element
-	public function getDataElementsCombo($dataElementID): false|Response|null
-	{
-
-		if (!$this->isAuthenticated() || empty($dataElementID)) {
-			return false;
-		}
-
-		$urlParams[] = "paging=false";
-		$urlParams[] = "fields=categoryCombo[:all,categoryOptionCombos[:all]]";
-		$path = "/api/dataElements/$dataElementID";
-
-		return $this->get($path, $urlParams);
-	}
-
-	public function sendDataValueSets($orgUnitId, $dataSetId, $period, $completeDate, $dataValues): ?Response
-	{
-
-		if (!empty($orgUnitId)) {
-			$data['orgUnit'] = $orgUnitId;
-		}
-		if (!empty($dataSetId)) {
-			$data['dataSet'] = $dataSetId;
-		}
-		if (!empty($completeDate)) {
-			$data['completeDate'] = $completeDate;
-		}
-		if (!empty($period)) {
-			$data['period'] = $period;
-		}
-
-		$data['dataValues'] = $dataValues;
-
-		return $this->post("/api/dataValueSets", $data);
-	}
+        if (!$this->isAuthenticated() || empty($orgUnitID)) {
+            return false;
+        }
 
 
-	// Get data value sets from Dhis2
-	public function getDataValueSets($orgUnitId, $dataSetId, $period = null, $startDate = null, $endDate = null): false|Response|null
-	{
+        $urlParams[] = "paging=false";
 
-		if (empty($orgUnitId) || empty($dataSetId)) {
-			return false;
-		}
+        if ($dataSetId == null) {
+            $urlParams[] = "fields=dataSets[:all]";
+            $path = "/api/organisationUnits/$orgUnitID";
+        } else {
+            $path = "/api/$orgUnitID/dataSets/$dataSetId";
+        }
 
-		$urlParams[] = "dataSet=$dataSetId";
-		$urlParams[] = "orgUnit=$orgUnitId";
+        return $this->get($path, $urlParams);
+    }
 
-		if (!empty($startDate) && !empty($endDate)) {
-      $urlParams[] = "startDate=$startDate";
-      $urlParams[] = "endDate=$endDate";
-  } elseif (!empty($period)) {
-      $urlParams[] = "period=$period";
-  } else {
-			// Either period or startDate/endDate need to be present
-			return false;
-		}
+    //Get all data set elements for specified data set
+    public function getDataElements(?string $dataSetID): false|Response|null
+    {
 
-		return $this->get("/api/dataValueSets", $urlParams);
-	}
+        if (!$this->isAuthenticated() || ($dataSetID === null || $dataSetID === '' || $dataSetID === '0')) {
+            return false;
+        }
 
-	// Send GET request to DHIS2
-	public function get(string $path, array $urlParams = []): ?Response
-	{
-		$queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+        $urlParams[] = "paging=false";
+        $urlParams[] = "filter=dataSetElements.dataSet.id:eq:" . $dataSetID;
+        $path = "/api/dataElements";
 
-		try {
-			return $this->httpClient->get($this->currentRequestUrl . $path . $queryString);
-		} catch (GuzzleException $e) {
-			LoggerUtility::logError($e->getMessage(), [
-				'url' => $this->currentRequestUrl . $path . $queryString
-			]);
-			return null;
-		}
-	}
+        return $this->get($path, $urlParams);
+    }
 
-	// Send POST request to DHIS2
-	public function post(string $path, array $data, array $urlParams = []): ?Response
-	{
-		if (!$this->isAuthenticated()) {
-			return null;
-		}
+    public function getCurrentRequestUrl(): string
+    {
+        return $this->currentRequestUrl;
+    }
 
-		$queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+    //Get all data set elements combo for specified data set element
+    public function getDataElementsCombo($dataElementID): false|Response|null
+    {
 
-		try {
-			return $this->httpClient->post($this->currentRequestUrl . $path . $queryString, [
-				'json' => $data
-			]);
-		} catch (GuzzleException $e) {
-			LoggerUtility::logError($e->getMessage(), [
-				'url' => $this->currentRequestUrl . $path . $queryString,
-				'data' => $data
-			]);
-			return null;
-		}
-	}
+        if (!$this->isAuthenticated() || empty($dataElementID)) {
+            return false;
+        }
 
-	// Send PUT request to DHIS2
-	public function put(string $path, array $data, array $urlParams = []): ?Response
-	{
-		if (!$this->isAuthenticated()) {
-			return null;
-		}
+        $urlParams[] = "paging=false";
+        $urlParams[] = "fields=categoryCombo[:all,categoryOptionCombos[:all]]";
+        $path = "/api/dataElements/$dataElementID";
 
-		$queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+        return $this->get($path, $urlParams);
+    }
 
-		try {
-			return $this->httpClient->put($path . $queryString, [
-				'json' => $data
-			]);
-		} catch (GuzzleException $e) {
-			LoggerUtility::logError($e->getMessage(), [
-				'url' => $this->currentRequestUrl . $path . $queryString,
-				'data' => $data
-			]);
-			return null;
-		}
-	}
+    public function sendDataValueSets($orgUnitId, $dataSetId, $period, $completeDate, $dataValues): ?Response
+    {
 
-	public function addDataValuesToEventPayload($eventPayload, $inputArray)
-	{
+        if (!empty($orgUnitId)) {
+            $data['orgUnit'] = $orgUnitId;
+        }
+        if (!empty($dataSetId)) {
+            $data['dataSet'] = $dataSetId;
+        }
+        if (!empty($completeDate)) {
+            $data['completeDate'] = $completeDate;
+        }
+        if (!empty($period)) {
+            $data['period'] = $period;
+        }
 
-		$dataValues = [];
-		if (empty($inputArray)) {
-			return $eventPayload;
-		}
-		foreach ($inputArray as $name => $value) {
-			$dataValues[] = ["dataElement" => $name, "value" => $value, "providedElsewhere" => false];
-		}
+        $data['dataValues'] = $dataValues;
 
-		if (!empty($eventPayload['dataValues'])) {
-			$eventPayload['dataValues'] = array_merge($eventPayload['dataValues'], $dataValues);
-		} else {
-			$eventPayload['dataValues'] = $dataValues;
-		}
+        return $this->post("/api/dataValueSets", $data);
+    }
 
-		return $eventPayload;
-	}
+
+    // Get data value sets from Dhis2
+    public function getDataValueSets(
+        $orgUnitId,
+        $dataSetId,
+        $period = null,
+        $startDate = null,
+        $endDate = null
+    ): false|Response|null {
+
+        if (empty($orgUnitId) || empty($dataSetId)) {
+            return false;
+        }
+
+        $urlParams[] = "dataSet=$dataSetId";
+        $urlParams[] = "orgUnit=$orgUnitId";
+
+        if (!empty($startDate) && !empty($endDate)) {
+            $urlParams[] = "startDate=$startDate";
+            $urlParams[] = "endDate=$endDate";
+        } elseif (!empty($period)) {
+            $urlParams[] = "period=$period";
+        } else {
+            // Either period or startDate/endDate need to be present
+            return false;
+        }
+
+        return $this->get("/api/dataValueSets", $urlParams);
+    }
+
+    // Send GET request to DHIS2
+    public function get(string $path, array $urlParams = []): ?Response
+    {
+        $queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+
+        try {
+            return $this->httpClient->get($this->currentRequestUrl . $path . $queryString);
+        } catch (GuzzleException $e) {
+            LoggerUtility::logError($e->getMessage(), [
+                'url' => $this->currentRequestUrl . $path . $queryString
+            ]);
+            return null;
+        }
+    }
+
+    // Send POST request to DHIS2
+    public function post(string $path, array $data, array $urlParams = []): ?Response
+    {
+        if (!$this->isAuthenticated()) {
+            return null;
+        }
+
+        $queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+
+        try {
+            return $this->httpClient->post($this->currentRequestUrl . $path . $queryString, [
+                'json' => $data
+            ]);
+        } catch (GuzzleException $e) {
+            LoggerUtility::logError($e->getMessage(), [
+                'url' => $this->currentRequestUrl . $path . $queryString,
+                'data' => $data
+            ]);
+            return null;
+        }
+    }
+
+    // Send PUT request to DHIS2
+    public function put(string $path, array $data, array $urlParams = []): ?Response
+    {
+        if (!$this->isAuthenticated()) {
+            return null;
+        }
+
+        $queryString = $urlParams === [] ? '' : '?' . implode('&', $urlParams);
+
+        try {
+            return $this->httpClient->put($path . $queryString, [
+                'json' => $data
+            ]);
+        } catch (GuzzleException $e) {
+            LoggerUtility::logError($e->getMessage(), [
+                'url' => $this->currentRequestUrl . $path . $queryString,
+                'data' => $data
+            ]);
+            return null;
+        }
+    }
+
+    /**
+     * The events a lookup on /api/events found, or null when the reply cannot
+     * be trusted: no reply, an error status, a body that is not JSON, or a body
+     * with no "events" list. An empty array means DHIS2 answered and has no
+     * event yet. Callers must not treat null as "no event", or they create a
+     * second event for a result DHIS2 already holds.
+     *
+     * @return array<int, array<string, mixed>>|null
+     */
+    public static function eventsFromLookup(?ResponseInterface $response): ?array
+    {
+        if (!self::isSuccessStatus($response)) {
+            return null;
+        }
+
+        $body = json_decode((string) $response->getBody(), true);
+        if (!is_array($body) || !isset($body['events']) || !is_array($body['events'])) {
+            return null;
+        }
+
+        return array_values(array_filter($body['events'], is_array(...)));
+    }
+
+    /**
+     * True only when DHIS2 confirms it stored the event: a 2xx reply whose
+     * import summary says SUCCESS, with at least one event imported or updated
+     * and none ignored. No reply, an error status, a WARNING or ERROR summary,
+     * or a body that cannot be read all return false, so the result is sent
+     * again on the next run instead of being marked as sent.
+     */
+    public static function eventImportSucceeded(?ResponseInterface $response): bool
+    {
+        if (!self::isSuccessStatus($response)) {
+            return false;
+        }
+
+        $body = json_decode((string) $response->getBody(), true);
+        if (!is_array($body)) {
+            return false;
+        }
+
+        // DHIS2 wraps the summary in a WebMessage ("response"); accept a bare one too.
+        $summary = isset($body['response']) && is_array($body['response']) ? $body['response'] : $body;
+        if (($summary['status'] ?? null) !== 'SUCCESS') {
+            return false;
+        }
+
+        // ImportSummaries carries the counts at its top level; a single ImportSummary under importCount.
+        $counts = isset($summary['importCount']) && is_array($summary['importCount'])
+            ? $summary['importCount']
+            : $summary;
+        $stored = (int) ($counts['imported'] ?? 0) + (int) ($counts['updated'] ?? 0);
+        if ($stored < 1 || (int) ($counts['ignored'] ?? 0) > 0) {
+            return false;
+        }
+
+        foreach ($summary['importSummaries'] ?? [] as $eventSummary) {
+            if (!is_array($eventSummary) || ($eventSummary['status'] ?? null) !== 'SUCCESS') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function isSuccessStatus(?ResponseInterface $response): bool
+    {
+        return $response instanceof ResponseInterface
+            && $response->getStatusCode() >= 200
+            && $response->getStatusCode() < 300;
+    }
+
+    public function addDataValuesToEventPayload($eventPayload, $inputArray)
+    {
+
+        $dataValues = [];
+        if (empty($inputArray)) {
+            return $eventPayload;
+        }
+        foreach ($inputArray as $name => $value) {
+            $dataValues[] = ["dataElement" => $name, "value" => $value, "providedElsewhere" => false];
+        }
+
+        if (!empty($eventPayload['dataValues'])) {
+            $eventPayload['dataValues'] = array_merge($eventPayload['dataValues'], $dataValues);
+        } else {
+            $eventPayload['dataValues'] = $dataValues;
+        }
+
+        return $eventPayload;
+    }
 }
