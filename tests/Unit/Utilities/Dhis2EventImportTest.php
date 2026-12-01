@@ -97,6 +97,38 @@ final class Dhis2EventImportTest extends TestCase
         $this->assertSame($expected, Dhis2::eventImportSucceeded($reply));
     }
 
+    public function testStableUidIsAValidDhis2Uid(): void
+    {
+        $seeds = ['dhis2::abc|QaAb8G10EKp', '', 'x', str_repeat('long seed ', 50)];
+        for ($i = 0; $i < 500; $i++) {
+            $seeds[] = "dhis2::tei$i|stage";
+        }
+        foreach ($seeds as $seed) {
+            $this->assertMatchesRegularExpression('/^[a-zA-Z][a-zA-Z0-9]{10}$/', Dhis2::stableUid($seed));
+        }
+    }
+
+    public function testRetryOfTheSameEventGetsTheSameUid(): void
+    {
+        $this->assertSame(
+            Dhis2::stableUid('dhis2::tei1|QaAb8G10EKp'),
+            Dhis2::stableUid('dhis2::tei1|QaAb8G10EKp')
+        );
+    }
+
+    public function testDifferentEventsGetDifferentUids(): void
+    {
+        $seeds = [
+            'dhis2::tei1|QaAb8G10EKp',
+            'dhis2::tei2|QaAb8G10EKp',
+            'dhis2::tei1|stageB|1',
+            'dhis2::tei1|stageB|2',
+        ];
+        $uids = array_map(Dhis2::stableUid(...), $seeds);
+
+        $this->assertCount(count($seeds), array_unique($uids));
+    }
+
     public function testLookupWithNoEventsIsAnEmptyList(): void
     {
         $this->assertSame([], Dhis2::eventsFromLookup(new Response(200, [], '{"events":[]}')));
