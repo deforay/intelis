@@ -29,6 +29,25 @@ final class HepatitisServiceInterpretVlCountTest extends TestCase
         yield 'empty' => ['', ''];
         yield 'no number' => ['Invalid', ''];
         yield 'what the send turns a suppressed value into' => [10, 'Not Detected'];
+
+        // Forms stored in the Rwanda data.
+        yield 'unit, upper case' => ['61100 IU/ML', 'Detected'];
+        yield 'exponent with unit' => ['6.23E+4 IU/ML', 'Detected'];
+        yield 'unit with no space' => ['582IU/mL', 'Detected'];
+        yield 'words before the count' => ['hbv detected 164 iu/ml', 'Detected'];
+        yield 'log value in brackets, no space' => ['185IU/ml(log2.27)', 'Detected'];
+        yield 'words, unit and log value' => ['HBV DETECTED 670 IU/mL (log 2.83)', 'Detected'];
+        yield 'unsigned exponent with unit and log' => ['1.38E05IU/ML(LOG5.14)', 'Detected'];
+        yield 'French unit, below 20' => ['15ui/ml', 'Not Detected'];
+        yield 'HTML-encoded below a limit' => ['&lt;10 IU/ML', 'Not Detected'];
+        yield 'below 20 with unit' => ['<20 IU/mL', 'Not Detected'];
+        yield 'virus name and not detected' => ['HCV NOT DETECTED', 'Not Detected'];
+        yield 'TND' => ['TND', 'Not Detected'];
+        yield 'Error' => ['Error', ''];
+        yield 'Failed' => ['Failed', ''];
+        yield 'Invalid, any case' => ['INVALID', ''];
+        yield 'not detected next to a high count' => ['not detected 5000 iu/ml', ''];
+        yield 'words after the count' => ['5000 iu/ml detected', 'Detected'];
     }
 
     #[DataProvider('counts')]
