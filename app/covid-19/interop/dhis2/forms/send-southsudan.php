@@ -88,18 +88,27 @@ $query = "SELECT
             FROM form_covid19
             WHERE source_of_request LIKE 'dhis2'
             AND result_status = 7
-            AND result_sent_to_source NOT LIKE 'sent' LIMIT 100";
+            AND result_sent_to_source NOT LIKE 'sent'
+            ORDER BY result_sent_to_source = 'failed',
+                IF(result_sent_to_source = 'failed', RAND(), 0),
+                covid19_id
+            LIMIT 100";
+// Results DHIS2 has not yet refused go first. Refused ones follow in random
+// order, so a batch of results DHIS2 keeps refusing cannot hold up the rest.
 
 $formResults = $db->rawQuery($query);
 $counter = 0;
 
 foreach ($formResults as $row) {
     $row = OutputEscapeUtility::plainTextDeep($row);
-    $db->where('covid19_id', $row['covid19_id']);
+    $db->whereEq('covid19_id', (int) $row['covid19_id']);
     $testResults = $db->get('covid19_tests');
 
     $uniqueIdArray = explode("::", (string) $row['unique_id']);
-    $trackedEntityInstance = $uniqueIdArray[1];
+    $trackedEntityInstance = $uniqueIdArray[1] ?? '';
+    if ($trackedEntityInstance === '') {
+        continue;
+    }
 
     if (!empty($row['facility_id'])) {
         $facQuery = "SELECT facility_id, facility_name, other_id from facility_details where facility_id = "
@@ -133,7 +142,7 @@ foreach ($formResults as $row) {
 
 
     if ($row['is_sample_rejected'] == 'yes') {
-        $db->where("rejection_reason_id", $row['reason_for_sample_rejection']);
+        $db->whereEq('rejection_reason_id', (int) $row['reason_for_sample_rejection']);
         $rejectionReason = $db->getOne("r_covid19_sample_rejection_reasons");
         $dataValues[$rejectionReason['rejection_reason_code']] = "true";
     }
@@ -145,7 +154,7 @@ foreach ($formResults as $row) {
   // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
     $eventPayload = [
-      //"event" => $eventId,
+      "event" => Dhis2::stableUid("{$row['unique_id']}|{$programStages['labReception']}"),
       "eventDate" => date("Y-m-d"),
       "program" => "uYjxkTbwRNf",
       "orgUnit" => $facResult['other_id'],
@@ -189,7 +198,9 @@ foreach ($formResults as $row) {
       // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
         $eventPayload = [
-        //"event" => $eventId,
+        "event" => Dhis2::stableUid(
+            "{$row['unique_id']}|{$programStages['labProcessingAndResults']}|{$testResult['test_id']}"
+        ),
         "eventDate" => date("Y-m-d"),
         "program" => "uYjxkTbwRNf",
         "orgUnit" => $facResult['other_id'],
@@ -221,7 +232,7 @@ foreach ($formResults as $row) {
   // if ($eventId == null) $eventId = MiscUtility::generateRandomString(11);
 
     $eventPayload = [
-      //"event" => $eventId,
+      "event" => Dhis2::stableUid("{$row['unique_id']}|{$programStages['finalTestResult']}"),
       "eventDate" => date("Y-m-d"),
       "program" => "uYjxkTbwRNf",
       "orgUnit" => $facResult['other_id'],
@@ -243,10 +254,14 @@ foreach ($formResults as $row) {
   // echo "<br><br><pre>";
   // var_dump($finalPayload);
   // echo "</pre>";
-    $postResponse = $dhis2->post("/api/33/events/", $finalPayload);
+    // Each event has a stable id, so a retry after a lost reply or a partial
+    // import updates the events DHIS2 already holds instead of adding copies.
+    $postResponse = $dhis2->post("/api/33/events/", $finalPayload, ["importStrategy=CREATE_AND_UPDATE"]);
     $response = !$postResponse instanceof Response ? null : (string) $postResponse->getBody();
     if (!Dhis2::eventImportSucceeded($postResponse)) {
-      // Not confirmed by DHIS2: leave the row unsent so the next run tries again.
+        // Not confirmed by DHIS2: still unsent, so the next run tries again, after fresh results.
+        $db->whereEq('covid19_id', (int) $row['covid19_id']);
+        $db->update('form_covid19', ['result_sent_to_source' => 'failed']);
         continue;
     }
   // echo "<br><br><pre>";
@@ -259,7 +274,7 @@ foreach ($formResults as $row) {
         'result_dispatched_datetime' => DateUtility::getCurrentDateTime(),
         'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime(),
     ];
-    $db->where('covid19_id', $row['covid19_id']);
+    $db->whereEq('covid19_id', (int) $row['covid19_id']);
     $db->update('form_covid19', $updateData);
     $counter++;
 }

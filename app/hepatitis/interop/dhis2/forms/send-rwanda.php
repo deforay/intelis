@@ -28,7 +28,13 @@ $query = "SELECT hep.*, fd.facility_name, fd.other_id
           LEFT JOIN facility_details as fd ON hep.facility_id = fd.facility_id
           WHERE (hep.source_of_request LIKE 'dhis2' OR hep.unique_id like 'dhis2%')
           AND (hep.result_sent_to_source is null or hep.result_sent_to_source NOT LIKE 'sent')
-          AND hep.result_status = " . ACCEPTED . " LIMIT 100";
+          AND hep.result_status = " . ACCEPTED . "
+          ORDER BY IFNULL(hep.result_sent_to_source, '') = 'failed',
+              IF(IFNULL(hep.result_sent_to_source, '') = 'failed', RAND(), 0),
+              hep.hepatitis_id
+          LIMIT 100";
+// Results DHIS2 has not yet refused go first. Refused ones follow in random
+// order, so a batch of results DHIS2 keeps refusing cannot hold up the rest.
 $formResults = $db->rawQuery($query);
 $counter = 0;
 $response = null;
@@ -38,6 +44,14 @@ $transactionId = MiscUtility::generateULID();
 $url = "/api/events";
 
 $processingErrors = [];
+
+// A result that could not be sent stays in the queue as 'failed' and is
+// retried after the results not yet tried.
+$markFailed = function (array $row, string $reason) use ($db, &$processingErrors): void {
+    $processingErrors[] = "{$row['sample_code']}: $reason";
+    $db->whereEq('hepatitis_id', (int) $row['hepatitis_id']);
+    $db->update('form_hepatitis', ['result_sent_to_source' => 'failed']);
+};
 
 if (!$dhis2->isAuthenticated()) {
   // post() refuses to send without a login; nothing can be confirmed, so nothing is marked as sent.
@@ -52,7 +66,7 @@ foreach ($formResults as $row) {
     $uniqueIdArray = explode("::", (string) $row['unique_id']);
     $trackedEntityInstance = $uniqueIdArray[1] ?? '';
     if ($trackedEntityInstance === '') {
-        $processingErrors[] = "{$row['sample_code']}: no DHIS2 tracked entity in unique id";
+        $markFailed($row, "no DHIS2 tracked entity in unique id");
         continue;
     }
 
@@ -69,12 +83,13 @@ foreach ($formResults as $row) {
     ];
 
     if (empty($row['facility_id'])) {
+        $markFailed($row, 'no facility');
         continue;
     }
     $orgUnitId = $row['other_id'];
 
     if (!empty($row['reason_for_vl_test']) && !isset($programStages[$row['reason_for_vl_test']])) {
-        $processingErrors[] = "{$row['sample_code']}: unknown reason for test '{$row['reason_for_vl_test']}'";
+        $markFailed($row, "unknown reason for test '{$row['reason_for_vl_test']}'");
         continue;
     }
     $pStage = empty($row['reason_for_vl_test']) ? 'KPBuhvFV5bK' : $programStages[$row['reason_for_vl_test']];
@@ -87,7 +102,7 @@ foreach ($formResults as $row) {
     $existingEvents = Dhis2::eventsFromLookup($dhis2->get($url, $urlData));
     if ($existingEvents === null) {
       // A failed lookup is not "no event yet": creating one now could duplicate it.
-        $processingErrors[] = "{$row['sample_code']}: DHIS2 event lookup failed";
+        $markFailed($row, "DHIS2 event lookup failed");
         continue;
     }
 
@@ -194,7 +209,7 @@ foreach ($formResults as $row) {
 
     if ($dataValues === []) {
       // Nothing to send, so nothing DHIS2 could confirm.
-        $processingErrors[] = "{$row['sample_code']}: no result values to send";
+        $markFailed($row, "no result values to send");
         continue;
     }
 
@@ -238,7 +253,7 @@ foreach ($formResults as $row) {
     }
 
     if (!$accepted) {
-        $processingErrors[] = "{$row['sample_code']}: DHIS2 did not accept the result";
+        $markFailed($row, "DHIS2 did not accept the result");
         continue;
     }
 
@@ -247,7 +262,7 @@ foreach ($formResults as $row) {
     'result_dispatched_datetime' => DateUtility::getCurrentDateTime(),
     'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime()
     ];
-    $db->where('hepatitis_id', $row['hepatitis_id']);
+    $db->whereEq('hepatitis_id', (int) $row['hepatitis_id']);
     $db->update('form_hepatitis', $updateData);
     $counter++;
 

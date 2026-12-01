@@ -315,6 +315,26 @@ class Dhis2
         return true;
     }
 
+    /**
+     * A valid DHIS2 UID (a letter, then 10 letters or digits) that is always
+     * the same for the same seed. Sending an event under it with
+     * importStrategy=CREATE_AND_UPDATE makes a retry update the event DHIS2
+     * already stored instead of adding a second one.
+     */
+    public static function stableUid(string $seed): string
+    {
+        $letters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $alphanumeric = $letters . '0123456789';
+        $bytes = hash('sha256', $seed, true);
+
+        $uid = $letters[ord($bytes[0]) % 52];
+        for ($i = 1; $i < 11; $i++) {
+            $uid .= $alphanumeric[ord($bytes[$i]) % 62];
+        }
+
+        return $uid;
+    }
+
     private static function isSuccessStatus(?ResponseInterface $response): bool
     {
         return $response instanceof ResponseInterface
