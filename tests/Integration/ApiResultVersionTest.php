@@ -17,6 +17,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 use const SAMPLE_STATUS\PENDING_APPROVAL;
+use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 
 /**
  * A client posting a result it pulled before the lab revised it
@@ -229,16 +230,42 @@ final class ApiResultVersionTest extends TestCase
         self::assertSame($current, $response['data'][0]['resultVersion']);
     }
 
+    /**
+     * A client that sends no version posts the result it pulled over the lab's
+     * revision. The lab's result and tests stay, the request fields are saved,
+     * and the answer has the shape it always had.
+     */
     #[RunInSeparateProcess]
-    public function testAClientThatDeclaresNothingIsAnsweredAsBefore(): void
+    public function testAClientThatDeclaresNothingCannotChangeTheLabsDecision(): void
     {
-        $response = $this->post(['resultVersion' => SavedResultGuard::resultVersion(self::PULLED)], null);
+        $response = $this->post([], null);
 
-        [$form] = $this->saved();
-        self::assertSame('MTB detected', $form['result']);
+        [$form, $tests] = $this->saved();
+        self::assertSame('MTB not detected', $form['result']);
+        self::assertSame('lab-user', $form['tested_by']);
+        self::assertSame([['actual_no' => '1', 'test_result' => 'MTB not detected']], $tests);
+        self::assertSame('P-2', $form['patient_id']);
+        self::assertSame('success', $response['data'][0]['status']);
         self::assertArrayNotHasKey('capabilities', $response);
         self::assertArrayNotHasKey('resultVersion', $response['data'][0]);
         self::assertArrayNotHasKey('resultKept', $response['data'][0]);
+    }
+
+    /** With nothing decided yet, a client that sends no version still enters the result. */
+    #[RunInSeparateProcess]
+    public function testAClientThatDeclaresNothingStillEntersTheFirstResult(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE form_tb SET result = NULL, tested_by = NULL, result_status = ? WHERE tb_id = 30', [
+            RECEIVED_AT_TESTING_LAB,
+        ]);
+        $db->rawQuery('DELETE FROM tb_tests WHERE tb_id = 30');
+
+        $this->post([], null);
+
+        [$form, $tests] = $this->saved();
+        self::assertSame('MTB detected', $form['result']);
+        self::assertSame([['actual_no' => '1', 'test_result' => 'MTB detected']], $tests);
     }
 
     #[RunInSeparateProcess]

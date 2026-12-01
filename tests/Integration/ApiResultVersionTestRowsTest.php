@@ -180,6 +180,40 @@ final class ApiResultVersionTestRowsTest extends TestCase
         self::assertSame($current, $response['data'][0]['resultVersion']);
     }
 
+    /**
+     * A client that sends no version re-posts the lab's result unchanged, beside
+     * its own older copy of the tests. The lab's tests stay as saved.
+     */
+    #[RunInSeparateProcess]
+    public function testACovidPostWithoutAVersionKeepsTheLabsTests(): void
+    {
+        $response = $this->call('/api/v1.1/covid-19/save-request.php', [
+            'appVersion' => '1.5.1',
+            'data' => [[
+                'appSampleCode' => 'APP-1',
+                'labId' => '5',
+                'facilityId' => '1',
+                'sampleCollectionDate' => '2026-09-20 09:00:00',
+                'instanceId' => 'test-instance',
+                'patientId' => 'P-2',
+                'result' => 'negative',
+                'isSampleRejected' => 'no',
+                'c19Tests' => [[
+                    'testName' => 'RDT', 'testDate' => '2026-09-20 10:00:00',
+                    'testingPlatform' => 'other', 'testResult' => 'positive',
+                ]],
+            ]],
+        ]);
+
+        [$form, $tests] = $this->saved();
+        self::assertSame('success', $response['data'][0]['status'], (string) json_encode($response));
+        self::assertSame([[
+            'test_name' => 'PCR', 'tested_by' => 'lab-user', 'instrument_id' => 'instrument-1', 'result' => 'negative',
+        ]], $tests);
+        self::assertSame('negative', $form['result']);
+        self::assertSame('P-2', $form['patient_id']);
+    }
+
     #[RunInSeparateProcess]
     public function testACustomTestPostOfTheSavedResultAddsNoTestAndKeepsItsVersion(): void
     {
@@ -224,5 +258,50 @@ final class ApiResultVersionTestRowsTest extends TestCase
         self::assertSame('P-2', $form['patient_id']);
         self::assertArrayNotHasKey('resultKept', $response['data'][0]);
         self::assertSame($current, $response['data'][0]['resultVersion']);
+    }
+
+    /**
+     * A client that sends no version posts a different result in finalResult,
+     * not in "result". The lab's result stays, and so do its tests: none of the
+     * client's are added beside them.
+     */
+    #[RunInSeparateProcess]
+    public function testACustomTestPostWithoutAVersionCannotChangeTheLabsResultThroughItsTests(): void
+    {
+        $response = $this->call('/api/v1.1/generic-tests/save-request.php', [
+            'appVersion' => '1.5.1',
+            'data' => [[
+                'appSampleCode' => 'APP-2',
+                'labId' => '5',
+                'facilityId' => '1',
+                'sampleCollectionDate' => '2026-09-20 09:00:00',
+                'instanceId' => 'test-instance',
+                'testType' => 3,
+                'testTypeForm' => [],
+                'patientId' => 'P-2',
+                'isSampleRejected' => 'no',
+                'testName' => [['ELISA']],
+                'testDate' => [['2026-09-22']],
+                'testResult' => [['non-reactive']],
+                'finalResult' => ['non-reactive'],
+            ]],
+        ]);
+
+        $mysqli = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            $this->database,
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $form = $mysqli->query('SELECT * FROM form_generic WHERE sample_id = 50')->fetch_assoc();
+        $tests = $mysqli->query('SELECT test_name, result FROM generic_test_results WHERE generic_id = 50')
+            ->fetch_all(MYSQLI_ASSOC);
+        $mysqli->close();
+
+        self::assertSame('success', $response['data'][0]['status'], (string) json_encode($response));
+        self::assertSame('reactive', $form['result']);
+        self::assertSame([['test_name' => 'ELISA', 'result' => 'reactive']], $tests);
+        self::assertSame('P-2', $form['patient_id']);
     }
 }

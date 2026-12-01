@@ -332,6 +332,34 @@ final class SavedResultGuard
     }
 
     /**
+     * Whether a post must leave the lab's decision as saved.
+     *
+     * A client that declared RESULT_VERSION: isStale(), the version it sent is not
+     * the one saved. A client that sends no version cannot say which result it saw,
+     * so it is answered as a declared client that sent no version: once the lab has
+     * decided, the lab's result fields and tests stay as saved, whatever the post
+     * carries, and the rest of the post is saved. Before the lab decides, it enters
+     * the result as it always did.
+     *
+     * The posted result is not consulted: a client re-posting its own copy may
+     * carry the lab's result unchanged beside older tests, or put its result in a
+     * field other than "result", and neither may change what the lab saved.
+     *
+     * @param array<string, mixed> $stored the sample as saved
+     * @param list<array<string, mixed>> $tests its per-test rows (testRows())
+     * @param string $testType a TestsService key; covid19, not covid-19
+     */
+    public static function isStalePost(
+        bool $declared,
+        array $stored,
+        mixed $postedVersion,
+        array $tests = [],
+        string $testType = ''
+    ): bool {
+        return self::isStale($stored, $declared ? $postedVersion : null, $tests, $testType);
+    }
+
+    /**
      * For a stale post (isStale()): the update without anything the lab owns, so
      * the saved decision stays whole and the rest of the post is still saved.
      *
@@ -439,9 +467,11 @@ final class SavedResultGuard
         mixed $postedVersion,
         array $storedTests = []
     ): array {
-        if ($declared && self::isStale($stored, $postedVersion, $storedTests, $testType)) {
+        if (self::isStalePost($declared, $stored, $postedVersion, $storedTests, $testType)) {
             [$update, $kept] = self::keepLabDecision($update, $testType);
-            LoggerUtility::logInfo('API post was made on an older result; kept the lab\'s', [
+            LoggerUtility::logInfo($declared
+                ? 'API post was made on an older result; kept the lab\'s'
+                : 'API post without a result version on a sample the lab decided; kept the lab\'s', [
                 'test_type' => $testType,
                 'unique_id' => $stored['unique_id'] ?? null,
                 'sample_code' => $stored['sample_code'] ?? null,

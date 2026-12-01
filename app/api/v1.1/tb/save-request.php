@@ -512,14 +512,19 @@ try {
         $formAttributesStr = JsonUtility::jsonToSetString(json_encode($formAttributes), 'form_attributes');
         $tbData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 
-        // Read and locked before the tests: a client posting on a result the lab has
-        // since changed, having said it sends the version it pulled, changes neither.
+        // Read and locked before the tests: a post the lab's saved decision outranks
+        // changes neither. See SavedResultGuard::isStalePost().
         $storedSample = empty($data['tbSampleId'])
             ? []
             : SavedResultGuard::lockedSample($db, 'form_tb', 'tb_id', $data['tbSampleId']);
         $storedTests = $storedSample === [] ? [] : SavedResultGuard::testRows($db, 'tb', $data['tbSampleId']);
-        $staleResult = $declaresResultVersion
-            && SavedResultGuard::isStale($storedSample, $data['resultVersion'] ?? null, $storedTests, 'tb');
+        $staleResult = SavedResultGuard::isStalePost(
+            $declaresResultVersion,
+            $storedSample,
+            $data['resultVersion'] ?? null,
+            $storedTests,
+            'tb'
+        );
 
         // Saved in place, and never deleted: a rejected sample keeps the tests it has,
         // as it does on the result page. See TbTestsService::saveApiTests().
