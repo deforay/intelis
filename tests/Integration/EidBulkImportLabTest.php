@@ -108,6 +108,59 @@ final class EidBulkImportLabTest extends TestCase
         self::assertSame(self::OWN_LAB, self::labOf('EID-2'));
     }
 
+    /** A sample already saved, as an earlier import or the request form left it. */
+    private static function saved(string $sampleCode, int $labId, string $childName): int
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_eid', [
+            'sample_code' => $sampleCode, 'lab_id' => $labId, 'facility_id' => 11,
+            'child_name' => $childName, 'request_created_by' => 'u0',
+            'request_created_datetime' => '2026-01-02 03:04:05',
+        ]);
+        return (int) $db->getInsertId();
+    }
+
+    /** @return array<string, mixed> */
+    private static function sample(int $eidId): array
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            'SELECT lab_id, child_name, request_created_by, request_created_datetime FROM form_eid WHERE eid_id = ?',
+            [$eidId]
+        );
+    }
+
+    public function testReImportingASampleOfTheUsersOwnLabUpdatesItAndKeepsWhenItWasCreated(): void
+    {
+        $eidId = self::saved('EID-4', self::OWN_LAB, 'Before');
+        self::signIn(self::OWN_LAB);
+
+        self::assertSame($eidId, self::import('EID-4', 'Lab ' . self::OWN_LAB));
+
+        $sample = self::sample($eidId);
+        self::assertSame('Child', $sample['child_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
+        self::assertSame('u0', $sample['request_created_by']);
+        self::assertSame('2026-01-02 03:04:05', $sample['request_created_datetime']);
+        self::assertSame(1, (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM form_eid WHERE sample_code = 'EID-4'"
+        )['n'], 'no second sample');
+    }
+
+    public function testARowWithTheCodeOfAnotherLabsSampleLeavesThatSampleAlone(): void
+    {
+        $theirs = self::saved('EID-5', self::OTHER_LAB, 'Theirs');
+        self::signIn(self::OWN_LAB);
+
+        $ours = self::import('EID-5', 'Lab ' . self::OTHER_LAB);
+
+        self::assertNotSame($theirs, $ours, 'saved as a sample of the user\'s own lab');
+        self::assertSame(self::OWN_LAB, (int) self::sample($ours)['lab_id']);
+        $sample = self::sample($theirs);
+        self::assertSame(self::OTHER_LAB, (int) $sample['lab_id']);
+        self::assertSame('Theirs', $sample['child_name']);
+        self::assertSame('2026-01-02 03:04:05', $sample['request_created_datetime']);
+    }
+
     public function testAUserWithNoLabImportsNothing(): void
     {
         self::signIn(null);
