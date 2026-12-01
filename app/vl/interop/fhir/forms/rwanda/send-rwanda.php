@@ -8,6 +8,7 @@ use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
@@ -68,6 +69,8 @@ $formResults = $db->rawQuery($query);
 $counter = 0;
 $json = "";
 foreach ($formResults as $row) {
+    // Stored text is HTML-encoded ("&lt; 40"); the receiver needs it as typed.
+    $row = OutputEscapeUtility::plainTextDeep($row);
 
     $sampleCollectionDate = ((new DateTime($row['sample_collection_date']))->format("Y-m-d"));
     $sampleReceivedDate = ((new DateTime($row['sample_received_at_lab_datetime']))->format("Y-m-d"));
@@ -100,10 +103,12 @@ foreach ($formResults as $row) {
     $fhirLabId = $labAttributes['facility_fhir_id'];
 
     if (($row['is_sample_rejected'] === 'no') && $row['result'] !== null) {
-        $json = include(__DIR__ . "/result-fhir-formats/return-result.php");
+        $bundle = include(__DIR__ . "/result-fhir-formats/return-result.php");
+        $json = json_encode($bundle, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
     if ($row['is_sample_rejected'] === 'yes' || 4 === (int) $row['result_status']) {
-        $json = include(__DIR__ . "/result-fhir-formats/return-rejected.php");
+        $bundle = include(__DIR__ . "/result-fhir-formats/return-rejected.php");
+        $json = json_encode($bundle, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 
 
