@@ -8,6 +8,7 @@ use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -92,16 +93,21 @@ try {
 
     $rows = $db->rawQuery($sql, !empty($allParams) ? $allParams : null);
 
+    // Names as typed, not as the web forms store them (&amp; and friends).
     $instruments = [];
+    $seen = [];
     foreach ($rows as $row) {
+        $name = OutputEscapeUtility::plainText($row['name']);
         if ($detailed) {
             $instruments[] = [
                 'instrumentId' => $row['instrument_id'],
-                'name' => $row['name'],
+                'name' => $name,
                 'dateFormat' => $row['date_format'],
             ];
-        } else {
-            $instruments[] = ['name' => $row['name']];
+        } elseif (!isset($seen[$name])) {
+            // "R&amp;D" and an older "R&D" are one name once decoded.
+            $seen[$name] = true;
+            $instruments[] = ['name' => $name];
         }
     }
 

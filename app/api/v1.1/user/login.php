@@ -8,6 +8,7 @@ use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -99,11 +100,15 @@ try {
 
     $data = [];
 
-    $data['user'] = $userResult;
+    // Names as typed, not as the web forms store them (&amp; and friends). The token
+    // is not stored text and goes back exactly as it is. $userResult keeps the
+    // stored form for the activity log below.
+    $data['user'] = OutputEscapeUtility::plainTextDeep($userResult);
+    $data['user']['api_token'] = $userResult['api_token'];
     $data['form'] = (int) $general->getGlobalConfig('vl_form');
     $data['api_token'] = $tokenData['token'];
     $data['new_token'] = $tokenData['token_updated'];
-    $data['appMenuName'] = $general->getGlobalConfig('app_menu_name');
+    $data['appMenuName'] = OutputEscapeUtility::plainText($general->getGlobalConfig('app_menu_name'));
     $data['access'] = $usersService->getUserRolePrivileges($userResult['user_id']);
 
     $payload = [

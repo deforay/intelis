@@ -15,6 +15,7 @@ use App\Services\CommonService;
 use App\Services\SystemService;
 use App\Services\Covid19Service;
 use App\Utilities\LoggerUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
@@ -462,7 +463,10 @@ try {
         'message' => 'success',
         'timestamp' => time(),
         'transactionId' => $transactionId,
-        'data' => $data,
+        // The web forms store < > & as entities; the app shows these names as typed.
+        // save-request re-encodes what the app sends back, so a name used as a
+        // value (testPlatformList, currentRegimenList) still matches the stored one.
+        'data' => OutputEscapeUtility::plainTextDeep($data),
     ];
 } catch (Throwable $e) {
     $db->rollbackTransaction();
