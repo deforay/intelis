@@ -16,6 +16,7 @@ use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use App\Abstracts\AbstractTestService;
+use App\Registries\ContainerRegistry;
 
 final class EidService extends AbstractTestService
 {
@@ -310,9 +311,6 @@ final class EidService extends AbstractTestService
         $general = $this->commonService;
         $tableName = 'form_eid';
 
-        $sampleCode = $general->getDataFromOneFieldAndValue($tableName, 'sample_code', $rowData['B']);
-        $existingId = !empty($sampleCode) ? (int) $sampleCode['eid_id'] : null;
-
         $sampleType = $general->getDataFromOneFieldAndValue('r_eid_sample_type', 'sample_name', $rowData['AF'] ?? null);
         $facility = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['E'] ?? null);
         $state = $general->getDataFromOneFieldAndValue('geographical_divisions', 'geo_name', $rowData['C'] ?? null);
@@ -329,9 +327,19 @@ final class EidService extends AbstractTestService
             ];
         }
 
-        $labId = $existingId === null
-            ? $general->resolveRequestLabId($labName['facility_id'] ?? null)
-            : $general->resolveRequestLabId($labName['facility_id'] ?? null, $tableName, 'eid_id', $existingId);
+        $labId = $general->resolveRequestLabId($labName['facility_id'] ?? null);
+
+        // A sample code is unique only within a lab, so the row updates the
+        // sample of that code in the lab it saves to. Found by code alone, a
+        // row could overwrite another lab's sample of the same code.
+        $existing = $this->db->rawQueryOne(
+            "SELECT eid_id FROM $tableName WHERE sample_code = ? AND lab_id <=> ?",
+            [$rowData['B'], $labId]
+        );
+        $existingId = !empty($existing) ? (int) $existing['eid_id'] : null;
+        if ($existingId !== null) {
+            ContainerRegistry::get(SampleAccessService::class)->assertCanChange('eid', $existingId);
+        }
 
         $status = RECEIVED_AT_TESTING_LAB;
         if ($general->isSTSInstance() && ($_SESSION['accessType'] ?? null) == 'collection-site') {
@@ -390,13 +398,13 @@ final class EidService extends AbstractTestService
             'result_status' => $status,
             'specimen_type' => $sampleType['sample_id'] ?? null,
             'data_sync' => 0,
-            'request_created_datetime' => DateUtility::getCurrentDateTime(),
             'last_modified_by' => $_SESSION['userId'] ?? null,
             'last_modified_datetime' => DateUtility::getCurrentDateTime(),
         ];
 
         if ($existingId === null) {
             $eidData['request_created_by'] = $_SESSION['userId'] ?? null;
+            $eidData['request_created_datetime'] = DateUtility::getCurrentDateTime();
             $this->db->insert($tableName, $eidData);
             return (int) $this->db->getInsertId();
         }
