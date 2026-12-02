@@ -486,7 +486,7 @@ final class Covid19Service extends AbstractTestService
     /**
      * Saves one row of the COVID-19 bulk import spreadsheet, keyed by column letter
      * as SpreadsheetUtility::readRowsByColumnLetter() reads it, with its tests.
-     * Adds the sample, or updates the one already saved under that sample code.
+     * Adds the sample, or updates the one the lab already saved under that sample code.
      * Returns its covid19_id.
      *
      * The testing lab is not the spreadsheet's to choose: the lab named in it goes
@@ -502,9 +502,6 @@ final class Covid19Service extends AbstractTestService
         $testTableName = 'covid19_tests';
         $globalConfig = $general->getGlobalConfig();
 
-        $sampleCode = $general->getDataFromOneFieldAndValue($tableName, 'sample_code', $rowData['A']);
-        $existingId = !empty($sampleCode) ? (int) $sampleCode['covid19_id'] : null;
-
         $provinceId = $general->getDataFromOneFieldAndValue('geographical_divisions', 'geo_name', $rowData['D'] ?? null);
         $facility = $general->getDataFromOneFieldAndValue('facility_details', 'facility_name', $rowData['F'] ?? null);
         $testReason = $general->getDataFromOneFieldAndValue('r_covid19_test_reasons', 'test_reason_name', $rowData['AT'] ?? null);
@@ -514,9 +511,19 @@ final class Covid19Service extends AbstractTestService
         $result = $general->getDataFromOneFieldAndValue('r_covid19_results', 'result', $rowData['BK'] ?? null);
         $resultStatus = $general->getDataFromOneFieldAndValue('r_sample_status', 'status_name', $rowData['BO'] ?? null);
 
-        $labId = $existingId === null
-            ? $general->resolveRequestLabId($labName['facility_id'] ?? null)
-            : $general->resolveRequestLabId($labName['facility_id'] ?? null, $tableName, 'covid19_id', $existingId);
+        $labId = $general->resolveRequestLabId($labName['facility_id'] ?? null);
+
+        // A sample code is unique only within a lab, so the row updates the
+        // sample of that code in the lab it saves to. Found by code alone, a
+        // row could overwrite another lab's sample of the same code, and its tests.
+        $existing = $this->db->rawQueryOne(
+            "SELECT covid19_id FROM $tableName WHERE sample_code = ? AND lab_id <=> ?",
+            [$rowData['A'], $labId]
+        );
+        $existingId = !empty($existing) ? (int) $existing['covid19_id'] : null;
+        if ($existingId !== null) {
+            ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', $existingId);
+        }
 
         /** @var UsersService $usersService */
         $usersService = ContainerRegistry::get(UsersService::class);
@@ -533,7 +540,6 @@ final class Covid19Service extends AbstractTestService
         $data = [
             'vlsm_instance_id' => $general->getInstanceId(),
             'sample_code' => $rowData['A'],
-            'unique_id' => MiscUtility::generateULID(),
             'vlsm_country_id' => $globalConfig['vl_form'] ?? null,
             'source_of_alert' => (isset($rowData['B']) && $rowData['B'] != "") ? strtolower(str_replace(" ", "-", (string) $rowData['B'])) : null,
             'source_of_alert_other' => $rowData['C'] ?? null,
@@ -596,6 +602,8 @@ final class Covid19Service extends AbstractTestService
         ];
 
         if ($existingId === null) {
+            // The sync matches records by unique_id, so it is set once, here.
+            $data['unique_id'] = MiscUtility::generateULID();
             $this->db->insert($tableName, $data);
             $id = (int) $this->db->getInsertId();
         } else {
