@@ -126,6 +126,71 @@ final class Covid19BulkImportLabTest extends TestCase
         self::assertSame(self::OWN_LAB, self::labOf('C19-2'));
     }
 
+    /** A sample already saved, with one test, as an earlier import or the request form left it. */
+    private static function saved(string $sampleCode, int $labId, string $patientName): int
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_covid19', [
+            'sample_code' => $sampleCode, 'unique_id' => "ULID-$sampleCode", 'lab_id' => $labId,
+            'facility_id' => 11, 'patient_name' => $patientName,
+        ]);
+        $id = (int) $db->getInsertId();
+        $db->insert('covid19_tests', [
+            'covid19_id' => $id, 'test_name' => 'Antigen', 'facility_id' => $labId, 'result' => 'positive',
+        ]);
+        return $id;
+    }
+
+    /** @return array<string, mixed> */
+    private static function sample(int $covid19Id): array
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            'SELECT lab_id, unique_id, patient_name FROM form_covid19 WHERE covid19_id = ?',
+            [$covid19Id]
+        );
+    }
+
+    /** @return list<array{test_name: string, result: string}> */
+    private static function testsOf(int $covid19Id): array
+    {
+        return LegacyAppHarness::db()->rawQuery(
+            'SELECT test_name, result FROM covid19_tests WHERE covid19_id = ? ORDER BY test_id',
+            [$covid19Id]
+        );
+    }
+
+    public function testReImportingASampleOfTheUsersOwnLabUpdatesItAndKeepsItsSyncIdentity(): void
+    {
+        $id = self::saved('C19-4', self::OWN_LAB, 'Before');
+        self::signIn(self::OWN_LAB);
+
+        self::assertSame($id, self::import('C19-4', 'Lab ' . self::OWN_LAB));
+
+        $sample = self::sample($id);
+        self::assertSame('Patient', $sample['patient_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
+        self::assertSame('ULID-C19-4', $sample['unique_id'], 'the sync still matches its copy');
+        self::assertSame(1, (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM form_covid19 WHERE sample_code = 'C19-4'"
+        )['n'], 'no second sample');
+    }
+
+    public function testARowWithTheCodeOfAnotherLabsSampleLeavesThatSampleAndItsTestsAlone(): void
+    {
+        $theirs = self::saved('C19-5', self::OTHER_LAB, 'Theirs');
+        self::signIn(self::OWN_LAB);
+
+        $ours = self::import('C19-5', 'Lab ' . self::OTHER_LAB);
+
+        self::assertNotSame($theirs, $ours, 'saved as a sample of the user\'s own lab');
+        self::assertSame(self::OWN_LAB, (int) self::sample($ours)['lab_id']);
+        $sample = self::sample($theirs);
+        self::assertSame(self::OTHER_LAB, (int) $sample['lab_id']);
+        self::assertSame('Theirs', $sample['patient_name']);
+        self::assertSame('ULID-C19-5', $sample['unique_id']);
+        self::assertSame([['test_name' => 'Antigen', 'result' => 'positive']], self::testsOf($theirs));
+    }
+
     public function testAUserWithNoLabImportsNothing(): void
     {
         self::signIn(null);
