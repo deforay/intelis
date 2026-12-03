@@ -132,7 +132,7 @@ try {
         vl.is_sample_rejected as sampleRejected,
         vl.sample_rejection_facility as sampleRejectionFacility,
         vl.reason_for_sample_rejection as rejectionReasonId,
-        vl.recommended_corrective_action as recommendedCorrectiveAction,
+        NULL as recommendedCorrectiveAction,
         vl.rejection_on as rejectionDate,
         r_c_b.user_name as requestCreatedBy,
         l_m_b.user_name as lastModifiedBy,
@@ -274,7 +274,7 @@ try {
 
     if (!empty($rowData)) {
         foreach ($rowData as $key => $row) {
-            $rowData[$key]['genericTests'] = $genericService->getTestsByGenericSampleIds($row['sampleId']);
+            $rowData[$key]['genericTests'] = $genericService->getTestsByGenericSampleIds($row['testRequestId']);
         }
     }
 

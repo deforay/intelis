@@ -150,7 +150,7 @@ try {
     if (!empty($rowData)) {
 
         foreach ($rowData as $key => $row) {
-            $rowData[$key]['genericTests'] = $genericService->getTestsByGenericSampleIds($row['sampleId']);
+            $rowData[$key]['genericTests'] = $genericService->getTestsByGenericSampleIds($row['sample_id']);
         }
     }
 
