@@ -75,6 +75,15 @@ final class EidBulkImportLabTest extends TestCase
         ]);
     }
 
+    /** An STS user who works as no one lab, so the sheet's lab column is theirs to fill. */
+    private static function signInToSts(): void
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u1', 'roleId' => 2, 'roleCode' => 'sts-user', 'accessType' => 'collection-site',
+            'labId' => null, 'instance' => ['type' => 'remoteuser'],
+        ]);
+    }
+
     /** One spreadsheet row, by column letter, naming $labName as the testing lab (column AA). */
     private static function import(string $sampleCode, string $labName): int
     {
@@ -109,14 +118,15 @@ final class EidBulkImportLabTest extends TestCase
     }
 
     /** A sample already saved, as an earlier import or the request form left it. */
-    private static function saved(string $sampleCode, int $labId, string $childName): int
+    /** @param array<string, mixed> $extra */
+    private static function saved(string $sampleCode, ?int $labId, string $childName, array $extra = []): int
     {
         $db = LegacyAppHarness::db();
         $db->insert('form_eid', [
             'sample_code' => $sampleCode, 'lab_id' => $labId, 'facility_id' => 11,
             'child_name' => $childName, 'request_created_by' => 'u0',
             'request_created_datetime' => '2026-01-02 03:04:05',
-        ]);
+        ] + $extra);
         return (int) $db->getInsertId();
     }
 
@@ -159,6 +169,56 @@ final class EidBulkImportLabTest extends TestCase
         self::assertSame(self::OTHER_LAB, (int) $sample['lab_id']);
         self::assertSame('Theirs', $sample['child_name']);
         self::assertSame('2026-01-02 03:04:05', $sample['request_created_datetime']);
+    }
+
+    private static function samplesWithCode(string $sampleCode): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM form_eid WHERE sample_code = ?',
+            [$sampleCode]
+        )['n'];
+    }
+
+    public function testOnStsReImportingASampleWithABlankLabUpdatesItAndKeepsItsLab(): void
+    {
+        $eidId = self::saved('EID-6', self::OWN_LAB, 'Before');
+        self::signInToSts();
+
+        self::assertSame($eidId, self::import('EID-6', ''));
+
+        self::assertSame(1, self::samplesWithCode('EID-6'), 'no second sample');
+        $sample = self::sample($eidId);
+        self::assertSame('Child', $sample['child_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
+        self::assertSame('2026-01-02 03:04:05', $sample['request_created_datetime']);
+    }
+
+    public function testReImportingASampleOnAManifestUnderAnotherLabKeepsTheManifestsLab(): void
+    {
+        $eidId = self::saved('EID-7', self::OTHER_LAB, 'Before', [
+            'sample_package_id' => 9, 'sample_package_code' => 'PKG-9',
+        ]);
+        self::signInToSts();
+
+        self::assertSame($eidId, self::import('EID-7', 'Lab ' . self::OWN_LAB));
+
+        self::assertSame(1, self::samplesWithCode('EID-7'), 'no second sample');
+        $sample = self::sample($eidId);
+        self::assertSame('Child', $sample['child_name'], 'the row updated the sample');
+        self::assertSame(self::OTHER_LAB, (int) $sample['lab_id'], 'kept the manifest\'s lab');
+    }
+
+    public function testInCloudLisReImportingASampleWithNoLabYetUpdatesItIntoTheUsersLab(): void
+    {
+        $eidId = self::saved('EID-8', null, 'Before');
+        self::signIn(self::OWN_LAB);
+
+        self::assertSame($eidId, self::import('EID-8', 'Lab ' . self::OWN_LAB));
+
+        self::assertSame(1, self::samplesWithCode('EID-8'), 'no second sample');
+        $sample = self::sample($eidId);
+        self::assertSame('Child', $sample['child_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
     }
 
     public function testAUserWithNoLabImportsNothing(): void
