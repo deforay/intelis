@@ -76,6 +76,15 @@ final class Covid19BulkImportLabTest extends TestCase
         ]);
     }
 
+    /** An STS user who works as no one lab, so the sheet's lab column is theirs to fill. */
+    private static function signInToSts(): void
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u1', 'roleId' => 2, 'roleCode' => 'sts-user', 'accessType' => 'collection-site',
+            'labId' => null, 'instance' => ['type' => 'remoteuser'],
+        ]);
+    }
+
     /** One spreadsheet row, by column letter, naming $labName as the testing lab (column AY), with one test. */
     private static function import(string $sampleCode, string $labName): int
     {
@@ -127,13 +136,14 @@ final class Covid19BulkImportLabTest extends TestCase
     }
 
     /** A sample already saved, with one test, as an earlier import or the request form left it. */
-    private static function saved(string $sampleCode, int $labId, string $patientName): int
+    /** @param array<string, mixed> $extra */
+    private static function saved(string $sampleCode, ?int $labId, string $patientName, array $extra = []): int
     {
         $db = LegacyAppHarness::db();
         $db->insert('form_covid19', [
             'sample_code' => $sampleCode, 'unique_id' => "ULID-$sampleCode", 'lab_id' => $labId,
             'facility_id' => 11, 'patient_name' => $patientName,
-        ]);
+        ] + $extra);
         $id = (int) $db->getInsertId();
         $db->insert('covid19_tests', [
             'covid19_id' => $id, 'test_name' => 'Antigen', 'facility_id' => $labId, 'result' => 'positive',
@@ -189,6 +199,78 @@ final class Covid19BulkImportLabTest extends TestCase
         self::assertSame('Theirs', $sample['patient_name']);
         self::assertSame('ULID-C19-5', $sample['unique_id']);
         self::assertSame([['test_name' => 'Antigen', 'result' => 'positive']], self::testsOf($theirs));
+    }
+
+    private static function samplesWithCode(string $sampleCode): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM form_covid19 WHERE sample_code = ?',
+            [$sampleCode]
+        )['n'];
+    }
+
+    /** Every test row saved under any sample of the code. */
+    private static function testsWithCode(string $sampleCode): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM covid19_tests t
+               JOIN form_covid19 f ON f.covid19_id = t.covid19_id
+              WHERE f.sample_code = ?',
+            [$sampleCode]
+        )['n'];
+    }
+
+    /** The row's one PCR test replaced the saved Antigen test: one set of tests, not two. */
+    private static function assertRowsTestReplacedTheSavedOne(string $sampleCode, int $id): void
+    {
+        self::assertSame(1, self::testsWithCode($sampleCode), 'one set of tests');
+        self::assertSame([['test_name' => 'PCR', 'result' => 'negative']], self::testsOf($id));
+    }
+
+    public function testOnStsReImportingASampleWithABlankLabUpdatesItAndKeepsItsLab(): void
+    {
+        $id = self::saved('C19-6', self::OWN_LAB, 'Before');
+        self::signInToSts();
+
+        self::assertSame($id, self::import('C19-6', ''));
+
+        self::assertSame(1, self::samplesWithCode('C19-6'), 'no second sample');
+        $sample = self::sample($id);
+        self::assertSame('Patient', $sample['patient_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
+        self::assertSame('ULID-C19-6', $sample['unique_id']);
+        self::assertRowsTestReplacedTheSavedOne('C19-6', $id);
+    }
+
+    public function testReImportingASampleOnAManifestUnderAnotherLabKeepsTheManifestsLab(): void
+    {
+        $id = self::saved('C19-7', self::OTHER_LAB, 'Before', [
+            'sample_package_id' => 9, 'sample_package_code' => 'PKG-9',
+        ]);
+        self::signInToSts();
+
+        self::assertSame($id, self::import('C19-7', 'Lab ' . self::OWN_LAB));
+
+        self::assertSame(1, self::samplesWithCode('C19-7'), 'no second sample');
+        $sample = self::sample($id);
+        self::assertSame('Patient', $sample['patient_name'], 'the row updated the sample');
+        self::assertSame(self::OTHER_LAB, (int) $sample['lab_id'], 'kept the manifest\'s lab');
+        self::assertRowsTestReplacedTheSavedOne('C19-7', $id);
+        self::assertSame([self::OTHER_LAB], self::testLabsOf('C19-7'), 'the test carries the manifest\'s lab');
+    }
+
+    public function testInCloudLisReImportingASampleWithNoLabYetUpdatesItIntoTheUsersLab(): void
+    {
+        $id = self::saved('C19-8', null, 'Before');
+        self::signIn(self::OWN_LAB);
+
+        self::assertSame($id, self::import('C19-8', 'Lab ' . self::OWN_LAB));
+
+        self::assertSame(1, self::samplesWithCode('C19-8'), 'no second sample');
+        $sample = self::sample($id);
+        self::assertSame('Patient', $sample['patient_name'], 'the row updated the sample');
+        self::assertSame(self::OWN_LAB, (int) $sample['lab_id']);
+        self::assertRowsTestReplacedTheSavedOne('C19-8', $id);
     }
 
     public function testAUserWithNoLabImportsNothing(): void
