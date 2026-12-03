@@ -511,18 +511,43 @@ final class Covid19Service extends AbstractTestService
         $result = $general->getDataFromOneFieldAndValue('r_covid19_results', 'result', $rowData['BK'] ?? null);
         $resultStatus = $general->getDataFromOneFieldAndValue('r_sample_status', 'status_name', $rowData['BO'] ?? null);
 
-        $labId = $general->resolveRequestLabId($labName['facility_id'] ?? null);
+        $postedLabId = $labName['facility_id'] ?? null;
+        $sheetLabId = $general->resolveRequestLabId($postedLabId);
 
-        // A sample code is unique only within a lab, so the row updates the
-        // sample of that code in the lab it saves to. Found by code alone, a
-        // row could overwrite another lab's sample of the same code, and its tests.
+        // A sample code is unique only within a lab, so the row first looks for
+        // the sample of that code in the lab it saves to.
         $existing = $this->db->rawQueryOne(
-            "SELECT covid19_id FROM $tableName WHERE sample_code = ? AND lab_id <=> ?",
-            [$rowData['A'], $labId]
+            "SELECT covid19_id, lab_id FROM $tableName WHERE sample_code = ? AND lab_id <=> ?",
+            [$rowData['A'], $sheetLabId]
         );
+        // Then by code alone: the sheet's lab may be blank or another lab, and in
+        // cloud-LIS the sample may have no lab yet. Without this the row added a
+        // second sample of the same code, with its own tests. A sample of a lab
+        // outside the user's scope is skipped, so the row saves a sample of the
+        // user's own lab and leaves that one and its tests alone.
+        if (empty($existing)) {
+            $candidates = $this->db->rawQuery(
+                "SELECT covid19_id, lab_id FROM $tableName WHERE sample_code = ? ORDER BY covid19_id",
+                [$rowData['A']]
+            ) ?: [];
+            foreach ($candidates as $candidate) {
+                if ($general->sampleInLabScope($candidate)) {
+                    $existing = $candidate;
+                    break;
+                }
+            }
+        }
         $existingId = !empty($existing) ? (int) $existing['covid19_id'] : null;
+
+        $labId = $sheetLabId;
         if ($existingId !== null) {
             ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', $existingId);
+            // A blank lab column leaves the sample's lab as it is.
+            if (((int) $postedLabId) <= 0) {
+                $postedLabId = $existing['lab_id'];
+            }
+            // Resolved with the saved sample, so one on a manifest keeps its lab.
+            $labId = $general->resolveRequestLabId($postedLabId, $tableName, 'covid19_id', $existingId);
         }
 
         /** @var UsersService $usersService */
