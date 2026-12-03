@@ -36,6 +36,11 @@ final class ApiResultsEndpointTest extends TestCase
 
     private const USER = 'user-api-1';
 
+    /** How the web forms store what a lab typed, and what the API must return. */
+    private const STORED = 'A &amp; B &lt;LDL';
+
+    private const TYPED = 'A & B <LDL';
+
     private const TABLES = [
         's_vlsm_instance', 'system_config', 'global_config',
         'roles', 'user_details', 'user_facility_map', 'facility_details',
@@ -46,6 +51,9 @@ final class ApiResultsEndpointTest extends TestCase
         'form_covid19', 'covid19_tests', 'covid19_patient_symptoms', 'covid19_patient_comorbidities',
         'covid19_reasons_for_testing', 'r_covid19_test_reasons', 'r_covid19_sample_rejection_reasons',
         'r_covid19_sample_type', 'r_countries', 'health_facilities', 'testing_labs',
+        'form_tb', 'tb_tests', 'r_tb_sample_type', 'r_tb_sample_rejection_reasons',
+        'form_generic', 'generic_test_results', 'r_generic_sample_types',
+        'r_generic_sample_rejection_reasons', 'specimen_manifests',
     ];
 
     private static function booted(): bool
@@ -170,10 +178,11 @@ final class ApiResultsEndpointTest extends TestCase
         return (int) $db->getInsertId();
     }
 
-    private function seedCovid(string $patientId, int $facilityId): int
+    /** @param array<string, mixed> $overrides */
+    private function seedCovid(string $patientId, int $facilityId, array $overrides = []): int
     {
         $db = LegacyAppHarness::db();
-        $db->insert('form_covid19', [
+        $db->insert('form_covid19', $overrides + [
             'vlsm_instance_id' => 'test-instance',
             'unique_id' => bin2hex(random_bytes(8)),
             'sample_code' => 'C19-' . $patientId,
@@ -191,7 +200,53 @@ final class ApiResultsEndpointTest extends TestCase
         return (int) $db->getInsertId();
     }
 
+    /** @param array<string, mixed> $overrides */
+    private function seedTb(string $patientId, int $facilityId, array $overrides = []): int
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_tb', $overrides + [
+            'vlsm_instance_id' => 'test-instance',
+            'unique_id' => bin2hex(random_bytes(8)),
+            'sample_code' => 'TB-' . $patientId,
+            'sample_code_key' => 1,
+            'app_sample_code' => 'APP-' . $patientId,
+            'facility_id' => $facilityId,
+            'lab_id' => 1,
+            'patient_id' => $patientId,
+            'result_status' => 7,
+            'sample_collection_date' => '2026-08-01 09:00:00',
+            'last_modified_datetime' => '2026-08-02 09:00:00',
+            'request_created_by' => self::USER,
+        ]);
+
+        return (int) $db->getInsertId();
+    }
+
+    /** @param array<string, mixed> $overrides */
+    private function seedGeneric(string $patientId, int $facilityId, array $overrides = []): int
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_generic', $overrides + [
+            'vlsm_instance_id' => 'test-instance',
+            'unique_id' => bin2hex(random_bytes(8)),
+            'sample_code' => 'GEN-' . $patientId,
+            'app_sample_code' => 'APP-' . $patientId,
+            'facility_id' => $facilityId,
+            'lab_id' => 1,
+            'patient_id' => $patientId,
+            'result_status' => 7,
+            'sample_collection_date' => '2026-08-01 09:00:00',
+            'last_modified_datetime' => '2026-08-02 09:00:00',
+            'request_created_by' => self::USER,
+        ]);
+
+        return (int) $db->getInsertId();
+    }
+
     /**
+     * The body goes in as JSON and as the parsed body, so an endpoint that reads
+     * $request->getParsedBody() (fetch-recency-vl-results) sees it too.
+     *
      * @param array<string, mixed> $body
      * @return array<string, mixed>
      */
@@ -204,7 +259,8 @@ final class ApiResultsEndpointTest extends TestCase
             ->createServerRequest('POST', $path)
             ->withHeader('Authorization', 'Bearer ' . self::TOKEN)
             ->withHeader('Content-Type', 'application/json')
-            ->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)));
+            ->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)))
+            ->withParsedBody($body);
 
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $response = $handler->handle($request);
@@ -549,5 +605,153 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertContains('R&D Clinic', $names, (string) json_encode($payload['data']['facilitiesList'] ?? null));
         self::assertNotContains('R&amp;D Clinic', $names);
         self::assertContains('PEPFAR & GF', array_column($payload['data']['fundingSourceList'], 'show'));
+    }
+
+    /*
+     * Every results endpoint below decodes what the web forms stored. One test
+     * each, so dropping the decoding from any of them fails a test.
+     */
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>
+     */
+    private static function firstRow(array $payload): array
+    {
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertNotEmpty($payload['data'], (string) json_encode($payload));
+
+        return $payload['data'][0];
+    }
+
+    #[RunInSeparateProcess]
+    public function testVlGetRequestReturnsStoredTextAsTyped(): void
+    {
+        $this->seedVl('ART-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/vl/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+        self::assertSame(self::TYPED, $row['labComments']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testCovidFetchResultsReturnsStoredTextAsTyped(): void
+    {
+        $this->seedCovid('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/covid-19/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+        self::assertSame('< 40', $row['testResult']);
+        self::assertSame(self::TYPED, $row['approverComments']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testEidFetchResultsReturnsStoredTextAsTyped(): void
+    {
+        $this->seedEid('CH-1', 1, ['lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/eid/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]));
+
+        self::assertSame(self::TYPED, $row['approverComments']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testEidGetRequestReturnsStoredTextAsTyped(): void
+    {
+        $this->seedEid('CH-1', 1, ['lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/eid/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]));
+
+        self::assertSame(self::TYPED, $row['approverComments']);
+    }
+
+    /** sample-status returns only codes and the status, so the code carries the text. */
+    #[RunInSeparateProcess]
+    public function testSampleStatusReturnsStoredTextAsTyped(): void
+    {
+        $this->seedVl('ART-1', 1, ['unique_id' => 'uid-1', 'remote_sample_code' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/sample-status.php', [
+            'testType' => 'vl', 'uniqueId' => ['uid-1'],
+        ]));
+
+        self::assertSame(self::TYPED, $row['remoteSampleCode']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testVlRecencyResultsReturnStoredTextAsTyped(): void
+    {
+        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1', 'result' => '&lt; 40']);
+
+        $row = self::firstRow($this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1']));
+
+        self::assertSame('REC-1', $row['recency_id']);
+        self::assertSame('< 40', $row['result']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTbFetchResultsReturnsStoredTextAsTyped(): void
+    {
+        $this->seedTb('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/tb/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+        self::assertSame(self::TYPED, $row['approverComments']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testTbGetRequestReturnsStoredTextAsTyped(): void
+    {
+        $this->seedTb('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/tb/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+        self::assertSame(self::TYPED, $row['approverComments']);
+    }
+
+    /**
+     * approverComments is aliased twice in this SELECT, so the result column
+     * carries the text here.
+     */
+    #[RunInSeparateProcess]
+    public function testGenericFetchResultsReturnsStoredTextAsTyped(): void
+    {
+        $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40']);
+
+        $row = self::firstRow($this->drive('/api/v1.1/generic-tests/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+    }
+
+    /** get-request selects vl.*, so the keys are the column names. */
+    #[RunInSeparateProcess]
+    public function testGenericGetRequestReturnsStoredTextAsTyped(): void
+    {
+        $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+
+        $row = self::firstRow($this->drive('/api/v1.1/generic-tests/get-request.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
+        ]));
+
+        self::assertSame('< 40', $row['result']);
+        self::assertSame(self::TYPED, $row['lab_tech_comments']);
     }
 }
