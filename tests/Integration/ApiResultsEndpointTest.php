@@ -727,25 +727,31 @@ final class ApiResultsEndpointTest extends TestCase
 
     /**
      * approverComments is aliased twice in this SELECT, so the result column
-     * carries the text here.
+     * carries the text here. The nested test rows are this sample's only.
      */
     #[RunInSeparateProcess]
     public function testGenericFetchResultsReturnsStoredTextAsTyped(): void
     {
-        $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40']);
+        $id = $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40']);
+        $this->seedGenericTestsForTwoSamples($id);
 
         $row = self::firstRow($this->drive('/api/v1.1/generic-tests/fetch-results.php', [
             'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => false,
         ]));
 
         self::assertSame('< 40', $row['result']);
+        self::assertSame([self::TYPED], array_column($row['genericTests'], 'test_name'));
     }
 
-    /** get-request selects vl.*, so the keys are the column names. */
+    /**
+     * get-request selects every column, so the keys are the column names. The
+     * nested test rows are this sample's only.
+     */
     #[RunInSeparateProcess]
     public function testGenericGetRequestReturnsStoredTextAsTyped(): void
     {
-        $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+        $id = $this->seedGeneric('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);
+        $this->seedGenericTestsForTwoSamples($id);
 
         $row = self::firstRow($this->drive('/api/v1.1/generic-tests/get-request.php', [
             'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [],
@@ -753,5 +759,24 @@ final class ApiResultsEndpointTest extends TestCase
 
         self::assertSame('< 40', $row['result']);
         self::assertSame(self::TYPED, $row['lab_tech_comments']);
+        self::assertSame([self::TYPED], array_column($row['genericTests'], 'test_name'));
+    }
+
+    /**
+     * One test row for the sample, and one for a sample at a facility the user
+     * cannot see. Each sample must carry only its own tests: the endpoints once
+     * looked them up by a key their query did not return, which fetched every
+     * row in the table.
+     */
+    private function seedGenericTestsForTwoSamples(int $sampleId): void
+    {
+        $other = $this->seedGeneric('PT-9', 2);
+        $db = LegacyAppHarness::db();
+        $db->insert('generic_test_results', [
+            'generic_id' => $sampleId, 'test_name' => self::STORED, 'result' => 'positive',
+        ]);
+        $db->insert('generic_test_results', [
+            'generic_id' => $other, 'test_name' => 'Elsewhere', 'result' => 'negative',
+        ]);
     }
 }
