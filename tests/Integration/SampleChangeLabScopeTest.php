@@ -401,6 +401,38 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertEquals($before, self::row($testType, $id), 'the sample is not changed');
     }
 
+    /**
+     * Every request edit and result save, posted the id of a sample at a
+     * facility the user is not mapped to, refuses it. A collection-site user
+     * is not lab-scoped, so only the facility map can refuse the save.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('saveHandlers')]
+    public function testEverySaveHandlerRefusesASampleOutsideTheUsersFacilities(
+        string $testType,
+        string $path,
+        string $idKey
+    ): void {
+        $id = self::seed($testType, self::LAB);
+        $before = self::row($testType, $id);
+        self::signIn();
+        $_SESSION['accessType'] = 'collection-site';
+        $_SESSION['facilityMap'] = (string) (self::CLINIC + 1);
+
+        $refusal = self::drive($path, [
+            $idKey => (string) $id,
+            'sampleCode' => (string) $before['sample_code'],
+            'labId' => (string) self::LAB,
+            'facilityId' => (string) self::CLINIC,
+            'sampleCollectionDate' => '2026-09-25 09:00:00',
+            'isSampleRejected' => 'no',
+            'labComments' => 'overwritten',
+        ]);
+
+        self::assertSame(403, $refusal?->getCode(), 'refused as forbidden, not as a failed save');
+        self::assertEquals($before, self::row($testType, $id), 'the sample is not changed');
+    }
+
     /** @return iterable<string, array{string, string}> */
     public static function statusEndpoints(): iterable
     {
