@@ -94,9 +94,10 @@ try {
     // A batch with a sample the user may not change is not theirs to open: the
     // batch pages refuse it, so the list leaves it out too.
     $cannotChange = ContainerRegistry::get(SampleAccessService::class)->cannotChangeSampleSql($batchType, 'o');
+
     if ($cannotChange !== '') {
         $sWhere[] = " NOT EXISTS (SELECT 1 FROM $formTable o
-                        WHERE o.sample_batch_id = CAST(b.batch_id AS CHAR) AND $cannotChange) ";
+                        WHERE o.sample_batch_id = b.batch_id AND $cannotChange) ";
     }
 
     if (isset($_POST['testType']) && ($_POST['testType'] != "")) {

@@ -106,6 +106,7 @@
         "check-query-builder": "@php bin/build/check-query-builder.php",
         "check-schema-drift": "@php bin/build/check-schema-drift.php",
         "check-interface-seed": "@php bin/build/check-interface-seed.php",
+        "check-sample-links": "@php bin/build/check-sample-links.php",
         "check-commit-attribution": "bash bin/build/check-commit-attribution.sh",
         "check-debug-leftovers": "bash bin/build/check-debug-leftovers.sh",
         "check-invariants": [
