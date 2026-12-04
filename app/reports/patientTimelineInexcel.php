@@ -105,19 +105,21 @@ $writer->addRow(Row::fromValues([
 foreach ($events as $event) {
     ExportJobUtility::tick();
     // Custom Tests are told apart by the test they ran.
+    // The timeline has already decoded the test names and the result once;
+    // decoding them again would turn a typed &lt; into <.
     $type = $event['type'] === 'generic-tests'
-        ? ($event['note'] ?: _translate('Custom Tests'))
+        ? (_plainText((string) $event['note']) ?: _translate('Custom Tests'))
         : ($data['types'][$event['type']] ?? $event['type']);
-    $writer->addRow(Row::fromValues(array_map('_plainText', [
+    $writer->addRow(Row::fromValues([
         (string) $type,
-        $event['code'],
+        _plainText($event['code']),
         $dates([$event['collected']]),
-        $event['sampleType'],
-        $event['facility'],
-        $event['lab'],
-        $event['statusName'],
+        _plainText($event['sampleType']),
+        _plainText($event['facility']),
+        _plainText($event['lab']),
+        _plainText($event['statusName']),
         (string) $event['result'],
-    ])));
+    ]));
 }
 
 $writer->close();
