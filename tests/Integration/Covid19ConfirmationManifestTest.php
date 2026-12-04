@@ -22,6 +22,10 @@ use Throwable;
  * clear the old samples by matching the manifest id against the manifest
  * code, so it cleared nothing.
  *
+ * The edit takes every sample off the manifest, so it is refused unless the
+ * user may change every sample now on it. It writes the stored manifest code,
+ * and a posted sample already on another manifest stays there.
+ *
  * Each test runs in its own process: the handler requires the page with
  * require_once, so a second save in one process would not run it again.
  *
@@ -129,6 +133,14 @@ final class Covid19ConfirmationManifestTest extends TestCase
         )['n'];
     }
 
+    private static function manifestStatus(int $manifestId): ?string
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            'SELECT manifest_status FROM covid19_positive_confirmation_manifest WHERE manifest_id = ?',
+            [$manifestId]
+        )['manifest_status'] ?? null;
+    }
+
     /** Runs a handler. Returns the refusal it threw, or null when it ran to its redirect. */
     private static function drive(string $path, array $post): ?SystemException
     {
@@ -215,5 +227,71 @@ final class Covid19ConfirmationManifestTest extends TestCase
 
         self::assertNotNull($refusal, 'the save is refused');
         self::assertSame([null, null], self::manifestOf($sample));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnEditOfAManifestHoldingASampleOfAnUnmappedFacilityIsRefused(): void
+    {
+        $manifestId = self::seedManifest('CPM-4');
+        $own = self::seedSample(self::CLINIC, [
+            'positive_test_manifest_id' => $manifestId, 'positive_test_manifest_code' => 'CPM-4',
+        ]);
+        $other = self::seedSample(self::OTHER_CLINIC, [
+            'positive_test_manifest_id' => $manifestId, 'positive_test_manifest_code' => 'CPM-4',
+        ]);
+
+        // Only the user's own sample is posted: the other clinic's sample is
+        // never on the form, but the save would take it off the manifest.
+        $refusal = self::drive(self::EDIT, [
+            'manifestId' => (string) $manifestId, 'manifestCode' => 'CPM-4',
+            'manifestStatus' => 'dispatched', 'sampleCode' => [(string) $own],
+        ]);
+
+        self::assertNotNull($refusal, 'the save is refused');
+        self::assertSame(403, (int) $refusal->getCode());
+        self::assertSame(
+            [$manifestId, 'CPM-4'],
+            self::manifestOf($other),
+            'the other clinic\'s sample stays on the manifest'
+        );
+        self::assertSame([$manifestId, 'CPM-4'], self::manifestOf($own));
+        self::assertSame('pending', self::manifestStatus($manifestId), 'the status does not change');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnEditWritesTheStoredManifestCodeNotThePostedOne(): void
+    {
+        $manifestId = self::seedManifest('CPM-5');
+        $sample = self::seedSample(self::CLINIC, [
+            'positive_test_manifest_id' => $manifestId, 'positive_test_manifest_code' => 'CPM-5',
+        ]);
+
+        self::assertNull(self::drive(self::EDIT, [
+            'manifestId' => (string) $manifestId, 'manifestCode' => 'MADE-UP',
+            'manifestStatus' => 'pending', 'sampleCode' => [(string) $sample],
+        ]));
+
+        self::assertSame([$manifestId, 'CPM-5'], self::manifestOf($sample));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnEditDoesNotMoveASampleOffAnotherManifest(): void
+    {
+        $edited = self::seedManifest('CPM-6');
+        $another = self::seedManifest('CPM-7');
+        $kept = self::seedSample(self::CLINIC, [
+            'positive_test_manifest_id' => $edited, 'positive_test_manifest_code' => 'CPM-6',
+        ]);
+        $elsewhere = self::seedSample(self::CLINIC, [
+            'positive_test_manifest_id' => $another, 'positive_test_manifest_code' => 'CPM-7',
+        ]);
+
+        self::assertNull(self::drive(self::EDIT, [
+            'manifestId' => (string) $edited, 'manifestCode' => 'CPM-6',
+            'manifestStatus' => 'pending', 'sampleCode' => [(string) $kept, (string) $elsewhere],
+        ]));
+
+        self::assertSame([$edited, 'CPM-6'], self::manifestOf($kept));
+        self::assertSame([$another, 'CPM-7'], self::manifestOf($elsewhere), 'the sample stays on its own manifest');
     }
 }

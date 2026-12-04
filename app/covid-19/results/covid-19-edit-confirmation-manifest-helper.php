@@ -29,11 +29,23 @@ if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== "
         // The manifest id is posted too: refuse one that is not a confirmation
         // manifest, so the save cannot land on a made-up id.
         $manifest = $lastId > 0
-            ? $db->rawQueryOne("SELECT manifest_id FROM $packageTable WHERE manifest_id = ?", [$lastId])
+            ? $db->rawQueryOne("SELECT manifest_id, manifest_code FROM $packageTable WHERE manifest_id = ?", [$lastId])
             : null;
         if (empty($manifest)) {
             throw new SystemException(_translate('Manifest not found'), 404);
         }
+        $manifestCode = (string) $manifest['manifest_code'];
+
+        // The save takes every sample off the manifest and changes its status,
+        // so the user must also be allowed to change every sample now on it.
+        // Otherwise a posted manifest id would empty another facility's or
+        // another lab's manifest.
+        $onManifest = $db->rawQuery(
+            "SELECT covid19_id FROM form_covid19 WHERE positive_test_manifest_id = ?",
+            [$lastId]
+        ) ?: [];
+        ContainerRegistry::get(SampleAccessService::class)
+            ->assertCanChangeAll('covid19', array_column($onManifest, 'covid19_id'));
 
         $db->where('manifest_id', $lastId);
         $db->update($packageTable, ['manifest_status' => $_POST['manifestStatus'] ?? null]);
@@ -44,10 +56,14 @@ if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== "
         $db->where('positive_test_manifest_id', $lastId);
         $db->update('form_covid19', $value);
 
+        // Write the stored code, not the posted one. Put back only samples on no
+        // manifest (or on this one), so a posted id cannot move a sample off
+        // another manifest.
         foreach ($sampleIds as $sampleId) {
-            $value = ['positive_test_manifest_id'   => $lastId, 'positive_test_manifest_code' => $_POST['manifestCode']];
+            $value = ['positive_test_manifest_id'   => $lastId, 'positive_test_manifest_code' => $manifestCode];
 
-            $db->where('covid19_id', $sampleId);
+            $db->where('covid19_id', (int) $sampleId);
+            $db->where('(positive_test_manifest_id IS NULL OR positive_test_manifest_id = ?)', [$lastId]);
             $db->update('form_covid19', $value);
         }
         $db->commitTransaction();
