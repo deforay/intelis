@@ -404,7 +404,9 @@ final class SampleChangeLabScopeTest extends TestCase
     /**
      * Every request edit and result save, posted the id of a sample at a
      * facility the user is not mapped to, refuses it. A collection-site user
-     * is not lab-scoped, so only the facility map can refuse the save.
+     * is not lab-scoped, so only the facility map can refuse the save. The form
+     * posts the facility the user is mapped to, so only the stored sample's
+     * facility can refuse it: the edit saves also check the posted facility.
      */
     #[RunInSeparateProcess]
     #[DataProvider('saveHandlers')]
@@ -423,7 +425,7 @@ final class SampleChangeLabScopeTest extends TestCase
             $idKey => (string) $id,
             'sampleCode' => (string) $before['sample_code'],
             'labId' => (string) self::LAB,
-            'facilityId' => (string) self::CLINIC,
+            'facilityId' => (string) (self::CLINIC + 1),
             'sampleCollectionDate' => '2026-09-25 09:00:00',
             'isSampleRejected' => 'no',
             'labComments' => 'overwritten',
