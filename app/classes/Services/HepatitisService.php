@@ -63,7 +63,17 @@ final class HepatitisService extends AbstractTestService
         }
 
         // Drop what surrounds the count: a log value, the unit, the virus name.
-        $value = preg_replace('/\(?\s*log\s*-?\d+(?:\.\d+)?\s*\)?/', ' ', $value);
+        // The log word is "log" or "log10"; "log10" counts as the word only
+        // when a space or ( follows it, so "log10 3.5" is log 3.5, not 10.
+        $log = null;
+        $value = preg_replace_callback(
+            '/\(?\s*log(?:10(?=[\s(])[\s(]*|(?!10(?![\d.]))\s*)(-?\d+(?:\.\d+)?)\s*\)?/',
+            static function (array $m) use (&$log): string {
+                $log = (float) $m[1];
+                return ' ';
+            },
+            $value
+        );
         $value = preg_replace('/(?:iu|ui)\s*\/\s*ml/', ' ', $value);
         $value = preg_replace('/\b(?:hbv|hcv)\b/', ' ', $value);
         $value = trim(preg_replace('/\s+/', ' ', $value));
@@ -77,9 +87,11 @@ final class HepatitisService extends AbstractTestService
         }
 
         if ($value === '') {
-            return match ($words) {
-                'not detected' => 'Not Detected',
-                'detected' => 'Detected',
+            return match (true) {
+                $words === 'not detected' => 'Not Detected',
+                $words === 'detected' => 'Detected',
+                // Only a log value, e.g. "log10 3.5": the count is 10^3.5.
+                $log !== null => 10 ** $log > 20 ? 'Detected' : 'Not Detected',
                 default => '',
             };
         }
@@ -93,8 +105,12 @@ final class HepatitisService extends AbstractTestService
             ? 'Not Detected'
             : 'Detected';
 
-        // "Not detected" next to a count above 20 contradicts itself.
-        if ($words === 'not detected' && $result === 'Detected') {
+        // "Not detected" next to a count above 20, or "detected" next to a
+        // count of 20 or less, contradicts itself.
+        if (
+            ($words === 'not detected' && $result === 'Detected')
+            || ($words === 'detected' && $result === 'Not Detected')
+        ) {
             return '';
         }
         return $result;
