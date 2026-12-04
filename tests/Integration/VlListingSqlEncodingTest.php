@@ -255,7 +255,7 @@ final class VlListingSqlEncodingTest extends TestCase
     {
         $this->assertLinksOpenTheirOwnSample(
             '/vl/requests/get-request-list.php',
-            ['childId' => 'CH-7', 'hidesrcofreq' => ''],
+            ['hidesrcofreq' => ''],
             '/vl/requests/editVlRequest.php',
         );
     }

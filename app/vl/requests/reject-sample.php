@@ -34,10 +34,10 @@ try {
     $request = AppRegistry::get('request');
     $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 
-     /** @var SampleAccessService $sampleAccess */
-     $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
+    /** @var SampleAccessService $sampleAccess */
+    $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
-    $vlSampleId = $sampleAccess->decode(($_POST['id'] ?? ''));
+    $vlSampleId = $sampleAccess->decode($_POST['id'] ?? '');
     $row = null;
     $reasonId = 0;
     $rejectedOn = $approvedOn = $approvedBy = null;

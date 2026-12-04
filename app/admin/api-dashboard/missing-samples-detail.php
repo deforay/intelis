@@ -4,7 +4,6 @@
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use App\Services\TestsService;
 use App\Registries\ContainerRegistry;
 
 $title = _translate("Missing Sample Receipts - Detailed View");
@@ -25,7 +24,6 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 $testType = $_GET['testType'] ?? 'vl';
 $dateRange = $_GET['dateRange'] ?? '';
-$primaryColumn = TestsService::getPrimaryColumn($testType);
 
 ?>
 
@@ -221,10 +219,12 @@ $primaryColumn = TestsService::getPrimaryColumn($testType);
                 "data": null,
                 "orderable": false,
                 "render": function (data, type, row) {
-                    primaryColumn = "<?php echo $primaryColumn; ?>";
-                    return '<div class="btn-group">' +
-                        '<button class="btn btn-xs btn-primary" onclick="followUpSample(\'' + row.primaryColumn + '\');" title="Follow Up">' +
-                        '<em class="fa-solid fa-search"></em></button>' +
+                    let followUp = '';
+                    if (row.follow_up_url) {
+                        followUp = '<button class="btn btn-xs btn-primary" onclick="followUpSample(\'' + row.follow_up_url + '\', \'' + row.sample_code + '\');" title="Follow Up">' +
+                            '<em class="fa-solid fa-search"></em></button>';
+                    }
+                    return '<div class="btn-group">' + followUp +
                         '<button class="btn btn-xs btn-info" onclick="addNote(\'' + row.sample_code + '\');" title="Add Note">' +
                         '<em class="fa-solid fa-sticky-note"></em></button>' +
                         '<button class="btn btn-xs btn-warning" onclick="sendAlert(\'' + row.sample_code + '\');" title="Send Alert">' +
@@ -278,9 +278,9 @@ $primaryColumn = TestsService::getPrimaryColumn($testType);
         dataTable.ajax.reload();
     }
 
-    function followUpSample(sampleCode) {
+    function followUpSample(url, sampleCode) {
         if (confirm('Open follow-up for sample: ' + sampleCode + '?')) {
-            window.open('/vl/requests/editVlRequest.php?id=' + sampleCode, '_blank');
+            window.open(url, '_blank');
         }
     }
 

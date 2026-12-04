@@ -4,7 +4,6 @@ use App\Services\VlService;
 use App\Services\UsersService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
-use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\FacilitiesService;

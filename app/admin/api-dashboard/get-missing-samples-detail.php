@@ -9,6 +9,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
 
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
@@ -19,6 +20,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
+
+/** @var SampleAccessService $sampleAccess */
+$sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
 try {
 
@@ -140,7 +144,11 @@ try {
             'facility_name' => $aRow['facility_name'] ?: 'Unknown Facility',
             'request_date' => DateUtility::humanReadableDateFormat($aRow['request_created_datetime'], true),
             'days_pending' => $aRow['days_pending'],
-            'source_of_request' => $sourceReadable
+            'source_of_request' => $sourceReadable,
+            // Follow Up opens VL Edit; empty hides the button
+            'follow_up_url' => ($testType === 'vl' && !empty($aRow['vl_sample_id']))
+                ? $sampleAccess->url('/vl/requests/editVlRequest.php', (int) $aRow['vl_sample_id'])
+                : '',
         ];
 
         $output['data'][] = $row;

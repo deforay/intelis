@@ -492,13 +492,7 @@ try {
         $_SESSION['alertMsg'] = _translate("Unable to update this TB sample. Please try again later");
     }
 
-    if (!empty($_POST['saveNext']) && $_POST['saveNext'] == 'next') {
-        $tbId = $_POST['tbSampleId'];
-        header("Location: " . $sampleAccess->url('/tb/requests/tb-edit-request.php', (int) $tbId));
-exit;
-    } else {
-        header("Location:/tb/requests/tb-requests.php");
-    }
+    header("Location:/tb/requests/tb-requests.php");
 } catch (Throwable $e) {
     $db->rollbackTransaction();
     // A refusal, such as a sample of another lab, is shown as one, not as a failed save.

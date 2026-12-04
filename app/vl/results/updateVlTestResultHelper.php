@@ -138,7 +138,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 
     if (VlService::refusesResultWithoutPlatform((array) $_POST, $processedResults, $keepSavedResult)) {
         $_SESSION['alertMsg'] = _translate("Nothing was saved. Please choose the testing platform for the result.");
-        MiscUtility::redirect($sampleAccess->url('/vl/results/updateVlTestResult.php',(int) $_POST['vlSampleId']));
+        MiscUtility::redirect($sampleAccess->url('/vl/results/updateVlTestResult.php', (int) $_POST['vlSampleId']));
     }
 
     // The result-change reason is appended (preserving prior history) further below, after the
