@@ -884,17 +884,23 @@ final class InterfacingService
      */
     private function findInstrument(mixed $machineName): ?array
     {
+        // Names are stored HTML-encoded, but the LIS API hands them out decoded and
+        // the interfacing tool sends them back as typed: match either form.
+        $encodedName = is_scalar($machineName)
+            ? htmlspecialchars((string) $machineName, ENT_NOQUOTES)
+            : $machineName;
+
         $instrument = $this->db->connection('default')->rawQueryOne(
-            'SELECT * FROM instruments WHERE instruments.machine_name = ?',
-            [$machineName]
+            'SELECT * FROM instruments WHERE instruments.machine_name IN (?, ?)',
+            [$machineName, $encodedName]
         );
 
         if (empty($instrument)) {
             $instrument = $this->db->connection('default')->rawQueryOne(
                 'SELECT * FROM instruments
                     INNER JOIN instrument_machines ON instruments.instrument_id = instrument_machines.instrument_id
-                    WHERE instrument_machines.config_machine_name = ?',
-                [$machineName]
+                    WHERE instrument_machines.config_machine_name IN (?, ?)',
+                [$machineName, $encodedName]
             );
         }
 
