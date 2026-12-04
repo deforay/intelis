@@ -47,13 +47,13 @@ if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== "
         ContainerRegistry::get(SampleAccessService::class)
             ->assertCanChangeAll('covid19', array_column($onManifest, 'covid19_id'));
 
-        $db->where('manifest_id', $lastId);
+        $db->whereEq('manifest_id', $lastId);
         $db->update($packageTable, ['manifest_status' => $_POST['manifestStatus'] ?? null]);
 
         // Take every sample off the manifest, then put back the ones still ticked,
         // so a sample unticked on the edit page leaves it.
         $value = ['positive_test_manifest_id'   => null, 'positive_test_manifest_code' => null];
-        $db->where('positive_test_manifest_id', $lastId);
+        $db->whereEq('positive_test_manifest_id', $lastId);
         $db->update('form_covid19', $value);
 
         // Write the stored code, not the posted one. Put back only samples on no
@@ -62,8 +62,8 @@ if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== "
         foreach ($sampleIds as $sampleId) {
             $value = ['positive_test_manifest_id'   => $lastId, 'positive_test_manifest_code' => $manifestCode];
 
-            $db->where('covid19_id', (int) $sampleId);
-            $db->where('(positive_test_manifest_id IS NULL OR positive_test_manifest_id = ?)', [$lastId]);
+            $db->whereEq('covid19_id', (int) $sampleId);
+            $db->whereRaw('positive_test_manifest_id IS NULL OR positive_test_manifest_id = ?', [$lastId]);
             $db->update('form_covid19', $value);
         }
         $db->commitTransaction();
