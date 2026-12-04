@@ -48,6 +48,10 @@ final class HepatitisServiceInterpretVlCountTest extends TestCase
         yield 'Invalid, any case' => ['INVALID', ''];
         yield 'not detected next to a high count' => ['not detected 5000 iu/ml', ''];
         yield 'words after the count' => ['5000 iu/ml detected', 'Detected'];
+        yield 'log10 as the log word' => ['log10 3.5', 'Detected'];
+        yield 'log10 with no log value' => ['log10', ''];
+        yield 'detected next to below 20' => ['HBV DETECTED <20 IU/mL', ''];
+        yield 'detected next to a count of 20 or less' => ['detected 15', ''];
     }
 
     #[DataProvider('counts')]
