@@ -120,7 +120,7 @@ final class PatientTimelineUtility
             $cfg = ClinicReportUtility::type($type);
             $a = $cfg['alias'];
             $table = TestsService::getTestTableName($type);
-            $typeNames[$type] = html_entity_decode((string) TestsService::getTestName($type), ENT_QUOTES);
+            $typeNames[$type] = (string) OutputEscapeUtility::plainText((string) TestsService::getTestName($type));
 
             $extra = match ($type) {
                 'vl' => ", $a.vl_result_category, $a.result_value_absolute, $a.result_value_absolute_decimal,
@@ -219,7 +219,7 @@ final class PatientTimelineUtility
     private static function event(string $type, array $cfg, array $row, int $vlThreshold): array
     {
         $status = (int) $row['result_status'];
-        $result = trim(html_entity_decode((string) ($row['result'] ?? ''), ENT_QUOTES));
+        $result = trim((string) OutputEscapeUtility::plainText((string) ($row['result'] ?? '')));
         $value = null;
         $display = $result;
         $outcome = 'neutral';
@@ -243,14 +243,14 @@ final class PatientTimelineUtility
             case 'eid':
             case 'covid19':
             case 'tb':
-                $display = trim((string) ($row['result_label'] ?? '')) ?: $result;
+                $display = trim((string) OutputEscapeUtility::plainText((string) ($row['result_label'] ?? ''))) ?: $result;
                 $outcome = self::readQualitative($display);
                 break;
             case 'hepatitis':
                 $parts = [];
                 foreach (['hcv_vl_count' => 'HCV', 'hbv_vl_count' => 'HBV'] as $col => $label) {
                     if (trim((string) ($row[$col] ?? '')) !== '') {
-                        $parts[] = $label . ': ' . $row[$col];
+                        $parts[] = $label . ': ' . OutputEscapeUtility::plainText((string) $row[$col]);
                         $value ??= is_numeric($row[$col]) ? (float) $row[$col] : null;
                     }
                 }
@@ -259,14 +259,14 @@ final class PatientTimelineUtility
                 break;
             case 'cd4':
                 $value = is_numeric($row['cd4_result'] ?? null) ? (float) $row['cd4_result'] : null;
-                $display = $value !== null ? $row['cd4_result'] . ' cells/mm³' : (string) ($row['cd4_result'] ?? '');
+                $display = $value !== null ? $row['cd4_result'] . ' cells/mm³' : (string) OutputEscapeUtility::plainText((string) ($row['cd4_result'] ?? ''));
                 if (is_numeric($row['cd4_result_percentage'] ?? null)) {
                     $display .= ' (' . $row['cd4_result_percentage'] . '%)';
                 }
                 $outcome = $value === null ? 'neutral' : ($value < self::CD4_LOW ? 'bad' : 'good');
                 break;
             case 'generic-tests':
-                $display = trim((string) ($row['final_result_interpretation'] ?? '')) ?: $result;
+                $display = trim((string) OutputEscapeUtility::plainText((string) ($row['final_result_interpretation'] ?? ''))) ?: $result;
                 $outcome = self::readQualitative($display);
                 $note = $row['test_standard_name'] ?? null;
                 break;

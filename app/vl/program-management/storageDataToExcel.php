@@ -52,7 +52,7 @@ if (isset($_SESSION['storageDataQuery']) && trim((string) $_SESSION['storageData
      $writer->openToFile($filename);
      $writer->addRow(Row::fromValues($headings));
      foreach ($output as $rowData) {
-          $writer->addRow(Row::fromValues($rowData));
+          $writer->addRow(Row::fromValues(array_map('_plainText', $rowData)));
      }
      $writer->close();
 
