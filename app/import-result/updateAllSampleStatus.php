@@ -21,9 +21,9 @@ try {
     }
 
     // Update failed/error results to ON_HOLD
-    $db->where('imported_by', $importedBy);
-    $db->where("IFNULL(result,'') !=''");
-    $db->where("(result LIKE 'fail%' OR result = 'failed' OR result LIKE 'err%' OR result LIKE 'error')");
+    $db->whereEq('imported_by', $importedBy);
+    $db->whereRaw("IFNULL(result,'') !=''");
+    $db->whereRaw("(result LIKE 'fail%' OR result = 'failed' OR result LIKE 'err%' OR result LIKE 'error')");
     $db->update('temp_sample_import', [
         'result_status' => TEST_FAILED
     ]);
@@ -53,9 +53,9 @@ try {
         [$importedBy]
     );
 
-    $db->where('imported_by', $importedBy);
-    $db->where($eligible);
-    $db->where("IFNULL(result,'') != ''");
+    $db->whereEq('imported_by', $importedBy);
+    $db->whereRaw($eligible);
+    $db->whereRaw("IFNULL(result,'') != ''");
     $db->update('temp_sample_import', [
         'result_status' => ACCEPTED
     ]);
