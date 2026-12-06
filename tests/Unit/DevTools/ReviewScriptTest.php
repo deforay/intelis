@@ -177,6 +177,46 @@ final class ReviewScriptTest extends TestCase
         self::assertStringContainsString(trim($this->git('rev-parse', '--short', $changed)), $out);
     }
 
+    public function testAWhitespaceChangeInsideAStringIsPendingAgain(): void
+    {
+        $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
+        file_put_contents($this->repo . '/out.php', "<?php echo \"not detected\";\n");
+        $this->git('add', 'out.php');
+        $this->git('commit', '-q', '-m', 'print a result');
+        $this->plan('ok fine');
+        $this->review([trim($this->git('rev-parse', 'HEAD'))]);
+
+        file_put_contents($this->repo . '/out.php', "<?php echo \"notdetected\";\n");
+        $this->git('commit', '-q', '-a', '--amend', '-m', 'print a result');
+        [, $out] = $this->review(['--pending']);
+
+        self::assertStringContainsString('print a result', $out);
+    }
+
+    public function testAReaderThatGoesAwayLosesNeitherTheReviewNorTheRecord(): void
+    {
+        $sha = $this->commit('a');
+        $this->plan('ok A-FINISHED-REVIEW');
+
+        $pipes = [];
+        $proc = proc_open(
+            ['bash', $this->repo . '/bin/dev/review', $sha],
+            [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes,
+            $this->repo,
+            $this->env()
+        );
+        self::assertIsResource($proc);
+        fclose($pipes[1]);
+        stream_get_contents($pipes[2]);
+        proc_close($proc);
+
+        self::assertSame([$sha], $this->ledgerShas());
+        $saved = glob($this->repo . '/.git/reviews/*.md') ?: [];
+        self::assertCount(1, $saved);
+        self::assertStringContainsString('A-FINISHED-REVIEW', (string) file_get_contents($saved[0]));
+    }
+
     public function testTheFloorAcceptsEverythingBeforeIt(): void
     {
         $this->commit('a');
@@ -239,13 +279,16 @@ final class ReviewScriptTest extends TestCase
     public function testSinceLastHandlesABacklogLargerThanAPipeBuffer(): void
     {
         $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
-        // 6,000 SHAs are about 250 KB, well past any pipe buffer. fast-import makes them quickly.
+        // 14,000 commits: their SHAs overflow a pipe buffer, and their patch-ids (about 1.1 MB)
+        // overflow the environment on macOS and Linux alike. fast-import makes them quickly.
         $parent = trim($this->git('rev-parse', 'HEAD'));
         $stream = '';
-        for ($i = 1; $i <= 6000; $i++) {
+        for ($i = 1; $i <= 14000; $i++) {
             $message = "c$i";
+            // Each commit changes a file: a commit with no diff has no patch-id.
             $stream .= "commit refs/heads/master\ncommitter T <t@example.invalid> 1700000000 +0000\n"
-                . 'data ' . strlen($message) . "\n$message\n" . ($i === 1 ? "from $parent\n" : '') . "\n";
+                . 'data ' . strlen($message) . "\n$message\n" . ($i === 1 ? "from $parent\n" : '')
+                . 'M 644 inline counter.txt' . "\ndata " . strlen($message) . "\n$message\n\n";
         }
         file_put_contents($this->dir . '/stream', $stream);
         [$code, , $err] = $this->exec(
@@ -261,7 +304,7 @@ final class ReviewScriptTest extends TestCase
 
         self::assertSame(0, $code, $out . $err);
         self::assertSame([$first], $this->ledgerShas(), $out . $err);
-        self::assertStringContainsString('5999 more commit(s) pending', $out);
+        self::assertStringContainsString('13999 more commit(s) pending', $out);
     }
 
     public function testSinceLastReadsOneBatchAndSaysHowManyRemain(): void

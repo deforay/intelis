@@ -92,6 +92,8 @@ cleanup() {
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
+# Spelled out rather than `mktemp -t`, whose meaning differs between BSD and GNU.
+SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX")"
 
 die() { echo "$*" >&2; exit 2; }
 
@@ -102,7 +104,8 @@ commit_sha() {
 # ---------------------------------------------------------------------------------------------
 # The ledger. Lines are <sha>\t<UTC time>\t<subject>\t<patch-id>, plus "#floor\t<sha>" lines.
 #
-# The patch-id (`git patch-id --stable`) depends only on the diff. git land squashes a single
+# The patch-id (`git patch-id --verbatim`) depends only on the diff. --verbatim keeps
+# whitespace: without it, "not detected" and "notdetected" inside a string are one patch. git land squashes a single
 # commit and rebase-merges several, so the commit that reaches master has a new SHA. Matching
 # on the patch-id as well keeps a commit reviewed before landing reviewed after it.
 #
@@ -114,17 +117,18 @@ commit_sha() {
 
 # Prints "<patch-id> <sha>" for each full SHA on stdin. A commit with no diff has no patch-id.
 patch_ids() {
-    git diff-tree --stdin -p --no-color --root 2>/dev/null | git patch-id --stable
+    git diff-tree --stdin -p --no-color --root 2>/dev/null | git patch-id --verbatim
 }
 
 # Reads full SHAs on stdin and prints, in the same order, those the ledger holds ($1 = keep)
-# or does not hold ($1 = drop), matching by SHA or by patch-id. Environment rather than -v,
-# because BSD awk refuses a newline inside a -v value.
+# or does not hold ($1 = drop), matching by SHA or by patch-id. The patch-ids go through a
+# file: thousands of them overflow an environment variable or an argument list.
 ledger_filter() {
-    local list
+    local list patches="$SCRATCH/patches.$RANDOM"
     list="$(cat)"
     [ -n "$list" ] || return 0
-    printf '%s\n' "$list" | PATCHES="$(printf '%s\n' "$list" | patch_ids)" awk -v ledger="$LEDGER" -v want="$1" '
+    printf '%s\n' "$list" | patch_ids > "$patches"
+    printf '%s\n' "$list" | awk -v ledger="$LEDGER" -v patches="$patches" -v want="$1" '
         BEGIN {
             while ((getline line < ledger) > 0) {
                 split(line, f, "\t")
@@ -132,13 +136,13 @@ ledger_filter() {
                 seen[f[1]] = 1
                 if (f[4] != "") pseen[f[4]] = 1
             }
-            n = split(ENVIRON["PATCHES"], rows, "\n")
-            for (i = 1; i <= n; i++) { split(rows[i], p, " "); if (p[2] != "") pid[p[2]] = p[1] }
+            while ((getline line < patches) > 0) { split(line, p, " "); if (p[2] != "") pid[p[2]] = p[1] }
         }
         {
             held = ($1 in seen) || (($1 in pid) && (pid[$1] in pseen))
             if ((want == "keep") == held) print
         }'
+    rm -f "$patches"
 }
 
 unrecorded() { ledger_filter drop; }
@@ -410,9 +414,6 @@ PROMPT="$SCOPE
 
 $CONTEXT"
 
-# Spelled out rather than `mktemp -t`, whose meaning differs between BSD and GNU.
-SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX")"
-
 # One run of one reviewer. REVIEW_AGENT is a command line, not just a binary, so a reviewer
 # that wants a subcommand and one that wants a flag are both a setting; word-splitting is
 # intended. Its stdout (the review) is kept in $4.out and both streams in $4, to recognise a
@@ -477,7 +478,7 @@ archive() {
     done | sort -r | tail -n +"$((ARCHIVE_KEEP + 1))" | while read -r old; do
         rm -f "$old"
     done
-    echo "Saved: $file"
+    printf '%s\n' "$file"
 }
 
 if ! run_reviewer "$PROMPT"; then
@@ -527,15 +528,12 @@ $(cat "$SCRATCH/findings")"
         echo
         cat "$SCRATCH/findings"
         echo
-        { echo "(unverified: the refutation pass did not finish)"; echo; cat "$SCRATCH/findings"; } | archive
+        echo "Saved: $({ echo "(unverified: the refutation pass did not finish)"; echo; cat "$SCRATCH/findings"; } | archive)"
         echo "Nothing was recorded as reviewed."
         exit 1
     fi
 fi
 
-echo
-echo "── review ─────────────────────────────────────────────────────────────────────"
-echo
 if [ "$VERIFY" = "1" ]; then
     {
         echo "First pass:"
@@ -549,16 +547,26 @@ if [ "$VERIFY" = "1" ]; then
 else
     cp "$SCRATCH/out" "$SCRATCH/final"
 fi
-cat "$SCRATCH/final"
-echo
-archive < "$SCRATCH/final"
-
+# Saved and recorded BEFORE anything is printed. Whoever reads stdout can go away (a closed
+# pipe, a terminal shut mid-run), and the first write after that ends the script: a finished
+# review must not be lost to it, nor its commits left unrecorded.
+SAVED="$(archive < "$SCRATCH/final")"
+: > "$SCRATCH/marks"
 if [ -n "$MARK_AFTER" ]; then
-    # Word-splitting intended: one full SHA per word.
+    # Word-splitting intended: one full SHA per word. Redirected, not captured: a function
+    # run in $(...) would hold the ledger lock in a subshell the exit handler cannot see.
     # shellcheck disable=SC2086
-    mark_reviewed $MARK_AFTER
-    echo "Ledger: $LEDGER"
+    mark_reviewed $MARK_AFTER > "$SCRATCH/marks"
+    echo "Ledger: $LEDGER" >> "$SCRATCH/marks"
     if [ "${REMAINING:-0}" -gt 0 ]; then
-        echo "$REMAINING more commit(s) pending: run bin/dev/review --since-last again."
+        echo "$REMAINING more commit(s) pending: run bin/dev/review --since-last again." >> "$SCRATCH/marks"
     fi
 fi
+
+echo
+echo "── review ─────────────────────────────────────────────────────────────────────"
+echo
+cat "$SCRATCH/final"
+echo
+echo "Saved: $SAVED"
+cat "$SCRATCH/marks"
