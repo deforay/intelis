@@ -503,12 +503,12 @@ if ($auditRestoreStatus === 'ok') {
 $schedulerStale = SchedulerHeartbeat::staleMinutes(VAR_PATH);
 if ($schedulerStale === null) {
     $schedulerStatus = 'ok';
-    $schedulerDetail = 'Running';
+    $schedulerDetail = _translate('Running');
 } else {
     $schedulerStatus = 'warn';
     $schedulerDetail = $schedulerStale === -1
-        ? 'Has never run on this server'
-        : sprintf('Last ran %d minutes ago', $schedulerStale);
+        ? _translate('Has never run on this server')
+        : sprintf(_translate('Last ran %d minutes ago'), $schedulerStale);
     $warnCount++;
 }
 if ($schedulerStatus === 'ok') {
@@ -542,7 +542,7 @@ $servicesTable->setRows([
     ],
     ['Off-machine Backup', formatStatus($backupStatus), $backupDetail],
     [_translate('Audit Trail Restore'), formatStatus($auditRestoreStatus), $auditRestoreDetail],
-    ['Scheduled Tasks', formatStatus($schedulerStatus), $schedulerDetail],
+    [_translate('Scheduled Tasks'), formatStatus($schedulerStatus), $schedulerDetail],
 ]);
 
 $servicesTable->render();
