@@ -85,8 +85,6 @@ try {
 
     $url = "$remoteURL/remote/remote/lab-metadata-receiver.php";
 
-    $lastUpdatedOnCondition = "(updated_datetime > '$lastUpdatedOn' OR updated_datetime IS NULL)";
-
     $metadataTables = [
         'lab_storage' => 'labStorage',
         'instruments' => 'instruments',
@@ -151,12 +149,12 @@ try {
     // edited again would never cross the watermark to reach STS once it can keep it.
     $sentWhole = ['instrument_machines'];
 
+    /** @var LabMetadataBatchReader $batchReader */
+    $batchReader = ContainerRegistry::get(LabMetadataBatchReader::class);
+    $changedSince = $forceFlag ? null : $lastUpdatedOn;
+
     foreach ($metadataTables as $table => $payloadKey) {
-        $db->reset();
-        if ($forceFlag === false && !empty($lastUpdatedOn) && !in_array($table, $sentWhole, true)) {
-            $db->where($lastUpdatedOnCondition);
-        }
-        $records = $db->get($table);
+        $records = $batchReader->changed($table, in_array($table, $sentWhole, true) ? null : $changedSince);
         if (!empty($records)) {
             $payload[$payloadKey] = $records;
         }
@@ -175,8 +173,6 @@ try {
     // Watermarks are advanced only after STS has accepted the payload, so a failed run
     // resends rather than skipping. Re-sending is free: STS matches each row to the one
     // it already holds, so a row it has is updated in place, not added again.
-    /** @var LabMetadataBatchReader $batchReader */
-    $batchReader = ContainerRegistry::get(LabMetadataBatchReader::class);
     $batchedWatermarks = [];
     foreach ($batchedTables as $table => $spec) {
         $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
@@ -193,12 +189,7 @@ try {
     }
 
     // USERS
-    if ($forceFlag === false && !empty($lastUpdatedOn)) {
-        $db->where($lastUpdatedOnCondition);
-    }
-    $db->where("login_id IS NOT NULL");
-    $db->where("status like 'active'");
-    $users = $db->get('user_details');
+    $users = $batchReader->users($changedSince);
 
     // Add signature images to the users payload
     $signatureImagePathBase = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature";
@@ -273,7 +264,8 @@ try {
     }
 
     $instanceId = $general->getInstanceId();
-    $db->where('vlsm_instance_id', $instanceId);
+    $db->reset();
+    $db->whereEq('vlsm_instance_id', $instanceId);
     $id = $db->update('s_vlsm_instance', $syncUpdate);
 
     $console->ok(_translate('Lab metadata sent.'));

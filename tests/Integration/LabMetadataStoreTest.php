@@ -88,6 +88,7 @@ final class LabMetadataStoreTest extends TestCase
             'user_id' => 'u-1', 'user_name' => 'Old Name', 'login_id' => 'sts-login', 'password' => 'sts-hash',
             'role_id' => 4, 'status' => 'inactive', 'phone_number' => '0999',
         ]);
+        $db->insert('user_details', ['user_id' => 'u-other', 'user_name' => 'Other User']);
 
         // The lab is on an older release: no phone_number column to send.
         self::store(['user_details' => [self::labUser('u-1', ['user_name' => 'New Name'])]]);
@@ -99,6 +100,8 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame(4, (int) $row['role_id']);
         self::assertSame('inactive', $row['status']);
         self::assertSame('0999', $row['phone_number'], 'a column the lab does not have is not blanked');
+        $other = $db->rawQueryOne("SELECT user_name FROM user_details WHERE user_id = 'u-other'");
+        self::assertSame('Other User', $other['user_name'], 'only the user sent is updated');
     }
 
     #[RunInSeparateProcess]
@@ -207,12 +210,15 @@ final class LabMetadataStoreTest extends TestCase
     public function testAMachineIsUpdatedInPlaceAndKeepsTheLabsId(): void
     {
         $db = $this->boot();
-        self::store(['instrument_machines' => [self::machine('i-1', 4, 'Old name')]]);
+        self::store(['instrument_machines' => [
+            self::machine('i-1', 4, 'Old name'), self::machine('other-lab-i-9', 4, 'Other lab'),
+        ]]);
 
         self::store(['instrument_machines' => [self::machine('i-1', 4, 'New name')]]);
 
         // Results carry the lab's id for the machine (import_machine_name), so it must not change.
-        self::assertSame(['i-1/4' => 'New name'], self::machines($db));
+        // Another lab's machine with the same id is not touched.
+        self::assertSame(['i-1/4' => 'New name', 'other-lab-i-9/4' => 'Other lab'], self::machines($db));
     }
 
     #[RunInSeparateProcess]
@@ -274,16 +280,26 @@ final class LabMetadataStoreTest extends TestCase
     public function testAnInstrumentsControlsAreReplacedNotAddedTo(): void
     {
         $db = $this->boot();
-        $control = static fn(string $testType, int $n): array => [
-            'instrument_id' => 'i-1', 'test_type' => $testType, 'number_of_in_house_controls' => $n,
+        $control = static fn(string $testType, int $n, string $instrument = 'i-1'): array => [
+            'instrument_id' => $instrument, 'test_type' => $testType, 'number_of_in_house_controls' => $n,
         ];
 
-        self::store(['instrument_controls' => [$control('vl', 2), $control('eid', 1)]]);
+        self::store(['instrument_controls' => [
+            $control('vl', 2), $control('eid', 1), $control('vl', 5, 'i-2'),
+        ]]);
         self::store(['instrument_controls' => [$control('vl', 3)]]);
 
-        $rows = $db->rawQuery('SELECT test_type, number_of_in_house_controls FROM instrument_controls');
-        self::assertSame([['test_type' => 'vl', 'number_of_in_house_controls' => 3]], array_map(
+        // Another instrument's controls stay.
+        $rows = $db->rawQuery(
+            'SELECT instrument_id, test_type, number_of_in_house_controls
+               FROM instrument_controls ORDER BY instrument_id'
+        );
+        self::assertSame([
+            ['instrument_id' => 'i-1', 'test_type' => 'vl', 'number_of_in_house_controls' => 3],
+            ['instrument_id' => 'i-2', 'test_type' => 'vl', 'number_of_in_house_controls' => 5],
+        ], array_map(
             static fn(array $r): array => [
+                'instrument_id' => $r['instrument_id'],
                 'test_type' => $r['test_type'],
                 'number_of_in_house_controls' => (int) $r['number_of_in_house_controls'],
             ],
