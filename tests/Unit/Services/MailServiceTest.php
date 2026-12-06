@@ -25,6 +25,7 @@ final class MailServiceTest extends TestCase
         $transport = $this->transport(['encryption' => 'tls', 'port' => 587]);
 
         self::assertFalse($this->stream($transport)->isTLS());
+        self::assertTrue($transport->isAutoTls());
         self::assertTrue($transport->isTlsRequired());
     }
 
@@ -33,6 +34,7 @@ final class MailServiceTest extends TestCase
         $transport = $this->transport(['encryption' => '', 'port' => 25]);
 
         self::assertFalse($this->stream($transport)->isTLS());
+        self::assertFalse($transport->isAutoTls());
         self::assertFalse($transport->isTlsRequired());
     }
 
