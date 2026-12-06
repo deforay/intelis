@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use App\Utilities\MiscUtility;
+use App\Utilities\SchedulerHeartbeat;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -494,6 +495,26 @@ if ($auditRestoreStatus === 'ok') {
     $warnCount++;
 }
 
+// ---- 7) Scheduler ----
+// Reported, never alerted: this script is itself a scheduled task, so when it
+// runs from the scheduler the heartbeat is seconds old, and when the scheduler
+// has stopped this does not run at all. The row is for an operator running
+// `intelis health` by hand. The footer is what warns when nobody is looking.
+$schedulerStale = SchedulerHeartbeat::staleMinutes(VAR_PATH);
+if ($schedulerStale === null) {
+    $schedulerStatus = 'ok';
+    $schedulerDetail = 'Running';
+} else {
+    $schedulerStatus = 'warn';
+    $schedulerDetail = $schedulerStale === -1
+        ? 'Has never run on this server'
+        : sprintf('Last ran %d minutes ago', $schedulerStale);
+    $warnCount++;
+}
+if ($schedulerStatus === 'ok') {
+    $okCount++;
+}
+
 // persist state
 saveState($stateFile, $state);
 
@@ -521,6 +542,7 @@ $servicesTable->setRows([
     ],
     ['Off-machine Backup', formatStatus($backupStatus), $backupDetail],
     [_translate('Audit Trail Restore'), formatStatus($auditRestoreStatus), $auditRestoreDetail],
+    ['Scheduled Tasks', formatStatus($schedulerStatus), $schedulerDetail],
 ]);
 
 $servicesTable->render();
