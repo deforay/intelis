@@ -4,6 +4,7 @@ use Crunz\Schedule;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\SchedulerHeartbeat;
 
 require_once __DIR__ . '/../../bootstrap.php';
 
@@ -21,8 +22,8 @@ $timezone = $_SESSION['APP_TIMEZONE'] ?? date_default_timezone_get();
 
 $schedule = new Schedule();
 
-# Touch heartbeat file if Crunz runs
-touch(VAR_PATH . DIRECTORY_SEPARATOR . ".cron_heartbeat");
+# Touch heartbeat file if Crunz runs. The footer warns an admin when it goes stale.
+touch(VAR_PATH . DIRECTORY_SEPARATOR . SchedulerHeartbeat::HEARTBEAT_FILE);
 
 // Archive Data from Audit Tables
 $schedule->run(PHP_BINARY . " " . APPLICATION_PATH . "/tasks/archive-audit-tables.php")

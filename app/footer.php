@@ -52,6 +52,24 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 				</small>
 			<?php } ?>
 			<?php
+			// A stopped scheduler stops sync, sample codes, backups and the health
+			// checks, and the health check cannot report it because it is one of the
+			// stopped tasks. So the page itself looks, for admins only. On a machine
+			// that never runs the scheduler (a developer's) this would be noise.
+			$schedulerStale = (APPLICATION_ENV === 'production' && (int) ($_SESSION['roleId'] ?? 0) === 1)
+				? \App\Utilities\SchedulerHeartbeat::staleMinutes(VAR_PATH)
+				: null;
+			if ($schedulerStale !== null) {
+				$schedulerNote = $schedulerStale === -1
+					? _translate("Scheduled tasks have never run on this server")
+					: sprintf(_translate("Scheduled tasks stopped %d minutes ago"), $schedulerStale);
+			?>
+				<small class="pull-right" style="color:#b94a48;font-weight:bold;"
+					title="<?= htmlspecialchars(_translate("Sync, sample codes, backups and health checks wait until they run again. Ask your system administrator to run: sudo intelis doctor"), ENT_QUOTES, 'UTF-8'); ?>">
+					&#9888; <?= htmlspecialchars($schedulerNote, ENT_QUOTES, 'UTF-8'); ?>&nbsp;&nbsp;
+				</small>
+			<?php } ?>
+			<?php
 
 			if (!empty($remoteURL) && isset($_SESSION['userName']) && $general->isLISInstance()) { ?>
 

@@ -1024,6 +1024,47 @@ check_disk() {
   fi
 }
 
+# The scheduler runs sync, sample codes, backups and the health checks. When it
+# stops, the site still opens, so this is never the headline, but nothing else
+# says so: the health check is one of the tasks that stopped. ScheduledTasks.php
+# touches var/.cron_heartbeat every minute. An upgrade pauses it on purpose with
+# var/cron-paused, which cron.sh honours for 30 minutes.
+SCHEDULER_TIMER=""
+SCHEDULER_STATE=unchecked   # ok | stale | never | paused | unchecked
+SCHEDULER_MINUTES=0
+check_scheduler() {
+  local base heartbeat paused now last
+  [ -n "$INSTALL_PATH" ] || return 0
+  base="$(basename "$INSTALL_PATH")"
+  # The same name setup_intelis_scheduler gives the timer.
+  if [ "$base" = vlsm ] || [ "$base" = intelis ]; then SCHEDULER_TIMER=intelis; else SCHEDULER_TIMER="intelis-${base}"; fi
+
+  heartbeat="${INSTALL_PATH}/var/.cron_heartbeat"
+  paused="${INSTALL_PATH}/var/cron-paused"
+  now="$(date +%s)"
+  if [ -f "$paused" ] && [ $(( now - $(stat -c %Y "$paused" 2>/dev/null || echo 0) )) -lt 1800 ]; then
+    SCHEDULER_STATE=paused
+    return 0
+  fi
+  if [ ! -f "$heartbeat" ]; then
+    SCHEDULER_STATE=never
+    finding warning scheduler \
+      "Scheduled tasks have never run on this machine." \
+      "Sync with the central server, sample codes, backups and health checks do not happen until they do. The timer ${SCHEDULER_TIMER}.timer is $(systemctl is-active "${SCHEDULER_TIMER}.timer" 2>/dev/null || echo 'not installed')."
+    return 0
+  fi
+  last="$(stat -c %Y "$heartbeat" 2>/dev/null || echo "$now")"
+  SCHEDULER_MINUTES=$(( (now - last) / 60 ))
+  if [ "$SCHEDULER_MINUTES" -ge 15 ]; then
+    SCHEDULER_STATE=stale
+    finding warning scheduler \
+      "Scheduled tasks stopped ${SCHEDULER_MINUTES} minutes ago." \
+      "Sync with the central server, sample codes, backups and health checks wait until they run again. The timer ${SCHEDULER_TIMER}.timer is $(systemctl is-active "${SCHEDULER_TIMER}.timer" 2>/dev/null || echo 'not installed')."
+  else
+    SCHEDULER_STATE=ok
+  fi
+}
+
 # Runs on the probe's answer, so only once PHP is known to run at all. A web
 # server still on the PHP it started with, after the packages under it were
 # updated, is the one case where a restart is the whole repair; apt does not
@@ -1234,6 +1275,7 @@ check_php_handler
 check_maintenance_marker
 check_permissions
 check_disk
+check_scheduler
 check_database
 # Without a site for the install, the probe would be answered by some other site.
 $APACHE_UP && ! has_finding vhost && check_probe
@@ -1315,6 +1357,14 @@ render_checks() {
   if has_finding disk; then row bad "Disk" "only ${free:-?} free"
   else row ok "Disk" "${free:-?} free"
   fi
+
+  case "$SCHEDULER_STATE" in
+    ok)     row ok   "Scheduled tasks" "running" ;;
+    paused) row ok   "Scheduled tasks" "paused by an update" ;;
+    stale)  row warn "Scheduled tasks" "stopped ${SCHEDULER_MINUTES} minutes ago" ;;
+    never)  row warn "Scheduled tasks" "never ran" ;;
+    *)      row skip "Scheduled tasks" "not checked" ;;
+  esac
 
   case "$DB_STATE" in
     running) row ok  "Database" "running" ;;
@@ -1490,6 +1540,18 @@ fix_permissions() {
   return 0
 }
 
+# Starts the scheduler's timer, installing it first when it is missing and the
+# installer from shared-functions.sh is loaded. Both are safe to repeat.
+fix_scheduler() {
+  [ -n "$INSTALL_PATH" ] && [ -n "$SCHEDULER_TIMER" ] || return 1
+  if [ ! -f "/etc/systemd/system/${SCHEDULER_TIMER}.timer" ]; then
+    declare -F setup_intelis_scheduler >/dev/null || return 1
+    setup_intelis_scheduler "$INSTALL_PATH" >/dev/null 2>&1 || return 1
+  fi
+  systemctl enable --now "${SCHEDULER_TIMER}.timer" >/dev/null 2>&1 || return 1
+  systemctl is-active --quiet "${SCHEDULER_TIMER}.timer"
+}
+
 fix_stop_foreign() {
   local owner
   owner="$(port_80_owner || true)"
@@ -1616,6 +1678,7 @@ if [ ${#FINDING_TITLES[@]} -gt 0 ] && ! only_database_finding; then
   has_finding extensions  && { run_fix "Install and switch on the parts of PHP that are missing, then restart the web server." fix_php_extensions || true; }
   has_finding permissions && { run_fix "Give the web server access to the folders it needs." fix_permissions || true; }
   has_finding start       && { run_fix "Start the web server." fix_start_apache || true; }
+  has_finding scheduler   && { run_fix "Start the scheduled tasks again." fix_scheduler || true; }
 
   if has_finding foreign; then
     print warning "Stopping another program that holds port 80 is a decision for a person."
