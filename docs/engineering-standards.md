@@ -15,18 +15,45 @@ The bar this codebase is held to, and the review that enforces it.
 Run before pushing, not after somebody asks:
 
 ```bash
-bin/dev/review                  # the working branch against master
-bin/dev/review <commit-sha>     # one commit
-bin/dev/review --uncommitted    # the working tree, before committing
-bin/dev/review --verify <...>   # add a second pass that tries to refute the first's findings
-bin/dev/review --pending        # list commits not yet recorded as reviewed
-bin/dev/review --since-last     # review everything since the last recorded commit
-bin/dev/review --mark [sha]     # record a commit (default HEAD) as reviewed
+bin/dev/review                       # the branch against master; on master, the unpushed commits
+bin/dev/review <commit-sha>          # one commit
+bin/dev/review --uncommitted         # the working tree, before committing
+bin/dev/review --uncommitted -- <path>...   # only these paths of the working tree
+bin/dev/review --verify <...>        # add a second pass that tries to refute the first's findings
+bin/dev/review --pending             # list commits not yet recorded as reviewed
+bin/dev/review --since-last          # review the oldest pending commits, REVIEW_BATCH at a time
+bin/dev/review --mark [sha]          # record a commit (default HEAD) as reviewed
+bin/dev/review --floor <sha>         # count <sha> and every commit before it as reviewed
 ```
 
-The last three keep a ledger of reviewed commits in
+A finished review of commits records each commit in a ledger at
 `$(git rev-parse --git-common-dir)/reviewed-commits.txt`. The ledger is per clone and never
-committed. Set `REVIEW_LEDGER` to keep it elsewhere.
+committed. It is a set of commits, not a bookmark. A commit counts as reviewed only when its
+own SHA is in the ledger, so a commit recorded out of order hides nothing older. A refused,
+failed or empty review records nothing. `--uncommitted` records nothing either, because it
+reviews files rather than commits.
+
+Pending means every commit after the floor that the ledger does not hold. Merge commits are
+never pending. Use `--floor` once to accept the history before a given commit as reviewed.
+
+The script prints the review again at the end on standard output. It also saves the review
+in `$(git rev-parse --git-common-dir)/reviews/`, and keeps the newest `REVIEW_KEEP` files.
+
+Settings come from the shell environment first, then from the untracked `.env`:
+
+| Name | Description | Default |
+|---|---|---|
+| `REVIEW_AGENT` | The command line that runs the reviewer. The prompt is its last argument. | none, required |
+| `REVIEW_AGENT_STDIN` | Set to `1` if the reviewer reads the prompt from standard input. | empty |
+| `REVIEW_AGENT_FALLBACK`, `REVIEW_AGENT_FALLBACK_STDIN` | A second reviewer, used when the first is out of usage. | empty |
+| `REVIEW_LIMIT_PATTERN` | The out-of-usage message, as a case-insensitive extended regex. | `usage limit\|rate limit\|quota` |
+| `REVIEW_VERIFY` | Set to `1` to add `--verify` to every run. | `0` |
+| `REVIEW_BATCH` | How many pending commits one `--since-last` run reviews. | `10` |
+| `REVIEW_KEEP` | How many saved reviews to keep. | `50` |
+| `REVIEW_LEDGER` | Where the ledger lives. | inside the git directory |
+
+`tests/Unit/DevTools/ReviewScriptTest.php` runs the script against a stub reviewer. Run it
+after any change to `bin/dev/review`.
 
 `--verify` exists because one pass that both finds and reports has nothing pushing back on
 it, and that is where the false positives are: a run of this once produced several
@@ -47,11 +74,8 @@ script switches only when the first exits non-zero with a message matching
 `REVIEW_LIMIT_PATTERN` (default `usage limit|rate limit|quota`), so a finding that mentions
 a limit never triggers it, and the fallback then handles the verify pass too. The fallback
 has to read the repository without prompting; a reviewer that cannot run `git diff` reviews
-nothing. With a fallback configured, either reviewer that exits cleanly without printing
-anything on standard output counts as not having reviewed, since some CLIs exit 0 after
-refusing a command they needed. A run that neither reviewer finishes records nothing in the
-ledger. With a fallback configured the reviewer's output is copied through a pipe, so it
-does not see a terminal; without one it runs exactly as before.
+nothing. A reviewer that exits cleanly without printing anything on standard output counts
+as not having reviewed, since some CLIs exit 0 after refusing a command they needed.
 
 The review is a local step, not a CI job — the reviewing CLI is authenticated on your
 machine. CI enforces the deterministic checks; this one is a discipline.

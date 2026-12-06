@@ -20,6 +20,9 @@
         <testsuite name="Helpers">
             <directory>tests/Unit/Helpers</directory>
         </testsuite>
+        <testsuite name="Dev tools">
+            <directory>tests/Unit/DevTools</directory>
+        </testsuite>
         <testsuite name="Error handlers">
             <directory>tests/Unit/ErrorHandlers</directory>
         </testsuite>
