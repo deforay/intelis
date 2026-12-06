@@ -151,8 +151,12 @@ $dateRange = $_GET['dateRange'] ?? '';
 
 <script type="text/javascript">
     var dataTable;
-    // Shows a stored value as text in a cell, never as HTML.
-    var textOnly = $.fn.dataTable.render.text().display;
+    // Shows a stored value as text in a cell, never as HTML. DataTables loads
+    // in the footer, after this script, so look the renderer up when a cell
+    // is drawn, not here.
+    function textOnly(data, type) {
+        return $.fn.dataTable.render.text().display(data, type);
+    }
 
     function escapeAttribute(value) {
         return String(value ?? '').replace(/[&<>"']/g, function (c) {
