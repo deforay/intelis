@@ -273,6 +273,7 @@ function bin_help_category_map(): array
         'build/check-schema-drift.php' => 'Build & release',
         'build/check-shell-loaders.php' => 'Build & release',
         'build/check-sql-value-safety.php' => 'Build & release',
+        'build/check-versions.php' => 'Build & release',
         'build/check-sync-ownership.php' => 'Build & release',
         'build/ship-release.php' => 'Build & release',
         'build/publish-release.php' => 'Build & release',
