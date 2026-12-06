@@ -65,7 +65,7 @@ final class ResultEmailService
             return $summary;
         }
 
-        $from = $this->senderAddress();
+        $from = MailService::configuredSender($this->db);
         $reference = $this->reference();
 
         foreach ($rows as $row) {
@@ -179,12 +179,6 @@ final class ResultEmailService
     private function mailer(): MailService
     {
         return $this->smtp !== null ? new MailService($this->smtp) : MailService::fromSystemConfig();
-    }
-
-    private function senderAddress(): string
-    {
-        $from = $this->db->rawQueryOne("SELECT `value` FROM other_config WHERE type = 'result' AND name = 'rs_email'");
-        return trim((string) ($from['value'] ?? ''));
     }
 
     /** The reference line at the top of each email: Ref : vlsm/results/<year>/<month>[/<code>]/<nn>. */

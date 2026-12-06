@@ -77,7 +77,6 @@ fois, à l'installation.
     | --- | --- |
     | Paramètres système | **Nom de l'hôte de la base de données**, **Nom d’utilisateur de la base de données**, **Mot de passe de la base de données**, **Nom de la base de données**, **Port de la base de données** |
     | Réglages de l’instance | **Type d'instance**, **URL STS** et **Nom du laboratoire** (LIS uniquement. Nom du laboratoire obligatoire), **Modules activés**, **Pays d'installation**, **Fuseau horaire** |
-    | Paramétrage SMTP | **Email** et **Password** du compte Gmail qui envoie les demandes d'assistance |
 
 5. Sélectionner **Envoyer**.
 6. Ouvrir InteLIS et vérifier la modification. Voir
@@ -166,5 +165,4 @@ faire.
 | Module activé | Sa section apparaît dans le menu principal et sous ADMIN |
 | Type d'instance | Les pages de ce type apparaissent |
 | URL STS | L'Historique de l'API enregistre une synchronisation réussie vers la nouvelle adresse |
-| Paramétrage SMTP | Envoyer une demande d'assistance et vérifier qu'elle arrive |
 | Mot de passe réinitialisé | L'utilisateur se connecte avec le nouveau mot de passe |

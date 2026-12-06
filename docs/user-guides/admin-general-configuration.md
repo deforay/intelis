@@ -54,7 +54,7 @@ when the installation runs that module.
 | Same user can Review and Approve | Whether one person may both review and approve a result |
 | Sample ID Barcode Label Printing | **Off**, **Zebra Printer** or **Dymo LabelWriter 450**. Zebra and Dymo add a required **Zebra Label Format** or **DYMO Label Format** box holding the label template |
 | Allow Samples not matching the System Sample IDs while importing results manually | Whether a manual import accepts rows whose Sample ID InteLIS does not hold |
-| Support Email | The address shown to users asking for help |
+| Support Email | The address that receives support requests. Blank hides the **Support** link. Requests go through the same mail server as result emails, from the address on **Edit Test Result Email Configuration** |
 | Minimum Mobile App Version | The oldest mobile app version allowed to sign in, such as `1.5.0`. Blank allows every version |
 | CSV Delimiter, CSV Enclosure | How exported CSV files are separated and quoted |
 | Default Phone Prefix | The country dialling prefix |

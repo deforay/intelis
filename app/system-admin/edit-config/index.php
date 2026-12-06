@@ -199,34 +199,6 @@ $globalConfig = $general->getGlobalConfig();
               </div>
             </div>
 
-            <div class="panel panel-default">
-              <div class="panel-heading">
-                <h3 class="panel-title"><?php echo _translate("SMTP Settings"); ?></h3>
-              </div>
-              <div class="panel-body">
-                <div class="row">
-                  <div class="col-md-7">
-                    <div class="form-group">
-                      <label for="sup_email" class="col-lg-4 control-label"><?php echo _translate("Email"); ?></label>
-                      <div class="col-lg-8">
-                        <input type="text" class="form-control isEmail" id="sup_email" name="sup_email" placeholder="<?php echo _htmlTranslate("Email"); ?>" title="<?php echo _htmlTranslate("Please enter email"); ?>" value="<?php echo htmlspecialchars((string) ($sarr['sup_email'] ?? '')); ?>">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="row">
-                  <div class="col-md-7">
-                    <div class="form-group">
-                      <label for="sup_password" class="col-lg-4 control-label"><?php echo _translate("Password"); ?></label>
-                      <div class="col-lg-8">
-                        <input type="password" autocomplete="new-password" class="form-control" id="sup_password" name="sup_password" placeholder="<?php echo _htmlTranslate("Password"); ?>" title="<?php echo _htmlTranslate("Please enter password"); ?>" value="<?php echo htmlspecialchars((string) ($sarr['sup_password'] ?? '')); ?>">
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
           </div>
           <div class="box-footer">
             <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>

@@ -62,21 +62,12 @@ try {
 			$feedback = $sResult[0]['feedback'];
 			$feedbackUrl = $sResult[0]['feedback_url'];
 
-			//get system config values
-			$smtpEmail = $general->getSystemConfig('sup_email');
-			$smtpPassword = $general->getSystemConfig('sup_password');
+			// Sent through the same mail server and From address as result emails.
+			$from = MailService::configuredSender($db);
 
-			if (isset($smtpEmail) && trim((string) $smtpEmail) !== "" && trim((string) $smtpPassword) !== "") {
-				// The support form sends from its own Gmail account (sup_email),
-				// not the lab's result-email server.
-				$mailer = new MailService([
-					'host' => 'smtp.gmail.com',
-					'port' => 587,
-					'encryption' => 'tls',
-					'username' => $smtpEmail,
-					'password' => $smtpPassword,
-				]);
-				$email = (new Email())->from($smtpEmail)->subject('Support');
+			if ($from !== '') {
+				$mailer = MailService::fromSystemConfig();
+				$email = (new Email())->from($from)->subject('Support');
 				foreach (explode(',', (string) $supportEmail) as $address) {
 					if (trim($address) !== '') {
 						$email->addTo(trim($address));

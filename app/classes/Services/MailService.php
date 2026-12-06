@@ -56,6 +56,18 @@ final class MailService
     }
 
     /**
+     * The From address for email sent through the config-file mail server: the
+     * address on the Test Result Email Config page (other_config rs_email).
+     * The mail server already accepts it, because result emails use it.
+     */
+    public static function configuredSender(DatabaseService $db): string
+    {
+        $row = $db->rawQueryOne("SELECT `value` FROM other_config WHERE type = 'result' AND name = 'rs_email'");
+
+        return trim((string) ($row['value'] ?? ''));
+    }
+
+    /**
      * Sends one email. The envelope sender is the From address.
      *
      * @throws TransportExceptionInterface when the mail server cannot be
