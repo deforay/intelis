@@ -149,6 +149,11 @@ jobs:
       # -- the surfaces are near-identical blocks that differ in small ways, and a
       # regex written to audit them has twice reported correct code as broken.
       # Reads source only, so it needs no database.
+      # check-versions compares the migrations with the stable branch, which
+      # the checkout above does not fetch.
+      - name: Fetch the stable branch
+        run: git fetch --no-tags --depth=1 origin +refs/heads/stable:refs/remotes/origin/stable
+
       - name: Shared invariants hold
         run: composer check-invariants
 

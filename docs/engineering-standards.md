@@ -116,6 +116,10 @@ against them without running a review.
   throwaway database, and its diff should show only what the migrations changed. A new migration means a
   version bump in `composer.json` and `app/system/version.php`, and `composer update --lock` so the
   lockfile hash stays current.
+- **A shipped migration never changes.** A lab runs each migration once, so a statement
+  added to a migration it has already run never reaches it. Put new statements in the
+  migration for a version newer than the `stable` branch. `composer check-versions` fails
+  when a migration on `stable` changed, or when the version and the newest migration disagree.
 - **Request saves touch only the result fields their form shows.** Add/edit request
   helpers write request fields. Some country request forms also show a result section to
   users who may enter results; a save takes those results only from such a user, and never
