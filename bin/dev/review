@@ -467,12 +467,17 @@ run_reviewer() {
 
 # Keeps the finished review where a scrolled-away terminal cannot lose it. Local, like the
 # ledger, and capped like every log here.
+#
+# Prints the saved file's path. Every write is checked here, not left to set -e: callers run
+# this in a condition, where bash ignores set -e inside the function, and a review that was
+# not saved must not be recorded as if it had been.
 archive() {
     local file
-    mkdir -p "$ARCHIVE_DIR"
+    mkdir -p "$ARCHIVE_DIR" 2>/dev/null || return 1
     # Named by UTC time first, so name order is age order and pruning needs no mtimes.
     file="$ARCHIVE_DIR/$(date -u +%Y%m%dT%H%M%SZ)-$$-$(printf '%s' "$LABEL" | tr -c 'A-Za-z0-9._-' '-').md"
-    { printf '%s\n\n' "$SCOPE"; cat; } > "$file"
+    { printf '%s\n\n' "$SCOPE"; cat; } > "$file" 2>/dev/null || return 1
+    [ -s "$file" ] || return 1
     for old in "$ARCHIVE_DIR"/*.md; do
         [ -e "$old" ] && printf '%s\n' "$old"
     done | sort -r | tail -n +"$((ARCHIVE_KEEP + 1))" | while read -r old; do
@@ -528,7 +533,11 @@ $(cat "$SCRATCH/findings")"
         echo
         cat "$SCRATCH/findings"
         echo
-        echo "Saved: $({ echo "(unverified: the refutation pass did not finish)"; echo; cat "$SCRATCH/findings"; } | archive)"
+        if { echo "(unverified: the refutation pass did not finish)"; echo; cat "$SCRATCH/findings"; } | archive > "$SCRATCH/saved"; then
+            echo "Saved: $(cat "$SCRATCH/saved")"
+        else
+            echo "Could not save this review under $ARCHIVE_DIR."
+        fi
         echo "Nothing was recorded as reviewed."
         exit 1
     fi
@@ -550,7 +559,16 @@ fi
 # Saved and recorded BEFORE anything is printed. Whoever reads stdout can go away (a closed
 # pipe, a terminal shut mid-run), and the first write after that ends the script: a finished
 # review must not be lost to it, nor its commits left unrecorded.
-SAVED="$(archive < "$SCRATCH/final")"
+if ! archive < "$SCRATCH/final" > "$SCRATCH/saved"; then
+    echo
+    echo "── review ─────────────────────────────────────────────────────────────────────"
+    echo
+    cat "$SCRATCH/final"
+    echo
+    echo "Could not save this review under $ARCHIVE_DIR, so nothing was recorded as reviewed."
+    exit 1
+fi
+SAVED="$(cat "$SCRATCH/saved")"
 : > "$SCRATCH/marks"
 if [ -n "$MARK_AFTER" ]; then
     # Word-splitting intended: one full SHA per word. Redirected, not captured: a function

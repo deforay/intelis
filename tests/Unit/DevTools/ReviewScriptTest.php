@@ -472,6 +472,21 @@ final class ReviewScriptTest extends TestCase
         self::assertSame(1, substr_count($this->ledger(), "#floor\t"));
     }
 
+    public function testAReviewThatCannotBeSavedIsPrintedButNotRecorded(): void
+    {
+        $sha = $this->commit('a');
+        // A file where the archive folder should be: mkdir fails.
+        file_put_contents($this->repo . '/.git/reviews', 'not a folder');
+        $this->plan('ok UNSAVED-REVIEW');
+
+        [$code, $out] = $this->review([$sha]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('UNSAVED-REVIEW', $out);
+        self::assertStringContainsString('Could not save', $out);
+        self::assertSame([], $this->ledgerShas());
+    }
+
     public function testSavedReviewsAreCapped(): void
     {
         $archive = $this->repo . '/.git/reviews';
