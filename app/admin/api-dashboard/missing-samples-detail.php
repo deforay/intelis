@@ -151,6 +151,24 @@ $dateRange = $_GET['dateRange'] ?? '';
 
 <script type="text/javascript">
     var dataTable;
+    // Shows a stored value as text in a cell, never as HTML.
+    var textOnly = $.fn.dataTable.render.text().display;
+
+    function escapeAttribute(value) {
+        return String(value ?? '').replace(/[&<>"']/g, function (c) {
+            return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+        });
+    }
+
+    $(document).on('click', '#missingSamplesDetailTable .js-follow-up', function () {
+        followUpSample(this.getAttribute('data-url'), this.getAttribute('data-code'));
+    });
+    $(document).on('click', '#missingSamplesDetailTable .js-add-note', function () {
+        addNote(this.getAttribute('data-code'));
+    });
+    $(document).on('click', '#missingSamplesDetailTable .js-send-alert', function () {
+        sendAlert(this.getAttribute('data-code'));
+    });
 
     $(document).ready(function () {
         // Load priority counts
@@ -187,16 +205,20 @@ $dateRange = $_GET['dateRange'] ?? '';
                 }
             },
             {
-                "data": "sample_code"
+                "data": "sample_code",
+                "render": textOnly
             },
             {
-                "data": "remote_sample_code"
+                "data": "remote_sample_code",
+                "render": textOnly
             },
             {
-                "data": "patient_info"
+                "data": "patient_info",
+                "render": textOnly
             },
             {
-                "data": "facility_name"
+                "data": "facility_name",
+                "render": textOnly
             },
             {
                 "data": "request_date"
@@ -211,23 +233,26 @@ $dateRange = $_GET['dateRange'] ?? '';
             {
                 "data": "source_of_request",
                 "render": function (data, type, row) {
-                    let className = data.includes('API') ? 'label-primary' : 'label-default';
-                    return '<span class="label ' + className + '">' + data + '</span>';
+                    let className = String(data).includes('API') ? 'label-primary' : 'label-default';
+                    return '<span class="label ' + className + '">' + textOnly(data, type) + '</span>';
                 }
             },
             {
                 "data": null,
                 "orderable": false,
                 "render": function (data, type, row) {
+                    // Stored values go in data attributes, escaped, never into
+                    // inline JavaScript. The click handlers below read them back.
+                    const code = escapeAttribute(row.sample_code);
                     let followUp = '';
                     if (row.follow_up_url) {
-                        followUp = '<button class="btn btn-xs btn-primary" onclick="followUpSample(\'' + row.follow_up_url + '\', \'' + row.sample_code + '\');" title="Follow Up">' +
+                        followUp = '<button type="button" class="btn btn-xs btn-primary js-follow-up" data-url="' + escapeAttribute(row.follow_up_url) + '" data-code="' + code + '" title="Follow Up">' +
                             '<em class="fa-solid fa-search"></em></button>';
                     }
                     return '<div class="btn-group">' + followUp +
-                        '<button class="btn btn-xs btn-info" onclick="addNote(\'' + row.sample_code + '\');" title="Add Note">' +
+                        '<button type="button" class="btn btn-xs btn-info js-add-note" data-code="' + code + '" title="Add Note">' +
                         '<em class="fa-solid fa-sticky-note"></em></button>' +
-                        '<button class="btn btn-xs btn-warning" onclick="sendAlert(\'' + row.sample_code + '\');" title="Send Alert">' +
+                        '<button type="button" class="btn btn-xs btn-warning js-send-alert" data-code="' + code + '" title="Send Alert">' +
                         '<em class="fa-solid fa-bell"></em></button>' +
                         '</div>';
                 }
