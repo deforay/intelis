@@ -85,12 +85,12 @@ try {
         // samples, not yet on a manifest and not cancelled, are taken; the rest
         // are left alone rather than moved to this lab.
         $db->reset();
-        $db->where($primaryKey, $selectedSamples, 'IN');
-        $db->where('lab_id', $testingLab);
-        $db->where('result_status', CANCELLED, '!=');
-        $db->where('(sample_package_id IS NULL OR sample_package_id = 0)');
+        $db->whereIn($primaryKey, $selectedSamples);
+        $db->whereEq('lab_id', $testingLab);
+        $db->whereNotEq('result_status', CANCELLED);
+        $db->whereRaw('(sample_package_id IS NULL OR sample_package_id = 0)');
         if ($labScope !== '') {
-            $db->where($labScope);
+            $db->whereRaw($labScope);
         }
         $db->update($tableName, [
             'sample_package_id' => $lastId,
@@ -100,7 +100,7 @@ try {
         ]);
 
         $db->reset();
-        $db->where('sample_package_id', $lastId);
+        $db->whereEq('sample_package_id', $lastId);
         $keptSamples = array_map('intval', $db->getValue($tableName, $primaryKey, null) ?: []);
 
         if ($keptSamples === []) {
@@ -114,11 +114,11 @@ try {
                 ],
             ]), 'form_attributes');
             $db->reset();
-            $db->where($primaryKey, $keptSamples, 'IN');
+            $db->whereIn($primaryKey, $keptSamples);
             $db->update($tableName, ['form_attributes' => $db->func($formAttributes)]);
 
             $db->reset();
-            $db->where('manifest_id', $lastId);
+            $db->whereEq('manifest_id', $lastId);
             $db->update('specimen_manifests', ['number_of_samples' => $numberOfSamples]);
 
             $general->activityLog(

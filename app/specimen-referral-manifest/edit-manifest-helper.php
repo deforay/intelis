@@ -107,11 +107,11 @@ try {
         $ofThisLab = '((lab_id = ? AND (sample_package_id IS NULL OR sample_package_id = 0 OR sample_package_id = ?))'
             . ' OR (lab_id IS NULL AND sample_package_id = ?))';
         $db->reset();
-        $db->where($primaryKey, $selectedSamples, 'IN');
-        $db->where('result_status', CANCELLED, '!=');
-        $db->where($ofThisLab, [$testingLab, $manifestId, $manifestId]);
+        $db->whereIn($primaryKey, $selectedSamples);
+        $db->whereNotEq('result_status', CANCELLED);
+        $db->whereRaw($ofThisLab, [$testingLab, $manifestId, $manifestId]);
         if ($labScope !== '') {
-            $db->where($labScope);
+            $db->whereRaw($labScope);
         }
         $db->update($tableName, [
             'sample_package_id' => $manifestId,
@@ -123,19 +123,19 @@ try {
         // Same conditions again: a sample of the old lab is already on this
         // manifest, and is not kept just because it was selected.
         $db->reset();
-        $db->where('sample_package_id', $manifestId);
-        $db->where($primaryKey, $selectedSamples, 'IN');
-        $db->where('(lab_id = ? OR lab_id IS NULL)', [$testingLab]);
-        $db->where('result_status', CANCELLED, '!=');
+        $db->whereEq('sample_package_id', $manifestId);
+        $db->whereIn($primaryKey, $selectedSamples);
+        $db->whereRaw('(lab_id = ? OR lab_id IS NULL)', [$testingLab]);
+        $db->whereNotEq('result_status', CANCELLED);
         if ($labScope !== '') {
-            $db->where($labScope);
+            $db->whereRaw($labScope);
         }
         $keptSamples = array_map('intval', $db->getValue($tableName, $primaryKey, null) ?: []);
 
         if ($keptSamples !== []) {
             $db->reset();
-            $db->where($primaryKey, $keptSamples, 'IN');
-            $db->where('lab_id IS NULL');
+            $db->whereIn($primaryKey, $keptSamples);
+            $db->whereNull('lab_id');
             $db->update($tableName, ['lab_id' => $testingLab]);
         }
 
@@ -149,10 +149,10 @@ try {
             // Re-sent, so the STS stops listing them under this manifest.
             $removed = JsonUtility::jsonToSetString(json_encode(['manifest' => []]), 'form_attributes');
             $db->reset();
-            $db->where('(sample_package_id = ? OR sample_package_code = ?)', [$manifestId, $manifestCode]);
-            $db->where($primaryKey, $keptSamples, 'NOT IN');
+            $db->whereRaw('(sample_package_id = ? OR sample_package_code = ?)', [$manifestId, $manifestCode]);
+            $db->whereNotIn($primaryKey, $keptSamples);
             if ($labScope !== '') {
-                $db->where($labScope);
+                $db->whereRaw($labScope);
             }
             $db->update($tableName, [
                 'sample_package_id' => null,
@@ -169,7 +169,7 @@ try {
                 ],
             ]), 'form_attributes');
             $db->reset();
-            $db->where($primaryKey, $keptSamples, 'IN');
+            $db->whereIn($primaryKey, $keptSamples);
             $db->update($tableName, ['form_attributes' => $db->func($kept)]);
 
             $change = [
@@ -198,7 +198,7 @@ try {
                 $manifestData['show_patient_names'] = $_POST['showPatientNames'];
             }
             $db->reset();
-            $db->where('manifest_id', $manifestId);
+            $db->whereEq('manifest_id', $manifestId);
             $db->update($packageTable, $manifestData);
 
             $action = $_SESSION['userName'] . ' updated Manifest - ' . $manifestCode;
