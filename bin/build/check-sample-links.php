@@ -15,6 +15,9 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 /**
  * Existing files allowed to read their own IDs using the legacy patterns.
  *
