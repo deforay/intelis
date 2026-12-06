@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: request values are escaped where a page prints them.
  *
@@ -32,6 +30,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/build/check-request-output-escaping.php
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

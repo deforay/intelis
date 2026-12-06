@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Raise SHARED_FN_VERSION in scripts/shared-functions.sh by one, and set every
  * script's intelis_require_shared_fn_version line to the new number.
@@ -13,6 +11,8 @@ declare(strict_types=1);
  *   php bin/dev/bump-shared-fn-version.php          raise the version, update every script
  *   php bin/dev/bump-shared-fn-version.php --sync   keep the version, update every script
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

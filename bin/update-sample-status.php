@@ -72,7 +72,6 @@ $exitCode = 0;
 
 try {
     foreach (SYSTEM_CONFIG['modules'] as $module => $isModuleEnabled) {
-
         if ($isModuleEnabled === false) {
             continue;
         }
@@ -84,7 +83,6 @@ try {
         }
         $tableName = $isModuleEnabled ? TestsService::getTestTableName($module) : null;
         if ($tableName !== null && $tableName !== '' && $tableName !== '0') {
-
             $primaryKey = TestsService::getPrimaryColumn($module);
 
             // BLOCK 1: LOCKING SAMPLES
@@ -106,7 +104,6 @@ try {
             $batchNumber = 0;
             while (true) {
                 try {
-
                     $db->reset();
                     $db->where("result_status IN  (" . implode(",", $statusCodes) . ")");
                     $db->where("IFNULL(locked, 'no') = 'no'");
@@ -163,7 +160,6 @@ try {
                 $batchNumber = 0;
                 while (true) {
                     try {
-
                         $db->reset();
                         $db->where("result_status NOT IN  (" . implode(",", $statusCodes) . ")");
                         $db->where("(result LIKE 'fail%' OR result = 'failed' OR result LIKE 'err%' OR result LIKE 'error')");
@@ -280,7 +276,6 @@ try {
             $batchNumber = 0;
             while (true) {
                 try {
-
                     $db->reset();
                     $db->where("result_status IN  (" . implode(",", $statusCodes) . ")");
                     // Falls back to the date the request was created when no

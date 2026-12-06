@@ -20,7 +20,7 @@ bin_help_if_requested(__FILE__);
 require_once __DIR__ . '/../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {
-   exit('Run this from the command line.' . PHP_EOL);
+    exit('Run this from the command line.' . PHP_EOL);
 }
 
 $releaseHeld = in_array('--release-held', array_slice($argv, 1), true);
@@ -28,12 +28,12 @@ $releaseHeld = in_array('--release-held', array_slice($argv, 1), true);
 $summary = ContainerRegistry::get(ResultEmailService::class)->sendQueued($releaseHeld);
 
 echo sprintf(
-   'Sent %d, held %d, failed %d, kept for the next run %d.' . PHP_EOL,
-   $summary['sent'],
-   $summary['held'],
-   $summary['failed'],
-   $summary['deferred']
+    'Sent %d, held %d, failed %d, kept for the next run %d.' . PHP_EOL,
+    $summary['sent'],
+    $summary['held'],
+    $summary['failed'],
+    $summary['deferred']
 );
 if ($summary['held'] > 0) {
-   echo "Check the recipients of the held emails, then run with --release-held to send them." . PHP_EOL;
+    echo "Check the recipients of the held emails, then run with --release-held to send them." . PHP_EOL;
 }

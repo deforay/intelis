@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: covered report endpoints never place a raw request value into SQL.
  *
@@ -23,6 +21,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/build/check-sql-value-safety.php
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

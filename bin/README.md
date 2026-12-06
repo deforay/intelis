@@ -31,8 +31,6 @@ One-time data repairs do not go in `bin/`. They go in `run-once/`.
 #!/usr/bin/env php
 <?php
 
-declare(strict_types=1);
-
 /**
  * Removes expired download grants from the database.
  *
@@ -43,6 +41,8 @@ declare(strict_types=1);
  *   php bin/prune-download-grants.php             remove expired grants
  *   php bin/prune-download-grants.php --dry-run   count them, remove nothing
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/lib/help.php';
 bin_help_if_requested(__FILE__);
@@ -71,6 +71,7 @@ Then add the script to `bin_help_category_map()` in `bin/lib/help.php`.
 7. **Cap every file you write.** A log or report that only grows fills a lab server's disk. Keep a fixed number of files, or overwrite one.
 8. **Print plain output.** Say what happened in words and counts: "Removed 12 expired grants." Do not print stack traces or raw arrays to an operator.
 9. **Ask operators carefully, never ask the scheduler.** A script an operator runs checks each answer and asks again when it is wrong, and hides passwords as they are typed. A script the scheduler runs never asks anything.
+10. **Follow PSR12.** `composer cs-check` and the pre-commit hook check every PHP file under `bin/` against `bin/phpcs.xml`. An error fails. Warnings are hidden, and classes need no namespace. To fix most errors, run `vendor/bin/phpcbf --standard=PSR12 <file>`.
 
 ## Categories
 

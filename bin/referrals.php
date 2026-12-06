@@ -10,7 +10,6 @@
 // To enable referrals for a new test type, add an entry to $referralConfig below;
 // the form table and primary key are resolved from TestsService.
 
-use const SAMPLE_STATUS\REFERRED;
 use App\Services\TestsService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -18,6 +17,8 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+
+use const SAMPLE_STATUS\REFERRED;
 
 require __DIR__ . '/lib/help.php';
 bin_help_if_requested(__FILE__);

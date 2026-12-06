@@ -1,8 +1,6 @@
 #!/usr/bin/env php
 <?php
 
-declare(strict_types=1);
-
 /**
  * bin/setup/regenerate-audit-triggers.php
  *
@@ -23,6 +21,8 @@ declare(strict_types=1);
  * and operators don't want a wall of text.
  */
 
+declare(strict_types=1);
+
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -31,7 +31,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-
 use App\Registries\ContainerRegistry;
 use App\Services\AuditTriggerService;
 use App\Services\DatabaseService;

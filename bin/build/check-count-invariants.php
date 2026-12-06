@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: the shared counting rules are applied together, everywhere.
  *
@@ -22,6 +20,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/build/check-count-invariants.php
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

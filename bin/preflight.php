@@ -919,7 +919,6 @@ try {
                 if ($spare !== []) {
                     $renameHints[$table] = $spare;
                 }
-
             }
         }
 

@@ -1,8 +1,6 @@
 #!/usr/bin/env php
 <?php
 
-declare(strict_types=1);
-
 /**
  * Lists bin/ scripts with a one-line summary, grouped by purpose.
  *
@@ -22,6 +20,8 @@ declare(strict_types=1);
  * summary), call bin_help_if_requested() before bootstrap, and add it to
  * bin_help_category_map() in bin/lib/help.php. bin/README.md has the rest.
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/lib/help.php';
 bin_help_if_requested(__FILE__);

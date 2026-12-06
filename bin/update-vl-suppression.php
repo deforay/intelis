@@ -160,7 +160,6 @@ try {
 
         foreach ($result as $row) {
             try {
-
                 $vlResultCategory = $vlService->getVLResultCategory($row['result_status'], $row['result']);
 
                 if (!empty($vlResultCategory)) {

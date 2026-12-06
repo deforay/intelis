@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Checks the app version and the migrations agree, and that no shipped migration changed.
  *
@@ -29,6 +27,8 @@ declare(strict_types=1);
  * The default ref is origin/stable. CI fetches it first. Exits 1 when a rule
  * fails or the ref cannot be read.
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

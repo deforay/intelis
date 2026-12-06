@@ -206,12 +206,16 @@ function some_action_already_applied(DatabaseService $db, string $table, array $
         if (preg_match('/^ADD\s+(?:COLUMN\s+)?`?([a-z0-9_$]+)`?\s+\S/i', $action, $m)) {
             if (in_array(strtolower($m[1]), ['index', 'key', 'primary', 'constraint', 'unique', 'fulltext', 'spatial', 'foreign'], true)) {
                 $declared = parse_unnamed_index_statement("ALTER TABLE `$table` " . $action);
-                if ($declared !== null && $declared[1] !== null
-                    && equivalent_index_exists($db, $table, $declared[1], $declared[2])) {
+                if (
+                    $declared !== null && $declared[1] !== null
+                    && equivalent_index_exists($db, $table, $declared[1], $declared[2])
+                ) {
                     return true;
                 }
-                if (preg_match('/^ADD\s+(?:(?:UNIQUE|FULLTEXT|SPATIAL)\s+)?(?:INDEX|KEY)\s+`?([a-z0-9_$]+)`?\s*\(/i', $action, $n)
-                    && index_exists($db, $table, $n[1])) {
+                if (
+                    preg_match('/^ADD\s+(?:(?:UNIQUE|FULLTEXT|SPATIAL)\s+)?(?:INDEX|KEY)\s+`?([a-z0-9_$]+)`?\s*\(/i', $action, $n)
+                    && index_exists($db, $table, $n[1])
+                ) {
                     return true;
                 }
                 continue;

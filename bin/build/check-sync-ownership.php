@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: the columns a lab owns cannot be overwritten by an incoming sync.
  *
@@ -21,6 +19,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/build/check-sync-ownership.php
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

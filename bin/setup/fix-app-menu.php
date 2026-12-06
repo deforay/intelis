@@ -11,7 +11,6 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
-
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);
 
@@ -162,7 +161,6 @@ try {
     $cd4ConfigId = $appMenuService->insertMenu($menuData);
 
     if ($cd4ConfigId !== false && $cd4ConfigId > 0) {
-
         $menuValues = ['admin', 'cd4', 'no', 'Sample Types', '/cd4/reference/cd4-sample-type.php', '/cd4/reference/add-cd4-sample-type.php,/cd4/reference/edit-cd4-sample-type.php', 'always', 'fa-solid fa-caret-right', 'no', 'allMenu cd4-sample-type', $cd4ConfigId, 43, 'active', DateUtility::getCurrentDateTime()];
         $menuData = array_combine($menuKeys, $menuValues);
         $appMenuService->insertMenu($menuData);

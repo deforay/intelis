@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+  PSR12 for the scripts under bin/. composer cs-check and the pre-commit hook use it.
+
+  Errors fail. Warnings are hidden: most are long lines and "functions defined
+  in a file that also runs code", and a script is built that way on purpose.
+  Classes need no namespace, because each one belongs to the script that
+  requires it and the autoloader never loads it.
+-->
+<ruleset name="bin">
+    <description>PSR12 errors for bin/ scripts</description>
+    <arg name="warning-severity" value="0"/>
+    <rule ref="PSR12">
+        <exclude name="PSR1.Classes.ClassDeclaration.MissingNamespace"/>
+    </rule>
+</ruleset>

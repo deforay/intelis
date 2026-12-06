@@ -104,8 +104,6 @@ try {
     if (empty($jsonResponse) || $jsonResponse == "[]") {
         $console->warn(_translate('The STS sent no answer. The next run asks again.'));
     } else {
-
-
         $response = JsonUtility::decodeJson($jsonResponse);
 
         // Handle the response
