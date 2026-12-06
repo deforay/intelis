@@ -29,7 +29,9 @@ bin/dev/review --floor <sha>         # count <sha> and every commit before it as
 A finished review of commits records each commit in a ledger at
 `$(git rev-parse --git-common-dir)/reviewed-commits.txt`. The ledger is per clone and never
 committed. It is a set of commits, not a bookmark. A commit counts as reviewed only when its
-own SHA is in the ledger, so a commit recorded out of order hides nothing older. A refused,
+own SHA or its patch-id is in the ledger, so a commit recorded out of order hides nothing
+older. The patch-id depends only on the diff, so a commit stays reviewed when `git land`
+squashes or rebases it. A refused,
 failed or empty review records nothing. `--uncommitted` records nothing either, because it
 reviews files rather than commits.
 
