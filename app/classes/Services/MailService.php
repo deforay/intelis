@@ -78,6 +78,38 @@ final class MailService
         $this->transport()->send($email, Envelope::create($email));
     }
 
+    /**
+     * Connects to the mail server, logs in and disconnects. Sends no email.
+     *
+     * Returns null when the login works. Otherwise returns the mail server's
+     * refusal or the connection error, on one line.
+     */
+    public function check(): ?string
+    {
+        $transport = $this->transport();
+        if (!$transport instanceof EsmtpTransport) {
+            return null;
+        }
+        try {
+            $transport->start();
+            $transport->stop();
+        } catch (Throwable $e) {
+            return trim((string) preg_replace('/\s+/', ' ', $e->getMessage()));
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether a mail server is set up: a host in the config file, and a From
+     * address on Edit Test Result Email Configuration.
+     */
+    public static function isSetUp(DatabaseService $db): bool
+    {
+        return trim((string) (SYSTEM_CONFIG['adminEmailHost'] ?? '')) !== ''
+            && self::configuredSender($db) !== '';
+    }
+
     /** The connection to the mail server. Each call opens a new one. */
     public function transport(): TransportInterface
     {

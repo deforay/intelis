@@ -1065,6 +1065,40 @@ check_scheduler() {
   fi
 }
 
+# Result emails and support requests go through the mail server in the config
+# file. bin/check-mail-server.php logs in to it and disconnects. It sends no
+# email. It runs as the web server's user, so any cache file it writes belongs
+# to that user. It runs only when the database answers and the install has the
+# script. Older installs do not have it.
+MAIL_STATE=unchecked   # ok | refused | notset | unchecked
+MAIL_DETAIL=""
+check_mail() {
+  local script out code=0
+  [ -n "$INSTALL_PATH" ] || return 0
+  [ "$DB_STATE" = running ] || return 0
+  script="${INSTALL_PATH}/bin/check-mail-server.php"
+  [ -f "$script" ] || return 0
+  command -v php >/dev/null 2>&1 || return 0
+
+  local run=(php "$script")
+  command -v runuser >/dev/null 2>&1 && [ "$(id -u)" -eq 0 ] && run=(runuser -u "$(web_user)" -- "${run[@]}")
+  command -v timeout >/dev/null 2>&1 && run=(timeout 90 "${run[@]}")
+  out="$(cd "$INSTALL_PATH" && "${run[@]}" 2>/dev/null)" || code=$?
+  MAIL_DETAIL="${out##*$'\n'}"
+
+  case "$code" in
+    0) MAIL_STATE=ok ;;
+    3) MAIL_STATE=notset ;;
+    1)
+      MAIL_STATE=refused
+      finding warning mail \
+        "The mail server does not accept InteLIS's login." \
+        "InteLIS cannot send result emails or support requests. ${MAIL_DETAIL} Check adminEmailHost, adminEmailPort, adminEmailEncryption, adminEmailUserName and adminEmailPassword in ${INSTALL_PATH}/configs/config.production.php."
+      ;;
+    *) MAIL_STATE=unchecked ;;
+  esac
+}
+
 # Runs on the probe's answer, so only once PHP is known to run at all. A web
 # server still on the PHP it started with, after the packages under it were
 # updated, is the one case where a restart is the whole repair; apt does not
@@ -1277,6 +1311,7 @@ check_permissions
 check_disk
 check_scheduler
 check_database
+check_mail
 # Without a site for the install, the probe would be answered by some other site.
 $APACHE_UP && ! has_finding vhost && check_probe
 check_update
@@ -1364,6 +1399,13 @@ render_checks() {
     stale)  row warn "Scheduled tasks" "stopped ${SCHEDULER_MINUTES} minutes ago" ;;
     never)  row warn "Scheduled tasks" "never ran" ;;
     *)      row skip "Scheduled tasks" "not checked" ;;
+  esac
+
+  case "$MAIL_STATE" in
+    ok)      row ok   "Mail server" "accepts the login" ;;
+    notset)  row skip "Mail server" "not set up" ;;
+    refused) row warn "Mail server" "does not accept the login" ;;
+    *)       row skip "Mail server" "not checked" ;;
   esac
 
   case "$DB_STATE" in

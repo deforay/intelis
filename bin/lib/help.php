@@ -246,6 +246,7 @@ function bin_help_category_map(): array
 
         // Ops: is this instance well?
         'health.php' => 'Ops',
+        'check-mail-server.php' => 'Ops',
         'preflight.php' => 'Ops',
         'scan.php' => 'Ops',
         'httpd-graceful.php' => 'Ops',

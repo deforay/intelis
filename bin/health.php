@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 use App\Utilities\MiscUtility;
+use App\Services\MailService;
 use App\Utilities\SchedulerHeartbeat;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
@@ -518,6 +519,47 @@ if ($schedulerStatus === 'ok') {
     $okCount++;
 }
 
+// ---- 8) Mail server ----
+// Result emails and support requests go through the mail server in the config
+// file. This check logs in and disconnects. It sends no email. A changed
+// password or a moved server then shows here before result emails stop. The
+// check alerts once when the login starts to fail, like the checks above.
+$mailStatus = 'ok';
+if (!MailService::isSetUp($db)) {
+    $mailDetail = _translate('Not set up');
+} else {
+    $mailFailure = MailService::fromSystemConfig()->check();
+    if ($mailFailure === null) {
+        $mailDetail = _translate('Accepts the login');
+    } else {
+        $mailStatus = 'warn';
+        $mailDetail = _translate('Does not accept the login:') . ' ' . $mailFailure;
+    }
+}
+
+setStateAndMaybeAlert(
+    $state,
+    'mail_server',
+    $mailStatus,
+    function ($old, $new) use ($mailDetail): void {
+        if ($new === 'warn') {
+            SystemService::insertSystemAlert(
+                'warn',
+                'mail_server',
+                _translate('Result emails cannot be sent.') . ' ' . $mailDetail,
+                null,
+                'admin'
+            );
+        }
+    }
+);
+
+if ($mailStatus === 'ok') {
+    $okCount++;
+} else {
+    $warnCount++;
+}
+
 // persist state
 saveState($stateFile, $state);
 
@@ -546,6 +588,7 @@ $servicesTable->setRows([
     ['Off-machine Backup', formatStatus($backupStatus), $backupDetail],
     [_translate('Audit Trail Restore'), formatStatus($auditRestoreStatus), $auditRestoreDetail],
     [_translate('Scheduled Tasks'), formatStatus($schedulerStatus), $schedulerDetail],
+    [_translate('Mail Server'), formatStatus($mailStatus), $mailDetail],
 ]);
 
 $servicesTable->render();
