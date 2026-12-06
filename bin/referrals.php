@@ -19,6 +19,9 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 // Per-module referral metadata. Key = test module; the form table and primary

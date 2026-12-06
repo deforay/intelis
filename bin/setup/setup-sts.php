@@ -30,6 +30,9 @@ if (function_exists('pcntl_signal') && function_exists('pcntl_async_signals')) {
 }
 
 try {
+    require __DIR__ . '/../lib/help.php';
+    bin_help_if_requested(__FILE__);
+
     require_once __DIR__ . "/../../bootstrap.php";
     ini_set('memory_limit', '-1');
     set_time_limit(0);

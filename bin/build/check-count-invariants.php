@@ -23,6 +23,9 @@ declare(strict_types=1);
  * Usage: php bin/build/check-count-invariants.php
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 const APP_DIR = __DIR__ . '/../../app';
 
 /**

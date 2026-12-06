@@ -22,6 +22,9 @@ declare(strict_types=1);
  * Usage: php bin/build/check-sync-ownership.php
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 const RECEIVER = __DIR__ . '/../../app/classes/Services/LabRequestSyncService.php';
 
 /** Test types that must each declare an excludeUpdateKeys list. */

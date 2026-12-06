@@ -14,6 +14,9 @@ declare(strict_types=1);
  *   php bin/dev/bump-shared-fn-version.php --sync   keep the version, update every script
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 const SHARED = 'scripts/shared-functions.sh';
 
 chdir(dirname(__DIR__, 2));

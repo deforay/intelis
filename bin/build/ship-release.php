@@ -34,6 +34,9 @@
 // and publish-release.php still owns every safety check around tagging; this
 // only decides whether a bump is needed and puts the sequence in one place.
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {
@@ -49,12 +52,6 @@ $bumpArg = null;
 foreach ($args as $arg) {
     if ($arg === '--dry' || $arg === '-n' || $arg === '-y' || $arg === '--yes') {
         continue;
-    }
-    if ($arg === '--help' || $arg === '-h') {
-        echo "\n  composer ship [patch|minor|major|X.Y.Z] [--dry]\n\n";
-        echo "  Bumps the version if the current one is already tagged, refreshes\n";
-        echo "  composer.lock, commits, pushes, then tags and pushes the tag.\n\n";
-        exit(0);
     }
     if ($bumpArg !== null) {
         fwrite(STDERR, "Too many arguments. Pass one of: patch, minor, major, X.Y.Z\n");

@@ -4,6 +4,9 @@
 // Test Apache config and reload gracefully. Skips the reload if `apachectl -t`
 // fails (so a broken config doesn't take the site down on deploy).
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 if (PHP_SAPI !== 'cli') {
     exit(0);
 }

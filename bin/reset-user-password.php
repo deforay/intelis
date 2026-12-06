@@ -10,6 +10,15 @@
 //   php bin/reset-user-password.php --login amit --generate
 //   php bin/reset-user-password.php --login amit --password '<new-password>'
 //   php bin/reset-user-password.php --login amit --generate --activate --force-reset
+//
+// Options:
+//   --login <login_id>  Skip the picker and target this user
+//                       (the picker lists active users only)
+//   --password <pwd>    Set this password (otherwise prompted)
+//   --generate          Generate a random password and print it
+//   --activate          Also set the user status to active; required to
+//                       target an inactive user with --login
+//   --force-reset       Require the user to change the password at next login
 
 declare(strict_types=1);
 
@@ -23,6 +32,9 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 use Hackzilla\PasswordGenerator\Generator\ComputerPasswordGenerator;
 use Hackzilla\PasswordGenerator\Generator\RequirementPasswordGenerator;
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {
@@ -33,22 +45,7 @@ if (PHP_SAPI !== 'cli') {
 const PASSWORD_RULE = '/^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/';
 const PASSWORD_RULE_TEXT = 'Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.';
 
-$options = getopt("", ["login:", "password:", "generate", "activate", "force-reset", "help"]);
-
-if (isset($options['help'])) {
-    echo "Reset a user's password." . PHP_EOL . PHP_EOL;
-    echo "Usage:" . PHP_EOL;
-    echo "  php bin/reset-user-password.php [--login <login_id>] [--password <pwd> | --generate] [--activate] [--force-reset]" . PHP_EOL . PHP_EOL;
-    echo "Options:" . PHP_EOL;
-    echo "  --login <login_id>  Skip the picker and target this user" . PHP_EOL;
-    echo "                      (the picker lists active users only)" . PHP_EOL;
-    echo "  --password <pwd>    Set this password (otherwise prompted)" . PHP_EOL;
-    echo "  --generate          Generate a random password and print it" . PHP_EOL;
-    echo "  --activate          Also set the user status to active; required to" . PHP_EOL;
-    echo "                      target an inactive user with --login" . PHP_EOL;
-    echo "  --force-reset       Require the user to change the password at next login" . PHP_EOL;
-    exit(CLI\OK);
-}
+$options = getopt("", ["login:", "password:", "generate", "activate", "force-reset"]);
 
 function readUserInput(string $prompt = ''): ?string
 {

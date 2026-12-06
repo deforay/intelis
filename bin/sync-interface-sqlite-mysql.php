@@ -4,6 +4,9 @@
 // Replay rows from the local SQLite interface DB into the central MySQL
 // interface DB (recovers from offline / lossy lab connectivity).
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 $isCli = PHP_SAPI === 'cli';

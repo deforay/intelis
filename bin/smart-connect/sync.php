@@ -20,6 +20,9 @@
 
 $cliMode = PHP_SAPI === 'cli';
 if ($cliMode) {
+    require __DIR__ . '/../lib/help.php';
+    bin_help_if_requested(__FILE__);
+
     require_once(__DIR__ . "/../../bootstrap.php");
 }
 

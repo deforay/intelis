@@ -33,6 +33,9 @@ declare(strict_types=1);
  * Usage: php bin/build/check-request-output-escaping.php
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 const REPO_DIR = __DIR__ . '/../..';
 
 const SUPERGLOBAL = '(?:\$_(?:GET|POST|REQUEST|COOKIE)\[|'

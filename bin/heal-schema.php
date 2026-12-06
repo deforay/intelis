@@ -21,6 +21,9 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }

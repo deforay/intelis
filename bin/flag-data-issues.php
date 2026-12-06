@@ -19,6 +19,9 @@
 //   php bin/flag-data-issues.php --full     force a full pass rather than the
 //                                           incremental one
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Services\TestsService;
