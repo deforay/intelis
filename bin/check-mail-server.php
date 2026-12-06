@@ -35,16 +35,16 @@ if (PHP_SAPI !== 'cli') {
 $db = ContainerRegistry::get(DatabaseService::class);
 
 if (!MailService::isSetUp($db)) {
-    echo "No mail server is set up.\n";
+    echo _translate('No mail server is set up.'), "\n";
     exit(3);
 }
 
 $host = (string) SYSTEM_CONFIG['adminEmailHost'] . ':' . (string) (SYSTEM_CONFIG['adminEmailPort'] ?? 465);
 $failure = MailService::fromSystemConfig()->check();
 if ($failure !== null) {
-    echo "The mail server $host did not accept the login: $failure\n";
+    echo sprintf(_translate('The mail server %s did not accept the login:'), $host), ' ', $failure, "\n";
     exit(1);
 }
 
-echo "The mail server $host accepted the login.\n";
+echo sprintf(_translate('The mail server %s accepted the login.'), $host), "\n";
 exit(0);
