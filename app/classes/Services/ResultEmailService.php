@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Throwable;
-use PHPMailer\PHPMailer\PHPMailer;
+use Symfony\Component\Mime\Email;
 use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Utilities\MailAttachmentUtility;
@@ -99,24 +99,21 @@ final class ResultEmailService
             }
 
             try {
-                $mail = $this->mailer();
-                $mail->setFrom($from);
-                // Stored sanitized (& as &amp;). A subject is plain text, so send it as typed.
-                $mail->Subject = trim((string) OutputEscapeUtility::plainText($row['subject'] ?? ''));
-                foreach ($to as $address) {
-                    $mail->addAddress($address);
-                }
-                foreach ($cc as $address) {
-                    $mail->addCC($address);
-                }
-                $mail->addAttachment($attachment);
-                $message = trim((string) ($row['text_message'] ?? ''));
-                $mail->msgHTML(
-                    htmlspecialchars($reference, ENT_QUOTES, 'UTF-8') . '<br><br>'
-                        // Email Results stores the message sanitized, & as &amp;.
-                        . nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8', false))
-                );
-                $mail->send();
+                // Email Results stores the message sanitized, & as &amp;.
+                $message = trim((string) OutputEscapeUtility::plainText($row['text_message'] ?? ''));
+                $email = (new Email())
+                    ->from($from)
+                    ->to(...$to)
+                    ->cc(...$cc)
+                    // Stored sanitized (& as &amp;). A subject is plain text, so send it as typed.
+                    ->subject(trim((string) OutputEscapeUtility::plainText($row['subject'] ?? '')))
+                    ->text($reference . "\n\n" . $message)
+                    ->html(
+                        htmlspecialchars($reference, ENT_QUOTES, 'UTF-8') . '<br><br>'
+                            . nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'))
+                    )
+                    ->attachFromPath($attachment);
+                $this->mailer()->send($email);
             } catch (Throwable $e) {
                 // The mail server may be down or refuse this one message. Try it
                 // again on the next run, and go on with the others.
@@ -165,12 +162,7 @@ final class ResultEmailService
             if ($address === '') {
                 continue;
             }
-            // An address with non-ASCII characters is checked as an
-            // internationalised one, as PHPMailer does when it adds one. The
-            // pattern is always named: adding such an address switches
-            // PHPMailer's default for the rest of the run.
-            $pattern = preg_match('/[\x80-\xFF]/', $address) === 1 ? 'eai' : 'php';
-            if (!PHPMailer::validateAddress($address, $pattern)) {
+            if (!MailService::isValidAddress($address)) {
                 return null;
             }
             $addresses[] = $address;
@@ -184,38 +176,9 @@ final class ResultEmailService
         $this->db->update('temp_mail', ['status' => $status]);
     }
 
-    private function mailer(): PHPMailer
+    private function mailer(): MailService
     {
-        $smtp = $this->smtp ?? [
-            'host' => SYSTEM_CONFIG['adminEmailHost'] ?? 'smtp.gmail.com',
-            'port' => SYSTEM_CONFIG['adminEmailPort'] ?? 465,
-            'encryption' => SYSTEM_CONFIG['adminEmailEncryption'] ?? 'ssl',
-            'username' => SYSTEM_CONFIG['adminEmailUserName'] ?? '',
-            'password' => SYSTEM_CONFIG['adminEmailPassword'] ?? '',
-        ];
-
-        $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->SMTPDebug = 0;
-        $mail->Host = (string) $smtp['host'];
-        $mail->Port = (int) $smtp['port'];
-        // PHPMailer waits 300 seconds by default. A mail server that stops
-        // answering would hold the run that long for every email.
-        $mail->Timeout = (int) ($smtp['timeout'] ?? 30);
-        $mail->SMTPSecure = match ((string) ($smtp['encryption'] ?? '')) {
-            'ssl' => PHPMailer::ENCRYPTION_SMTPS,
-            'tls' => PHPMailer::ENCRYPTION_STARTTLS,
-            default => '',
-        };
-        $mail->SMTPAutoTLS = $mail->SMTPSecure !== '';
-        $mail->SMTPAuth = (string) ($smtp['username'] ?? '') !== '';
-        $mail->Username = (string) ($smtp['username'] ?? '');
-        $mail->Password = (string) ($smtp['password'] ?? '');
-        // As before: lab mail servers often use self-signed certificates.
-        $mail->SMTPOptions = [
-            'ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true],
-        ];
-        return $mail;
+        return $this->smtp !== null ? new MailService($this->smtp) : MailService::fromSystemConfig();
     }
 
     private function senderAddress(): string

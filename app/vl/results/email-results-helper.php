@@ -6,9 +6,6 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\TestResultsService;
 use App\Utilities\DateUtility;
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\SMTP;
-use PHPMailer\PHPMailer\Exception;
 use App\Utilities\MailAttachmentUtility;
 
 
