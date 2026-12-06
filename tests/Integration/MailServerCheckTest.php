@@ -8,50 +8,76 @@ use App\Services\MailService;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests MailService::check() against Mailpit, a real SMTP server. The check logs
- * in and disconnects, and sends no email. INTELIS_TEST_MAILPIT_SMTP and
- * INTELIS_TEST_MAILPIT_API point at Mailpit, as in ResultEmailSendTest.
+ * Tests MailService::check() against tests/Support/smtp-stub.php, an SMTP server
+ * that accepts one password and records every command it receives. The stub
+ * belongs to this test alone, so its record shows exactly what the check sent.
  */
 final class MailServerCheckTest extends TestCase
 {
-    /** @return array{0: string, 1: int} */
-    private static function smtp(): array
-    {
-        $server = (string) (getenv('INTELIS_TEST_MAILPIT_SMTP') ?: 'localhost:1025');
-        [$host, $port] = explode(':', $server) + [1 => '1025'];
-        return [$host, (int) $port];
-    }
+    private const string PASSWORD = 'right-password';
 
-    private static function api(): string
-    {
-        return rtrim((string) (getenv('INTELIS_TEST_MAILPIT_API') ?: 'http://localhost:8025'), '/');
-    }
-
-    private static function messageCount(): int
-    {
-        $info = json_decode((string) file_get_contents(self::api() . '/api/v1/messages?limit=1'), true);
-        return (int) ($info['total'] ?? -1);
-    }
+    /** @var resource|null */
+    private $stub = null;
+    private int $port = 0;
+    private string $log = '';
 
     protected function setUp(): void
     {
-        [$host, $port] = self::smtp();
-        $socket = @fsockopen($host, $port, $errno, $error, 2);
-        if ($socket === false || @file_get_contents(self::api() . '/api/v1/info') === false) {
-            self::markTestSkipped("No Mailpit at $host:$port and " . self::api() . '.');
-        }
-        fclose($socket);
+        $this->log = sys_get_temp_dir() . '/intelis-smtp-stub-' . getmypid() . '-' . bin2hex(random_bytes(4)) . '.log';
+        touch($this->log);
+        $pipes = [];
+        $this->stub = proc_open(
+            [PHP_BINARY, dirname(__DIR__) . '/Support/smtp-stub.php', $this->log, self::PASSWORD],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($this->stub);
+        $this->port = (int) trim((string) fgets($pipes[1]));
+        self::assertGreaterThan(0, $this->port, 'the stub prints its port');
     }
 
-    public function testAServerThatAcceptsTheLoginPassesAndReceivesNoEmail(): void
+    protected function tearDown(): void
     {
-        [$host, $port] = self::smtp();
-        $before = self::messageCount();
+        if (is_resource($this->stub)) {
+            proc_terminate($this->stub);
+            proc_close($this->stub);
+        }
+        @unlink($this->log);
+    }
 
-        $failure = (new MailService(['host' => $host, 'port' => $port, 'encryption' => '']))->check();
+    private function check(string $password): ?string
+    {
+        return (new MailService([
+            'host' => '127.0.0.1', 'port' => $this->port, 'encryption' => '',
+            'username' => 'lab@example.org', 'password' => $password, 'timeout' => 5,
+        ]))->check();
+    }
 
-        self::assertNull($failure);
-        self::assertSame($before, self::messageCount(), 'a check sends nothing');
+    /** @return list<string> the commands the stub received */
+    private function received(): array
+    {
+        return file($this->log, FILE_IGNORE_NEW_LINES) ?: [];
+    }
+
+    public function testTheRightPasswordPassesAndNoEmailIsSent(): void
+    {
+        self::assertNull($this->check(self::PASSWORD));
+
+        $received = $this->received();
+        self::assertContains('LOGIN ACCEPTED', $received, 'the check logs in');
+        self::assertSame('QUIT', end($received), 'and disconnects');
+        foreach (['MAIL', 'RCPT', 'DATA'] as $sending) {
+            self::assertNotContains($sending, $received, 'a check sends no email');
+        }
+    }
+
+    public function testAWrongPasswordFailsAndSaysWhy(): void
+    {
+        $failure = $this->check('wrong-password');
+
+        self::assertNotNull($failure);
+        self::assertContains('LOGIN REFUSED', $this->received());
+        self::assertStringNotContainsString("\n", $failure, 'the reason is one line');
     }
 
     public function testAServerThatCannotBeReachedSaysWhy(): void
@@ -59,7 +85,6 @@ final class MailServerCheckTest extends TestCase
         $failure = (new MailService(['host' => '127.0.0.1', 'port' => 1, 'encryption' => '', 'timeout' => 2]))->check();
 
         self::assertNotNull($failure);
-        self::assertStringNotContainsString("\n", $failure, 'the reason is one line');
         self::assertStringContainsString('Connection could not be established', $failure);
     }
 }
