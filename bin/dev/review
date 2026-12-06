@@ -100,7 +100,11 @@ commit_sha() {
 }
 
 # ---------------------------------------------------------------------------------------------
-# The ledger. Lines are <sha>\t<UTC time>\t<subject>, plus "#floor\t<sha>" lines.
+# The ledger. Lines are <sha>\t<UTC time>\t<subject>\t<patch-id>, plus "#floor\t<sha>" lines.
+#
+# The patch-id (`git patch-id --stable`) depends only on the diff. git land squashes a single
+# commit and rebase-merges several, so the commit that reaches master has a new SHA. Matching
+# on the patch-id as well keeps a commit reviewed before landing reviewed after it.
 #
 # It is a set, not a bookmark. Commits are reviewed out of order (a fix lands while an earlier
 # commit's review is still running; a commit is amended after it was recorded), and resuming
@@ -108,19 +112,37 @@ commit_sha() {
 # "nothing pending" over two commits that had never been reviewed.
 # ---------------------------------------------------------------------------------------------
 
-# Reads full SHAs on stdin, prints the ones the ledger does not hold, in the same order.
-unrecorded() {
-    awk -v ledger="$LEDGER" '
-        BEGIN { while ((getline line < ledger) > 0) { split(line, f, "\t"); if (f[1] !~ /^#/) seen[f[1]] = 1 } }
-        !($1 in seen)'
+# Prints "<patch-id> <sha>" for each full SHA on stdin. A commit with no diff has no patch-id.
+patch_ids() {
+    git diff-tree --stdin -p --no-color --root 2>/dev/null | git patch-id --stable
 }
 
-# Reads full SHAs on stdin, prints the ones the ledger holds.
-recorded() {
-    awk -v ledger="$LEDGER" '
-        BEGIN { while ((getline line < ledger) > 0) { split(line, f, "\t"); if (f[1] !~ /^#/) seen[f[1]] = 1 } }
-        ($1 in seen)'
+# Reads full SHAs on stdin and prints, in the same order, those the ledger holds ($1 = keep)
+# or does not hold ($1 = drop), matching by SHA or by patch-id. Environment rather than -v,
+# because BSD awk refuses a newline inside a -v value.
+ledger_filter() {
+    local list
+    list="$(cat)"
+    [ -n "$list" ] || return 0
+    printf '%s\n' "$list" | PATCHES="$(printf '%s\n' "$list" | patch_ids)" awk -v ledger="$LEDGER" -v want="$1" '
+        BEGIN {
+            while ((getline line < ledger) > 0) {
+                split(line, f, "\t")
+                if (f[1] ~ /^#/) continue
+                seen[f[1]] = 1
+                if (f[4] != "") pseen[f[4]] = 1
+            }
+            n = split(ENVIRON["PATCHES"], rows, "\n")
+            for (i = 1; i <= n; i++) { split(rows[i], p, " "); if (p[2] != "") pid[p[2]] = p[1] }
+        }
+        {
+            held = ($1 in seen) || (($1 in pid) && (pid[$1] in pseen))
+            if ((want == "keep") == held) print
+        }'
 }
+
+unrecorded() { ledger_filter drop; }
+recorded() { ledger_filter keep; }
 
 # Where pending starts: a commit, or "-" for before the root. The newest #floor line that is
 # still on this branch; failing that, the oldest recorded commit within HORIZON; failing that,
@@ -182,7 +204,8 @@ append_marks() {
             echo "Already recorded: $(git log -1 --format='%h %s' "$sha")"
             continue
         fi
-        printf '%s\t%s\t%s\n' "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git log -1 --format='%s' "$sha")" >> "$LEDGER"
+        printf '%s\t%s\t%s\t%s\n' "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git log -1 --format='%s' "$sha")" \
+            "$(printf '%s\n' "$sha" | patch_ids | cut -d' ' -f1)" >> "$LEDGER"
         echo "Recorded as reviewed: $(git log -1 --format='%h %s' "$sha")"
     done
 }

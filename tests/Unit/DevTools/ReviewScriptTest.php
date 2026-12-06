@@ -131,16 +131,50 @@ final class ReviewScriptTest extends TestCase
 
     public function testACommitAmendedAwayAfterItWasRecordedHidesNothing(): void
     {
-        $base = $this->commit('a');
+        $base = trim($this->git('rev-parse', 'HEAD'));
         $this->review(['--floor', $base]);
-        $first = $this->commit('b');
-        $this->review(['--mark', $first]);
-        $this->git('commit', '-q', '--amend', '-m', 'b amended');
+        $older = $this->commit('a');
+        $recorded = $this->commit('b');
+        $this->review(['--mark', $recorded]);
+        file_put_contents($this->repo . '/b.txt', 'changed after it was recorded');
+        $this->git('commit', '-q', '-a', '--amend', '-m', 'b amended');
         $amended = trim($this->git('rev-parse', 'HEAD'));
 
         [, $out] = $this->review(['--pending']);
 
-        self::assertStringContainsString(substr($amended, 0, 7), $out);
+        self::assertStringContainsString(trim($this->git('rev-parse', '--short', $older)), $out);
+        self::assertStringContainsString(trim($this->git('rev-parse', '--short', $amended)), $out);
+    }
+
+    public function testACommitReviewedBeforeLandingStaysReviewedWhenLandingRewritesIt(): void
+    {
+        $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
+        $reviewed = $this->commit('a');
+        $this->plan('ok fine');
+        $this->review([$reviewed]);
+
+        // A squash merge: same diff, new SHA, the PR number added to the subject.
+        $this->git('commit', '-q', '--amend', '-m', 'add a (#5)');
+        $landed = trim($this->git('rev-parse', 'HEAD'));
+        [, $out] = $this->review(['--pending']);
+
+        self::assertNotSame($reviewed, $landed);
+        self::assertStringContainsString('Nothing pending', $out);
+    }
+
+    public function testACommitWhoseDiffChangedAfterTheReviewIsPendingAgain(): void
+    {
+        $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
+        $reviewed = $this->commit('a');
+        $this->plan('ok fine');
+        $this->review([$reviewed]);
+
+        file_put_contents($this->repo . '/a.txt', 'changed after the review');
+        $this->git('commit', '-q', '-a', '--amend', '-m', 'add a');
+        $changed = trim($this->git('rev-parse', 'HEAD'));
+        [, $out] = $this->review(['--pending']);
+
+        self::assertStringContainsString(trim($this->git('rev-parse', '--short', $changed)), $out);
     }
 
     public function testTheFloorAcceptsEverythingBeforeIt(): void
