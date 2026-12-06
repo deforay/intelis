@@ -162,10 +162,10 @@ try {
     //     are past their deadline. Any non-terminal row whose expires_at has
     //     passed moves to 'expired'.
     $db->reset();
-    $db->where('lab_id', (int) $labId);
-    $db->where('expires_at IS NOT NULL');
-    $db->where("expires_at <= '$now'");
-    $db->where('status', $terminalStatuses, 'NOT IN');
+    $db->whereEq('lab_id', (int) $labId);
+    $db->whereNotNull('expires_at');
+    $db->whereRaw('expires_at <= ?', [$now]);
+    $db->whereNotIn('status', $terminalStatuses);
     $db->update('s_lis_remote_commands', [
         'status' => 'expired',
         'completed_at' => $now,
@@ -179,10 +179,10 @@ try {
     //     is excluded — it's the legitimate plateau state between prepare
     //     and apply, can sit for days.
     $db->reset();
-    $db->where('lab_id', (int) $labId);
-    $db->where('picked_at IS NOT NULL');
-    $db->where("picked_at < DATE_SUB('$now', INTERVAL 2 HOUR)");
-    $db->where('status', ['picked', 'running', 'preparing', 'applying'], 'IN');
+    $db->whereEq('lab_id', (int) $labId);
+    $db->whereNotNull('picked_at');
+    $db->whereRaw('picked_at < DATE_SUB(?, INTERVAL 2 HOUR)', [$now]);
+    $db->whereIn('status', ['picked', 'running', 'preparing', 'applying']);
     $db->update('s_lis_remote_commands', [
         'status' => 'failed',
         'completed_at' => $now,
@@ -198,6 +198,14 @@ try {
         $nonce = $update['nonce'] ?? null;
 
         if (empty($commandId) || empty($status)) {
+            continue;
+        }
+        // The update arrives over the network. An id or nonce that is not a
+        // string or a number matches no row, and must not fail the whole poll.
+        if (!is_string($commandId) && !is_int($commandId)) {
+            continue;
+        }
+        if (!empty($nonce) && !is_string($nonce) && !is_int($nonce)) {
             continue;
         }
 
@@ -226,26 +234,26 @@ try {
         }
 
         $db->reset();
-        $db->where('command_id', $commandId);
-        $db->where('lab_id', (int) $labId);
+        $db->whereEq('command_id', $commandId);
+        $db->whereEq('lab_id', (int) $labId);
         if (!empty($nonce)) {
-            $db->where('nonce', $nonce);
+            $db->whereEq('nonce', $nonce);
         }
         // Don't clobber already-terminal rows.
-        $db->where('status', $terminalStatuses, 'NOT IN');
+        $db->whereNotIn('status', $terminalStatuses);
         $db->update('s_lis_remote_commands', $updateData);
         $ackIds[] = $commandId;
     }
 
     // 2) Fetch next batch of pending commands for this lab.
     $db->reset();
-    $db->where('lab_id', (int) $labId);
-    $db->where('status', 'pending');
-    $db->where("(not_before IS NULL OR not_before <= '$now')");
-    $db->where("(expires_at IS NULL OR expires_at > '$now')");
+    $db->whereEq('lab_id', (int) $labId);
+    $db->whereEq('status', 'pending');
+    $db->whereRaw('(not_before IS NULL OR not_before <= ?)', [$now]);
+    $db->whereRaw('(expires_at IS NULL OR expires_at > ?)', [$now]);
     // Dependency gate: if depends_on is set, the referenced command must exist,
     // belong to the same lab, and be in a prepared/completed state.
-    $db->where(
+    $db->whereRaw(
         "(depends_on IS NULL OR EXISTS (
             SELECT 1 FROM s_lis_remote_commands d
             WHERE d.command_id = s_lis_remote_commands.depends_on
@@ -279,7 +287,7 @@ try {
             ];
         }
         $db->reset();
-        $db->where('command_id', $pickedIds, 'IN');
+        $db->whereIn('command_id', $pickedIds);
         $db->update('s_lis_remote_commands', [
             'status' => 'picked',
             'picked_at' => $now,

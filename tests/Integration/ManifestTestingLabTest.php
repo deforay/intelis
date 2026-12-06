@@ -154,6 +154,24 @@ final class ManifestTestingLabTest extends TestCase
         $this->edit($manifest, self::LAB_A, [$a, $d]);
 
         self::assertSame($other, (int) $this->row($d)['sample_package_id']);
+        self::assertSame(1, (int) $this->manifestRow($manifest)['number_of_samples']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnEditTakesNoCancelledSampleAndDropsOneCancelledSince(): void
+    {
+        $manifest = $this->manifest('M-6', self::LAB_A);
+        $a = $this->sample('A', self::LAB_A, 'M-6', $manifest);
+        $cancelledSince = $this->sample('CS', self::LAB_A, 'M-6', $manifest, CANCELLED);
+        $cancelled = $this->sample('CX', self::LAB_A, null, null, CANCELLED);
+
+        $this->edit($manifest, self::LAB_A, [$a, $cancelledSince, $cancelled]);
+
+        self::assertNull($this->row($cancelledSince)['sample_package_id']);
+        $row = $this->row($cancelled);
+        self::assertNull($row['sample_package_id']);
+        self::assertSame(1, (int) $row['data_sync'], 'A sample the edit does not take is not touched.');
+        self::assertSame(1, (int) $this->manifestRow($manifest)['number_of_samples']);
     }
 
     #[RunInSeparateProcess]
@@ -190,10 +208,12 @@ final class ManifestTestingLabTest extends TestCase
         $a = $this->sample('A', self::LAB_A);
         $c = $this->sample('C', self::LAB_B);
         $x = $this->sample('X', self::LAB_A, null, null, CANCELLED);
+        $other = $this->manifest('M-OTHER', self::LAB_A);
+        $d = $this->sample('D', self::LAB_A, 'M-OTHER', $other);
 
         $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
             'module' => 'vl', 'testingLab' => self::LAB_A, 'packageCode' => 'M-NEW',
-            'selectedSample' => (new Sqids())->encode([$a, $c, $x]),
+            'selectedSample' => (new Sqids())->encode([$a, $c, $x, $d]),
         ]);
 
         $manifest = LegacyAppHarness::db()->rawQueryOne(
@@ -206,6 +226,7 @@ final class ManifestTestingLabTest extends TestCase
         self::assertNull($row['sample_package_id']);
         self::assertSame(self::LAB_B, (int) $row['lab_id'], 'Adding a manifest must not move a sample to its lab.');
         self::assertNull($this->row($x)['sample_package_id']);
+        self::assertSame($other, (int) $this->row($d)['sample_package_id'], 'A sample on a manifest stays there.');
     }
 
     /** One code, one manifest: a second add of a code in use saves nothing. */
