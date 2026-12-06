@@ -172,6 +172,64 @@ final class ReviewScriptTest extends TestCase
         self::assertSame([$read], $this->ledgerShas());
     }
 
+    public function testANewLedgerKeepsTheWindowItStartedWithWhenCommitsLandDuringTheReview(): void
+    {
+        $shas = [];
+        for ($i = 0; $i < 12; $i++) {
+            $shas[] = $this->commit("w$i");
+        }
+        // Window: the last 10 commits. The first review reads one, while two more land.
+        $this->plan('commit2');
+
+        [$code, $out] = $this->review(['--since-last'], ['REVIEW_BATCH' => '1']);
+
+        self::assertSame(0, $code, $out);
+        self::assertSame([$shas[2]], $this->ledgerShas());
+        [, $pending] = $this->review(['--pending']);
+        self::assertStringContainsString(substr($shas[3], 0, 7), $pending);
+    }
+
+    public function testOnAShortHistoryTheRootStaysPendingUntilReviewed(): void
+    {
+        $root = trim($this->git('rev-parse', 'HEAD'));
+        $child = $this->commit('a');
+        $this->plan('ok fine');
+
+        $this->review([$child]);
+        [, $out] = $this->review(['--pending']);
+
+        self::assertStringContainsString('  ' . trim($this->git('rev-parse', '--short', $root)) . '  initial', $out);
+        self::assertStringNotContainsString(substr($child, 0, 7), $out);
+    }
+
+    public function testSinceLastHandlesABacklogLargerThanAPipeBuffer(): void
+    {
+        $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
+        // 6,000 SHAs are about 250 KB, well past any pipe buffer. fast-import makes them quickly.
+        $parent = trim($this->git('rev-parse', 'HEAD'));
+        $stream = '';
+        for ($i = 1; $i <= 6000; $i++) {
+            $message = "c$i";
+            $stream .= "commit refs/heads/master\ncommitter T <t@example.invalid> 1700000000 +0000\n"
+                . 'data ' . strlen($message) . "\n$message\n" . ($i === 1 ? "from $parent\n" : '') . "\n";
+        }
+        file_put_contents($this->dir . '/stream', $stream);
+        [$code, , $err] = $this->exec(
+            ['sh', '-c', 'git fast-import --quiet --force < ' . escapeshellarg($this->dir . '/stream')],
+            $this->repo
+        );
+        self::assertSame(0, $code, $err);
+        $this->git('reset', '-q', '--hard', 'master');
+        $first = explode("\n", trim($this->git('rev-list', '--reverse', "$parent..HEAD")))[0];
+        $this->plan('ok fine');
+
+        [$code, $out, $err] = $this->review(['--since-last'], ['REVIEW_BATCH' => '1']);
+
+        self::assertSame(0, $code, $out . $err);
+        self::assertSame([$first], $this->ledgerShas(), $out . $err);
+        self::assertStringContainsString('5999 more commit(s) pending', $out);
+    }
+
     public function testSinceLastReadsOneBatchAndSaysHowManyRemain(): void
     {
         $this->review(['--floor', trim($this->git('rev-parse', 'HEAD'))]);
@@ -365,7 +423,7 @@ final class ReviewScriptTest extends TestCase
      *   empty      print nothing on stdout and exit 0, as a reviewer refused a command does
      *   fail       exit 1
      *   limit      exit 1 with a usage-limit message
-     *   commit     land a commit in the repository, then review
+     *   commit[N]  land N commits (default 1) in the repository, then review
      */
     private function writeStub(): void
     {
@@ -391,8 +449,12 @@ final class ReviewScriptTest extends TestCase
                 empty)  echo "a command was refused" >&2 ;;
                 fail)   echo "boom" >&2; exit 1 ;;
                 limit)  echo "You have hit your usage limit." >&2; exit 1 ;;
-                commit) echo x >> "$dir/repo/landed"; git -C "$dir/repo" add landed
-                        git -C "$dir/repo" commit -q -m landed; echo "reviewed" ;;
+                commit*) k="${step#commit}"; k="${k:-1}"
+                        while [ "$k" -gt 0 ]; do
+                            echo x >> "$dir/repo/landed"; git -C "$dir/repo" add landed
+                            git -C "$dir/repo" commit -q -m landed; k=$((k - 1))
+                        done
+                        echo "reviewed" ;;
                 *)      echo "reviewed" ;;
             esac
             BASH;

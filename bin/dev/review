@@ -77,6 +77,10 @@ BATCH="$(setting REVIEW_BATCH 10)"
 # either is deemed shipped.
 BOOTSTRAP_COMMITS=10
 HORIZON=300
+# The window a new ledger starts with, fixed now rather than when the first record is written.
+# A review takes minutes, and commits landing meanwhile would otherwise slide the window past
+# commits nobody read. "-" means before the root commit: the whole history is the window.
+BOOT_FLOOR="$(git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" || echo -)"
 
 # One exit handler for everything a run holds: the scratch directory and, if a ledger write
 # was interrupted, its lock. A lock left behind would make every later write fail.
@@ -118,13 +122,14 @@ recorded() {
         ($1 in seen)'
 }
 
-# Where pending starts. The newest #floor line that is still on this branch; failing that, the
-# oldest recorded commit within HORIZON; failing that, BOOTSTRAP_COMMITS back.
+# Where pending starts: a commit, or "-" for before the root. The newest #floor line that is
+# still on this branch; failing that, the oldest recorded commit within HORIZON; failing that,
+# BOOT_FLOOR.
 floor_commit() {
     local sha
     if [ -f "$LEDGER" ]; then
         while read -r sha; do
-            if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
+            if [ "$sha" = "-" ] || git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
                 echo "$sha"
                 return 0
             fi
@@ -135,7 +140,7 @@ floor_commit() {
         echo "$sha"
         return 0
     fi
-    git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" || true
+    echo "$BOOT_FLOOR"
 }
 
 # The commits on HEAD the ledger does not hold, oldest first. Merges introduce no change of
@@ -143,7 +148,7 @@ floor_commit() {
 pending_commits() {
     local floor range
     floor="$(floor_commit)"
-    if [ -n "$floor" ]; then range="$floor..HEAD"; else range="HEAD"; fi
+    if [ "$floor" = "-" ]; then range="HEAD"; else range="$floor..HEAD"; fi
     git rev-list --reverse --no-merges "$range" | unrecorded
 }
 
@@ -170,8 +175,7 @@ append_marks() {
     # An empty ledger keeps the window it started with, so recording HEAD does not make the
     # older commits of that window vanish unreviewed.
     if [ ! -s "$LEDGER" ]; then
-        printf '#floor\t%s\n' "$(git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" \
-            || git rev-list --max-parents=0 HEAD | tail -1)" >> "$LEDGER"
+        printf '#floor\t%s\n' "$BOOT_FLOOR" >> "$LEDGER"
     fi
     for sha in "$@"; do
         if printf '%s\n' "$sha" | recorded | grep -q .; then
@@ -202,7 +206,7 @@ case "$MODE" in
     --pending)
         PENDING="$(pending_commits)"
         if [ -z "$PENDING" ]; then
-            echo "Nothing pending: every commit since $(git log -1 --format=%h "$(floor_commit)" 2>/dev/null || echo 'the start') is recorded as reviewed."
+            echo "Nothing pending: every commit since $(git log -1 --format=%h "$(floor_commit)" 2>/dev/null || echo 'the first') is recorded as reviewed."
             exit 0
         fi
         COUNT="$(printf '%s\n' "$PENDING" | grep -c .)"
@@ -284,7 +288,9 @@ the working tree belong to someone else's unfinished work: do not review them."
             echo "Nothing to review: every commit since the floor is recorded as reviewed."
             exit 0
         fi
-        MARK_AFTER="$(printf '%s\n' "$ALL" | head -n "$BATCH")"
+        # sed rather than head: head stops reading after the batch, and on a backlog larger
+        # than a pipe buffer the writer then dies of SIGPIPE, which pipefail makes fatal.
+        MARK_AFTER="$(printf '%s\n' "$ALL" | sed -n "1,${BATCH}p")"
         REMAINING=$(( $(printf '%s\n' "$ALL" | grep -c .) - $(printf '%s\n' "$MARK_AFTER" | grep -c .) ))
         FIRST="$(printf '%s\n' "$MARK_AFTER" | head -1)"
         LAST="$(printf '%s\n' "$MARK_AFTER" | tail -1)"
