@@ -15,6 +15,9 @@ use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\Console\Helper\TableSeparator;
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 // only run from command line

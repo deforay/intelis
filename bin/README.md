@@ -105,10 +105,6 @@ case "${1:-}" in
 esac
 ```
 
-## Scripts that do not meet rule 2 yet
-
-Most scripts written before this page do not answer `--help` before bootstrap. `BinScriptsTest::LEGACY` lists them. When you change one of them for any reason, add the two `bin_help_if_requested` lines in the same commit and remove the script from `LEGACY`. The test fails if a script on the list already meets the rule, so the list only gets shorter. Never add a script to it.
-
 ## What the test checks
 
 `tests/Unit/DevTools/BinScriptsTest.php` fails when:
@@ -116,6 +112,5 @@ Most scripts written before this page do not answer `--help` before bootstrap. `
 - a script under `bin/` is missing from `bin_help_category_map()`, or the map names a script that is gone
 - the map uses a category that `bin_help_categories()` does not declare
 - a script has no description
-- a script outside `LEGACY` does not call `bin_help_if_requested()` before bootstrap
-- a script on `LEGACY` already meets rule 2, or no longer exists
-- `--help` on a script that meets rule 2 exits non-zero or prints something other than its description
+- a script does not call `bin_help_if_requested()` before bootstrap
+- `--help` on a script exits non-zero or prints something other than its description

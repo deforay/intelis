@@ -18,6 +18,9 @@
 //   4) closes out every still-open older migration with EOV markers,
 //   5) creates a new sys/migrations/<x.y.z>.sql stub.
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {
@@ -35,8 +38,7 @@ $paths = [
 ];
 
 try {
-    [$arg, $skipConfirm, $help] = parseArgs($argv);
-    if ($help) { printUsage(); exit(0); }
+    [$arg, $skipConfirm] = parseArgs($argv);
 
     $current = readCurrentState($paths);
     $action  = resolveAction($arg, $current);
@@ -73,17 +75,15 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// CLI parsing — one positional, two flags. That's it.
+// CLI parsing: one positional and -y. --help is answered before bootstrap.
 // ---------------------------------------------------------------------------
 
 function parseArgs(array $argv): array
 {
     $positional = null;
     $skipConfirm = false;
-    $help = false;
     foreach (array_slice($argv, 1) as $arg) {
         if ($arg === '-y' || $arg === '--yes')              { $skipConfirm = true; continue; }
-        if ($arg === '-h' || $arg === '--help')             { $help = true; continue; }
         if (str_starts_with($arg, '-')) {
             throw new InvalidArgumentException("Unknown flag: {$arg} (try --help)");
         }
@@ -92,32 +92,7 @@ function parseArgs(array $argv): array
         }
         $positional = $arg;
     }
-    return [$positional, $skipConfirm, $help];
-}
-
-function printUsage(): void
-{
-    echo <<<TXT
-Bump the project version.
-
-Usage:
-  php bin/build/generate-version.php [<bump>] [-y]
-
-Bumps:
-  patch               5.4.5 -> 5.4.6
-  minor               5.4.5 -> 5.5.0
-  major               5.4.5 -> 6.0.0
-  X.Y.Z               set explicit version (must be greater than current)
-
-Flags:
-  -y, --yes           don't prompt for confirmation
-  -h, --help          show this help
-
-If no bump is given, drops into an interactive menu. The script always
-previews the plan and asks before changing files unless you pass -y.
-composer.json and app/system/version.php are kept identical.
-
-TXT;
+    return [$positional, $skipConfirm];
 }
 
 // ---------------------------------------------------------------------------

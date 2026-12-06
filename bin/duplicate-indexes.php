@@ -47,6 +47,9 @@
 //   php bin/duplicate-indexes.php --fix     drop the copies
 //   php bin/duplicate-indexes.php --table=form_vl   limit to one table
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Services\DatabaseService;

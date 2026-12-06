@@ -18,6 +18,9 @@ declare(strict_types=1);
 // Run: composer check-di   (or: php bin/build/check-di.php)
 // Exit 0 on a clean compile, 1 on failure.
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 define('APPLICATION_ENV', getenv('APPLICATION_ENV') ?: 'production');
 define('ROOT_PATH', dirname(__DIR__, 2));
 define('APPLICATION_PATH', ROOT_PATH . '/app');

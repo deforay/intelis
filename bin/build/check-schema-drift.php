@@ -32,6 +32,9 @@ declare(strict_types=1);
  * Exit:  0 no drift, 1 drift or the database is behind, 2 the check could not run
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../../bootstrap.php';
 
 use PhpMyAdmin\SqlParser\Parser;

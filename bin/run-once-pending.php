@@ -19,6 +19,9 @@
 // Finished scripts print nothing. Exit 1 means the check itself failed, and the
 // caller falls back to launching every background script (each still self-skips).
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 use App\Services\DatabaseService;

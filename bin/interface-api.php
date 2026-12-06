@@ -11,6 +11,9 @@ declare(strict_types=1);
 //   php bin/interface-api.php installation:revoke --installation-id <uuid>
 //   php bin/interface-api.php code:revoke --code-id <id> --facility-id <id>
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 use App\Exceptions\InterfaceApiException;

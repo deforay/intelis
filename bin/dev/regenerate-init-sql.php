@@ -33,6 +33,9 @@ if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../../bootstrap.php';
 
 use App\Services\CommonService;

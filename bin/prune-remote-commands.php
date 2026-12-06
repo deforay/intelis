@@ -12,6 +12,9 @@
 // sweep inside /remote/v2/pending-commands.php first, then become eligible
 // for pruning on the next daily run.
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Services\CommonService;

@@ -9,6 +9,9 @@
 //   php bin/create-api-user.php --name "Interface Bot" --login interface-bot --facility 1
 //   php bin/create-api-user.php --login interface-bot --reset-token
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {

@@ -21,6 +21,9 @@ declare(strict_types=1);
 // --quick and -q are accepted and change nothing: they asked for what is now
 // the default.
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 // A command-line script that defines a helper and runs: PSR1's side-effects
 // rule does not fit it.
 // phpcs:disable PSR1.Files.SideEffects

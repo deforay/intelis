@@ -32,6 +32,9 @@
 //   php bin/build/check-interface-seed.php --seed=/path/to/interface-init.sql
 //   php bin/build/check-interface-seed.php --keep       leave the scratch databases
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../../bootstrap.php';
 
 

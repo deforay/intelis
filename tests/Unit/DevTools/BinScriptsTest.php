@@ -14,81 +14,11 @@ use PHPUnit\Framework\TestCase;
  * reads --help only after bootstrap cannot answer it on a machine whose database or .env
  * is broken. A script that never reads --help is worse: asked for help, it runs.
  *
- * Nothing here runs a script that does not answer --help before bootstrap. Those are listed
- * in LEGACY, which may only shrink.
+ * Every script answers --help before bootstrap, so the test runs --help on each one.
  */
 final class BinScriptsTest extends TestCase
 {
     private const string BIN = __DIR__ . '/../../../bin';
-
-    /**
-     * Scripts that do not yet call bin_help_if_requested() before bootstrap. Remove an entry
-     * when its script gains the call; the test fails while a compliant script is still here.
-     * Never add one: a new script answers --help from the start.
-     */
-    private const array LEGACY = [
-        'apply-rejection-reason-map.php',
-        'backup-configs.php',
-        'backup-key-admin.php',
-        'backup-key.php',
-        'build/check-count-invariants.php',
-        'build/check-di.php',
-        'build/check-interface-seed.php',
-        'build/check-query-builder.php',
-        'build/check-repository-boundaries.php',
-        'build/check-request-output-escaping.php',
-        'build/check-schema-drift.php',
-        'build/check-shell-loaders.php',
-        'build/check-sql-value-safety.php',
-        'build/check-sync-ownership.php',
-        'build/check-vendor.php',
-        'build/generate-version.php',
-        'build/publish-release.php',
-        'build/qc.php',
-        'build/setup-tests.php',
-        'build/ship-release.php',
-        'create-api-user.php',
-        'dev/bump-shared-fn-version.php',
-        'dev/regenerate-init-sql.php',
-        'dev/switch-mode.php',
-        'duplicate-indexes.php',
-        'export-worker.php',
-        'external/results.php',
-        'flag-data-issues.php',
-        'geocode-facilities.php',
-        'guard-composer-update.php',
-        'heal-schema.php',
-        'health.php',
-        'housekeeping.php',
-        'httpd-graceful.php',
-        'interface-api.php',
-        'interface-migrate.php',
-        'interface.php',
-        'migrate.php',
-        'provision.php',
-        'prune-remote-commands.php',
-        'referrals.php',
-        'reset-seq.php',
-        'reset-user-password.php',
-        'run-jobs.php',
-        'run-once-pending.php',
-        'sample-code-generator.php',
-        'scan.php',
-        'send-email.php',
-        'setup/change-db-collation.php',
-        'setup/fix-app-menu.php',
-        'setup/regenerate-audit-triggers.php',
-        'setup/setup-interface.php',
-        'setup/setup-sts.php',
-        'setup/system-admin.php',
-        'setup/update-privileges.php',
-        'smart-connect/sync.php',
-        'sync-interface-sqlite-mysql.php',
-        'token.php',
-        'update-sample-status.php',
-        'update-vl-suppression.php',
-        'vl-recompute-derived.php',
-    ];
 
     protected function setUp(): void
     {
@@ -129,11 +59,11 @@ final class BinScriptsTest extends TestCase
         self::assertSame([], $without, 'Start these with a /** ... */ block describing what they do');
     }
 
-    public function testEveryScriptOutsideLegacyAnswersHelpBeforeBootstrap(): void
+    public function testEveryScriptAnswersHelpBeforeBootstrap(): void
     {
         $failing = array_values(array_filter(
             self::scripts(),
-            static fn (string $s): bool => !in_array($s, self::LEGACY, true) && !self::answersHelpFirst($s)
+            static fn (string $s): bool => !self::answersHelpFirst($s)
         ));
 
         self::assertSame(
@@ -143,22 +73,13 @@ final class BinScriptsTest extends TestCase
         );
     }
 
-    public function testLegacyOnlyShrinks(): void
-    {
-        $stale = array_values(array_filter(
-            self::LEGACY,
-            static fn (string $s): bool => !in_array($s, self::scripts(), true) || self::answersHelpFirst($s)
-        ));
-
-        self::assertSame([], $stale, 'These answer --help now, or are gone: remove them from LEGACY');
-    }
-
     /** @return array<string, array{string}> */
     public static function helpScripts(): array
     {
         $rows = [];
         foreach (self::scripts() as $script) {
-            if (!in_array($script, self::LEGACY, true) && self::answersHelpFirst($script)) {
+            // Only a script that answers --help first is safe to run with it.
+            if (self::answersHelpFirst($script)) {
                 $rows[$script] = [$script];
             }
         }

@@ -18,6 +18,9 @@ declare(strict_types=1);
 //
 // Run: composer setup-tests   (or: php bin/build/setup-tests.php)
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 // A command-line script that defines its helpers and runs: PSR1's side-effects
 // rule does not fit it.
 // phpcs:disable PSR1.Files.SideEffects

@@ -13,6 +13,9 @@ declare(strict_types=1);
 // Run: composer check-vendor   (or: php bin/build/check-vendor.php)
 //      --quiet   print nothing when vendor/ matches (composer qc uses this)
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 $root = dirname(__DIR__, 2);
 $lock = json_decode((string) @file_get_contents($root . '/composer.lock'), true);
 if (!is_array($lock)) {

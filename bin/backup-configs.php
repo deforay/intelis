@@ -12,6 +12,9 @@
 
 use App\Utilities\MiscUtility;
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 // only run from command line

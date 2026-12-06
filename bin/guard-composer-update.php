@@ -33,6 +33,9 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 $root = dirname(__DIR__);
 
 if (is_dir($root . '/.git')) {

@@ -26,6 +26,9 @@ declare(strict_types=1);
  * base with origin/master. With neither, rule 3 is skipped.
  */
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 const SHARED = 'scripts/shared-functions.sh';
 const BLOCK_START = '# >>> intelis-loader';
 const BLOCK_END = '# <<< intelis-loader';

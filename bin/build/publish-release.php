@@ -39,6 +39,9 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 $root = dirname(__DIR__, 2);
 $dry = in_array('--dry', $argv, true) || in_array('-n', $argv, true);
 

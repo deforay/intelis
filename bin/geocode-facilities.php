@@ -53,6 +53,9 @@
  *   --quiet     Suppress per-facility output.
  */
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Services\TestsService;

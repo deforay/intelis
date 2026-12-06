@@ -20,6 +20,9 @@
 
 declare(strict_types=1);
 
+require __DIR__ . '/../lib/help.php';
+bin_help_if_requested(__FILE__);
+
 /** The number of old-style calls on master. Lower it when you remove calls. */
 const BASELINE = [
     'where' => 530,

@@ -11,6 +11,9 @@
 // fingerprint and only prints the one-time recovery code on the run that first
 // creates the key.
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Utilities\MiscUtility;

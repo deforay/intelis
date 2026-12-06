@@ -14,6 +14,9 @@
 use App\Registries\ContainerRegistry;
 use App\Services\ResultEmailService;
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . '/../bootstrap.php';
 
 if (PHP_SAPI !== 'cli') {

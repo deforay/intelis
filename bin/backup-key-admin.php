@@ -18,6 +18,9 @@
 // Runs on the STS (that's where keys are escrowed). Read/approve only — it never
 // mutates LIS data and is additive: existing flows are unaffected.
 
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
+
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Utilities\DateUtility;

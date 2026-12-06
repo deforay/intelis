@@ -21,11 +21,15 @@
 //   php bin/vl-recompute-derived.php --apply         repair the rows
 //   php bin/vl-recompute-derived.php --limit 500     stop after 500 candidates
 //   php bin/vl-recompute-derived.php --show 40       print 40 examples (default 20)
+//   php bin/vl-recompute-derived.php --batch-size N  rows read per query (default 2000, minimum 100)
 
 $isCli = PHP_SAPI === 'cli';
 if (!$isCli) {
     exit(0);
 }
+
+require __DIR__ . '/lib/help.php';
+bin_help_if_requested(__FILE__);
 
 require_once __DIR__ . "/../bootstrap.php";
 
@@ -63,9 +67,6 @@ for ($i = 0; $i < count($argvRest); $i++) {
         $showLimit = (int) substr($arg, 7);
     } elseif ($arg === '--batch-size') {
         $batchSize = max(100, (int) ($argvRest[++$i] ?? 2000));
-    } elseif ($arg === '-h' || $arg === '--help') {
-        echo "Usage: php bin/vl-recompute-derived.php [--apply] [--limit N] [--show N] [--batch-size N]\n";
-        exit(0);
     } else {
         fwrite(STDERR, "Unknown option: {$arg}\n");
         exit(1);
