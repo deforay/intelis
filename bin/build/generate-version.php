@@ -83,7 +83,10 @@ function parseArgs(array $argv): array
     $positional = null;
     $skipConfirm = false;
     foreach (array_slice($argv, 1) as $arg) {
-        if ($arg === '-y' || $arg === '--yes')              { $skipConfirm = true; continue; }
+        if ($arg === '-y' || $arg === '--yes') {
+            $skipConfirm = true;
+            continue;
+        }
         if (str_starts_with($arg, '-')) {
             throw new InvalidArgumentException("Unknown flag: {$arg} (try --help)");
         }
@@ -114,8 +117,10 @@ function readCurrentState(array $paths): array
     // carry an old four-part shape (X.Y.Z.b) from before this script dropped
     // the build counter. We only care about the X.Y.Z core for drift detection.
     $versionFileCore = $composer;
-    if (is_file($paths['version'])
-        && preg_match("/define\\('VERSION',\\s*'([\\d.]+)'\\)/", (string) file_get_contents($paths['version']), $m)) {
+    if (
+        is_file($paths['version'])
+        && preg_match("/define\\('VERSION',\\s*'([\\d.]+)'\\)/", (string) file_get_contents($paths['version']), $m)
+    ) {
         $parts = explode('.', $m[1]);
         $versionFileCore = implode('.', array_slice($parts, 0, 3));
     }
@@ -409,7 +414,10 @@ function writeMigrationStub(string $file, string $version): void
 // IO helpers
 // ---------------------------------------------------------------------------
 
-function info(string $msg): void { echo $msg . "\n"; }
+function info(string $msg): void
+{
+    echo $msg . "\n";
+}
 
 function stdinIsTty(): bool
 {

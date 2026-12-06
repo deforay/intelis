@@ -17,7 +17,6 @@ use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
-
 $cliMode = PHP_SAPI === 'cli';
 
 // --- graceful Ctrl+C (if pcntl available)

@@ -1,8 +1,6 @@
 #!/usr/bin/env php
 <?php
 
-declare(strict_types=1);
-
 /**
  * Live check: the database has every table and column its recorded version says it should.
  *
@@ -31,6 +29,8 @@ declare(strict_types=1);
  * Usage: php bin/build/check-schema-drift.php [--verbose]
  * Exit:  0 no drift, 1 drift or the database is behind, 2 the check could not run
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);
@@ -526,13 +526,15 @@ function applyStatement(string $stmt, array &$schema, array &$indexes = []): boo
     // CREATE [UNIQUE] INDEX name ON table (...) -- the other way to add one, and
     // it never touches the ALTER branch above, so an index declared this way was
     // simply not in the expected set.
-    if (preg_match(
-        '/^CREATE\s+(UNIQUE\s+|FULLTEXT\s+|SPATIAL\s+)?INDEX\s+(?:`([^`]+)`|([A-Za-z0-9_$]+))'
-        . '\s+ON\s+`?([A-Za-z0-9_$]+)`?\s*(?=\()/i',
-        $head,
-        $m,
-        PREG_OFFSET_CAPTURE
-    )) {
+    if (
+        preg_match(
+            '/^CREATE\s+(UNIQUE\s+|FULLTEXT\s+|SPATIAL\s+)?INDEX\s+(?:`([^`]+)`|([A-Za-z0-9_$]+))'
+            . '\s+ON\s+`?([A-Za-z0-9_$]+)`?\s*(?=\()/i',
+            $head,
+            $m,
+            PREG_OFFSET_CAPTURE
+        )
+    ) {
         $table = strtolower($m[4][0]);
         if (!isset($schema[$table])) {
             return true;    // a table the history never created
@@ -645,21 +647,25 @@ foreach ($versions as $version) {
 // What is actually there.
 /** @var array<string, array<string, string>> $actual */
 $actual = [];
-foreach ($db->rawQuery(
-    "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
-) as $row) {
+foreach (
+    $db->rawQuery(
+        "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
+    ) as $row
+) {
     $actual[strtolower((string) $row['TABLE_NAME'])][strtolower((string) $row['COLUMN_NAME'])] = (string) $row['COLUMN_NAME'];
 }
 
 // Live indexes, as definitions rather than names.
 /** @var array<string, array<string, array{cols: string[], unique: bool}>> $actualIndexes */
 $actualIndexes = [];
-foreach ($db->rawQuery(
-    "SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART
+foreach (
+    $db->rawQuery(
+        "SELECT TABLE_NAME, INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART
        FROM information_schema.STATISTICS
       WHERE TABLE_SCHEMA = DATABASE()
       ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX"
-) as $row) {
+    ) as $row
+) {
     $t = strtolower((string) $row['TABLE_NAME']);
     $n = (string) $row['INDEX_NAME'];
     $actualIndexes[$t][$n]['unique'] = ((int) $row['NON_UNIQUE']) === 0;

@@ -14,7 +14,6 @@ bin_help_if_requested(__FILE__);
 require_once(__DIR__ . "/../bootstrap.php");
 
 try {
-
     $phpPath = SYSTEM_CONFIG['system']['php_path'] ?? PHP_BINARY;
 
     /** @var DatabaseService $db */

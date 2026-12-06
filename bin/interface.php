@@ -575,7 +575,6 @@ try {
             LoggerUtility::logInfo('Usage statistics not imported: ' . $usageError->getMessage());
         }
     }
-
 } catch (Throwable $e) {
     $db->connection('default')->rollbackTransaction();
     // Asking for the interface connection when it was never added throws, which here

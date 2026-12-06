@@ -105,7 +105,6 @@ try {
     $resultsSentSuccesfully = [];
     $counter = 0;
     foreach ($resultSet as $row) {
-
         $counter++;
         // This is to prevent the lock file from being deleted by the signal handler
         // and to keep the script running

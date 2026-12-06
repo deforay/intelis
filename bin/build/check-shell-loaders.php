@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: every operator script loads the shared-functions.sh it was
  * written for.
@@ -25,6 +23,8 @@ declare(strict_types=1);
  * The base for rule 3 is $SHIP_BASE when git-ship sets it, otherwise the merge
  * base with origin/master. With neither, rule 3 is skipped.
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);
@@ -93,8 +93,10 @@ foreach (array_merge(glob('scripts/*.sh'), ['intelis']) as $file) {
         $problems[] = "{$file} uses \${INTELIS_SCRIPTS_REF} before calling intelis_resolve_scripts_ref. Move the call above it.";
     }
 
-    if (preg_match('~raw\.githubusercontent\.com/deforay/intelis/master/scripts/shared-functions\.sh~', $text)
-        && preg_match('/^SHARED_FN_URL="[^"]*\/master\//m', $text)) {
+    if (
+        preg_match('~raw\.githubusercontent\.com/deforay/intelis/master/scripts/shared-functions\.sh~', $text)
+        && preg_match('/^SHARED_FN_URL="[^"]*\/master\//m', $text)
+    ) {
         $problems[] = "{$file}: SHARED_FN_URL names the master branch. Use \${INTELIS_SCRIPTS_REF} so it comes from the same commit.";
     }
 

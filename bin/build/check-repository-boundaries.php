@@ -1,7 +1,5 @@
 <?php
 
-declare(strict_types=1);
-
 /**
  * Static check: endpoints whose writes moved into a repository stay that way.
  *
@@ -18,6 +16,8 @@ declare(strict_types=1);
  *
  * Usage: php bin/build/check-repository-boundaries.php
  */
+
+declare(strict_types=1);
 
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);

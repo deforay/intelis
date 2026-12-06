@@ -123,7 +123,8 @@
         "lint": "find app bin public sys tests -name '*.php' -print0 | xargs -0 -P 8 -n 200 php -d display_errors=stderr -l > /dev/null",
         "cs-check": [
             "vendor/bin/phpcs --standard=PSR12 --parallel=8 --cache=var/phpcs.cache app/classes/Contracts/InterfaceApi app/classes/Repositories/InterfaceApi app/classes/Services/InterfaceApi app/classes/HttpHandlers/InterfaceApi app/classes/Http app/classes/Exceptions/InterfaceApiException.php app/classes/Services/InterfacingService.php app/classes/Services/InstrumentActivityService.php app/classes/Services/InstrumentUsageStatisticsService.php app/classes/Middlewares/Api/Interface*.php app/facilities/interfaceConnectionAction.php app/facilities/partials/interface-connections.php tests bin/interface-api.php",
-            "vendor/bin/phpcs --standard=PSR12 --cache=var/phpcs-warnings.cache --runtime-set ignore_warnings_on_exit 1 app/classes/Middlewares/Api/ApiAuthMiddleware.php app/system/di.php public/api/index.php"
+            "vendor/bin/phpcs --standard=PSR12 --cache=var/phpcs-warnings.cache --runtime-set ignore_warnings_on_exit 1 app/classes/Middlewares/Api/ApiAuthMiddleware.php app/system/di.php public/api/index.php",
+            "vendor/bin/phpcs --standard=bin/phpcs.xml --parallel=8 --cache=var/phpcs-bin.cache bin"
         ],
         "qc": [
             "Composer\\Config::disableProcessTimeout",

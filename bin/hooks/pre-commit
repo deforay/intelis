@@ -147,14 +147,18 @@ fi
 if command -v php >/dev/null 2>&1 && [ -x vendor/bin/phpcs ]; then
     strict_re='^(app/classes/(Contracts|Repositories|Services|HttpHandlers)/InterfaceApi/|app/classes/Http/|app/classes/Exceptions/InterfaceApiException\.php$|app/classes/Services/(InterfacingService|InstrumentActivityService|InstrumentUsageStatisticsService)\.php$|app/classes/Middlewares/Api/Interface[^/]*\.php$|app/facilities/interfaceConnectionAction\.php$|app/facilities/partials/interface-connections\.php$|tests/|bin/interface-api\.php$)'
     lenient_re='^(app/classes/Middlewares/Api/ApiAuthMiddleware\.php|app/system/di\.php|public/api/index\.php)$'
+    bin_re='^bin/.*\.php$'
 
     strict_files=()
     lenient_files=()
+    bin_files=()
     for f in "${files[@]}"; do
         if printf '%s\n' "$f" | grep -qE "$strict_re"; then
             strict_files+=("$f")
         elif printf '%s\n' "$f" | grep -qE "$lenient_re"; then
             lenient_files+=("$f")
+        elif printf '%s\n' "$f" | grep -qE "$bin_re"; then
+            bin_files+=("$f")
         fi
     done
 
@@ -169,6 +173,13 @@ if command -v php >/dev/null 2>&1 && [ -x vendor/bin/phpcs ]; then
     if [ "${#lenient_files[@]}" -gt 0 ]; then
         if ! out="$(vendor/bin/phpcs --standard=PSR12 --runtime-set ignore_warnings_on_exit 1 "${lenient_files[@]}" 2>&1)"; then
             printf '\n\033[31m✋ commit blocked\033[0m — PSR12 errors:\n' >&2
+            printf '%s\n' "$out" >&2
+            style_failed=1
+        fi
+    fi
+    if [ "${#bin_files[@]}" -gt 0 ]; then
+        if ! out="$(vendor/bin/phpcs --standard=bin/phpcs.xml "${bin_files[@]}" 2>&1)"; then
+            printf '\n\033[31m✋ commit blocked\033[0m — PSR12 errors (bin/phpcs.xml):\n' >&2
             printf '%s\n' "$out" >&2
             style_failed=1
         fi

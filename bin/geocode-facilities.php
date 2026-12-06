@@ -243,8 +243,10 @@ function csvProcessRow(array $row, array $cols, array $byCode, array $byName, ar
 {
     $latRaw = trim((string) ($row[$cols['lat']] ?? ''));
     $lonRaw = trim((string) ($row[$cols['lon']] ?? ''));
-    if (!is_numeric($latRaw) || !is_numeric($lonRaw)
-        || !NominatimGeocoderUtility::isValidCoord((float) $latRaw, (float) $lonRaw)) {
+    if (
+        !is_numeric($latRaw) || !is_numeric($lonRaw)
+        || !NominatimGeocoderUtility::isValidCoord((float) $latRaw, (float) $lonRaw)
+    ) {
         $stats['badCoord']++;
         return;
     }

@@ -244,8 +244,10 @@ final class InterfaceDbAdmin
         } catch (RuntimeException $e) {
             // The client reports "ERROR 1050 (42S01) at line 12: ..."; the number
             // is the only part of it worth matching on.
-            if (preg_match('/ERROR (\d+)/', $e->getMessage(), $match)
-                && in_array((int) $match[1], $tolerate, true)) {
+            if (
+                preg_match('/ERROR (\d+)/', $e->getMessage(), $match)
+                && in_array((int) $match[1], $tolerate, true)
+            ) {
                 return;
             }
             throw $e;
@@ -383,8 +385,10 @@ function lanAddress(): ?string
     foreach (['hostname -I 2>/dev/null', "ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{print \$7}'"] as $probe) {
         $output = trim((string) @shell_exec($probe));
         foreach (preg_split('/\s+/', $output) ?: [] as $candidate) {
-            if (filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
-                && !str_starts_with($candidate, '127.')) {
+            if (
+                filter_var($candidate, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false
+                && !str_starts_with($candidate, '127.')
+            ) {
                 return $candidate;
             }
         }
@@ -580,8 +584,10 @@ try {
                 $io->warning("$webAccount cannot read that file, so InteLIS will find nothing in it.");
 
                 $granted = false;
-                if (CliPickerUtility::hasCommand('setfacl')
-                    && $prompt->confirm("Grant $webAccount just enough access to read it?", true)) {
+                if (
+                    CliPickerUtility::hasCommand('setfacl')
+                    && $prompt->confirm("Grant $webAccount just enough access to read it?", true)
+                ) {
                     $granted = true;
                     foreach ($fix as $command) {
                         $granted = runPrivileged($command) && $granted;
