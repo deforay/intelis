@@ -6,7 +6,8 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
-use PHPMailer\PHPMailer\PHPMailer;
+use App\Services\MailService;
+use Symfony\Component\Mime\Email;
 use App\Registries\ContainerRegistry;
 
 
@@ -22,6 +23,9 @@ $general = ContainerRegistry::get(CommonService::class);
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
+
+$response = ['status' => 0, 'message' => ''];
+$supportId = '';
 
 try {
 	// File upload folder
@@ -63,58 +67,39 @@ try {
 			$smtpPassword = $general->getSystemConfig('sup_password');
 
 			if (isset($smtpEmail) && trim((string) $smtpEmail) !== "" && trim((string) $smtpPassword) !== "") {
-				//Create a new PHPMailer instance
-				$mail = new PHPMailer();
-				//Tell PHPMailer to use SMTP
-				$mail->isSMTP();
-				//Enable SMTP debugging
-				// 0 = off (for production use)
-				// 1 = client messages
-				// 2 = client and server messages
-				$mail->SMTPDebug = 2;
-				//Ask for HTML-friendly debug output
-				$mail->Debugoutput = 'html';
-				//Set the hostname of the mail server
-				$mail->Host = 'smtp.gmail.com';
-				//Set the SMTP port number - 587 for authenticated TLS, a.k.a. RFC4409 SMTP submission
-				$mail->Port = 587;
-				//Set the encryption system to use - ssl (deprecated) or tls
-				$mail->SMTPSecure = 'tls';
-				//Whether to use SMTP authentication
-				$mail->SMTPAuth = true;
-				$mail->SMTPKeepAlive = true;
-				//Username to use for SMTP authentication - use full email address for gmail
-				$mail->Username = $smtpEmail;
-				//Password to use for SMTP authentication
-				$mail->Password = $smtpPassword;
-				//Set who the message is to be sent from
-				$mail->setFrom($smtpEmail);
-
-				$mail->Subject = "Support";
-
-				//Set To EmailId(s)
-				$xplodAddress = explode(",", (string) $supportEmail);
-				$counter = count($xplodAddress);
-				for ($to = 0; $to < $counter; $to++) {
-					$mail->addAddress($xplodAddress[$to]);
+				// The support form sends from its own Gmail account (sup_email),
+				// not the lab's result-email server.
+				$mailer = new MailService([
+					'host' => 'smtp.gmail.com',
+					'port' => 587,
+					'encryption' => 'tls',
+					'username' => $smtpEmail,
+					'password' => $smtpPassword,
+				]);
+				$email = (new Email())->from($smtpEmail)->subject('Support');
+				foreach (explode(',', (string) $supportEmail) as $address) {
+					if (trim($address) !== '') {
+						$email->addTo(trim($address));
+					}
 				}
 
 				if (trim((string) $sResult[0]['upload_file_name']) !== "") {
 					$file_to_attach = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['upload_file_name'];
 					if (file_exists($file_to_attach)) {
-						$mail->AddAttachment($file_to_attach);
+						$email->attachFromPath($file_to_attach);
 					}
 				}
 				if (trim((string) $sResult[0]['screenshot_file_name']) !== "") {
 					$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['screenshot_file_name'];
 					if (file_exists($uploadPath)) {
-						$mail->AddAttachment($uploadPath);
+						$email->attachFromPath($uploadPath);
 					}
 				}
 
 				$message = '';
 				if (isset($feedback) && trim((string) $feedback) !== "") {
 					$feedback = (nl2br((string) $feedback));
+					$url = htmlspecialchars((string) $feedbackUrl, ENT_QUOTES, 'UTF-8', false);
 					$message = "<table cellpadding='0' cellspacing='0' style='width:95%;' border='1'>";
 					$message .= "<tr>";
 					$message .= "<th style='width:15%;'>Feedback</th>";
@@ -122,14 +107,20 @@ try {
 					$message .= "</tr>";
 					$message .= "<tr>";
 					$message .= "<th>Feedback Url</th>";
-					$message .= "<td><a href='" . $feedbackUrl . "'>" . $feedbackUrl . "</a></td>";
+					$message .= "<td><a href='" . $url . "'>" . $url . "</a></td>";
 					$message .= "</tr>";
 					$message .= "</table>";
 				}
+				$email->html($message);
 
-				$mail->msgHTML($message);
-				$mail->SMTPOptions = ['ssl' => ['verify_peer' => false, 'verify_peer_name' => false, 'allow_self_signed' => true]];
-				if ($mail->send()) {
+				try {
+					$mailer->send($email);
+					$sent = true;
+				} catch (Throwable $e) {
+					LoggerUtility::logError('Support email not sent: ' . $e->getMessage());
+					$sent = false;
+				}
+				if ($sent) {
 					$db->where('support_id', $supportId);
 					$db->update($tableName, ['status' => 'sent']);
 					$response['status'] = 1;
