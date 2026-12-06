@@ -10,22 +10,14 @@ bin_help_if_requested(__FILE__);
 require_once __DIR__ . "/../bootstrap.php";
 
 use App\Services\TestsService;
-use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
-use const SAMPLE_STATUS\EXPIRED;
-use const SAMPLE_STATUS\ON_HOLD;
 use App\Services\DatabaseService;
-use const SAMPLE_STATUS\ACCEPTED;
-use const SAMPLE_STATUS\REJECTED;
-use const SAMPLE_STATUS\TEST_FAILED;
 use App\Registries\ContainerRegistry;
-use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Services\SampleStatusRepairService;
 use App\Services\LabReceiptService;
-use const SAMPLE_STATUS\REORDERED_FOR_TESTING;
-use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
+use App\Services\SampleStatusSweepService;
 
 
 // only run from command line
@@ -47,6 +39,9 @@ $statusRepair = ContainerRegistry::get(SampleStatusRepairService::class);
 /** @var LabReceiptService $labReceipt */
 $labReceipt = ContainerRegistry::get(LabReceiptService::class);
 
+/** @var SampleStatusSweepService $sweeps */
+$sweeps = ContainerRegistry::get(SampleStatusSweepService::class);
+
 // How far back the nightly status repair looks. Older rows are the one-time
 // pass in run-once/reconcile-accepted-without-result.php, not this job's work.
 const REPAIR_WINDOW_MONTHS = 6;
@@ -56,6 +51,23 @@ const REPAIR_WINDOW_MONTHS = 6;
 const RECEIPT_WINDOW_DAYS = 3;
 
 $lockTargetFile = __FILE__;
+
+// Runs one sweep and reports its count. A failure is logged, and the next
+// sweep still runs: tomorrow's run covers what this one missed.
+$sweepStep = static function (string $name, callable $sweep) use ($isCli, $lockTargetFile): void {
+    try {
+        $count = $sweep();
+        if ($isCli) {
+            echo "$count sample(s) changed by the $name sweep." . PHP_EOL;
+        }
+    } catch (Throwable $e) {
+        LoggerUtility::logError("update-sample-status: the $name sweep failed: " . $e->getMessage(), [
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
+    }
+    MiscUtility::touchLockFile($lockTargetFile);
+};
 
 if (!MiscUtility::isLockFileExpired($lockTargetFile)) {
     LoggerUtility::log('warning', 'update-sample-status is already running; exiting.');
@@ -86,123 +98,21 @@ try {
             $primaryKey = TestsService::getPrimaryColumn($module);
 
             // BLOCK 1: LOCKING SAMPLES
-
             if ($isCli) {
                 echo "Processing locking samples for $module" . PHP_EOL;
             }
-            $batchSize = 100;
-            $offset = 0;
-            $lockAfterDays = (int) ($general->getGlobalConfig('sample_lock_after_days') ?? 14);
-            // The settings form accepts 7 or more. Unset or 0 means the default of
-            // 14; anything below the minimum is raised to it rather than doubled.
-            $lockAfterDays = $lockAfterDays <= 0 ? 14 : max($lockAfterDays, 7);
-
-            $statusCodes = [
-                REJECTED,
-                ACCEPTED
-            ];
-            $batchNumber = 0;
-            while (true) {
-                try {
-                    $db->reset();
-                    $db->where("result_status IN  (" . implode(",", $statusCodes) . ")");
-                    $db->where("IFNULL(locked, 'no') = 'no'");
-                    $db->where("DATEDIFF(CURRENT_DATE, `last_modified_datetime`) > $lockAfterDays");
-                    $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
-
-
-                    if (empty($rows)) {
-                        echo "$batchNumber batches of $batchSize samples processed." . PHP_EOL;
-                        break;
-                    }
-                    $batchNumber++;
-
-                    $db->beginTransaction();
-                    $ids = array_column($rows, $primaryKey);
-
-                    $db->reset();
-                    $db->where($primaryKey, $ids, 'IN');
-                    $db->update(
-                        $tableName,
-                        [
-                            "locked" => "yes"
-                        ]
-                    );
-                    $db->commitTransaction();
-
-
-                    $offset += $batchSize;
-                } catch (Throwable $e) {
-                    $db->rollbackTransaction();
-                    LoggerUtility::logError($e->getMessage(), [
-                        'file' => $e->getFile(),
-                        'line' => $e->getLine(),
-                        'last_db_error' => $db->getLastError(),
-                        'last_db_query' => $db->getLastQuery(),
-                        'trace' => $e->getTraceAsString(),
-                    ]);
-                    continue;
-                }
-            }
-            MiscUtility::touchLockFile($lockTargetFile);
+            $sweepStep('lock', static fn(): int => $sweeps->lockSettled(
+                $tableName,
+                $primaryKey,
+                (int) ($general->getGlobalConfig('sample_lock_after_days') ?? 0)
+            ));
 
             // BLOCK 2: FAILED SAMPLES (ONLY FOR VL)
             if ($module === 'vl') {
                 if ($isCli) {
                     echo "Processing failed samples for $module" . PHP_EOL;
                 }
-                $batchSize = 100;
-                $offset = 0;
-                $statusCodes = [
-                    REJECTED,
-                    TEST_FAILED
-                ];
-                $batchNumber = 0;
-                while (true) {
-                    try {
-                        $db->reset();
-                        $db->where("result_status NOT IN  (" . implode(",", $statusCodes) . ")");
-                        $db->where("(result LIKE 'fail%' OR result = 'failed' OR result LIKE 'err%' OR result LIKE 'error')");
-                        $db->orderBy($primaryKey, "ASC");
-                        $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
-
-
-                        if (empty($rows)) {
-                            echo "$batchNumber batches of $batchSize samples processed." . PHP_EOL;
-                            break;
-                        }
-
-
-                        $ids = array_column($rows, $primaryKey);
-                        $db->beginTransaction();
-                        $db->reset();
-                        $db->where($primaryKey, $ids, 'IN');
-                        $db->update(
-                            $tableName,
-                            [
-                                "result_status" => TEST_FAILED,
-                                "data_sync" => 0,
-                                "last_modified_datetime" => DateUtility::getCurrentDateTime()
-                            ]
-                        );
-
-                        $db->commitTransaction();
-
-
-                        $offset += $batchSize;
-                    } catch (Throwable $e) {
-                        $db->rollbackTransaction();
-                        LoggerUtility::logError($e->getMessage(), [
-                            'file' => $e->getFile(),
-                            'line' => $e->getLine(),
-                            'last_db_error' => $db->getLastError(),
-                            'last_db_query' => $db->getLastQuery(),
-                            'trace' => $e->getTraceAsString(),
-                        ]);
-                        continue;
-                    }
-                }
-                MiscUtility::touchLockFile($lockTargetFile);
+                $sweepStep('failed', static fn(): int => $sweeps->markFailedResults($tableName, $primaryKey));
             }
 
             // BLOCK 3: STATUS THAT CONTRADICTS THE RECORD
@@ -260,70 +170,11 @@ try {
             if ($isCli) {
                 echo "Processing expired samples for $module" . PHP_EOL;
             }
-
-            $batchSize = 100;
-            $offset = 0;
-            $expiryDays = (int) ($general->getGlobalConfig('sample_expiry_after_days') ?? 365);
-            $expiryDays = $expiryDays > 0 ? $expiryDays : 365;
-
-            $statusCodes = [
-                ON_HOLD,
-                REORDERED_FOR_TESTING,
-                RECEIVED_AT_CLINIC,
-                RECEIVED_AT_TESTING_LAB
-            ];
-
-            $batchNumber = 0;
-            while (true) {
-                try {
-                    $db->reset();
-                    $db->where("result_status IN  (" . implode(",", $statusCodes) . ")");
-                    // Falls back to the date the request was created when no
-                    // collection date was recorded. DATEDIFF against NULL is
-                    // NULL, so keying on the collection date alone meant a
-                    // sample without one could never expire, however old --
-                    // 23,291 of them on one instance, sitting in a pre-result
-                    // status for good. Same COALESCE the indicators use to
-                    // decide when a sample was registered.
-                    $db->where("DATEDIFF(CURRENT_DATE, COALESCE(`sample_collection_date`, `request_created_datetime`)) > $expiryDays");
-                    $rows = $db->get($tableName, [$offset, $batchSize], $primaryKey);
-
-
-                    if (empty($rows)) {
-                        echo "$batchNumber batches of $batchSize samples processed." . PHP_EOL;
-                        break;
-                    }
-
-
-                    $ids = array_column($rows, $primaryKey);
-
-                    $db->beginTransaction();
-                    $db->reset();
-                    $db->where($primaryKey, $ids, 'IN');
-                    $db->update(
-                        $tableName,
-                        [
-                            "result_status" => EXPIRED,
-                            "locked" => "yes"
-                        ]
-                    );
-                    $db->commitTransaction();
-
-
-                    $offset += $batchSize;
-                } catch (Throwable $e) {
-                    $db->rollbackTransaction();
-                    LoggerUtility::logError($e->getMessage(), [
-                        'file' => $e->getFile(),
-                        'line' => $e->getLine(),
-                        'last_db_error' => $db->getLastError(),
-                        'last_db_query' => $db->getLastQuery(),
-                        'trace' => $e->getTraceAsString(),
-                    ]);
-                    continue;
-                }
-            }
-            MiscUtility::touchLockFile($lockTargetFile);
+            $sweepStep('expire', static fn(): int => $sweeps->expireWaiting(
+                $tableName,
+                $primaryKey,
+                (int) ($general->getGlobalConfig('sample_expiry_after_days') ?? 0)
+            ));
         }
     }
 } catch (Throwable $e) {
