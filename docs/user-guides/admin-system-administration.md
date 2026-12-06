@@ -73,7 +73,6 @@ Most labs never open it. These settings are set once, at installation.
     | --- | --- |
     | System Settings | **Database Host Name**, **Database Username**, **Database Password**, **Database Name**, **Database Port** |
     | Instance Settings | **Instance Type**, **STS URL** and **Lab Name** (LIS only. Lab Name required), **Enabled Modules**, **Country of Installation**, **Timezone** |
-    | SMTP Settings | **Email** and **Password** of the Gmail account that sends support requests |
 
 5. Select **Submit**.
 6. Open InteLIS and check the change. See [Confirm it worked](#confirm-it-worked).
@@ -154,5 +153,4 @@ Use this when no InteLIS administrator can sign in to reset it.
 | Module enabled | Its section appears in the main menu and under ADMIN |
 | Instance Type | The pages of that type appear |
 | STS URL | API History records a successful sync to the new address |
-| SMTP Settings | Send a support request and confirm it arrives |
 | Password reset | The user signs in with the new password |

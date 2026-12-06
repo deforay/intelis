@@ -9,3 +9,15 @@ DELETE FROM `s_app_menu` WHERE `link` = '/generic-tests/mail/mail-generic-tests-
 
 UPDATE `system_config` SET `value` = '5.9.6' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

@@ -54,7 +54,7 @@ n'apparaît que si l'installation exécute ce module.
 | Le même utilisateur peut réviser et approuver | Si une même personne peut réviser et approuver un résultat |
 | Impression d'étiquettes code-barres des échantillons | **Désactivé**, **Imprimante Zebra** ou **Dymo LabelWriter 450**. Zebra et Dymo ajoutent une zone obligatoire **Format des étiquettes Zebra** ou **Format des étiquettes DYMO** contenant le modèle d'étiquette |
 | Autoriser les échantillons ne correspondant pas aux ID d'échantillons System lors de l'importation manuelle des résultats | Si un import manuel accepte des lignes dont l'ID de l'échantillon est inconnu d'InteLIS |
-| Email du support | L'adresse affichée aux utilisateurs qui demandent de l'aide |
+| Email du support | L'adresse qui reçoit les demandes d'assistance. Vide, le lien **Support** est masqué. Les demandes partent par le même serveur de messagerie que les e-mails de résultats, depuis l'adresse de **Modifier la configuration de l'e-mail des résultats du test** |
 | Version minimale de l'application mobile | La plus ancienne version de l'application mobile autorisée à se connecter, par exemple `1.5.0`. Vide, toutes les versions sont autorisées |
 | Séparateur CSV, CSV Enveloppe | Le séparateur et les guillemets des fichiers CSV exportés |
 | Préfixe téléphonique par défaut | L'indicatif téléphonique du pays |
