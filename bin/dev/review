@@ -3,145 +3,344 @@
 # review — run the adversarial review pass with this repository's standing brief.
 #
 # Usage:
-#   bin/dev/review                 # review the working branch against master
-#   bin/dev/review <commit-sha>    # review one commit
-#   bin/dev/review --uncommitted   # review the working tree before committing
-#   bin/dev/review --pending       # list commits not yet recorded as reviewed
-#   bin/dev/review --since-last    # review everything since the last recorded commit
-#   bin/dev/review --mark [sha]    # record a commit (default HEAD) as reviewed
+#   bin/dev/review                      # the branch against master; on master, the unpushed commits
+#   bin/dev/review <commit-sha>         # one commit
+#   bin/dev/review --uncommitted [-- <path>...]
+#                                       # the working tree before committing, optionally only some paths
+#   bin/dev/review --since-last         # the oldest REVIEW_BATCH commits not yet recorded as reviewed
+#   bin/dev/review --pending            # list the commits not yet recorded as reviewed
+#   bin/dev/review --mark [sha]         # record a commit (default HEAD) as reviewed
+#   bin/dev/review --floor <sha>        # treat <sha> and everything before it as already reviewed
 #
-#   --verify may precede any of the review forms, and REVIEW_VERIFY=1 in .env makes it
-#   the default. It adds a second pass whose only job is to refute the first one's
-#   findings.
+#   --verify may precede any of the review forms, and REVIEW_VERIFY=1 in .env makes it the
+#   default. It adds a second pass whose only job is to refute the first one's findings.
 #
-# The last three keep a ledger of what has already been through a review, so the answer to
-# "where do I start?" is a command rather than a memory. Without it the honest options are
-# re-reviewing commits that were already read, or skipping ones that were not. The ledger is
-# per-clone and never committed — see LEDGER below.
+# A finished review of commits records them in a ledger, so "was this reviewed?" is a command
+# rather than a memory. The ledger is a SET of commits, per clone, never committed; see LEDGER.
+# Each finished review is also kept in <git-common-dir>/reviews/, newest REVIEW_KEEP files.
 #
-# The reviewing CLI is named by $REVIEW_AGENT rather than hard-coded, so the repository
-# carries no vendor name and the reviewer can be swapped without editing anything here.
+# The reviewing CLI is named by $REVIEW_AGENT rather than hard-coded, so the repository carries
+# no vendor name and the reviewer can be swapped without editing anything here. The reviewer's
+# working output streams to stderr; the review itself is printed again at the end, on stdout,
+# under a "review" rule, so the tail of a captured run is the verdict.
 #
 # The brief is EXTRACTED from docs/engineering-standards.md §1 rather than duplicated here.
 # Two copies of a review checklist means the one nobody edits is the one that gets used.
+#
+# tests/Unit/DevTools/ReviewScriptTest.php drives this script against a stub reviewer. Change
+# the behaviour here and that test says which promise broke.
 set -euo pipefail
+
+# The header comment above, up to the first line that is not a comment.
+usage() { awk 'NR == 1 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
+
+# Answered before anything else: a script that demands configuration before it says what it
+# does is unusable on exactly the machine that has not been configured yet.
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+esac
 
 cd "$(dirname "$0")/../.."
 
-# Falls back to the untracked .env, so the reviewer's name and the ledger's location live on
-# the machine rather than in a shell profile — and never in the repository. Only these keys
-# are read: the reviewing CLI has no business inheriting database credentials to read a diff.
+# Read from the untracked .env, so the reviewer's name lives on the machine rather than in the
+# repository. Only the requested key is read: something reading a diff has no business
+# inheriting database credentials.
 read_env() {
     [ -f .env ] || return 0
     awk -v key="$1" -F= '$0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
         sub(/^[^=]*=[[:space:]]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); print; exit }' .env
 }
 
-# Deliberately NOT in the repository. What one machine has already read is that machine's
-# business, and committing it would put a bookmark that changes on every review into the
-# history of the code being reviewed — and into every lab's deployment. It lives inside the
-# .git directory instead: local by construction, never committed, never deployed, and gone
-# when the clone is. Set REVIEW_LEDGER in .env to keep it somewhere that outlives a clone.
-LEDGER="${REVIEW_LEDGER:-$(read_env REVIEW_LEDGER)}"
-# --git-common-dir rather than --git-dir: in a linked worktree the latter points at
-# .git/worktrees/<name>, which would give every worktree a ledger of its own and make
-# a commit read in one look unread from another.
-[ -n "$LEDGER" ] || LEDGER="$(git rev-parse --git-common-dir)/reviewed-commits.txt"
+# The environment wins over .env, but an exported blank counts as unset, so it cannot silently
+# hide a value set in .env.
+setting() {
+    local v="${!1:-}"
+    [ -n "$v" ] || v="$(read_env "$1")"
+    [ -n "$v" ] || v="${2:-}"
+    printf '%s' "$v"
+}
 
-# Where an empty ledger starts. Reviewing the whole history to bootstrap would be days of
-# work nobody asked for; this is the recent past, and anything older is deemed shipped.
+# --git-common-dir rather than --git-dir: in a linked worktree the latter is
+# .git/worktrees/<name>, which would give every worktree a ledger of its own.
+GIT_COMMON="$(git rev-parse --git-common-dir)"
+
+# Deliberately NOT in the repository. What one machine has read is that machine's business,
+# and committing it would put a bookmark that changes on every review into the history of the
+# code being reviewed, and into every lab's deployment.
+LEDGER="$(setting REVIEW_LEDGER "$GIT_COMMON/reviewed-commits.txt")"
+ARCHIVE_DIR="$GIT_COMMON/reviews"
+ARCHIVE_KEEP="$(setting REVIEW_KEEP 50)"
+# How many pending commits --since-last reads at once. One review over hundreds of commits
+# reads none of them properly.
+BATCH="$(setting REVIEW_BATCH 10)"
+# Where an empty ledger starts, and how far back to look for a recorded commit. Older than
+# either is deemed shipped.
 BOOTSTRAP_COMMITS=10
+HORIZON=300
 
-# The newest commit in the ledger that is still reachable — a rebase or a squash-merge can
-# leave a recorded SHA that no longer exists, and resuming from a dangling ref would fail
-# every git command downstream of it. Reads bottom-up and takes the first that resolves.
-last_reviewed() {
-    [ -f "$LEDGER" ] || return 0
+# One exit handler for everything a run holds: the scratch directory and, if a ledger write
+# was interrupted, its lock. A lock left behind would make every later write fail.
+SCRATCH=""
+HELD_LOCK=""
+cleanup() {
+    [ -z "$HELD_LOCK" ] || rmdir "$HELD_LOCK" 2>/dev/null || true
+    [ -z "$SCRATCH" ] || rm -rf "$SCRATCH"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+die() { echo "$*" >&2; exit 2; }
+
+commit_sha() {
+    git rev-parse --verify --quiet "$1^{commit}" || die "Not a commit: $1"
+}
+
+# ---------------------------------------------------------------------------------------------
+# The ledger. Lines are <sha>\t<UTC time>\t<subject>, plus "#floor\t<sha>" lines.
+#
+# It is a set, not a bookmark. Commits are reviewed out of order (a fix lands while an earlier
+# commit's review is still running; a commit is amended after it was recorded), and resuming
+# from the newest recorded commit would skip an older one nobody read. This once reported
+# "nothing pending" over two commits that had never been reviewed.
+# ---------------------------------------------------------------------------------------------
+
+# Reads full SHAs on stdin, prints the ones the ledger does not hold, in the same order.
+unrecorded() {
+    awk -v ledger="$LEDGER" '
+        BEGIN { while ((getline line < ledger) > 0) { split(line, f, "\t"); if (f[1] !~ /^#/) seen[f[1]] = 1 } }
+        !($1 in seen)'
+}
+
+# Reads full SHAs on stdin, prints the ones the ledger holds.
+recorded() {
+    awk -v ledger="$LEDGER" '
+        BEGIN { while ((getline line < ledger) > 0) { split(line, f, "\t"); if (f[1] !~ /^#/) seen[f[1]] = 1 } }
+        ($1 in seen)'
+}
+
+# Where pending starts. The newest #floor line that is still on this branch; failing that, the
+# oldest recorded commit within HORIZON; failing that, BOOTSTRAP_COMMITS back.
+floor_commit() {
     local sha
-    while read -r sha _; do
-        case "$sha" in ''|\#*) continue ;; esac
-        # An ancestor of HEAD, not merely a commit that exists. A recorded sha
-        # can drop off this branch -- an amend or a rebase leaves the old object
-        # behind, and the shared ledger also carries entries from other
-        # worktrees' branches. Either way `thatSha..HEAD` is not a range of
-        # anything, and --since-last would re-read commits already recorded
-        # while missing ones that are not.
-        if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
-            echo "$sha"
-            return 0
-        fi
-    done < <(tac "$LEDGER" 2>/dev/null || tail -r "$LEDGER")
-}
-
-# The commits on HEAD that the ledger does not account for, oldest first.
-pending_range() {
-    local last
-    last="$(last_reviewed)"
-    if [ -n "$last" ]; then
-        echo "${last}..HEAD"
-    else
-        echo "HEAD~${BOOTSTRAP_COMMITS}..HEAD"
+    if [ -f "$LEDGER" ]; then
+        while read -r sha; do
+            if git merge-base --is-ancestor "$sha" HEAD 2>/dev/null; then
+                echo "$sha"
+                return 0
+            fi
+        done < <(awk -F'\t' '$1 == "#floor" { print $2 }' "$LEDGER" | sed -n '1!G;h;$p')
     fi
-}
-
-mark_reviewed() {
-    local sha subject
-    sha="$(git rev-parse "${1:-HEAD}")"
-    if [ -f "$LEDGER" ] && grep -q "^$sha " "$LEDGER"; then
-        echo "Already recorded: $(git log -1 --format='%h %s' "$sha")"
+    sha="$(git rev-list --max-count="$HORIZON" HEAD | recorded | tail -1)"
+    if [ -n "$sha" ]; then
+        echo "$sha"
         return 0
     fi
-    subject="$(git log -1 --format='%s' "$sha")"
-    printf '%s\t%s\t%s\n' "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$subject" >> "$LEDGER"
-    echo "Recorded as reviewed: $(git log -1 --format='%h %s' "$sha")"
+    git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" || true
 }
 
-# A second pass that only tries to refute the first one's findings.
-#
-# One pass that both finds AND reports has nothing pushing back on it, and that is where
-# the false positives live: a run of this script once produced four sentences resting on a
-# claim about a function the reviewer had not opened. Refutation is a different job from
-# discovery -- it is cheap, it is bounded by the number of findings rather than by the size
-# of the diff, and the second reader starts from "this is probably wrong" rather than from
-# its own reasoning.
-#
-# Off unless asked, because it doubles the cost of a run and a two-line diff does not
-# need it. REVIEW_VERIFY=1 in .env turns it on for good.
-VERIFY="${REVIEW_VERIFY:-}"
-[ -n "$VERIFY" ] || VERIFY="$(read_env REVIEW_VERIFY)"
-[ -n "$VERIFY" ] || VERIFY=0
+# The commits on HEAD the ledger does not hold, oldest first. Merges introduce no change of
+# their own to read, so they are never pending (the pre-push hook skips them the same way).
+pending_commits() {
+    local floor range
+    floor="$(floor_commit)"
+    if [ -n "$floor" ]; then range="$floor..HEAD"; else range="HEAD"; fi
+    git rev-list --reverse --no-merges "$range" | unrecorded
+}
+
+# Runs "$@" holding the ledger lock. Two reviews finishing at once must not lose each other's
+# lines, and mkdir is atomic on every filesystem this runs on.
+with_ledger_lock() {
+    local lock="$LEDGER.lock" tries=0
+    until mkdir "$lock" 2>/dev/null; do
+        tries=$((tries + 1))
+        [ "$tries" -lt 100 ] || die "Could not lock $lock (remove it if no review is running)."
+        sleep 0.1
+    done
+    HELD_LOCK="$lock"
+    "$@"
+    # Forget the lock before releasing it: interrupted between the two, the worst case is a
+    # lock left behind (the message above says how to clear it), never removing a lock another
+    # run has since taken.
+    HELD_LOCK=""
+    rmdir "$lock"
+}
+
+append_marks() {
+    local sha
+    # An empty ledger keeps the window it started with, so recording HEAD does not make the
+    # older commits of that window vanish unreviewed.
+    if [ ! -s "$LEDGER" ]; then
+        printf '#floor\t%s\n' "$(git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" \
+            || git rev-list --max-parents=0 HEAD | tail -1)" >> "$LEDGER"
+    fi
+    for sha in "$@"; do
+        if printf '%s\n' "$sha" | recorded | grep -q .; then
+            echo "Already recorded: $(git log -1 --format='%h %s' "$sha")"
+            continue
+        fi
+        printf '%s\t%s\t%s\n' "$sha" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git log -1 --format='%s' "$sha")" >> "$LEDGER"
+        echo "Recorded as reviewed: $(git log -1 --format='%h %s' "$sha")"
+    done
+}
+
+mark_reviewed() { with_ledger_lock append_marks "$@"; }
+
+append_floor() { printf '#floor\t%s\n' "$1" >> "$LEDGER"; }
+
+# ---------------------------------------------------------------------------------------------
+# Arguments.
+# ---------------------------------------------------------------------------------------------
+VERIFY="$(setting REVIEW_VERIFY 0)"
 if [ "${1:-}" = "--verify" ]; then
     VERIFY=1
     shift
 fi
+MODE="${1:-}"
+[ $# -eq 0 ] || shift
 
-case "${1:-}" in
+case "$MODE" in
     --pending)
-        RANGE="$(pending_range)"
-        if [ -z "$(git log --format='%h' "$RANGE" 2>/dev/null)" ]; then
-            echo "Nothing pending — the ledger is level with HEAD."
+        PENDING="$(pending_commits)"
+        if [ -z "$PENDING" ]; then
+            echo "Nothing pending: every commit since $(git log -1 --format=%h "$(floor_commit)" 2>/dev/null || echo 'the start') is recorded as reviewed."
             exit 0
         fi
-        echo "Not yet recorded as reviewed ($RANGE):"
-        git log --reverse --format='  %h  %s' "$RANGE"
+        COUNT="$(printf '%s\n' "$PENDING" | grep -c .)"
+        echo "Not yet recorded as reviewed ($COUNT, oldest first):"
+        for sha in $PENDING; do git log -1 --format='  %h  %s' "$sha"; done
+        if [ "$COUNT" -gt "$BATCH" ]; then
+            echo
+            echo "--since-last reads $BATCH at a time (REVIEW_BATCH). To accept everything up to a"
+            echo "commit as already reviewed: bin/dev/review --floor <sha>"
+        fi
         exit 0
         ;;
     --mark)
-        mark_reviewed "${2:-HEAD}"
+        mark_reviewed "$(commit_sha "${1:-HEAD}")"
+        exit 0
+        ;;
+    --floor)
+        [ -n "${1:-}" ] || die "Usage: bin/dev/review --floor <sha>"
+        FLOOR="$(commit_sha "$1")"
+        git merge-base --is-ancestor "$FLOOR" HEAD || die "Not on this branch: $1"
+        with_ledger_lock append_floor "$FLOOR"
+        echo "Floor set: $(git log -1 --format='%h %s' "$FLOOR") and everything before it count as reviewed."
         exit 0
         ;;
 esac
 
-[ -n "${REVIEW_AGENT:-}" ]                || REVIEW_AGENT="$(read_env REVIEW_AGENT)"
-[ -n "${REVIEW_AGENT_STDIN:-}" ]          || REVIEW_AGENT_STDIN="$(read_env REVIEW_AGENT_STDIN)"
-# A second reviewer for when the first is out of usage. Optional; see run_with_fallback.
-[ -n "${REVIEW_AGENT_FALLBACK:-}" ]       || REVIEW_AGENT_FALLBACK="$(read_env REVIEW_AGENT_FALLBACK)"
-[ -n "${REVIEW_AGENT_FALLBACK_STDIN:-}" ] || REVIEW_AGENT_FALLBACK_STDIN="$(read_env REVIEW_AGENT_FALLBACK_STDIN)"
-[ -n "${REVIEW_LIMIT_PATTERN:-}" ]        || REVIEW_LIMIT_PATTERN="$(read_env REVIEW_LIMIT_PATTERN)"
-[ -n "$REVIEW_LIMIT_PATTERN" ]            || REVIEW_LIMIT_PATTERN='usage limit|rate limit|quota'
+# ---------------------------------------------------------------------------------------------
+# What to review. The scope travels inside the prompt rather than as a --base/--commit flag:
+# those flags select a built-in review mode and are mutually exclusive with custom
+# instructions, and the instructions are the entire point of this script.
+#
+# Every commit range is resolved to concrete SHAs NOW, not after the reviewer returns. A review
+# takes minutes and HEAD can move under it (a parallel session lands a commit), and what is
+# recorded afterwards must be what was read.
+# ---------------------------------------------------------------------------------------------
+MARK_AFTER=""
+LABEL=""
 
-if [ -z "${REVIEW_AGENT:-}" ]; then
-    echo "REVIEW_AGENT is not set — it names the CLI that performs the review." >&2
+# "Review these commits": the list, and the combined diff from BASE to TIP.
+commits_scope() {
+    local base="$1" tip="$2" commits="$3" list
+    list="$(for sha in $commits; do git log -1 --format='  %h %s' "$sha"; done)"
+    printf '%s\n' "Review these commits together, as one body of work:
+$list
+Use \`git show <sha>\` for each, and \`git diff $base..$tip\` for their combined effect (that diff
+may also hold commits that are not listed; judge only the listed ones). A defect introduced in one
+listed commit and fixed in a later one is not a finding. Ignore code outside these changes except
+where you need it to judge them."
+}
+
+case "$MODE" in
+    --uncommitted)
+        [ "${1:-}" != "--" ] || shift
+        # "$@" rather than an array: bash 3.2 treats an empty array as unbound under set -u.
+        if [ -z "$(git status --porcelain --untracked-files=all -- "$@")" ]; then
+            if [ $# -eq 0 ]; then
+                echo "Nothing to review: the working tree has no changes."
+            else
+                echo "Nothing to review: no changes under $*."
+            fi
+            exit 0
+        fi
+        LABEL="uncommitted"
+        if [ $# -eq 0 ]; then
+            SCOPE="Review the staged, unstaged and untracked changes in the working tree (\`git status\`, \`git diff\`, \`git diff --cached\`)."
+        else
+            # Other sessions share this working tree, so their unfinished files are not part
+            # of this review. Commits are never marked from here, so a partial read cannot
+            # pass for a full one.
+            SCOPE="Review only the staged, unstaged and untracked changes under these paths:
+$(printf '  %s\n' "$@")
+Use \`git status -- <path>\`, \`git diff -- <path>\` and \`git diff --cached -- <path>\`. Other changes in
+the working tree belong to someone else's unfinished work: do not review them."
+        fi
+        ;;
+    --since-last)
+        ALL="$(pending_commits)"
+        if [ -z "$ALL" ]; then
+            echo "Nothing to review: every commit since the floor is recorded as reviewed."
+            exit 0
+        fi
+        MARK_AFTER="$(printf '%s\n' "$ALL" | head -n "$BATCH")"
+        REMAINING=$(( $(printf '%s\n' "$ALL" | grep -c .) - $(printf '%s\n' "$MARK_AFTER" | grep -c .) ))
+        FIRST="$(printf '%s\n' "$MARK_AFTER" | head -1)"
+        LAST="$(printf '%s\n' "$MARK_AFTER" | tail -1)"
+        BASE="$(git rev-parse --verify --quiet "$FIRST~1" || git hash-object -t tree /dev/null)"
+        LABEL="since-last-$(git rev-parse --short "$LAST")"
+        SCOPE="$(commits_scope "$BASE" "$LAST" "$MARK_AFTER")"
+        ;;
+    "")
+        # On master the branch-against-master diff is empty by definition; what has not been
+        # read yet is what has not been pushed. Elsewhere, against local master: a merge-base
+        # with it excludes commits that only master has.
+        BRANCH="$(git rev-parse --abbrev-ref HEAD)"
+        if [ "$BRANCH" = "master" ]; then
+            BASE_REF="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || true)"
+            if [ -z "$BASE_REF" ] && git rev-parse --verify --quiet refs/remotes/origin/master >/dev/null; then
+                BASE_REF="origin/master"
+            fi
+            [ -n "$BASE_REF" ] || die "master has no upstream to compare with. Review a commit instead: bin/dev/review <sha>"
+        else
+            BASE_REF="master"
+        fi
+        BASE="$(git merge-base "$BASE_REF" HEAD)" || die "No common ancestor with $BASE_REF."
+        TIP="$(git rev-parse HEAD)"
+        MARK_AFTER="$(git rev-list --reverse --no-merges "$BASE..$TIP")"
+        if [ -z "$MARK_AFTER" ]; then
+            echo "Nothing to review: HEAD has no commits that $BASE_REF does not."
+            exit 0
+        fi
+        LABEL="$BRANCH-$(git rev-parse --short "$TIP")"
+        SCOPE="$(commits_scope "$BASE" "$TIP" "$MARK_AFTER")"
+        ;;
+    -*)
+        echo "Unknown option: $MODE" >&2
+        echo >&2
+        usage >&2
+        exit 2
+        ;;
+    *)
+        MARK_AFTER="$(commit_sha "$MODE")"
+        LABEL="$(git rev-parse --short "$MARK_AFTER")"
+        SCOPE="Review the changes introduced by commit $(git rev-parse --short "$MARK_AFTER"): \`git show $MARK_AFTER\`. Ignore code outside that diff except where you need it to judge the diff."
+        ;;
+esac
+
+# ---------------------------------------------------------------------------------------------
+# The reviewer and the brief.
+# ---------------------------------------------------------------------------------------------
+REVIEW_AGENT="$(setting REVIEW_AGENT)"
+REVIEW_AGENT_STDIN="$(setting REVIEW_AGENT_STDIN)"
+# A second reviewer for when the first is out of usage. Optional; see run_reviewer.
+REVIEW_AGENT_FALLBACK="$(setting REVIEW_AGENT_FALLBACK)"
+REVIEW_AGENT_FALLBACK_STDIN="$(setting REVIEW_AGENT_FALLBACK_STDIN)"
+REVIEW_LIMIT_PATTERN="$(setting REVIEW_LIMIT_PATTERN 'usage limit|rate limit|quota')"
+
+if [ -z "$REVIEW_AGENT" ]; then
+    echo "REVIEW_AGENT is not set: it names the CLI that performs the review." >&2
     echo "Set it in the untracked .env:   REVIEW_AGENT='<your-review-cli> <subcommand>'" >&2
     echo "or in your shell profile:       export REVIEW_AGENT='<your-review-cli> <subcommand>'" >&2
     exit 1
@@ -149,7 +348,6 @@ fi
 
 BRIEF="$(awk '/^\*\*The review brief/{found=1; next} found && /^> /{sub(/^> /,""); gsub(/^"|"$/,""); print; exit}' \
     docs/engineering-standards.md)"
-
 if [ -z "$BRIEF" ]; then
     echo "Could not extract the review brief from docs/engineering-standards.md §1." >&2
     echo "Has the '**The review brief**' heading changed?" >&2
@@ -159,8 +357,8 @@ fi
 # The reviewer reads the repository itself, so it gets pointers rather than pasted files.
 # Naming where the invariants live is the difference between a review of this system and a
 # review of some PHP: without them it cannot know that a query missing the lab scope, or a
-# request save touching a result column, is a bug rather than a style choice. Several of
-# these invariants live in code rather than prose, so the pointers name the code.
+# request save touching a result column, is a bug rather than a style choice. Several of these
+# invariants live in code rather than prose, so the pointers name the code.
 CONTEXT="Before reviewing, read these for the rules this codebase is held to:
 - docs/engineering-standards.md — the bar, and what counts as a finding
 - docs/ARCHITECTURE.md — entry points, the UI and API middleware stacks, and the legacy
@@ -179,152 +377,96 @@ documents is a rebuttal, not a fix — say so rather than reporting it.
 
 $BRIEF"
 
-# The scope travels inside the prompt rather than as a --base/--commit flag: those flags
-# select a built-in review mode and are mutually exclusive with custom instructions, and
-# the instructions are the entire point of this script.
-MARK_AFTER=""
-case "${1:-}" in
-    --uncommitted) SCOPE="Review the staged, unstaged and untracked changes in the working tree (\`git status\`, \`git diff\`, \`git diff --cached\`)." ;;
-    --since-last)
-        RANGE="$(pending_range)"
-        if [ -z "$(git log --format='%h' "$RANGE" 2>/dev/null)" ]; then
-            echo "Nothing to review — the ledger is level with HEAD."
-            exit 0
-        fi
-        # Resolved to concrete SHAs now, not after the reviewer returns. A review
-        # takes minutes, and HEAD can move under it — a parallel session landing a
-        # commit is exactly how this went wrong the first time it ran, marking a
-        # commit nobody had read and dropping one that had been. What is recorded
-        # afterwards is this list, whatever HEAD has become.
-        MARK_AFTER="$(git log --reverse --format='%H' "$RANGE")"
-        SCOPE="Review the changes introduced by these commits together: \`git diff ${RANGE%%..*}..HEAD\`, with
-\`git log --reverse --format='%h %s' $RANGE\` for what each one was for. Judge them as one body of
-work — a defect introduced in one commit and fixed in a later one is not a finding. Ignore code
-outside that diff except where you need it to judge the diff."
-        ;;
-    "")            SCOPE="Review the changes on the current branch relative to master: \`git diff master...HEAD\`. Ignore code outside that diff except where you need it to judge the diff." ;;
-    *)             SCOPE="Review the changes introduced by commit $1: \`git show $1\`. Ignore code outside that diff except where you need it to judge the diff." ;;
-esac
-
 PROMPT="$SCOPE
 
 $CONTEXT"
 
-# Scratch files for this run, removed however it ends. Spelled out rather than `mktemp -t`,
-# whose meaning differs between BSD and GNU: BSD takes a prefix, GNU takes a template and
-# insists on the trailing Xs.
+# Spelled out rather than `mktemp -t`, whose meaning differs between BSD and GNU.
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/review.XXXXXX")"
-trap 'rm -rf "$SCRATCH"' EXIT
 
-# REVIEW_AGENT is a command line, not just a binary, so a reviewer that wants a subcommand
-# and one that wants a flag are both a setting rather than an edit here. Word-splitting is
-# intended. Reviewers that read the prompt from stdin get REVIEW_AGENT_STDIN=1.
-# shellcheck disable=SC2086
-run_direct() {
-    if [ "${REVIEW_AGENT_STDIN:-}" = "1" ]; then
-        printf '%s' "$1" | $REVIEW_AGENT
-    else
-        $REVIEW_AGENT "$1"
-    fi
-}
-
-# One run of one reviewer, for when a fallback is configured. Output still streams, and
-# copies go to $4 (both streams, to recognise a refusal for lack of usage) and $4.out
-# (stdout alone: the findings). fd 3 carries stdout past the pipe that copies stderr, since
-# bash 3.2 has no process substitution to wait on. The reviewer's output is a pipe here,
-# not a terminal, which is why this path is taken only when there is a fallback to use.
+# One run of one reviewer. REVIEW_AGENT is a command line, not just a binary, so a reviewer
+# that wants a subcommand and one that wants a flag are both a setting; word-splitting is
+# intended. Its stdout (the review) is kept in $4.out and both streams in $4, to recognise a
+# refusal for lack of usage; everything it prints streams to OUR stderr as it runs, so our
+# stdout carries only the final verdict. fd 3 carries its stdout past the pipe that copies stderr, since bash 3.2 has no process substitution
+# to wait on. pipefail makes the reviewer's own exit status the status of the pipe.
 # shellcheck disable=SC2086
 attempt() {
     local agent="$1" stdin="$2" prompt="$3" log="$4"
     if [ "$stdin" = "1" ]; then
-        { { printf '%s' "$prompt" | $agent | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log" >&2; } 3>&1
+        { { printf '%s' "$prompt" | $agent | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log"; } 3>&2 1>&2
     else
-        { { $agent "$prompt" | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log" >&2; } 3>&1
+        { { $agent "$prompt" < /dev/null | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log"; } 3>&2 1>&2
     fi
 }
 
-# With a fallback configured: runs the review, and when the reviewer stops because it is out
-# of usage -- a non-zero exit AND a message matching REVIEW_LIMIT_PATTERN, so a finding that
-# merely mentions a limit cannot trigger it -- runs the same prompt through
-# REVIEW_AGENT_FALLBACK, which then handles the rest of the run, verify pass included. The
-# stdout of the reviewer that finished is left in $SCRATCH/findings, so nothing a refused
-# reviewer printed can pass for a finding.
+# One pass. Leaves the finished reviewer's stdout in $SCRATCH/out.
 #
-# A failed run still stops the script (set -e), so an abandoned or refused review never
-# advances the bookmark.
-run_with_fallback() {
+# When the first reviewer stops because it is out of usage (a non-zero exit AND a message
+# matching REVIEW_LIMIT_PATTERN, so a finding that merely mentions a limit cannot trigger it)
+# the fallback runs the same prompt and handles the rest of the run, verify pass included.
+#
+# A reviewer that exits cleanly with nothing on stdout was stopped before it could review (one
+# refused a command it needed and still exited 0), so that is a failure too. A refused or
+# abandoned review never reaches the ledger.
+run_reviewer() {
     local log="$SCRATCH/run.$RANDOM" status=0
+    : > "$log.out"
     if [ -f "$SCRATCH/fallback" ]; then
         attempt "$REVIEW_AGENT_FALLBACK" "$REVIEW_AGENT_FALLBACK_STDIN" "$1" "$log" || status=$?
     else
         attempt "$REVIEW_AGENT" "$REVIEW_AGENT_STDIN" "$1" "$log" || status=$?
-        if [ "$status" -ne 0 ] && grep -qiE "$REVIEW_LIMIT_PATTERN" "$log"; then
+        if [ "$status" -ne 0 ] && [ -n "$REVIEW_AGENT_FALLBACK" ] && grep -qiE "$REVIEW_LIMIT_PATTERN" "$log"; then
             echo >&2
             echo "── the reviewer is out of usage: continuing with REVIEW_AGENT_FALLBACK ──────────" >&2
             echo >&2
             : > "$SCRATCH/fallback"
             log="$log.fallback"
+            : > "$log.out"
             status=0
             attempt "$REVIEW_AGENT_FALLBACK" "$REVIEW_AGENT_FALLBACK_STDIN" "$1" "$log" || status=$?
         fi
     fi
-    # A review always says something. A reviewer that exits cleanly with nothing on stdout
-    # was stopped before it could review -- one refused a command it needed, and still
-    # exited 0 -- so the run has not been reviewed and must not reach the ledger.
     if [ "$status" -eq 0 ] && [ ! -s "$log.out" ]; then
         echo "The reviewer exited without printing a review, so nothing was reviewed." >&2
         status=1
     fi
-    [ "$status" -ne 0 ] || cp "$log.out" "$SCRATCH/findings"
+    [ "$status" -ne 0 ] || cp "$log.out" "$SCRATCH/out"
     return "$status"
 }
 
-# Without a fallback nothing changes from before: the reviewer runs directly on the
-# terminal, exec'd where there is no ledger to write afterwards.
-if [ -z "$REVIEW_AGENT_FALLBACK" ] && [ "$VERIFY" != "1" ] && [ -z "$MARK_AFTER" ]; then
-    # shellcheck disable=SC2086
-    if [ "${REVIEW_AGENT_STDIN:-}" = "1" ]; then
-        printf '%s' "$PROMPT" | exec $REVIEW_AGENT
-    else
-        exec $REVIEW_AGENT "$PROMPT"
-    fi
-fi
-
-# The reviewer for one pass: directly, or through the fallback when one is configured.
-run_reviewer() {
-    if [ -n "$REVIEW_AGENT_FALLBACK" ]; then
-        run_with_fallback "$1"
-    else
-        run_direct "$1"
-    fi
+# Keeps the finished review where a scrolled-away terminal cannot lose it. Local, like the
+# ledger, and capped like every log here.
+archive() {
+    local file
+    mkdir -p "$ARCHIVE_DIR"
+    # Named by UTC time first, so name order is age order and pruning needs no mtimes.
+    file="$ARCHIVE_DIR/$(date -u +%Y%m%dT%H%M%SZ)-$$-$(printf '%s' "$LABEL" | tr -c 'A-Za-z0-9._-' '-').md"
+    { printf '%s\n\n' "$SCOPE"; cat; } > "$file"
+    for old in "$ARCHIVE_DIR"/*.md; do
+        [ -e "$old" ] && printf '%s\n' "$old"
+    done | sort -r | tail -n +"$((ARCHIVE_KEEP + 1))" | while read -r old; do
+        rm -f "$old"
+    done
+    echo "Saved: $file"
 }
 
-if [ "$VERIFY" != "1" ]; then
-    run_reviewer "$PROMPT"
-else
-    # The first pass is kept, because the second one needs to read it. It still streams,
-    # so the wait feels the same as an unverified run.
-    FINDINGS="$SCRATCH/findings"
-    if [ -n "$REVIEW_AGENT_FALLBACK" ]; then
-        run_with_fallback "$PROMPT"
-    else
-        run_direct "$PROMPT" | tee "$FINDINGS"
-    fi
+if ! run_reviewer "$PROMPT"; then
+    echo "Nothing was recorded as reviewed." >&2
+    exit 1
+fi
+cp "$SCRATCH/out" "$SCRATCH/findings"
 
-    if [ ! -s "$FINDINGS" ]; then
-        echo
-        echo "The first pass returned nothing, so there is nothing to verify."
-    else
-        echo
-        echo "── verifying ──────────────────────────────────────────────────────────────────"
-        echo
+if [ "$VERIFY" = "1" ]; then
+    echo >&2
+    echo "── verifying ──────────────────────────────────────────────────────────────────" >&2
+    echo >&2
 
-        # Deliberately one-sided. This pass is not asked whether the findings are good, it
-        # is asked to break them, and the wording says so -- a reader invited to "check"
-        # a claim mostly agrees with it. Its own evidence is held to the same bar the
-        # brief sets for a finding, so a refutation that cannot cite a line is no better
-        # than the claim it is trying to kill.
-        VERIFY_PROMPT="A review pass on this repository produced the findings below. Your only
+    # Deliberately one-sided. This pass is not asked whether the findings are good, it is
+    # asked to break them: a reader invited to "check" a claim mostly agrees with it. Its own
+    # evidence is held to the same bar as a finding, so a refutation that cannot cite a line
+    # is no better than the claim it is trying to kill.
+    VERIFY_PROMPT="A review pass on this repository produced the findings below. Your only
 job is to try to REFUTE each one. Do not add findings of your own, do not restate them, and do
 not soften them into suggestions.
 
@@ -340,25 +482,54 @@ message, in a comment, or in docs/engineering-standards.md is refuted too: it is
 rather than a defect.
 
 Finish with the surviving findings only, in severity order, each with its evidence. Say
-plainly how many you refuted and why. If every finding is refuted, say that.
+plainly how many you refuted and why. If the review had no findings, say so and stop. If
+every finding is refuted, say that.
 
 $SCOPE
 
 The findings to refute:
 
-$(cat "$FINDINGS")"
+$(cat "$SCRATCH/findings")"
 
-        run_reviewer "$VERIFY_PROMPT"
+    # A failed refutation pass must not lose the finished first review.
+    if ! run_reviewer "$VERIFY_PROMPT"; then
+        echo
+        echo "── review (the refutation pass did not finish; findings are unverified) ───────"
+        echo
+        cat "$SCRATCH/findings"
+        echo
+        { echo "(unverified: the refutation pass did not finish)"; echo; cat "$SCRATCH/findings"; } | archive
+        echo "Nothing was recorded as reviewed."
+        exit 1
     fi
 fi
 
-# Only --since-last has a list to record. The other forms reach here too now that a
-# verified run cannot exec, so the ledger block has to say so rather than rely on having
-# been unreachable.
+echo
+echo "── review ─────────────────────────────────────────────────────────────────────"
+echo
+if [ "$VERIFY" = "1" ]; then
+    {
+        echo "First pass:"
+        echo
+        cat "$SCRATCH/findings"
+        echo
+        echo "── after the refutation pass ──────────────────────────────────────────────────"
+        echo
+        cat "$SCRATCH/out"
+    } > "$SCRATCH/final"
+else
+    cp "$SCRATCH/out" "$SCRATCH/final"
+fi
+cat "$SCRATCH/final"
+echo
+archive < "$SCRATCH/final"
+
 if [ -n "$MARK_AFTER" ]; then
-    echo
-    for sha in $MARK_AFTER; do
-        mark_reviewed "$sha"
-    done
-    echo "Ledger updated: $LEDGER"
+    # Word-splitting intended: one full SHA per word.
+    # shellcheck disable=SC2086
+    mark_reviewed $MARK_AFTER
+    echo "Ledger: $LEDGER"
+    if [ "${REMAINING:-0}" -gt 0 ]; then
+        echo "$REMAINING more commit(s) pending: run bin/dev/review --since-last again."
+    fi
 fi
