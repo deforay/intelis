@@ -255,12 +255,12 @@ final class TbListingSqlEncodingTest extends TestCase
         ]));
     }
 
-            #[RunInSeparateProcess]
+    #[RunInSeparateProcess]
     public function testRequestListEditLinkOpensItsOwnSample(): void
     {
         $this->assertLinksOpenTheirOwnSample(
             '/tb/requests/get-request-list.php',
-            ['childId' => 'CH-7', 'hidesrcofreq' => ''],
+            ['hidesrcofreq' => ''],
             '/tb/requests/tb-edit-request.php',
         );
     }
