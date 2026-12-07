@@ -27,7 +27,7 @@ use Tests\Support\TestRun;
  */
 final class InterfaceInstallationRepositoryTest extends TestCase
 {
-    private const DATABASE = 'intelis_interface_installation_repository_test';
+    private const DATABASE = 'intelis_interface_install_repository_test';
 
     private InterfaceInstallationService $service;
     private MySqlInterfaceInstallationRepository $repository;
