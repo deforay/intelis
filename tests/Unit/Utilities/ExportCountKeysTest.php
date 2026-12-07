@@ -29,7 +29,6 @@ final class ExportCountKeysTest extends TestCase
      * is fixed; testKnownSharedKeysAreStillShared fails until you do.
      */
     private const KNOWN_SHARED = [
-        'cd4ResultQuery',
         'covid19RequestSearchResultQuery',
         'eidRequestSearchResultQuery',
         'genericRequestQuery',

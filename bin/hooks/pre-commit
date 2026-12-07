@@ -101,9 +101,15 @@ if command -v php >/dev/null 2>&1 && [ -f vendor/autoload.php ] && [ "${changed_
     fi
     staged_tree="$(mktemp -d)"
     trap 'rm -rf "$staged_tree"' EXIT
-    # --ignore-skip-worktree-bits: a sparse checkout must still export every page
+    # --ignore-skip-worktree-bits: a sparse checkout must still export every page.
+    # Git before 2.37 lacks the option and already exports skip-worktree entries.
+    skip_bits=""
+    if git checkout-index -h 2>&1 | grep -q -- '--ignore-skip-worktree-bits'; then
+        skip_bits="--ignore-skip-worktree-bits"
+    fi
+    # shellcheck disable=SC2086
     if ! git ls-files -z -- app public/assets/js |
-        xargs -0 git checkout-index --ignore-skip-worktree-bits --prefix="$staged_tree/" --; then
+        xargs -0 git checkout-index $skip_bits --prefix="$staged_tree/" --; then
         printf '\n\033[31m✋ commit blocked\033[0m — could not copy the staged pages to rebuild %s.\n\n' "$callers_map" >&2
         exit 1
     fi
