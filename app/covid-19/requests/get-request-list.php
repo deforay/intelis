@@ -339,7 +339,7 @@ try {
 
           if ($syncRequest && $general->isLISInstance() && ($aRow['result_status'] == 7 || $aRow['result_status'] == 4)) {
                if ($aRow['data_sync'] == 0) {
-                    $sync = '<a href="javascript:void(0);" class="btn btn-info btn-xs" style="margin-right: 2px;" title="' . _translate("Sync Sample") . '" onclick="forceResultSync(\'' . ($aRow['sample_code']) . '\')"><em class="fa-solid fa-arrows-rotate"></em> ' . _translate("Sync") . '</a>';
+                    $sync = '<a href="javascript:void(0);" class="btn btn-info btn-xs" style="margin-right: 2px;" title="' . _translate("Sync Sample") . '" onclick="' . "forceResultSync(" . _jsAttributeEscape($aRow['sample_code']) . ')"><em class="fa-solid fa-arrows-rotate"></em> ' . _translate("Sync") . '</a>';
                }
           } else {
                $sync = "";
@@ -347,7 +347,7 @@ try {
 
           if (isset($gconfig['bar_code_printing']) && $gconfig['bar_code_printing'] != "off") {
                $fac = $aRow['patient_id'];
-               $barcode = '<br><a href="javascript:void(0)" onclick="printBarcodeLabel(\'' . $aRow[$sampleCode] . '\',\'' . $fac . '\')" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Barcode") . '"><em class="fa-solid fa-barcode"></em> ' . _translate("Barcode") . ' </a>';
+               $barcode = '<br><a href="javascript:void(0)" onclick="' . "printBarcodeLabel(" . _jsAttributeEscape($aRow[$sampleCode]) . ', ' . _jsAttributeEscape($fac) . ')" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Barcode") . '"><em class="fa-solid fa-barcode"></em> ' . _translate("Barcode") . ' </a>';
           }
           $actions = "";
           if ($editRequest) {

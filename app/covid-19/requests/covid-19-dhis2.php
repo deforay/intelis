@@ -241,10 +241,9 @@ $batResult = $db->rawQuery($batQuery);
 	$(document).ready(function() {
 		<?php
 		if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
-			$sampleCode = htmlspecialchars((string) $_GET['s']);
-			$facilityCode = htmlspecialchars((string) $_GET['f']);
-			$patientID = htmlspecialchars((string) $_GET['p']);
-			echo "printBarcodeLabel('$sampleCode','$facilityCode','$patientID');";
+			echo "printBarcodeLabel(" . _jsEscape($_GET['s'] ?? '') . ', '
+			    . _jsEscape($_GET['f'] ?? '') . ', '
+			    . _jsEscape($_GET['p'] ?? '') . ');';
 		}
 		?>
 		$("#facilityName").select2({

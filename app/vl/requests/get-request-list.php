@@ -455,12 +455,12 @@ try {
 
           if (isset($barCodePrinting) && $barCodePrinting !== "off") {
                $fac = ($aRow['facility_name']) . " | " . $aRow['sample_collection_date'];
-               $barcode = "<br><a href='javascript:void(0)' onclick=\"printBarcodeLabel('{$aRow[$sampleCode]}', '{$fac}', '{$aRow['patient_art_no']}')\" class='btn btn-default btn-xs' style='margin-right: 2px;' title='" . _htmlTranslate("Barcode") . "'><em class='fa-solid fa-barcode'></em> " . _htmlTranslate("Barcode") . " </a>";
+               $barcode = "<br><a href='javascript:void(0)' onclick=\"printBarcodeLabel(" . _jsAttributeEscape($aRow[$sampleCode]) . ", " . _jsAttributeEscape($fac) . ", " . _jsAttributeEscape($aRow['patient_art_no']) . ")\" class='btn btn-default btn-xs' style='margin-right: 2px;' title='" . _htmlTranslate("Barcode") . "'><em class='fa-solid fa-barcode'></em> " . _htmlTranslate("Barcode") . " </a>";
           }
 
           $sync = "";
           if ($canSyncRequest && $general->isLISInstance() && ($aRow['result_status'] == 7 || $aRow['result_status'] == 4) && $aRow['data_sync'] == 0) {
-               $sync = '<a href="javascript:void(0);" class="btn btn-info btn-xs" style="margin-right: 2px;" title="' . _htmlTranslate("Sync Sample") . '" onclick="forceResultSync(\'' . ($aRow['sample_code']) . '\')"> ' . _htmlTranslate("Sync") . '</a>';
+               $sync = '<a href="javascript:void(0);" class="btn btn-info btn-xs" style="margin-right: 2px;" title="' . _htmlTranslate("Sync Sample") . '" onclick="' . "forceResultSync(" . _jsAttributeEscape($aRow['sample_code']) . ')"> ' . _htmlTranslate("Sync") . '</a>';
           }
 
           $actions = "";

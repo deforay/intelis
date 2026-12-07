@@ -270,6 +270,54 @@ final class VlListingSqlEncodingTest extends TestCase
         );
     }
 
+    #[RunInSeparateProcess]
+    public function testRequestListBarcodeButtonPassesQuotesAsPartOfTheValues(): void
+    {
+        // A facility name with ' used to end the JS string early, so Barcode did
+        // nothing; a patient ID like this one ran as script on click.
+        $facilityId = 13;
+        $collected = '2026-11-30 09:15:00';
+        $patientId = "A1');alert(1);//";
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO facility_details
+                (facility_id, facility_name, facility_state, facility_state_id, facility_district,
+                 facility_district_id, facility_type, vlsm_instance_id, status)
+             VALUES ($facilityId, 'St Mary''s', 'East', 23, 'Bay', 33, 1, 'test', 'active')"
+        );
+        $this->seed([
+            'sample_code' => 'VL004', 'patient_art_no' => $patientId, 'patient_first_name' => 'Dee',
+            'facility_id' => $facilityId, 'sample_collection_date' => $collected,
+        ]);
+
+        $request = LegacyAppHarness::withPost([
+            'hidesrcofreq' => '', 'patientId' => $patientId,
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
+        ], '/vl/requests/get-request-list.php');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+        $json = json_decode($body, true);
+        self::assertIsArray($json, "Endpoint did not return JSON: $body");
+
+        $onclick = null;
+        foreach ($json['aaData'] ?? [] as $row) {
+            $cells = implode(' ', array_map('strval', $row));
+            $isRow = str_contains(strip_tags($cells), 'VL004');
+            if ($isRow && preg_match('/onclick="(printBarcodeLabel\([^"]*)"/', $cells, $m) === 1) {
+                $onclick = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            }
+        }
+        self::assertNotNull($onclick, "no Barcode link in the VL004 row: $body");
+
+        // The same flags _jsEscape() uses, so ' comes out as '.
+        $flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE;
+        self::assertSame(
+            'printBarcodeLabel(' . json_encode('VL004', $flags)
+                . ', ' . json_encode("St Mary's | $collected", $flags)
+                . ', ' . json_encode($patientId, $flags) . ')',
+            $onclick
+        );
+    }
+
     /**
      * Every link to $page in the listing opens the sample its row shows. In #472
      * the result page read the id one way while its links wrote it another, and
