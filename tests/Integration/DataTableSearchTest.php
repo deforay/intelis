@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * The search clauses the listing pages build from a DataTables request
+ * (CommonService::multipleColumnSearch() and DataTableUtility), run against a
+ * real table, so each test checks which rows a search finds.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class DataTableSearchTest extends TestCase
+{
+    private const DATABASE = 'intelis_datatable_search_test';
+    private const COLUMNS = ['first_name', 'last_name'];
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['global_config']);
+        $db->rawQuery(
+            'CREATE TABLE people (
+                id INT PRIMARY KEY,
+                first_name VARCHAR(50) NOT NULL,
+                last_name VARCHAR(50) NOT NULL
+            )'
+        );
+        $people = [
+            1 => ['John', 'Smith'],
+            2 => ['John', 'Doe'],
+            3 => ['Jane', 'Smith'],
+            4 => ['Mary', 'Jones'],
+        ];
+        foreach ($people as $id => [$first, $last]) {
+            $db->insert('people', ['id' => $id, 'first_name' => $first, 'last_name' => $last]);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    public function testATwoWordSearchFindsOnlyRowsHoldingBothWords(): void
+    {
+        $clause = $this->common()->multipleColumnSearch('john smith', self::COLUMNS, true);
+
+        self::assertSame([1], $this->found($clause));
+    }
+
+    public function testEachWordMayMatchAnyColumn(): void
+    {
+        $clause = $this->common()->multipleColumnSearch('smith jane', self::COLUMNS, true);
+
+        self::assertSame([3], $this->found($clause));
+    }
+
+    public function testWithoutSplittingTheWholePhraseMustMatchOneColumn(): void
+    {
+        self::assertSame([], $this->found($this->common()->multipleColumnSearch('john smith', self::COLUMNS)));
+        self::assertSame([1, 2], $this->found($this->common()->multipleColumnSearch('john', self::COLUMNS)));
+    }
+
+    private function common(): CommonService
+    {
+        return ContainerRegistry::get(CommonService::class);
+    }
+
+    /** @return list<int> the ids of the rows the clause finds */
+    private function found(?string $clause): array
+    {
+        self::assertNotNull($clause, 'the search built no clause');
+        $rows = LegacyAppHarness::db()->rawQuery("SELECT id FROM people WHERE $clause ORDER BY id");
+        return array_map(intval(...), array_column($rows, 'id'));
+    }
+}
