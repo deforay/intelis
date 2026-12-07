@@ -67,7 +67,8 @@ final class LabMetadataService
                             !empty($data['instrument_id'])
                         ) {
                             $deletedId[] = $data['instrument_id'];
-                            $this->db->where('instrument_id', $data['instrument_id']);
+                            $this->db->reset();
+                            $this->db->whereEq('instrument_id', $data['instrument_id']);
                             $this->db->delete($tableName);
                         }
                         $this->db->setQueryOption(['IGNORE'])->insert($tableName, $data);
@@ -89,11 +90,12 @@ final class LabMetadataService
                         $sResult = null;
                         if (!empty($data[$checkColumn])) {
                             $this->db->reset();
-                            $this->db->where($checkColumn, $data[$checkColumn]);
+                            $this->db->whereEq($checkColumn, $data[$checkColumn]);
                             $sResult = $this->db->getOne($tableName, [$primaryKey]);
                         }
                         if (!empty($sResult)) {
-                            $this->db->where($primaryKey, $sResult[$primaryKey]);
+                            $this->db->reset();
+                            $this->db->whereEq($primaryKey, $sResult[$primaryKey]);
                             $this->db->update($tableName, $data);
                         } else {
                             $this->db->upsert($tableName, $data);
@@ -139,8 +141,9 @@ final class LabMetadataService
             [$instrumentId, $machineId]
         );
         if (!empty($exists)) {
-            $this->db->where('instrument_id', $instrumentId);
-            $this->db->where('config_machine_id', $machineId);
+            $this->db->reset();
+            $this->db->whereEq('instrument_id', $instrumentId);
+            $this->db->whereEq('config_machine_id', $machineId);
             $this->db->update('instrument_machines', $data);
             return;
         }

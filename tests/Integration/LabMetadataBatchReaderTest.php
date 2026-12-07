@@ -13,7 +13,8 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * What the lab sends the STS of its sample storage history on each metadata sync.
+ * What the lab reads to send the STS on each metadata sync: the small tables and
+ * users changed since the last sync, and its sample storage history in batches.
  *
  * The history used to go whole on a lab's first sync and on every forced one, all of
  * it held in memory at once. It now goes past a watermark on the lab's own history_id,
@@ -40,6 +41,7 @@ final class LabMetadataBatchReaderTest extends TestCase
         }
         LegacyAppHarness::boot(TestRun::database('intelis_lab_metadata_batch_test'), [
             'system_config', 'global_config', 's_vlsm_instance', 'lab_storage_history',
+            'instruments', 'roles', 'user_details',
         ]);
         $this->booted = true;
         LegacyAppHarness::addMigrationColumns('5.7.87', ['s_vlsm_instance']);
@@ -78,6 +80,58 @@ final class LabMetadataBatchReaderTest extends TestCase
         $db->rawQuery($match[0]);
         $value = $db->rawQueryOne('SELECT last_lab_storage_history_id AS v FROM s_vlsm_instance')['v'] ?? null;
         return $value === null ? null : (int) $value;
+    }
+
+    /** @return list<string> */
+    private static function ids(array $rows, string $key): array
+    {
+        $ids = array_map(static fn(array $row): string => (string) $row[$key], $rows);
+        sort($ids);
+        return $ids;
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyRowsChangedSinceTheLastSyncGoAndEveryRowOnTheFirst(): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $changedAt = ['before' => '2026-11-01 09:00:00', 'after' => '2026-11-03 09:00:00', 'unknown' => null];
+        foreach ($changedAt as $id => $at) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => $id, 'max_no_of_samples_in_a_batch' => 10,
+                'updated_datetime' => $at,
+            ]);
+        }
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+
+        $this->assertSame(
+            ['after', 'unknown'],
+            self::ids($reader->changed('instruments', '2026-11-02 09:00:00'), 'instrument_id')
+        );
+        $this->assertSame(
+            ['after', 'before', 'unknown'],
+            self::ids($reader->changed('instruments', null), 'instrument_id')
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyActiveUsersWithALoginGo(): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $users = [
+            'active-new' => ['login_id' => 'a', 'status' => 'active', 'updated_datetime' => '2026-11-03 09:00:00'],
+            'active-old' => ['login_id' => 'b', 'status' => 'active', 'updated_datetime' => '2026-11-01 09:00:00'],
+            'inactive-new' => ['login_id' => 'c', 'status' => 'inactive', 'updated_datetime' => '2026-11-03 09:00:00'],
+            'no-login-new' => ['login_id' => null, 'status' => 'active', 'updated_datetime' => '2026-11-03 09:00:00'],
+        ];
+        foreach ($users as $id => $columns) {
+            $db->insert('user_details', ['user_id' => $id, 'user_name' => $id] + $columns);
+        }
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+
+        $this->assertSame(['active-new'], self::ids($reader->users('2026-11-02 09:00:00'), 'user_id'));
+        $this->assertSame(['active-new', 'active-old'], self::ids($reader->users(null), 'user_id'));
     }
 
     #[RunInSeparateProcess]

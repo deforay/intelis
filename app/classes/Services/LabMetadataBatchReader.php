@@ -3,16 +3,46 @@
 namespace App\Services;
 
 /**
- * The next batch of an append-only table the lab sends the STS with its metadata
- * (app/tasks/remote/lab-metadata-sender.php): instrument activity, daily instrument
- * usage, sample storage history. Each table keeps a watermark of the last row the STS
- * accepted, and a run sends what lies past it, oldest first, capped, so a backlog
- * goes over several runs rather than as one payload held in memory.
+ * The rows the lab sends the STS with its metadata (app/tasks/remote/lab-metadata-sender.php).
+ *
+ * The small tables (storage, instruments, users) go as the rows changed since the last
+ * sync the STS accepted. The append-only tables (instrument activity, daily instrument
+ * usage, sample storage history) keep a watermark each of the last row the STS
+ * accepted, and a run sends what lies past it, oldest first, capped, so a backlog goes
+ * over several runs rather than as one payload held in memory.
  */
 final class LabMetadataBatchReader
 {
     public function __construct(private readonly DatabaseService $db)
     {
+    }
+
+    /**
+     * Rows changed after $lastSync, and rows that never recorded a change.
+     *
+     * @param mixed $lastSync the last sync the STS accepted; empty sends every row
+     * @return list<array<string, mixed>>
+     */
+    public function changed(string $table, mixed $lastSync): array
+    {
+        $this->db->reset();
+        $this->whereChangedSince($lastSync);
+        return $this->db->get($table) ?: [];
+    }
+
+    /**
+     * Active users with a login changed after $lastSync, as changed() reads them.
+     * A user with no login is never sent.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function users(mixed $lastSync): array
+    {
+        $this->db->reset();
+        $this->whereChangedSince($lastSync);
+        $this->db->whereNotNull('login_id');
+        $this->db->whereEq('status', 'active');
+        return $this->db->get('user_details') ?: [];
     }
 
     /**
@@ -25,9 +55,16 @@ final class LabMetadataBatchReader
     {
         $this->db->reset();
         if (!$fromStart && !empty($sentUpTo)) {
-            $this->db->where($column . ' > ?', [$sentUpTo]);
+            $this->db->whereRaw("`$column` > ?", [$sentUpTo]);
         }
         $this->db->orderBy($column, 'ASC');
         return $this->db->get($table, $limit) ?: [];
+    }
+
+    private function whereChangedSince(mixed $lastSync): void
+    {
+        if (!empty($lastSync)) {
+            $this->db->whereRaw('(`updated_datetime` > ? OR `updated_datetime` IS NULL)', [$lastSync]);
+        }
     }
 }
