@@ -4,6 +4,7 @@
 header('Content-Type: application/json');
 
 use App\Interop\Fhir;
+use App\Interop\RwandaVlFhirSend;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -68,6 +69,7 @@ $formResults = $db->rawQuery($query);
 
 $counter = 0;
 $json = "";
+$resp = null;
 foreach ($formResults as $row) {
     // Stored text is HTML-encoded ("&lt; 40"); the receiver needs it as typed.
     $row = OutputEscapeUtility::plainTextDeep($row);
@@ -102,14 +104,13 @@ foreach ($formResults as $row) {
     $labAttributes = json_decode((string) $labRow['facility_attributes'], true);
     $fhirLabId = $labAttributes['facility_fhir_id'];
 
-    if (($row['is_sample_rejected'] === 'no') && $row['result'] !== null) {
-        $bundle = include(__DIR__ . "/result-fhir-formats/return-result.php");
-        $json = json_encode($bundle, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $formatFile = RwandaVlFhirSend::formatFile($row);
+    if ($formatFile === null) {
+        // Nothing to send for this row yet; leave it unsent.
+        continue;
     }
-    if ($row['is_sample_rejected'] === 'yes' || 4 === (int) $row['result_status']) {
-        $bundle = include(__DIR__ . "/result-fhir-formats/return-rejected.php");
-        $json = json_encode($bundle, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-    }
+    $bundle = include(__DIR__ . "/result-fhir-formats/" . $formatFile);
+    $json = json_encode($bundle, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
 
     // echo "\n\n\n";
