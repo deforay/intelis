@@ -664,6 +664,9 @@ foreach ($rejectionTypeResult as $type) {
 								oTable.fnDraw();
 								alert(data.message);
 							}
+						}).fail(function (xhr) {
+							$.unblockUI();
+							alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 						});
 				};
 				if (stValue == '12') {
@@ -707,6 +710,9 @@ foreach ($rejectionTypeResult as $type) {
 							oTable.fnDraw();
 							alert(data.message);
 						}
+					}).fail(function (xhr) {
+						$.unblockUI();
+						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 					});
 			} else {
 				$("#rejectReasonDiv").hide();

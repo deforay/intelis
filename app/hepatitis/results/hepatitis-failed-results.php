@@ -570,6 +570,9 @@ $sResult = $db->rawQuery($sQuery);
                     } else {
                         alert("<?php echo _jsTranslate("Something went wrong. Please try again later"); ?>");
                     }
+                }).fail(function (xhr) {
+                    $.unblockUI();
+                    alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
                 });
         }
     }

@@ -660,6 +660,9 @@ $state = $geolocationService->getProvinces("yes");
                     } else {
                         alert("<?php echo _jsTranslate("Something went wrong. Please try again later"); ?>");
                     }
+                }).fail(function (xhr) {
+                    $.unblockUI();
+                    alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
                 });
         }
     }
@@ -692,6 +695,9 @@ $state = $geolocationService->getProvinces("yes");
                 } else {
                     alert("<?php echo _jsTranslate("No samples were moved. They may be genuine failures or already accepted"); ?>.");
                 }
+            }).fail(function (xhr) {
+                $.unblockUI();
+                alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
             });
     }
 
