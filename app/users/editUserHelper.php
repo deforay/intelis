@@ -143,7 +143,7 @@ try {
                     ]
                 ]);
                 $response = json_decode($result->getBody()->getContents());
-                if ($response->status == 'fail') {
+                if (($response->status ?? null) !== 'success') {
                     LoggerUtility::logError('Recency profile not updated! for the user ' . $_POST['userName']);
                 }
             }
