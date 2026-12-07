@@ -260,6 +260,7 @@ function bin_help_category_map(): array
 
         // Build / release / quality checks (hidden by default).
         'build/generate-version.php' => 'Build & release',
+        'build/generate-page-callers.php' => 'Build & release',
         'build/qc.php' => 'Build & release',
         'build/setup-tests.php' => 'Build & release',
         'build/check-vendor.php' => 'Build & release',

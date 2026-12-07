@@ -108,6 +108,7 @@
         "check-schema-drift": "@php bin/build/check-schema-drift.php",
         "check-interface-seed": "@php bin/build/check-interface-seed.php",
         "check-sample-links": "@php bin/build/check-sample-links.php",
+        "check-page-callers": "@php bin/build/generate-page-callers.php --check",
         "check-commit-attribution": "bash bin/build/check-commit-attribution.sh",
         "check-debug-leftovers": "bash bin/build/check-debug-leftovers.sh",
         "check-invariants": [
@@ -118,7 +119,8 @@
             "@check-request-output-escaping",
             "@check-query-builder",
             "@check-shell-loaders",
-            "@check-versions"
+            "@check-versions",
+            "@check-page-callers"
         ],
         "lint": "find app bin public sys tests -name '*.php' -print0 | xargs -0 -P 8 -n 200 php -d display_errors=stderr -l > /dev/null",
         "cs-check": [
@@ -264,6 +266,7 @@
         "check-commit-attribution": "Check no commit ahead of origin/master names an AI tool or vendor, in its message or its author",
         "check-debug-leftovers": "Check no line added since origin/master, committed or not, leaves a die, var_dump or print_r in app/ or public/",
         "check-sync-ownership": "Check an incoming sync cannot overwrite a column the lab owns, such as a sample it has cancelled",
+        "check-page-callers": "Check app/system/page-callers.php matches the pages that name each helper; rebuild with php bin/build/generate-page-callers.php",
         "check-query-builder": "Check the number of old-style where(), orWhere() and join() calls in app/ and bin/ only goes down",
         "check-shell-loaders": "Check every script in scripts/ loads shared-functions.sh from the same commit and at the version it was written for, and that a change to shared-functions.sh raises that version",
         "check-versions": "Check composer.json, VERSION and the newest migration agree, and that no migration on the stable branch changed",

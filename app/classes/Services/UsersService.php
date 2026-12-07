@@ -231,6 +231,33 @@ final class UsersService
         return $sharedPrivileges;
     }
 
+    /**
+     * Every page with a privilege of its own or shared from one, by path
+     * without its query string. Read once per session: privileges change
+     * only on update, and a session keeps its privilege map until the next
+     * sign-in anyway.
+     *
+     * @return array<string, true>
+     */
+    public function getPrivilegedPaths(): array
+    {
+        if (isset($_SESSION['privilegedPaths']) && is_array($_SESSION['privilegedPaths'])) {
+            return $_SESSION['privilegedPaths'];
+        }
+        $paths = [];
+        foreach ($this->db->rawQuery("SELECT privilege_name, shared_privileges FROM privileges") ?: [] as $row) {
+            $names = (array) (json_decode((string) $row['shared_privileges'], true) ?: []);
+            $names[] = (string) $row['privilege_name'];
+            foreach ($names as $name) {
+                $path = strtok((string) $name, '?#');
+                if ($path !== false && str_starts_with($path, '/')) {
+                    $paths[$path] = true;
+                }
+            }
+        }
+        return $_SESSION['privilegedPaths'] = $paths;
+    }
+
     // These files don't need privileges check
     public function getSkippedPrivileges(): array
     {
