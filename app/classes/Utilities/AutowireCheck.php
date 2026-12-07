@@ -32,6 +32,9 @@ final class AutowireCheck
         \App\Utilities\SyncConsoleProgress::class,
         // Made with the mail server its caller reads (result emails, support form)
         \App\Services\MailService::class,
+        // Made with `new` from a folder or a caller map (ACL)
+        \App\Utilities\PageCallerScanner::class,
+        \App\Services\PageAccessRule::class,
         // Defined by hand in app/system/di.php with the debug flag
         \App\ErrorHandlers\ErrorResponseGenerator::class,
     ];

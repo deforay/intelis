@@ -7,8 +7,10 @@ use Throwable;
 use RuntimeException;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Services\PageAccessRule;
 use App\Services\UsersService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\AclObservationLog;
 use App\Exceptions\SystemException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -51,6 +53,8 @@ class AclMiddleware implements MiddlewareInterface
         '/status'
     ];
 
+    private ?PageAccessRule $accessRule = null;
+
     public function __construct(private readonly UsersService $usersService)
     {
     }
@@ -77,6 +81,7 @@ class AclMiddleware implements MiddlewareInterface
             }
 
             if (self::refererAccessAllowed($request)) {
+                $this->observeBypass($request, $currentURI, 'referer');
                 return $handler->handle($request);
             }
 
@@ -99,11 +104,74 @@ class AclMiddleware implements MiddlewareInterface
     private function isAccessAllowed(ServerRequestInterface $request, string $currentURI, ?string $user): bool
     {
         if ($this->shouldExcludeFromAclCheck($request)) {
+            if (!$this->isCli() && !$this->isExcludedUri($request) && CommonService::isAjaxRequest($request)) {
+                $this->observeBypass($request, $currentURI, 'ajax');
+            }
             return true;
         }
 
         // Direct ACL check without caching
         return _isAllowed($currentURI);
+    }
+
+    /**
+     * Logs a request the AJAX header or the Referer let in when the stricter
+     * PageAccessRule would refuse it, or would allow it only by the folder
+     * fallback. Changes nothing: the request goes on either way. Its purpose
+     * is to show, from real traffic, what enforcing the rule would break.
+     */
+    private function observeBypass(ServerRequestInterface $request, string $currentURI, string $via): void
+    {
+        try {
+            // The path check alone already allows it: nothing differs
+            if (_isAllowed($currentURI)) {
+                return;
+            }
+            $verdict = $this->accessRule()->verdict(
+                $currentURI,
+                (array) ($_SESSION['privileges'] ?? []),
+                (int) ($_SESSION['roleId'] ?? 0)
+            );
+            if ($verdict === PageAccessRule::DENY || $verdict === PageAccessRule::FOLDER) {
+                $referer = (string) parse_url($request->getHeaderLine('Referer'), PHP_URL_PATH);
+                AclObservationLog::record(
+                    $verdict,
+                    (string) strtok($currentURI, '?#'),
+                    $referer,
+                    (int) ($_SESSION['roleId'] ?? 0),
+                    $via
+                );
+            }
+        } catch (Throwable $e) {
+            // Once per session, so a broken rule cannot fill the log
+            if (empty($_SESSION['aclObservationFailed'])) {
+                $_SESSION['aclObservationFailed'] = true;
+                LoggerUtility::logWarning('ACL observation skipped: ' . $e->getMessage());
+            }
+        }
+    }
+
+    private function accessRule(): PageAccessRule
+    {
+        if (!$this->accessRule instanceof PageAccessRule) {
+            $callers = require APPLICATION_PATH . '/system/page-callers.php';
+            $this->accessRule = new PageAccessRule(
+                is_array($callers) ? $callers : [],
+                $this->usersService->getPrivilegedPaths()
+            );
+        }
+        return $this->accessRule;
+    }
+
+    /** A test replaces this to send a web request from the command line. */
+    protected function isCli(): bool
+    {
+        return CommonService::isCliRequest();
+    }
+
+    private function isExcludedUri(ServerRequestInterface $request): bool
+    {
+        return CommonService::isExcludedUri($request->getUri()->getPath(), $this->excludedUris ?? []);
     }
 
     /**
@@ -185,7 +253,7 @@ class AclMiddleware implements MiddlewareInterface
 
     private function shouldExcludeFromAclCheck(ServerRequestInterface $request): bool
     {
-        if (CommonService::isCliRequest()) {
+        if ($this->isCli()) {
             return true;
         }
 
@@ -193,8 +261,7 @@ class AclMiddleware implements MiddlewareInterface
             return true;
         }
 
-        $uri = $request->getUri()->getPath();
-        return CommonService::isExcludedUri($uri, $this->excludedUris ?? []);
+        return $this->isExcludedUri($request);
     }
 
     private function getCurrentRequestUri(): string
