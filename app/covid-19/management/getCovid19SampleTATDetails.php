@@ -101,8 +101,8 @@ if (isset($_POST['sampleTestedDate']) && trim((string) $_POST['sampleTestedDate'
 if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
 	$seWhere[] = ' vl.specimen_type = ' . (int) $_POST['sampleType'];
 }
-if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-	$seWhere[] = ' f.facility_id IN (' . $db->inIntList($_POST['facilityName']) . ')';
+if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
+	$seWhere[] = ' vl.lab_id = ' . (int) $_POST['labName'];
 }
 
 

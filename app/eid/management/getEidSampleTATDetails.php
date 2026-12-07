@@ -52,6 +52,8 @@ try {
 
 	$sQuery = "SELECT vl.sample_code,
 				vl.remote_sample_code,
+				vl.external_sample_code,
+				vl.sample_dispatched_datetime,
 				vl.sample_collection_date,
 				vl.sample_tested_datetime,
 				vl.sample_received_at_lab_datetime,
@@ -94,8 +96,8 @@ try {
 	if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
 		$sWhere[] = ' vl.specimen_type = ' . (int) $_POST['sampleType'];
 	}
-	if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-		$sWhere[] = ' f.facility_id IN (' . $db->inIntList($_POST['facilityName']) . ')';
+	if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
+		$sWhere[] = ' vl.lab_id = ' . (int) $_POST['labName'];
 	}
 
 	// Reset first so a filterless search does not export the previous
