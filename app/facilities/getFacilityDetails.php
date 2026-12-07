@@ -5,6 +5,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -34,7 +35,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 }
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $aColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns);
 
 
 

@@ -34,6 +34,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 // Force no caching
 header("Cache-Control: no-cache, must-revalidate");
@@ -76,7 +77,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
     $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? '', $aColumns);
 
 $sWhere = [];

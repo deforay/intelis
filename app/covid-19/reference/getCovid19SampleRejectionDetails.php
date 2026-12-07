@@ -1,5 +1,7 @@
 <?php
 
+use App\Utilities\DataTableUtility;
+
 $tableName = "r_covid19_sample_rejection_reasons";
 $primaryKey = "rejection_reason_id";
 
@@ -21,7 +23,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
     $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = (string) ($general->generateDataTablesSorting($_POST, $aColumns) ?? '');
+$sOrder = (string) (DataTableUtility::buildOrder($_POST, $aColumns) ?? '');
 
 
 $sWhere = (string) ($general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns) ?? '');

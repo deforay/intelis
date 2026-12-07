@@ -9,6 +9,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 
 // Sanitized values from $request object
@@ -53,7 +54,7 @@ try {
           $sLimit = (int) $_POST['iDisplayLength'];
      }
 
-     $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
      $sWhere = [];
      $sWhere[] = " (reason_for_testing != 9999 or reason_for_testing is null) ";

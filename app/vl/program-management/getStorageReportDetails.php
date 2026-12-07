@@ -34,7 +34,7 @@ try {
           $aColumns = ['vl.sample_code', 'h.volume', 'h.rack', 'h.box', 'h.position', 'h.sample_status'];
           $orderColumns = ['vl.sample_code', 'h.volume', 'h.rack', 'h.box', 'h.position', 'h.sample_status'];
           [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
-          $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+          $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
           $sQuery = "SELECT h.*, s.storage_code, vl.sample_code
      FROM lab_storage_history as h
      INNER JOIN lab_storage as s ON h.freezer_id = s.storage_id
@@ -81,7 +81,7 @@ try {
           $aColumns = ['vl.patient_art_no', 'vl.sample_collection_date', 's.storage_code', 'h.box', 'h.position', 'h.sample_status'];
           $orderColumns = ['vl.patient_art_no', 'vl.sample_collection_date', 's.storage_code', 'h.box', 'h.position', 'h.sample_status'];
           [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
-          $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+          $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
           $sQuery = "SELECT h.*, s.storage_code, vl.sample_collection_date,vl.is_encrypted,vl.patient_art_no, rr.removal_reason_name
                FROM lab_storage_history as h
                LEFT JOIN r_reasons_for_sample_removal as rr ON rr.removal_reason_id = sample_removal_reason

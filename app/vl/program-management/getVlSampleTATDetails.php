@@ -30,7 +30,7 @@ $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.external_sample_
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 [$sWhere, $params] = vlSampleTatFilterConditions($_POST, $general);
 

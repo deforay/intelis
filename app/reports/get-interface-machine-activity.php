@@ -9,6 +9,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -47,7 +48,7 @@ try {
         }
     }
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
     $sWhere = [];
     $columnSearch = InterfaceActivityFilter::searchClause((string) ($_POST['sSearch'] ?? ''), $general);

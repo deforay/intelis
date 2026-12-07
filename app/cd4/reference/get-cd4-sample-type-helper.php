@@ -2,6 +2,7 @@
 
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 $tableName = "r_cd4_sample_types";
 $primaryKey = "sample_id";
@@ -32,7 +33,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 
 
 
-$sOrder = (string) ($general->generateDataTablesSorting($_POST, $aColumns) ?? '');
+$sOrder = (string) (DataTableUtility::buildOrder($_POST, $aColumns) ?? '');
 
 
 $sWhere = (string) ($general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns) ?? '');

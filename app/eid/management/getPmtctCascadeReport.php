@@ -6,6 +6,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
@@ -480,7 +481,7 @@ $orderColumns = [
     'fvl.facility_name',
 ];
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 $sOrderSql = (!empty($sOrder)) ? ' ORDER BY ' . preg_replace('/\s+/', ' ', (string) $sOrder) : ' ORDER BY e.sample_collection_date DESC';
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? '', $aColumns);

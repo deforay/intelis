@@ -11,6 +11,7 @@ use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\TestsService;
 use App\Utilities\TurnaroundTimeUtility;
+use App\Utilities\DataTableUtility;
 
 
 // Sanitized values from $request object
@@ -47,7 +48,7 @@ try {
 	}
 
 
-	$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+	$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 	$sWhere = [];
 	$columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
