@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Services;
 
 use PHPUnit\Framework\TestCase;
+use App\Interop\RwandaVlFhirSend;
 use App\Utilities\OutputEscapeUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -67,6 +68,35 @@ final class RwandaVlFhirBundleTest extends TestCase
         if ($formatFile === 'return-result.php') {
             $this->assertSame('< 40 "copies"', $sent['entry'][4]['resource']['valueString']);
         }
+    }
+
+    public static function formatFileRows(): array
+    {
+        return [
+            'accepted with result' => ['no', '1200', 7, 'return-result.php'],
+            'null rejection flag with result' => [null, '1200', 7, 'return-result.php'],
+            'empty rejection flag with result' => ['', '1200', 7, 'return-result.php'],
+            'rejected' => ['yes', null, 4, 'return-rejected.php'],
+            'status rejected wins over result' => ['no', '1200', 4, 'return-rejected.php'],
+            'no result yet' => [null, null, 6, null],
+            'empty result' => [null, '', 6, null],
+        ];
+    }
+
+    #[DataProvider('formatFileRows')]
+    public function testFormatFilePicksTheRowsOwnBundle(
+        ?string $isSampleRejected,
+        ?string $result,
+        int $resultStatus,
+        ?string $expected
+    ): void {
+        $row = [
+            'is_sample_rejected' => $isSampleRejected,
+            'result' => $result,
+            'result_status' => $resultStatus,
+        ];
+
+        $this->assertSame($expected, RwandaVlFhirSend::formatFile($row));
     }
 
     /** Runs the format file with the variables send-rwanda.php sets for a row. */
