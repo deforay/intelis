@@ -11,6 +11,7 @@ use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Services\TestRequestsService;
 use App\Services\ManifestMoveService;
+use App\Utilities\DataTableUtility;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -78,7 +79,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
     $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $sWhere = [];
 $sWhere[] = "p.module = '$testType'";

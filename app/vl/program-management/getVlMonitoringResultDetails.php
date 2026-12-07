@@ -41,7 +41,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $sWhere = [];
 $sWhere[] = " WHERE IFNULL(reason_for_vl_testing, 0)  != 9999 ";

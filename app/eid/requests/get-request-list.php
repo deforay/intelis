@@ -17,6 +17,7 @@ use App\Services\DataIssuesService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
 use App\Services\TestRequestsService;
+use App\Utilities\DataTableUtility;
 
 
 // Sanitized values from $request object
@@ -83,7 +84,7 @@ try {
           $sLimit = (int) $_POST['iDisplayLength'];
      }
 
-     $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
      $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 

@@ -13,6 +13,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 
 // Sanitized values from $request object
@@ -70,7 +71,7 @@ try {
 
 
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 
 

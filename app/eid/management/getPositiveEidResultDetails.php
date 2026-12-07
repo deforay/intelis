@@ -9,6 +9,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 
 
@@ -62,7 +63,7 @@ try {
      * Ordering
      */
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
     $sWhere = [];
     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);

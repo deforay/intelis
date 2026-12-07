@@ -23,7 +23,7 @@ $aColumns = $orderColumns = ['ud.user_name', 'ud.login_id', 'ud.email', 'r.role_
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 

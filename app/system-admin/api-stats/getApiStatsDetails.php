@@ -27,7 +27,7 @@ $sTable = $tableName;
 
 // The grid's columns, in its order; it was never defined, so no column sorted
 $orderColumns = array_map(static fn(string $column): string => "api.$column", $aColumns);
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];

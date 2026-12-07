@@ -23,7 +23,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $aColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns);
 
 
 $sWhere = "";

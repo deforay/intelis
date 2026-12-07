@@ -67,7 +67,7 @@ try {
 
 
 
-     $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
      $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 

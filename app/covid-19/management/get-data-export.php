@@ -10,6 +10,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ListingFilterClauseBuilder;
+use App\Utilities\DataTableUtility;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -57,7 +58,7 @@ try {
           $sLimit = (int) $_POST['iDisplayLength'];
      }
 
-     $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
      $sWhere = [];
      $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);

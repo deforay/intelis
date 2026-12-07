@@ -11,6 +11,7 @@ use App\Registries\ContainerRegistry;
 use App\Utilities\SampleCountUtility;
 use App\Utilities\SampleRejectionUtility;
 use App\Utilities\ListingFilterClauseBuilder;
+use App\Utilities\DataTableUtility;
 
 
 // Sanitized values from $request object
@@ -53,7 +54,7 @@ try {
      * Ordering
      */
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
     $sWhere = [];
     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);

@@ -131,7 +131,9 @@ final class DataTableUtility
         }
 
         $order = [];
-        $sortingCols = isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0;
+        // A list sorts by at most every one of its columns. A larger count is
+        // not a real request, and an unbounded one would keep the loop running.
+        $sortingCols = min(isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0, count($orderColumns));
 
         for ($i = 0; $i < $sortingCols; $i++) {
             $sortIndexKey = 'iSortCol_' . $i;
@@ -140,7 +142,10 @@ final class DataTableUtility
             }
 
             $columnIndex = (int) $request[$sortIndexKey];
-            if (!array_key_exists($columnIndex, $orderColumns)) {
+            // A column with no name, such as an actions column, cannot be sorted:
+            // it would give "ORDER BY  ASC".
+            $column = $orderColumns[$columnIndex] ?? null;
+            if (!is_string($column) || trim($column) === '') {
                 continue;
             }
 
@@ -153,7 +158,7 @@ final class DataTableUtility
             $dir = isset($request[$dirKey]) ? strtoupper((string) $request[$dirKey]) : 'ASC';
             $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
 
-            $order[] = $orderColumns[$columnIndex] . ' ' . $dir;
+            $order[] = $column . ' ' . $dir;
         }
 
         return $order === [] ? null : implode(', ', $order);

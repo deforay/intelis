@@ -35,7 +35,7 @@ $sOrder = "";
 
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
 
 

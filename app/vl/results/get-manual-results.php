@@ -62,7 +62,7 @@ try {
 
      [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-     $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
      //echo $sOrder;
 
 

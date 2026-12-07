@@ -15,7 +15,7 @@ $aColumns = ['test_reason_name', 'test_reason_status'];
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
-$sOrder = $general->generateDataTablesSorting($_POST, $aColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns);
 
 
 

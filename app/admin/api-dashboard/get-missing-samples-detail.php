@@ -10,6 +10,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
+use App\Utilities\DataTableUtility;
 
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
@@ -47,7 +48,7 @@ try {
         $sLimit = (int) $_POST['length'];
     }
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
     $sWhere = [];

@@ -1,5 +1,7 @@
 <?php
 
+use App\Utilities\DataTableUtility;
+
 
 
 $tableName = "r_tb_sample_type";
@@ -25,7 +27,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 
 
 
-$sOrder = (string) ($general->generateDataTablesSorting($_POST, $aColumns) ?? '');
+$sOrder = (string) (DataTableUtility::buildOrder($_POST, $aColumns) ?? '');
 
 
 $sWhere = (string) ($general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns) ?? '');

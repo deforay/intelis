@@ -8,6 +8,7 @@ use App\Utilities\SampleCountUtility;
 use App\Utilities\SampleRejectionUtility;
 use App\Utilities\TestedSampleRule;
 use Psr\Http\Message\ServerRequestInterface;
+use App\Utilities\DataTableUtility;
 
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
@@ -273,7 +274,7 @@ if ($action === 'per-lab') {
     ];
     $orderColumns = $aColumns;
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
     $sOrderSql = (!empty($sOrder)) ? ' ORDER BY ' . preg_replace('/\s+/', ' ', (string) $sOrder) : ' ORDER BY originatorSamples DESC';
 
     $sLimit = '';
@@ -410,7 +411,7 @@ if ($action === 'referral-matrix') {
         'rejFailAtTo',
     ];
     $orderColumns = $aColumns;
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
     $sOrderSql = (!empty($sOrder)) ? ' ORDER BY ' . preg_replace('/\s+/', ' ', (string) $sOrder) : ' ORDER BY referred DESC';
 
     $sLimit = '';
@@ -530,7 +531,7 @@ if ($action === 'detail') {
         'f.result',
     ];
 
-    $sOrder = $general->generateDataTablesSorting($_POST, $orderColumns);
+    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
     $sOrderSql = (!empty($sOrder)) ? ' ORDER BY ' . preg_replace('/\s+/', ' ', (string) $sOrder) : ' ORDER BY f.sample_collection_date DESC';
 
     // lab_role_sort is not a searchable text column.
