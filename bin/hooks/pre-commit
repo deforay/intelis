@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 #
-# pre-commit: four guards on the staged changes, scoped for speed, plus one
-# automatic fix. Blocks the commit (exit 1) on any failure.
+# pre-commit: four guards on the staged changes, scoped for speed, plus two
+# automatic fixes. Blocks the commit (exit 1) on any failure.
 #
 #   0. shared-functions.sh version: a commit that changes
 #      scripts/shared-functions.sh without raising SHARED_FN_VERSION gets it
 #      raised here, with every script's intelis_require_shared_fn_version line,
 #      and the changed files are added to the commit. Nobody has to remember.
+#  0b. ACL caller map: a commit that changes app/ or public/assets/js/ gets
+#      app/system/page-callers.php rebuilt from its staged files and added.
 #   1. Merge-conflict markers — all staged files, any type. Uses git's own
 #      detector (`git diff --cached --check`); mirrors the no-conflict-markers CI
 #      check but catches it at commit time instead of after push.
@@ -72,6 +74,54 @@ else
         printf '%s\n' "$bumped" | sed -n 's/^\([^:]*\.sh\):.*/\1/p' | while IFS= read -r f; do git add -- "$f"; done
         printf '\033[32m↑ shared-functions.sh changed:\033[0m raised %s and updated the scripts in this commit.\n' \
             "$(printf '%s\n' "$bumped" | sed -n 's/^.*\(SHARED_FN_VERSION=[0-9]*\)$/\1/p')" >&2
+    fi
+fi
+
+# --- fix 0b: rebuild app/system/page-callers.php from the staged pages ------
+# The ACL reads that map to decide who may call a helper. A commit that changes
+# a page or a script can change who names what, so rebuild the map from what is
+# being committed and add it to the commit. Nobody has to remember.
+# It scans a copy of the staged files, not the working tree: in a shared working
+# tree, other people's unstaged edits must not end up in this commit's map.
+callers_map="app/system/page-callers.php"
+callers_code="bin/build/generate-page-callers.php app/classes/Utilities/PageCallerScanner.php"
+# grep -c reads every name: an early-exiting grep -q would let git die of SIGPIPE
+# on a large change, and pipefail would then skip the rebuild without a word.
+changed_pages="$(git diff --cached --name-only -- 'app/*.php' 'public/assets/js/*' | grep -vcx "$callers_map")"
+if command -v php >/dev/null 2>&1 && [ -f vendor/autoload.php ] && [ "${changed_pages:-0}" -gt 0 ]; then
+    # The scan runs the working-tree scanner. If it differs from the staged one,
+    # the map would come from code that is not being committed.
+    # shellcheck disable=SC2086
+    if ! git diff --quiet -- $callers_code; then
+        printf '\n\033[31m✋ commit blocked\033[0m — the caller map scanner has unstaged changes:\n' >&2
+        # shellcheck disable=SC2086
+        git diff --name-only -- $callers_code | sed 's/^/  /' >&2
+        printf '  Stage or undo them, then commit again.\n\n' >&2
+        exit 1
+    fi
+    staged_tree="$(mktemp -d)"
+    trap 'rm -rf "$staged_tree"' EXIT
+    # --ignore-skip-worktree-bits: a sparse checkout must still export every page
+    if ! git ls-files -z -- app public/assets/js |
+        xargs -0 git checkout-index --ignore-skip-worktree-bits --prefix="$staged_tree/" --; then
+        printf '\n\033[31m✋ commit blocked\033[0m — could not copy the staged pages to rebuild %s.\n\n' "$callers_map" >&2
+        exit 1
+    fi
+    if php bin/build/generate-page-callers.php --root="$staged_tree" --output="$staged_tree/page-callers.php" >/dev/null; then
+        git show ":$callers_map" >"$staged_tree/staged.php" 2>/dev/null || : >"$staged_tree/staged.php"
+        if ! cmp -s "$staged_tree/page-callers.php" "$staged_tree/staged.php"; then
+            blob="$(git hash-object -w "$staged_tree/page-callers.php")"
+            git update-index --add --cacheinfo "100644,$blob,$callers_map"
+            # The working copy follows, unless it holds edits of its own
+            if [ ! -e "$callers_map" ] || cmp -s "$callers_map" "$staged_tree/staged.php"; then
+                cp "$staged_tree/page-callers.php" "$callers_map"
+            fi
+            printf '\033[32m↻ pages changed:\033[0m rebuilt %s and added it to this commit.\n' "$callers_map" >&2
+        fi
+    else
+        printf '\n\033[31m✋ commit blocked\033[0m — could not rebuild %s.\n' "$callers_map" >&2
+        printf '  Run \033[36mphp bin/build/generate-page-callers.php\033[0m to see why.\n\n' >&2
+        exit 1
     fi
 fi
 
