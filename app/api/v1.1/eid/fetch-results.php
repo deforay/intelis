@@ -263,23 +263,23 @@ try {
     $db->commitTransaction();
     if ($markAsSent && $affectedSamples !== []) {
         // 1) result_sent_to_source / result_sent_to_source_datetime — set once
-        $db->where($primaryKey, $affectedSamples, 'IN');
-        $db->where('result_sent_to_source_datetime IS NULL');
+        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereNull('result_sent_to_source_datetime');
         $db->update($tableName, [
             'result_sent_to_source' => 'sent',
             'result_sent_to_source_datetime' => $now,
         ]);
 
         // 2) result_dispatched_datetime — set once
-        $db->where($primaryKey, $affectedSamples, 'IN');
-        $db->where('result_dispatched_datetime IS NULL');
+        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereNull('result_dispatched_datetime');
         $db->update($tableName, [
             'result_dispatched_datetime' => $now,
         ]);
 
         // 3) Stamp “first pulled via API” once for rows actually returned
-        $db->where($primaryKey, $affectedSamples, 'IN');
-        $db->where('result_pulled_via_api_datetime IS NULL');
+        $db->whereIn($primaryKey, $affectedSamples);
+        $db->whereNull('result_pulled_via_api_datetime');
         $db->update($tableName, [
             'result_pulled_via_api_datetime' => $now,
         ]);
