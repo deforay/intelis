@@ -46,6 +46,18 @@ $systemService = ContainerRegistry::get(SystemService::class);
 
 $currentDateTime = DateUtility::getCurrentDateTime();
 
+// Writes one setting by name. A stamped write also records who changed it and when.
+$saveSetting = static function (string $name, mixed $value, bool $stamp = true) use ($db, $currentDateTime): void {
+    $data = ['value' => $value];
+    if ($stamp) {
+        $data['updated_datetime'] = $currentDateTime;
+        $data['updated_by'] = $_SESSION['userId'] ?? null;
+    }
+    $db->reset();
+    $db->whereEq('name', $name);
+    $db->update('global_config', $data);
+};
+
 // Settings read before and after the save, so the activity log lists what changed.
 $readSettings = static fn(): array => array_column($db->rawQuery("SELECT `name`, `value` FROM global_config") ?: [], 'value', 'name');
 $activityBefore = $readSettings();
@@ -66,16 +78,7 @@ try {
         : false;
     if ($removedImage !== false && str_starts_with($removedImage, $logoDir . DIRECTORY_SEPARATOR) && file_exists($removedImage)) {
         MiscUtility::deleteFile($removedImage);
-        $data = ['value' => null];
-        $db->where('name', 'logo');
-        $id = $db->update("global_config", $data);
-        if ($id) {
-            $db->where('name', 'logo');
-            $db->update("global_config", [
-                "updated_datetime" => $currentDateTime,
-                "updated_by" => $_SESSION['userId']
-            ]);
-        }
+        $saveSetting('logo', null);
     }
 
 
@@ -103,26 +106,8 @@ try {
         $resizeObj->save($imagePath);
 
 
-        // Update the database with the image name
-        $db->where('name', 'logo');
-        $db->update("global_config", [
-            "value" => $imageName,
-            "updated_datetime" => $currentDateTime,
-            "updated_by" => $_SESSION['userId']
-        ]);
+        $saveSetting('logo', $imageName);
     }
-    // if (!isset($_POST['r_mandatory_fields'])) {
-    //     $data = ['value' => null];
-    //     $db->where('name', 'r_mandatory_fields');
-    //     $id = $db->update("global_config", $data);
-    //     if ($id) {
-    //         $db->where('name', 'r_mandatory_fields');
-    //         $db->update("global_config", [
-    //             "updated_datetime" => $currentDateTime,
-    //             "updated_by" => $_SESSION['userId']
-    //         ]);
-    //     }
-    // }
     if (
         (isset($_POST['reportFormat']['test_type']) && !empty($_POST['reportFormat']['test_type'])) ||
         (isset($_POST['reportFormat']['old_template']) && !empty($_POST['reportFormat']['old_template']))
@@ -147,9 +132,10 @@ try {
             }
         }
         foreach ($_POST['reportFormat']['test_type'] as $key => $test) {
-            $sanitizedReportTemplate = _sanitizeFiles($uploadedFiles['reportFormat']['report_template'][$key], ['pdf']);
+            $template = $uploadedFiles['reportFormat']['report_template'][$key] ?? null;
+            $sanitizedReportTemplate = $template === null ? null : _sanitizeFiles($template, ['pdf']);
 
-            if (isset($uploadedFiles['reportFormat']['report_template'][$key]) && $sanitizedReportTemplate instanceof UploadedFile && $sanitizedReportTemplate->getError() === UPLOAD_ERR_OK) {
+            if ($sanitizedReportTemplate instanceof UploadedFile && $sanitizedReportTemplate->getError() === UPLOAD_ERR_OK) {
                 $directoryPath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "labs" . DIRECTORY_SEPARATOR . "report-template" . DIRECTORY_SEPARATOR . $test;
                 MiscUtility::makeDirectory($directoryPath, 0777, true);
                 $extension = MiscUtility::getFileExtension($sanitizedReportTemplate->getClientFilename());
@@ -165,10 +151,7 @@ try {
                 $fileResponse[$test]['mtop'] = $_POST['reportFormat']['header_margin'][$key];
             }
         }
-        // $reportFormatJson = JsonUtility::jsonToSetString(json_encode($fileResponse), 'value');
-        $updateData = ['value' => json_encode($fileResponse)];
-        $db->where('name', 'report_format');
-        $db->update('global_config', $updateData);
+        $saveSetting('report_format', json_encode($fileResponse), false);
     }
 
     unset($_POST['reportFormat']);
@@ -178,18 +161,9 @@ try {
             if ($fieldName == 'r_mandatory_fields') {
                 $fieldValue = implode(',', $fieldValue);
             }
-            $data = ['value' => $fieldValue];
-            $db->where('name', $fieldName);
-            $id = $db->update("global_config", $data);
-            if ($id) {
-                $db->where('name', $fieldName);
-                $db->update("global_config", [
-                    "updated_datetime" => $currentDateTime,
-                    "updated_by" => $_SESSION['userId']
-                ]);
-            }
+            $saveSetting((string) $fieldName, $fieldValue);
         }
-        $barcode = $_POST['bar_code_printing'];
+        $barcode = $_POST['bar_code_printing'] ?? null;
         $message = $_POST['contentFormat'] ?? null;
         if ($barcode == "zebra-printer") {
             $content = "let zebraFormat = `$message`;";
@@ -213,27 +187,11 @@ try {
     $systemService->setGlobalDateFormat($dateFormat);
 
 
-    /* For Lock approve sample updates */
-
-    if (isset($_POST['vl_monthly_target']) && trim((string) $_POST['vl_monthly_target']) !== "") {
-        $data = ['value' => trim((string) $_POST['vl_monthly_target'])];
-        $db->where('name', 'vl_monthly_target');
-        $id = $db->update("global_config", $data);
-    }
-    if (isset($_POST['vl_suppression_target']) && trim((string) $_POST['vl_suppression_target']) !== "") {
-        $data = ['value' => trim((string) $_POST['vl_suppression_target'])];
-        $db->where('name', 'vl_suppression_target');
-        $id = $db->update("global_config", $data);
-    }
-
     if (isset($_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab']) && trim((string) $_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab']) !== "") {
-        $data = ['value' => trim((string) $_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab'])];
-        $db->where('name', 'covid19_positive_confirmatory_tests_required_by_central_lab');
-        $id = $db->update("global_config", $data);
-        if ($id) {
-            $db->where('name', 'logo');
-            $db->update("global_config", ["updated_datetime" => $currentDateTime, "updated_by" => $_SESSION['userId']]);
-        }
+        $saveSetting(
+            'covid19_positive_confirmatory_tests_required_by_central_lab',
+            trim((string) $_POST['covid19PositiveConfirmatoryTestsRequiredByCentralLab'])
+        );
     }
 
     $_SESSION['alertMsg'] = _translate("Configuration updated successfully");
