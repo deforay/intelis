@@ -196,7 +196,6 @@ try {
     if ($sWhere !== []) {
         $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
     }
-    //echo $_SESSION['vlResultQuery'];die;
     if (!empty($sOrder) && $sOrder !== '') {
         $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
         $sQuery = "$sQuery ORDER BY $sOrder";
