@@ -41,6 +41,8 @@ final class DataTableSearchTest extends TestCase
             2 => ['John', 'Doe'],
             3 => ['Jane', 'Smith'],
             4 => ['Mary', 'Jones'],
+            5 => ['James', 'Bond 007'],
+            6 => ['James', 'Brown'],
         ];
         foreach ($people as $id => [$first, $last]) {
             $db->insert('people', ['id' => $id, 'first_name' => $first, 'last_name' => $last]);
@@ -90,6 +92,28 @@ final class DataTableSearchTest extends TestCase
 
         self::assertNull(DataTableUtility::buildSearchWhere($request, $columns));
         self::assertNull(DataTableUtility::buildSearchWhereEscaped($request, $columns));
+    }
+
+    public function testASearchForZeroFindsTheRowsHoldingIt(): void
+    {
+        self::assertSame([5], $this->found($this->common()->multipleColumnSearch('0', self::COLUMNS)));
+        self::assertSame([5], $this->found($this->common()->multipleColumnSearch('james 0', self::COLUMNS, true)));
+        self::assertSame([5], $this->foundBound(DataTableUtility::buildSearchWhere(['sSearch' => '0'], self::COLUMNS)));
+        self::assertSame(
+            [5],
+            $this->found(DataTableUtility::buildSearchWhereEscaped(['sSearch' => '0'], self::COLUMNS))
+        );
+
+        $columnSearch = ['bSearchable_1' => 'true', 'sSearch_1' => '0'];
+        self::assertSame([5], $this->foundBound(DataTableUtility::buildSearchWhere($columnSearch, self::COLUMNS)));
+    }
+
+    public function testABlankSearchBuildsNoClause(): void
+    {
+        self::assertNull($this->common()->multipleColumnSearch('   ', self::COLUMNS, true));
+        self::assertNull(DataTableUtility::buildSearchWhere(['sSearch' => ' '], self::COLUMNS));
+        $blankColumn = ['bSearchable_0' => 'true', 'sSearch_0' => ' '];
+        self::assertNull(DataTableUtility::buildSearchWhere($blankColumn, self::COLUMNS));
     }
 
     public function testASearchWritesNothingToTheFileCache(): void
