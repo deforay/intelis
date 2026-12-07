@@ -24,7 +24,7 @@ final class DataTableUtility
         $params = [];
 
         $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
-        if ($searchText !== '' && $searchText !== '0') {
+        if ($searchText !== '') {
             $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
 
             foreach ($terms as $term) {
@@ -46,7 +46,7 @@ final class DataTableUtility
             if (
                 isset($request[$searchableKey], $request[$searchKey]) &&
                 $request[$searchableKey] == 'true' &&
-                $request[$searchKey] !== ''
+                trim((string) $request[$searchKey]) !== ''
             ) {
                 $clauses[] = "$column LIKE ?";
                 $params[] = '%' . $request[$searchKey] . '%';
@@ -75,7 +75,7 @@ final class DataTableUtility
         $clauses = [];
 
         $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
-        if ($searchText !== '' && $searchText !== '0') {
+        if ($searchText !== '') {
             $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
 
             foreach ($terms as $term) {
@@ -95,7 +95,7 @@ final class DataTableUtility
             if (
                 isset($request[$searchableKey], $request[$searchKey]) &&
                 $request[$searchableKey] == 'true' &&
-                $request[$searchKey] !== ''
+                trim((string) $request[$searchKey]) !== ''
             ) {
                 $escaped = $db->escape((string) $request[$searchKey]);
                 $clauses[] = "$column LIKE '%$escaped%'";

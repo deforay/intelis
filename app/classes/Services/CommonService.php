@@ -2045,14 +2045,14 @@ final class CommonService
     {
         $searchText = trim((string) $searchText);
         $columns = array_filter((array) $allColumns, static fn($column): bool => !empty($column));
-        if ($searchText === '' || $searchText === '0' || $columns === []) {
+        if ($searchText === '' || $columns === []) {
             return null;
         }
 
         $terms = $splitSearch ? preg_split('/\s+/', $searchText) : [$searchText];
         $groups = [];
         foreach ($terms as $term) {
-            if (empty($term)) {
+            if ($term === '') {
                 continue;
             }
             $escaped = $this->db->escape($term);
