@@ -537,6 +537,72 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame('sent', self::row('form_covid19', 'covid19_id', $id)['result_sent_to_source']);
     }
 
+    /** TB stamps the samples it returned, and only those. */
+    #[RunInSeparateProcess]
+    public function testTbFetchResultsWithMarkAsSentStampsOnlyReturnedSamples(): void
+    {
+        $mine = $this->seedTb('PT-1', 1);
+        $elsewhere = $this->seedTb('PT-2', 2, ['sample_code_key' => 2]);
+
+        $payload = $this->drive('/api/v1.1/tb/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => true,
+        ]);
+
+        self::assertSame('success', $payload['status']);
+        self::assertSame(['TB-PT-1'], array_column($payload['data'], 'sampleCode'));
+        $row = self::row('form_tb', 'tb_id', $mine);
+        self::assertNotNull($row['result_sent_to_source_datetime']);
+        self::assertNotNull($row['result_dispatched_datetime']);
+        self::assertNotNull($row['result_pulled_via_api_datetime']);
+        $untouched = self::row('form_tb', 'tb_id', $elsewhere);
+        self::assertNull($untouched['result_sent_to_source_datetime']);
+        self::assertNull($untouched['result_dispatched_datetime']);
+        self::assertNull($untouched['result_pulled_via_api_datetime']);
+    }
+
+    /** Custom Tests stamp the samples they returned, and only those. */
+    #[RunInSeparateProcess]
+    public function testGenericFetchResultsWithMarkAsSentStampsOnlyReturnedSamples(): void
+    {
+        $mine = $this->seedGeneric('PT-1', 1);
+        $elsewhere = $this->seedGeneric('PT-2', 2);
+
+        $payload = $this->drive('/api/v1.1/generic-tests/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => true,
+        ]);
+
+        self::assertSame('success', $payload['status']);
+        self::assertSame(['GEN-PT-1'], array_column($payload['data'], 'sampleCode'));
+        $row = self::row('form_generic', 'sample_id', $mine);
+        self::assertNotNull($row['result_sent_to_source_datetime']);
+        self::assertNotNull($row['result_dispatched_datetime']);
+        self::assertNotNull($row['result_pulled_via_api_datetime']);
+        $untouched = self::row('form_generic', 'sample_id', $elsewhere);
+        self::assertNull($untouched['result_sent_to_source_datetime']);
+        self::assertNull($untouched['result_dispatched_datetime']);
+        self::assertNull($untouched['result_pulled_via_api_datetime']);
+    }
+
+    /**
+     * Each stamp is set once: a sample fetched again keeps the time of its first
+     * fetch. Other systems read this column.
+     */
+    #[RunInSeparateProcess]
+    public function testVlFetchResultsKeepsTheFirstPulledViaApiTime(): void
+    {
+        $id = $this->seedVl('ART-1', 1, ['result_pulled_via_api_datetime' => '2020-01-01 00:00:00']);
+
+        $payload = $this->drive('/api/v1.1/vl/fetch-results.php', [
+            'sampleCode' => [], 'sampleCollectionDate' => [], 'sampleStatus' => [], 'markAsSent' => true,
+        ]);
+
+        self::assertSame('success', $payload['status']);
+        self::assertSame(['VL-ART-1'], array_column($payload['data'], 'sampleCode'));
+        $row = self::row('form_vl', 'vl_sample_id', $id);
+        self::assertSame('2020-01-01 00:00:00', $row['result_pulled_via_api_datetime']);
+        self::assertNotNull($row['result_dispatched_datetime']);
+    }
+
     /**
      * The web form stores a lab's "< 40" as "&lt; 40". An API client gets the
      * text the lab typed, not the stored entity.
