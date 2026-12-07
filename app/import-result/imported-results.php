@@ -1227,6 +1227,9 @@ foreach ($rejectionTypeResult as $type) {
 						$("#checkedTests").val('');
 						$("#checkedTestsIdValue").val('');
 						$("#comments").val('');
+					}).fail(function (xhr) {
+						$.unblockUI();
+						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 					});
 
 			} else {
@@ -1260,6 +1263,9 @@ foreach ($rejectionTypeResult as $type) {
 						selectedTestsId = [];
 						$("#checkedTests").val('');
 						$(".countChecksPending").html(0);
+					}).fail(function (xhr) {
+						$.unblockUI();
+						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 					});
 				$.unblockUI();
 			} else {
@@ -1424,6 +1430,9 @@ foreach ($rejectionTypeResult as $type) {
 					if (data && data.message) {
 						alert(data.message);
 					}
+				}).fail(function (xhr) {
+					$.unblockUI();
+					alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 				});
 
 		} else {

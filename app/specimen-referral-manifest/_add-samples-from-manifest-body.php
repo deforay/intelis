@@ -240,6 +240,9 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 				$('.activateSample').hide();
 				oTable.fnDraw();
 				$.unblockUI();
+			}).fail(function (xhr) {
+				$.unblockUI();
+				alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 			});
 	}
 </script>

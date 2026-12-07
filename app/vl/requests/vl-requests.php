@@ -1384,6 +1384,9 @@ function fnShowHide(iCol) {
 							oTable.fnDraw();
 							alert("<?php echo _translate("Updated successfully."); ?>");
 						}
+					}).fail(function (xhr) {
+						$.unblockUI();
+						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
 					});
 			}
 		} else {
