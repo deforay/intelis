@@ -181,8 +181,6 @@ try {
           $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
      }
 
-     $_SESSION['cd4ResultQuery'] = $sQuery;
-
      if (!empty($sOrder) && $sOrder !== '') {
           $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
           $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
@@ -193,8 +191,6 @@ try {
      }
 
      [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-     $_SESSION['cd4ResultQueryCount'] = $resultCount;
 
 
      $output = [
