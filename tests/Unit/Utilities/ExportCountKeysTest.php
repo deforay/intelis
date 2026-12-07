@@ -30,7 +30,6 @@ final class ExportCountKeysTest extends TestCase
      */
     private const KNOWN_SHARED = [
         'covid19RequestSearchResultQuery',
-        'eidRequestSearchResultQuery',
         'genericRequestQuery',
         'hepatitisRequestSearchResultQuery',
         'tbRequestSearchResultQuery',

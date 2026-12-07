@@ -181,7 +181,6 @@ try {
         $sOrder = preg_replace('/\s+/', ' ', $sOrder);
         $sQuery = $sQuery . " ORDER BY " . $sOrder;
     }
-    $_SESSION['eidRequestSearchResultQuery'] = $sQuery;
     if (isset($sLimit) && isset($sOffset)) {
         $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
     }
@@ -193,7 +192,6 @@ try {
     $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
 
 
-    $_SESSION['eidRequestSearchResultQueryCount'] = $iTotal;
 
     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
     $editRequest = false;
