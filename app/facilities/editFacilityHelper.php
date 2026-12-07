@@ -247,7 +247,8 @@ try {
 				}
 			}
 			$reportFormatJson = JsonUtility::jsonToSetString(json_encode($fileResponse), 'report_format');
-			$db->where('facility_id', $facilityId);
+			$db->reset();
+			$db->whereEq('facility_id', $facilityId);
 			$db->update('facility_details', ['report_format' => $db->func($reportFormatJson)]);
 		}
 
@@ -265,13 +266,14 @@ try {
 			if (!empty($_POST['testType'])) {
 
 				if (isset($_POST['facilityType']) && $_POST['facilityType'] == 1) {
-					$db->where('facility_id', $facilityId);
-					$delId = $db->delete($healthFacilityTable);
+					$db->reset();
+					$db->whereEq('facility_id', $facilityId);
+					$db->delete($healthFacilityTable);
 				}
 				if (isset($_POST['facilityType']) && $_POST['facilityType'] == 2) {
-
-					$db->where('facility_id', $facilityId);
-					$delId = $db->delete($testingLabsTable);
+					$db->reset();
+					$db->whereEq('facility_id', $facilityId);
+					$db->delete($testingLabsTable);
 				}
 				$tid = $hid = 0;
 				foreach ($_POST['testType'] as $testType) {
@@ -369,8 +371,9 @@ try {
 			$data['facility_logo'] = $imageName;
 		}
 
-		$db->where('facility_id', $facilityId);
-		$id = $db->update('facility_details', $data);
+		$db->reset();
+		$db->whereEq('facility_id', $facilityId);
+		$db->update('facility_details', $data);
 
 		if ($data['facility_type'] == 2) {
 			$facilityInfo = $facilityService->getFacilityById($facilityId);
