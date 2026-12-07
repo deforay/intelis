@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Utilities\DataTableUtility;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -73,6 +74,24 @@ final class DataTableSearchTest extends TestCase
         self::assertSame([1, 2], $this->found($this->common()->multipleColumnSearch('john', self::COLUMNS)));
     }
 
+    public function testAColumnSearchAfterAnEmptyColumnSearchesItsOwnColumn(): void
+    {
+        $columns = ['first_name', '', 'last_name'];
+        $request = ['bSearchable_2' => 'true', 'sSearch_2' => 'Smith'];
+
+        self::assertSame([1, 3], $this->foundBound(DataTableUtility::buildSearchWhere($request, $columns)));
+        self::assertSame([1, 3], $this->found(DataTableUtility::buildSearchWhereEscaped($request, $columns)));
+    }
+
+    public function testASearchOnAnEmptyColumnSearchesNothing(): void
+    {
+        $columns = ['first_name', '', 'last_name'];
+        $request = ['bSearchable_1' => 'true', 'sSearch_1' => 'Smith'];
+
+        self::assertNull(DataTableUtility::buildSearchWhere($request, $columns));
+        self::assertNull(DataTableUtility::buildSearchWhereEscaped($request, $columns));
+    }
+
     private function common(): CommonService
     {
         return ContainerRegistry::get(CommonService::class);
@@ -83,6 +102,17 @@ final class DataTableSearchTest extends TestCase
     {
         self::assertNotNull($clause, 'the search built no clause');
         $rows = LegacyAppHarness::db()->rawQuery("SELECT id FROM people WHERE $clause ORDER BY id");
+        return array_map(intval(...), array_column($rows, 'id'));
+    }
+
+    /**
+     * @param array{0: string, 1: array<mixed>}|null $where a clause and its bound values
+     * @return list<int>
+     */
+    private function foundBound(?array $where): array
+    {
+        self::assertNotNull($where, 'the search built no clause');
+        $rows = LegacyAppHarness::db()->rawQuery("SELECT id FROM people WHERE {$where[0]} ORDER BY id", $where[1]);
         return array_map(intval(...), array_column($rows, 'id'));
     }
 }
