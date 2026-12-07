@@ -23,9 +23,51 @@ use RecursiveIteratorIterator;
  */
 final class ExportCountKeysTest extends TestCase
 {
+    /**
+     * Keys that more than one listing in the same module still writes, so the
+     * export runs whichever listing was opened last. Remove a key once its module
+     * is fixed; testKnownSharedKeysAreStillShared fails until you do.
+     */
+    private const KNOWN_SHARED = [
+        'cd4ResultQuery',
+        'covid19RequestSearchResultQuery',
+        'eidRequestSearchResultQuery',
+        'genericRequestQuery',
+        'hepatitisRequestSearchResultQuery',
+        'tbRequestSearchResultQuery',
+        'tbResultQuery',
+    ];
+
+    /** @var array<string, string>|null app-relative path => source */
+    private static ?array $sources = null;
+
     private static function appPath(): string
     {
         return dirname(__DIR__, 3) . '/app';
+    }
+
+    /** @return list<string> app-relative paths of the files that assign $_SESSION[$key] */
+    private static function writersOf(string $key): array
+    {
+        if (self::$sources === null) {
+            self::$sources = [];
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::appPath()));
+            foreach ($files as $file) {
+                if ($file->getExtension() === 'php') {
+                    $relative = substr($file->getPathname(), strlen(self::appPath()) + 1);
+                    self::$sources[$relative] = (string) file_get_contents($file->getPathname());
+                }
+            }
+            ksort(self::$sources);
+        }
+
+        $writers = [];
+        foreach (self::$sources as $relative => $source) {
+            if (preg_match('/\$_SESSION\[\'' . preg_quote($key, '/') . '\'\]\s*=/', $source)) {
+                $writers[] = $relative;
+            }
+        }
+        return $writers;
     }
 
     /** @return array<string, array{string, string}> export file => [file, count key] */
@@ -86,7 +128,8 @@ final class ExportCountKeysTest extends TestCase
             if (!preg_match('/queueRequested\(__FILE__[^)]*\)/', $source, $call)) {
                 continue;
             }
-            preg_match_all("/'([A-Za-z0-9_]+)'/", $call[0], $keys);
+            // A string passed to a nested call, like sessionKey('vl'), is not a key.
+            preg_match_all("/(?<!\\w\\()'([A-Za-z0-9_]+)'/", $call[0], $keys);
             foreach ($keys[1] as $key) {
                 $relative = substr($file->getPathname(), strlen(self::appPath()) + 1);
                 $cases["$relative reads $key"] = [$file->getPathname(), $key];
@@ -118,6 +161,57 @@ final class ExportCountKeysTest extends TestCase
             [],
             $elsewhere,
             basename($export) . " reads \$_SESSION['$key'], which another module's listing also writes"
+        );
+    }
+
+    /**
+     * Two listings in one module that write the same key: the export runs whichever
+     * was opened last, in any tab. Enter Results and Print Results once both wrote
+     * vlResultQuery, so VL Export Results exported their rows instead of its own.
+     * The listing's row count, under the key plus "Count", must come from the same file.
+     */
+    #[DataProvider('exportsReadingAKey')]
+    public function testOnlyOneFileWritesTheKey(string $export, string $key): void
+    {
+        if (in_array($key, self::KNOWN_SHARED, true)) {
+            $this->markTestSkipped("$key is in KNOWN_SHARED");
+        }
+
+        $writers = self::writersOf($key);
+        $this->assertCount(
+            1,
+            $writers,
+            basename($export) . " reads \$_SESSION['$key'], which must be written by exactly one file; found: "
+                . ($writers === [] ? 'none' : implode(', ', $writers))
+        );
+
+        $countWriters = self::writersOf($key . 'Count');
+        if ($countWriters !== []) {
+            $this->assertSame(
+                $writers,
+                $countWriters,
+                "\$_SESSION['{$key}Count'] must be written only by the file that writes \$_SESSION['$key']"
+            );
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function knownSharedKeys(): array
+    {
+        $cases = [];
+        foreach (self::KNOWN_SHARED as $key) {
+            $cases[$key] = [$key];
+        }
+        return $cases;
+    }
+
+    #[DataProvider('knownSharedKeys')]
+    public function testKnownSharedKeysAreStillShared(string $key): void
+    {
+        $this->assertGreaterThan(
+            1,
+            count(self::writersOf($key)),
+            "Only one file writes \$_SESSION['$key'] now: remove it from KNOWN_SHARED"
         );
     }
 }

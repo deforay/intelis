@@ -218,8 +218,6 @@ try {
           $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
      }
 
-     $_SESSION['vlResultQuery'] = $sQuery;
-
      if (!empty($sOrder) && $sOrder !== '') {
           $sOrder = preg_replace('/\s+/', ' ', $sOrder);
           $sQuery = "$sQuery ORDER BY $sOrder";
@@ -230,8 +228,6 @@ try {
      }
 
      [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-     $_SESSION['vlResultQueryCount'] = $resultCount;
 
      $output = [
           "sEcho" => (int) $_POST['sEcho'],
