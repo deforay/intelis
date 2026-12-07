@@ -119,7 +119,11 @@ final class GlobalConfigSaveTest extends TestCase
      */
     private function save(array $post): void
     {
-        LegacyAppHarness::withSession(['userId' => 'saver']);
+        // The page privilege the helper checks (_requirePrivilege)
+        LegacyAppHarness::withSession([
+            'userId' => 'saver',
+            'privileges' => ['/global-config/editGlobalConfig.php' => '/global-config/editGlobalConfig.php'],
+        ]);
         $request = LegacyAppHarness::withPost($post, '/global-config/globalConfigHelper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $handler->handle($request);

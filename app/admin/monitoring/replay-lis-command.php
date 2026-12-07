@@ -14,6 +14,10 @@ use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\LabCapabilityService;
 
+// Every signed-in user can reach this file without the page privilege, so
+// it checks the privilege of the page that calls it.
+_requirePrivilege('/admin/monitoring/lis-command-history.php');
+
 header('Content-Type: application/json');
 
 /** @var DatabaseService $db */

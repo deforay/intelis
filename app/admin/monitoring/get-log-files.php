@@ -4,6 +4,10 @@ use App\Utilities\LogLevelUtility;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 
+// Every signed-in user can reach this file without the page privilege, so
+// it checks the privilege of the page that calls it.
+_requirePrivilege('/admin/monitoring/log-files.php');
+
 // Fast Log Reader Class for Performance
 class FastLogReader
 {

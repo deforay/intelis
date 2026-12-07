@@ -15,6 +15,10 @@ use App\Registries\ContainerRegistry;
 use App\Utilities\ImageResizeUtility;
 use Psr\Http\Message\ServerRequestInterface;
 
+// Every signed-in user can reach this file without the page privilege, so
+// it checks the privilege of the page that posts to it.
+_requirePrivilege('/global-config/editGlobalConfig.php');
+
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
