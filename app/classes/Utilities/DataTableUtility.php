@@ -49,7 +49,7 @@ final class DataTableUtility
                 trim((string) $request[$searchKey]) !== ''
             ) {
                 $clauses[] = "$column LIKE ?";
-                $params[] = '%' . $request[$searchKey] . '%';
+                $params[] = '%' . DatabaseService::likeLiteral(trim((string) $request[$searchKey])) . '%';
             }
         }
 
@@ -83,7 +83,7 @@ final class DataTableUtility
                 if ($term === '') {
                     continue;
                 }
-                $clauses[] = self::buildLikeExpressionEscaped($columns, $db->escape($term));
+                $clauses[] = self::buildLikeExpressionEscaped($columns, $db->escapeLike($term));
             }
         }
 
@@ -97,7 +97,7 @@ final class DataTableUtility
                 $request[$searchableKey] == 'true' &&
                 trim((string) $request[$searchKey]) !== ''
             ) {
-                $escaped = $db->escape((string) $request[$searchKey]);
+                $escaped = $db->escapeLike(trim((string) $request[$searchKey]));
                 $clauses[] = "$column LIKE '%$escaped%'";
             }
         }
@@ -179,7 +179,7 @@ final class DataTableUtility
 
         foreach ($columns as $column) {
             $parts[] = "$column LIKE ?";
-            $params[] = '%' . $term . '%';
+            $params[] = '%' . DatabaseService::likeLiteral($term) . '%';
         }
 
         return ['(' . implode(' OR ', $parts) . ')', $params];

@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Utilities\DataTableUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -43,6 +44,12 @@ final class DataTableSearchTest extends TestCase
             4 => ['Mary', 'Jones'],
             5 => ['James', 'Bond 007'],
             6 => ['James', 'Brown'],
+            7 => ['Lab', '50%'],
+            8 => ['Lab', '500'],
+            9 => ['Path', 'a\\b'],
+            10 => ['Path', 'ab'],
+            11 => ["O'Brien", 'x_y'],
+            12 => ['Under', 'xzy'],
         ];
         foreach ($people as $id => [$first, $last]) {
             $db->insert('people', ['id' => $id, 'first_name' => $first, 'last_name' => $last]);
@@ -96,16 +103,18 @@ final class DataTableSearchTest extends TestCase
 
     public function testASearchForZeroFindsTheRowsHoldingIt(): void
     {
-        self::assertSame([5], $this->found($this->common()->multipleColumnSearch('0', self::COLUMNS)));
+        self::assertSame([5, 7, 8], $this->found($this->common()->multipleColumnSearch('0', self::COLUMNS)));
         self::assertSame([5], $this->found($this->common()->multipleColumnSearch('james 0', self::COLUMNS, true)));
-        self::assertSame([5], $this->foundBound(DataTableUtility::buildSearchWhere(['sSearch' => '0'], self::COLUMNS)));
+        $zero = DataTableUtility::buildSearchWhere(['sSearch' => '0'], self::COLUMNS);
+        self::assertSame([5, 7, 8], $this->foundBound($zero));
         self::assertSame(
-            [5],
+            [5, 7, 8],
             $this->found(DataTableUtility::buildSearchWhereEscaped(['sSearch' => '0'], self::COLUMNS))
         );
 
         $columnSearch = ['bSearchable_1' => 'true', 'sSearch_1' => '0'];
-        self::assertSame([5], $this->foundBound(DataTableUtility::buildSearchWhere($columnSearch, self::COLUMNS)));
+        $zeroColumn = DataTableUtility::buildSearchWhere($columnSearch, self::COLUMNS);
+        self::assertSame([5, 7, 8], $this->foundBound($zeroColumn));
     }
 
     public function testABlankSearchBuildsNoClause(): void
@@ -114,6 +123,34 @@ final class DataTableSearchTest extends TestCase
         self::assertNull(DataTableUtility::buildSearchWhere(['sSearch' => ' '], self::COLUMNS));
         $blankColumn = ['bSearchable_0' => 'true', 'sSearch_0' => ' '];
         self::assertNull(DataTableUtility::buildSearchWhere($blankColumn, self::COLUMNS));
+    }
+
+    /** @return array<string, array{string, int, list<int>}> the search, the column holding it, the rows */
+    public static function literalSearches(): array
+    {
+        return [
+            'a percent sign' => ['50%', 1, [7]],
+            'an underscore' => ['x_y', 1, [11]],
+            'a backslash' => ['a\\b', 1, [9]],
+            'a quote' => ["O'Brien", 0, [11]],
+        ];
+    }
+
+    /** @param list<int> $expected */
+    #[DataProvider('literalSearches')]
+    public function testSearchCharactersMatchThemselves(string $search, int $column, array $expected): void
+    {
+        $request = ['sSearch' => $search];
+        self::assertSame($expected, $this->found($this->common()->multipleColumnSearch($search, self::COLUMNS)));
+        self::assertSame($expected, $this->found($this->common()->multipleColumnSearch($search, self::COLUMNS, true)));
+        self::assertSame($expected, $this->foundBound(DataTableUtility::buildSearchWhere($request, self::COLUMNS)));
+        self::assertSame($expected, $this->found(DataTableUtility::buildSearchWhereEscaped($request, self::COLUMNS)));
+
+        $columnSearch = ["bSearchable_$column" => 'true', "sSearch_$column" => $search];
+        $bound = DataTableUtility::buildSearchWhere($columnSearch, self::COLUMNS);
+        self::assertSame($expected, $this->foundBound($bound));
+        $escaped = DataTableUtility::buildSearchWhereEscaped($columnSearch, self::COLUMNS);
+        self::assertSame($expected, $this->found($escaped));
     }
 
     public function testASearchWritesNothingToTheFileCache(): void

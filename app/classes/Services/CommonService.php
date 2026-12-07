@@ -2055,7 +2055,7 @@ final class CommonService
             if ($term === '') {
                 continue;
             }
-            $escaped = $this->db->escape($term);
+            $escaped = $this->db->escapeLike($term);
             $likes = array_map(static fn($column): string => "$column LIKE '%$escaped%'", $columns);
             $groups[] = ' (' . implode(' OR ', $likes) . ') ';
         }

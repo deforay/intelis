@@ -116,12 +116,24 @@ final class DatabaseService extends MysqliDb
     }
 
     /**
-     * Escapes a value destined for a LIKE pattern. escape() alone leaves % and _
-     * live, so user input could silently widen the match to everything.
+     * A value as literal text inside a LIKE pattern: \, % and _ get the LIKE
+     * escape character (\) in front. Use it for a bound value. For a value
+     * written into the SQL, use escapeLike().
+     */
+    public static function likeLiteral(mixed $value): string
+    {
+        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string) $value);
+    }
+
+    /**
+     * Escapes a value destined for a LIKE pattern written into the SQL. escape()
+     * alone leaves % and _ live, so user input could silently widen the match to
+     * everything. The LIKE escapes go in first, so escape() doubles their
+     * backslashes and a search for a backslash still finds one.
      */
     public function escapeLike(mixed $value): string
     {
-        return str_replace(['%', '_'], ['\\%', '\\_'], (string) $this->escape((string) $value));
+        return (string) $this->escape(self::likeLiteral($value));
     }
 
     /**
