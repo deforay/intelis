@@ -2043,53 +2043,49 @@ final class CommonService
      */
     public function multipleColumnSearch(?string $searchText, ?array $allColumns, bool $splitSearch = false): ?string
     {
-        return MemoUtility::remember(function () use ($searchText, $allColumns, $splitSearch): ?string {
-            $searchText = trim((string) $searchText);
-            $columns = array_filter((array) $allColumns, static fn($column): bool => !empty($column));
-            if ($searchText === '' || $searchText === '0' || $columns === []) {
-                return null;
-            }
+        $searchText = trim((string) $searchText);
+        $columns = array_filter((array) $allColumns, static fn($column): bool => !empty($column));
+        if ($searchText === '' || $searchText === '0' || $columns === []) {
+            return null;
+        }
 
-            $terms = $splitSearch ? preg_split('/\s+/', $searchText) : [$searchText];
-            $groups = [];
-            foreach ($terms as $term) {
-                if (empty($term)) {
-                    continue;
-                }
-                $escaped = $this->db->escape($term);
-                $likes = array_map(static fn($column): string => "$column LIKE '%$escaped%'", $columns);
-                $groups[] = ' (' . implode(' OR ', $likes) . ') ';
+        $terms = $splitSearch ? preg_split('/\s+/', $searchText) : [$searchText];
+        $groups = [];
+        foreach ($terms as $term) {
+            if (empty($term)) {
+                continue;
             }
+            $escaped = $this->db->escape($term);
+            $likes = array_map(static fn($column): string => "$column LIKE '%$escaped%'", $columns);
+            $groups[] = ' (' . implode(' OR ', $likes) . ') ';
+        }
 
-            return $groups === [] ? null : implode(' AND ', $groups);
-        });
+        return $groups === [] ? null : implode(' AND ', $groups);
     }
 
 
     public function generateDataTablesSorting($postData, $orderColumns): mixed
     {
-        return MemoUtility::remember(function () use ($postData, $orderColumns): string|array|null {
-            $sOrder = null;
-            if (isset($postData['iSortCol_0'])) {
-                for ($i = 0; $i < (int) $postData['iSortingCols']; $i++) {
-                    $column = $orderColumns[(int) $postData['iSortCol_' . $i]] ?? null;
-                    if ($column === null) {
-                        continue;
-                    }
-                    if ($postData['bSortable_' . (int) $postData['iSortCol_' . $i]] == "true") {
-                        // The column is chosen from a caller-supplied whitelist, but the
-                        // direction arrives verbatim from the request and lands straight in
-                        // an ORDER BY, so anything other than asc or desc is discarded.
-                        $direction = strtolower(trim((string) ($postData['sSortDir_' . $i] ?? '')));
-                        $direction = $direction === 'desc' ? 'DESC' : 'ASC';
-                        $sOrder .= $column . " " . $direction . ", ";
-                    }
+        $sOrder = null;
+        if (isset($postData['iSortCol_0'])) {
+            for ($i = 0; $i < (int) $postData['iSortingCols']; $i++) {
+                $column = $orderColumns[(int) $postData['iSortCol_' . $i]] ?? null;
+                if ($column === null) {
+                    continue;
                 }
-                $sOrder = substr_replace((string) $sOrder, "", -2);
+                if ($postData['bSortable_' . (int) $postData['iSortCol_' . $i]] == "true") {
+                    // The column is chosen from a caller-supplied whitelist, but the
+                    // direction arrives verbatim from the request and lands straight in
+                    // an ORDER BY, so anything other than asc or desc is discarded.
+                    $direction = strtolower(trim((string) ($postData['sSortDir_' . $i] ?? '')));
+                    $direction = $direction === 'desc' ? 'DESC' : 'ASC';
+                    $sOrder .= $column . " " . $direction . ", ";
+                }
             }
+            $sOrder = substr_replace((string) $sOrder, "", -2);
+        }
 
-            return $sOrder;
-        });
+        return $sOrder;
     }
 
     public function generateSelectOptionsAPI($options): array
