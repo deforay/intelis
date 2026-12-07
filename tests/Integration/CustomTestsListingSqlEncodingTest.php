@@ -269,12 +269,12 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         ]));
     }
 
-            #[RunInSeparateProcess]
+    #[RunInSeparateProcess]
     public function testRequestListEditLinkOpensItsOwnSample(): void
     {
         $this->assertLinksOpenTheirOwnSample(
             '/generic-tests/requests/get-request-list.php',
-            ['childId' => 'CH-7', 'hidesrcofreq' => ''],
+            ['hidesrcofreq' => ''],
             '/generic-tests/requests/edit-request.php',
         );
     }
