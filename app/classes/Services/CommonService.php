@@ -2033,61 +2033,35 @@ final class CommonService
 
 
 
+    /**
+     * The WHERE fragment for a listing's search box, or null when there is
+     * nothing to search.
+     *
+     * Without $splitSearch the whole text must appear in one column. With it,
+     * every word must appear, each in any column: "john smith" finds John Smith
+     * and not every John or every Smith.
+     */
     public function multipleColumnSearch(?string $searchText, ?array $allColumns, bool $splitSearch = false): ?string
     {
         return MemoUtility::remember(function () use ($searchText, $allColumns, $splitSearch): ?string {
-
-            // Initialize the where clause array
-            $sWhere = [];
-
-            // Ensure the search text and columns are not empty
-            if ($searchText !== null && $searchText !== '' && $searchText !== '0' && ($allColumns !== null && $allColumns !== []) && is_array($allColumns)) {
-                // Trim the search text
-                $searchText = trim($searchText);
-
-                // Add the condition for the entire search string
-                $sWhereSub = [];
-                foreach ($allColumns as $column) {
-                    if (!empty($column)) {
-                        // Escape the entire search text to prevent SQL injection
-                        $escapedSearchText = $this->db->escape($searchText);
-                        // Add the search condition for the current column
-                        $sWhereSub[] = "$column LIKE '%$escapedSearchText%'";
-                    }
-                }
-                if ($sWhereSub !== []) {
-                    $sWhere[] = " (" . implode(' OR ', $sWhereSub) . ") ";
-                }
-
-                if ($splitSearch) {
-                    // Split the search query into separate words
-                    $searchArray = array_filter(explode(" ", $searchText));
-
-                    // Loop through each search word
-                    foreach ($searchArray as $search) {
-                        if (!empty($search)) {
-                            // Initialize sub where clause array
-                            $sWhereSub = [];
-
-                            // Loop through each column to generate search conditions for each word
-                            foreach ($allColumns as $column) {
-                                if (!empty($column)) {
-                                    // Escape the search term to prevent SQL injection
-                                    $escapedSearch = $this->db->escape($search);
-                                    // Add the search condition for the current column
-                                    $sWhereSub[] = "$column LIKE '%$escapedSearch%'";
-                                }
-                            }
-                            if ($sWhereSub !== []) {
-                                $sWhere[] = " (" . implode(' OR ', $sWhereSub) . ") ";
-                            }
-                        }
-                    }
-                }
+            $searchText = trim((string) $searchText);
+            $columns = array_filter((array) $allColumns, static fn($column): bool => !empty($column));
+            if ($searchText === '' || $searchText === '0' || $columns === []) {
+                return null;
             }
 
-            // Combine all where clauses into a single SQL string
-            return $sWhere === [] ? null : implode(' OR ', $sWhere);
+            $terms = $splitSearch ? preg_split('/\s+/', $searchText) : [$searchText];
+            $groups = [];
+            foreach ($terms as $term) {
+                if (empty($term)) {
+                    continue;
+                }
+                $escaped = $this->db->escape($term);
+                $likes = array_map(static fn($column): string => "$column LIKE '%$escaped%'", $columns);
+                $groups[] = ' (' . implode(' OR ', $likes) . ') ';
+            }
+
+            return $groups === [] ? null : implode(' AND ', $groups);
         });
     }
 
