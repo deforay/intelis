@@ -2,7 +2,6 @@
 
 namespace App\Utilities;
 
-use App\Utilities\MemoUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -16,47 +15,45 @@ final class DataTableUtility
      */
     public static function buildSearchWhere(array $request, array $columns, bool $split = true): ?array
     {
-        return MemoUtility::remember(function () use ($request, $columns, $split): ?array {
-            $columns = self::normalizeColumns($columns);
-            if ($columns === []) {
-                return null;
-            }
+        $columns = self::normalizeColumns($columns);
+        if ($columns === []) {
+            return null;
+        }
 
-            $clauses = [];
-            $params = [];
+        $clauses = [];
+        $params = [];
 
-            $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
-            if ($searchText !== '' && $searchText !== '0') {
-                $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
+        $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
+        if ($searchText !== '' && $searchText !== '0') {
+            $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
 
-                foreach ($terms as $term) {
-                    $term = trim((string) $term);
-                    if ($term === '') {
-                        continue;
-                    }
-                    [$expr, $exprParams] = self::buildLikeExpression($columns, $term);
-                    $clauses[] = $expr;
-                    $params = array_merge($params, $exprParams);
+            foreach ($terms as $term) {
+                $term = trim((string) $term);
+                if ($term === '') {
+                    continue;
                 }
+                [$expr, $exprParams] = self::buildLikeExpression($columns, $term);
+                $clauses[] = $expr;
+                $params = array_merge($params, $exprParams);
             }
+        }
 
-            // Per-column search
-            foreach ($columns as $i => $column) {
-                $searchKey = 'sSearch_' . $i;
-                $searchableKey = 'bSearchable_' . $i;
+        // Per-column search
+        foreach ($columns as $i => $column) {
+            $searchKey = 'sSearch_' . $i;
+            $searchableKey = 'bSearchable_' . $i;
 
-                if (
-                    isset($request[$searchableKey], $request[$searchKey]) &&
-                    $request[$searchableKey] == 'true' &&
-                    $request[$searchKey] !== ''
-                ) {
-                    $clauses[] = "$column LIKE ?";
-                    $params[] = '%' . $request[$searchKey] . '%';
-                }
+            if (
+                isset($request[$searchableKey], $request[$searchKey]) &&
+                $request[$searchableKey] == 'true' &&
+                $request[$searchKey] !== ''
+            ) {
+                $clauses[] = "$column LIKE ?";
+                $params[] = '%' . $request[$searchKey] . '%';
             }
+        }
 
-            return $clauses === [] ? null : [implode(' AND ', $clauses), $params];
-        });
+        return $clauses === [] ? null : [implode(' AND ', $clauses), $params];
     }
 
     /**
@@ -67,47 +64,45 @@ final class DataTableUtility
      */
     public static function buildSearchWhereEscaped(array $request, array $columns, bool $split = true): ?string
     {
-        return MemoUtility::remember(function () use ($request, $columns, $split): ?string {
-            /** @var DatabaseService $db */
-            $db = ContainerRegistry::get(DatabaseService::class);
+        /** @var DatabaseService $db */
+        $db = ContainerRegistry::get(DatabaseService::class);
 
-            $columns = self::normalizeColumns($columns);
-            if ($columns === []) {
-                return null;
-            }
+        $columns = self::normalizeColumns($columns);
+        if ($columns === []) {
+            return null;
+        }
 
-            $clauses = [];
+        $clauses = [];
 
-            $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
-            if ($searchText !== '' && $searchText !== '0') {
-                $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
+        $searchText = isset($request['sSearch']) ? trim((string) $request['sSearch']) : '';
+        if ($searchText !== '' && $searchText !== '0') {
+            $terms = $split ? preg_split('/\s+/', $searchText) : [$searchText];
 
-                foreach ($terms as $term) {
-                    $term = trim((string) $term);
-                    if ($term === '') {
-                        continue;
-                    }
-                    $clauses[] = self::buildLikeExpressionEscaped($columns, $db->escape($term));
+            foreach ($terms as $term) {
+                $term = trim((string) $term);
+                if ($term === '') {
+                    continue;
                 }
+                $clauses[] = self::buildLikeExpressionEscaped($columns, $db->escape($term));
             }
+        }
 
-            // Per-column search
-            foreach ($columns as $i => $column) {
-                $searchKey = 'sSearch_' . $i;
-                $searchableKey = 'bSearchable_' . $i;
+        // Per-column search
+        foreach ($columns as $i => $column) {
+            $searchKey = 'sSearch_' . $i;
+            $searchableKey = 'bSearchable_' . $i;
 
-                if (
-                    isset($request[$searchableKey], $request[$searchKey]) &&
-                    $request[$searchableKey] == 'true' &&
-                    $request[$searchKey] !== ''
-                ) {
-                    $escaped = $db->escape((string) $request[$searchKey]);
-                    $clauses[] = "$column LIKE '%$escaped%'";
-                }
+            if (
+                isset($request[$searchableKey], $request[$searchKey]) &&
+                $request[$searchableKey] == 'true' &&
+                $request[$searchKey] !== ''
+            ) {
+                $escaped = $db->escape((string) $request[$searchKey]);
+                $clauses[] = "$column LIKE '%$escaped%'";
             }
+        }
 
-            return $clauses === [] ? null : implode(' AND ', $clauses);
-        });
+        return $clauses === [] ? null : implode(' AND ', $clauses);
     }
 
     /**
@@ -131,39 +126,37 @@ final class DataTableUtility
      */
     public static function buildOrder(array $request, array $orderColumns): ?string
     {
-        return MemoUtility::remember(function () use ($request, $orderColumns): ?string {
-            if (!isset($request['iSortCol_0'])) {
-                return null;
+        if (!isset($request['iSortCol_0'])) {
+            return null;
+        }
+
+        $order = [];
+        $sortingCols = isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0;
+
+        for ($i = 0; $i < $sortingCols; $i++) {
+            $sortIndexKey = 'iSortCol_' . $i;
+            if (!isset($request[$sortIndexKey])) {
+                continue;
             }
 
-            $order = [];
-            $sortingCols = isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0;
-
-            for ($i = 0; $i < $sortingCols; $i++) {
-                $sortIndexKey = 'iSortCol_' . $i;
-                if (!isset($request[$sortIndexKey])) {
-                    continue;
-                }
-
-                $columnIndex = (int) $request[$sortIndexKey];
-                if (!array_key_exists($columnIndex, $orderColumns)) {
-                    continue;
-                }
-
-                $sortableKey = 'bSortable_' . $columnIndex;
-                if (!isset($request[$sortableKey]) || $request[$sortableKey] != 'true') {
-                    continue;
-                }
-
-                $dirKey = 'sSortDir_' . $i;
-                $dir = isset($request[$dirKey]) ? strtoupper((string) $request[$dirKey]) : 'ASC';
-                $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
-
-                $order[] = $orderColumns[$columnIndex] . ' ' . $dir;
+            $columnIndex = (int) $request[$sortIndexKey];
+            if (!array_key_exists($columnIndex, $orderColumns)) {
+                continue;
             }
 
-            return $order === [] ? null : implode(', ', $order);
-        });
+            $sortableKey = 'bSortable_' . $columnIndex;
+            if (!isset($request[$sortableKey]) || $request[$sortableKey] != 'true') {
+                continue;
+            }
+
+            $dirKey = 'sSortDir_' . $i;
+            $dir = isset($request[$dirKey]) ? strtoupper((string) $request[$dirKey]) : 'ASC';
+            $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
+
+            $order[] = $orderColumns[$columnIndex] . ' ' . $dir;
+        }
+
+        return $order === [] ? null : implode(', ', $order);
     }
 
     /**

@@ -92,6 +92,22 @@ final class DataTableSearchTest extends TestCase
         self::assertNull(DataTableUtility::buildSearchWhereEscaped($request, $columns));
     }
 
+    public function testASearchWritesNothingToTheFileCache(): void
+    {
+        $before = $this->cacheFiles();
+        $request = [
+            'sSearch' => 'cache-probe',
+            'iSortCol_0' => '0', 'iSortingCols' => '1', 'bSortable_0' => 'true', 'sSortDir_0' => 'asc',
+        ];
+
+        $this->common()->multipleColumnSearch('cache-probe', self::COLUMNS, true);
+        DataTableUtility::buildSearchWhere($request, self::COLUMNS);
+        DataTableUtility::buildSearchWhereEscaped($request, self::COLUMNS);
+        DataTableUtility::buildOrder($request, self::COLUMNS);
+
+        self::assertSame($before, $this->cacheFiles());
+    }
+
     private function common(): CommonService
     {
         return ContainerRegistry::get(CommonService::class);
@@ -103,6 +119,22 @@ final class DataTableSearchTest extends TestCase
         self::assertNotNull($clause, 'the search built no clause');
         $rows = LegacyAppHarness::db()->rawQuery("SELECT id FROM people WHERE $clause ORDER BY id");
         return array_map(intval(...), array_column($rows, 'id'));
+    }
+
+    /** @return list<string> every file in the file cache */
+    private function cacheFiles(): array
+    {
+        $dir = CACHE_PATH . DIRECTORY_SEPARATOR . 'file_cache';
+        if (!is_dir($dir)) {
+            return [];
+        }
+        $files = [];
+        $entries = new \RecursiveDirectoryIterator($dir, \FilesystemIterator::SKIP_DOTS);
+        foreach (new \RecursiveIteratorIterator($entries) as $entry) {
+            $files[] = (string) $entry;
+        }
+        sort($files);
+        return $files;
     }
 
     /**
