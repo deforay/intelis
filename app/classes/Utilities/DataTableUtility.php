@@ -167,11 +167,13 @@ final class DataTableUtility
     }
 
     /**
-     * Normalize column list to prevent empty or invalid entries.
+     * The columns that hold a name, each kept at its position in the list. The
+     * request names a column search by position (sSearch_3), so renumbering
+     * after an empty column would apply that search to the next column.
      */
     private static function normalizeColumns(array $columns): array
     {
-        return array_values(array_filter($columns, static fn($c) => is_string($c) && trim($c) !== ''));
+        return array_filter($columns, static fn($c) => is_string($c) && trim($c) !== '');
     }
 
     /**
