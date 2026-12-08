@@ -46,7 +46,7 @@ try {
 		}
 		$existingDuplicate = $db->getOne('geographical_divisions', 'geo_id');
 		if (!empty($existingDuplicate)) {
-			$_SESSION['alertMsg'] = _translate("A geographical division with this name already exists under the selected parent. Please use a different name.");
+			$_SESSION['alertMsg'] = _translate("A geographical division with this name already exists under the selected parent. Enter a different name.");
 			if (!empty($geoId)) {
 				header("Location:edit-geographical-divisions.php?id=" . base64_encode((string) $geoId));
 			} else {
@@ -65,7 +65,7 @@ try {
 			} else {
 				$lastError = (string) $db->getLastError();
 				if (stripos($lastError, 'Duplicate entry') !== false) {
-					$_SESSION['alertMsg'] = _translate("A geographical division with this name and parent already exists. Please use a different name.");
+					$_SESSION['alertMsg'] = _translate("A geographical division with this name already exists under the selected parent. Enter a different name.");
 					header("Location:edit-geographical-divisions.php?id=" . base64_encode((string) $geoId));
 					exit;
 				}
@@ -81,7 +81,7 @@ try {
 			} else {
 				$lastError = (string) $db->getLastError();
 				if (stripos($lastError, 'Duplicate entry') !== false) {
-					$_SESSION['alertMsg'] = _translate("A geographical division with this name and parent already exists. Please use a different name.");
+					$_SESSION['alertMsg'] = _translate("A geographical division with this name already exists under the selected parent. Enter a different name.");
 					header("Location:add-geographical-divisions.php");
 					exit;
 				}

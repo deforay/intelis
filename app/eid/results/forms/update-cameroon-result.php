@@ -452,7 +452,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     <tr>
                                         <th scope="row"><label for=""><?= _translate('Lab Assigned Code'); ?> </label></th>
                                         <td>
-                                            <input type="text" class="form-control" id="labAssignedCode" name="labAssignedCode" placeholder="<?= _translate("Enter Lab Assigned Code"); ?>" title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?= _jsStringEscape("eid_id##" . $eidInfo['eid_id']); ?>','<?= _jsTranslate('This Lab Assigned Code that you entered already exists. Try another Lab Assigned Code', true); ?>',null)" style="width:100%;" />
+                                            <input type="text" class="form-control" id="labAssignedCode" name="labAssignedCode" placeholder="<?= _translate("Enter Lab Assigned Code"); ?>" title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?= _jsStringEscape("eid_id##" . $eidInfo['eid_id']); ?>','<?= _jsTranslate('This lab assigned code already exists. Enter a different code.'); ?>',null)" style="width:100%;" />
                                         </td>
                                     </tr>
                             </table>

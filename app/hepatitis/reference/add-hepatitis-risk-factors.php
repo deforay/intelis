@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="riskFactorName" class="col-lg-4 control-label"><?php echo _translate("Risk Factor Name"); ?><span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="riskFactorName" name="riskFactorName" placeholder="<?php echo _translate('Risk Factor Name'); ?>" title="<?php echo _translate('Please enter Risk Factor name'); ?>" onblur='checkNameValidation("r_hepatitis_risk_factors","riskfactor_name",this,null,"<?= _jsTranslate("The Risk Factor name that you entered already exists.Enter another name"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="riskFactorName" name="riskFactorName" placeholder="<?php echo _translate('Risk Factor Name'); ?>" title="<?php echo _translate('Please enter Risk Factor name'); ?>" onblur='checkNameValidation("r_hepatitis_risk_factors","riskfactor_name",this,null,"<?= _jsTranslate("This risk factor already exists. Enter a different risk factor."); ?>",null)' />
 									</div>
 								</div>
 							</div>

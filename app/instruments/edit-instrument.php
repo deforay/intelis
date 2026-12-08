@@ -183,7 +183,7 @@ $activeTests = TestsService::getActiveTests();
 											placeholder="<?php echo _translate('eg. Roche or Abbott'); ?>"
 											title="<?php echo _translate('Please enter instrument name'); ?>"
 											value="<?= _escapeRequestValue($sInfo['machine_name']); ?>"
-											onblur="checkNameValidation('instruments','machine_name',this,'<?= _jsStringEscape("instrument_id##" . $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists.Try another name'); ?>',null);" />
+											onblur="checkNameValidation('instruments','machine_name',this,'<?= _jsStringEscape("instrument_id##" . $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
 								</div>
 							</div>

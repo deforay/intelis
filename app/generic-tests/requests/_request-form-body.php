@@ -190,7 +190,7 @@ if ($general->hasNoAssignedLab()) {
                                                        placeholder="<?php echo _translate('Enter Sample ID'); ?>"
                                                        title="<?php echo _translate('Please enter sample id'); ?>"
                                                        style="width:100%;" readonly
-                                                       onblur="checkSampleNameValidation('form_generic','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'This sample number already exists.Try another number',null)" />
+                                                       onblur="checkSampleNameValidation('form_generic','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                              </div>
                                         </div>
                                         <div class="col-md-4">

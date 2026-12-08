@@ -220,7 +220,7 @@ try {
             $db->update("user_details", $data);
         } catch (Throwable $e) {
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
-                $_SESSION['alertMsg'] = _translate("A user with this full name, login ID or email already exists. Please use different details.");
+                $_SESSION['alertMsg'] = _translate("A user with this full name, login ID or email address already exists. Enter different details.");
             } else {
                 LoggerUtility::log("error", 'User update failed for user_id ' . $userId . ': ' . $e->getMessage(), [
                     'file' => $e->getFile(),

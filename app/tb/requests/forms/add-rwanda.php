@@ -162,7 +162,7 @@ if ($isLisInstance) {
                                                 value=""
                                                 placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
                                                 title="<?= _translate("Please enter Lab Assigned Code"); ?>"
-                                                onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, null, '<?= _jsTranslate("This Lab Assigned Code already exists. Enter another Lab Assigned Code.", true); ?>', null)" />
+                                                onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, null, '<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>', null)" />
                                         <?php } ?>
                                     </td>
                                     <td style="width: 33.33%;"></td>

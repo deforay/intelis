@@ -271,7 +271,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test Standard Name"); ?>'
 											title='<?php echo _translate("Please enter standard name"); ?>'
 											value="<?php echo $esc($prefillStandardName); ?>"
-											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name that you entered already exists.Try another name"); ?>',null)" />
+											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" name="testTypeId" id="testTypeId"
 											value="<?php echo base64_encode((string) $testTypeInfo['test_type_id']); ?>" />
 											<input type="hidden" name="testTypeUuid" id="testTypeUuid" value="<?php echo $esc($testTypeInfo['test_type_uuid'] ?? ''); ?>" />
@@ -290,7 +290,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test Generic Name"); ?>'
 											title='<?php echo _translate("Please enter the test generic name"); ?>'
 											value="<?php echo $esc($prefillGenericName); ?>"
-											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test generic name that you entered already exists.Try another name"); ?>',null)" />
+											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This generic name already exists. Enter a different name."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -307,7 +307,7 @@ $i = 1;
 											name="testShortCode"
 											placeholder='<?php echo _translate("Test Short Code"); ?>'
 											title='<?php echo _translate("Please enter short code"); ?>'
-											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test short code that you entered already exists.Try another code"); ?>',null)"
+											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This short code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillShortCode); ?>"
 											onchange="alphanumericValidation(this.value);" />
 									</div>
@@ -323,7 +323,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test LOINC Code"); ?>'
 											title='<?php echo _translate("Please enter test loinc code"); ?>'
 											value="<?php echo $esc($prefillLoincCode); ?>"
-											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test loinc code that you entered already exists.Try another code"); ?>',null)"
+											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This LOINC code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillLoincCode); ?>" />
 									</div>
 								</div>

@@ -90,7 +90,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <div class="col-lg-7">
                     <input type="text" class="form-control" id="facilityCode" name="facilityCode"
                       placeholder="Facility Code" title="Please enter facility code"
-                      onblur="checkNameValidation('facility_details','facility_code',this,null,'This code already exists.Try another code',null)" />
+                      onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                   </div>
                 </div>
               </div>
