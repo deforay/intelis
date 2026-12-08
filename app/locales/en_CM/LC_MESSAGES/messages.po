@@ -12058,7 +12058,7 @@ msgstr "Please enter Project"
 
 #: common/reference/add-funding-sources.php:35
 msgid "This funding source already exists. Enter a different funding source."
-msgstr ""
+msgstr "This project already exists. Enter a different project."
 
 #: common/reference/add-funding-sources.php:41
 msgid "Funding Source Status"
