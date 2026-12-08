@@ -45,7 +45,19 @@ $showAccess = $general->isSTSInstance();
     <div class="row">
       <div class="col-xs-12">
         <div class="box">
-          <div id="advanceFilter" class="collapse" style="margin-left:1%;margin-top:20px;width:98%;">
+
+          <div class="box-header with-border">
+
+            <?php if (_isAllowed("/users/addUser.php")) { ?>
+              <a href="addUser.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
+                <?php echo _translate("Add User"); ?></a>
+            <?php } ?>
+            <button class="btn btn-ghost btn-icon pull-right" data-toggle="collapse" data-target="#advanceFilter"
+              aria-expanded="false" aria-controls="advanceFilter">
+              <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>
+            </button>
+          </div>
+          <div id="advanceFilter" class="collapse" style="padding: 10px 10px 0; border-bottom: 1px solid #f4f4f4;">
             <table class="table" aria-describedby="table" aria-hidden="true">
               <tbody>
                 <tr>
@@ -69,24 +81,6 @@ $showAccess = $general->isSTSInstance();
                 </tr>
               </tbody>
             </table>
-          </div>
-        </div>
-      </div>
-      <div class="col-xs-12">
-
-
-        <div class="box">
-
-          <div class="box-header with-border">
-
-            <?php if (_isAllowed("/users/addUser.php")) { ?>
-              <a href="addUser.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
-                <?php echo _translate("Add User"); ?></a>
-            <?php } ?>
-            <button class="btn btn-ghost btn-icon pull-right" data-toggle="collapse" data-target="#advanceFilter"
-              aria-expanded="false" aria-controls="advanceFilter">
-              <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>
-            </button>
           </div>
 
           <!-- /.box-header -->
