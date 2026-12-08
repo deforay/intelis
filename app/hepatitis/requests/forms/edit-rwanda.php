@@ -95,7 +95,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     value="<?= _escapeRequestValue($hepatitisInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                     placeholder="Sample ID"
-                                                    title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
+                                                    title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
                                         <?php } ?>
@@ -361,7 +361,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     value="<?php echo DateUtility::humanReadableDateFormat($hepatitisInfo['sample_received_at_lab_datetime']) ?>"
                                                     type="text" class="labSecInput form-control" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Please enter sample receipt date" style="width:100%;" />
                                             </td>
                                             <th style="width:15%;"><label for="labId">Lab Name <span
@@ -381,7 +381,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     value="<?php echo DateUtility::humanReadableDateFormat($hepatitisInfo['sample_tested_datetime']) ?>"
                                                     type="text" class="labSecInput form-control" id="sampleTestedDateTime"
                                                     name="sampleTestedDateTime"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Please enter testing date" style="width:100%;" />
                                             </td>
                                             <th style="width:15%;" scope="row"><label for="vlTestingSite">VL Testing

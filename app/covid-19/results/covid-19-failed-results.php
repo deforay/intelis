@@ -80,7 +80,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Province/State"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Please select Province/State'); ?>">
+                                <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
                                     <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                 </select>
                             </td>
@@ -88,7 +88,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("District/County"); ?> :
                                 </strong></td>
                             <td>
-                                <select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Please select Province/State'); ?>" onchange="getByDistrict(this.value		)">
+                                <select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value		)">
                                 </select>
                             </td>
 
@@ -98,7 +98,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Facility Name"); ?> :
                                 </strong></td>
                             <td>
-                                <select class="form-control" id="facilityName" name="facilityName" multiple="multiple" title="<?php echo _translate('Please select facility name'); ?>" style="width:100%;">
+                                <select class="form-control" id="facilityName" name="facilityName" multiple="multiple" title="<?php echo _translate('Select facility name'); ?>" style="width:100%;">
                                     <?= $facilitiesDropdown; ?>
                                 </select>
                             </td>
@@ -106,7 +106,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Testing Lab"); ?> :
                                 </strong></td>
                             <td>
-                                <select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+                                <select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
                                     <?= $testingLabsDropdown; ?>
                                 </select>
                             </td>
@@ -114,7 +114,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Sample Type"); ?> :
                                 </strong></td>
                             <td>
-                                <select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Please select sample type'); ?>">
+                                <select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
                                     <option value="">
                                         <?php echo _translate("-- Select --"); ?>
                                     </option>
@@ -134,7 +134,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Result Status"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <select name="status[]" id="status" multiple="multiple" title="<?php echo _translate('Please choose Sample Status'); ?>">
+                                <select name="status[]" id="status" multiple="multiple" title="<?php echo _translate('Select Sample Status'); ?>">
                                     <option value="<?= SAMPLE_STATUS\TEST_FAILED; ?>" selected="selected"><?php echo _translate("Failed"); ?></option>
                                     <option value="<?= SAMPLE_STATUS\ON_HOLD; ?>" selected="selected"><?php echo _translate("Hold"); ?></option>
                                     <option value="<?= SAMPLE_STATUS\LOST_OR_MISSING; ?>"><?php echo _translate("Lost"); ?></option>

@@ -210,7 +210,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 								<td>
 									<select class="form-control select2-element" id="state"
 										onchange="getByProvince(this.value)" name="state"
-										title="<?php echo _translate('Please select Province/State'); ?>"
+										title="<?php echo _translate('Select Province/State'); ?>"
 										style="width:220px;">
 										<?= $general->generateSelectOptions($state, $_POST['state'] ?? '', _translate("-- Select --")); ?>
 									</select>
@@ -220,7 +220,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 									</strong></td>
 								<td>
 									<select class="form-control select2-element" id="district" name="district"
-										title="<?php echo _translate('Please select District/County'); ?>"
+										title="<?php echo _translate('Select District/County'); ?>"
 										onchange="getByDistrict(this.value)">
 									</select>
 								</td>
@@ -231,7 +231,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 									</strong></td>
 								<td>
 									<select class="form-control" id="facilityName" name="facilityName[]"
-										title="<?php echo _translate('Please select facility name'); ?>"
+										title="<?php echo _translate('Select facility name'); ?>"
 										multiple="multiple" style="width:220px;">
 										<?= $facilitiesDropdown; ?>
 									</select>
@@ -416,7 +416,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 																class="fa-solid fa-xmark"></em>&nbsp; <?= _translate("Remove"); ?></a>
 														<select id="sampleRemovalReason<?= $i;
 														?>" name="sampleRemovalReason[<?= $i; ?>]" class="form-control"
-															title="<?= _htmlTranslate("Please enter sample removal reason"); ?>" onchange="removeSampleFromFreezer(this.value,<?= (int) $i; ?>);" style="width:100%; display:none;">
+															title="<?= _htmlTranslate("Enter sample removal reason"); ?>" onchange="removeSampleFromFreezer(this.value,<?= (int) $i; ?>);" style="width:100%; display:none;">
 															<option value=""><?= _translate("-- Select --");
 															?> </option>
 															<?php
@@ -448,7 +448,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 						</form>
 						<div class="box-footer">
 							<button id="storageSubmit" class="btn btn-primary" href="javascript:void(0);"
-								title="<?php echo _translate('Please select machine'); ?>"
+								title="<?php echo _translate('Select machine'); ?>"
 								onclick="validateNow();return false;"><?php echo _translate("Save"); ?></button>
 							<a href="sample-storage.php" class="btn btn-default">
 								<?php echo _translate("Cancel"); ?></a>

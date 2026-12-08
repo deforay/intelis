@@ -154,7 +154,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control select2Class highViralLoadReportFilter"
 															id="hvlBatchCode" name="hvlBatchCode"
-															title="<?php echo _htmlTranslate('Please select batch code'); ?>">
+															title="<?php echo _htmlTranslate('Select batch code'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -172,7 +172,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control highViralLoadReportFilter"
 															id="hvlSampleType" name="sampleType"
-															title="<?php echo _htmlTranslate('Please select sample type'); ?>">
+															title="<?php echo _htmlTranslate('Select sample type'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -191,7 +191,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															id="state"
 															onchange="getByProvince('district','hvlFacilityName',this.value)"
 															name="state"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -201,7 +201,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="district"><?php echo _translate("District/County"); ?></label>
 															<select class="form-control highViralLoadReportFilter"
 															id="district" name="district"
-															title="<?php echo _htmlTranslate('Please select District/County'); ?>"
+															title="<?php echo _htmlTranslate('Select District/County'); ?>"
 															onchange="getByDistrict('hvlFacilityName',this.value)">
 															</select>
 														</div>
@@ -212,7 +212,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select class="form-control highViralLoadReportFilter"
 															id="hvlFacilityName" name="hvlFacilityName"
 															multiple="multiple"
-															title="<?php echo _htmlTranslate('Please select facility name'); ?>">
+															title="<?php echo _htmlTranslate('Select facility name'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -229,7 +229,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="hvlContactStatus"><?php echo _translate("Contact Status"); ?></label>
 															<select class="form-control select2 highViralLoadReportFilter"
 															id="hvlContactStatus" name="hvlContactStatus"
-															title="<?php echo _htmlTranslate('Please select contact status'); ?>">
+															title="<?php echo _htmlTranslate('Select contact status'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -250,7 +250,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="hvlGender"><?php echo _translate("Sex"); ?></label>
 															<select name="hvlGender" id="hvlGender"
 															class="form-control select2 highViralLoadReportFilter"
-															title="<?php echo _htmlTranslate('Please select sex'); ?>"
+															title="<?php echo _htmlTranslate('Select sex'); ?>"
 															onchange="hideFemaleDetails(this.value,'hvlPatientPregnant','hvlPatientBreastfeeding');">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -272,7 +272,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="hvlPatientPregnant"><?php echo _translate("Pregnant"); ?></label>
 															<select name="hvlPatientPregnant" id="hvlPatientPregnant"
 															class="form-control select2 highViralLoadReportFilter"
-															title="<?php echo _htmlTranslate('Please choose pregnant option'); ?>">
+															title="<?php echo _htmlTranslate('Select whether the patient is pregnant'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -291,7 +291,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select name="hvlPatientBreastfeeding"
 															id="hvlPatientBreastfeeding"
 															class="form-control select2 highViralLoadReportFilter"
-															title="<?php echo _htmlTranslate('Please choose option'); ?>">
+															title="<?php echo _htmlTranslate('Select option'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -324,7 +324,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="hvlImplementingPartner"><?php echo _translate("Implementing Partner"); ?></label>
 															<select name="hvlImplementingPartner" id="hvlImplementingPartner"
 															class="form-control select2Class highViralLoadReportFilter"
-															title="<?php echo _htmlTranslate('Please choose implementing partner'); ?>">
+															title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -420,7 +420,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															id="vfVlnsState"
 															onchange="getByProvince('vfVlnsDistrict','vfVlnsfacilityName',this.value)"
 															name="vfVlnsState"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -431,7 +431,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control vfvlnsfilters select2 select2-element"
 															id="vfVlnsDistrict" name="vfVlnsDistrict"
-															title="<?php echo _htmlTranslate('Please select District/County'); ?>"
+															title="<?php echo _htmlTranslate('Select District/County'); ?>"
 															onchange="getByDistrict('vfVlnsfacilityName',this.value)">
 															</select>
 														</div>
@@ -442,7 +442,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select class="form-control vfvlnsfilters"
 															id="vfVlnsfacilityName" name="vfVlnsfacilityName"
 															multiple="multiple"
-															title="<?php echo _htmlTranslate('Please select facility name'); ?>">
+															title="<?php echo _htmlTranslate('Select facility name'); ?>">
 															<?php foreach ($fResult as $name) { ?>
 															<option value="<?= _escapeRequestValue($name['facility_id']); ?>">
 															<?php echo ($name['facility_name'] . " - " . $name['facility_code']); ?>
@@ -476,7 +476,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="vfvlnGender"><?php echo _translate("Sex"); ?></label>
 															<select name="vfvlnGender" id="vfvlnGender"
 															class="form-control select2 vfvlnsfilters"
-															title="<?php echo _htmlTranslate('Please select sex'); ?>"
+															title="<?php echo _htmlTranslate('Select sex'); ?>"
 															onchange="hideFemaleDetails(this.value,'pregnancy','breastfeeding');">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -499,7 +499,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control select2 select2-element vfvlnsfilters"
 															id="pregnancy" name="pregnancy"
-															title="<?php echo _htmlTranslate('Please select pregnancy'); ?>">
+															title="<?php echo _htmlTranslate('Select pregnancy'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -518,7 +518,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control select2 select2-element vfvlnsfilters"
 															id="breastfeeding" name="breastfeeding"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -547,7 +547,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="vfVlnsImplementingPartner"><?php echo _translate("Implementing Partner"); ?></label>
 															<select name="vfVlnsImplementingPartner" id="vfVlnsImplementingPartner"
 															class="form-control select2Class vfvlnsfilters"
-															title="<?php echo _htmlTranslate('Please choose implementing partner'); ?>">
+															title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -598,7 +598,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rjtBatchCode"><?php echo _translate("Batch Code"); ?></label>
 															<select class="form-control select2Class sampleRjtReportFilter"
 															id="rjtBatchCode" name="rjtBatchCode"
-															title="<?php echo _htmlTranslate('Please select batch code'); ?>">
+															title="<?php echo _htmlTranslate('Select batch code'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -620,7 +620,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control select2 sampleRjtReportFilter"
 															id="rjtSampleType" name="sampleType"
-															title="<?php echo _htmlTranslate('Please select sample type'); ?>">
+															title="<?php echo _htmlTranslate('Select sample type'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -644,7 +644,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															id="rjtState"
 															onchange="getByProvince('rjtDistrict','rjtFacilityName',this.value)"
 															name="rjtState"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -655,7 +655,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control sampleRjtReportFilter select2-element"
 															id="rjtDistrict" name="rjtDistrict"
-															title="<?php echo _htmlTranslate('Please select District/County'); ?>"
+															title="<?php echo _htmlTranslate('Select District/County'); ?>"
 															onchange="getByDistrict('rjtFacilityName',this.value)">
 															</select>
 														</div>
@@ -665,7 +665,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rjtFacilityName"><?php echo _translate("Facility"); ?></label>
 															<select class="form-control sampleRjtReportFilter"
 															id="rjtFacilityName" name="facilityName"
-															title="<?php echo _htmlTranslate('Please select facility name'); ?>"
+															title="<?php echo _htmlTranslate('Select facility name'); ?>"
 															multiple="multiple">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -687,7 +687,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rjtGender"><?php echo _translate("Sex"); ?></label>
 															<select name="rjtGender" id="rjtGender"
 															class="form-control select2 sampleRjtReportFilter"
-															title="<?php echo _htmlTranslate('Please select sex'); ?>"
+															title="<?php echo _htmlTranslate('Select sex'); ?>"
 															onchange="hideFemaleDetails(this.value,'rjtPatientPregnant','rjtPatientBreastfeeding');">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -709,7 +709,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rjtPatientPregnant"><?php echo _translate("Pregnant"); ?></label>
 															<select name="rjtPatientPregnant" id="rjtPatientPregnant"
 															class="form-control select2 sampleRjtReportFilter"
-															title="<?php echo _htmlTranslate('Please choose pregnant option'); ?>">
+															title="<?php echo _htmlTranslate('Select whether the patient is pregnant'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -728,7 +728,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select name="rjtPatientBreastfeeding"
 															id="rjtPatientBreastfeeding"
 															class="form-control select2 sampleRjtReportFilter"
-															title="<?php echo _htmlTranslate('Please choose option'); ?>">
+															title="<?php echo _htmlTranslate('Select option'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -746,7 +746,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rejectionReason"><?php echo _translate("Rejection Reason"); ?></label>
 															<select name="rejectionReason" id="rejectionReason"
 															class="form-control select2 sampleRjtReportFilter"
-															title="<?php echo _htmlTranslate('Please choose reason'); ?>">
+															title="<?php echo _htmlTranslate('Select reason'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -787,7 +787,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="rjtImplementingPartner"><?php echo _translate("Implementing Partner"); ?></label>
 															<select name="rjtImplementingPartner" id="rjtImplementingPartner"
 															class="form-control select2Class sampleRjtReportFilter"
-															title="<?php echo _htmlTranslate('Please choose implementing partner'); ?>">
+															title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -884,7 +884,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="noResultBatchCode"><?php echo _translate("Batch Code"); ?></label>
 															<select class="form-control select2Class notAvailReportFilter"
 															id="noResultBatchCode" name="noResultBatchCode"
-															title="<?php echo _htmlTranslate('Please select batch code'); ?>">
+															title="<?php echo _htmlTranslate('Select batch code'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -906,7 +906,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control select2 notAvailReportFilter"
 															id="noResultSampleType" name="sampleType"
-															title="<?php echo _htmlTranslate('Please select sample type'); ?>">
+															title="<?php echo _htmlTranslate('Select sample type'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -930,7 +930,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															id="noResultState"
 															onchange="getByProvince('noResultDistrict','noResultFacilityName',this.value)"
 															name="rjtState"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -941,7 +941,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control notAvailReportFilter select2-element"
 															id="noResultDistrict" name="noResultDistrict"
-															title="<?php echo _htmlTranslate('Please select District/County'); ?>"
+															title="<?php echo _htmlTranslate('Select District/County'); ?>"
 															onchange="getByDistrict('noResultFacilityName',this.value)">
 															</select>
 														</div>
@@ -951,7 +951,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="noResultFacilityName"><?php echo _translate("Facility"); ?></label>
 															<select class="form-control notAvailReportFilter"
 															id="noResultFacilityName" name="facilityName"
-															title="<?php echo _htmlTranslate('Please select facility name'); ?>"
+															title="<?php echo _htmlTranslate('Select facility name'); ?>"
 															multiple="multiple">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -973,7 +973,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="noResultGender"><?php echo _translate("Sex"); ?></label>
 															<select name="noResultGender" id="noResultGender"
 															class="form-control select2 notAvailReportFilter"
-															title="<?php echo _htmlTranslate('Please select sex'); ?>"
+															title="<?php echo _htmlTranslate('Select sex'); ?>"
 															onchange="hideFemaleDetails(this.value,'noResultPatientPregnant','noResultPatientBreastfeeding');">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
@@ -996,7 +996,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select name="noResultPatientPregnant"
 															id="noResultPatientPregnant"
 															class="form-control select2 notAvailReportFilter"
-															title="<?php echo _htmlTranslate('Please choose pregnant option'); ?>">
+															title="<?php echo _htmlTranslate('Select whether the patient is pregnant'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -1015,7 +1015,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select name="noResultPatientBreastfeeding"
 															id="noResultPatientBreastfeeding"
 															class="form-control select2 notAvailReportFilter"
-															title="<?php echo _htmlTranslate('Please choose option'); ?>">
+															title="<?php echo _htmlTranslate('Select option'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -1049,7 +1049,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select name="noResultImplementingPartner"
 															id="noResultImplementingPartner"
 															class="form-control select2Class notAvailReportFilter"
-															title="<?php echo _htmlTranslate('Please choose implementing partner'); ?>">
+															title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>
@@ -1066,7 +1066,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="noResultIncludeExpired"><?php echo _translate("Include Expired Samples"); ?></label>
 															<select name="noResultIncludeExpired" id="noResultIncludeExpired"
 															class="form-control notAvailReportFilter"
-															title="<?php echo _htmlTranslate('Please choose whether expired samples are counted'); ?>">
+															title="<?php echo _htmlTranslate('Select whether expired samples are counted'); ?>">
 															<option value="yes"><?php echo _translate("Yes"); ?></option>
 															<option value="no"><?php echo _translate("No"); ?></option>
 															</select>
@@ -1160,7 +1160,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															id="stState"
 															onchange="getByProvince('stDistrict','stfacilityName',this.value)"
 															name="stState"
-															title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -1171,7 +1171,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<select
 															class="form-control stReportFilter select2 select2-element"
 															id="stDistrict" name="stDistrict"
-															title="<?php echo _htmlTranslate('Please select District/County'); ?>"
+															title="<?php echo _htmlTranslate('Select District/County'); ?>"
 															onchange="getByDistrict('stfacilityName',this.value)">
 															</select>
 														</div>
@@ -1181,7 +1181,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="stfacilityName"><?php echo _translate("Facility"); ?></label>
 															<select class="form-control stReportFilter" id="stfacilityName"
 															name="stfacilityName" multiple="multiple"
-															title="<?php echo _htmlTranslate('Please select facility name'); ?>">
+															title="<?php echo _htmlTranslate('Select facility name'); ?>">
 															<option value=""><?php echo _translate('-- Select --'); ?>
 															</option>
 															<?php foreach ($fResult as $name) { ?>
@@ -1207,7 +1207,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															<label class="control-label" for="stImplementingPartner"><?php echo _translate("Implementing Partner"); ?></label>
 															<select name="stImplementingPartner" id="stImplementingPartner"
 															class="form-control select2Class stReportFilter"
-															title="<?php echo _htmlTranslate('Please choose implementing partner'); ?>">
+															title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 															<option value="">
 															<?php echo _translate("-- Select --"); ?>
 															</option>

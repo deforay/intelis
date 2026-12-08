@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="fundingSrcName" class="col-lg-4 control-label"><?php echo _translate("Funding Source"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="fundingSrcName" name="fundingSrcName" placeholder="<?php echo _translate('Funding Source'); ?>" title="<?php echo _translate('Please enter Funding Source'); ?>" onblur='checkNameValidation("r_funding_sources","funding_source_name",this,null,"<?= _jsTranslate("This funding source already exists. Enter a different funding source."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="fundingSrcName" name="fundingSrcName" placeholder="<?php echo _translate('Funding Source'); ?>" title="<?php echo _translate('Enter Funding Source'); ?>" onblur='checkNameValidation("r_funding_sources","funding_source_name",this,null,"<?= _jsTranslate("This funding source already exists. Enter a different funding source."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="fundingStatus" class="col-lg-4 control-label"><?php echo _translate("Funding Source Status"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" id="fundingStatus" name="fundingStatus" title="<?php echo _translate('Please select Funding Source'); ?>">
+                                        <select class="form-control isRequired" id="fundingStatus" name="fundingStatus" title="<?php echo _translate('Select Funding Source'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>

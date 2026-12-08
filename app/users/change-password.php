@@ -48,7 +48,7 @@ require_once APPLICATION_PATH . '/header.php';
                   <label for="newPassword" class="col-lg-4 control-label"><?php echo _translate("Password"); ?></label>
                   <div class="col-lg-8">
                     <div class="input-group">
-                      <input type="password" class="form-control" id="newPassword" name="newPassword" placeholder="<?php echo _translate('Password'); ?>" title="<?php echo _translate('Please enter the password'); ?>" />
+                      <input type="password" class="form-control" id="newPassword" name="newPassword" placeholder="<?php echo _translate('Password'); ?>" title="<?php echo _translate('Enter the password'); ?>" />
                       <span class="input-group-btn">
                         <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();" title="Generate Password">
                           <i class="fa fa-random"></i> <?= _translate("Generate"); ?>

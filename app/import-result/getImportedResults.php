@@ -267,7 +267,7 @@ foreach ($rResult as $aRow) {
         $sampleSourceClass = 'source-known';
     }
     //$row[]='<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['temp_sample_id'] . '"  value="' . $aRow['temp_sample_id'] . '" onclick="toggleTest(this);"  />';
-    $status = '<select class="form-control"  name="status[]" id="' . $aRow['temp_sample_id'] . '" title="' . _htmlTranslate("Please select status") . '" onchange="toggleTest(this,' . $sampleCode . ')">
+    $status = '<select class="form-control"  name="status[]" id="' . $aRow['temp_sample_id'] . '" title="' . _htmlTranslate("Select status") . '" onchange="toggleTest(this,' . $sampleCode . ')">
 			<option value="">' . _translate("-- Select --") . '</option>
 			<option value="' . ACCEPTED . '" ' . ($aRow['result_status'] == ACCEPTED ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
 			<option value="' . ON_HOLD . '" ' . ($aRow['result_status'] == ON_HOLD ? "selected=selected" : "") . '>' . _translate("Hold") . '</option>

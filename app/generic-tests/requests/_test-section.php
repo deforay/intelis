@@ -119,7 +119,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Testing Lab"); ?></label>
 					<select name="testResult[labId][]" id="labId<?= $n; ?>" class="form-control select2 isRequired gtLab"
-						title="<?= _translate("Please select testing laboratory"); ?>">
+						title="<?= _translate("Select testing laboratory"); ?>">
 						<?= $general->generateSelectOptions($gtCardLabs, $labId, '-- ' . _translate("Select lab") . ' --'); ?>
 					</select>
 				</td>
@@ -127,7 +127,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Date specimen received at testing lab"); ?></label>
 					<input type="text" class="date-time isRequired form-control" id="sampleReceivedDate<?= $n; ?>"
 						name="testResult[sampleReceivedDate][]" value="<?= $gtEsc($fmt($received)); ?>"
-						placeholder="<?= _translate("Please enter date"); ?>" />
+						placeholder="<?= _translate("Enter date"); ?>" />
 				</td>
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Is Sample Rejected?"); ?></label>
@@ -217,7 +217,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Comments"); ?></label>
 					<textarea class="form-control" name="testResult[comments][]" id="comments<?= $n; ?>"
-						placeholder="<?= _translate("Please enter comments"); ?>"><?= $gtEsc($comments); ?></textarea>
+						placeholder="<?= _translate("Enter comments"); ?>"><?= $gtEsc($comments); ?></textarea>
 				</td>
 			</tr>
 			<tr class="gtWorkflowRow" style="<?= $isRejected ? 'display:none;' : ''; ?>">
@@ -231,7 +231,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Tested On"); ?></label>
 					<input type="text" class="date-time form-control isRequired" id="sampleTestedDateTime<?= $n; ?>"
 						name="testResult[sampleTestedDateTime][]" value="<?= $gtEsc($fmt($testedOn)); ?>"
-						placeholder="<?= _translate("Please enter date"); ?>" />
+						placeholder="<?= _translate("Enter date"); ?>" />
 				</td>
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Reviewed By"); ?></label>

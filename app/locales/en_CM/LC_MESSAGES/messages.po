@@ -468,33 +468,6 @@ msgstr ""
 msgid "Testing Lab"
 msgstr ""
 
-#: admin/api-dashboard/api-dashboard.php:268
-#: cd4/management/cd4-export-data.php:110
-#: cd4/results/cd4-failed-results.php:110
-#: covid-19/management/covid-19-export-data.php:120
-#: covid-19/requests/covid-19-requests.php:313
-#: covid-19/results/covid-19-failed-results.php:109
-#: covid-19/results/covid-19-manual-results.php:108
-#: eid/management/eid-export-data.php:128 eid/requests/eid-requests.php:302
-#: eid/results/eid-failed-results.php:110
-#: eid/results/eid-manual-results.php:113
-#: generic-tests/program-management/generic-export-data.php:113
-#: generic-tests/results/generic-failed-results.php:89
-#: generic-tests/results/generic-test-results.php:131
-#: hepatitis/management/hepatitis-export-data.php:111
-#: hepatitis/requests/hepatitis-dhis2.php:141
-#: hepatitis/requests/hepatitis-requests.php:301
-#: hepatitis/results/hepatitis-failed-results.php:108
-#: hepatitis/results/hepatitis-manual-results.php:109 setup/index.php:352
-#: tb/management/tb-export-data.php:114 tb/requests/tb-requests.php:233
-#: tb/results/tb-failed-results.php:109 tb/results/tb-manual-results.php:113
-#: vl/program-management/sample-storage-reports.php:92
-#: vl/program-management/sample-storage-reports.php:175
-#: vl/program-management/vl-export-data.php:149 vl/requests/vl-requests.php:410
-#: vl/results/vl-failed-results.php:92 vl/results/vlTestResult.php:142
-msgid "Please select Testing Lab"
-msgstr ""
-
 #: admin/api-dashboard/api-dashboard.php:274
 #: admin/monitoring/lab-sync-details.php:114
 #: admin/monitoring/sources-of-requests.php:86
@@ -696,7 +669,7 @@ msgstr ""
 #: vl/results/vl-failed-results.php:78 vl/results/vl-print-results.php:97
 #: vl/results/vl-print-results.php:106 vl/results/vl-print-results.php:355
 #: vl/results/vl-print-results.php:364
-msgid "Please select Province/State"
+msgid "Select Province/State"
 msgstr ""
 
 #: admin/api-dashboard/api-dashboard.php:279
@@ -1555,7 +1528,7 @@ msgstr ""
 #: vl/program-management/highViralLoad.php:758
 #: vl/program-management/highViralLoad.php:1045
 #: vl/requests/sample-storage.php:208 vl/requests/vl-requests.php:395
-msgid "Please select District/County"
+msgid "Select District/County"
 msgstr ""
 
 #: admin/api-dashboard/api-dashboard.php:289
@@ -3007,7 +2980,7 @@ msgid "API Type"
 msgstr ""
 
 #: admin/monitoring/api-sync-history.php:105
-msgid "Please select the API type"
+msgid "Select the API type"
 msgstr ""
 
 #: admin/monitoring/api-sync-history.php:122
@@ -3950,7 +3923,7 @@ msgstr ""
 #: tb/requests/tb-requests.php:213
 #: vl/program-management/vlMonitoringReport.php:199
 #: vl/requests/vl-requests.php:384
-msgid "Please choose Province/State/Region"
+msgid "Select Province/State/Region"
 msgstr ""
 
 #: admin/monitoring/lab-sync-details.php:131
@@ -4140,7 +4113,7 @@ msgstr ""
 #: admin/monitoring/lab-sync-details.php:134
 #: admin/monitoring/sources-of-requests.php:119
 #: admin/monitoring/sync-status.php:358
-msgid "Please select the Lab name"
+msgid "Select the Lab name"
 msgstr ""
 
 #: admin/monitoring/lab-sync-details.php:181
@@ -4390,7 +4363,7 @@ msgstr ""
 #: eid/requests/eid-requests.php:137 hepatitis/requests/hepatitis-dhis2.php:218
 #: hepatitis/requests/hepatitis-requests.php:266
 #: tb/requests/tb-requests.php:129 vl/requests/vl-requests.php:359
-msgid "Please select source of request"
+msgid "Select source of request"
 msgstr ""
 
 #: admin/monitoring/sources-of-requests.php:201
@@ -5404,7 +5377,7 @@ msgstr ""
 
 #: batch/add-batch.php:178 batch/edit-batch.php:267
 #: vl/program-management/upload-vl-control.php:93
-msgid "Please choose machine"
+msgid "Select machine"
 msgstr ""
 
 #: batch/add-batch.php:195 batch/edit-batch.php:158
@@ -5416,96 +5389,6 @@ msgstr ""
 #: tb/requests/tb-requests.php:292 users/addUser.php:221
 #: vl/requests/vl-requests.php:546
 msgid "Show Advanced Search Options"
-msgstr ""
-
-#: batch/add-batch.php:205 batch/edit-batch.php:164
-#: cd4/management/cd4-clinic-report.php:149
-#: cd4/management/cd4-clinic-report.php:257
-#: cd4/management/cd4-clinic-report.php:359
-#: cd4/management/cd4-clinic-report.php:484
-#: cd4/management/cd4-export-data.php:104
-#: cd4/management/cd4-sample-status.php:79
-#: cd4/management/cd4-testing-target-report.php:195
-#: cd4/requests/cd4-requests.php:384 cd4/results/cd4-failed-results.php:102
-#: cd4/results/cd4-manual-results.php:135 cd4/results/cd4-print-results.php:111
-#: cd4/results/cd4-print-results.php:286 cd4/results/cd4-result-status.php:162
-#: cd4/results/email-results.php:100 cd4/results/email-results.php:166
-#: covid-19/management/covid-19-clinic-report.php:141
-#: covid-19/management/covid-19-clinic-report.php:249
-#: covid-19/management/covid-19-clinic-report.php:352
-#: covid-19/management/covid-19-clinic-report.php:480
-#: covid-19/management/covid-19-export-data.php:114
-#: covid-19/management/covid-19-sample-status.php:74
-#: covid-19/management/covid19TestingTargetReport.php:199
-#: covid-19/requests/covid-19-requests.php:305
-#: covid-19/results/covid-19-failed-results.php:101
-#: covid-19/results/covid-19-manual-results.php:97
-#: covid-19/results/covid-19-print-results.php:122
-#: covid-19/results/covid-19-print-results.php:292
-#: covid-19/results/covid-19-result-status.php:117
-#: covid-19/results/email-results.php:102
-#: covid-19/results/email-results.php:168
-#: eid/management/eid-clinic-report.php:142
-#: eid/management/eid-clinic-report.php:251
-#: eid/management/eid-clinic-report.php:357
-#: eid/management/eid-clinic-report.php:483
-#: eid/management/eid-export-data.php:122
-#: eid/management/eid-sample-status.php:78
-#: eid/management/eidTestingTargetReport.php:197
-#: eid/requests/eid-requests.php:294 eid/results/eid-failed-results.php:102
-#: eid/results/eid-manual-results.php:103 eid/results/eid-print-results.php:103
-#: eid/results/eid-print-results.php:273 eid/results/eid-result-status.php:124
-#: eid/results/email-results.php:99 eid/results/email-results.php:165
-#: generic-tests/program-management/generic-export-data.php:104
-#: generic-tests/program-management/generic-sample-status.php:106
-#: generic-tests/program-management/generic-tests-clinic-report.php:75
-#: generic-tests/results/email-results.php:102
-#: generic-tests/results/email-results.php:168
-#: generic-tests/results/generic-failed-results.php:83
-#: generic-tests/results/generic-print-result.php:120
-#: generic-tests/results/generic-print-result.php:347
-#: generic-tests/results/generic-result-approval.php:155
-#: generic-tests/results/generic-test-results.php:123
-#: hepatitis/management/hepatitis-clinic-report.php:143
-#: hepatitis/management/hepatitis-clinic-report.php:252
-#: hepatitis/management/hepatitis-clinic-report.php:354
-#: hepatitis/management/hepatitis-clinic-report.php:480
-#: hepatitis/management/hepatitis-export-data.php:105
-#: hepatitis/management/hepatitis-sample-status.php:77
-#: hepatitis/management/hepatitis-testing-target-report.php:197
-#: hepatitis/requests/hepatitis-dhis2.php:119
-#: hepatitis/requests/hepatitis-requests.php:293
-#: hepatitis/results/email-results.php:102
-#: hepatitis/results/email-results.php:168
-#: hepatitis/results/hepatitis-failed-results.php:100
-#: hepatitis/results/hepatitis-manual-results.php:98
-#: hepatitis/results/hepatitis-print-results.php:111
-#: hepatitis/results/hepatitis-print-results.php:285
-#: hepatitis/results/hepatitis-result-status.php:107 mail/vlResultMail.php:102
-#: mail/vlResultMail.php:168 tb/management/tb-clinic-report.php:141
-#: tb/management/tb-clinic-report.php:249
-#: tb/management/tb-clinic-report.php:353
-#: tb/management/tb-clinic-report.php:476 tb/management/tb-export-data.php:108
-#: tb/management/tb-sample-status.php:76 tb/requests/tb-requests.php:227
-#: tb/results/email-results.php:102 tb/results/email-results.php:168
-#: tb/results/tb-failed-results.php:101 tb/results/tb-manual-results.php:102
-#: tb/results/tb-print-results.php:111 tb/results/tb-print-results.php:281
-#: tb/results/tb-result-status.php:111
-#: vl/program-management/highViralLoad.php:205
-#: vl/program-management/highViralLoad.php:385
-#: vl/program-management/highViralLoad.php:540
-#: vl/program-management/highViralLoad.php:765
-#: vl/program-management/highViralLoad.php:1050
-#: vl/program-management/vl-export-data.php:138
-#: vl/program-management/vl-sample-status.php:109
-#: vl/program-management/vlMonitoringReport.php:220
-#: vl/requests/sample-storage.php:217 vl/requests/vl-requests.php:402
-#: vl/results/email-results.php:102 vl/results/email-results.php:168
-#: vl/results/vl-failed-results.php:86 vl/results/vl-print-results.php:133
-#: vl/results/vl-print-results.php:390 vl/results/vlResultApproval.php:162
-#: vl/results/vlResultMail.php:102 vl/results/vlResultMail.php:168
-#: vl/results/vlTestResult.php:134
-msgid "Please select facility name"
 msgstr ""
 
 #: batch/add-batch.php:209 batch/edit-batch.php:168
@@ -5586,7 +5469,7 @@ msgid "Positions"
 msgstr ""
 
 #: batch/add-batch.php:241 batch/edit-batch.php:201
-msgid "Please select the postion"
+msgid "Select the position"
 msgstr ""
 
 #: batch/add-batch.php:243 batch/edit-batch.php:202
@@ -5783,7 +5666,7 @@ msgstr ""
 #: vl/results/vl-failed-results.php:98 vl/results/vl-print-results.php:116
 #: vl/results/vl-print-results.php:373 vl/results/vlResultApproval.php:145
 #: vl/results/vlResultMail.php:149 vl/results/vlTestResult.php:115
-msgid "Please select sample type"
+msgid "Select sample type"
 msgstr ""
 
 #: batch/add-batch.php:265 cd4/management/cd4-export-data.php:237
@@ -5841,7 +5724,7 @@ msgid "Hide Advanced Search Options"
 msgstr ""
 
 #: batch/add-batch.php:320 batch/edit-batch.php:257
-msgid "Please enter batch code"
+msgid "Enter batch code"
 msgstr ""
 
 #: batch/add-batch.php:320
@@ -6284,7 +6167,7 @@ msgstr ""
 #: vl/program-management/highViralLoad.php:713
 #: vl/program-management/vl-sample-status.php:80
 #: vl/results/vlResultApproval.php:126 vl/results/vlTestResult.php:97
-msgid "Please select batch code"
+msgid "Select batch code"
 msgstr ""
 
 #: cd4/management/cd4-clinic-report.php:156
@@ -6302,7 +6185,7 @@ msgstr ""
 #: hepatitis/management/hepatitis-clinic-report.php:152
 #: tb/management/tb-clinic-report.php:150
 #: vl/program-management/highViralLoad.php:220
-msgid "Please select contact status"
+msgid "Select contact status"
 msgstr ""
 
 #: cd4/management/cd4-clinic-report.php:160
@@ -6465,8 +6348,8 @@ msgstr ""
 #: vl/results/vl-print-results.php:152 vl/results/vl-print-results.php:409
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select sex"
-msgstr "Please select Project"
+msgid "Select sex"
+msgstr "Select Project"
 
 #: cd4/management/cd4-clinic-report.php:169
 #: cd4/management/cd4-clinic-report.php:268
@@ -7529,18 +7412,6 @@ msgstr ""
 msgid "Select Print Date"
 msgstr ""
 
-#: cd4/management/cd4-export-data.php:129 cd4/requests/cd4-requests.php:200
-#: covid-19/management/covid-19-export-data.php:150
-#: covid-19/requests/covid-19-requests.php:263
-#: eid/management/eid-export-data.php:155 eid/requests/eid-requests.php:236
-#: generic-tests/program-management/generic-export-data.php:137
-#: hepatitis/management/hepatitis-export-data.php:143
-#: hepatitis/requests/hepatitis-requests.php:224
-#: tb/management/tb-export-data.php:144 tb/requests/tb-requests.php:193
-#: vl/program-management/vl-export-data.php:190 vl/requests/vl-requests.php:212
-msgid "Please choose status"
-msgstr ""
-
 #: cd4/management/cd4-export-data.php:130 cd4/requests/cd4-requests.php:201
 #: covid-19/management/covid-19-export-data.php:151
 #: covid-19/requests/covid-19-requests.php:264
@@ -7661,8 +7532,8 @@ msgstr "Project"
 #: hepatitis/requests/hepatitis-requests.php:138
 #: tb/management/tb-export-data.php:160 tb/requests/tb-requests.php:147
 #: vl/program-management/vl-export-data.php:268 vl/requests/vl-requests.php:286
-msgid "Please choose funding source"
-msgstr "Please choose project"
+msgid "Select funding source"
+msgstr "Select project"
 
 #: cd4/management/cd4-export-data.php:157 cd4/requests/cd4-requests.php:266
 #: covid-19/management/covid-19-export-data.php:178
@@ -7721,7 +7592,7 @@ msgstr ""
 #: vl/results/forms/update-cameroon-result.php:287
 #: vl/results/forms/update-cameroon-result.php:300
 #: vl/results/forms/update-drc-result.php:159
-msgid "Please choose implementing partner"
+msgid "Select implementing partner"
 msgstr ""
 
 #: cd4/management/cd4-export-data.php:171 cd4/requests/cd4-requests.php:399
@@ -7753,7 +7624,7 @@ msgstr ""
 #: vl/program-management/vl-export-data.php:321
 #: vl/program-management/vl-export-data.php:339 vl/requests/vl-requests.php:367
 #: vl/requests/vl-requests.php:420
-msgid "Please choose community sample"
+msgid "Select community sample"
 msgstr ""
 
 #: cd4/management/cd4-export-data.php:174 cd4/requests/cd4-requests.php:180
@@ -8167,7 +8038,7 @@ msgstr ""
 #: cd4/management/cd4-export-data.php:181
 #: covid-19/management/covid-19-export-data.php:199
 #: covid-19/requests/covid-19-requests.php:338
-msgid "Please enter the patient ID to search"
+msgid "Enter the patient ID to search"
 msgstr ""
 
 #: cd4/management/cd4-export-data.php:195
@@ -8340,7 +8211,7 @@ msgstr ""
 #: tb/management/tb-sample-rejection-report.php:54
 #: vl/program-management/sampleRejectionReport.php:81
 #: vl/program-management/upload-vl-control.php:83
-msgid "Please select lab name"
+msgid "Select lab name"
 msgstr ""
 
 #: cd4/management/cd4-sample-rejection-report.php:66
@@ -8362,7 +8233,7 @@ msgstr ""
 #: hepatitis/management/hepatitis-sample-rejection-report.php:65
 #: tb/management/tb-sample-rejection-report.php:63
 #: vl/program-management/sampleRejectionReport.php:110
-msgid "Please select clinic name"
+msgid "Select clinic name"
 msgstr ""
 
 #: cd4/management/cd4-sample-rejection-report.php:103
@@ -8523,7 +8394,7 @@ msgstr ""
 #: covid-19/management/covid19TestingTargetReport.php:207
 #: eid/management/eidTestingTargetReport.php:206
 #: hepatitis/management/hepatitis-testing-target-report.php:206
-msgid "Please select Target Type"
+msgid "Select Target Type"
 msgstr ""
 
 #: cd4/management/cd4-testing-target-report.php:205
@@ -9147,7 +9018,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:34
 #: tb/reference/add-tb-sample-rejection-reason.php:34
 #: vl/reference/add-vl-sample-rejection-reasons.php:34
-msgid "Please enter Rejection Reason name"
+msgid "Enter Rejection Reason name"
 msgstr ""
 
 #: cd4/reference/add-cd4-sample-rejection-reasons.php:34
@@ -9182,7 +9053,7 @@ msgstr ""
 #: generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php:41
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:42
 #: vl/reference/add-vl-sample-rejection-reasons.php:42
-msgid "Please enter Rejection Type"
+msgid "Enter Rejection Type"
 msgstr ""
 
 #: cd4/reference/add-cd4-sample-rejection-reasons.php:51
@@ -9214,7 +9085,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:53
 #: tb/reference/add-tb-sample-rejection-reason.php:53
 #: vl/reference/add-vl-sample-rejection-reasons.php:53
-msgid "Please enter Rejection Reason Code"
+msgid "Enter Rejection Reason Code"
 msgstr ""
 
 #: cd4/reference/add-cd4-sample-rejection-reasons.php:53
@@ -9256,7 +9127,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:61
 #: tb/reference/add-tb-sample-rejection-reason.php:61
 #: vl/reference/add-vl-sample-rejection-reasons.php:61
-msgid "Please enter Rejection Reason Status"
+msgid "Enter Rejection Reason Status"
 msgstr ""
 
 #: cd4/reference/add-cd4-sample-rejection-reasons.php:62
@@ -9495,7 +9366,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-type.php:34
 #: tb/reference/add-tb-sample-type.php:34
 #: vl/reference/add-vl-sample-type.php:34
-msgid "Please enter Sample name"
+msgid "Enter Sample name"
 msgstr ""
 
 #: cd4/reference/add-cd4-sample-type.php:34
@@ -9513,7 +9384,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-type.php:42
 #: tb/reference/add-tb-sample-type.php:42
 #: vl/reference/add-vl-sample-type.php:42
-msgid "Please enter Sample Status"
+msgid "Enter Sample Status"
 msgstr ""
 
 #: cd4/reference/add-cd4-test-reasons.php:16
@@ -9542,7 +9413,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-test-reasons.php:39
 #: tb/reference/add-tb-test-reasons.php:36
 #: vl/reference/add-vl-test-reasons.php:40
-msgid "Please enter Test Reason name"
+msgid "Enter Test Reason name"
 msgstr ""
 
 #: cd4/reference/add-cd4-test-reasons.php:40
@@ -9575,7 +9446,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-test-reasons.php:47
 #: tb/reference/add-tb-test-reasons.php:44
 #: vl/reference/add-vl-test-reasons.php:48
-msgid "Please enter Parent Reason"
+msgid "Enter Parent Reason"
 msgstr ""
 
 #: cd4/reference/add-cd4-test-reasons.php:56
@@ -9600,7 +9471,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-test-reasons.php:57
 #: tb/reference/add-tb-test-reasons.php:61
 #: vl/reference/add-vl-test-reasons.php:58
-msgid "Please select Test Reason Status"
+msgid "Select Test Reason Status"
 msgstr ""
 
 #: cd4/reference/cd4-sample-rejection-reasons.php:43
@@ -9687,65 +9558,6 @@ msgstr ""
 msgid "Test Reason"
 msgstr ""
 
-#: cd4/reference/get-cd4-sample-rejection-reasons-helper.php:111
-#: cd4/reference/get-cd4-sample-type-helper.php:109
-#: cd4/reference/get-cd4-test-reasons-helper.php:113
-#: cd4/results/get-cd4-result-status.php:164
-#: common/reference/add-geographical-divisions.php:83
-#: common/reference/add-lab-storage.php:66
-#: common/reference/edit-geographical-divisions.php:96
-#: common/reference/edit-lab-storage.php:77
-#: common/reference/get-funding-sources-helper.php:113
-#: common/reference/get-implementation-partners-helper.php:107
-#: covid-19/reference/get-covid19-qc-test-kits-helper.php:102
-#: covid-19/reference/get-covid19-results-helper.php:102
-#: covid-19/reference/getCovid19ComorbiditiesDetails.php:90
-#: covid-19/reference/getCovid19SampleRejectionDetails.php:82
-#: covid-19/reference/getCovid19SampleTypeDetails.php:101
-#: covid-19/reference/getCovid19SymptomDetails.php:97
-#: covid-19/reference/getCovid19TestReasonsDetails.php:94
-#: covid-19/results/get-covid-19-result-status.php:188
-#: eid/reference/get-eid-results-helper.php:102
-#: eid/reference/get-eid-sample-rejection-reasons-helper.php:103
-#: eid/reference/get-eid-sample-type-helper.php:102
-#: eid/reference/get-eid-test-reasons-helper.php:101
-#: eid/results/get-eid-result-status.php:171
-#: generic-tests/configuration/sample-rejection-reasons/get-generic-sample-rejection-reasons-helper.php:114
-#: generic-tests/configuration/symptoms/generic-add-symptoms.php:52
-#: generic-tests/configuration/symptoms/generic-edit-symptoms.php:63
-#: generic-tests/configuration/test-categories/generic-add-test-categories.php:43
-#: generic-tests/configuration/test-categories/generic-edit-test-categories.php:56
-#: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:52
-#: generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php:63
-#: generic-tests/configuration/test-methods/generic-add-test-methods.php:44
-#: generic-tests/configuration/test-methods/generic-edit-test-methods.php:57
-#: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:45
-#: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:56
-#: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:52
-#: generic-tests/configuration/testing-reasons/generic-edit-testing-reason.php:63
-#: generic-tests/results/get-generic-results-for-approval.php:178
-#: hepatitis/reference/get-hepatitis-results-helper.php:103
-#: hepatitis/reference/get-hepatitis-risk-factor-helper.php:91
-#: hepatitis/reference/get-hepatitis-sample-rejection-reasons-helper.php:103
-#: hepatitis/reference/get-hepatitis-sample-type-helper.php:102
-#: hepatitis/reference/get-hepatitis-test-reasons-helper.php:95
-#: hepatitis/reference/getHepatitisComorbiditiesDetails.php:96
-#: hepatitis/results/get-hepatitis-result-status.php:146
-#: tb/reference/get-tb-results-helper.php:96
-#: tb/reference/getTbSampleRejectionDetails.php:102
-#: tb/reference/getTbSampleTypeDetails.php:102
-#: tb/reference/getTbTestReasonsDetails.php:96
-#: tb/results/get-tb-result-status.php:195
-#: vl/reference/get-vl-art-code-details-helper.php:100
-#: vl/reference/get-vl-results-helper.php:71
-#: vl/reference/get-vl-sample-rejection-reasons-helper.php:111
-#: vl/reference/get-vl-sample-type-helper.php:107
-#: vl/reference/get-vl-test-failure-reasons-helper.php:108
-#: vl/reference/get-vl-test-reasons-helper.php:109
-#: vl/results/getVlResultsForApproval.php:110
-msgid "Please select status"
-msgstr ""
-
 #: cd4/reference/save-cd4-sample-rejection-reasons-helper.php:40
 msgid "CD4 Sample Rejection Reasons details added successfully"
 msgstr ""
@@ -9823,7 +9635,7 @@ msgstr ""
 #: hepatitis/requests/add-samples-from-manifest.php:41
 #: tb/requests/addSamplesFromManifest.php:33
 #: vl/requests/addSamplesFromManifest.php:48
-msgid "Please enter the sample manifest code"
+msgid "Enter the sample manifest code"
 msgstr ""
 
 #: cd4/requests/add-samples-from-manifest.php:60
@@ -10003,7 +9815,7 @@ msgstr ""
 #: cd4/requests/cd4-requests.php:178 eid/requests/eid-requests.php:352
 #: hepatitis/requests/hepatitis-requests.php:340
 #: tb/requests/tb-requests.php:260 vl/requests/vl-requests.php:464
-msgid "Please choose show rejected samples"
+msgid "Select show rejected samples"
 msgstr ""
 
 #: cd4/requests/cd4-requests.php:191
@@ -10034,7 +9846,7 @@ msgstr ""
 #: eid/requests/eid-requests.php:197 hepatitis/requests/hepatitis-dhis2.php:100
 #: hepatitis/requests/hepatitis-requests.php:174
 #: tb/requests/tb-requests.php:172 vl/requests/vl-requests.php:340
-msgid "Please select request sample type"
+msgid "Select request sample type"
 msgstr ""
 
 #: cd4/requests/cd4-requests.php:232 vl/requests/vl-requests.php:345
@@ -10067,7 +9879,7 @@ msgstr ""
 #: vl/program-management/vl-export-data.php:225
 #: vl/program-management/vl-export-data.php:241 vl/requests/vl-requests.php:245
 #: vl/requests/vl-requests.php:261
-msgid "Please choose pregnant option"
+msgid "Select whether the patient is pregnant"
 msgstr ""
 
 #: cd4/requests/cd4-requests.php:318
@@ -10086,12 +9898,6 @@ msgstr ""
 #: vl/results/forms/update-cameroon-result.php:215
 msgid "Community Sample"
 msgstr ""
-
-#: cd4/requests/cd4-requests.php:392 cd4/results/cd4-manual-results.php:143
-#, fuzzy
-#| msgid "Please select Funding Source"
-msgid "Please Select Testing Lab"
-msgstr "Please select Project"
 
 #: cd4/requests/cd4-requests.php:441 cd4/requests/cd4-requests.php:466
 msgid "Add CD4 Request Form"
@@ -10325,9 +10131,7 @@ msgstr ""
 #: vl/results/forms/update-rwanda-result.php:133
 #: vl/results/forms/update-sierraleone-result.php:195
 #: vl/results/forms/update-southsudan-result.php:194
-msgid ""
-"Please make sure you have selected Sample Collection Date and Requesting "
-"Facility"
+msgid "Select the sample collection date and the requesting facility first"
 msgstr ""
 
 #: cd4/requests/forms/add-rwanda.php:213 cd4/requests/forms/edit-rwanda.php:258
@@ -10707,7 +10511,7 @@ msgstr ""
 #: generic-tests/results/generic-failed-results.php:106
 #: hepatitis/results/hepatitis-failed-results.php:136
 #: tb/results/tb-failed-results.php:137 vl/results/vl-failed-results.php:113
-msgid "Please choose Sample Status"
+msgid "Select Sample Status"
 msgstr ""
 
 #: cd4/results/cd4-failed-results.php:139
@@ -10821,7 +10625,7 @@ msgstr ""
 #: generic-tests/results/generic-test-results.php:210
 #: hepatitis/results/hepatitis-manual-results.php:165
 #: tb/results/tb-manual-results.php:169 vl/results/vlTestResult.php:218
-msgid "Please choose result status"
+msgid "Select result status"
 msgstr ""
 
 #: cd4/results/cd4-manual-results.php:226
@@ -10931,7 +10735,7 @@ msgstr ""
 #: hepatitis/results/hepatitis-print-results.php:295
 #: tb/results/tb-print-results.php:120 tb/results/tb-print-results.php:291
 #: vl/results/vl-print-results.php:141 vl/results/vl-print-results.php:398
-msgid "Please select testing labs"
+msgid "Select testing labs"
 msgstr ""
 
 #: cd4/results/cd4-print-results.php:205
@@ -11052,7 +10856,7 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:627
 #: vl/results/forms/update-cameroon-result.php:642
 #: vl/results/vlResultApproval.php:101
-msgid "Please choose reason"
+msgid "Select reason"
 msgstr ""
 
 #: cd4/results/cd4-result-status.php:169
@@ -11070,7 +10874,7 @@ msgstr ""
 #: generic-tests/results/generic-result-approval.php:165
 #: hepatitis/results/hepatitis-result-status.php:120
 #: tb/results/tb-result-status.php:124 vl/results/vlResultApproval.php:172
-msgid "Please choose a status"
+msgid "Select a status"
 msgstr ""
 
 #: cd4/results/cd4-result-status.php:174
@@ -11101,7 +10905,7 @@ msgstr ""
 #: hepatitis/results/hepatitis-result-status.php:145
 #: tb/results/tb-result-status.php:141 tb/results/tb-result-status.php:149
 #: vl/results/vlResultApproval.php:195 vl/results/vlResultApproval.php:214
-msgid "Please select test status"
+msgid "Select test status"
 msgstr ""
 
 #: cd4/results/cd4-result-status.php:197
@@ -11179,7 +10983,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:90 mail/vlResultMail.php:90
 #: tb/results/email-results.php:90 vl/results/email-results.php:90
 #: vl/results/vlResultMail.php:90
-msgid "Please enter subject"
+msgid "Enter subject"
 msgstr ""
 
 #: cd4/results/email-results.php:97 covid-19/results/email-results.php:99
@@ -11211,7 +11015,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:124 mail/vlResultMail.php:124
 #: tb/results/email-results.php:124 vl/results/email-results.php:124
 #: vl/results/vlResultMail.php:124
-msgid "Please enter message"
+msgid "Enter message"
 msgstr ""
 
 #: cd4/results/email-results.php:133 covid-19/results/email-results.php:135
@@ -11235,7 +11039,7 @@ msgstr ""
 #: tb/results/email-results.php:196 vl/results/email-results.php:195
 #: vl/results/email-results.php:196 vl/results/vlResultMail.php:195
 #: vl/results/vlResultMail.php:196
-msgid "Please choose type"
+msgid "Select type"
 msgstr ""
 
 #: cd4/results/email-results.php:197 covid-19/results/email-results.php:199
@@ -11261,7 +11065,7 @@ msgstr ""
 #: tb/results/email-results.php:203 vl/results/email-results.php:202
 #: vl/results/email-results.php:203 vl/results/vlResultMail.php:202
 #: vl/results/vlResultMail.php:203
-msgid "Please choose urgency type"
+msgid "Select urgency type"
 msgstr ""
 
 #: cd4/results/email-results.php:200 covid-19/results/email-results.php:202
@@ -11296,7 +11100,7 @@ msgstr ""
 #: tb/results/email-results.php:211 users/addUser.php:275
 #: users/editUser.php:310 vl/results/email-results.php:211
 #: vl/results/vlResultMail.php:211
-msgid "Please choose province/state"
+msgid "Select province/state"
 msgstr ""
 
 #: cd4/results/email-results.php:224 covid-19/results/email-results.php:226
@@ -11305,7 +11109,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:226 mail/vlResultMail.php:226
 #: tb/results/email-results.php:226 vl/results/email-results.php:226
 #: vl/results/vlResultMail.php:226
-msgid "Please choose district/county"
+msgid "Select district/county"
 msgstr ""
 
 #: cd4/results/email-results.php:236 covid-19/results/email-results.php:238
@@ -11314,7 +11118,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:238 mail/vlResultMail.php:238
 #: tb/results/email-results.php:238 vl/results/email-results.php:238
 #: vl/results/vlResultMail.php:238
-msgid "Please choose batch"
+msgid "Select batch"
 msgstr ""
 
 #: cd4/results/email-results.php:251 covid-19/results/email-results.php:253
@@ -11323,7 +11127,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:253 mail/vlResultMail.php:253
 #: tb/results/email-results.php:253 vl/results/email-results.php:253
 #: vl/results/vlResultMail.php:253
-msgid "Please choose sample status"
+msgid "Select sample status"
 msgstr ""
 
 #: cd4/results/email-results.php:266 covid-19/results/email-results.php:268
@@ -11341,7 +11145,7 @@ msgstr ""
 #: hepatitis/results/email-results.php:271 mail/vlResultMail.php:271
 #: tb/results/email-results.php:271 vl/results/email-results.php:271
 #: vl/results/vlResultMail.php:271
-msgid "Please choose sample mail sent status"
+msgid "Select sample mail sent status"
 msgstr ""
 
 #: cd4/results/email-results.php:271 covid-19/results/email-results.php:273
@@ -11458,7 +11262,7 @@ msgstr ""
 #: vl/results/email-results.php:314
 #: vl/results/getRequestSampleCodeDetails.php:97
 #: vl/results/vlResultMail.php:314
-msgid "Please select sample(s)"
+msgid "Select sample(s)"
 msgstr ""
 
 #: cd4/results/email-results.php:358 covid-19/results/email-results.php:360
@@ -12053,8 +11857,8 @@ msgid "Add Funding Source"
 msgstr "Add Project"
 
 #: common/reference/add-funding-sources.php:35
-msgid "Please enter Funding Source"
-msgstr "Please enter Project"
+msgid "Enter Funding Source"
+msgstr "Enter Project"
 
 #: common/reference/add-funding-sources.php:35
 msgid "This funding source already exists. Enter a different funding source."
@@ -12065,8 +11869,8 @@ msgid "Funding Source Status"
 msgstr "Project Status"
 
 #: common/reference/add-funding-sources.php:43
-msgid "Please select Funding Source"
-msgstr "Please select Project"
+msgid "Select Funding Source"
+msgstr "Select Project"
 
 #: common/reference/add-geographical-divisions.php:3
 #: common/reference/edit-geographical-divisions.php:16
@@ -12091,7 +11895,7 @@ msgstr ""
 
 #: common/reference/add-geographical-divisions.php:55
 #: common/reference/edit-geographical-divisions.php:68
-msgid "Please enter Geographical Division name"
+msgid "Enter Geographical Division name"
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:55
@@ -12111,7 +11915,7 @@ msgstr ""
 
 #: common/reference/add-geographical-divisions.php:63
 #: common/reference/edit-geographical-divisions.php:76
-msgid "Please enter Geographical Division code"
+msgid "Enter Geographical Division code"
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:63
@@ -12131,7 +11935,7 @@ msgid "Parent Division"
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:73
-msgid "Please select Parent Division"
+msgid "Select Parent Division"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:3
@@ -12155,7 +11959,7 @@ msgid "Partner Name"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:35
-msgid "Please enter Partner name"
+msgid "Enter Partner name"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:35
@@ -12167,7 +11971,7 @@ msgid "Partner Status"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:43
-msgid "Please select partner status"
+msgid "Select partner status"
 msgstr ""
 
 #: common/reference/add-lab-storage.php:7
@@ -12193,8 +11997,8 @@ msgstr ""
 #: common/reference/edit-lab-storage.php:58
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter Storage Code"
-msgstr "Please enter Project"
+msgid "Enter Storage Code"
+msgstr "Enter Project"
 
 #: common/reference/add-lab-storage.php:47
 #: common/reference/edit-lab-storage.php:58
@@ -12226,7 +12030,7 @@ msgstr ""
 
 #: common/reference/add-recommended-corrective-action.php:49
 #: common/reference/edit-recommended-corrective-action.php:63
-msgid "Please enter Recommended Corrective Action"
+msgid "Enter Recommended Corrective Action"
 msgstr ""
 
 #: common/reference/add-recommended-corrective-action.php:49
@@ -12237,7 +12041,7 @@ msgstr ""
 
 #: common/reference/add-recommended-corrective-action.php:57
 #: common/reference/edit-recommended-corrective-action.php:71
-msgid "Please select corrective Action Status"
+msgid "Select corrective Action Status"
 msgstr ""
 
 #: common/reference/edit-geographical-divisions.php:27
@@ -12259,7 +12063,7 @@ msgid "Geographical Divisions code"
 msgstr ""
 
 #: common/reference/edit-geographical-divisions.php:86
-msgid "Please select Parent division"
+msgid "Select Parent division"
 msgstr ""
 
 #: common/reference/edit-lab-storage.php:34
@@ -12747,7 +12551,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:34
 #: hepatitis/reference/add-hepatitis-comorbidities.php:34
-msgid "Please enter Comorbidity name"
+msgid "Enter Comorbidity name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:34
@@ -12765,7 +12569,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:42
 #: hepatitis/reference/add-hepatitis-comorbidities.php:42
-msgid "Please enter Comorbidity Status"
+msgid "Enter Comorbidity Status"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:25
@@ -12789,7 +12593,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:49
 #: covid-19/reference/edit-covid19-qc-test-kit.php:59
-msgid "Please enter Test Kit name"
+msgid "Enter Test Kit name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:49
@@ -12799,7 +12603,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:57
 #: covid-19/reference/edit-covid19-qc-test-kit.php:67
-msgid "Please select Status"
+msgid "Select Status"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:70
@@ -12822,12 +12626,12 @@ msgstr ""
 #: covid-19/reference/add-covid19-qc-test-kit.php:78
 #: covid-19/reference/edit-covid19-qc-test-kit.php:92
 #: covid-19/reference/edit-covid19-qc-test-kit.php:107
-msgid "Please enter QC test label"
+msgid "Enter QC test label"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:153
 #: covid-19/reference/edit-covid19-qc-test-kit.php:184
-msgid "Please enter qc test label"
+msgid "Enter the QC test label"
 msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:11
@@ -12852,7 +12656,7 @@ msgstr ""
 #: eid/reference/add-eid-results.php:35
 #: hepatitis/reference/add-hepatitis-results.php:35
 #: tb/reference/add-tb-results.php:45 vl/reference/add-vl-results.php:64
-msgid "Please enter Result name"
+msgid "Enter Result name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:35
@@ -12863,7 +12667,7 @@ msgstr ""
 #: eid/reference/add-eid-results.php:43
 #: hepatitis/reference/add-hepatitis-results.php:43
 #: tb/reference/add-tb-results.php:72 vl/reference/add-vl-results.php:74
-msgid "Please select Result Status"
+msgid "Select Result Status"
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:10
@@ -12914,7 +12718,7 @@ msgid "Symptom Name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:36
-msgid "Please enter Symptom name"
+msgid "Enter Symptom name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:36
@@ -12927,7 +12731,7 @@ msgid "Parent Symptom"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:44
-msgid "Please enter Parent Symptom"
+msgid "Enter Parent Symptom"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:59
@@ -12937,7 +12741,7 @@ msgid "Symptom Status"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:61
-msgid "Please enter Symptom Status"
+msgid "Enter Symptom Status"
 msgstr ""
 
 #: covid-19/reference/add-covid19-test-reasons.php:12
@@ -13074,7 +12878,7 @@ msgstr ""
 #: hepatitis/requests/hepatitis-dhis2.php:168
 #: hepatitis/requests/hepatitis-requests.php:250
 #: tb/requests/tb-requests.php:204 vl/program-management/vl-export-data.php:207
-msgid "Please choose record sample"
+msgid "Select whether to show only reordered samples"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:214
@@ -13327,7 +13131,7 @@ msgstr ""
 #: covid-19/requests/forms/edit-cameroon.php:143
 #: covid-19/results/forms/update-cameroon-result.php:132
 #: covid-19/results/forms/update-cameroon-result.php:146
-msgid "Please choose source of Alert / POE"
+msgid "Select source of Alert / POE"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:124
@@ -13347,7 +13151,7 @@ msgstr ""
 #: covid-19/requests/forms/edit-cameroon.php:149
 #: covid-19/results/forms/update-cameroon-result.php:152
 #: tb/requests/forms/add-rwanda.php:105
-msgid "Please choose State"
+msgid "Select State"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:148
@@ -13454,7 +13258,7 @@ msgid "Case Identification"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:214
-msgid "Please enter Case ID"
+msgid "Enter Case ID"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:216
@@ -13466,7 +13270,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:217
 #: covid-19/requests/forms/edit-cameroon.php:234
-msgid "Please enter DHIS2 Case ID"
+msgid "Enter DHIS2 Case ID"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:220
@@ -13500,7 +13304,7 @@ msgstr ""
 #: eid/results/forms/update-cameroon-result.php:190
 #: eid/results/forms/update-cameroon-result.php:258
 #: tb/requests/forms/add-rwanda.php:150
-msgid "Please enter Date of birth"
+msgid "Enter Date of birth"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:236
@@ -13518,24 +13322,6 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:237
 msgid "Case Age"
 msgstr ""
-
-#: covid-19/requests/forms/add-cameroon.php:242
-#: generic-tests/requests/add-request.php:410
-#: generic-tests/requests/add-request.php:413
-#: generic-tests/requests/add-request.php:416
-#: generic-tests/requests/edit-request.php:602
-#: generic-tests/requests/edit-request.php:606
-#: generic-tests/requests/edit-request.php:610
-#: generic-tests/results/update-generic-test-result.php:563
-#: generic-tests/results/update-generic-test-result.php:567
-#: generic-tests/results/update-generic-test-result.php:571
-#: tb/requests/forms/add-rwanda.php:165
-#: vl/results/forms/update-cameroon-result.php:377
-#: vl/results/forms/update-cameroon-result.php:381
-#, fuzzy
-#| msgid "Please choose funding source"
-msgid "Please choose sex"
-msgstr "Please choose project"
 
 #: covid-19/requests/forms/add-cameroon.php:251
 #: covid-19/requests/forms/edit-cameroon.php:268
@@ -13618,7 +13404,7 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:267
 #: covid-19/requests/forms/edit-cameroon.php:283
 #: covid-19/results/forms/update-cameroon-result.php:247
-msgid "Please Case State"
+msgid "Select the case state"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:280
@@ -13633,7 +13419,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:281
 #: covid-19/requests/forms/edit-cameroon.php:298
-msgid "Please enter the Case Payam"
+msgid "Enter the Case Payam"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:283
@@ -13648,13 +13434,13 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:284
 #: covid-19/requests/forms/edit-cameroon.php:301
-msgid "Please enter the Case Boma/Village"
+msgid "Enter the Case Boma/Village"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:289
 #: covid-19/requests/forms/edit-cameroon.php:306
 #: covid-19/results/forms/update-cameroon-result.php:267
-msgid "Please choose nationality"
+msgid "Select nationality"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:294
@@ -13666,7 +13452,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:295
 #: covid-19/requests/forms/edit-cameroon.php:312
-msgid "Please enter Passport Number"
+msgid "Enter Passport Number"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:302
@@ -13702,7 +13488,7 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:317
 #: covid-19/requests/forms/edit-cameroon.php:334
 #: covid-19/results/forms/update-cameroon-result.php:291
-msgid "Please choose type of test request"
+msgid "Select type of test request"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:319
@@ -13750,7 +13536,7 @@ msgstr ""
 #: generic-tests/requests/add-request.php:506
 #: generic-tests/requests/edit-request.php:711
 #: generic-tests/results/update-generic-test-result.php:801
-msgid "Please choose reason for testing"
+msgid "Select reason for testing"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:340
@@ -13776,15 +13562,6 @@ msgstr ""
 #: vl/requests/forms/edit-burkina-faso.php:391
 #: vl/results/forms/update-burkina-faso-result.php:384
 msgid "Sample Dispatched On"
-msgstr ""
-
-#: covid-19/requests/forms/add-cameroon.php:348
-#: covid-19/requests/forms/edit-cameroon.php:344
-#: covid-19/requests/forms/edit-cameroon.php:364
-#: covid-19/results/forms/update-cameroon-result.php:301
-#: covid-19/results/forms/update-cameroon-result.php:320
-#: tb/requests/forms/add-rwanda.php:438 tb/requests/forms/add-rwanda.php:514
-msgid "Please choose specimen type"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:365
@@ -13963,7 +13740,7 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:521
 #: vl/results/forms/update-sierraleone-result.php:867
 #: vl/results/forms/update-southsudan-result.php:860
-msgid "Please enter date"
+msgid "Enter date"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:367
@@ -13971,7 +13748,7 @@ msgstr ""
 #: covid-19/results/forms/update-cameroon-result.php:351
 #: eid/results/forms/update-cameroon-result.php:530
 #: tb/requests/forms/add-rwanda.php:481
-msgid "Please enter sample receipt date"
+msgid "Enter sample receipt date"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:380
@@ -13990,7 +13767,7 @@ msgstr ""
 #: covid-19/requests/forms/edit-cameroon.php:403
 #: covid-19/results/forms/update-cameroon-result.php:355
 #: tb/requests/forms/add-rwanda.php:116
-msgid "Please select Testing Testing Laboratory"
+msgid "Select the testing laboratory"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:390
@@ -14020,7 +13797,7 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:410
 #: covid-19/requests/forms/edit-cameroon.php:427
 #: covid-19/results/forms/update-cameroon-result.php:380
-msgid "Please select a Testing Point"
+msgid "Select a Testing Point"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:424
@@ -14041,7 +13818,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:426
 #: covid-19/requests/forms/edit-cameroon.php:443
-msgid "Please select the Reason for Rejection"
+msgid "Select the Reason for Rejection"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:433
@@ -14087,7 +13864,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:434
 #: covid-19/requests/forms/edit-cameroon.php:463
-msgid "Please select the Rejection Date"
+msgid "Select the Rejection Date"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:443
@@ -14129,17 +13906,17 @@ msgstr ""
 #: generic-tests/requests/edit-request.php:1742
 #: generic-tests/results/update-generic-test-result.php:1693
 #: generic-tests/results/update-generic-test-result.php:1694
-msgid "Please enter the name of the Testkit (or) Test Method used"
+msgid "Enter the name of the Testkit (or) Test Method used"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:594 facilities/addFacility.php:105
 #: facilities/editFacility.php:165
-msgid "Please enter facility name"
+msgid "Enter facility name"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:602 facilities/addFacility.php:117
 #: facilities/editFacility.php:174
-msgid "Please enter facility code"
+msgid "Enter facility code"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:611
@@ -14150,7 +13927,7 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:614 facilities/addFacility.php:140
 #: facilities/editFacility.php:192 facilities/facilities.php:73
 #: users/addUser.php:250
-msgid "Please select facility type"
+msgid "Select facility type"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:620 facilities/addFacility.php:161
@@ -14193,7 +13970,7 @@ msgstr ""
 #: covid-19/requests/forms/add-cameroon.php:664 facilities/addFacility.php:248
 #: facilities/addFacility.php:251 facilities/editFacility.php:276
 #: facilities/editFacility.php:280
-msgid "Please enter province/state"
+msgid "Enter province/state"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:680
@@ -14207,11 +13984,11 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:682 facilities/addFacility.php:285
 #: facilities/editFacility.php:309
-msgid "Please enter hub name"
+msgid "Enter hub name"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:690 facilities/editFacility.php:300
-msgid "Please enter district/county"
+msgid "Enter district/county"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:699 facilities/addFacility.php:305
@@ -14232,7 +14009,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:720 facilities/addFacility.php:321
 #: facilities/editFacility.php:340
-msgid "Please enter latitude"
+msgid "Enter latitude"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:726
@@ -14247,7 +14024,7 @@ msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:728 facilities/addFacility.php:331
 #: facilities/editFacility.php:349
-msgid "Please enter longitude"
+msgid "Enter longitude"
 msgstr ""
 
 #: covid-19/requests/forms/add-cameroon.php:750
@@ -14303,7 +14080,7 @@ msgstr ""
 #: vl/requests/forms/add-drc.php:192 vl/requests/forms/edit-drc.php:228
 #: vl/requests/forms/edit-drc.php:247
 #: vl/results/forms/update-drc-result.php:200
-msgid "Please enter the Patient ID"
+msgid "Enter the Patient ID"
 msgstr ""
 
 #: covid-19/requests/forms/add-drc.php:1242
@@ -14321,15 +14098,10 @@ msgstr ""
 msgid "Edit Request"
 msgstr ""
 
-#: covid-19/requests/forms/edit-cameroon.php:124
-#: covid-19/results/forms/update-cameroon-result.php:127
-msgid "Please enter Sample ID"
-msgstr ""
-
 #: covid-19/requests/forms/edit-cameroon.php:155
 #: covid-19/results/forms/update-cameroon-result.php:158
 #: tb/requests/forms/add-rwanda.php:98
-msgid "Please choose County"
+msgid "Select County"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:161
@@ -14340,8 +14112,8 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:142
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose facility"
-msgstr "Please choose project"
+msgid "Select facility"
+msgstr "Select project"
 
 #: covid-19/requests/forms/edit-cameroon.php:231
 #: covid-19/results/forms/update-cameroon-result.php:211
@@ -14350,17 +14122,17 @@ msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:231
 #: covid-19/results/forms/update-cameroon-result.php:211
-msgid "Please enter ID"
+msgid "Enter ID"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:239
 #: covid-19/results/forms/update-cameroon-result.php:201
-msgid "Please enter Case first name"
+msgid "Enter Case first name"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:243
 #: covid-19/results/forms/update-cameroon-result.php:205
-msgid "Please enter Case last name"
+msgid "Enter Case last name"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:249
@@ -14395,7 +14167,7 @@ msgid "Case State"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:290
-msgid "Please Case County"
+msgid "Select the case county"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:326
@@ -14407,12 +14179,12 @@ msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:409
 #: covid-19/results/forms/update-cameroon-result.php:363
-msgid "Please enter the specimen quality"
+msgid "Enter the specimen quality"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:420
 #: covid-19/results/forms/update-cameroon-result.php:371
-msgid "Please select a Lab Technician"
+msgid "Select a Lab Technician"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:472
@@ -14467,7 +14239,7 @@ msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:526
 #: covid-19/results/forms/update-cameroon-result.php:480
-msgid "Please enter the kit lot no. for row 1"
+msgid "Enter the kit lot no. for row 1"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:527
@@ -14484,7 +14256,7 @@ msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:527
 #: covid-19/results/forms/update-cameroon-result.php:483
-msgid "Please enter the expiry date for row 1"
+msgid "Enter the expiry date for row 1"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:547
@@ -14527,7 +14299,7 @@ msgstr ""
 #: tb/requests/forms/add-rwanda.php:545 vl/requests/forms/add-cameroon.php:621
 #: vl/requests/forms/edit-cameroon.php:688
 #: vl/results/forms/update-cameroon-result.php:692
-msgid "Please choose reviewed by"
+msgid "Select reviewed by"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:569
@@ -14561,7 +14333,7 @@ msgstr ""
 #: tb/requests/forms/add-rwanda.php:551 vl/requests/forms/add-cameroon.php:615
 #: vl/requests/forms/edit-cameroon.php:682
 #: vl/results/forms/update-cameroon-result.php:686
-msgid "Please enter the Reviewed on"
+msgid "Enter the Reviewed on"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:574
@@ -14575,7 +14347,7 @@ msgstr ""
 #: generic-tests/results/update-generic-test-result.php:848
 #: generic-tests/results/update-generic-test-result.php:863
 #: tb/requests/forms/add-rwanda.php:557 vl/requests/forms/add-cameroon.php:637
-msgid "Please choose approved by"
+msgid "Select approved by"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:579
@@ -14583,13 +14355,6 @@ msgstr ""
 #: eid/requests/forms/edit-cameroon.php:643
 #: eid/results/forms/update-cameroon-result.php:609
 msgid "Enter the reason for changing"
-msgstr ""
-
-#: covid-19/requests/forms/edit-cameroon.php:579
-#: covid-19/results/forms/update-cameroon-result.php:534
-#: eid/requests/forms/edit-cameroon.php:643
-#: eid/results/forms/update-cameroon-result.php:609
-msgid "Please enter the reason for changing"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:582
@@ -14609,7 +14374,7 @@ msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:595
 #: covid-19/results/forms/update-cameroon-result.php:547
-msgid "Please choose authorized by"
+msgid "Select authorized by"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:601
@@ -14620,25 +14385,25 @@ msgid "Authorized on"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:602
-msgid "Please select the Authorized On"
+msgid "Select the Authorized On"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:972
-msgid "Please enter the tested on for row"
+msgid "Enter the test date for row"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:973
-msgid "Please select the Testing Platform for"
+msgid "Select the testing platform for row"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:974
 #: covid-19/results/forms/update-cameroon-result.php:821
-msgid "Please enter the kit lot no. for row"
+msgid "Enter the kit lot number for row"
 msgstr ""
 
 #: covid-19/requests/forms/edit-cameroon.php:975
 #: covid-19/results/forms/update-cameroon-result.php:822
-msgid "Please enter the expiry date for row"
+msgid "Enter the expiry date for row"
 msgstr ""
 
 #: covid-19/requests/forms/edit-who.php:68
@@ -14659,7 +14424,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:72
 #: covid-19/results/edit-covid-19-qc-data.php:90
-msgid "Please enter QC Code"
+msgid "Enter QC Code"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:79
@@ -14670,7 +14435,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:81
 #: covid-19/results/edit-covid-19-qc-data.php:98
-msgid "Please select test kit"
+msgid "Select test kit"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:91
@@ -14682,12 +14447,12 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:93
 #: covid-19/results/edit-covid-19-qc-data.php:110
-msgid "Please enter lot no"
+msgid "Enter lot no"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:101
 #: covid-19/results/edit-covid-19-qc-data.php:118
-msgid "Please enter expiry date"
+msgid "Enter expiry date"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:109
@@ -14702,7 +14467,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:144
 #: covid-19/results/edit-covid-19-qc-data.php:161
-msgid "Please select testing point"
+msgid "Select testing point"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:151
@@ -14713,7 +14478,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:153
 #: covid-19/results/edit-covid-19-qc-data.php:170
-msgid "Please select tester name"
+msgid "Select tester name"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:162
@@ -14728,7 +14493,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:164
 #: covid-19/results/edit-covid-19-qc-data.php:180
-msgid "Please enter received on"
+msgid "Enter received on"
 msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:170
@@ -14740,7 +14505,7 @@ msgstr ""
 
 #: covid-19/results/add-covid-19-qc-data.php:172
 #: covid-19/results/edit-covid-19-qc-data.php:188
-msgid "Please enter tested on"
+msgid "Enter tested on"
 msgstr ""
 
 #: covid-19/results/covid-19-add-confirmation-manifest.php:9
@@ -14825,11 +14590,11 @@ msgid "Case City/Village"
 msgstr ""
 
 #: covid-19/results/forms/update-cameroon-result.php:262
-msgid "Please enter the Case City/Village"
+msgid "Enter the Case City/Village"
 msgstr ""
 
 #: covid-19/results/forms/update-cameroon-result.php:554
-msgid "Please enter the Authorized on"
+msgid "Enter the Authorized on"
 msgstr ""
 
 #: covid-19/results/pdf/result-pdf-cameroon.php:404
@@ -15456,7 +15221,7 @@ msgstr ""
 #: eid/requests/forms/edit-cameroon.php:280
 #: eid/results/forms/update-burkina-faso-result.php:217
 #: eid/results/forms/update-cameroon-result.php:254
-msgid "Please enter Infant Name"
+msgid "Enter Infant Name"
 msgstr ""
 
 #: eid/requests/forms/add-burkina-faso.php:209
@@ -15589,7 +15354,7 @@ msgstr ""
 #: eid/requests/forms/edit-cameroon.php:258
 #: eid/results/forms/update-burkina-faso-result.php:280
 #: eid/results/forms/update-cameroon-result.php:232
-msgid "Please specify other prophylactic ARV given"
+msgid "Enter the other prophylactic ARV given"
 msgstr ""
 
 #: eid/requests/forms/add-burkina-faso.php:272
@@ -15789,8 +15554,8 @@ msgstr ""
 #: eid/requests/forms/add-cameroon.php:100
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select province"
-msgstr "Please select Project"
+msgid "Select province"
+msgstr "Select Project"
 
 #: eid/requests/forms/add-cameroon.php:120
 #: eid/requests/forms/edit-cameroon.php:147
@@ -15819,14 +15584,14 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:164
 #: vl/requests/forms/edit-cameroon.php:219
 #: vl/results/forms/update-cameroon-result.php:262
-msgid "Please enter clinic/health center code"
+msgid "Enter clinic/health center code"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:150
 #: eid/requests/forms/edit-cameroon.php:177
 #: eid/results/forms/update-cameroon-result.php:165
 #: eid/results/forms/update-cameroon-result.php:534
-msgid "Please select Testing Lab name"
+msgid "Select Testing Lab name"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:160
@@ -15849,7 +15614,7 @@ msgstr ""
 #: eid/requests/forms/add-cameroon.php:177
 #: eid/requests/forms/edit-cameroon.php:204
 #: eid/results/forms/update-cameroon-result.php:180
-msgid "Please enter Exposed Infant Identification"
+msgid "Enter Exposed Infant Identification"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:188
@@ -16033,7 +15798,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:388
 #: vl/requests/forms/edit-cameroon.php:444
 #: vl/results/forms/update-cameroon-result.php:472
-msgid "Please enter request clinician"
+msgid "Enter request clinician"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:406
@@ -16172,7 +15937,7 @@ msgstr ""
 #: eid/requests/forms/add-cameroon.php:459
 #: eid/requests/forms/edit-cameroon.php:487
 #: eid/results/forms/update-cameroon-result.php:459
-msgid "Please specify other point of entry"
+msgid "Enter the other point of entry"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:467
@@ -16222,7 +15987,7 @@ msgid "Requesting Officer Phone"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:515
-msgid "Please enter Sample Reception Date"
+msgid "Enter Sample Reception Date"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:531
@@ -16237,27 +16002,19 @@ msgstr ""
 msgid "Enter EID Number"
 msgstr ""
 
-#: eid/requests/forms/add-cameroon.php:533
-#: eid/requests/forms/edit-cameroon.php:565
-#: eid/results/forms/update-cameroon-result.php:518
-#, fuzzy
-#| msgid "Please enter Funding Source"
-msgid "Please enter EID Number"
-msgstr "Please enter Project"
-
 #: eid/requests/forms/add-cameroon.php:537
 #: generic-tests/requests/edit-request.php:772
 #: generic-tests/results/update-generic-test-result.php:731
 #: vl/requests/forms/add-cameroon.php:530
 #: vl/requests/forms/edit-cameroon.php:595
 #: vl/results/forms/update-cameroon-result.php:601
-msgid "Please choose VL Testing Platform"
+msgid "Select VL Testing Platform"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:555
 #: eid/requests/forms/edit-cameroon.php:587
 #: eid/results/forms/update-cameroon-result.php:552
-msgid "Please choose reason for rejection"
+msgid "Select reason for rejection"
 msgstr ""
 
 #: eid/requests/forms/add-cameroon.php:592
@@ -16310,13 +16067,13 @@ msgstr ""
 #: eid/requests/forms/add-drc.php:75
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter the Sample ID"
-msgstr "Please enter Project"
+msgid "Enter the Sample ID"
+msgstr "Enter Project"
 
 #: eid/requests/forms/add-drc.php:140 eid/requests/forms/edit-drc.php:180
 #: eid/results/forms/update-drc-result.php:154
 #: vl/requests/forms/add-drc.php:123 vl/results/forms/update-drc-result.php:150
-msgid "Please enter requesting clinician name"
+msgid "Enter requesting clinician name"
 msgstr ""
 
 #: eid/requests/forms/add-drc.php:239 eid/requests/forms/edit-drc.php:289
@@ -16351,15 +16108,6 @@ msgstr ""
 msgid "Enter Freezer"
 msgstr ""
 
-#: eid/requests/forms/add-drc.php:519 eid/requests/forms/edit-drc.php:554
-#: eid/results/forms/update-drc-result.php:524
-#: vl/requests/forms/add-drc.php:442 vl/requests/forms/edit-drc.php:487
-#: vl/results/forms/update-drc-result.php:460
-#, fuzzy
-#| msgid "Please enter Funding Source"
-msgid "Please enter Freezer"
-msgstr "Please enter Project"
-
 #: eid/requests/forms/add-drc.php:522 eid/requests/forms/add-drc.php:524
 #: eid/requests/forms/edit-drc.php:558 eid/requests/forms/edit-drc.php:560
 #: eid/results/forms/update-drc-result.php:530
@@ -16386,8 +16134,8 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:468
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter rack"
-msgstr "Please enter Project"
+msgid "Enter rack"
+msgstr "Enter Project"
 
 #: eid/requests/forms/add-drc.php:528 eid/requests/forms/add-drc.php:531
 #: eid/requests/forms/edit-drc.php:564 eid/requests/forms/edit-drc.php:567
@@ -16415,8 +16163,8 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:473
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter box"
-msgstr "Please enter Project"
+msgid "Enter box"
+msgstr "Enter Project"
 
 #: eid/requests/forms/add-drc.php:533 eid/requests/forms/add-drc.php:535
 #: eid/requests/forms/edit-drc.php:569 eid/requests/forms/edit-drc.php:571
@@ -16445,8 +16193,8 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:479
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter position"
-msgstr "Please enter Project"
+msgid "Enter position"
+msgstr "Enter Project"
 
 #: eid/requests/forms/add-drc.php:539 eid/requests/forms/edit-drc.php:575
 #: eid/results/forms/update-drc-result.php:544
@@ -16471,8 +16219,8 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:484
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter volume"
-msgstr "Please enter Project"
+msgid "Enter volume"
+msgstr "Enter Project"
 
 #: eid/requests/forms/add-png.php:554 eid/requests/forms/add-png.php:608
 #: eid/requests/forms/edit-png.php:593 eid/requests/forms/edit-png.php:647
@@ -16567,7 +16315,7 @@ msgstr ""
 
 #: eid/results/forms/update-cameroon-result.php:102
 #: generic-tests/requests/add-request.php:248
-msgid "Please enter sample id"
+msgid "Enter sample id"
 msgstr ""
 
 #: eid/results/forms/update-cameroon-result.php:180
@@ -16575,7 +16323,7 @@ msgid "Exposed Infant Identification (Patient)"
 msgstr ""
 
 #: eid/results/forms/update-cameroon-result.php:522
-msgid "Please select the testing platform"
+msgid "Select the testing platform"
 msgstr ""
 
 #: eid/results/get-failed-results.php:239
@@ -16831,7 +16579,7 @@ msgid "Allow Results File Upload?"
 msgstr ""
 
 #: facilities/addFacility.php:176 facilities/editFacility.php:221
-msgid "Please select if this lab can upload test results file"
+msgid "Select whether this lab can upload result files"
 msgstr ""
 
 #: facilities/addFacility.php:213 facilities/editFacility.php:247
@@ -16839,26 +16587,16 @@ msgid "Lab Manager"
 msgstr ""
 
 #: facilities/addFacility.php:216
-msgid "Please choose the Lab Manager"
+msgid "Select the Lab Manager"
 msgstr ""
 
 #: facilities/addFacility.php:231 facilities/editFacility.php:263
 msgid "This mobile number is already in use. Enter a different mobile number."
 msgstr ""
 
-#: facilities/addFacility.php:266 facilities/editFacility.php:293
-#: users/addUser.php:284 users/editUser.php:319
-#: vl/program-management/vlMonitoringReport.php:212
-msgid "Please choose District/County"
-msgstr ""
-
 #: facilities/addFacility.php:274 facilities/editFacility.php:297
 #: facilities/editFacility.php:300 hepatitis/requests/hepatitis-dhis2.php:133
 msgid "Enter District/County"
-msgstr ""
-
-#: facilities/addFacility.php:274 facilities/editFacility.php:297
-msgid "Please enter District/County"
 msgstr ""
 
 #: facilities/addFacility.php:282
@@ -16914,7 +16652,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:240 roles/addRole.php:218
 #: roles/editRole.php:211 system-admin/reset-password/get-user.php:51
 #: users/editUser.php:285
-msgid "Please select the status"
+msgid "Select the status"
 msgstr ""
 
 #: facilities/addFacility.php:438 facilities/editFacility.php:442
@@ -16951,7 +16689,7 @@ msgstr ""
 
 #: facilities/addFacility.php:551 facilities/editFacility.php:533
 #: global-config/editGlobalConfig.php:208
-msgid "Please select logo image"
+msgid "Select logo image"
 msgstr ""
 
 #: facilities/addFacility.php:554 facilities/editFacility.php:540
@@ -16971,7 +16709,7 @@ msgid "Header Text"
 msgstr ""
 
 #: facilities/addFacility.php:592 facilities/editFacility.php:553
-msgid "Please enter header text"
+msgid "Enter header text"
 msgstr ""
 
 #: facilities/addFacility.php:601 facilities/addFacility.php:604
@@ -16980,7 +16718,7 @@ msgid "Upload Report Template"
 msgstr ""
 
 #: facilities/addFacility.php:604
-msgid "Please Upload Report Template"
+msgid "Upload the report template"
 msgstr ""
 
 #: facilities/addFacility.php:614 facilities/addFacility.php:617
@@ -16999,7 +16737,7 @@ msgid "Report Top Margin"
 msgstr ""
 
 #: facilities/addFacility.php:647 facilities/editFacility.php:622
-msgid "Please enter the report top margin"
+msgid "Enter the report top margin"
 msgstr ""
 
 #: facilities/addFacility.php:654 facilities/editFacility.php:629
@@ -17007,7 +16745,7 @@ msgid "Bottom Text Location"
 msgstr ""
 
 #: facilities/addFacility.php:657 facilities/editFacility.php:632
-msgid "Please enter the Bottom Text Location"
+msgid "Enter the Bottom Text Location"
 msgstr ""
 
 #: facilities/addFacility.php:658 facilities/editFacility.php:633
@@ -17057,13 +16795,13 @@ msgstr ""
 #: facilities/addFacility.php:700 facilities/addFacility.php:1033
 #: facilities/editFacility.php:661 facilities/editFacility.php:700
 #: facilities/editFacility.php:1044
-msgid "Please enter the name"
+msgid "Enter the name"
 msgstr ""
 
 #: facilities/addFacility.php:701 facilities/addFacility.php:1034
 #: facilities/editFacility.php:662 facilities/editFacility.php:701
 #: facilities/editFacility.php:1045
-msgid "Please enter the Designation"
+msgid "Enter the Designation"
 msgstr ""
 
 #: facilities/addFacility.php:702 facilities/editFacility.php:672
@@ -17078,13 +16816,13 @@ msgstr ""
 #: facilities/addFacility.php:702 facilities/addFacility.php:1035
 #: facilities/editFacility.php:672 facilities/editFacility.php:702
 #: facilities/editFacility.php:1046
-msgid "Please enter the Signature"
+msgid "Enter the Signature"
 msgstr ""
 
 #: facilities/addFacility.php:742 facilities/addFacility.php:1047
 #: facilities/editFacility.php:685 facilities/editFacility.php:714
 #: facilities/editFacility.php:1058
-msgid "Please enter the Display Order"
+msgid "Enter the Display Order"
 msgstr ""
 
 #: facilities/addFacility.php:803 facilities/editFacility.php:777
@@ -17096,11 +16834,11 @@ msgid "Select Available Platforms"
 msgstr ""
 
 #: facilities/addFacility.php:986 facilities/editFacility.php:995
-msgid "Please enter Suppressed monthly target"
+msgid "Enter Suppressed monthly target"
 msgstr ""
 
 #: facilities/addFacility.php:1007 facilities/editFacility.php:1014
-msgid "Please enter monthly target"
+msgid "Enter monthly target"
 msgstr ""
 
 #: facilities/addFacilityHelper.php:311
@@ -17113,10 +16851,6 @@ msgstr ""
 
 #: facilities/editFacility.php:219
 msgid "Allow Results File Upload"
-msgstr ""
-
-#: facilities/editFacility.php:249
-msgid "Please choose Lab Manager"
 msgstr ""
 
 #: facilities/editFacility.php:307
@@ -17323,7 +17057,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:80
 #: generic-tests/configuration/clone-test-type.php:117
 #: generic-tests/configuration/edit-test-type.php:122
-msgid "Please enter standard name"
+msgid "Enter standard name"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:80
@@ -17344,7 +17078,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:89
 #: generic-tests/configuration/clone-test-type.php:127
 #: generic-tests/configuration/edit-test-type.php:132
-msgid "Please enter the test generic name"
+msgid "Enter the test generic name"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:89
@@ -17365,7 +17099,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:100
 #: generic-tests/configuration/clone-test-type.php:138
 #: generic-tests/configuration/edit-test-type.php:143
-msgid "Please enter short code"
+msgid "Enter short code"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:100
@@ -17389,7 +17123,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:109
 #: generic-tests/configuration/clone-test-type.php:147
 #: generic-tests/configuration/edit-test-type.php:152
-msgid "Please enter test loinc code"
+msgid "Enter test loinc code"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:109
@@ -17420,7 +17154,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:130
 #: generic-tests/configuration/clone-test-type.php:167
 #: generic-tests/configuration/edit-test-type.php:172
-msgid "Please select the test categories"
+msgid "Select the test categories"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:141
@@ -17432,7 +17166,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:143
 #: generic-tests/configuration/clone-test-type.php:180
 #: generic-tests/configuration/edit-test-type.php:185
-msgid "Please select the sample type"
+msgid "Select the sample type"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:151
@@ -17444,7 +17178,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:153
 #: generic-tests/configuration/clone-test-type.php:190
 #: generic-tests/configuration/edit-test-type.php:195
-msgid "Please select the testing reason"
+msgid "Select the testing reason"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:164
@@ -17460,13 +17194,13 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:166
 #: generic-tests/configuration/clone-test-type.php:202
 #: generic-tests/configuration/edit-test-type.php:207
-msgid "Please select the test failure reason"
+msgid "Select the test failure reason"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:176
 #: generic-tests/configuration/clone-test-type.php:212
 #: generic-tests/configuration/edit-test-type.php:217
-msgid "Please select the sample rejection reason"
+msgid "Select the sample rejection reason"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:186
@@ -17485,7 +17219,7 @@ msgstr ""
 #: generic-tests/configuration/add-test-type.php:188
 #: generic-tests/configuration/clone-test-type.php:225
 #: generic-tests/configuration/edit-test-type.php:230
-msgid "Please select the symptoms"
+msgid "Select the symptoms"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:207
@@ -17570,7 +17304,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:341
 #: generic-tests/configuration/edit-test-type.php:404
 #: generic-tests/configuration/edit-test-type.php:832
-msgid "Please enter field name"
+msgid "Enter field name"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:229
@@ -17596,7 +17330,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:348
 #: generic-tests/configuration/edit-test-type.php:411
 #: generic-tests/configuration/edit-test-type.php:834
-msgid "Please select the field type"
+msgid "Select the field type"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:234
@@ -17671,7 +17405,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:372
 #: generic-tests/configuration/edit-test-type.php:428
 #: generic-tests/configuration/edit-test-type.php:843
-msgid "Please select is it mandatory"
+msgid "Select whether it is mandatory"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:255
@@ -17684,7 +17418,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:378
 #: generic-tests/configuration/edit-test-type.php:434
 #: generic-tests/configuration/edit-test-type.php:847
-msgid "Please select the section"
+msgid "Select the section"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:258
@@ -17736,7 +17470,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:386
 #: generic-tests/configuration/edit-test-type.php:442
 #: generic-tests/configuration/edit-test-type.php:855
-msgid "Please enter section other"
+msgid "Enter section other"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:266
@@ -17749,7 +17483,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:389
 #: generic-tests/configuration/edit-test-type.php:445
 #: generic-tests/configuration/edit-test-type.php:856
-msgid "Please enter field order"
+msgid "Enter field order"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:278
@@ -17776,20 +17510,6 @@ msgstr ""
 #: generic-tests/requests/getTestTypeForm.php:365
 #: generic-tests/results/update-generic-test-result.php:1682
 msgid "Enter test result unit"
-msgstr ""
-
-#: generic-tests/configuration/add-test-type.php:283
-#: generic-tests/configuration/clone-test-type.php:567
-#: generic-tests/configuration/edit-test-type.php:463
-#: generic-tests/requests/add-request.php:1594
-#: generic-tests/requests/clone-request.php:913
-#: generic-tests/requests/clone-request.php:958
-#: generic-tests/requests/clone-request.php:1849
-#: generic-tests/requests/edit-request.php:1730
-#: generic-tests/requests/getTestTypeForm.php:317
-#: generic-tests/requests/getTestTypeForm.php:365
-#: generic-tests/results/update-generic-test-result.php:1682
-msgid "Please enter test result unit"
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:308
@@ -17960,7 +17680,7 @@ msgstr ""
 #: generic-tests/configuration/edit-test-type.php:357
 #: generic-tests/configuration/edit-test-type.php:421
 #: generic-tests/configuration/edit-test-type.php:842
-msgid "Please enter the options"
+msgid "Enter the options"
 msgstr ""
 
 #: generic-tests/configuration/editTestTypeHelper.php:208
@@ -18008,7 +17728,7 @@ msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:35
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:47
-msgid "Please enter sample type name"
+msgid "Enter sample type name"
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:41
@@ -18021,7 +17741,7 @@ msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:43
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:56
-msgid "Please enter sample type code"
+msgid "Enter sample type code"
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:43
@@ -18030,7 +17750,7 @@ msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:51
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:64
-msgid "Please select sample type status"
+msgid "Select sample type status"
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:23
@@ -18073,7 +17793,7 @@ msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:34
 #: generic-tests/configuration/symptoms/generic-edit-symptoms.php:46
-msgid "Please enter symptom name"
+msgid "Enter symptom name"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:41
@@ -18086,7 +17806,7 @@ msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:43
 #: generic-tests/configuration/symptoms/generic-edit-symptoms.php:55
-msgid "Please enter symptom code"
+msgid "Enter symptom code"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:43
@@ -18118,7 +17838,7 @@ msgid "Add Test Category"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-add-test-categories.php:34
-msgid "Please enter test Category"
+msgid "Enter test Category"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-add-test-categories.php:34
@@ -18139,7 +17859,7 @@ msgid "Edit Test Categories"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-edit-test-categories.php:46
-msgid "Please enter test category"
+msgid "Enter test category"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-test-categories.php:19
@@ -18177,7 +17897,7 @@ msgid "Test Failure Reason"
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:34
-msgid "Please enter test failure reason"
+msgid "Enter test failure reason"
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:34
@@ -18204,7 +17924,7 @@ msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:43
 #: generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php:55
-msgid "Please enter test failure reason code"
+msgid "Enter test failure reason code"
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:43
@@ -18218,7 +17938,7 @@ msgstr ""
 #: generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php:46
 #: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:34
 #: generic-tests/configuration/testing-reasons/generic-edit-testing-reason.php:46
-msgid "Please enter test reason"
+msgid "Enter test reason"
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php:46
@@ -18253,7 +17973,7 @@ msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-add-test-methods.php:35
 #: generic-tests/configuration/test-methods/generic-edit-test-methods.php:47
-msgid "Please enter test method"
+msgid "Enter test method"
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-add-test-methods.php:35
@@ -18302,7 +18022,7 @@ msgid "Test Result Unit Name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:35
-msgid "Please enter test result unit name"
+msgid "Enter test result unit name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:35
@@ -18319,7 +18039,7 @@ msgid "Unit Name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:46
-msgid "Please enter unit name"
+msgid "Enter unit name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-test-result-units.php:19
@@ -18375,7 +18095,7 @@ msgstr ""
 
 #: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:43
 #: generic-tests/configuration/testing-reasons/generic-edit-testing-reason.php:55
-msgid "Please enter test reason code"
+msgid "Enter test reason code"
 msgstr ""
 
 #: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:43
@@ -18561,7 +18281,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:118
 #: vl/requests/forms/edit-cameroon.php:169
 #: vl/results/forms/update-cameroon-result.php:208
-msgid "Please indicate if this is a reordered sample"
+msgid "Select whether this is a reordered sample"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:265
@@ -18740,7 +18460,7 @@ msgstr ""
 #: generic-tests/requests/add-request.php:466
 #: generic-tests/requests/edit-request.php:669
 #: generic-tests/results/update-generic-test-result.php:630
-msgid "Please enter how long has this patient been on treatment"
+msgid "Enter how long has this patient been on treatment"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:480
@@ -18748,22 +18468,13 @@ msgstr ""
 #: generic-tests/results/update-generic-test-result.php:644
 #: vl/requests/forms/add-cameroon.php:364
 #: vl/requests/forms/edit-cameroon.php:416
-msgid "Please select sample collection date"
+msgid "Select sample collection date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:487
 #: generic-tests/requests/edit-request.php:690
 #: generic-tests/results/update-generic-test-result.php:650
-msgid "Please select sample dispatched on"
-msgstr ""
-
-#: generic-tests/requests/add-request.php:495
-#: generic-tests/requests/edit-request.php:698
-#: generic-tests/results/update-generic-test-result.php:658
-#: vl/requests/forms/add-cameroon.php:371
-#: vl/requests/forms/edit-cameroon.php:423
-#: vl/results/forms/update-cameroon-result.php:456
-msgid "Please choose sample type"
+msgid "Select sample dispatched on"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:504
@@ -18791,7 +18502,7 @@ msgid "Focal Person"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:530
-msgid "Please enter focal person name"
+msgid "Enter focal person name"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:534
@@ -18803,7 +18514,7 @@ msgstr ""
 #: generic-tests/requests/add-request.php:536
 #: generic-tests/requests/edit-request.php:747
 #: generic-tests/results/update-generic-test-result.php:707
-msgid "Please enter focal person phone number"
+msgid "Enter focal person phone number"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:542
@@ -18817,7 +18528,7 @@ msgid "Sample Received at HUB Date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:544
-msgid "Please select sample received at Hub date"
+msgid "Select sample received at Hub date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:548
@@ -18835,14 +18546,14 @@ msgid "Sample Received at LAB Date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:550
-msgid "Please select sample received at Lab date"
+msgid "Select sample received at Lab date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:558
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose Testing Platform"
-msgstr "Please choose project"
+msgid "Select Testing Platform"
+msgstr "Select project"
 
 #: generic-tests/requests/add-request.php:569
 #: generic-tests/requests/edit-request.php:785
@@ -18850,7 +18561,7 @@ msgstr "Please choose project"
 #: vl/requests/forms/add-cameroon.php:550
 #: vl/requests/forms/edit-cameroon.php:615
 #: vl/results/forms/update-cameroon-result.php:630
-msgid "Please check if sample is rejected or not"
+msgid "Select whether the sample is rejected"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:593
@@ -18867,22 +18578,15 @@ msgstr ""
 #: generic-tests/results/update-generic-test-result.php:786
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter rejection reason"
-msgstr "Please enter Project"
-
-#: generic-tests/requests/add-request.php:602
-#: vl/requests/forms/add-cameroon.php:581
-#: vl/requests/forms/edit-cameroon.php:647
-#: vl/results/forms/update-cameroon-result.php:661
-msgid "Please select rejection date"
-msgstr ""
+msgid "Enter rejection reason"
+msgstr "Enter Project"
 
 #: generic-tests/requests/add-request.php:610
 #: generic-tests/requests/edit-request.php:832
 #: vl/requests/forms/add-cameroon.php:544
 #: vl/requests/forms/edit-cameroon.php:609
 #: vl/results/forms/update-cameroon-result.php:621
-msgid "Please select sample testing date"
+msgid "Select sample testing date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:616
@@ -18907,7 +18611,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:651
 #: vl/requests/forms/edit-cameroon.php:718
 #: vl/results/forms/update-cameroon-result.php:722
-msgid "Please select result dispatched date"
+msgid "Select result dispatched date"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:622
@@ -18921,8 +18625,8 @@ msgstr ""
 #: generic-tests/results/update-generic-test-result.php:819
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select sub tests"
-msgstr "Please select Project"
+msgid "Select sub tests"
+msgstr "Select Project"
 
 #: generic-tests/requests/add-request.php:632
 #: vl/requests/forms/add-burkina-faso.php:591 vl/requests/forms/add-drc.php:530
@@ -18936,14 +18640,14 @@ msgstr ""
 #: generic-tests/requests/add-request.php:634
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose reason for failure"
-msgstr "Please choose project"
+msgid "Select reason for failure"
+msgstr "Select project"
 
 #: generic-tests/requests/add-request.php:682
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose Approved On"
-msgstr "Please choose project"
+msgid "Select Approved On"
+msgstr "Select project"
 
 #: generic-tests/requests/add-request.php:688
 #: generic-tests/requests/edit-request.php:921
@@ -18955,7 +18659,7 @@ msgid "Lab comments"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:688
-msgid "Please enter LabComments"
+msgid "Enter LabComments"
 msgstr ""
 
 #: generic-tests/requests/add-request.php:700
@@ -19050,7 +18754,7 @@ msgstr ""
 
 #: generic-tests/requests/edit-request.php:756
 #: generic-tests/results/update-generic-test-result.php:714
-msgid "Please select sample received at HUB date"
+msgid "Select sample received at HUB date"
 msgstr ""
 
 #: generic-tests/requests/edit-request.php:761
@@ -19065,12 +18769,12 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:406
 #: vl/requests/forms/edit-cameroon.php:461
 #: vl/results/forms/update-cameroon-result.php:615
-msgid "Please select sample received date"
+msgid "Select sample received date"
 msgstr ""
 
 #: generic-tests/requests/edit-request.php:824
 #: generic-tests/results/update-generic-test-result.php:793
-msgid "Please select Sample Rejection Date"
+msgid "Select Sample Rejection Date"
 msgstr ""
 
 #: generic-tests/requests/edit-request.php:852
@@ -19092,7 +18796,7 @@ msgstr ""
 
 #: generic-tests/requests/edit-request.php:929
 #: generic-tests/results/update-generic-test-result.php:890
-msgid "Please enter reason for result changes"
+msgid "Enter reason for result changes"
 msgstr ""
 
 #: generic-tests/requests/edit-request.php:1105
@@ -19142,17 +18846,17 @@ msgstr ""
 
 #: generic-tests/results/update-generic-test-result.php:440
 #: vl/results/forms/update-cameroon-result.php:228
-msgid "Please choose state"
+msgid "Select state"
 msgstr ""
 
 #: generic-tests/results/update-generic-test-result.php:448
 #: vl/results/forms/update-cameroon-result.php:239
-msgid "Please choose county"
+msgid "Select county"
 msgstr ""
 
 #: generic-tests/results/update-generic-test-result.php:458
 #: vl/results/forms/update-cameroon-result.php:254
-msgid "Please select clinic/health center name"
+msgid "Select clinic/health center name"
 msgstr ""
 
 #: generic-tests/results/update-generic-test-result.php:528
@@ -19166,8 +18870,8 @@ msgstr ""
 #: generic-tests/results/update-generic-test-result.php:681
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose lab"
-msgstr "Please choose project"
+msgid "Select lab"
+msgstr "Select project"
 
 #: generic-tests/results/update-generic-test-result.php:728
 msgid ""
@@ -19223,7 +18927,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:101
 #: global-config/editGlobalConfig.php:112
-msgid "Please select the date format"
+msgid "Select the date format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:110
@@ -19241,7 +18945,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:132 setup/index.php:369
 #: system-admin/edit-config/index.php:162
-msgid "Please select the country of installation"
+msgid "Select the country of installation"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:147
@@ -19256,7 +18960,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:149 setup/index.php:382
 #: system-admin/edit-config/index.php:179
-msgid "Please choose Timezone"
+msgid "Select Timezone"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:170
@@ -19264,7 +18968,7 @@ msgid "System Locale"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:172 setup/index.php:400
-msgid "Please select the System Locale"
+msgid "Select the System Locale"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:183
@@ -19273,7 +18977,7 @@ msgid "Header"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:185
-msgid "Please enter header"
+msgid "Enter header"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:227
@@ -19289,7 +18993,7 @@ msgid "Barcode Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:252
-msgid "Please select the Barcode type"
+msgid "Select the Barcode type"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:253
@@ -19317,7 +19021,7 @@ msgid "Sample ID Barcode Label Printing"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:280
-msgid "Please select the barcode printing"
+msgid "Select the barcode printing"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:281
@@ -19348,7 +19052,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:314
 #: global-config/editGlobalConfig.php:355
-msgid "Please enter manager email"
+msgid "Enter manager email"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:323
@@ -19368,8 +19072,8 @@ msgstr ""
 #: global-config/editGlobalConfig.php:336
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter CSV delimiter"
-msgstr "Please enter Project"
+msgid "Enter CSV delimiter"
+msgstr "Enter Project"
 
 #: global-config/editGlobalConfig.php:342
 msgid "CSV Enclosure"
@@ -19378,8 +19082,8 @@ msgstr ""
 #: global-config/editGlobalConfig.php:344
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter CSV enclosure"
-msgstr "Please enter Project"
+msgid "Enter CSV enclosure"
+msgstr "Enter Project"
 
 #: global-config/editGlobalConfig.php:353
 msgid "Default Phone Prefix"
@@ -19405,7 +19109,7 @@ msgid "Min"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:364
-msgid "Please enter minimun length of phone number"
+msgid "Enter minimun length of phone number"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:373
@@ -19417,7 +19121,7 @@ msgid "Max"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:375
-msgid "Please enter maximum length of phone number"
+msgid "Enter maximum length of phone number"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:381
@@ -19442,21 +19146,12 @@ msgstr ""
 msgid "Enter the sample expiry days"
 msgstr ""
 
-#: global-config/editGlobalConfig.php:396
-#: global-config/editGlobalConfig.php:1214
-msgid "Please enter the sample expiry days"
-msgstr ""
-
 #: global-config/editGlobalConfig.php:405
 msgid "Sample Lock Days"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:407
 msgid "Enter the sample lock days"
-msgstr ""
-
-#: global-config/editGlobalConfig.php:407
-msgid "Please enter the sample lock days"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:420
@@ -19469,7 +19164,7 @@ msgid "Viral Load Threshold Limit"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:430
-msgid "Please enter VL threshold limit"
+msgid "Enter VL threshold limit"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:431
@@ -19492,7 +19187,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:460
 #: global-config/editGlobalConfig.php:461
 #: global-config/editGlobalConfig.php:462
-msgid "Please select the Viral Load Sample ID Format"
+msgid "Select the Viral Load Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:457
@@ -19578,8 +19273,8 @@ msgstr ""
 #: global-config/editGlobalConfig.php:1187
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter minimum length for Patient ID"
-msgstr "Please enter Project"
+msgid "Enter minimum length for Patient ID"
+msgstr "Enter Project"
 
 #: global-config/editGlobalConfig.php:497
 #: global-config/editGlobalConfig.php:665
@@ -19598,7 +19293,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:994
 #: global-config/editGlobalConfig.php:1101
 #: global-config/editGlobalConfig.php:1196
-msgid "Please select copy request on save and next form"
+msgid "Select whether Save and Next copies the request into the next form"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:501
@@ -19631,7 +19326,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:517
 #: global-config/editGlobalConfig.php:531
-msgid "Please select lock approved sample"
+msgid "Select whether to lock approved samples"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:529
@@ -19643,7 +19338,7 @@ msgid "VL Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:548
-msgid "Please select VL Auto Approve API Results"
+msgid "Select VL Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:558
@@ -19660,7 +19355,7 @@ msgstr ""
 
 #: global-config/editGlobalConfig.php:575
 #: global-config/editGlobalConfig.php:588
-msgid "Please select Interpret and Convert VL Results"
+msgid "Select Interpret and Convert VL Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:586
@@ -19685,7 +19380,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:629
 #: global-config/editGlobalConfig.php:630
 #: global-config/editGlobalConfig.php:631
-msgid "Please select the EID Sample ID Format"
+msgid "Select the EID Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:643
@@ -19705,7 +19400,7 @@ msgid "EID Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:683
-msgid "Please select EID Auto Approve API Results"
+msgid "Select EID Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:693
@@ -19725,7 +19420,7 @@ msgid "Covid-19 Positive Confirmatory Tests Required"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:720
-msgid "Please select covid19 report type"
+msgid "Select covid19 report type"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:766
@@ -19749,7 +19444,7 @@ msgid "COVID-19 Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:808
-msgid "Please select COVID-19 Auto Approve API Results"
+msgid "Select COVID-19 Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:818
@@ -19770,7 +19465,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:860
 #: global-config/editGlobalConfig.php:861
 #: global-config/editGlobalConfig.php:862
-msgid "Please select the Hepatitis Sample ID Format"
+msgid "Select the Hepatitis Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:874
@@ -19803,7 +19498,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:955
 #: global-config/editGlobalConfig.php:956
 #: global-config/editGlobalConfig.php:957
-msgid "Please select the TB Sample ID Format"
+msgid "Select the TB Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:969
@@ -19815,7 +19510,7 @@ msgid "TB Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1010
-msgid "Please select TB Auto Approve API Results"
+msgid "Select TB Auto Approve API Results"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1020
@@ -19836,7 +19531,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:1062
 #: global-config/editGlobalConfig.php:1063
 #: global-config/editGlobalConfig.php:1064
-msgid "Please select the CD4 Sample ID Format"
+msgid "Select the CD4 Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1076
@@ -19861,7 +19556,7 @@ msgstr ""
 #: global-config/editGlobalConfig.php:1157
 #: global-config/editGlobalConfig.php:1158
 #: global-config/editGlobalConfig.php:1159
-msgid "Please select the Generic Test Sample ID Format"
+msgid "Select the Generic Test Sample ID Format"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1171
@@ -19893,7 +19588,7 @@ msgid "Mobile APP Menu Name"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1247
-msgid "Please enter name"
+msgid "Enter name"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1256
@@ -19905,7 +19600,7 @@ msgid "National Dashboard URL"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1264
-msgid "Please enter the National Dashboard URL"
+msgid "Enter the National Dashboard URL"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1276
@@ -19931,7 +19626,7 @@ msgid ""
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1305
-msgid "Please enter high viral load message"
+msgid "Enter high viral load message"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1312
@@ -19945,7 +19640,7 @@ msgid ""
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1314
-msgid "Please enter low viral load message"
+msgid "Enter low viral load message"
 msgstr ""
 
 #: global-config/editGlobalConfig.php:1322
@@ -20174,7 +19869,7 @@ msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:35
 #: tb/requests/forms/add-rwanda.php:227
-msgid "Please enter Risk Factor name"
+msgid "Enter Risk Factor name"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:35
@@ -20187,7 +19882,7 @@ msgid "Risk Factor Status"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:43
-msgid "Please select Risk Factor Status"
+msgid "Select Risk Factor Status"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:10
@@ -20406,7 +20101,7 @@ msgid "Instrument/Platform Name"
 msgstr ""
 
 #: import-result/import-file.php:97
-msgid "Please select the import machine type"
+msgid "Select the import machine type"
 msgstr ""
 
 #: import-result/import-file.php:110
@@ -20416,8 +20111,8 @@ msgstr ""
 #: import-result/import-file.php:112
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select instrument"
-msgstr "Please select Project"
+msgid "Select instrument"
+msgstr "Select Project"
 
 #: import-result/import-file.php:125
 msgid "Enter sample date to auto-detect format"
@@ -20452,7 +20147,7 @@ msgid "Enter date format manually"
 msgstr ""
 
 #: import-result/import-file.php:180 system-admin/edit-config/index.php:134
-msgid "Please select the lab name"
+msgid "Select the lab name"
 msgstr ""
 
 #: import-result/import-file.php:196
@@ -20464,7 +20159,7 @@ msgid "File"
 msgstr ""
 
 #: import-result/import-file.php:198
-msgid "Please choose result file"
+msgid "Select result file"
 msgstr ""
 
 #: import-result/import-file.php:199
@@ -20714,7 +20409,7 @@ msgid "eg. Roche or Abbott"
 msgstr ""
 
 #: instruments/add-instrument.php:99 instruments/edit-instrument.php:139
-msgid "Please enter instrument name"
+msgid "Enter instrument name"
 msgstr ""
 
 #: instruments/add-instrument.php:99 instruments/edit-instrument.php:139
@@ -20746,7 +20441,7 @@ msgstr ""
 
 #: instruments/add-instrument.php:167 instruments/add-instrument.php:179
 #: instruments/edit-instrument.php:227 instruments/edit-instrument.php:239
-msgid "Please enter lower limit"
+msgid "Enter lower limit"
 msgstr ""
 
 #: instruments/add-instrument.php:176 instruments/edit-instrument.php:236
@@ -20766,7 +20461,7 @@ msgid "Max. no of samples"
 msgstr ""
 
 #: instruments/add-instrument.php:191 instruments/edit-instrument.php:251
-msgid "Please enter max no of samples in a row"
+msgid "Enter max no of samples in a row"
 msgstr ""
 
 #: instruments/add-instrument.php:201 instruments/edit-instrument.php:261
@@ -20805,11 +20500,11 @@ msgid "VL"
 msgstr ""
 
 #: instruments/add-instrument.php:248 instruments/edit-instrument.php:324
-msgid "Please enter Reviewed By for VL Test"
+msgid "Enter Reviewed By for VL Test"
 msgstr ""
 
 #: instruments/add-instrument.php:253 instruments/edit-instrument.php:329
-msgid "Please enter Approved By for VL Test"
+msgid "Enter Approved By for VL Test"
 msgstr ""
 
 #: instruments/add-instrument.php:262 instruments/add-instrument.php:398
@@ -20819,48 +20514,48 @@ msgid "EID"
 msgstr ""
 
 #: instruments/add-instrument.php:265 instruments/edit-instrument.php:341
-msgid "Please enter Reviewed By for EID Test"
+msgid "Enter Reviewed By for EID Test"
 msgstr ""
 
 #: instruments/add-instrument.php:270 instruments/edit-instrument.php:346
-msgid "Please enter Approved By for EID Test"
+msgid "Enter Approved By for EID Test"
 msgstr ""
 
 #: instruments/add-instrument.php:282 instruments/edit-instrument.php:358
-msgid "Please enter Reviewed By for Covid19 Test"
+msgid "Enter Reviewed By for Covid19 Test"
 msgstr ""
 
 #: instruments/add-instrument.php:287 instruments/edit-instrument.php:363
-msgid "Please enter Approved By for Covid19 Test"
+msgid "Enter Approved By for Covid19 Test"
 msgstr ""
 
 #: instruments/add-instrument.php:299 instruments/edit-instrument.php:375
-msgid "Please enter Reviewed By for Hepatitis Test"
+msgid "Enter Reviewed By for Hepatitis Test"
 msgstr ""
 
 #: instruments/add-instrument.php:304 instruments/edit-instrument.php:380
-msgid "Please enter Approved By for Hepatitis Test"
+msgid "Enter Approved By for Hepatitis Test"
 msgstr ""
 
 #: instruments/add-instrument.php:316 instruments/edit-instrument.php:392
-msgid "Please enter Reviewed By for TB Test"
+msgid "Enter Reviewed By for TB Test"
 msgstr ""
 
 #: instruments/add-instrument.php:321 instruments/add-instrument.php:338
 #: instruments/edit-instrument.php:397
-msgid "Please select Approved By for TB Test"
+msgid "Select Approved By for TB Test"
 msgstr ""
 
 #: instruments/add-instrument.php:333 instruments/edit-instrument.php:409
-msgid "Please enter Reviewed By for CD4 Test"
+msgid "Enter Reviewed By for CD4 Test"
 msgstr ""
 
 #: instruments/add-instrument.php:350 instruments/edit-instrument.php:426
-msgid "Please enter Reviewed By for Other Lab Test"
+msgid "Enter Reviewed By for Other Lab Test"
 msgstr ""
 
 #: instruments/add-instrument.php:355 instruments/edit-instrument.php:431
-msgid "Please enter Approved By for Other Lab Test"
+msgid "Enter Approved By for Other Lab Test"
 msgstr ""
 
 #: instruments/add-instrument.php:372 instruments/edit-instrument.php:448
@@ -20880,7 +20575,7 @@ msgid "No of In-House Controls in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:388 instruments/edit-instrument.php:464
-msgid "Please enter No of In-House Controls in vl"
+msgid "Enter No of In-House Controls in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:390 instruments/edit-instrument.php:466
@@ -20888,7 +20583,7 @@ msgid "No of Manufacturer Controls in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:390 instruments/edit-instrument.php:466
-msgid "Please enter No of Manufacturer Controls in vl"
+msgid "Enter No of Manufacturer Controls in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:392 instruments/edit-instrument.php:468
@@ -20896,7 +20591,7 @@ msgid "No of Calibrators in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:392 instruments/edit-instrument.php:468
-msgid "Please enter No of Calibrators in vl"
+msgid "Enter No of Calibrators in vl"
 msgstr ""
 
 #: instruments/add-instrument.php:400
@@ -20904,7 +20599,7 @@ msgid "No of In-House Controls in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:400
-msgid "Please enter No of In-House Controls in EID"
+msgid "Enter No of In-House Controls in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:402
@@ -20912,7 +20607,7 @@ msgid "No of Manufacturer Controls in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:402
-msgid "Please enter No of Manufacturer Controls in EID"
+msgid "Enter No of Manufacturer Controls in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:404
@@ -20920,7 +20615,7 @@ msgid "No of Calibrators in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:404
-msgid "Please enter No of Calibrators in EID"
+msgid "Enter No of Calibrators in EID"
 msgstr ""
 
 #: instruments/add-instrument.php:413 instruments/edit-instrument.php:489
@@ -20928,7 +20623,7 @@ msgid "No of In-House Controls in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:413 instruments/edit-instrument.php:489
-msgid "Please enter No of In-House Controls in covid-19"
+msgid "Enter No of In-House Controls in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:415 instruments/edit-instrument.php:491
@@ -20936,7 +20631,7 @@ msgid "No of Manufacturer Controls in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:415 instruments/edit-instrument.php:491
-msgid "Please enter No of Manufacturer Controls in covid-19"
+msgid "Enter No of Manufacturer Controls in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:417 instruments/edit-instrument.php:493
@@ -20944,7 +20639,7 @@ msgid "No of Calibrators in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:417 instruments/edit-instrument.php:493
-msgid "Please enter No of Calibrators in covid-19"
+msgid "Enter No of Calibrators in covid-19"
 msgstr ""
 
 #: instruments/add-instrument.php:426
@@ -20952,7 +20647,7 @@ msgid "No of In-House Controls in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:426
-msgid "Please enter No of In-House Controls in Hepatitis"
+msgid "Enter No of In-House Controls in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:428
@@ -20960,7 +20655,7 @@ msgid "No of Manufacturer Controls in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:428
-msgid "Please enter No of Manufacturer Controls in Hepatitis"
+msgid "Enter No of Manufacturer Controls in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:430
@@ -20968,7 +20663,7 @@ msgid "No of Calibrators in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:430
-msgid "Please enter No of Calibrators in Hepatitis"
+msgid "Enter No of Calibrators in Hepatitis"
 msgstr ""
 
 #: instruments/add-instrument.php:439 instruments/edit-instrument.php:515
@@ -20976,7 +20671,7 @@ msgid "No of In-House Controls in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:439 instruments/edit-instrument.php:515
-msgid "Please enter No of In-House Controls in TB"
+msgid "Enter No of In-House Controls in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:441 instruments/edit-instrument.php:517
@@ -20984,7 +20679,7 @@ msgid "No of Manufacturer Controls in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:441 instruments/edit-instrument.php:517
-msgid "Please enter No of Manufacturer Controls in TB"
+msgid "Enter No of Manufacturer Controls in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:443 instruments/edit-instrument.php:519
@@ -20992,7 +20687,7 @@ msgid "No of Calibrators in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:443 instruments/edit-instrument.php:519
-msgid "Please enter No of Calibrators in TB"
+msgid "Enter No of Calibrators in TB"
 msgstr ""
 
 #: instruments/add-instrument.php:451 instruments/edit-instrument.php:527
@@ -21000,7 +20695,7 @@ msgid "No of In-House Controls in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:451 instruments/edit-instrument.php:527
-msgid "Please enter No of In-House Controls in CD4"
+msgid "Enter No of In-House Controls in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:453 instruments/edit-instrument.php:529
@@ -21008,7 +20703,7 @@ msgid "No of Manufacturer Controls in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:453 instruments/edit-instrument.php:529
-msgid "Please enter No of Manufacturer Controls in CD4"
+msgid "Enter No of Manufacturer Controls in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:455 instruments/edit-instrument.php:531
@@ -21016,7 +20711,7 @@ msgid "No of Calibrators in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:455 instruments/edit-instrument.php:531
-msgid "Please enter No of Calibrators in CD4"
+msgid "Enter No of Calibrators in CD4"
 msgstr ""
 
 #: instruments/add-instrument.php:463 instruments/edit-instrument.php:539
@@ -21024,7 +20719,7 @@ msgid "No of In-House Controls in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:463 instruments/edit-instrument.php:539
-msgid "Please enter No of In-House Controls in Other Lab Tests"
+msgid "Enter No of In-House Controls in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:465 instruments/edit-instrument.php:541
@@ -21032,7 +20727,7 @@ msgid "No of Manufacturer Controls in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:465 instruments/edit-instrument.php:541
-msgid "Please enter No of Manufacturer Controls in Other Lab Tests"
+msgid "Enter No of Manufacturer Controls in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:467 instruments/edit-instrument.php:543
@@ -21040,7 +20735,7 @@ msgid "No of Calibrators in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:467 instruments/edit-instrument.php:543
-msgid "Please enter No of Calibrators in Other Lab Tests"
+msgid "Enter No of Calibrators in Other Lab Tests"
 msgstr ""
 
 #: instruments/add-instrument.php:477 instruments/edit-instrument.php:553
@@ -21066,7 +20761,7 @@ msgstr ""
 #: instruments/add-instrument.php:511 instruments/add-instrument.php:588
 #: instruments/add-instrument.php:1114 instruments/edit-instrument.php:593
 #: instruments/edit-instrument.php:671 instruments/edit-instrument.php:1292
-msgid "Please enter machine name"
+msgid "Enter machine name"
 msgstr ""
 
 #: instruments/add-instrument.php:520 instruments/edit-instrument.php:602
@@ -21098,17 +20793,17 @@ msgid "eg. roche.php or abbott.php"
 msgstr ""
 
 #: instruments/edit-instrument.php:205
-msgid "Please enter file name"
+msgid "Enter file name"
 msgstr ""
 
 #: instruments/edit-instrument.php:289
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select instrument status"
-msgstr "Please select Project"
+msgid "Select instrument status"
+msgstr "Select Project"
 
 #: instruments/edit-instrument.php:414
-msgid "Please enter Approved By for CD4 Test"
+msgid "Enter Approved By for CD4 Test"
 msgstr ""
 
 #: instruments/edit-instrument.php:476
@@ -21116,7 +20811,7 @@ msgid "No of In-House Controls in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:476
-msgid "Please enter No of In-House Controls in eid"
+msgid "Enter No of In-House Controls in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:478
@@ -21124,7 +20819,7 @@ msgid "No of Manufacturer Controls in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:478
-msgid "Please enter No of Manufacturer Controls in eid"
+msgid "Enter No of Manufacturer Controls in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:480
@@ -21132,7 +20827,7 @@ msgid "No of Calibrators in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:480
-msgid "Please enter No of Calibrators in eid"
+msgid "Enter No of Calibrators in eid"
 msgstr ""
 
 #: instruments/edit-instrument.php:502
@@ -21140,7 +20835,7 @@ msgid "No of In-House Controls in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:502
-msgid "Please enter No of In-House Controls in hepatitis"
+msgid "Enter No of In-House Controls in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:504
@@ -21148,7 +20843,7 @@ msgid "No of Manufacturer Controls in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:504
-msgid "Please enter No of Manufacturer Controls in hepatitis"
+msgid "Enter No of Manufacturer Controls in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:506
@@ -21156,7 +20851,7 @@ msgid "No of Calibrators in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:506
-msgid "Please enter No of Calibrators in hepatitis"
+msgid "Enter No of Calibrators in hepatitis"
 msgstr ""
 
 #: instruments/edit-instrument.php:513
@@ -21193,8 +20888,8 @@ msgstr ""
 #: login/login.php:187
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter your lab name"
-msgstr "Please enter Project"
+msgid "Enter your lab name"
+msgstr "Enter Project"
 
 #: login/login.php:191 system-admin/login/login.php:76
 #: system-admin/setup/index.php:86 users/editUser.php:119
@@ -21219,7 +20914,7 @@ msgid "Password"
 msgstr ""
 
 #: login/login.php:196
-msgid "Please enter your password"
+msgid "Enter your password"
 msgstr ""
 
 #: login/login.php:201
@@ -21227,7 +20922,7 @@ msgid "Get New Image"
 msgstr ""
 
 #: login/login.php:206
-msgid "Please enter the text from the image"
+msgid "Enter the text from the image"
 msgstr ""
 
 #: login/login.php:272
@@ -21278,11 +20973,11 @@ msgid "Add Patient"
 msgstr ""
 
 #: patients/add-patient.php:59 patients/edit-patient.php:76
-msgid "Please choose a province"
+msgid "Select a province"
 msgstr ""
 
 #: patients/add-patient.php:69 patients/edit-patient.php:86
-msgid "Please choose a district"
+msgid "Select a district"
 msgstr ""
 
 #: patients/add-patient.php:78 patients/add-patient.php:80
@@ -21293,8 +20988,8 @@ msgstr ""
 #: patients/add-patient.php:80 patients/edit-patient.php:97
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter Patient Code Prefix"
-msgstr "Please enter Project"
+msgid "Enter Patient Code Prefix"
+msgstr "Enter Project"
 
 #: patients/add-patient.php:80
 msgid "This patient code prefix already exists. Enter a different prefix."
@@ -21308,15 +21003,15 @@ msgstr ""
 #: patients/add-patient.php:88 patients/edit-patient.php:105
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter Patient Code Key"
-msgstr "Please enter Project"
+msgid "Enter Patient Code Key"
+msgstr "Enter Project"
 
 #: patients/add-patient.php:98 patients/add-patient.php:116
 #: patients/edit-patient.php:115 patients/edit-patient.php:133
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter Patient Code"
-msgstr "Please enter Project"
+msgid "Enter Patient Code"
+msgstr "Enter Project"
 
 #: patients/add-patient.php:104 patients/add-patient.php:106
 #: patients/edit-patient.php:121 patients/edit-patient.php:123
@@ -21325,12 +21020,6 @@ msgstr "Please enter Project"
 #: vl/results/forms/update-cameroon-result.php:363
 msgid "Patient First Name"
 msgstr ""
-
-#: patients/add-patient.php:106 patients/edit-patient.php:123
-#, fuzzy
-#| msgid "Please enter Funding Source"
-msgid "Please enter Patient First Name"
-msgstr "Please enter Project"
 
 #: patients/add-patient.php:114 patients/add-patient.php:116
 #: patients/edit-patient.php:131 patients/edit-patient.php:133
@@ -21343,10 +21032,6 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:336
 #: vl/results/forms/update-cameroon-result.php:369
 msgid "Patient Last Name"
-msgstr ""
-
-#: patients/add-patient.php:124 patients/edit-patient.php:141
-msgid "Please enter Patient Last Name"
 msgstr ""
 
 #: patients/add-patient.php:148 patients/edit-patient.php:165
@@ -21377,19 +21062,6 @@ msgstr ""
 msgid "Age in Month(s)"
 msgstr ""
 
-#: patients/add-patient.php:180 patients/edit-patient.php:197
-#: tb/requests/forms/add-burkina-faso.php:209
-#: tb/requests/forms/edit-burkina-faso.php:229
-#: tb/results/forms/update-burkina-faso.php:228
-#: vl/requests/forms/add-burkina-faso.php:260
-#: vl/requests/forms/add-cameroon.php:323
-#: vl/requests/forms/edit-burkina-faso.php:357
-#: vl/requests/forms/edit-cameroon.php:375
-#: vl/results/forms/update-burkina-faso-result.php:350
-#: vl/results/forms/update-cameroon-result.php:406
-msgid "Please check if patient is pregnant"
-msgstr ""
-
 #: patients/add-patient.php:191 patients/edit-patient.php:208
 #: tb/requests/forms/add-burkina-faso.php:218
 #: tb/requests/forms/edit-burkina-faso.php:238
@@ -21400,14 +21072,14 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:392
 #: vl/results/forms/update-burkina-faso-result.php:361
 #: vl/results/forms/update-cameroon-result.php:423
-msgid "Please check if patient is breastfeeding"
+msgid "Select whether the patient is breastfeeding"
 msgstr ""
 
 #: patients/add-patient.php:223 patients/edit-patient.php:239
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select patient status"
-msgstr "Please select Project"
+msgid "Select patient status"
+msgstr "Select Project"
 
 #: patients/add-patient.php:258 patients/edit-patient.php:276
 msgid "Select Distrct"
@@ -21441,7 +21113,7 @@ msgid "Role Name"
 msgstr ""
 
 #: roles/addRole.php:141 roles/editRole.php:169
-msgid "Please enter a name for this role"
+msgid "Enter a name for this role"
 msgstr ""
 
 #: roles/addRole.php:141 roles/editRole.php:169
@@ -21454,7 +21126,7 @@ msgid "Role Code"
 msgstr ""
 
 #: roles/addRole.php:151 roles/editRole.php:180
-msgid "Please enter role code"
+msgid "Enter role code"
 msgstr ""
 
 #: roles/addRole.php:151 roles/editRole.php:180
@@ -21466,7 +21138,7 @@ msgid "Landing Page"
 msgstr ""
 
 #: roles/addRole.php:163 roles/editRole.php:192
-msgid "Please select landing page"
+msgid "Select landing page"
 msgstr ""
 
 #: roles/addRole.php:172 roles/editRole.php:197
@@ -21593,30 +21265,30 @@ msgid "Admin Setup"
 msgstr ""
 
 #: setup/index.php:305 system-admin/edit-config/index.php:64
-msgid "Please enter database host name"
+msgid "Enter database host name"
 msgstr ""
 
 #: setup/index.php:309 system-admin/edit-config/index.php:72
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter database user name"
-msgstr "Please enter Project"
+msgid "Enter database user name"
+msgstr "Enter Project"
 
 #: setup/index.php:313 system-admin/edit-config/index.php:80
-msgid "Please enter database password"
+msgid "Enter database password"
 msgstr ""
 
 #: setup/index.php:317 system-admin/edit-config/index.php:88
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter database name"
-msgstr "Please enter Project"
+msgid "Enter database name"
+msgstr "Enter Project"
 
 #: setup/index.php:321 system-admin/edit-config/index.php:96
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter database port"
-msgstr "Please enter Project"
+msgid "Enter database port"
+msgstr "Enter Project"
 
 #: setup/index.php:335
 msgid "-- Select Instance Type --"
@@ -21640,14 +21312,14 @@ msgid "STS URL"
 msgstr ""
 
 #: setup/index.php:344 system-admin/edit-config/index.php:126
-msgid "Please enter the STS URL"
+msgid "Enter the STS URL"
 msgstr ""
 
 #: setup/index.php:358 system-admin/edit-config/index.php:147
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select the tests"
-msgstr "Please select Project"
+msgid "Select the tests"
+msgstr "Select Project"
 
 #: setup/index.php:359 system-admin/edit-config/index.php:148
 msgid "-- Choose Modules to Enable --"
@@ -21895,7 +21567,7 @@ msgid "Instance Type"
 msgstr ""
 
 #: system-admin/edit-config/index.php:113
-msgid "Please choose instance type"
+msgid "Select instance type"
 msgstr ""
 
 #: system-admin/edit-config/index.php:115
@@ -21935,7 +21607,7 @@ msgstr ""
 #: system-admin/login/login.php:80 system-admin/reset-password/get-user.php:31
 #: system-admin/setup/index.php:98 users/addUser.php:196
 #: users/edit-profile.php:111 users/editUser.php:255
-msgid "Please enter the password"
+msgid "Enter the password"
 msgstr ""
 
 #: system-admin/edit-config/resetPasswordProcess.php:20
@@ -22005,7 +21677,7 @@ msgid "System Administrator"
 msgstr ""
 
 #: system-admin/login/login.php:76 system-admin/setup/index.php:86
-msgid "Please enter the user name"
+msgid "Enter the user name"
 msgstr ""
 
 #: system-admin/reset-password/get-user.php:32
@@ -22039,11 +21711,11 @@ msgid "Secret Key"
 msgstr ""
 
 #: system-admin/setup/index.php:90
-msgid "Please enter the email id"
+msgid "Enter the email id"
 msgstr ""
 
 #: system-admin/setup/index.php:94
-msgid "Please enter the login id"
+msgid "Enter the login id"
 msgstr ""
 
 #: system-admin/setup/registerProcess.php:28
@@ -22065,7 +21737,7 @@ msgid "Manage User Login History"
 msgstr ""
 
 #: system-admin/user-login-history/userLoginIndex.php:36
-msgid "Please select login id"
+msgid "Select login id"
 msgstr ""
 
 #: system-admin/user-login-history/userLoginIndex.php:62 users/addUser.php:181
@@ -23302,7 +22974,7 @@ msgid "Add TB Results"
 msgstr ""
 
 #: tb/reference/add-tb-results.php:55
-msgid "Please select Result Type"
+msgid "Select Result Type"
 msgstr ""
 
 #: tb/reference/add-tb-results.php:60
@@ -23622,27 +23294,17 @@ msgstr ""
 msgid "Enter the e-TB tracker number"
 msgstr ""
 
-#: tb/requests/forms/add-rwanda.php:144
-msgid "Please enter the e-TB tracker number"
-msgstr ""
-
-#: tb/requests/forms/add-rwanda.php:161
-#, fuzzy
-#| msgid "Please enter Funding Source"
-msgid "Please enter Patient ID"
-msgstr "Please enter Project"
-
 #: tb/requests/forms/add-rwanda.php:176
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter First name"
-msgstr "Please enter Project"
+msgid "Enter First name"
+msgstr "Enter Project"
 
 #: tb/requests/forms/add-rwanda.php:180 tb/requests/forms/add-rwanda.php:186
 #, fuzzy
 #| msgid "Please enter Funding Source"
-msgid "Please enter Last name"
-msgstr "Please enter Project"
+msgid "Enter Last name"
+msgstr "Enter Project"
 
 #: tb/requests/forms/add-rwanda.php:185
 msgid "Phone contact"
@@ -23747,8 +23409,8 @@ msgstr ""
 #: tb/requests/forms/add-rwanda.php:475
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select testing laboratory"
-msgstr "Please select Project"
+msgid "Select testing laboratory"
+msgstr "Select Project"
 
 #: tb/requests/forms/add-rwanda.php:480
 msgid "Date specimen received at TB testing site"
@@ -23759,7 +23421,7 @@ msgid "Please select the Is sample rejected?"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:495
-msgid "Please select the reason for rejection"
+msgid "Select the reason for rejection"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:504
@@ -23769,15 +23431,15 @@ msgstr ""
 #: tb/requests/forms/add-rwanda.php:504
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select the rejection date"
-msgstr "Please select Project"
+msgid "Select the rejection date"
+msgstr "Select Project"
 
 #: tb/requests/forms/add-rwanda.php:510
 msgid "Please choose sample dispatched date"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:520
-msgid "Please select the test type"
+msgid "Select the test type"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:521
@@ -23785,7 +23447,7 @@ msgid "Select test type"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:533
-msgid "Please select the test result"
+msgid "Select the test result"
 msgstr ""
 
 #: tb/requests/forms/add-rwanda.php:534
@@ -23950,7 +23612,7 @@ msgid "Add User"
 msgstr ""
 
 #: users/addUser.php:82 users/edit-profile.php:61 users/editUser.php:121
-msgid "Please enter user name"
+msgid "Enter user name"
 msgstr ""
 
 #: users/addUser.php:88 users/addUser.php:90 users/editUser.php:128
@@ -23960,16 +23622,11 @@ msgstr ""
 
 #: users/addUser.php:90 users/edit-profile.php:91 users/editUser.php:130
 #: vl/result-mail/editTestResultEmailConfig.php:57
-msgid "Please enter email"
+msgid "Enter email"
 msgstr ""
 
 #: users/addUser.php:90 users/edit-profile.php:91 users/editUser.php:130
 msgid "This email address is already in use. Enter a different email address."
-msgstr ""
-
-#: users/addUser.php:100 users/edit-profile.php:99 users/editUser.php:140
-#: vl/requests/forms/add-drc.php:127 vl/results/forms/update-drc-result.php:154
-msgid "Please enter phone number"
 msgstr ""
 
 #: users/addUser.php:106 users/editUser.php:147 users/users.php:36
@@ -24006,7 +23663,7 @@ msgid "Interface User Name"
 msgstr ""
 
 #: users/addUser.php:134 users/editUser.php:178
-msgid "Please enter interface user name"
+msgid "Enter interface user name"
 msgstr ""
 
 #: users/addUser.php:140 users/editUser.php:184
@@ -24026,7 +23683,7 @@ msgid "Select Signature Image"
 msgstr ""
 
 #: users/addUser.php:165 users/editUser.php:215
-msgid "Please select user signature"
+msgid "Select user signature"
 msgstr ""
 
 #: users/addUser.php:172 users/editUser.php:226
@@ -24034,7 +23691,7 @@ msgid "Image Size"
 msgstr ""
 
 #: users/addUser.php:181 users/editUser.php:237
-msgid "Please enter login id"
+msgid "Enter login id"
 msgstr ""
 
 #: users/addUser.php:181 users/editUser.php:237
@@ -24096,7 +23753,7 @@ msgid "Preferred Language"
 msgstr ""
 
 #: users/edit-profile.php:72
-msgid "Please select your Locale"
+msgid "Select your Locale"
 msgstr ""
 
 #: users/edit-profile.php:89 users/edit-profile.php:91
@@ -24421,12 +24078,6 @@ msgstr ""
 msgid "Sample Testing"
 msgstr ""
 
-#: vl/program-management/highViralLoad.php:277
-#: vl/program-management/highViralLoad.php:595
-#: vl/program-management/highViralLoad.php:820
-msgid "Please choose option"
-msgstr ""
-
 #: vl/program-management/highViralLoad.php:290
 #: vl/program-management/highViralLoad.php:633
 #: vl/program-management/highViralLoad.php:835
@@ -24455,8 +24106,8 @@ msgstr ""
 #: vl/program-management/highViralLoad.php:427
 #, fuzzy
 #| msgid "Please select Funding Source"
-msgid "Please select pregnancy"
-msgstr "Please select Project"
+msgid "Select pregnancy"
+msgstr "Select Project"
 
 #: vl/program-management/highViralLoad.php:469
 msgid " Generate report"
@@ -24647,11 +24298,6 @@ msgstr ""
 msgid "VL Lab(s)"
 msgstr ""
 
-#: vl/program-management/vlWeeklyReport.php:82
-#: vl/program-management/vlWeeklyReport.php:210
-msgid "Please select lab"
-msgstr ""
-
 #: vl/program-management/vlWeeklyReport.php:103
 #: vl/program-management/vlWeeklyReport.php:231
 msgid "Excel Export"
@@ -24806,10 +24452,6 @@ msgid "Enter art code"
 msgstr ""
 
 #: vl/reference/add-vl-art-code-details.php:47
-msgid "Please enter art code"
-msgstr ""
-
-#: vl/reference/add-vl-art-code-details.php:47
 msgid "This ART code already exists. Enter a different code."
 msgstr ""
 
@@ -24822,10 +24464,6 @@ msgstr ""
 msgid "Select category"
 msgstr ""
 
-#: vl/reference/add-vl-art-code-details.php:55
-msgid "Please select category"
-msgstr ""
-
 #: vl/reference/add-vl-art-code-details.php:66
 msgid "Parent ART Code"
 msgstr ""
@@ -24834,18 +24472,8 @@ msgstr ""
 msgid "Select parent art code"
 msgstr ""
 
-#: vl/reference/add-vl-art-code-details.php:68
-msgid "Please select parent art code"
-msgstr ""
-
 #: vl/reference/add-vl-art-code-details.php:79
 msgid "Select art status"
-msgstr ""
-
-#: vl/reference/add-vl-art-code-details.php:79
-#: vl/reference/add-vl-test-failure-reason.php:43
-#: vl/reference/edit-vl-test-failure-reason.php:52
-msgid "Please select art status"
 msgstr ""
 
 #: vl/reference/add-vl-results.php:31 vl/reference/vl-results.php:33
@@ -24910,11 +24538,6 @@ msgstr ""
 #: vl/reference/add-vl-test-failure-reason.php:34
 #: vl/reference/edit-vl-test-failure-reason.php:44
 msgid "Enter Test Failure Reason"
-msgstr ""
-
-#: vl/reference/add-vl-test-failure-reason.php:34
-#: vl/reference/edit-vl-test-failure-reason.php:44
-msgid "Please enter Test Failure Reason"
 msgstr ""
 
 #: vl/reference/add-vl-test-failure-reason.php:43
@@ -25039,7 +24662,7 @@ msgstr ""
 
 #: vl/requests/forms/add-burkina-faso.php:199
 #: vl/requests/forms/edit-burkina-faso.php:296
-msgid "Please enter the test request date"
+msgid "Enter the test request date"
 msgstr ""
 
 #: vl/requests/forms/add-burkina-faso.php:199
@@ -25174,7 +24797,7 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:539
 #: vl/results/forms/update-burkina-faso-result.php:507
 #: vl/results/forms/update-cameroon-result.php:545
-msgid "Please check viral load indication testing type"
+msgid "Select the viral load testing indication"
 msgstr ""
 
 #: vl/requests/forms/add-burkina-faso.php:432
@@ -25192,7 +24815,7 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:551
 #: vl/results/forms/update-burkina-faso-result.php:519
 #: vl/results/forms/update-cameroon-result.php:557
-msgid "Please specify other test reason"
+msgid "Enter the other test reason"
 msgstr ""
 
 #: vl/requests/forms/add-burkina-faso.php:442
@@ -25211,7 +24834,7 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:561
 #: vl/results/forms/update-burkina-faso-result.php:529
 #: vl/results/forms/update-cameroon-result.php:567
-msgid "Please choose a reason for VL testing"
+msgid "Select a reason for VL testing"
 msgstr ""
 
 #: vl/requests/forms/add-burkina-faso.php:479
@@ -25262,23 +24885,9 @@ msgstr ""
 msgid "Add VL Request"
 msgstr ""
 
-#: vl/requests/forms/add-cameroon.php:137
-#: vl/requests/forms/edit-cameroon.php:188
-#, fuzzy
-#| msgid "Please select Funding Source"
-msgid "Please select a province"
-msgstr "Please select Project"
-
-#: vl/requests/forms/add-cameroon.php:145
-#: vl/requests/forms/edit-cameroon.php:196
-#, fuzzy
-#| msgid "Please select Funding Source"
-msgid "Please select a district"
-msgstr "Please select Project"
-
 #: vl/requests/forms/add-cameroon.php:153
 #: vl/requests/forms/edit-cameroon.php:204
-msgid "Please select a clinic/health center name"
+msgid "Select a clinic/health center name"
 msgstr ""
 
 #: vl/requests/forms/add-cameroon.php:163
@@ -25300,14 +24909,6 @@ msgstr ""
 #: vl/requests/forms/edit-cameroon.php:228
 msgid "Clinic Contact Person -"
 msgstr ""
-
-#: vl/requests/forms/add-cameroon.php:217
-#: vl/requests/forms/edit-cameroon.php:272
-#: vl/results/forms/update-cameroon-result.php:324
-#, fuzzy
-#| msgid "Please enter Funding Source"
-msgid "Please enter Lab Assigned Code"
-msgstr "Please enter Project"
 
 #: vl/requests/forms/add-cameroon.php:226
 #: vl/requests/forms/edit-cameroon.php:281
@@ -25379,7 +24980,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:396
 #: vl/requests/forms/edit-cameroon.php:452
 #: vl/results/forms/update-cameroon-result.php:478
-msgid "Please enter request clinician phone number"
+msgid "Enter request clinician phone number"
 msgstr ""
 
 #: vl/requests/forms/add-cameroon.php:423
@@ -25402,8 +25003,8 @@ msgstr ""
 #: vl/results/forms/update-cameroon-result.php:510
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose ART Regimen"
-msgstr "Please choose project"
+msgid "Select ART Regimen"
+msgstr "Select project"
 
 #: vl/requests/forms/add-cameroon.php:465
 #: vl/requests/forms/edit-cameroon.php:529
@@ -25422,16 +25023,10 @@ msgstr ""
 msgid "Enter CV Number"
 msgstr ""
 
-#: vl/requests/forms/add-cameroon.php:524
-#: vl/requests/forms/edit-cameroon.php:588
-#: vl/results/forms/update-cameroon-result.php:594
-msgid "Please enter CV Number"
-msgstr ""
-
 #: vl/requests/forms/add-cameroon.php:590
 #: vl/requests/forms/edit-cameroon.php:656
 #: vl/results/forms/update-cameroon-result.php:669
-msgid "Please enter viral load result"
+msgid "Enter viral load result"
 msgstr ""
 
 #: vl/requests/forms/add-cameroon.php:607
@@ -25444,7 +25039,7 @@ msgstr ""
 #: vl/requests/forms/add-cameroon.php:607
 #: vl/requests/forms/edit-cameroon.php:673
 #: vl/results/forms/update-cameroon-result.php:678
-msgid "Please enter viral load log"
+msgid "Enter viral load log"
 msgstr ""
 
 #: vl/requests/forms/add-cameroon.php:811
@@ -25462,11 +25057,11 @@ msgid "Recency ID"
 msgstr ""
 
 #: vl/requests/forms/add-drc.php:197
-msgid "Please enter the Date of Birth"
+msgid "Enter the Date of Birth"
 msgstr ""
 
 #: vl/requests/forms/add-drc.php:203 vl/requests/forms/edit-drc.php:257
-msgid "Please enter Patient age"
+msgid "Enter Patient age"
 msgstr ""
 
 #: vl/requests/forms/add-drc.php:229 vl/requests/forms/edit-drc.php:269
@@ -25483,26 +25078,26 @@ msgstr ""
 #: vl/results/forms/update-drc-result.php:238
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose KP"
-msgstr "Please choose project"
+msgid "Select KP"
+msgstr "Select project"
 
 #: vl/requests/forms/add-drc.php:244
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose Allaitante"
-msgstr "Please choose project"
+msgid "Select Allaitante"
+msgstr "Select project"
 
 #: vl/requests/forms/add-drc.php:252
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose Ou enceinte"
-msgstr "Please choose project"
+msgid "Select Ou enceinte"
+msgstr "Select project"
 
 #: vl/requests/forms/add-drc.php:260
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose Si Femme enceinte"
-msgstr "Please choose project"
+msgid "Select Si Femme enceinte"
+msgstr "Select project"
 
 #: vl/requests/forms/add-drc.php:311 vl/requests/forms/add-drc.php:315
 #: vl/requests/forms/edit-drc.php:354 vl/requests/forms/edit-drc.php:358
@@ -25510,8 +25105,8 @@ msgstr "Please choose project"
 #: vl/results/forms/update-drc-result.php:299
 #, fuzzy
 #| msgid "Please choose funding source"
-msgid "Please choose if ARV Regimen changed"
-msgstr "Please choose project"
+msgid "Select whether the ARV regimen changed"
+msgstr "Select project"
 
 #: vl/requests/forms/add-drc.php:704 vl/requests/forms/edit-drc.php:914
 #: vl/results/forms/update-drc-result.php:240
@@ -25590,10 +25185,6 @@ msgstr ""
 
 #: vl/requests/sample-storage.php:286
 msgid "Date out"
-msgstr ""
-
-#: vl/requests/sample-storage.php:395
-msgid "Please select machine"
 msgstr ""
 
 #: vl/requests/upload-storage-helper.php:142
@@ -25693,7 +25284,7 @@ msgid "eg.hello.vl@gmail.com"
 msgstr ""
 
 #: vl/result-mail/editTestResultEmailConfig.php:67
-msgid "Please enter password"
+msgid "Enter password"
 msgstr ""
 
 #: vl/result-mail/editTestResultEmailConfig.php:97
@@ -25742,7 +25333,7 @@ msgid "Value"
 msgstr ""
 
 #: vl/results/forms/update-cameroon-result.php:216
-msgid "Please choose if this is a community sample"
+msgid "Select whether this is a community sample"
 msgstr ""
 
 #: vl/results/forms/update-cameroon-result.php:268
@@ -25778,11 +25369,7 @@ msgid "box"
 msgstr ""
 
 #: vl/results/forms/update-drc-result.php:490
-msgid "Please select if sample is rejected"
-msgstr ""
-
-#: vl/results/forms/update-drc-result.php:500
-msgid "Please select reason for rejection"
+msgid "Select whether the sample was rejected"
 msgstr ""
 
 #: vl/results/pdf/result-pdf-burkina-faso.php:230

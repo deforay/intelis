@@ -84,7 +84,7 @@ $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 
 foreach ($rResult as $aRow) {
-    $status = '<select class="form-control" name="status[]" id="' . $aRow['riskfactor_id'] . '" title="' . _translate("Please select status") . '" onchange="updateStatus(this,\'' . $aRow['riskfactor_status'] . '\')">
+    $status = '<select class="form-control" name="status[]" id="' . $aRow['riskfactor_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,\'' . $aRow['riskfactor_status'] . '\')">
                <option value="active" ' . ($aRow['riskfactor_status'] == "active" ? "selected=selected" : "") . '>' . _translate("Active") . '</option>
                <option value="inactive" ' . ($aRow['riskfactor_status'] == "inactive"  ? "selected=selected" : "") . '>' . _translate("Inactive") . '</option>
                </select><br><br>';

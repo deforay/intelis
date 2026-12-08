@@ -127,7 +127,7 @@ $rch = '';
                                                             <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" />
                                                        <?php } else { ?>
                                                             <label for="sampleCode">Sample ID <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" onchange="checkSampleNameValidation('form_cd4','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("cd4_id##" . $cd4QueryInfo["cd4_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" onchange="checkSampleNameValidation('form_cd4','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("cd4_id##" . $cd4QueryInfo["cd4_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                                             <input type="hidden" name="sampleCodeCol" value="<?= _escapeRequestValue($cd4QueryInfo['sample_code']); ?>" />
                                                        <?php } ?>
                                                   </div>
@@ -209,7 +209,7 @@ $rch = '';
                                         <!--<div class="col-xs-3 col-md-3">
                                              <div class="">
                                                   <label for="facilityCode">Implementing Partner </label>
-                                                  <select class="form-control" name="implementingPartner" id="implementingPartner" title="< ?= _translate("Please choose implementing partner"); ?>" style="width:100%;">
+                                                  <select class="form-control" name="implementingPartner" id="implementingPartner" title="< ?= _translate("Select implementing partner"); ?>" style="width:100%;">
                                                        <option value=""> -- Select -- </option>
                                                        < ?php
                                                        foreach ($implementingPartnerList as $implementingPartner) {

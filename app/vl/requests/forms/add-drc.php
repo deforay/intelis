@@ -128,7 +128,7 @@ $sFormat = '';
 										</td>
 										<td>
 											<select class="form-control isRequired " name="facilityId" id="facilityId"
-												title="<?= _translate("Please choose facility"); ?>" style="width:100%;"
+												title="<?= _translate("Select facility"); ?>" style="width:100%;"
 												onchange="getfacilityProvinceDetails(this);">
 												<?php echo $facility; ?>
 											</select>
@@ -140,7 +140,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control isRequired" id="reqClinician"
 												name="reqClinician" placeholder="Demandeur"
-												title="<?= _translate("Please enter requesting clinician name"); ?>"
+												title="<?= _translate("Enter requesting clinician name"); ?>"
 												style="width:100%;" />
 										</td>
 										<td><label for="reqClinicianPhoneNumber">Téléphone <span
@@ -149,7 +149,7 @@ $sFormat = '';
 											<input type="text" class="form-control phone-number isRequired"
 												id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber"
 												placeholder="Téléphone"
-												title="<?= _translate("Please enter phone number"); ?>"
+												title="<?= _translate("Enter phone number"); ?>"
 												style="width:100%;" />
 										</td>
 										<td><label for="implementingPartner">Partnaire d'appui <span
@@ -158,7 +158,7 @@ $sFormat = '';
 											<!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="Please enter Partenaire d'appui" style="width:100%;"/> -->
 											<select class="form-control select2 isRequired" name="implementingPartner"
 												id="implementingPartner"
-												title="<?= _translate("Please choose implementing partner"); ?>"
+												title="<?= _translate("Select implementing partner"); ?>"
 												style="width:100%;">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
 												<?php
@@ -178,7 +178,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control date isRequired" id="dateOfDemand"
 												name="dateOfDemand"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date de la demande" style="width:100%;" />
 										</td>
 										<td><label for="fundingSource">Source de financement<span
@@ -212,7 +212,7 @@ $sFormat = '';
 									<h3 class="box-title">Information sur le patient </h3>&nbsp;&nbsp;&nbsp;
 									<input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo"
 										placeholder="Code du patient"
-										title="<?= _translate("Please enter the Patient ID"); ?>" />&nbsp;&nbsp;
+										title="<?= _translate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
 											class="fa-solid fa-magnifying-glass"></em>
@@ -242,7 +242,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control isRequired patientId" id="artNo"
 												name="artNo" placeholder="Code du patient"
-												title="<?= _translate("Please enter the Patient ID"); ?>"
+												title="<?= _translate("Enter the Patient ID"); ?>"
 												onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
 											<span class="artNoGroup" id="artNoGroup"></span>
 										</td>
@@ -250,8 +250,8 @@ $sFormat = '';
 													class="mandatory">*</span></label></td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control date isRequired" id="dob" name="dob"
-												placeholder="<?= _translate("Please enter the Date of Birth"); ?>"
-												title="<?= _translate("Please enter the Date of Birth"); ?>"
+												placeholder="<?= _translate("Enter the Date of Birth"); ?>"
+												title="<?= _translate("Enter the Date of Birth"); ?>"
 												onchange="getAge();checkARTInitiationDate();" />
 										</td>
 									</tr>
@@ -261,7 +261,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control forceNumeric isRequired"
 												id="ageInYears" name="ageInYears" placeholder="Aannées"
-												title="<?= _translate("Please enter Patient age") ?>"
+												title="<?= _translate("Enter Patient age") ?>"
 												onchange="clearDOB(this.value);" />
 										</td>
 										<td style="width:15% !important;"><label for="ageInMonths">Âge en mois </label>
@@ -279,15 +279,15 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<!--<label class="radio-inline" style="padding-left:17px !important;margin-left:0;">M</label>
 											<label class="radio-inline" style="width:4%;padding-bottom:22px;margin-left:0;">
-												<input type="radio" class="" id="genderMale" name="gender" value="male" title="<?= _translate("Please select sex"); ?>">
+												<input type="radio" class="" id="genderMale" name="gender" value="male" title="<?= _translate("Select sex"); ?>">
 											</label>
 											<label class="radio-inline" style="padding-left:17px !important;margin-left:0;">F</label>
 											<label class="radio-inline" style="width:4%;padding-bottom:22px;margin-left:0;">
-												<input type="radio" class="" id="genderFemale" name="gender" value="female" title="<?= _translate("Please select sex"); ?>">
+												<input type="radio" class="" id="genderFemale" name="gender" value="female" title="<?= _translate("Select sex"); ?>">
 											</label>
 											<label class="radio-inline" style="padding-left:17px !important;margin-left:0;">KP</label>
 											<label class="radio-inline" style="width:4%;padding-bottom:22px;margin-left:0;">
-												<input type="radio" class="" id="genderKp" name="gender" value="kp" title="<?= _translate("Please select sex"); ?>">
+												<input type="radio" class="" id="genderKp" name="gender" value="kp" title="<?= _translate("Select sex"); ?>">
 											</label> -->
 											<select name="gender" id="gender" class="form-control isRequired"
 												title="Please select sex">
@@ -298,7 +298,7 @@ $sFormat = '';
 										</td>
 										<!-- <td style="width: 15% !important;"><label>KP </label></td>
 										<td style="width: 35% !important;">
-											<select class="form-control" name="keyPopulation" id="keyPopulation" title="<?= _translate('Please choose KP'); ?>">
+											<select class="form-control" name="keyPopulation" id="keyPopulation" title="<?= _translate('Select KP'); ?>">
 
 											</select>
 										</td> -->
@@ -309,7 +309,7 @@ $sFormat = '';
 											<label for="breastfeeding">Allaitante ?<span class="mandatory"
 													style="display:none;">*</span></label>
 											<select class="form-control" id="breastfeeding" name="breastfeeding"
-												title="<?= _translate('Please choose Allaitante'); ?>">
+												title="<?= _translate('Select Allaitante'); ?>">
 												<option value=""> -- Select -- </option>
 												<option id="breastfeedingYes" value="yes">Oui</option>
 												<option id="breastfeedingNo" value="no">Non</option>
@@ -319,7 +319,7 @@ $sFormat = '';
 											<label for="pregnant">Ou enceinte ?<span class="mandatory"
 													style="display:none;">*</span></label>
 											<select class="form-control" id="pregnant" name="patientPregnant"
-												title="<?= _translate('Please choose Ou enceinte'); ?>">
+												title="<?= _translate('Select Ou enceinte'); ?>">
 												<option value=""> -- Select -- </option>
 												<option id="pregYes" value="yes">Oui</option>
 												<option id="pregNo" value="no">Non</option>
@@ -329,7 +329,7 @@ $sFormat = '';
 											<label for="trimester">Si Femme enceinte :<span class="mandatory"
 													style="display:none;">*</span></label>
 											<select class="form-control" id="trimester" name="trimester"
-												title="<?= _translate('Please choose Si Femme enceinte'); ?>">
+												title="<?= _translate('Select Si Femme enceinte'); ?>">
 												<option value=""> -- Select -- </option>
 												<option id="trimester1" value="1">Trimestre 1</option>
 												<option id="trimester2" value="2">Trimestre 2</option>
@@ -388,7 +388,7 @@ $sFormat = '';
 										<td class="du" style="display:none; width: 35% !important;">
 											<input type="text" class="form-control date" id="dateOfArtInitiation"
 												name="dateOfArtInitiation"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date du début des ARV"
 												onchange="checkARTInitiationDate();checkLastVLTestDate();" />
 											&nbsp;(Jour/Mois/Année)
@@ -404,7 +404,7 @@ $sFormat = '';
 												style="width:4%;padding-bottom:22px;margin-left:0;">
 												<input type="radio" class="isRequired" id="changedRegimenYes"
 													name="hasChangedRegimen" value="yes"
-													title="<?= _translate("Please choose if ARV Regimen changed"); ?>">
+													title="<?= _translate("Select whether the ARV regimen changed"); ?>">
 											</label>
 											<label class="radio-inline"
 												style="padding-left:17px !important;margin-left:0;">Non </label>
@@ -412,7 +412,7 @@ $sFormat = '';
 												style="width:4%;padding-bottom:22px;margin-left:0;">
 												<input type="radio" class="isRequired" id="changedRegimenNo"
 													name="hasChangedRegimen" value="no"
-													title="<?= _translate("Please choose if ARV Regimen changed"); ?>">
+													title="<?= _translate("Select whether the ARV regimen changed"); ?>">
 											</label>
 										</td>
 									</tr>
@@ -432,7 +432,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control date arvChangedElement"
 												id="dateOfArvRegimenChange" name="dateOfArvRegimenChange"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date du changement de régime ARV" />
 											&nbsp;(Jour/Mois/Année)
 										</td>
@@ -470,7 +470,7 @@ $sFormat = '';
 										<td style="width:35% !important;">
 											<input type="text" class="form-control date" id="lastViralLoadTestDate"
 												name="lastViralLoadTestDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date dernière charge virale"
 												onchange="checkLastVLTestDate();" />
 										</td>
@@ -510,7 +510,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control dateTime isRequired"
 												id="sampleCollectionDate" name="sampleCollectionDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date du prélèvement"
 												onchange="generateSampleCode(); checkCollectionDate(this.value);"
 												style="width:100%;" />
@@ -564,7 +564,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control dateTime isRequired"
 												id="sampleDispatchedDate" name="sampleDispatchedDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date de départ au Labo biomol"
 												style="width:100%;" />
 										</td>
@@ -593,7 +593,7 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control dateTime" id="sampleReceivedDate"
 													name="sampleReceivedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter date de réception de l'échantillon" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Freezer'); ?> <em
@@ -601,7 +601,7 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<select class="form-control select2 editableSelect" id="freezer"
 													name="freezer" placeholder="<?php echo _translate('Enter Freezer'); ?>"
-													title="<?php echo _translate('Please enter Freezer'); ?>">
+													title="<?php echo _translate('Enter Freezer'); ?>">
 												</select>
 											</td>
 										</tr>
@@ -611,14 +611,14 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="rack" name="rack"
 													placeholder="<?php echo _translate('Rack'); ?>"
-													title="<?php echo _translate('Please enter rack'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+													title="<?php echo _translate('Enter rack'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Box'); ?> :</label>
 											</td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="box" name="box"
 													placeholder="<?php echo _translate('Box'); ?>"
-													title="<?php echo _translate('Please enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+													title="<?php echo _translate('Enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
@@ -627,14 +627,14 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="position" name="position"
 													placeholder="<?php echo _translate('Position'); ?>"
-													title="<?php echo _translate('Please enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+													title="<?php echo _translate('Enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Volume (ml)'); ?>
 													:</label></td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="volume" name="volume"
 													placeholder="<?php echo _translate('Volume'); ?>"
-													title="<?php echo _translate('Please enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+													title="<?php echo _translate('Enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
@@ -643,7 +643,7 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab"
 													name="sampleTestingDateAtLab"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter date de réalisation de la charge virale" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for="testingPlatform"

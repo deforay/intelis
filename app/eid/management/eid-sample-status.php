@@ -64,7 +64,7 @@ $batResult = $db->rawQuery($batQuery);
 							</td>
 							<td>&nbsp;<strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Please select batch code'); ?>" style="width:100%;">
+								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Select batch code'); ?>" style="width:100%;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($batResult as $code) { ?>
 										<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
@@ -75,7 +75,7 @@ $batResult = $db->rawQuery($batQuery);
 						<tr>
 							<td>&nbsp;<strong><?php echo _translate("Testing Lab"); ?> &nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="labName" name="labName" title="<?php echo _translate('Please select facility name'); ?>" style="width:100%;">
+								<select class="form-control" id="labName" name="labName" title="<?php echo _translate('Select facility name'); ?>" style="width:100%;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>

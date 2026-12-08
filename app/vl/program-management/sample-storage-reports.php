@@ -91,7 +91,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 															</strong></td>
 														<td>
 															<select class="form-control" id="vlLab" name="vlLab"
-																title="<?php echo _translate('Please select Testing Lab'); ?>"
+																title="<?php echo _translate('Select Testing Lab'); ?>"
 																style="width:220px;" onchange="getFreezers(this.value);">
 																<?= $testingLabsDropdown; ?>
 															</select>
@@ -189,7 +189,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 															</strong></td>
 														<td>
 															<select class="form-control" id="testingLab" name="testingLab"
-																title="<?php echo _translate('Please select Testing Lab'); ?>"
+																title="<?php echo _translate('Select Testing Lab'); ?>"
 																style="width:220px;">
 																<?= $testingLabsDropdown; ?>
 															</select>

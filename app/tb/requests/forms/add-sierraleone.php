@@ -117,7 +117,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td style="width: 18%;">
 												<input type="text" class="form-control" id="sampleCode" name="sampleCode"
 													readonly="readonly" placeholder="Sample ID"
-													title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
+													title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
 													style="width:100%;" />
 											</td>
 										<?php } ?>
@@ -166,7 +166,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 										<td>
 											<input type="text" class="date-time form-control" id="requestedDate"
 												name="requestedDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date of request date" style="width:100%;" />
 										</td>
 										<th scope="row"><label for="requestingClinician">Clinician Name </label></th>
@@ -546,7 +546,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control" id="sampleReceivedDate"
 													name="sampleReceivedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample receipt date" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="sampleTestedDateTime">Date of
@@ -554,7 +554,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control" id="sampleTestedDateTime"
 													name="sampleTestedDateTime"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample tested" style="width:100%;" />
 											</td>
 										</tr>
@@ -565,14 +565,14 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please choose sample dispatched date" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="testedBy">Tested By</label>
 											</th>
 											<td>
 												<select name="testedBy" id="testedBy" class="select2 form-control"
-													title="<?= _htmlTranslate('Please choose who tested the sample'); ?>" style="width: 100%;">
+													title="<?= _htmlTranslate('Select who tested the sample'); ?>" style="width: 100%;">
 													<?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
 												</select>
 											</td>
@@ -584,7 +584,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" value="" class="date-time form-control" value=""
 													id="resultDate" name="resultDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter result date" style="width:100%;" />
 											</td>
 										<th scope="row"><label class="label-control" for="isSampleRejected">Is Sample
@@ -771,7 +771,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td class="text-center">Drug Susceptibility Results (MGIT - 1st Line)</td>
 											<td>
 												<select class="form-control" name="drugMGITResult" id="drugMGITResult"
-													title="<?= _htmlTranslate('Please select the Drug MGIT result'); ?>">
+													title="<?= _htmlTranslate('Select the Drug MGIT result'); ?>">
 													<?= $general->generateSelectOptions($tbdrugMGITResults, null, '-- Select --'); ?>
 												</select>
 											</td>

@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="comorbidityName" class="col-lg-4 control-label"><?php echo _translate("Comorbidity Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _translate('Comorbidity Name'); ?>" title="<?php echo _translate('Please enter Comorbidity name'); ?>" onblur='checkNameValidation("r_hepatitis_comorbidities","comorbidity_name",this,null,"<?= _jsTranslate("This comorbidity already exists. Enter a different comorbidity."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _translate('Comorbidity Name'); ?>" title="<?php echo _translate('Enter Comorbidity name'); ?>" onblur='checkNameValidation("r_hepatitis_comorbidities","comorbidity_name",this,null,"<?= _jsTranslate("This comorbidity already exists. Enter a different comorbidity."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -39,7 +39,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="comorbidityStatus" class="col-lg-4 control-label"><?php echo _translate("Comorbidity Status"); ?></label>
                   <div class="col-lg-7">
-                    <select class="form-control isRequired" id="comorbidityStatus" name="comorbidityStatus" placeholder="<?php echo _translate('Comorbidity Status'); ?>" title="<?php echo _translate('Please enter Comorbidity Status'); ?>">
+                    <select class="form-control isRequired" id="comorbidityStatus" name="comorbidityStatus" placeholder="<?php echo _translate('Comorbidity Status'); ?>" title="<?php echo _translate('Enter Comorbidity Status'); ?>">
                       <option value="active"><?php echo _translate("Active"); ?></option>
                       <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                     </select>

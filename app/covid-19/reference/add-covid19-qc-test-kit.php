@@ -46,7 +46,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                                 <div class="form-group">
                                     <label for="testKitName" class="col-lg-4 control-label"><?php echo _translate("Test Kit Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _translate('Test Kit Name'); ?>" title="<?php echo _translate('Please enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>", null)' />
+                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _translate('Test Kit Name'); ?>" title="<?php echo _translate('Enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>", null)' />
                                     </div>
                                 </div>
                             </div>
@@ -54,7 +54,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                                 <div class="form-group">
                                     <label for="testKitStatus" class="col-lg-4 control-label"><?php echo _translate("Status"); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" id="testKitStatus" name="testKitStatus" title="<?php echo _translate('Please select Status'); ?>">
+                                        <select class="form-control isRequired" id="testKitStatus" name="testKitStatus" title="<?php echo _translate('Select Status'); ?>">
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                                         </select>
@@ -75,7 +75,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                         <tbody id="qcTestTable">
                             <tr>
                                 <td>
-                                    <input type="text" name="qcTestLable[]" id="qcTestLable1" class="form-control isRequired" placeholder='<?php echo _translate("QC Test Label"); ?>' title='<?php echo _htmlTranslate("Please enter QC test label"); ?>' onblur="checkLabelName(this);" />
+                                    <input type="text" name="qcTestLable[]" id="qcTestLable1" class="form-control isRequired" placeholder='<?php echo _translate("QC Test Label"); ?>' title='<?php echo _htmlTranslate("Enter QC test label"); ?>' onblur="checkLabelName(this);" />
                                 </td>
                                 <td>
                                     <select id="expectedResult1" name="expectedResult[]" class="isRequired form-control" title="Please enter the expected results">
@@ -150,7 +150,7 @@ $covid19Results = $covid19Service->getCovid19Results();
         d.setAttribute("align", "center");
         d.setAttribute("style", "vertical-align:middle");
 
-        b.innerHTML = '<input type="text" name="qcTestLable[]" id="qcTestLable' + tableRowId + '" class="isRequired form-control" placeholder="<?php echo _jsTranslate('QC Test Label'); ?>" title="<?php echo _jsTranslate('Please enter qc test label'); ?>" onblur="checkLabelName(this);"/ >';
+        b.innerHTML = '<input type="text" name="qcTestLable[]" id="qcTestLable' + tableRowId + '" class="isRequired form-control" placeholder="<?php echo _jsTranslate('QC Test Label'); ?>" title="<?php echo _jsTranslate('Enter the QC test label'); ?>" onblur="checkLabelName(this);"/ >';
         c.innerHTML = '<select id="expectedResult' + tableRowId + '" name="expectedResult[]" class="isRequired form-control" title="Please enter the expected results"><option value="">--Select--</option><?php foreach ($covid19Results as $key => $row) { ?><option value="<?= _jsStringEscape(_escapeRequestValue($key)); ?>"><?php echo _jsStringEscape($row); ?></option><?php } ?></select>';
         d.innerHTML = '<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
         $(a).fadeIn(800);

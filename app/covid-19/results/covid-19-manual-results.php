@@ -94,7 +94,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 							<td>&nbsp;<strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
 								<select class="form-control" id="batchCode" name="batchCode"
-									title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($batResult as $code) { ?>
 										<option value="<?= _escapeRequestValue($code['batch_code']); ?>" <?php echo ($batchCode == $code['batch_code']) ? "selected='selected'" : "" ?>>
@@ -105,7 +105,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 							<td><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName"
-									title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple"
+									title="<?php echo _translate('Select facility name'); ?>" multiple="multiple"
 									style="width:220px;">
 									<!--<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									< ?php foreach ($fResult as $name) { ?>
@@ -120,7 +120,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 							<td><strong><?php echo _translate("Testing Lab"); ?> :</strong></td>
 							<td>
 								<select class="form-control" id="vlLab" name="vlLab"
-									title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -218,7 +218,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 					<div class="box-body">
 						<div class="">
 							<select name="status" id="status" class="form-control"
-								title="<?php echo _translate('Please choose result status'); ?>"
+								title="<?php echo _translate('Select result status'); ?>"
 								style="width:220px;margin-top:30px;" onchange="searchVlRequestData();">
 								<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 								<option value="no_result" <?php echo ($status == 'no_result') ? "selected='selected'" : "" ?>><?php echo _translate("Results Not Recorded"); ?></option>

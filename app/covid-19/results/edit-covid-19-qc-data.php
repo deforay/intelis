@@ -86,7 +86,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         <input type="text" value="<?= _escapeRequestValue($qcDataInfo['qc_code']); ?>"
                                             class="form-control isRequired" id="qcCode" name="qcCode"
                                             placeholder="<?php echo _translate('QC Code'); ?>"
-                                            title="<?php echo _translate('Please enter QC Code'); ?>" readonly />
+                                            title="<?php echo _translate('Enter QC Code'); ?>" readonly />
                                     </div>
                                 </div>
                             </div>
@@ -97,7 +97,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control select2 isRequired" id="testKit" name="testKit"
-                                            title="<?php echo _translate('Please select test kit'); ?>"
+                                            title="<?php echo _translate('Select test kit'); ?>"
                                             onchange="getKitLabels(this.value);">
                                             <?= $general->generateSelectOptions($testKitsList, base64_encode((string) $qcDataInfo['testkit']), "--Select--"); ?>
                                         </select>
@@ -115,7 +115,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         <input type="text" value="<?= _escapeRequestValue($qcDataInfo['lot_no']); ?>"
                                             class="form-control isRequired" id="lotNo" name="lotNo"
                                             placeholder="<?php echo _translate('Lot number'); ?>"
-                                            title="<?php echo _translate('Please enter lot no'); ?>" />
+                                            title="<?php echo _translate('Enter lot no'); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -129,7 +129,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             value="<?php echo date("d-M-Y", strtotime((string) $qcDataInfo['expiry_date'])); ?>"
                                             class="form-control date isRequired" id="expiryDate" name="expiryDate"
                                             placeholder="<?php echo _translate('Expiry date'); ?>"
-                                            title="<?php echo _translate('Please enter expiry date'); ?>" />
+                                            title="<?php echo _translate('Enter expiry date'); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control select2 isRequired" id="labName" name="labName"
-                                            title="<?php echo _translate('Please select lab name'); ?>"
+                                            title="<?php echo _translate('Select lab name'); ?>"
                                             onchange="getTestingPoints();">
                                             <?= $general->generateSelectOptions($testingLabs, $qcDataInfo['lab_id'], "--Select--"); ?>
                                         </select>
@@ -184,7 +184,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                         class="col-lg-4 control-label"><?php echo _translate("Testing Point"); ?></label>
                                     <div class="col-lg-7">
                                         <select class="form-control select2" id="testingPoint" name="testingPoint"
-                                            title="<?php echo _translate('Please select testing point'); ?>">
+                                            title="<?php echo _translate('Select testing point'); ?>">
                                         </select>
                                     </div>
                                 </div>
@@ -197,7 +197,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                     <div class="col-lg-7">
                                         <select class="form-control select2 isRequired" id="testerName"
                                             name="testerName"
-                                            title="<?php echo _translate('Please select tester name'); ?>">
+                                            title="<?php echo _translate('Select tester name'); ?>">
                                             <?= $general->generateSelectOptions($users, $qcDataInfo['tested_by'], "--Select--"); ?>
                                         </select>
                                     </div>
@@ -213,7 +213,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             value="<?php echo date("d-M-Y H:s:i", strtotime((string) $qcDataInfo['qc_received_datetime'])); ?>"
                                             class="form-control date-time isRequired" id="receivedOn" name="receivedOn"
                                             placeholder="<?php echo _translate('Received on'); ?>"
-                                            title="<?php echo _translate('Please enter received on'); ?>" />
+                                            title="<?php echo _translate('Enter received on'); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -227,7 +227,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             value="<?php echo date("d-M-Y H:s:i", strtotime((string) $qcDataInfo['qc_tested_datetime'])); ?>"
                                             class="form-control date-time isRequired" id="testedOn" name="testedOn"
                                             placeholder="<?php echo _translate('Tested on'); ?>"
-                                            title="<?php echo _translate('Please enter tested on'); ?>" />
+                                            title="<?php echo _translate('Enter tested on'); ?>" />
                                     </div>
                                 </div>
                             </div>

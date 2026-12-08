@@ -63,7 +63,7 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 									<div class="col-lg-9">
 										<input type="text" class="form-control isEmail isRequired" id="rs_email"
 											name="rs_email" placeholder="e.g. example@gmail.com"
-											title="<?php echo _translate('Please enter email'); ?>"
+											title="<?php echo _translate('Enter email'); ?>"
 											value="<?= _escapeRequestValue($arr['rs_email']); ?>">
 									</div>
 								</div>
@@ -77,7 +77,7 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 									<div class="col-lg-9">
 										<input type="password" class="form-control isRequired" id="rs_password"
 											name="rs_password" placeholder="<?php echo _translate('Password'); ?>"
-											title="<?php echo _translate('Please enter password'); ?>"
+											title="<?php echo _translate('Enter password'); ?>"
 											value="<?= _escapeRequestValue($arr['rs_password']); ?>">
 									</div>
 								</div>

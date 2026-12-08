@@ -182,7 +182,7 @@ if ($module == 'generic-tests') {
 								<div class="col-lg-7" style="margin-left:3%;">
 									<input type="text" class="form-control isRequired" id="packageCode"
 										name="packageCode" placeholder="<?= _htmlTranslate("Manifest Code"); ?>" title="
-									<?= _htmlTranslate("Please enter manifest code"); ?>" readonly
+									<?= _htmlTranslate("Enter manifest code"); ?>" readonly
 										value="<?php echo _sanitizeOutput(strtoupper((string) $pResult['manifest_code'])); ?>" />
 								</div>
 							</div>
@@ -211,7 +211,7 @@ if ($module == 'generic-tests') {
 										class="mandatory">*</span></label>
 								<div class="col-lg-7" style="margin-left:3%;">
 									<select class="form-control isRequired" name="packageStatus" id="packageStatus"
-										title="<?= _htmlTranslate("Please select manifest status"); ?>"
+										title="<?= _htmlTranslate("Select manifest status"); ?>"
 										readonly="readonly">
 										<option value="">-- Select --</option>
 										<option value="pending" <?php echo ($pResult['manifest_status'] == 'pending') ? "selected='selected'" : ''; ?>><?= _translate("Pending"); ?></option>
@@ -296,7 +296,7 @@ if ($module == 'generic-tests') {
 					<div class="row">
 						<div class="col-md-12 text-center">
 							<div class="form-group">
-								<a class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Please select testing lab"); ?>"
+								<a class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select testing lab"); ?>"
 									onclick="getSamplesForManifest();return false;">Search </a>
 								<a href="javascript:void(0);" class="btn btn-default" onclick="clearSelection();">
 									Clear</a>

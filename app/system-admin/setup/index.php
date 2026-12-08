@@ -85,25 +85,25 @@ fclose($myfile);
             </div>
             <!-- <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
-              <input id="login-username" type="text" class="form-control isRequired" name="username" value="" placeholder="<?= _translate('User Name'); ?>" title="<?php echo _translate('Please enter the user name'); ?>" autocomplete="no">
+              <input id="login-username" type="text" class="form-control isRequired" name="username" value="" placeholder="<?= _translate('User Name'); ?>" title="<?php echo _translate('Enter the user name'); ?>" autocomplete="no">
             </div> -->
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-envelope"></em></span>
               <input id="login-email" type="text" class="form-control isRequired" name="email" value=""
                 placeholder="<?= _translate('Email ID'); ?>"
-                title="<?php echo _translate('Please enter the email id'); ?>">
+                title="<?php echo _translate('Enter the email id'); ?>">
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-right-to-bracket"></em></span>
               <input id="login-id" type="text" class="form-control isRequired" name="loginid" value=""
                 placeholder="<?= _translate('Login ID'); ?>"
-                title="<?php echo _translate('Please enter the login id'); ?>">
+                title="<?php echo _translate('Enter the login id'); ?>">
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>
               <input type="password" class="form-control ppwd isRequired" id="password" name="password"
                 placeholder="<?php echo _translate('Password'); ?>"
-                title="<?php echo _translate('Please enter the password'); ?>" />
+                title="<?php echo _translate('Enter the password'); ?>" />
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>

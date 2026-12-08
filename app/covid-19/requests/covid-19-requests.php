@@ -154,7 +154,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select name="showReordSample" id="showReordSample" class="form-control"
-									title="<?php echo _translate('Please choose record sample'); ?>">
+									title="<?php echo _translate('Select whether to show only reordered samples'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -193,7 +193,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" name="fundingSource" id="fundingSource"
-									title="<?php echo _translate('Please choose funding source'); ?>">
+									title="<?php echo _translate('Select funding source'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -214,7 +214,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" name="implementingPartner" id="implementingPartner"
-									title="<?php echo _translate('Please choose implementing partner'); ?>">
+									title="<?php echo _translate('Select implementing partner'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -232,7 +232,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="requestSampleType" name="requestSampleType"
-									title="<?php echo _translate('Please select request sample type'); ?>">
+									title="<?php echo _translate('Select request sample type'); ?>">
 									<option value="">
 										<?php echo _translate("All"); ?>
 									</option>
@@ -249,7 +249,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="srcOfReq" name="srcOfReq"
-									title="<?php echo _translate('Please select source of request'); ?>">
+									title="<?php echo _translate('Select source of request'); ?>">
 									<?= $general->generateSelectOptions($srcOfReqList, null, "--Select--"); ?>
 								</select>
 							</td>
@@ -261,7 +261,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select name="gender" id="gender" class="form-control"
-									title="<?php echo _translate('Please select sex'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select sex'); ?>" style="width:220px;">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -281,7 +281,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select name="status" id="status" class="form-control" multiple="multiple"
-									title="<?php echo _translate('Please choose status'); ?>">
+									title="<?php echo _translate('Select status'); ?>">
 									<option value="7">
 										<?php echo _translate("Accepted"); ?>
 									</option>
@@ -305,7 +305,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<select name="state" id="state" onchange="getByProvince(this.value)"
 									class="form-control"
-									title="<?php echo _translate('Please choose Province/State/Region'); ?>"
+									title="<?php echo _translate('Select Province/State/Region'); ?>"
 									onkeyup="searchVlRequestData()">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
@@ -319,7 +319,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="district" onchange="getByDistrict(this.value)"
-									name="district" title="<?php echo _translate('Please select Province/State'); ?>">
+									name="district" title="<?php echo _translate('Select Province/State'); ?>">
 								</select>
 							</td>
 							<td><strong>
@@ -327,7 +327,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName" multiple="multiple"
-									title="<?php echo _translate('Please select facility name'); ?>"
+									title="<?php echo _translate('Select facility name'); ?>"
 									style="width:100%;">
 									<?= $facilitiesDropdown; ?>
 								</select>
@@ -337,7 +337,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="vlLab" name="vlLab"
-									title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -367,7 +367,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<input type="text" id="patientId" name="patientId" class="form-control"
 									placeholder="<?php echo _translate('Patient ID'); ?>"
-									title="<?php echo _translate('Please enter the patient ID to search'); ?>" />
+									title="<?php echo _translate('Enter the patient ID to search'); ?>" />
 							</td>
 
 							<td><strong>

@@ -143,7 +143,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 										<td>
 											<input type="text" class="date-time form-control" id="requestedDate"
 												name="requestedDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date of request date" style="width:100%;" />
 										</td>
 										<td><label class="label-control" for="referringUnit">Referring Unit </label>
@@ -435,7 +435,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control isRequired"
 													id="sampleReceivedDate" name="sampleReceivedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample receipt date" style="width:100%;" />
 											</td>
 										</tr>
@@ -459,7 +459,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control" id="sampleTestedDateTime"
 													name="sampleTestedDateTime"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample tested" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="sampleDispatchedDate">Sample
@@ -467,7 +467,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											<td>
 												<input type="text" class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please choose sample dispatched date" style="width:100%;" />
 											</td>
 										</tr>
@@ -476,7 +476,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 											</th>
 											<td>
 												<select name="testedBy" id="testedBy" class="select2 form-control"
-													title="<?= _htmlTranslate('Please choose who tested the sample'); ?>" style="width: 100%;">
+													title="<?= _htmlTranslate('Select who tested the sample'); ?>" style="width: 100%;">
 													<?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
 												</select>
 											</td>

@@ -84,7 +84,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Test Type"); ?>
                                     <span class="mandatory">*</span></label>
                                 <select name="testType" id="testType" class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Please select test type"); ?>"
+                                    title="<?php echo _translate("Select test type"); ?>"
                                     onchange="updateManifestCode();" required>
                                     <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                     <?php foreach ($testTypeResult as $row) { ?>
@@ -103,7 +103,7 @@ if ($general->treatAsLIS()) {
                                         class="mandatory">*</span></label>
                                 <input type="text" class="form-control isRequired" id="packageCode" name="packageCode"
                                     placeholder="<?php echo _htmlTranslate("Select a test type to generate the code"); ?>"
-                                    title="<?php echo _htmlTranslate("Please enter manifest code"); ?>" readonly
+                                    title="<?php echo _htmlTranslate("Enter manifest code"); ?>" readonly
                                     value="" />
                                 <input type="hidden" class="form-control isRequired" id="module" name="module"
                                     placeholder="" title="" readonly value="generic-tests" />
@@ -122,7 +122,7 @@ if ($general->treatAsLIS()) {
                                         <span class="mandatory">*</span></label>
                                     <select name="referralLabId" id="referralLabId"
                                         class="form-control select2 isRequired"
-                                        title="<?php echo _translate("Please select sending lab"); ?>" required>
+                                        title="<?php echo _translate("Select sending lab"); ?>" required>
                                         <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                     </select>
                                 </div>
@@ -180,7 +180,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Receiving Lab"); ?> <span class="mandatory">*</span></label>
                                 <select name="referralToLabId" id="referralToLabId"
                                     class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Please select receiving lab"); ?>" required>
+                                    title="<?php echo _translate("Select receiving lab"); ?>" required>
                                     <?= $general->generateSelectOptions($receivingLabs, null, '-- Select --'); ?>
                                 </select>
                             </div>
@@ -269,7 +269,7 @@ if ($general->treatAsLIS()) {
         const referralLabId = $("#referralLabId").val();
 
         if (!testTypeId) {
-            alert("<?php echo _jsTranslate("Please select the test type"); ?>");
+            alert("<?php echo _jsTranslate("Select the test type"); ?>");
             return;
         }
 

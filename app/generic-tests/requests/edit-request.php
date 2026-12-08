@@ -1310,7 +1310,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		testMethodOptions = $("#testName" + row + (testCounter - 1)).html();
 		if ($('.qualitative-field').hasClass('testResultUnit')) {
 			unitTest = `<td class="testResultUnit">
-					<select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Please enter test result unit"); ?>'>
+					<select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Enter test result unit"); ?>'>
 						 <option value="">--Select--</option>
 						 <?php foreach ($testResultUnits as $key => $unit) { ?>
 							  <option value="<?= _jsStringEscape(_escapeRequestValue($key)); ?>"><?php echo _jsStringEscape($unit); ?></option>
@@ -1322,7 +1322,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 					<td class="text-center">${(subrow + 1)}</td>
 					<td>
 						 <select class="form-control test-name-table-input" id="testName${row}${testCounter}" name="testName[${subTest}][]" title="Please enter the name of the Testkit (or) Test Method used">${testMethodOptions}</select>
-						 <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
+						 <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?= _jsTranslate('Enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
 					</td>
 					<td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
 					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>

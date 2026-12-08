@@ -63,7 +63,7 @@ $userInfo = $usersService->getUserByID($userId);
             <div class="input-group">
               <input type="password" class="form-control ppwd isRequired" id="password" name="password"
                 placeholder="<?php echo _translate('Password'); ?>"
-                title="<?php echo _translate('Please enter the password'); ?>" />
+                title="<?php echo _translate('Enter the password'); ?>" />
               <span class="input-group-btn">
                 <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();"
                   title="Generate Password">
@@ -96,7 +96,7 @@ $userInfo = $usersService->getUserByID($userId);
               class="mandatory">*</span></label>
           <div class="col-lg-7">
             <select class="form-control isRequired" name='status' id='status'
-              title="<?php echo _translate('Please select the status'); ?>">
+              title="<?php echo _translate('Select the status'); ?>">
               <option value=""><?php echo _translate("-- Select --"); ?></option>
               <option value="active" <?php echo ($userInfo['status'] == 'active') ? "selected='selected'" : "" ?>>
                 <?php echo _translate("Active"); ?></option>

@@ -112,7 +112,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 												<div class="col-lg-7">
 													<select name="machineName" id="machineName"
 														class="form-control isRequired"
-														title="<?php echo _translate('Please select the import machine type'); ?>"
+														title="<?php echo _translate('Select the import machine type'); ?>"
 														onchange="getConfigMachineName();">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
@@ -134,7 +134,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 												<div class="col-lg-7">
 													<select name="configMachineName" id="configMachineName"
 														class="form-control"
-														title="<?php echo _translate('Please select instrument'); ?>">
+														title="<?php echo _translate('Select instrument'); ?>">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
 													</select>
@@ -205,7 +205,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 													<span class="mandatory">*</span></label>
 												<div class="col-lg-7">
 													<select name="labId" id="labId" class="form-control isRequired"
-														title="<?php echo _translate('Please select the lab name'); ?>">
+														title="<?php echo _translate('Select the lab name'); ?>">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
 														<?php
@@ -233,7 +233,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 													<input type="file" class="isRequired"
 														accept=".xls,.xlsx,.csv,.txt,.lis" name="resultFile"
 														id="resultFile"
-														title="<?php echo _translate('Please choose result file'); ?>">
+														title="<?php echo _translate('Select result file'); ?>">
 													<?php echo _translate("(Upload xls, xlsx, csv, txt format)"); ?>
 												</div>
 											</div>

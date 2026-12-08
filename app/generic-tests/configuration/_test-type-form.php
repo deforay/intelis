@@ -269,7 +269,7 @@ $i = 1;
 										<input type="text" class="form-control isRequired" id="testStandardName"
 											name="testStandardName"
 											placeholder='<?php echo _translate("Test Standard Name"); ?>'
-											title='<?php echo _translate("Please enter standard name"); ?>'
+											title='<?php echo _translate("Enter standard name"); ?>'
 											value="<?php echo $esc($prefillStandardName); ?>"
 											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" name="testTypeId" id="testTypeId"
@@ -288,7 +288,7 @@ $i = 1;
 										<input type="text" class="form-control isRequired" id="testGenericName"
 											name="testGenericName"
 											placeholder='<?php echo _translate("Test Generic Name"); ?>'
-											title='<?php echo _translate("Please enter the test generic name"); ?>'
+											title='<?php echo _translate("Enter the test generic name"); ?>'
 											value="<?php echo $esc($prefillGenericName); ?>"
 											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This generic name already exists. Enter a different name."); ?>',null)" />
 									</div>
@@ -306,7 +306,7 @@ $i = 1;
 										<input type="text" class="form-control isRequired" id="testShortCode"
 											name="testShortCode"
 											placeholder='<?php echo _translate("Test Short Code"); ?>'
-											title='<?php echo _translate("Please enter short code"); ?>'
+											title='<?php echo _translate("Enter short code"); ?>'
 											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This short code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillShortCode); ?>"
 											onchange="alphanumericValidation(this.value);" />
@@ -321,7 +321,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="testLoincCode" name="testLoincCode"
 											placeholder='<?php echo _translate("Test LOINC Code"); ?>'
-											title='<?php echo _translate("Please enter test loinc code"); ?>'
+											title='<?php echo _translate("Enter test loinc code"); ?>'
 											value="<?php echo $esc($prefillLoincCode); ?>"
 											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This LOINC code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillLoincCode); ?>" />
@@ -338,7 +338,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<select class="form-control isRequired editableSelect" name='testCategory'
 											id='testCategory'
-											title="<?php echo _translate('Please select the test categories'); ?>">
+											title="<?php echo _translate('Select the test categories'); ?>">
 											<?= $general->generateSelectOptions($categoryInfo, $testTypeInfo['test_category'], '-- Select --') ?>
 										</select>
 									</div>
@@ -354,7 +354,7 @@ $i = 1;
 										<span class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" name='sampleType[]' id='sampleType'
-											title="<?php echo _translate('Please select the sample type'); ?>" multiple>
+											title="<?php echo _translate('Select the sample type'); ?>" multiple>
 											<?= $general->generateSelectOptions($sampleTypeInfo, $testSampleId, '-- Select --') ?>
 										</select>
 									</div>
@@ -368,7 +368,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<select class="form-control isRequired editableSelect" name='testingReason[]'
 											id='testingReason'
-											title="<?php echo _translate('Please select the testing reason'); ?>"
+											title="<?php echo _translate('Select the testing reason'); ?>"
 											multiple>
 											<?= $general->generateSelectOptions($testReasonInfo, $testReasonId, '-- Select --') ?>
 										</select>
@@ -385,7 +385,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<select class="form-control isRequired editableSelect"
 											name='testFailureReason[]' id='testFailureReason'
-											title="<?php echo _translate('Please select the test failure reason'); ?>"
+											title="<?php echo _translate('Select the test failure reason'); ?>"
 											multiple>
 											<?= $general->generateSelectOptions($testFailureReasonInfo, $testFailureReasonId, '-- Select --') ?>
 										</select>
@@ -400,7 +400,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<select class="form-control isRequired editableSelect" name='rejectionReason[]'
 											id='rejectionReason'
-											title="<?php echo _translate('Please select the sample rejection reason'); ?>"
+											title="<?php echo _translate('Select the sample rejection reason'); ?>"
 											multiple>
 											<?= $general->generateSelectOptions($sampleRejectionReasonInfo, $rejectionReasonId, '-- Select --') ?>
 										</select>
@@ -416,7 +416,7 @@ $i = 1;
 										class="col-lg-4 control-label"><?php echo _translate("Symptoms"); ?></label>
 									<div class="col-lg-7">
 										<select name='symptoms[]' id='symptoms'
-											title="<?php echo _translate('Please select the symptoms'); ?>" multiple>
+											title="<?php echo _translate('Select the symptoms'); ?>" multiple>
 											<?= $general->generateSelectOptions($symptomInfo, $testSymptomsId, '-- Select --') ?>
 										</select>
 									</div>
@@ -429,7 +429,7 @@ $i = 1;
 											class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" name='status' id='status'
-											title="<?php echo _translate('Please select the status'); ?>">
+											title="<?php echo _translate('Select the status'); ?>">
 											<option value="active" <?php echo ($testTypeInfo['test_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
 											</option>
 											<option value="inactive" <?php echo ($testTypeInfo['test_status'] == 'inactive') ? "selected='selected'" : "" ?>><?php echo _translate("Inactive"); ?></option>
@@ -483,7 +483,7 @@ $i = 1;
 	<td align="center" style="vertical-align:middle;text-align:left;">
 		<input type="text" name="fieldName[]" id="fieldName<?php echo $i; ?>" data-attributenumber="<?php echo $i; ?>"
 			class="form-control fieldName isRequired" placeholder="<?php echo _translate('Field Name'); ?>"
-			title="<?php echo _translate('Please enter field name'); ?>" onblur="checkDuplication(this, 'fieldName');"
+			title="<?php echo _translate('Enter field name'); ?>" onblur="checkDuplication(this, 'fieldName');"
 			value="<?php echo $esc($name); ?>" />
 		<input type="text" name="fieldCode[]" id="fieldCode<?php echo $i; ?>" data-attributenumber="<?php echo $i; ?>"
 			class="form-control input-sm fieldCode isRequired dataClass" placeholder="<?php echo _translate('Field Code'); ?>"
@@ -495,7 +495,7 @@ $i = 1;
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<select class="form-control isRequired" name="fieldType[]" id="fieldType<?php echo $i; ?>"
-			data-attributenumber="<?php echo $i; ?>" title="<?php echo _translate('Please select the field type'); ?>"
+			data-attributenumber="<?php echo $i; ?>" title="<?php echo _translate('Select the field type'); ?>"
 			onchange="changeField(this, <?= (int) $i; ?>)">
 			<option value=""> <?php echo _translate('-- Select --'); ?> </option>
 			<option value="number" <?php echo $selType('number'); ?>><?php echo _translate('Number'); ?></option>
@@ -507,7 +507,7 @@ $i = 1;
 		<div class="tag-input dropDown<?php echo $i; ?>" style="<?php echo $isDrop ? '' : 'display:none;'; ?>">
 			<input type="text" name="dropDown[]" id="dropDown<?php echo $i; ?>" onkeyup="showTags(event,this,'<?= _jsStringEscape($i); ?>')"
 				class="tag-input-field form-control" placeholder="<?php echo _translate('Enter options...'); ?>"
-				title="<?php echo _translate('Please enter the options'); ?>" />
+				title="<?php echo _translate('Enter the options'); ?>" />
 			<input type="hidden" value="<?php echo $opts === '' ? '' : $esc($opts) . ','; ?>" id="fdropDown<?php echo $i; ?>"
 				name="fdropDown[]" class="fdropDown" />
 			<div class="tag-container container<?php echo $i; ?>">
@@ -526,7 +526,7 @@ $i = 1;
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<select class="form-control isRequired" name="mandatoryField[]" id="mandatoryField<?php echo $i; ?>"
-			title="<?php echo _translate('Please select is it mandatory'); ?>">
+			title="<?php echo _translate('Select whether it is mandatory'); ?>">
 			<option value="yes" <?php echo $mand === 'yes' ? "selected='selected'" : ''; ?>><?php echo _translate('Yes'); ?></option>
 			<option value="no" <?php echo $mand !== 'yes' ? "selected='selected'" : ''; ?>><?php echo _translate('No'); ?></option>
 		</select>
@@ -540,7 +540,7 @@ $i = 1;
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<select class="form-control isRequired" name="section[]" id="section<?php echo $i; ?>"
-			title="<?php echo _translate('Please select the section'); ?>" onchange="checkSection('<?= _jsStringEscape($i); ?>')">
+			title="<?php echo _translate('Select the section'); ?>" onchange="checkSection('<?= _jsStringEscape($i); ?>')">
 			<option value=""> <?php echo _translate('-- Select --'); ?> </option>
 			<option value="facilitySection" <?php echo $selSec('facilitySection'); ?>><?php echo _translate('Facility'); ?></option>
 			<option value="patientSection" <?php echo $selSec('patientSection'); ?>><?php echo _translate('Patient'); ?></option>
@@ -551,13 +551,13 @@ $i = 1;
 		</select>
 		<input type="text" name="sectionOther[]" id="sectionOther<?php echo $i; ?>" onchange="addNewSection(this.value)"
 			class="form-control auto-complete-tbx" placeholder="<?php echo _translate('Section Other'); ?>"
-			title="<?php echo _translate('Please enter section other'); ?>"
+			title="<?php echo _translate('Enter section other'); ?>"
 			style="<?php echo $sec === 'otherSection' ? '' : 'display:none;'; ?>"
 			value="<?php echo $sec === 'otherSection' ? $esc($secName) : ''; ?>" />
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<input type="text" name="fieldOrder[]" id="fieldOrder<?php echo $i; ?>" class="form-control forceNumeric"
-			placeholder="<?php echo _translate('Order'); ?>" title="<?php echo _translate('Please enter field order'); ?>"
+			placeholder="<?php echo _translate('Order'); ?>" title="<?php echo _translate('Enter field order'); ?>"
 			value="<?php echo $esc($order); ?>" />
 	</td>
 	<td align="center" style="vertical-align:middle;">
@@ -606,10 +606,10 @@ $i = 1;
 									class="col-lg-4 control-label"><?php echo _translate("Test Result Unit"); ?> <small class="text-muted">(<?php echo _translate("for quantitative results"); ?>)</small>
 								</label>
 								<div class="col-lg-7">
-									<!--<select class="quantitativeResult" id="testResultUnit" name="resultConfig[test_result_unit][]" placeholder='< ?php echo _translate("Enter test result unit"); ?>' title='< ?php echo _translate("Please enter test result unit"); ?>' multiple>-->
+									<!--<select class="quantitativeResult" id="testResultUnit" name="resultConfig[test_result_unit][]" placeholder='< ?php echo _translate("Enter test result unit"); ?>' title='< ?php echo _translate("Enter test result unit"); ?>' multiple>-->
 									<select id="testResultUnit" name="resultConfig[test_result_unit][]"
 										placeholder='<?php echo _htmlTranslate("Enter test result unit"); ?>'
-										title='<?php echo _htmlTranslate("Please enter test result unit"); ?>' multiple>
+										title='<?php echo _htmlTranslate("Enter test result unit"); ?>' multiple>
 										<?= $general->generateSelectOptions($testResultUnitInfo, $testResultUnitId, true) ?>
 									</select>
 								</div>
@@ -1132,12 +1132,12 @@ $i = 1;
 		h.setAttribute("align", "center");
 		h.setAttribute("style", "vertical-align:middle");
 
-		b.innerHTML = '<input type="text" name="fieldName[]" id="fieldName' + tableRowId + '" data-attributenumber="' + tableRowId + '" class="isRequired fieldName form-control" placeholder="<?php echo _jsTranslate('Field Name'); ?>" title="<?php echo _jsTranslate('Please enter field name'); ?>" onblur="checkDuplication(this, \'fieldName\');" /><input type="text" name="fieldCode[]" id="fieldCode' + tableRowId + '" data-attributenumber="' + tableRowId + '" class="form-control input-sm fieldCode isRequired dataClass" placeholder="<?php echo _jsTranslate("Field Code"); ?>" title="<?php echo _jsTranslate("Auto-filled from the field name"); ?>" onblur="checkDuplication(this, \'fieldCode\');" onchange="this.value=Utilities.toSnakeCase(this.value)" style="margin-top:6px;font-size:11px;color:#5a636b;" /><input type="hidden" name="fieldId[]" id="fieldId' + tableRowId + '" />';
-		c.innerHTML = '<select class="form-control isRequired" name="fieldType[]" id="fieldType' + tableRowId + '" title="<?php echo _jsTranslate('Please select the field type'); ?>" onchange="changeField(this, ' + tableRowId + ')"><option value=""> <?php echo _jsTranslate("-- Select --"); ?> </option><option value="number"><?php echo _jsTranslate("Number"); ?></option><option value="text"><?php echo _jsTranslate("Text"); ?></option><option value="date"><?php echo _jsTranslate("Date"); ?></option><option value="dropdown"><?php echo _jsTranslate("Dropdown"); ?></option><option value="multiple"><?php echo _jsTranslate("Multiselect Dropdown"); ?></option></select><div class="tag-input dropDown' + tableRowId + '" style="display:none;"><input type="text" name="dropDown[]" id="dropDown' + tableRowId + '" onkeyup="showTags(event,this,' + tableRowId + ')" class="tag-input-field form-control" placeholder="<?php echo _jsTranslate('Enter options...'); ?>" title="<?php echo _jsTranslate('Please enter the options'); ?>" /><input type="hidden" class="fdropDown" id="fdropDown' + tableRowId + '" name="fdropDown[]" /><div class="tag-container container' + tableRowId + '"></div></div>';
-		d.innerHTML = '<select class="form-control isRequired" name="mandatoryField[]" id="mandatoryField' + tableRowId + '" title="<?php echo _jsTranslate('Please select is it mandatory'); ?>"><option value="yes"><?php echo _jsTranslate("Yes"); ?></option><option value="no" selected><?php echo _jsTranslate("No"); ?></option></select>';
+		b.innerHTML = '<input type="text" name="fieldName[]" id="fieldName' + tableRowId + '" data-attributenumber="' + tableRowId + '" class="isRequired fieldName form-control" placeholder="<?php echo _jsTranslate('Field Name'); ?>" title="<?php echo _jsTranslate('Enter field name'); ?>" onblur="checkDuplication(this, \'fieldName\');" /><input type="text" name="fieldCode[]" id="fieldCode' + tableRowId + '" data-attributenumber="' + tableRowId + '" class="form-control input-sm fieldCode isRequired dataClass" placeholder="<?php echo _jsTranslate("Field Code"); ?>" title="<?php echo _jsTranslate("Auto-filled from the field name"); ?>" onblur="checkDuplication(this, \'fieldCode\');" onchange="this.value=Utilities.toSnakeCase(this.value)" style="margin-top:6px;font-size:11px;color:#5a636b;" /><input type="hidden" name="fieldId[]" id="fieldId' + tableRowId + '" />';
+		c.innerHTML = '<select class="form-control isRequired" name="fieldType[]" id="fieldType' + tableRowId + '" title="<?php echo _jsTranslate('Select the field type'); ?>" onchange="changeField(this, ' + tableRowId + ')"><option value=""> <?php echo _jsTranslate("-- Select --"); ?> </option><option value="number"><?php echo _jsTranslate("Number"); ?></option><option value="text"><?php echo _jsTranslate("Text"); ?></option><option value="date"><?php echo _jsTranslate("Date"); ?></option><option value="dropdown"><?php echo _jsTranslate("Dropdown"); ?></option><option value="multiple"><?php echo _jsTranslate("Multiselect Dropdown"); ?></option></select><div class="tag-input dropDown' + tableRowId + '" style="display:none;"><input type="text" name="dropDown[]" id="dropDown' + tableRowId + '" onkeyup="showTags(event,this,' + tableRowId + ')" class="tag-input-field form-control" placeholder="<?php echo _jsTranslate('Enter options...'); ?>" title="<?php echo _jsTranslate('Enter the options'); ?>" /><input type="hidden" class="fdropDown" id="fdropDown' + tableRowId + '" name="fdropDown[]" /><div class="tag-container container' + tableRowId + '"></div></div>';
+		d.innerHTML = '<select class="form-control isRequired" name="mandatoryField[]" id="mandatoryField' + tableRowId + '" title="<?php echo _jsTranslate('Select whether it is mandatory'); ?>"><option value="yes"><?php echo _jsTranslate("Yes"); ?></option><option value="no" selected><?php echo _jsTranslate("No"); ?></option></select>';
 		e.innerHTML = '<select class="form-control" name="showOnReport[]" id="showOnReport' + tableRowId + '" title="<?php echo _jsTranslate('Show on result PDF'); ?>"><option value="no" selected><?php echo _jsTranslate("No"); ?></option><option value="yes"><?php echo _jsTranslate("Yes"); ?></option></select>';
-		f.innerHTML = '<select class="form-control isRequired" name="section[]" id="section' + tableRowId + '" title="<?php echo _jsTranslate('Please select the section'); ?>" onchange="checkSection(' + tableRowId + ')"><option value=""> <?php echo _jsTranslate("-- Select --"); ?> </option><option value="facilitySection"><?php echo _jsTranslate("Facility"); ?></option><option value="patientSection"><?php echo _jsTranslate("Patient"); ?></option><option value="specimenSection"><?php echo _jsTranslate("Specimen"); ?></option><option value="caseInformation"><?php echo _jsTranslate("Case Information"); ?></option><option value="labSection"><?php echo _jsTranslate("Lab"); ?></option><option value="otherSection"><?php echo _jsTranslate("Other"); ?></option></select><input type="text" name="sectionOther[]" id="sectionOther' + tableRowId + '" class="form-control auto-complete-tbx" onchange="addNewSection(this.value)" placeholder="<?php echo _jsTranslate("Section Other"); ?>" title="<?php echo _jsTranslate("Please enter section other"); ?>" style="display:none;"/>';
-		g.innerHTML = '<input type="text" name="fieldOrder[]" id="fieldOrder' + tableRowId + '" class="form-control forceNumeric" placeholder="<?php echo _jsTranslate("Order"); ?>" title="<?php echo _jsTranslate("Please enter field order"); ?>" />';
+		f.innerHTML = '<select class="form-control isRequired" name="section[]" id="section' + tableRowId + '" title="<?php echo _jsTranslate('Select the section'); ?>" onchange="checkSection(' + tableRowId + ')"><option value=""> <?php echo _jsTranslate("-- Select --"); ?> </option><option value="facilitySection"><?php echo _jsTranslate("Facility"); ?></option><option value="patientSection"><?php echo _jsTranslate("Patient"); ?></option><option value="specimenSection"><?php echo _jsTranslate("Specimen"); ?></option><option value="caseInformation"><?php echo _jsTranslate("Case Information"); ?></option><option value="labSection"><?php echo _jsTranslate("Lab"); ?></option><option value="otherSection"><?php echo _jsTranslate("Other"); ?></option></select><input type="text" name="sectionOther[]" id="sectionOther' + tableRowId + '" class="form-control auto-complete-tbx" onchange="addNewSection(this.value)" placeholder="<?php echo _jsTranslate("Section Other"); ?>" title="<?php echo _jsTranslate("Enter section other"); ?>" style="display:none;"/>';
+		g.innerHTML = '<input type="text" name="fieldOrder[]" id="fieldOrder' + tableRowId + '" class="form-control forceNumeric" placeholder="<?php echo _jsTranslate("Order"); ?>" title="<?php echo _jsTranslate("Enter field order"); ?>" />';
 		h.innerHTML = '<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
 		$(a).fadeIn(800);
 

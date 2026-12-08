@@ -447,7 +447,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                 <label for="province"><?php echo _translate("Province/State"); ?></label>
                                 <select name="province" id="province" onchange="getDistrictByProvince(this.value)"
                                     class="form-control"
-                                    title="<?= _translate('Please choose Province/State/Region'); ?>">
+                                    title="<?= _translate('Select Province/State/Region'); ?>">
                                     <?= $general->generateSelectOptions($stateNameList, null, _translate("-- Select --")); ?>
                                 </select>
                             </div>
@@ -455,7 +455,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                             <div class="filter-group">
                                 <label for="district"><?= _translate("District/County"); ?></label>
                                 <select class="form-control" id="district" name="district"
-                                    title="<?= _translate('Please select Province/State'); ?>">
+                                    title="<?= _translate('Select Province/State'); ?>">
                                     <option value=""><?= _translate("-- Select Province First --"); ?></option>
                                 </select>
                             </div>
@@ -463,7 +463,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                             <div class="filter-group">
                                 <label for="labName"><?= _translate("Lab Name"); ?></label>
                                 <select class="form-control select2" id="labName" name="labName"
-                                    title="<?= _translate('Please select the Lab name'); ?>">
+                                    title="<?= _translate('Select the Lab name'); ?>">
                                     <?= $general->generateSelectOptions($labNameList, null, _translate('-- Select --')); ?>
                                 </select>
                             </div>

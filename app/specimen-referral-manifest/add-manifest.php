@@ -189,7 +189,7 @@ if ($module == 'generic-tests') {
 								<div class="col-lg-7" style="margin-left:3%;">
 									<input type="text" class="form-control isRequired" id="packageCode"
 										name="packageCode" placeholder="<?= _htmlTranslate("Manifest Code"); ?>" title="
-									<?= _htmlTranslate("Please enter manifest code"); ?>" readonly
+									<?= _htmlTranslate("Enter manifest code"); ?>" readonly
 										value="<?php echo _sanitizeOutput(strtoupper($sampleManifestCode)); ?>" />
 									<input type="hidden" class="form-control isRequired" id="module" name="module"
 										placeholder="" title="" readonly

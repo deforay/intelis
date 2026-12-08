@@ -83,7 +83,7 @@ if ($general->treatAsLIS()) {
                                         <span class="mandatory">*</span></label>
                                     <select name="referralLabId" id="referralLabId"
                                         class="form-control select2 isRequired"
-                                        title="<?php echo _translate("Please select sending lab"); ?>" required>
+                                        title="<?php echo _translate("Select sending lab"); ?>" required>
                                         <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                     </select>
                                 </div>
@@ -153,7 +153,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Receiving Lab"); ?> <span class="mandatory">*</span></label>
                                 <select name="referralToLabId" id="referralToLabId"
                                     class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Please select receiving lab"); ?>" required>
+                                    title="<?php echo _translate("Select receiving lab"); ?>" required>
                                     <?= $general->generateSelectOptions($receivingLabs, null, '-- Select --'); ?>
                                 </select>
                             </div>

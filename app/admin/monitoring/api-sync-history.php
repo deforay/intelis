@@ -107,7 +107,7 @@ foreach ($syncedTypeResults as $synced) {
 								</strong></td>
 							<td>
 								<select style="width:220px;" class="form-control select2" id="syncedType"
-									name="syncedType" title="<?php echo _translate('Please select the API type'); ?>">
+									name="syncedType" title="<?php echo _translate('Select the API type'); ?>">
 									<?php echo $general->generateSelectOptions($syncedType, null, '--Select--'); ?>
 								</select>
 							</td>

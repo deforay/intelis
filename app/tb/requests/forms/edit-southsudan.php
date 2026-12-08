@@ -105,7 +105,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>"
 													class="form-control isRequired" id="sampleCode" name="sampleCode"
 													readonly="readonly" placeholder="Sample ID"
-													title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
+													title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
 													style="width:100%;" />
 											</td>
 										<?php } ?>
@@ -156,7 +156,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>"
 												class="date-time form-control" id="requestedDate"
 												name="requestedDate"
-												placeholder="<?= _translate("Please enter date"); ?>"
+												placeholder="<?= _translate("Enter date"); ?>"
 												title="Please enter date of request date" style="width:100%;" />
 										</td>
 										<td><label class="label-control" for="referringUnit">Referring Unit </label>
@@ -462,7 +462,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												<input type="text" class="date-time form-control"
 													value="<?= _escapeRequestValue($tbInfo['sample_received_at_lab_datetime']); ?>"
 													id="sampleReceivedDate" name="sampleReceivedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample receipt date" style="width:100%;" />
 											</td>
 										</tr>
@@ -486,7 +486,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_tested_datetime']); ?>"
 													class="date-time form-control" id="sampleTestedDateTime"
 													name="sampleTestedDateTime"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please enter sample tested" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="sampleDispatchedDate">Sample
@@ -496,7 +496,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													value="<?= _escapeRequestValue($tbInfo['sample_dispatched_datetime']); ?>"
 													class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
-													placeholder="<?= _translate("Please enter date"); ?>"
+													placeholder="<?= _translate("Enter date"); ?>"
 													title="Please choose sample dispatched date" style="width:100%;" />
 											</td>
 										</tr>
@@ -505,7 +505,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											</th>
 											<td>
 												<select name="testedBy" id="testedBy" class="select2 form-control"
-													title="<?= _htmlTranslate('Please choose who tested the sample'); ?>" style="width: 100%;">
+													title="<?= _htmlTranslate('Select who tested the sample'); ?>" style="width: 100%;">
 													<?= $general->generateSelectOptions($userInfo, $tbInfo['tested_by'], '-- Select --'); ?>
 												</select>
 											</td>

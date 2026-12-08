@@ -95,7 +95,7 @@ if ($isLisInstance) {
                                     <input style="width: 80%;" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>" type="text"
                                         class="form-control isRequired" id="sampleCode" name="sampleCode" readonly
                                         placeholder="Sample ID"
-                                        title="<?php echo _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" />
+                                        title="<?php echo _translate("Select the sample collection date and the requesting facility first"); ?>" />
                                 <?php } ?>
                             </div>
                         </div>
@@ -113,7 +113,7 @@ if ($isLisInstance) {
                                         for="province"><?php echo _translate("Province"); ?><span
                                             class="mandatory">*</span></label>
                                     <select class="form-control select2 isRequired" name="province" id="province"
-                                        title="<?php echo _translate("Please choose State"); ?>"
+                                        title="<?php echo _translate("Select State"); ?>"
                                         onchange="getfacilityDetails(this);">
                                         <?php echo $province; ?>
                                     </select>
@@ -123,7 +123,7 @@ if ($isLisInstance) {
                                         for="district"><?php echo _translate("District"); ?><span
                                             class="mandatory">*</span></label>
                                     <select class="form-control select2 isRequired" name="district" id="district"
-                                        title="<?php echo _translate("Please choose County"); ?>"
+                                        title="<?php echo _translate("Select County"); ?>"
                                         onchange="getfacilityDistrictwise(this);">
                                         <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                     </select>
@@ -133,7 +133,7 @@ if ($isLisInstance) {
                                         for="facilityId"><?php echo _translate("Health Facility Name"); ?><span
                                             class="mandatory">*</span></label>
                                     <select class="form-control isRequired" name="facilityId" id="facilityId"
-                                        title="<?php echo _translate("Please choose facility"); ?>"
+                                        title="<?php echo _translate("Select facility"); ?>"
                                         onchange="getfacilityProvinceDetails(this);">
                                         <?php echo $facility; ?>
                                     </select>
@@ -147,14 +147,14 @@ if ($isLisInstance) {
                                         name="affiliatedDistrictHospital"
                                         value="<?= _escapeRequestValue($tbInfo['affiliated_district_hospital'] ?? ''); ?>"
                                         placeholder="<?php echo _translate("Enter affiliated district hospital"); ?>"
-                                        title="<?php echo _translate("Please enter affiliated district hospital"); ?>" />
+                                        title="<?php echo _translate("Enter affiliated district hospital"); ?>" />
                                 </td> -->
                                 <!-- <td style="width: 33.33%;">
                                     <label class="label-control"
                                         for="affiliatedLabId"><?php echo _translate("Affiliated TB Testing Site"); ?></label>
                                     <select name="affiliatedLabId" id="affiliatedLabId"
                                         class="form-control select2 isRequired"
-                                        title="<?php echo _translate("Please select affiliated laboratory"); ?>">
+                                        title="<?php echo _translate("Select affiliated laboratory"); ?>">
                                         <?= $general->generateSelectOptions($testingLabs, $tbInfo['affiliated_lab_id'], '-- Select --'); ?>
                                     </select>
                                 </td> -->
@@ -163,7 +163,7 @@ if ($isLisInstance) {
                                         for="labId"><?php echo _translate("Testing Laboratory"); ?><span
                                             class="mandatory">*</span></label>
                                     <select name="labId" id="labId" class="form-control select2 isRequired"
-                                        title="<?php echo _translate("Please select Testing Laboratory"); ?>">
+                                        title="<?php echo _translate("Select Testing Laboratory"); ?>">
                                         <?= $general->generateSelectOptions($testingLabs, $tbInfo['lab_id'], '-- Select --'); ?>
                                     </select>
                                 </td>
@@ -211,7 +211,7 @@ if ($isLisInstance) {
                                     <input type="text" value="<?= _escapeRequestValue($tbInfo['etb_tracker_number']); ?>"
                                         class="form-control" id="trackerNo" name="trackerNo"
                                         placeholder="<?php echo _translate("Enter the e-TB tracker number"); ?>"
-                                        title="<?php echo _translate("Please enter the e-TB tracker number"); ?>" />
+                                        title="<?php echo _translate("Enter the e-TB tracker number"); ?>" />
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="dob"><?= _translate('Date of Birth'); ?></label>
@@ -219,7 +219,7 @@ if ($isLisInstance) {
                                         value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>"
                                         class="form-control date" id="dob" name="dob"
                                         placeholder="<?php echo _translate("Date of Birth"); ?>"
-                                        title="<?php echo _translate("Please enter Date of Birth"); ?>"
+                                        title="<?php echo _translate("Enter Date of Birth"); ?>"
                                         onchange="calculateAgeInYears('dob', 'patientAge');" />
                                 </td>
                                 <td style="width: 33.33%;">
@@ -236,13 +236,13 @@ if ($isLisInstance) {
                                     <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>"
                                         class="form-control patientId" id="patientId" name="patientId"
                                         placeholder="Patient Identification"
-                                        title="<?php echo _translate("Please enter Patient ID"); ?>" />
+                                        title="<?php echo _translate("Enter Patient ID"); ?>" />
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="patientGender"><?php echo _translate("Sex"); ?><span
                                             class="mandatory">*</span></label>
                                     <select class="form-control isRequired" name="patientGender" id="patientGender"
-                                        title="<?php echo _translate("Please choose sex"); ?>">
+                                        title="<?php echo _translate("Select sex"); ?>">
                                         <option value=''> -- <?php echo _translate("Select"); ?> -- </option>
                                         <option value='male' <?php echo (isset($tbInfo['patient_gender']) && !empty($tbInfo['patient_gender']) && $tbInfo['patient_gender'] == 'male') ? 'selected="selected"' : ''; ?>> <?php echo _translate("Male"); ?> </option>
                                         <option value='female' <?php echo (isset($tbInfo['patient_gender']) && !empty($tbInfo['patient_gender']) && $tbInfo['patient_gender'] == 'female') ? 'selected="selected"' : ''; ?>> <?php echo _translate("Female"); ?>
@@ -256,7 +256,7 @@ if ($isLisInstance) {
                                     <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>"
                                         class="form-control isRequired" id="firstName" name="firstName"
                                         placeholder="<?php echo _translate("First Name"); ?>"
-                                        title="<?php echo _translate("Please enter First name"); ?>" />
+                                        title="<?php echo _translate("Enter First name"); ?>" />
                                 </td>
                             </tr>
                             <tr>
@@ -265,7 +265,7 @@ if ($isLisInstance) {
                                     <input type="text" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>"
                                         class="form-control" id="lastName" name="lastName"
                                         placeholder="<?php echo _translate("Last name"); ?>"
-                                        title="<?php echo _translate("Please enter Last name"); ?>" />
+                                        title="<?php echo _translate("Enter Last name"); ?>" />
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="patientPhoneNumber"><?php echo _translate("Phone contact"); ?>:</label>
@@ -273,14 +273,14 @@ if ($isLisInstance) {
                                         class="form-control checkNum" pattern="[0-9]+" id="patientPhoneNumber"
                                         name="patientPhoneNumber"
                                         placeholder="<?php echo _translate("Phone Number"); ?>"
-                                        title="<?php echo _translate("Please enter phone number"); ?>" />
+                                        title="<?php echo _translate("Enter phone number"); ?>" />
                                 </td>
                                 <td style="width: 33.33%;">
                                     <label for="typeOfPatient"><?php echo _translate("Case Type"); ?><span
                                             class="mandatory">*</span></label>
                                     <select class="select2 form-control isRequired" multiple name="typeOfPatient[]"
                                         id="typeOfPatient"
-                                        title="<?php echo _translate("Please select the case type"); ?>"
+                                        title="<?php echo _translate("Select the case type"); ?>"
                                         onchange="showOther(this.value,'typeOfPatientOther');">
                                         <option value=''> -- <?php echo _translate("Select"); ?> -- </option>
                                         <option value='new' <?php echo ((is_array($typeOfPatient) && in_array("new", $typeOfPatient)) || $typeOfPatient == "new") ? "selected='selected'" : ""; ?>>
@@ -296,7 +296,7 @@ if ($isLisInstance) {
                                     <input type="text" class="form-control typeOfPatientOther" id="typeOfPatientOther"
                                         name="typeOfPatientOther"
                                         placeholder="<?php echo _translate("Enter case type if other"); ?>"
-                                        title="<?php echo _translate("Please enter case type if other"); ?>"
+                                        title="<?php echo _translate("Enter case type if other"); ?>"
                                         style="display: none;" />
                                 </td>
                             </tr>
@@ -378,7 +378,7 @@ if ($isLisInstance) {
                                     </label>
                                     <select id="currentRegimen" name="currentRegimen"
                                         class="form-control treatmentSelectedInput <?php echo (isset($tbInfo['is_patient_initiated_on_tb_treatment']) && !empty($tbInfo['is_patient_initiated_on_tb_treatment']) && $tbInfo['is_patient_initiated_on_tb_treatment'] == 'yes') ? 'isRequired' : ''; ?>"
-                                        title="<?php echo _translate('Please select the current regimen'); ?>">
+                                        title="<?php echo _translate('Select the current regimen'); ?>">
                                         <option value="">--Select--</option>
                                         <option value="No information provided" <?php echo (isset($tbInfo['current_regimen']) && $tbInfo['current_regimen'] == 'No information provided') ? 'selected="selected"' : ''; ?>>No information
                                             provided</option>
@@ -483,7 +483,7 @@ if ($isLisInstance) {
                                             class="mandatory">*</span></label>
                                     <select name="specimenType" id="specimenType"
                                         class="form-control isRequired select2"
-                                        title="<?php echo _translate("Please choose specimen type"); ?>"
+                                        title="<?php echo _translate("Select specimen type"); ?>"
                                         onchange="showOther(this.value,'specimenTypeOther')">
                                         <?= $general->generateSelectOptions($specimenTypeResult, $tbInfo['specimen_type'], '-- Select --'); ?>
                                         <option value='other' <?php echo ($tbInfo['specimen_type'] == 'other') ? "selected='selected'" : ""; ?>> <?php echo _translate("Other"); ?> </option>
@@ -491,7 +491,7 @@ if ($isLisInstance) {
                                     <input type="text" class="form-control specimenTypeOther" id="specimenTypeOther"
                                         name="specimenTypeOther"
                                         placeholder="<?php echo _translate("Enter specimen type of others"); ?>"
-                                        title="<?php echo _translate("Please enter the specimen type if other"); ?>"
+                                        title="<?php echo _translate("Enter the specimen type if other"); ?>"
                                         style="display: none;" />
                                 </td>
                                 <td style="width: 33.33%;">
@@ -579,7 +579,7 @@ if ($isLisInstance) {
                                                             <?php } else { ?>
                                                                 <select name="testResult[labId][]" id="labId<?php echo $n; ?>"
                                                                     class="isRequired form-control select2"
-                                                                    title="<?php echo _translate("Please select testing laboratory"); ?>">
+                                                                    title="<?php echo _translate("Select testing laboratory"); ?>">
                                                                     <?= $general->generateSelectOptions($testingLabs, null, '-- Select lab --'); ?>
                                                                 </select>
                                                             <?php } ?>
@@ -597,8 +597,8 @@ if ($isLisInstance) {
                                                                 <input type="text" class="date-time isRequired form-control"
                                                                     id="sampleReceivedDate<?php echo $n; ?>"
                                                                     name="testResult[sampleReceivedDate][]"
-                                                                    placeholder="<?= _translate("Please enter date"); ?>"
-                                                                    title="<?php echo _translate("Please enter sample receipt date"); ?>" />
+                                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                                    title="<?php echo _translate("Enter sample receipt date"); ?>" />
                                                             <?php } ?>
                                                         </td>
                                                         <td style="width: 33.33%;"></td>
@@ -610,7 +610,7 @@ if ($isLisInstance) {
                                                             <select
                                                                 class="form-control isRequired test-type-select resultSectionInput"
                                                                 name="testResult[testType][]" id="testType<?php echo $n; ?>"
-                                                                title="<?php echo _translate("Please select the test type"); ?>"
+                                                                title="<?php echo _translate("Select the test type"); ?>"
                                                                 onchange="showRevisedFields(this);">
                                                                 <option value=""><?php echo _translate("Select test type"); ?>
                                                                 </option>
@@ -630,7 +630,7 @@ if ($isLisInstance) {
                                                             <select
                                                                 class="form-control isRequired test-result-select resultSectionInput"
                                                                 name="testResult[testResult][]" id="testResult<?php echo $n; ?>"
-                                                                title="<?php echo _translate("Please select the test result"); ?>"
+                                                                title="<?php echo _translate("Select the test result"); ?>"
                                                                 onchange="showRevisedFields(this);">
                                                                 <option value=""><?php echo _translate("Select test result"); ?>
                                                                 </option>
@@ -647,8 +647,8 @@ if ($isLisInstance) {
                                                                 for="comments<?php echo $n; ?>"><?php echo _translate("Comments"); ?></label>
                                                             <textarea class="form-control" id="comments<?php echo $n; ?>"
                                                                 name="testResult[comments][]"
-                                                                placeholder="<?= _translate("Please enter comments"); ?>"
-                                                                title="<?php echo _translate("Please enter comments"); ?>"><?php echo $test['comments']; ?></textarea>
+                                                                placeholder="<?= _translate("Enter comments"); ?>"
+                                                                title="<?php echo _translate("Enter comments"); ?>"><?php echo $test['comments']; ?></textarea>
                                                         </td>
                                                     </tr>
                                                     <tr>
@@ -657,7 +657,7 @@ if ($isLisInstance) {
                                                                 for="testedBy<?php echo $n; ?>"><?php echo _translate("Tested By"); ?></label>
                                                             <select name="testResult[testedBy][]" id="testedBy<?php echo $n; ?>"
                                                                 class="form-control isRequired"
-                                                                title="<?php echo _translate("Please choose tested by"); ?>">
+                                                                title="<?php echo _translate("Select tested by"); ?>">
                                                                 <?= $general->generateSelectOptions($userInfo, $test['tested_by'], '-- Select --'); ?>
                                                             </select>
                                                         </td>
@@ -669,15 +669,15 @@ if ($isLisInstance) {
                                                                 class="date-time form-control isRequired"
                                                                 id="sampleTestedDateTime<?php echo $n; ?>"
                                                                 name="testResult[sampleTestedDateTime][]"
-                                                                placeholder="<?= _translate("Please enter date"); ?>"
-                                                                title="<?php echo _translate("Please enter tested date"); ?>" />
+                                                                placeholder="<?= _translate("Enter date"); ?>"
+                                                                title="<?php echo _translate("Enter tested date"); ?>" />
                                                         </td>
                                                         <td style="width: 33.33%;">
                                                             <label class="label-control"
                                                                 for="reviewedBy<?php echo $n; ?>"><?php echo _translate("Reviewed By"); ?></label>
                                                             <select name="testResult[reviewedBy][]" id="reviewedBy<?php echo $n; ?>"
                                                                 class="form-control isRequired"
-                                                                title="<?php echo _translate("Please choose reviewed by"); ?>">
+                                                                title="<?php echo _translate("Select reviewed by"); ?>">
                                                                 <?= $general->generateSelectOptions($userInfo, $test['result_reviewed_by'], '-- Select --'); ?>
                                                             </select>
                                                         </td>
@@ -691,14 +691,14 @@ if ($isLisInstance) {
                                                                 name="testResult[reviewedOn][]" id="reviewedOn<?php echo $n; ?>"
                                                                 class="date-time disabled-field form-control isRequired"
                                                                 placeholder="<?php echo _translate("Reviewed On"); ?>"
-                                                                title="<?php echo _translate("Please enter reviewed date"); ?>" />
+                                                                title="<?php echo _translate("Enter reviewed date"); ?>" />
                                                         </td>
                                                         <td style="width: 33.33%;">
                                                             <label class="label-control"
                                                                 for="approvedBy<?php echo $n; ?>"><?php echo _translate("Approved By"); ?></label>
                                                             <select name="testResult[approvedBy][]" id="approvedBy<?php echo $n; ?>"
                                                                 class="form-control isRequired"
-                                                                title="<?php echo _translate("Please choose approved by"); ?>">
+                                                                title="<?php echo _translate("Select approved by"); ?>">
                                                                 <?= $general->generateSelectOptions($userInfo, $test['result_approved_by'], '-- Select --'); ?>
                                                             </select>
                                                         </td>
@@ -710,7 +710,7 @@ if ($isLisInstance) {
                                                                 name="testResult[approvedOn][]" id="approvedOn<?php echo $n; ?>"
                                                                 class="date-time form-control isRequired"
                                                                 placeholder="<?php echo _translate("Approved On"); ?>"
-                                                                title="<?php echo _translate("Please enter approved date"); ?>" />
+                                                                title="<?php echo _translate("Enter approved date"); ?>" />
                                                         </td>
                                                     </tr>
                                                     <tr style="display: none;" class="revisedFields">
@@ -719,7 +719,7 @@ if ($isLisInstance) {
                                                                 for="revisedBy<?php echo $n; ?>"><?php echo _translate("Result Modified By"); ?></label>
                                                             <select name="testResult[revisedBy][]" id="revisedBy<?php echo $n; ?>"
                                                                 class="form-control revised-field"
-                                                                title="<?php echo _translate("Please choose result modified by"); ?>">
+                                                                title="<?php echo _translate("Select result modified by"); ?>">
                                                                 <?= $general->generateSelectOptions($userInfo, $test['revised_by'], '-- Select --'); ?>
                                                             </select>
                                                         </td>
@@ -732,7 +732,7 @@ if ($isLisInstance) {
                                                                 id="revisedOn<?php echo $n; ?>"
                                                                 class="date-time form-control revised-field"
                                                                 placeholder="<?php echo _translate("Result Modified On"); ?>"
-                                                                title="<?php echo _translate("Please enter result modified date"); ?>" />
+                                                                title="<?php echo _translate("Enter result modified date"); ?>" />
                                                         </td>
                                                         <td style="width: 33.33%;">
                                                             <label class="label-control"
@@ -776,7 +776,7 @@ if ($isLisInstance) {
                                                         <?php } else { ?>
                                                             <select name="testResult[labId][]" id="labId1"
                                                                 class="isRequired form-control select2"
-                                                                title="<?php echo _translate("Please select testing laboratory"); ?>">
+                                                                title="<?php echo _translate("Select testing laboratory"); ?>">
                                                                 <?= $general->generateSelectOptions($testingLabs, $currentLabId, '-- Select lab --'); ?>
                                                             </select>
                                                         <?php } ?>
@@ -793,8 +793,8 @@ if ($isLisInstance) {
                                                         <?php } else { ?>
                                                             <input type="text" class="date-time isRequired form-control"
                                                                 id="sampleReceivedDate1" name="testResult[sampleReceivedDate][]"
-                                                                placeholder="<?= _translate("Please enter date"); ?>"
-                                                                title="<?php echo _translate("Please enter sample receipt date"); ?>" />
+                                                                placeholder="<?= _translate("Enter date"); ?>"
+                                                                title="<?php echo _translate("Enter sample receipt date"); ?>" />
                                                         <?php } ?>
                                                     </td>
                                                     <td style="width: 33.33%;"></td>
@@ -806,7 +806,7 @@ if ($isLisInstance) {
                                                         <select
                                                             class="form-control isRequired test-type-select resultSectionInput"
                                                             name="testResult[testType][]" id="testType1"
-                                                            title="<?php echo _translate("Please select the test type"); ?>">
+                                                            title="<?php echo _translate("Select the test type"); ?>">
                                                             <option value=""><?php echo _translate("Select test type"); ?>
                                                             </option>
                                                             <option value="Smear Microscopy">Smear Microscopy</option>
@@ -824,7 +824,7 @@ if ($isLisInstance) {
                                                         <select
                                                             class="form-control isRequired test-result-select resultSectionInput"
                                                             name="testResult[testResult][]" id="testResult1"
-                                                            title="<?php echo _translate("Please select the test result"); ?>">
+                                                            title="<?php echo _translate("Select the test result"); ?>">
                                                             <option value=""><?php echo _translate("Select test result"); ?>
                                                             </option>
                                                         </select>
@@ -834,8 +834,8 @@ if ($isLisInstance) {
                                                             for="comments1"><?php echo _translate("Comments"); ?></label>
                                                         <textarea class="form-control" id="comments1"
                                                             name="testResult[comments][]"
-                                                            placeholder="<?= _translate("Please enter comments"); ?>"
-                                                            title="<?php echo _translate("Please enter comments"); ?>"></textarea>
+                                                            placeholder="<?= _translate("Enter comments"); ?>"
+                                                            title="<?php echo _translate("Enter comments"); ?>"></textarea>
                                                     </td>
                                                 </tr>
                                                 <tr>
@@ -844,7 +844,7 @@ if ($isLisInstance) {
                                                             for="testedBy1"><?php echo _translate("Tested By"); ?></label>
                                                         <select name="testResult[testedBy][]" id="testedBy1"
                                                             class="form-control isRequired select2"
-                                                            title="<?php echo _translate("Please choose tested by"); ?>">
+                                                            title="<?php echo _translate("Select tested by"); ?>">
                                                             <?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
                                                         </select>
                                                     </td>
@@ -853,15 +853,15 @@ if ($isLisInstance) {
                                                             for="sampleTestedDateTime1"><?php echo _translate("Tested On"); ?></label>
                                                         <input type="text" class="date-time form-control isRequired"
                                                             id="sampleTestedDateTime1" name="testResult[sampleTestedDateTime][]"
-                                                            placeholder="<?= _translate("Please enter date"); ?>"
-                                                            title="<?php echo _translate("Please enter tested date"); ?>" />
+                                                            placeholder="<?= _translate("Enter date"); ?>"
+                                                            title="<?php echo _translate("Enter tested date"); ?>" />
                                                     </td>
                                                     <td style="width: 33.33%;">
                                                         <label class="label-control"
                                                             for="reviewedBy1"><?php echo _translate("Reviewed By"); ?></label>
                                                         <select name="testResult[reviewedBy][]" id="reviewedBy1"
                                                             class="form-control isRequired select2"
-                                                            title="<?php echo _translate("Please choose reviewed by"); ?>">
+                                                            title="<?php echo _translate("Select reviewed by"); ?>">
                                                             <?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
                                                         </select>
                                                     </td>
@@ -873,14 +873,14 @@ if ($isLisInstance) {
                                                         <input type="text" name="testResult[reviewedOn][]" id="reviewedOn1"
                                                             class="date-time disabled-field form-control isRequired"
                                                             placeholder="<?php echo _translate("Reviewed On"); ?>"
-                                                            title="<?php echo _translate("Please enter reviewed date"); ?>" />
+                                                            title="<?php echo _translate("Enter reviewed date"); ?>" />
                                                     </td>
                                                     <td style="width: 33.33%;">
                                                         <label class="label-control"
                                                             for="approvedBy1"><?php echo _translate("Approved By"); ?></label>
                                                         <select name="testResult[approvedBy][]" id="approvedBy1"
                                                             class="form-control isRequired select2"
-                                                            title="<?php echo _translate("Please choose approved by"); ?>">
+                                                            title="<?php echo _translate("Select approved by"); ?>">
                                                             <?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
                                                         </select>
                                                     </td>
@@ -890,7 +890,7 @@ if ($isLisInstance) {
                                                         <input type="text" name="testResult[approvedOn][]" id="approvedOn1"
                                                             class="date-time form-control isRequired"
                                                             placeholder="<?php echo _translate("Approved On"); ?>"
-                                                            title="<?php echo _translate("Please enter approved date"); ?>" />
+                                                            title="<?php echo _translate("Enter approved date"); ?>" />
                                                     </td>
                                                 </tr>
                                                 <tr style="display: none;" class="revisedFields">
@@ -899,7 +899,7 @@ if ($isLisInstance) {
                                                             for="revisedBy1"><?php echo _translate("Result Modified By"); ?></label>
                                                         <select name="testResult[revisedBy][]" id="revisedBy1"
                                                             class="form-control select2 revised-field"
-                                                            title="<?php echo _translate("Please choose result modified by"); ?>">
+                                                            title="<?php echo _translate("Select result modified by"); ?>">
                                                             <?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
                                                         </select>
                                                     </td>
@@ -909,7 +909,7 @@ if ($isLisInstance) {
                                                         <input type="text" name="testResult[revisedOn][]" id="revisedOn1"
                                                             class="date-time form-control revised-field"
                                                             placeholder="<?php echo _translate("Result Modified On"); ?>"
-                                                            title="<?php echo _translate("Please enter result modified date"); ?>" />
+                                                            title="<?php echo _translate("Enter result modified date"); ?>" />
                                                     </td>
                                                     <td style="width: 33.33%;">
                                                         <label class="label-control"
@@ -940,7 +940,7 @@ if ($isLisInstance) {
                                             for="isSampleRejected"><?php echo _translate("Is Sample Rejected?"); ?></label>
                                         <select class="form-control isRequired" name="isSampleRejected"
                                             id="isSampleRejected"
-                                            title="<?php echo _translate("Please select if sample was rejected"); ?>">
+                                            title="<?php echo _translate("Select whether the sample was rejected"); ?>">
                                             <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                             <option value="yes" <?php echo (($tbInfo['is_sample_rejected'] ?? '') == 'yes') ? 'selected="selected"' : ''; ?>><?php echo _translate("Yes"); ?></option>
                                             <option value="no" <?php echo (($tbInfo['is_sample_rejected'] ?? '') == 'no') ? 'selected="selected"' : ''; ?>><?php echo _translate("No"); ?></option>
@@ -952,7 +952,7 @@ if ($isLisInstance) {
                                                 class="mandatory">*</span></label>
                                         <select class="form-control" name="sampleRejectionReason"
                                             id="sampleRejectionReason"
-                                            title="<?php echo _translate("Please select the reason for rejection"); ?>">
+                                            title="<?php echo _translate("Select the reason for rejection"); ?>">
                                             <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                             <?php foreach ($rejectionTypeResult as $type) { ?>
                                                 <optgroup label="<?php echo strtoupper((string) $type['rejection_type']); ?>">
@@ -977,7 +977,7 @@ if ($isLisInstance) {
                                             id="rejectionDate"
                                             value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['rejection_on'] ?? ''); ?>"
                                             placeholder="<?php echo _translate("Select rejection date"); ?>"
-                                            title="<?php echo _translate("Please select the rejection date"); ?>" />
+                                            title="<?php echo _translate("Select the rejection date"); ?>" />
                                     </div>
                                 </div>
                                 <br>
@@ -1002,7 +1002,7 @@ if ($isLisInstance) {
                                         </label>
                                         <div class="resultInputContainer">
                                             <?php $resultValues = implode(',',$tbResults); ?>
-                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _translate('Please enter the final interpretation'); ?>" autocomplete="off"
+                                            <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _translate('Enter the final interpretation'); ?>" autocomplete="off"
                                             placeholder="<?php echo _translate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
                                         </div>
                                     </div>
@@ -1353,7 +1353,7 @@ if ($isLisInstance) {
         } else {
             $dateInput.prop('readonly', false).attr('name', 'testResult[sampleReceivedDate][]')
                 .addClass('date-time')
-                .attr('placeholder', '<?= _jsTranslate("Please enter date"); ?>');
+                .attr('placeholder', '<?= _jsTranslate("Enter date"); ?>');
         }
 
         // A new card has no stored result to change

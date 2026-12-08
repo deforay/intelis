@@ -86,7 +86,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
-                                                       title="<?php echo _translate('Please enter email'); ?>"
+                                                       title="<?php echo _translate('Enter email'); ?>"
                                                        onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email address is already in use. Enter a different email address."); ?>",null)' />
                                              </div>
                                         </div>
@@ -102,7 +102,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control phone-number" id="phoneNo"
                                                        name="phoneNo"
                                                        placeholder="<?php echo _translate('Phone Number'); ?>"
-                                                       title="<?php echo _translate('Please enter phone number'); ?>" />
+                                                       title="<?php echo _translate('Enter phone number'); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -112,7 +112,7 @@ if ($general->isSTSInstance()) {
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
                                                   <select class="form-control isRequired" name='role' id='role'
-                                                       title="<?= _translate("Please select this user's role"); ?>">
+                                                       title="<?= _translate("Select this user's role"); ?>">
                                                        <option value=""><?= _translate("--Select--"); ?></option>
                                                        <?php
                                                        // On an STS, group the roles by what they give: Cloud LIS or STS access.
@@ -172,7 +172,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-9">
                                                   <input type="text" class="form-control" id="authToken"
                                                        name="authToken" placeholder="<?= _translate('Auth Token'); ?>"
-                                                       title="<?= _translate('Please generate the auth token'); ?>"
+                                                       title="<?= _translate('Generate the auth token'); ?>"
                                                        readonly>
                                                   <a style="display:block; margin-top:1em; width:30%;"
                                                        href="javascript:void(0);" class="btn btn-sm btn-primary"
@@ -190,7 +190,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control" id="interfaceUserName"
                                                        name="interfaceUserName"
                                                        placeholder="<?= _translate('Interface User Name'); ?>"
-                                                       title="<?= _translate('Please enter interface user name'); ?>" />
+                                                       title="<?= _translate('Enter interface user name'); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -231,7 +231,7 @@ if ($general->isSTSInstance()) {
                                                                       class="fileinput-exists"><?php echo _translate("Change"); ?></span>
                                                                  <input type="file" id="userSignature"
                                                                       name="userSignature"
-                                                                      title="<?php echo _translate('Please select user signature'); ?>"
+                                                                      title="<?php echo _translate('Select user signature'); ?>"
                                                                       onchange="">
                                                             </span>
 
@@ -255,7 +255,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
-                                                       title="<?php echo _translate('Please enter login id'); ?>"
+                                                       title="<?php echo _translate('Enter login id'); ?>"
                                                        onblur='checkNameValidation("user_details","login_id",this,null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
                                                   <small class="form-text text-muted">
                                                        <?php echo _translate("Only lowercase letters, numbers, hyphens (-), and underscores (_) are allowed. No spaces."); ?>
@@ -276,7 +276,7 @@ if ($general->isSTSInstance()) {
                                                        <input type="password" class="form-control ppwd isRequired"
                                                             id="password" name="password"
                                                             placeholder="<?php echo _translate('Password'); ?>"
-                                                            title="<?php echo _translate('Please enter the password'); ?>" />
+                                                            title="<?php echo _translate('Enter the password'); ?>" />
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
                                                                  id="generatePassword" onclick="passwordType();"

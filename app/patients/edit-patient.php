@@ -73,7 +73,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                 <div class="form-group">
                                     <label for="ageInYears" class="col-lg-4 control-label"><?= _translate('Province'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" name="province" id="province" title="<?= _translate('Please choose a province'); ?>" style="width:100%;" onchange="getByProvince(this.value)">
+                                        <select class="form-control isRequired" name="province" id="province" title="<?= _translate('Select a province'); ?>" style="width:100%;" onchange="getByProvince(this.value)">
                                             <?= $general->generateSelectOptions($state, $patientQueryInfo['patient_province'], _translate("-- Select --")); ?>
                                         </select>
                                     </div>
@@ -83,7 +83,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                 <div class="form-group">
                                     <label for="ageInYears" class="col-lg-4 control-label"><?= _translate('District'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" name="district" id="district" title="<?= _translate('Please choose a district'); ?>" style="width:100%;">
+                                        <select class="form-control isRequired" name="district" id="district" title="<?= _translate('Select a district'); ?>" style="width:100%;">
                                             <option value=""> <?= _translate('-- Select --'); ?> </option>
                                         </select>
                                     </div>
@@ -94,7 +94,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientCodePrefix" class="col-lg-4 control-label"><?php echo _translate("Patient Code Prefix"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code_prefix']); ?>" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _translate('Please enter Patient Code Prefix'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code_prefix']); ?>" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _translate('Enter Patient Code Prefix'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -102,7 +102,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientCodeKey" class="col-lg-4 control-label"><?php echo _translate("Patient Code Key"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code_key']); ?>" class="form-control isRequired" id="patientCodeKey" name="patientCodeKey" placeholder="<?php echo _translate('Patient Code Key'); ?>" title="<?php echo _translate('Please enter Patient Code Key'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code_key']); ?>" class="form-control isRequired" id="patientCodeKey" name="patientCodeKey" placeholder="<?php echo _translate('Patient Code Key'); ?>" title="<?php echo _translate('Enter Patient Code Key'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -112,7 +112,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientCode" class="col-lg-4 control-label"><?php echo _translate("Patient Code"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code']); ?>" class="form-control isRequired" id="patientCode" name="patientCode" placeholder="<?php echo _translate('Patient Code'); ?>" title="<?php echo _translate('Please enter Patient Code'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_code']); ?>" class="form-control isRequired" id="patientCode" name="patientCode" placeholder="<?php echo _translate('Patient Code'); ?>" title="<?php echo _translate('Enter Patient Code'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -120,7 +120,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientFirstName" class="col-lg-4 control-label"><?php echo _translate("Patient First Name"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_first_name']); ?>" class="form-control isRequired" id="patientFirstName" name="patientFirstName" placeholder="<?php echo _translate('Patient First Name'); ?>" title="<?php echo _translate('Please enter Patient First Name'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_first_name']); ?>" class="form-control isRequired" id="patientFirstName" name="patientFirstName" placeholder="<?php echo _translate('Patient First Name'); ?>" title="<?php echo _translate('Enter Patient First Name'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -130,7 +130,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientMiddleName" class="col-lg-4 control-label"><?php echo _translate("Patient Middle Name"); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_middle_name']); ?>" class="form-control" id="patientMiddleName" name="patientMiddleName" placeholder="<?php echo _translate('Patient Middle Name'); ?>" title="<?php echo _translate('Please enter Patient Code'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_middle_name']); ?>" class="form-control" id="patientMiddleName" name="patientMiddleName" placeholder="<?php echo _translate('Patient Middle Name'); ?>" title="<?php echo _translate('Enter Patient Code'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -138,7 +138,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientLastName" class="col-lg-4 control-label"><?php echo _translate("Patient Last Name"); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_last_name']); ?>" class="form-control" id="patientLastName" name="patientLastName" placeholder="<?php echo _translate('Patient Last Name'); ?>" title="<?php echo _translate('Please enter Patient Last Name'); ?>" />
+                                            <input type="text" value="<?= _escapeRequestValue($patientQueryInfo['patient_last_name']); ?>" class="form-control" id="patientLastName" name="patientLastName" placeholder="<?php echo _translate('Patient Last Name'); ?>" title="<?php echo _translate('Enter Patient Last Name'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -194,7 +194,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="patientPregnant" class="col-lg-4 control-label"><?= _translate('Is Patient Pregnant?'); ?> <span class="mandatory">*</span></label>
                                         <label class="radio-inline">
-                                            <input type="radio" class="" id="pregYes" name="patientPregnant" value="yes" title="<?= _translate('Please check if patient is pregnant'); ?>"> <?= _translate('Yes'); ?>
+                                            <input type="radio" class="" id="pregYes" name="patientPregnant" value="yes" title="<?= _translate('Select whether the patient is pregnant'); ?>"> <?= _translate('Yes'); ?>
                                         </label>
                                         <label class="radio-inline">
                                             <input type="radio" class="" id="pregNo" name="patientPregnant" value="no"> <?= _translate('No'); ?>
@@ -205,7 +205,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                     <div class="form-group">
                                         <label for="breastfeeding" class="col-lg-4 control-label"><?= _translate('Is Patient Breastfeeding?'); ?> <span class="mandatory">*</span></label>
                                         <label class="radio-inline">
-                                            <input type="radio" class="" id="breastfeedingYes" name="breastfeeding" value="yes" title="<?= _translate('Please check if patient is breastfeeding'); ?>"> <?= _translate('Yes'); ?>
+                                            <input type="radio" class="" id="breastfeedingYes" name="breastfeeding" value="yes" title="<?= _translate('Select whether the patient is breastfeeding'); ?>"> <?= _translate('Yes'); ?>
                                         </label>
                                         <label class="radio-inline">
                                             <input type="radio" class="" id="breastfeedingNo" name="breastfeeding" value="no"> <?= _translate('No'); ?>
@@ -236,7 +236,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                         <div class="form-group">
                                             <label for="patientStatus" class="col-lg-4 control-label"><?= _translate('Status'); ?> <span class="mandatory">*</span></label>
                                             <div class="col-lg-7">
-                                                <select class="form-control isRequired" id="patientStatus" name="patientStatus" title="<?php echo _translate('Please select patient status'); ?>">
+                                                <select class="form-control isRequired" id="patientStatus" name="patientStatus" title="<?php echo _translate('Select patient status'); ?>">
                                                     <option value=""><?php echo _translate("--Select--"); ?></option>
                                                     <option value="active" <?php echo ($patientQueryInfo['status'] == "active") ? "selected='selected'" : ""; ?>><?php echo _translate("Active"); ?></option>
                                                     <option value="inactive" <?php echo ($patientQueryInfo['status'] == "inactive") ? "selected='selected'" : ""; ?>><?php echo _translate("Inactive"); ?></option>

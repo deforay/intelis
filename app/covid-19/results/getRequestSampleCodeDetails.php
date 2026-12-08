@@ -103,7 +103,7 @@ $result = $db->rawQuery($query);
             class="fa-solid fa-chevron-left"></em>&nbsp;<?php echo _translate("Deselect All"); ?></a>
       </div><br /><br />
       <select id="sample" name="sample[]" multiple="multiple" class="search isRequired"
-        title="<?php echo _translate('Please select sample(s)'); ?>">
+        title="<?php echo _translate('Select sample(s)'); ?>">
         <?php
         foreach ($result as $sample) {
           if (trim((string) $sample['sample_code']) !== '') {

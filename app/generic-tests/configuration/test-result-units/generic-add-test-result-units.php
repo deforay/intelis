@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="unitName" class="col-lg-4 control-label"><?php echo _translate("Test Result Unit Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="unitName" name="unitName" placeholder="<?php echo _translate('Test Result Unit Name'); ?>" title="<?php echo _translate('Please enter test result unit name'); ?>" onblur='checkNameValidation("r_generic_test_result_units","unit_name",this,null,"<?= _jsTranslate("This unit name already exists. Enter a different name."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="unitName" name="unitName" placeholder="<?php echo _translate('Test Result Unit Name'); ?>" title="<?php echo _translate('Enter test result unit name'); ?>" onblur='checkNameValidation("r_generic_test_result_units","unit_name",this,null,"<?= _jsTranslate("This unit name already exists. Enter a different name."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -42,7 +42,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="status" class="col-lg-4 control-label"><?php echo _translate("Status"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" id="status" name="status" title="<?php echo _translate('Please select status'); ?>">
+                                        <select class="form-control isRequired" id="status" name="status" title="<?php echo _translate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>

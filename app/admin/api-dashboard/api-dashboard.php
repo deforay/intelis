@@ -278,7 +278,7 @@ $state = $geolocationService->getProvinces("yes");
                             <td><strong><?= _translate('Testing Lab'); ?>&nbsp;:</strong></td>
                             <td>
                                 <select class="form-control select2-element" id="labName" name="labName"
-                                    title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:180px;"
+                                    title="<?php echo _translate('Select Testing Lab'); ?>" style="width:180px;"
                                     multiple="multiple">
                                     <?= $general->generateSelectOptions($labNameList, null, '--Select--'); ?>
                                 </select>
@@ -289,7 +289,7 @@ $state = $geolocationService->getProvinces("yes");
                             <td>
                                 <select class="form-control select2-element" id="state" name="state"
                                     onchange="getByProvince()"
-                                    title="<?php echo _translate('Please select Province/State'); ?>"
+                                    title="<?php echo _translate('Select Province/State'); ?>"
                                     style="width:220px;" multiple="multiple">
                                     <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                 </select>
@@ -297,7 +297,7 @@ $state = $geolocationService->getProvinces("yes");
                             <td><strong><?= _translate("District/County"); ?>&nbsp;:</strong></td>
                             <td>
                                 <select class="form-control select2-element" id="district" name="district"
-                                    title="<?php echo _translate('Please select District/County'); ?>"
+                                    title="<?php echo _translate('Select District/County'); ?>"
                                     onchange="getByDistrict(this.value)" style="width:180px;" multiple="multiple">
                                 </select>
                             </td>
