@@ -96,7 +96,7 @@ créées.
 | Format ou préfixe de l'ID de l'échantillon | Configuration générale, par module | Les nouveaux échantillons prennent le nouveau format. Les échantillons existants gardent l'ancien |
 | Jours de verrouillage des échantillons, Jours d'expiration de l'échantillon | Configuration générale → Paramètres globaux | Décident quand une fiche cesse d'accepter les modifications |
 | Le même utilisateur peut réviser et approuver | Configuration générale → Paramètres globaux | Permet à une même personne de réviser et d'approuver le même résultat |
-| Approbation automatique des résultats de l'API (CV, EID, COVID-19 ou TB, libellé exact selon le module) | Configuration générale, par module | Les résultats reçus par l'API sont approuvés sans contrôle humain |
+| Approbation automatique des résultats API (VL, EID, COVID-19 ou TB) | Configuration générale, par module | Les résultats reçus par l'API sont approuvés sans contrôle humain |
 | Pays d'installation | Configuration générale → Paramètres globaux | Change le formulaire de demande vu par tous |
 | Mode de formation | Configuration générale → Paramètres globaux | Marque l'installation comme un entraînement |
 | Privilèges d'un rôle | Utilisateurs et rôles → Les rôles | S'appliquent aussitôt à tous les utilisateurs de ce rôle |
