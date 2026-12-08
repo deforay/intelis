@@ -698,6 +698,9 @@ require_once APPLICATION_PATH . '/header.php';
 														<?php if (!empty($group['file'])): ?>
 															<code><?= htmlspecialchars($group['file'] . ':' . (int) $group['line'], ENT_QUOTES, 'UTF-8'); ?></code>
 														<?php endif; ?>
+														<?php if (!empty($group['commit_sha'])): ?>
+															<span class="text-muted" title="<?= _htmlTranslate("Commit of the code that logged the latest one"); ?>">@ <?= htmlspecialchars((string) $group['commit_sha'], ENT_QUOTES, 'UTF-8'); ?></span>
+														<?php endif; ?>
 														<?php if (!empty($group['url'])): ?>
 															<div class="text-muted"><?= htmlspecialchars((string) $group['url'], ENT_QUOTES, 'UTF-8'); ?></div>
 														<?php endif; ?>
