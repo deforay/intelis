@@ -316,56 +316,65 @@ $privilegeTexts = [
         padding: 3px 12px;
     }
 
-    /* Tree: a child sits under its parent, joined by a guide line. */
-    .priv-item.depth-1,
-    .priv-item.depth-2 {
+    /* Tree: every privilege hangs from its resource heading, a child from its
+       parent, joined by guide lines. A guide per level above the row carries
+       that level's line on; the elbow joins the row to its own line. */
+    .priv-item {
         position: relative;
     }
 
+    .priv-item.depth-0 {
+        padding-left: 34px;
+    }
+
     .priv-item.depth-1 {
-        padding-left: 36px;
+        padding-left: 56px;
     }
 
     .priv-item.depth-2 {
-        padding-left: 60px;
+        padding-left: 78px;
     }
 
-    .priv-item.depth-1::before,
-    .priv-item.depth-2::before {
-        content: "";
+    .priv-guide {
         position: absolute;
         top: 0;
         bottom: 0;
-        left: 19px;
         border-left: 1px solid #c9d3db;
+        pointer-events: none;
     }
 
-    .priv-item.depth-2::before {
-        left: 43px;
+    .priv-guide.l0 {
+        left: 16px;
     }
 
-    .priv-item.depth-1.is-last::before,
-    .priv-item.depth-2.is-last::before {
-        bottom: 50%;
+    .priv-guide.l1 {
+        left: 38px;
     }
 
-    .priv-item.depth-1::after,
-    .priv-item.depth-2::after {
+    .priv-guide.l2 {
+        left: 60px;
+    }
+
+    .priv-guide.elbow::after {
         content: "";
         position: absolute;
         top: 50%;
-        left: 19px;
+        left: 0;
         width: 11px;
         border-top: 1px solid #c9d3db;
     }
 
-    .priv-item.depth-2::after {
-        left: 43px;
+    .priv-guide.elbow.last {
+        bottom: 50%;
     }
 
-    /* A grandchild also continues its parent's line down the left. */
-    .priv-item.depth-2 {
-        background: linear-gradient(#c9d3db, #c9d3db) no-repeat 19px 0 / 1px 100%;
+    .priv-guide.elbow.last::after {
+        top: 100%;
+    }
+
+    /* A privilege that others hang from reads as their heading. */
+    .priv-item.has-children .priv-name {
+        font-weight: 600;
     }
 
     .priv-item label {
@@ -623,13 +632,20 @@ $privilegeTexts = [
                                     <span class="priv-resource-count"></span>
                                 </label>
                                 <ul class="priv-list">
-                                    <?php foreach (PrivilegeTree::order($resourcePrivileges, $storedParents ?: null) as $privilege) {
+                                    <?php
+                                    $tree = PrivilegeTree::order($resourcePrivileges, $storedParents ?: null);
+                                    $hasChildren = array_flip(array_filter(array_column($tree, 'parent_id')));
+                                    foreach ($tree as $privilege) {
                                         $pid = (int) $privilege['privilege_id'];
-                                        $itemClass = 'priv-item depth-' . (int) $privilege['depth'] . ($privilege['is_last'] ? ' is-last' : '');
+                                        $itemClass = 'priv-item depth-' . min(2, (int) $privilege['depth']);
                                         $granted = $isSuperAdmin || in_array($pid, $priId, true);
                                         $showMode = (string) ($privilege['show_mode'] ?? 'always');
                                         ?>
-                                        <li class="<?= $itemClass; ?>" data-privilegeid="<?= $pid; ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                        <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                            <?php foreach (array_slice($privilege['guides'], 0, 2) as $level => $carriesOn) { ?>
+                                                <?php if ($carriesOn) { ?><span class="priv-guide l<?= (int) $level; ?>"></span><?php } ?>
+                                            <?php } ?>
+                                            <span class="priv-guide elbow l<?= min(2, (int) $privilege['depth']); ?><?= $privilege['is_last'] ? ' last' : ''; ?>"></span>
                                             <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $isSuperAdmin ? 'allow' : 'deny'; ?>">
                                             <label>
                                                 <input type="checkbox" class="priv-check" name="resource[<?= $pid; ?>]" value="allow" <?= $granted ? 'checked' : ''; ?> <?= $isSuperAdmin ? 'disabled' : ''; ?>>

@@ -78,7 +78,8 @@ final class PrivilegeTree
      * @param array<int, int|null>|null $parentOf privilege_id => parent id; null to use the rules.
      *        A parent outside these rows, or one that would make a loop, puts the row at the top.
      * @return list<array<string, mixed>> the same rows, each with depth (0 = top),
-     *         parent_id (int|null) and is_last (last of its siblings)
+     *         parent_id (int|null), is_last (last of its siblings) and guides: per
+     *         level above the row, whether that level's line carries on below it
      */
     public static function order(array $privileges, ?array $parentOf = null): array
     {
@@ -94,22 +95,27 @@ final class PrivilegeTree
 
         $ordered = [];
         $placed = [];
-        $walk = function (int $key, int $depth, ?int $parentId) use (&$walk, &$ordered, &$placed, $children): void {
+        $walk = function (int $key, array $guides, ?int $parentId) use (&$walk, &$ordered, &$placed, $children): void {
             $siblings = $children[$key] ?? [];
             $last = array_key_last($siblings);
             foreach ($siblings as $i => $p) {
                 $id = (int) $p['privilege_id'];
                 $placed[$id] = true;
-                $ordered[] = $p + ['depth' => $depth, 'parent_id' => $parentId, 'is_last' => $i === $last];
-                $walk($id, $depth + 1, $id);
+                $ordered[] = $p + [
+                    'depth' => count($guides),
+                    'parent_id' => $parentId,
+                    'is_last' => $i === $last,
+                    'guides' => $guides,
+                ];
+                $walk($id, [...$guides, $i !== $last], $id);
             }
         };
-        $walk(0, 0, null);
+        $walk(0, [], null);
 
         // Rows caught in a loop never hang from the top: show them there anyway.
         foreach ($privileges as $p) {
             if (!isset($placed[(int) $p['privilege_id']])) {
-                $ordered[] = $p + ['depth' => 0, 'parent_id' => null, 'is_last' => true];
+                $ordered[] = $p + ['depth' => 0, 'parent_id' => null, 'is_last' => true, 'guides' => []];
             }
         }
         return $ordered;
