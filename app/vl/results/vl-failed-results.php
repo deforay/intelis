@@ -623,15 +623,6 @@ $state = $geolocationService->getProvinces("yes");
         resetBtnShowHide();
     }
 
-    function exportTestRequests() {
-        var requestSampleType = $('#requestSampleType').val();
-        // Runs in the background; progress shows in the navbar Exports menu and the
-        // file downloads when ready, even if the user has moved to another page.
-        IntelisExport.start("/vl/requests/export-vl-requests.php", {
-            reqSampleType: requestSampleType
-        }, <?= json_encode(_translate("VL Failed Results Export")) ?>);
-    }
-
     function hideAdvanceSearch(hideId, showId) {
         $("#" + hideId).hide();
         $("#" + showId).show();

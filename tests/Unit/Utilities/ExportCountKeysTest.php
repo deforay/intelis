@@ -76,7 +76,12 @@ final class ExportCountKeysTest extends TestCase
                 continue;
             }
             preg_match_all("/'([A-Za-z_]+Count)'/", $call[0], $keys);
-            foreach ($keys[1] as $key) {
+            // A query key as the second argument is read with "Count" added
+            // (see ExportJobUtility::queueRequested), even when not written out.
+            if (preg_match("/^queueRequested\(__FILE__,\s*'([A-Za-z0-9_]+)'/", $call[0], $queryKey)) {
+                $keys[1][] = $queryKey[1] . 'Count';
+            }
+            foreach (array_unique($keys[1]) as $key) {
                 $relative = substr($file->getPathname(), strlen(self::appPath()) + 1);
                 $cases["$relative reads $key"] = [$file->getPathname(), $key];
             }
