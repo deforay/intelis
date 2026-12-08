@@ -1551,6 +1551,39 @@ $remoteURL = $general->getRemoteURL();
                 });
         })();
 
+        // One-line text fields (inputs marked data-clean="single-line"): pasted
+        // text can carry tabs, line breaks, non-breaking spaces and characters
+        // nobody sees. Every space becomes a plain space and the invisible ones
+        // go, as SingleLineText does on the server. It must happen here: the
+        // request sanitizer deletes a non-breaking space, joining the words.
+        (function initSingleLineFields() {
+            const SPACES = /[\s\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\u0085]+/g;
+            let INVISIBLE;
+            try { INVISIBLE = new RegExp('\\p{C}+', 'gu'); } catch (e) { INVISIBLE = /[\u0000-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]+/g; }
+            const clean = function (value, trimEnds) {
+                const cleaned = value.replace(SPACES, ' ').replace(INVISIBLE, '').replace(/ {2,}/g, ' ');
+                return trimEnds ? cleaned.trim() : cleaned;
+            };
+            $(document).on('input', 'input[data-clean="single-line"]', function () {
+                const cleaned = clean(this.value, false);
+                if (cleaned !== this.value) {
+                    // Keep the caret where it was, less what was removed before it.
+                    const before = clean(this.value.slice(0, this.selectionStart || 0), false).length;
+                    this.value = cleaned;
+                    try { this.setSelectionRange(before, before); } catch (e) { /* not a text input */ }
+                    // Again, so handlers that ran on the raw text see the clean
+                    // text. The second pass has nothing to clean.
+                    $(this).trigger('input');
+                }
+            }).on('blur', 'input[data-clean="single-line"]', function () {
+                const cleaned = clean(this.value, true);
+                if (cleaned !== this.value) {
+                    this.value = cleaned;
+                    $(this).trigger('input');
+                }
+            });
+        })();
+
         // Sidebar quick-search opens the spotlight palette via its Ctrl+K
         // shortcut (independent of the old navbar trigger element).
         $(document).on('click', '.sidebar-spotlight-btn', function (e) {

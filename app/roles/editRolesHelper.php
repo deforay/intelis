@@ -4,6 +4,7 @@
 /** @var ServerRequestInterface $request */
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
+use App\Utilities\SingleLineText;
 use App\Registries\ContainerRegistry;
 use App\Services\DatabaseService;
 use App\Utilities\RoleNameRule;
@@ -36,6 +37,13 @@ if ((int) $roleId === 1 || $roleCode === 'API') {
         $_SESSION['alertMsg'] = _translate("This role cannot be edited");
         header("Location:roles.php");
         return;
+}
+
+// Pasted names can carry line breaks and characters nobody sees; see SingleLineText.
+foreach (['roleName', 'roleCode'] as $field) {
+        if (isset($_POST[$field])) {
+                $_POST[$field] = SingleLineText::clean((string) $_POST[$field]);
+        }
 }
 
 // The form caps the name too, but a request can skip the form. A role saved

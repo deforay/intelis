@@ -70,7 +70,7 @@ if ($general->isSTSInstance()) {
                                                   class="col-lg-4 control-label"><?php echo _translate("Full Name"); ?>
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control isRequired" id="userName"
+                                                  <input type="text" class="form-control isRequired" id="userName" data-clean="single-line"
                                                        name="userName"
                                                        placeholder="<?php echo _translate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
@@ -84,7 +84,7 @@ if ($general->isSTSInstance()) {
                                                   class="col-lg-4 control-label"><?php echo _translate("Email"); ?>
                                              </label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control" id="email" name="email"
+                                                  <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
                                                        title="<?php echo _translate('Please enter email'); ?>"
                                                        onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email id that you entered already exists.Try another email id"); ?>",null)' />
@@ -252,7 +252,7 @@ if ($general->isSTSInstance()) {
                                                   class="col-lg-4 control-label"><?php echo _translate("Login ID"); ?>
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control isRequired" id="loginId"
+                                                  <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
                                                        title="<?php echo _translate('Please enter login id'); ?>"

@@ -137,7 +137,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   class="col-lg-4 control-label"><?php echo _translate("Full Name"); ?>
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control isRequired" id="userName"
+                                                  <input type="text" class="form-control isRequired" id="userName" data-clean="single-line"
                                                        name="userName"
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
@@ -154,7 +154,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   class="col-lg-4 control-label"><?php echo _translate("Email"); ?>
                                              </label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control" id="email" name="email"
+                                                  <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
                                                        title="<?php echo _translate('Please enter email'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['email']); ?>"
@@ -363,7 +363,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   class="col-lg-4 control-label"><?php echo _translate("Login ID"); ?>
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
-                                                  <input type="text" class="form-control isRequired" id="loginId"
+                                                  <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
                                                        title="<?php echo _translate('Please enter Login ID'); ?>"
