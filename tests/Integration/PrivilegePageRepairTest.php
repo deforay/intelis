@@ -61,7 +61,8 @@ final class PrivilegePageRepairTest extends TestCase
             (9, 'test-request-email-config', 'testRequestEmailConfig.php', 'Access'),
             (10, 'hepatitis-results', '/hepatitis/results/add-samples-from-manifest.php', 'Add')");
         $this->db->rawQuery("INSERT INTO roles_privileges_map (role_id, privilege_id)
-                             VALUES (2, 1), (2, 2), (3, 1), (2, 3), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9), (3, 10)");
+                             VALUES (2, 1), (2, 2), (3, 1), (2, 3), (2, 5), (2, 6), (2, 7), (2, 8), (2, 9),
+                    (3, 10), (3, 3)");
     }
 
     protected function tearDown(): void
@@ -85,6 +86,15 @@ final class PrivilegePageRepairTest extends TestCase
             '3:/admin/monitoring/system-settings.php',
             '3:/hepatitis/requests/add-samples-from-manifest.php',
         ], $this->grants());
+    }
+
+    public function testARoleThatCouldNotEditTestTypesDoesNotGainItFromTheList(): void
+    {
+        $this->migrate();
+
+        // Role 3 had the old list privilege only. It opened nothing, and the new list also opens editing.
+        self::assertNotContains('3:/generic-tests/configuration/test-type.php', $this->grants());
+        self::assertContains('2:/generic-tests/configuration/test-type.php', $this->grants());
     }
 
     public function testCopiesAndRemovedPagesGoAndTheirEmptyResourcesWithThem(): void
