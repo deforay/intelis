@@ -903,7 +903,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                     success: function (res) {
                         if (res && res.status === 'success') {
                             $('#queueCommandModal').modal('hide');
-                            showNotification('<?= _jsTranslate('Command queued.'); ?> <code>' + (res.commandId || '') + '</code>', 'success');
+                            showNotification('<?= _jsTranslate('Command queued.'); ?> ' + (res.commandId || ''), 'success');
                             loadData(true);
                         } else {
                             showNotification((res && res.error) ? res.error : '<?= _jsTranslate('Failed to queue command'); ?>', 'error');
@@ -1171,25 +1171,11 @@ $stateNameList = $geolocationService->getProvinces("yes");
         });
     }
 
+    // The shared toast shows the message as text, so a server's error message
+    // (res.error) is never read as markup.
     function showNotification(message, type = 'info') {
-        const alertClass = type === 'success' ? 'alert-success' :
-            type === 'error' ? 'alert-danger' : 'alert-info';
-
-        const notification = $(`
-            <div class="alert ${alertClass} alert-dismissible" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
-                <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
-                ${message}
-            </div>
-        `);
-
-        $('body').append(notification);
-
-        // Auto-dismiss after 5 seconds
-        setTimeout(function () {
-            notification.fadeOut(function () {
-                $(this).remove();
-            });
-        }, 5000);
+        const kind = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+        toast[kind](message);
     }
 
     // Keyboard shortcuts

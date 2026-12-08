@@ -828,19 +828,9 @@ foreach ($rejectionTypeResult as $type) {
 		});
 	}
 
+	// The shared toast shows the message as text, never as markup.
 	function showTemporaryMessage(message, type) {
-		const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-		const $alert = $('<div class="alert ' + alertClass + ' alert-dismissible" style="position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 400px;">' +
-			'<button type="button" class="close" data-dismiss="alert">&times;</button>' +
-			message + '</div>');
-
-		$('body').append($alert);
-
-		setTimeout(function () {
-			$alert.fadeOut(500, function () {
-				$(this).remove();
-			});
-		}, 3000);
+		toast[type === 'success' ? 'success' : 'error'](message, '', 3000);
 	}
 
 	const DATE_GAP_WARNING_DAYS = 30; // ~1 month
