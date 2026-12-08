@@ -199,7 +199,7 @@ if (move_uploaded_file($_FILES['resultFile']['tmp_name'], $resultFile)) {
         }
     }
 
-    $_SESSION['alertMsg'] = _translate("Results imported successfully", true);
+    $_SESSION['alertMsg'] = _translate("Results imported successfully");
     //Add event log
     $eventType = 'import';
     $action = $_SESSION['userName'] . ' imported new test results';

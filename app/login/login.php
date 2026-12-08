@@ -50,14 +50,14 @@ $_GET = _sanitizeInput($request->getQueryParams());
 $logoutReason = $_GET['e'] ?? '';
 if ($logoutReason === 'timeout') {
 	// Message shown once; translate if you want
-	$_SESSION['alertMsg'] = _translate('Your session expired due to inactivity. Please log in again.', true);
+	$_SESSION['alertMsg'] = _translate('Your session expired due to inactivity. Please log in again.');
 }
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
 if (!($db instanceof DatabaseService) || $db->isConnected() === false) {
-	$_SESSION['alertMsg'] = _translate("Database connection failed. Please check your database settings", true);
+	$_SESSION['alertMsg'] = _translate("Database connection failed. Please check your database settings");
 } else {
 
 	// If there are NO users, then we need to register an admin user
@@ -459,7 +459,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 				}
 			<?php }
 			if (isset($_SESSION['alertMsg']) && trim((string) $_SESSION['alertMsg']) !== "") { ?>
-				alert("<?= $_SESSION['alertMsg']; ?>");
+				alert(<?= json_encode((string) $_SESSION['alertMsg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
 				triggerShake();
 				<?php $_SESSION['alertMsg'] = '';
 				unset($_SESSION['alertMsg']);

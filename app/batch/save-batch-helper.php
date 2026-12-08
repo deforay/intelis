@@ -74,11 +74,11 @@ try {
                 if ($newBatchCode !== $previousBatchCode) {
                     if ($poolsLocked) {
                         $_POST['batchCode'] = $previousBatch['batch_code'];
-                        $_SESSION['alertMsg'] = _translate("The batch code was not changed. Its GeneXpert pools were printed or have results.", true);
+                        $_SESSION['alertMsg'] = _translate("The batch code was not changed. Its GeneXpert pools were printed or have results.");
                     } elseif ($tbPoolService->isBatchCodeInUse($newBatchCode, $id)) {
                         // Two batches with one code would share their pool codes.
                         $_POST['batchCode'] = $previousBatch['batch_code'];
-                        $_SESSION['alertMsg'] = _translate("The batch code was not changed. Another batch already uses it.", true);
+                        $_SESSION['alertMsg'] = _translate("The batch code was not changed. Another batch already uses it.");
                     }
                 }
             }
@@ -127,7 +127,7 @@ try {
                 MiscUtility::redirect("edit-batch-position.php?type=" . $_POST['type'] . "&id=" . base64_encode($id) . "&position=" . $_POST['positions']);
             }
         } elseif ($batchService->doesBatchCodeExist($_POST['batchCode'])) {
-            $_SESSION['alertMsg'] = _translate("Something went wrong. Please try again later.", true);
+            $_SESSION['alertMsg'] = _translate("Something went wrong. Please try again later.");
             MiscUtility::redirect("batches.php?type=" . $_POST['type']);
         } else {
             $maxSampleBatchId = $general->getMaxSampleBatchId($testTable);

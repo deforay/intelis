@@ -120,10 +120,10 @@ try {
         }
         $db->where('batch_id', $_POST['batchId']);
         $db->update($tableName, $data);
-        $_SESSION['alertMsg'] = _translate("Batch Samples Position saved successfully.", true);
+        $_SESSION['alertMsg'] = _translate("Batch Samples Position saved successfully.");
 
         if (($_POST['type'] ?? '') === 'tb' && isset($_POST['poolSize']) && $poolSize === null) {
-            $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.", true);
+            $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
         } elseif ($poolSize !== null) {
             $pooled = $tbPoolService->assignPools(
                 (int) $_POST['batchId'],
@@ -133,7 +133,7 @@ try {
                 $poolSize
             );
             if (!$pooled) {
-                $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.", true);
+                $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
             }
         }
     }

@@ -36,7 +36,7 @@
     <?php
     if (isset($_SESSION['_systemAdmin']['alertMsg']) && trim((string) $_SESSION['_systemAdmin']['alertMsg']) !== "") {
     ?>
-      alert("<?php echo $_SESSION['_systemAdmin']['alertMsg']; ?>");
+      alert(<?= json_encode((string) $_SESSION['_systemAdmin']['alertMsg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
     <?php
       unset($_SESSION['_systemAdmin']['alertMsg']);
     }
