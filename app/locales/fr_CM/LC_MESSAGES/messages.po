@@ -38192,3 +38192,57 @@ msgstr "Aucun laboratoire d'analyse ne vous est affecté"
 
 msgid "You can't see or save samples until an administrator assigns you to a lab."
 msgstr "Vous ne pouvez ni voir ni enregistrer d'échantillons tant qu'un administrateur ne vous a pas affecté à un laboratoire."
+
+msgid "Change your password to continue"
+msgstr "Changez votre mot de passe pour continuer"
+
+msgid "Set a new password below. Other pages open once it is saved."
+msgstr "Définissez un nouveau mot de passe ci-dessous. Les autres pages s'ouvriront une fois qu'il sera enregistré."
+
+msgid "The database is not fully upgraded"
+msgstr "La base de données n'est pas entièrement mise à jour"
+
+msgid "This code is older than the database"
+msgstr "Ce code est plus ancien que la base de données"
+
+msgid "App version %s, database version %s. Ask your system administrator to run: sudo intelis doctor"
+msgstr "Version de l'application %s, version de la base de données %s. Demandez à votre administrateur système d'exécuter : sudo intelis doctor"
+
+msgid "Scheduled tasks have never run on this server"
+msgstr "Les tâches planifiées ne se sont jamais exécutées sur ce serveur"
+
+msgid "Scheduled tasks stopped %d minutes ago"
+msgstr "Les tâches planifiées se sont arrêtées il y a %d minutes"
+
+msgid "Sync, sample codes, backups and health checks wait until they run again. Ask your system administrator to run: sudo intelis doctor"
+msgstr "La synchronisation, les codes d'échantillon, les sauvegardes et les contrôles de santé attendent leur reprise. Demandez à votre administrateur système d'exécuter : sudo intelis doctor"
+
+msgid "No users have been added yet"
+msgstr "Aucun utilisateur n'a encore été ajouté"
+
+msgid "Add at least one non-admin user before you start using the system."
+msgstr "Ajoutez au moins un utilisateur non administrateur avant de commencer à utiliser le système."
+
+msgid "Add user"
+msgstr "Ajouter un utilisateur"
+
+msgid "No instruments have been added yet"
+msgstr "Aucun instrument n'a encore été ajouté"
+
+msgid "Add at least one instrument before you start using the LIS."
+msgstr "Ajoutez au moins un instrument avant de commencer à utiliser le LIS."
+
+msgid "Add instrument"
+msgstr "Ajouter un instrument"
+
+msgid "Training mode"
+msgstr "Mode de formation"
+
+msgid "Data entered here is for training only."
+msgstr "Les données saisies ici servent uniquement à la formation."
+
+msgid "%d things need your attention"
+msgstr "%d points nécessitent votre attention"
+
+msgid "Samples and results will sync when the connection comes back."
+msgstr "Les échantillons et les résultats seront synchronisés au retour de la connexion."

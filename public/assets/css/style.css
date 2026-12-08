@@ -365,18 +365,6 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     overflow-y: scroll !important;
 }
 
-.trainingMarquee {
-    max-height: 50px;
-    padding-top: 10px;
-    font-weight: bold;
-    color: #fff;
-    width: 700px;
-    overflow: hidden;
-    white-space: nowrap;
-    font-size: 1.5em;
-    text-transform: capitalize;
-}
-
 
 .privilege-div {
     margin-top: 5px;

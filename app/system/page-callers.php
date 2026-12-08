@@ -3384,7 +3384,7 @@ return [
     '/import-result/updateImportedSample.php' => [
         '/import-result/imported-results.php',
     ],
-    '/includes/_no-lab-notice.php' => [
+    '/includes/_page-notices.php' => [
         '/footer.php',
     ],
     '/includes/_run-history.php' => [
@@ -3743,7 +3743,7 @@ return [
     '/instruments/add-instrument.php' => [
         '/common/reference/update-default-approver.php',
         '/common/reference/update-default-reviewer.php',
-        '/header.php',
+        '/includes/_page-notices.php',
         '/instruments/instruments.php',
     ],
     '/instruments/edit-instrument-helper.php' => [
@@ -4529,7 +4529,7 @@ return [
         '/tb/results/tb-referral-list.php',
     ],
     '/users/addUser.php' => [
-        '/header.php',
+        '/includes/_page-notices.php',
         '/users/addUserHelper.php',
         '/users/users.php',
     ],

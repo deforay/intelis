@@ -82,8 +82,8 @@ class AppAuthMiddleware implements MiddlewareInterface
             return $this->jsonExpired();
         }
 
+        // The page notices tell the user why: no alert() on every page load.
         if (!empty($_SESSION['forcePasswordReset']) && (int) $_SESSION['forcePasswordReset'] === 1) {
-            $_SESSION['alertMsg'] = _translate("Please change your password to proceed.");
             if (!self::allowedDuringPasswordReset($path)) {
                 return $this->redirect('/users/edit-profile.php');
             }

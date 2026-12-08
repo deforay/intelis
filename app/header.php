@@ -31,7 +31,6 @@ $sarr = $general->getSystemConfig();
 
 $skin = "skin-blue";
 
-$trainingMode = isset($arr['training_mode']) && trim((string) $arr['training_mode']) === 'yes';
 
 $shortCode = 'LIS';
 $logoName = "<img src='/assets/img/flask.png' style='margin-top:-5px;max-width:22px;'> <span style=''>$shortCode</span>";
@@ -69,15 +68,6 @@ $countryCode = $arr['default_phone_prefix'] ?? '';
 $maxPhoneLength = $_SESSION['maxPhoneLength'] ??= strlen((string) $countryCode) + (_castVariable($arr['max_phone_length'] ?? null, 'int') ?? 15);
 
 $_SESSION['menuItems'] ??= (ContainerRegistry::get(AppMenuService::class))->getMenu();
-
-$instrumentsCount = $general->getInstrumentsCount();
-$nonAdminUserCount = $general->getNonAdminUsersCount();
-
-$displayTopBar = $instrumentsCount == 0 || $nonAdminUserCount == 0;
-
-$margin = $displayTopBar ? 'style="margin-top:50px !important;"' : '';
-$topSide = $displayTopBar ? 'style="top:50px !important;"' : 'style="top:0 !important;"';
-
 
 $locale = $_SESSION['APP_LOCALE'] ?? 'en_US';
 $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
@@ -145,33 +135,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 
 </head>
 <style>
-	.topBar {
-		margin: 0;
-		padding: 0;
-		border: 0;
-		outline: 0;
-		background: none no-repeat scroll 0 transparent;
-		font-family: arial, helvetica, sans-serif;
-		font-size: 100%;
-		font-style: inherit;
-		font-weight: inherit;
-		letter-spacing: normal;
-		line-height: 10px;
-		display: inline-block !important;
-		left: 0;
-		width: 100%;
-		margin-top: 0;
-		padding-top: 0;
-		clear: both;
-		background-color: #f16e00;
-		text-align: left;
-		overflow: hidden;
-		vertical-align: bottom;
-		position: fixed;
-		top: 0;
-		z-index: 1031;
-	}
-
 	.content-header {
 		margin-top: 50px;
 	}
@@ -207,29 +170,9 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	}
 </style>
 
-<body class="hold-transition <?= $skin; ?> sidebar-mini" id="lis-body" <?= $margin; ?> translate="no"
+<body class="hold-transition <?= $skin; ?> sidebar-mini" id="lis-body" translate="no"
 	class="notranslate">
 
-	<?php if (
-		($general->isLisInstance() && $instrumentsCount == 0) ||
-		$nonAdminUserCount == 0
-	) { ?>
-		<div class="topBar">
-			<p class="white text-center">
-				<?php if ($nonAdminUserCount == 0) { ?>
-					<a href="/users/addUser.php"
-						style="font-weight:bold; color: black;"><?= _translate("Please click here to add one or more non-admin users before you can start using the system"); ?>
-					</a>
-				<?php } ?>
-				<?php if ($general->isLisInstance() && $instrumentsCount == 0) { ?>
-					&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <a href="/instruments/add-instrument.php"
-						style="font-weight:bold; color: black;"><?= _translate("Please click here to add one or more instruments before you can start using the LIS"); ?>
-					</a>
-				<?php }
-				?>
-			</p>
-		</div>
-	<?php } ?>
 	<div class="wrapper">
 
 		<header class="main-header">
@@ -256,13 +199,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 								<?= $systemDisplayName; ?>
 							</span>
 						</a>
-					</li>
-					<li>
-						<?php if ($trainingMode) { ?>
-							<marquee class="trainingMarquee" behavior="scroll" scrollamount="5">
-								<?= htmlspecialchars((string) ($arr['training_mode_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
-							</marquee>
-						<?php } ?>
 					</li>
 				</ul>
 				<div class="navbar-custom-menu">
@@ -339,7 +275,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 		</header>
 
 		<!-- Left side column. contains the logo and sidebar -->
-		<aside class="main-sidebar" <?= $topSide; ?>>
+		<aside class="main-sidebar" style="top:0 !important;">
 			<section class="sidebar">
 				<?php if (isset($arr['logo']) && trim((string) $arr['logo']) !== "" && file_exists('uploads' . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $arr['logo'])) { ?>
 					<div class="user-panel">

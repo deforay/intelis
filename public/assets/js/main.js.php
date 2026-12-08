@@ -545,7 +545,7 @@ $remoteURL = $general->getRemoteURL();
                     cache: false,
                     success: function(lastSyncDateString) {
                         if (lastSyncDateString != null && lastSyncDateString != undefined) {
-                            $('.lastSyncDateTime').html(lastSyncDateString);
+                            $('.lastSyncDateTime').text(lastSyncDateString).parent().show();
                             $('.syncHistoryDiv').show();
                         }
                     },
@@ -554,7 +554,8 @@ $remoteURL = $general->getRemoteURL();
                 setTimeout(getLastSTSSyncDateTime, 15 * 60 * 1000);
             })();
 
-            // Every 5 mins check if STS is reachable
+            // Every 15 minutes check that the STS answers. The dot by the user name
+            // says so at a glance, and the page notices say what it means.
             (function checkSTSConnection() {
                 if (<?= empty($remoteURL) ? 1 : 0 ?>) {
                     $('.is-remote-server-reachable').hide();
@@ -563,19 +564,24 @@ $remoteURL = $general->getRemoteURL();
                         url: stsURL + '/api/version.php',
                         cache: false,
                         success: function(data) {
-                            $('.is-remote-server-reachable').fadeIn(1000);
-                            $('.is-remote-server-reachable').css('color', '#4dbc3c');
-                            if ($('.sts-server-reachable').length > 0) {
-                                $('.sts-server-reachable').show();
-                                $('.sts-server-reachable-span').html("<strong class='text-info'><?= _jsTranslate("STS server is reachable"); ?></strong>");
+                            $('.is-remote-server-reachable').fadeIn(1000)
+                                .css('color', '#4dbc3c')
+                                .attr('title', <?= json_encode(_translate('STS server is reachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
+                            if (window.IntelisNotices) {
+                                IntelisNotices.remove('sts-unreachable');
                             }
                         },
                         error: function() {
-                            $('.is-remote-server-reachable').fadeIn(1000);
-                            $('.is-remote-server-reachable').css('color', 'red');
-                            if ($('.sts-server-reachable').length > 0) {
-                                $('.sts-server-reachable').show();
-                                $('.sts-server-reachable-span').html("<strong class='mandatory'><?= _jsTranslate("STS server is unreachable"); ?></strong>");
+                            $('.is-remote-server-reachable').fadeIn(1000)
+                                .css('color', 'red')
+                                .attr('title', <?= json_encode(_translate('STS server is unreachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
+                            if (window.IntelisNotices) {
+                                IntelisNotices.add({
+                                    id: 'sts-unreachable',
+                                    level: 'warning',
+                                    title: <?= json_encode(_translate('STS server is unreachable'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
+                                    text: <?= json_encode(_translate('Samples and results will sync when the connection comes back.'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
+                                });
                             }
                         }
                     });

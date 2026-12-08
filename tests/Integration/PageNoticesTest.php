@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Registries\ContainerRegistry;
+use App\Utilities\FileCacheUtility;
+use App\Utilities\MemoUtility;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * The page notices: every "this needs your attention" message, in one place
+ * under the navbar, shown only to the people it is for.
+ *
+ * A cloud-LIS operator with no lab assigned sees no sample and saves nothing.
+ * The add forms said only "Could not save this form" when the row they reserve
+ * was refused, and every list was empty without a word. A forced password
+ * change was a browser alert() on every page load. Setup reminders were an
+ * orange bar shown to everybody, even people who could not act on them.
+ *
+ * Each test runs in its own process, as the pages do.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class PageNoticesTest extends TestCase
+{
+    private const DATABASE = 'intelis_page_notices_test';
+
+    private const NO_LAB = 'No testing lab is assigned to you';
+    private const PASSWORD = 'Change your password to continue';
+    private const NO_USERS = 'No users have been added yet';
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            's_vlsm_instance', 'system_config', 'global_config', 'roles', 'user_details', 'instruments',
+        ]);
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->insert('roles', ['role_id' => 2, 'role_name' => 'Lab', 'role_code' => 'lab', 'status' => 'active']);
+        MemoUtility::clear();
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    /** @param array<string, mixed> $session */
+    private static function notices(array $session): string
+    {
+        LegacyAppHarness::withSession($session + [
+            'userId' => 'u1', 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'remoteuser'], 'instanceId' => 'test',
+        ]);
+        ob_start();
+        try {
+            require APPLICATION_PATH . '/includes/_page-notices.php';
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+        return $html;
+    }
+
+    private static function addNonAdminUser(): void
+    {
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'u2', 'user_name' => 'Lab tech', 'login_id' => 'labtech',
+            'role_id' => 2, 'status' => 'active',
+        ]);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorWithNoLabIsToldWhy(): void
+    {
+        self::assertStringContainsString(self::NO_LAB, self::notices(['roleId' => 2, 'labId' => null]));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOperatorWithALabSeesNoNotice(): void
+    {
+        self::assertStringNotContainsString(self::NO_LAB, self::notices(['roleId' => 2, 'labId' => 5]));
+    }
+
+    /** The administrator works with no lab by design. */
+    #[RunInSeparateProcess]
+    public function testTheAdministratorSeesNoNoLabNotice(): void
+    {
+        self::assertStringNotContainsString(self::NO_LAB, self::notices(['roleId' => 1, 'labId' => null]));
+    }
+
+    /** A collection-site user has no lab by design. */
+    #[RunInSeparateProcess]
+    public function testACollectionSiteUserSeesNoNoLabNotice(): void
+    {
+        self::assertStringNotContainsString(
+            self::NO_LAB,
+            self::notices(['roleId' => 2, 'labId' => null, 'accessType' => 'collection-site'])
+        );
+    }
+
+    /** On a LIS install the lab is the install's own. */
+    #[RunInSeparateProcess]
+    public function testALisUserSeesNoNoLabNotice(): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = 'vluser' WHERE name = 'sc_user_type'");
+        self::assertStringNotContainsString(
+            self::NO_LAB,
+            self::notices(['roleId' => 2, 'labId' => null, 'instance' => ['type' => 'vluser']])
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testAForcedPasswordChangeIsANoticeNotAnAlert(): void
+    {
+        $html = self::notices(['roleId' => 2, 'labId' => 5, 'forcePasswordReset' => 1]);
+        self::assertStringContainsString(self::PASSWORD, $html);
+        self::assertArrayNotHasKey('alertMsg', $_SESSION);
+    }
+
+    /** The administrator can add users, so is told to. */
+    #[RunInSeparateProcess]
+    public function testTheAdministratorIsToldToAddUsers(): void
+    {
+        self::assertStringContainsString(self::NO_USERS, self::notices(['roleId' => 1, 'labId' => null]));
+    }
+
+    /** Someone who cannot add users is not told to. */
+    #[RunInSeparateProcess]
+    public function testAUserWhoCannotAddUsersIsNotToldTo(): void
+    {
+        self::assertStringNotContainsString(
+            self::NO_USERS,
+            self::notices(['roleId' => 2, 'labId' => 5, 'privileges' => []])
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testNoSetupNoticeOnceThereAreUsers(): void
+    {
+        self::addNonAdminUser();
+        self::assertStringNotContainsString(self::NO_USERS, self::notices(['roleId' => 1, 'labId' => null]));
+    }
+
+    /** The admin types this text, and it reaches every page. */
+    #[RunInSeparateProcess]
+    public function testTrainingModeTextIsEscaped(): void
+    {
+        $upsert = 'INSERT INTO global_config (display_name, name, value) VALUES (?, ?, ?)
+            ON DUPLICATE KEY UPDATE value = VALUES(value)';
+        LegacyAppHarness::db()->rawQuery($upsert, ['Training mode', 'training_mode', 'yes']);
+        LegacyAppHarness::db()->rawQuery(
+            $upsert,
+            ['Training text', 'training_mode_text', '</script><script>alert(1)</script>']
+        );
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        MemoUtility::clear();
+
+        $html = self::notices(['roleId' => 2, 'labId' => 5]);
+        self::assertStringContainsString('Training mode', $html);
+        self::assertStringNotContainsString('<script>alert(1)', $html);
+        self::assertStringContainsString('\\u003Cscript\\u003Ealert(1)', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function testNobodySignedInSeesNothing(): void
+    {
+        $_SESSION = [];
+        ob_start();
+        require APPLICATION_PATH . '/includes/_page-notices.php';
+        self::assertSame('', trim((string) ob_get_clean()));
+    }
+
+    public function testEveryPageIncludesTheNotices(): void
+    {
+        self::assertStringContainsString(
+            "require_once APPLICATION_PATH . '/includes/_page-notices.php';",
+            (string) file_get_contents(APPLICATION_PATH . '/footer.php')
+        );
+    }
+}
