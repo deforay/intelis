@@ -109,14 +109,14 @@ pas.
 3. Vérifier que **Type de structure** vaut **Laboratoire d'analyse**, et que
    **Type de test** contient chaque test réalisé par le laboratoire.
 4. Vérifier que **Autoriser l'import de fichiers de résultats ?** vaut
-   **yes** si le laboratoire importe des fichiers de résultats. La valeur
-   **yes** est présélectionnée.
+   **Yes** si le laboratoire importe des fichiers de résultats. La valeur
+   **Yes** est présélectionnée.
 5. Pour la TB, renseigner **Plates-formes disponibles** avec les méthodes du
    laboratoire : **Microscopie**, **Xpert** ou **LAM**.
 
     ??? info "Plates-formes disponibles n'apparaît pas"
 
-        Le champ n'apparaît que tant que la TB est le seul type de test coché.
+        Le champ n'apparaît que si **Type de test** contient la TB.
 
 6. Charger l'**Image du logo** imprimée sur les PDF de résultats de ce
    laboratoire. Elle doit mesurer 80 sur 80 pixels.

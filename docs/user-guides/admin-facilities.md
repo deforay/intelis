@@ -99,14 +99,14 @@ carries settings that a health facility does not.
 2. Select **Edit** on the lab.
 3. Check that **Facility Type** is **Testing Lab**, and that **Test Type**
    holds every test the lab runs.
-4. Check that **Allow Results File Upload?** is **yes** if the lab imports
-   result files. It is preset to **yes**.
+4. Check that **Allow Results File Upload?** is **Yes** if the lab imports
+   result files. It is preset to **Yes**.
 5. For TB, set **Available Platforms** to the methods the lab runs:
    **Microscopy**, **Xpert** or **LAM**.
 
     ??? info "Available Platforms does not appear"
 
-        The field appears only while TB is the only ticked test type.
+        The field appears only when **Test Type** includes TB.
 
 6. Upload the **Logo Image** printed on this lab's result PDFs. It must be 80 by
    80 pixels.

@@ -172,22 +172,16 @@ Opens with EID selected. See [Sample Ageing Report](reports.md#sample-ageing-rep
 **Location:** **DASHBOARD**, **Tuberculosis** tab
 
 Shows the same counts and charts as the viral load tab. See
-[Dashboard](reports.md#dashboard). The tab also holds the
-[Cascade Funnel](#cascade-funnel).
+[Dashboard](reports.md#dashboard).
 
-When **VL Monthly Target** is on, the tab also shows a line saying how many
+The tab also shows the funnel and referral branch of the
+[TB Cascade Report](#tb-cascade-report), for the tab's date range. **Full
+Cascade Report** opens the report.
+
+When **VL Monthly Target** is on under **Viral Load Settings**, the tab also shows a line saying how many
 TB testing labs missed the monthly test target in a completed month of the date
 range. Its **more** link opens the
 [TB Testing Target Report](#tb-testing-target-report).
-
-### Cascade Funnel
-
-**Location:** **DASHBOARD**, **Tuberculosis** tab
-
-Shows the funnel and the referral branch of the
-[TB Cascade Report](#tb-cascade-report), for the date range set on the tab.
-
-**Full Cascade Report** opens the TB Cascade Report.
 
 ### Sample Status Report
 
@@ -253,7 +247,7 @@ drop between two boxes shows where samples stop moving.
 
 | Stage | Content |
 |---|---|
-| **Registered** | Samples registered in the period |
+| **Registered** | Samples collected in the period |
 | **Received at Lab** | The sample has a reception date at the lab, or was tested |
 | **Tested** | The sample has a test date, a result, or a result on one of its tests. A rejected sample does not count as tested |
 | **Final Result Entered** | The final result is entered, or the result is marked final |
@@ -271,7 +265,7 @@ Under **Explore:**, three buttons open tables that use the same filters.
 
 | Button | Content |
 |---|---|
-| **Per-Lab Breakdown** | Totals per lab. Originator samples were registered at the lab. Referred-in samples came from another lab |
+| **Per-Lab Breakdown** | Totals per lab. Originator samples have this lab as their testing lab. Referred-in samples came from another lab |
 | **Referral Pairs** | Samples per referring lab and receiving lab, with how far each got |
 | **Detail Samples** | One row per sample, test and lab |
 
@@ -282,15 +276,12 @@ The page explains its terms under **How to read this report**.
 **Location:** **TUBERCULOSIS → Management → TB Testing Target Report**
 
 Compares the samples each testing lab tested in a month against the lab's
-monthly target. Added in InteLIS 5.8.5.
+monthly target.
 
 Has the same filters and columns as the
 [EID Testing Target Report](#eid-testing-target-report). The target is the
 **Monthly Target** set for TB on the testing lab's record under **ADMIN →
 Facilities**.
-
-A role that could open the TB **Clinic Reports** received this report on the
-upgrade to 5.8.5.
 
 ### Sample Ageing Report
 

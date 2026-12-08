@@ -188,24 +188,18 @@ S'ouvre avec l'EID sélectionné. Voir
 **Emplacement :** **TABLEAU DE BORD**, onglet **Tuberculose**
 
 Affiche les mêmes décomptes et graphiques que l'onglet charge virale. Voir
-[Tableau de bord](reports.md#tableau-de-bord). L'onglet contient aussi
-l'[Entonnoir en cascade](#entonnoir-en-cascade).
+[Tableau de bord](reports.md#tableau-de-bord).
 
-Lorsque **Objectif mensuel VL** est activé, l'onglet affiche aussi une ligne
+L'onglet affiche aussi l'entonnoir et la branche de transfert du
+[Rapport sur la cascade de la tuberculose](#rapport-sur-la-cascade-de-la-tuberculose),
+pour la période de l'onglet. **Rapport complet de la cascade** ouvre le
+rapport.
+
+Lorsque **Objectif mensuel VL** est activé dans **Réglages de la charge
+virale**, l'onglet affiche aussi une ligne
 indiquant combien de laboratoires TB ont manqué l'objectif de test
 mensuel lors d'un mois terminé de la plage de dates. Son lien **plus** ouvre le
 [Rapport sur l'objectif de test TB](#rapport-sur-lobjectif-de-test-tb).
-
-### Entonnoir en cascade
-
-**Emplacement :** **TABLEAU DE BORD**, onglet **Tuberculose**
-
-Affiche l'entonnoir et la branche de transfert du
-[Rapport sur la cascade de la tuberculose](#rapport-sur-la-cascade-de-la-tuberculose),
-pour la période choisie sur l'onglet.
-
-**Rapport complet de la cascade** ouvre le Rapport sur la cascade de la
-tuberculose.
 
 ### Rapport sur le statut des échantillons
 
@@ -278,9 +272,9 @@ s'arrêtent.
 
 | Étape | Contenu |
 |---|---|
-| **Enregistré** | Les échantillons enregistrés dans la période |
+| **Enregistré** | Les échantillons prélevés dans la période |
 | **Reçu au laboratoire** | L'échantillon a une date de réception au laboratoire, ou a été testé |
-| **Testé** | L'échantillon a une date de test, un résultat, ou un résultat sur l'un de ses tests. Les échantillons rejetés ne sont pas testés |
+| **Testé** | L'échantillon a une date de test, un résultat, ou un résultat sur l'un de ses tests. Un échantillon rejeté ne compte pas comme testé |
 | **Résultat final saisi** | Le résultat final est saisi, ou le résultat est marqué final |
 | **Accepté** | Le résultat final est approuvé |
 | **Expédié / Imprimé** | Le résultat accepté a été expédié ou imprimé |
@@ -298,7 +292,7 @@ mêmes filtres.
 
 | Bouton | Contenu |
 |---|---|
-| **Répartition par laboratoire** | Les totaux par laboratoire. Les échantillons d'origine ont été enregistrés au laboratoire. Les échantillons reçus en transfert venaient d'un autre laboratoire |
+| **Répartition par laboratoire** | Les totaux par laboratoire. Les échantillons d'origine ont ce laboratoire comme laboratoire d'analyse. Les échantillons reçus en transfert venaient d'un autre laboratoire |
 | **Paires de transfert** | Les échantillons par laboratoire expéditeur et laboratoire destinataire, avec l'étape atteinte |
 | **Détail des échantillons** | Une ligne par échantillon, test et laboratoire |
 
@@ -309,15 +303,12 @@ La page explique ses termes sous **Comment lire ce rapport**.
 **Emplacement :** **TUBERCULOSE → Gestion → Rapport sur l'objectif de test TB**
 
 Compare les échantillons testés par chaque laboratoire d'analyse au cours d'un
-mois à l'objectif mensuel du laboratoire. Ajouté dans InteLIS 5.8.5.
+mois à l'objectif mensuel du laboratoire.
 
 Présente les mêmes filtres et colonnes que le
 [Rapport sur les objectifs de test EID](#rapport-sur-les-objectifs-de-test-eid).
 L'objectif est l'**Objectif mensuel** défini pour la TB sur la fiche du
 laboratoire d'analyse sous **ADMIN → Structures sanitaires**.
-
-Un rôle qui pouvait ouvrir les **Rapports cliniques** TB a reçu ce rapport lors
-de la mise à jour vers 5.8.5.
 
 ### Rapport d'ancienneté des échantillons
 

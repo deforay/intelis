@@ -94,8 +94,8 @@ modification dans un panneau n'atteint pas les autres.
 | ID de l'échantillon | La construction des ID d'échantillon de ce module. Voir [Formats d'ID d'échantillon](#formats-did-dechantillon) | Tous |
 | Longueur minimale de l'identifiant du patient | Le plus court identifiant de patient accepté par le formulaire | Tous |
 | Demande de copie sur les formulaires Enregistrer et Suivant | Si **Enregistrer et suivant** reporte les valeurs de la demande précédente | Tous. Seuls certains formulaires nationaux l'utilisent |
-| VL Auto Approve API Results (Approbation automatique des résultats de l'API), Approbation automatique des résultats de l'API par l'EID, COVID-19 Approbation automatique des résultats de l'API, Approbation automatique des résultats de l'API TB | Si les résultats reçus par l'API sont approuvés sans contrôle humain | Charge virale, EID, Covid-19, TB |
-| Afficher le nom du participant dans le manifeste VL / EID / COVID-19 / TB / CD4, Afficher le nom du participant dans Hepatitis Manifest, Afficher le nom du participant dans le manifeste des tests de laboratoire personnalisés | Si le nom du participant s'imprime sur le manifeste de ce module | Tous |
+| Approbation automatique des résultats API VL, Approbation automatique des résultats API EID, Approbation automatique des résultats API COVID-19, Approbation automatique des résultats de l'API TB | Si les résultats reçus par l'API sont approuvés sans contrôle humain | Charge virale, EID, Covid-19, TB |
+| Afficher le nom du participant dans le manifeste VL / EID / COVID-19 / TB / CD4, Afficher le nom du participant dans le manifeste hépatite, Afficher le nom du participant dans le manifeste des tests de laboratoire personnalisés | Si le nom du participant s'imprime sur le manifeste de ce module | Tous |
 | Tests de confirmation positifs Covid-19 requis | Si un résultat COVID-19 positif demande un test de confirmation | Covid-19 |
 
 Les **Réglages de la charge virale** portent en plus :
