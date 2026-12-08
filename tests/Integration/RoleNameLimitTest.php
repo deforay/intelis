@@ -18,6 +18,9 @@ use Tests\Support\TestRun;
  * The add and edit role helpers refuse a longer name and save nothing, whatever
  * the form allowed. A name at the limit saves.
  *
+ * A new role's code follows RoleCodeRule on save: a code with no letter is made
+ * from the name, and a taken code gets a number.
+ *
  * LegacyRequestHandler requires a page with require_once, so each test runs in its
  * own process and drives one helper once.
  *
@@ -84,6 +87,33 @@ final class RoleNameLimitTest extends TestCase
     {
         $this->drive('/roles/addRolesHelper.php', $this->form(str_repeat('a', 40)));
         self::assertSame(['Admin', 'Lab Technicians', str_repeat('a', 40)], $this->roleNames());
+    }
+
+    private function savedCode(string $name): ?string
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne("SELECT role_code FROM roles WHERE role_name = ?", [$name]);
+        return $row['role_code'] ?? null;
+    }
+
+    #[RunInSeparateProcess]
+    public function testANumberTypedAsTheRoleCodeIsReplacedByOneFromTheName(): void
+    {
+        $this->drive('/roles/addRolesHelper.php', ['roleCode' => '123'] + $this->form('Lab Manager'));
+        self::assertSame('LAB_MANAGER', $this->savedCode('Lab Manager'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testARoleCodeAnotherRoleHasGetsANumber(): void
+    {
+        $this->drive('/roles/addRolesHelper.php', ['roleCode' => 'lab'] + $this->form('Lab Two'));
+        self::assertSame('LAB_2', $this->savedCode('Lab Two'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testARoleNamedApiDoesNotGetTheApiCode(): void
+    {
+        $this->drive('/roles/addRolesHelper.php', ['roleCode' => ''] + $this->form('Api'));
+        self::assertSame('API_2', $this->savedCode('Api'));
     }
 
     #[RunInSeparateProcess]
