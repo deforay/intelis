@@ -1459,7 +1459,22 @@ $remoteURL = $general->getRemoteURL();
                 remember(false);
             });
 
+            // Keyboard focus inside the open sidebar keeps it open: the pointer
+            // leaving must not hide the link being tabbed to. A mouse click
+            // focuses without :focus-visible, so it does not hold it open.
+            const keyboardFocusInside = function () {
+                const sidebar = $('.main-sidebar').get(0);
+                const focused = document.activeElement;
+                if (!sidebar || !focused || !sidebar.contains(focused)) {
+                    return false;
+                }
+                try { return focused.matches(':focus-visible'); } catch (e) { return false; }
+            };
+
             const close = function () {
+                if (keyboardFocusInside()) {
+                    return;
+                }
                 if ($body.hasClass('sidebar-hover-open')) {
                     $body.removeClass('sidebar-hover-open').addClass('sidebar-collapse');
                     $('.sidebar-menu').trigger('vlsm:sections-restore');
