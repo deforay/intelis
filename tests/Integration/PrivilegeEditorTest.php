@@ -68,10 +68,13 @@ final class PrivilegeEditorTest extends TestCase
         }
     }
 
-    /** Renders the editor as Edit Role does for role 5. */
+    /** Renders the role details and the privilege editor as Edit Role does for role 5. */
     private function render(): DOMXPath
     {
         $db = LegacyAppHarness::db();
+        $roleInfo = $db->rawQueryOne("SELECT * FROM roles WHERE role_id = ?", [self::ROLE]);
+        $activeModules = ['vl'];
+        $general = ContainerRegistry::get(CommonService::class);
         $rInfo = [['module' => 'vl', 'module_resources' => 'vl-requests,VL Requests##vl-results,VL Results']];
         $priId = array_column(
             $db->rawQuery("SELECT privilege_id FROM roles_privileges_map WHERE role_id = ?", [self::ROLE]),
@@ -81,6 +84,7 @@ final class PrivilegeEditorTest extends TestCase
         $isSuperAdmin = false;
 
         ob_start();
+        require APPLICATION_PATH . '/roles/_role-details.php';
         require APPLICATION_PATH . '/roles/_privilege-matrix.php';
         $html = (string) ob_get_clean();
 
@@ -89,6 +93,45 @@ final class PrivilegeEditorTest extends TestCase
         $dom->loadHTML('<?xml encoding="utf-8"?><form>' . $html . '</form>');
         libxml_clear_errors();
         return new DOMXPath($dom);
+    }
+
+    /**
+     * The whole form as a browser would post it: text and hidden inputs, the
+     * selected option of each select, checked radios, and the privilege boxes
+     * in $tick. A later field of the same name wins, as in PHP.
+     *
+     * @param list<int> $tick privilege ids to tick
+     * @param array<string, string> $typed text typed over a field's value
+     * @return array<string, mixed>
+     */
+    private function post(DOMXPath $page, array $tick, array $typed = []): array
+    {
+        $pairs = [];
+        foreach ($page->query('//input[@name] | //select[@name]') as $field) {
+            \assert($field instanceof DOMElement);
+            $name = $field->getAttribute('name');
+            $type = $field->getAttribute('type');
+            if ($field->tagName === 'select') {
+                $chosen = $page->query('.//option[@selected]', $field)->item(0)
+                    ?? $page->query('.//option', $field)->item(0);
+                $value = $chosen instanceof DOMElement ? $chosen->getAttribute('value') : '';
+            } elseif ($type === 'checkbox') {
+                if (!str_starts_with($name, 'resource[') || !in_array((int) substr($name, 9, -1), $tick, true)) {
+                    continue;
+                }
+                $value = $field->getAttribute('value');
+            } elseif ($type === 'radio') {
+                if (!$field->hasAttribute('checked')) {
+                    continue;
+                }
+                $value = $field->getAttribute('value');
+            } else {
+                $value = $typed[$name] ?? $field->getAttribute('value');
+            }
+            $pairs[] = urlencode($name) . '=' . urlencode($value);
+        }
+        parse_str(implode('&', $pairs), $sent);
+        return $sent;
     }
 
     /**
@@ -138,14 +181,9 @@ final class PrivilegeEditorTest extends TestCase
     #[RunInSeparateProcess]
     public function testTheSubmittedEditorSavesTheTickedPrivileges(): void
     {
-        $post = [
-            'roleId' => base64_encode((string) self::ROLE),
-            'roleName' => 'TB Monitoring', 'roleCode' => 'TB-MON',
-            'status' => 'active', 'accessType' => 'testing-lab', 'landingPage' => '/dashboard/index.php',
-            // 102 and 201 ticked; 103 is for collection sites only. 101 is
-            // unticked, but 102 needs it.
-            'resource' => $this->submit($this->render(), [102, 103, 201]),
-        ];
+        // The whole rendered form, renamed. 102 and 201 ticked; 103 is for
+        // collection sites only. 101 is unticked, but 102 needs it.
+        $post = $this->post($this->render(), [102, 103, 201], ['roleName' => 'TB Monitoring Team']);
         $request = LegacyAppHarness::withPost($post, '/roles/editRolesHelper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $handler->handle($request);
@@ -155,6 +193,8 @@ final class PrivilegeEditorTest extends TestCase
             [self::ROLE]
         ), 'privilege_id'));
         self::assertSame([101, 102, 201], $saved);
+        $role = LegacyAppHarness::db()->rawQueryOne("SELECT role_name FROM roles WHERE role_id = ?", [self::ROLE]);
+        self::assertSame('TB Monitoring Team', $role['role_name'], 'The form names the role it edits.');
     }
 
     #[RunInSeparateProcess]
@@ -167,6 +207,26 @@ final class PrivilegeEditorTest extends TestCase
         self::assertSame('101', $add->getAttribute('data-parent'));
         self::assertStringContainsString('depth-1', $add->getAttribute('class'));
         self::assertSame('0', $view->getAttribute('data-parent'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheRoleDetailsSendWhichRoleIsBeingEdited(): void
+    {
+        $roleInfo = LegacyAppHarness::db()->rawQueryOne("SELECT * FROM roles WHERE role_id = ?", [self::ROLE]);
+        $activeModules = ['vl'];
+        $general = ContainerRegistry::get(CommonService::class);
+
+        ob_start();
+        require APPLICATION_PATH . '/roles/_role-details.php';
+        $html = (string) ob_get_clean();
+
+        $dom = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="utf-8"?><form>' . $html . '</form>');
+        libxml_clear_errors();
+        $roleId = (new DOMXPath($dom))->query('//input[@name="roleId"]')->item(0);
+        \assert($roleId instanceof DOMElement);
+        self::assertSame((string) self::ROLE, base64_decode($roleId->getAttribute('value')));
     }
 
     #[RunInSeparateProcess]
