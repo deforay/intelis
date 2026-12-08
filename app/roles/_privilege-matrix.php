@@ -33,6 +33,8 @@ $privilegesByResource = [];
 foreach ($db->rawQuery("SELECT privilege_id, resource_id, display_name, show_mode FROM privileges ORDER BY display_order IS NULL, display_order ASC, privilege_id ASC") ?: [] as $privilege) {
     $privilegesByResource[(string) $privilege['resource_id']][] = $privilege;
 }
+// Which privilege each one needs first; the rules stand in until update-privileges.php has run.
+$storedParents = PrivilegeTree::storedParents($db);
 
 // Other roles and what each of them grants, for "Compare with".
 $compareRoles = [];
@@ -64,6 +66,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 $privilegeTexts = [
     'onlyThisRole' => _translate('only this role'),
     'needs' => _translate('needs %s'),
+    'tickedFor' => _translate('ticked for %s'),
+    'untickedWith' => _translate('unticked with %s'),
     'theyHaveIt' => _translate('%s has it'),
     'granted' => _translate('%1$s of %2$s privileges granted'),
     'comparedWith' => _translate('compared with %s'),
@@ -404,6 +408,22 @@ $privilegeTexts = [
         white-space: nowrap;
     }
 
+    .priv-auto {
+        font-size: 11px;
+        color: #2a6f97;
+        font-style: italic;
+        white-space: nowrap;
+    }
+
+    .priv-auto:empty {
+        display: none;
+    }
+
+    .priv-item.just-changed {
+        background: #eaf3f9;
+        transition: background 0.6s ease-out;
+    }
+
     .priv-tag:empty {
         display: none;
     }
@@ -603,7 +623,7 @@ $privilegeTexts = [
                                     <span class="priv-resource-count"></span>
                                 </label>
                                 <ul class="priv-list">
-                                    <?php foreach (PrivilegeTree::order($resourcePrivileges) as $privilege) {
+                                    <?php foreach (PrivilegeTree::order($resourcePrivileges, $storedParents ?: null) as $privilege) {
                                         $pid = (int) $privilege['privilege_id'];
                                         $itemClass = 'priv-item depth-' . (int) $privilege['depth'] . ($privilege['is_last'] ? ' is-last' : '');
                                         $granted = $isSuperAdmin || in_array($pid, $priId, true);
@@ -616,6 +636,7 @@ $privilegeTexts = [
                                                 <span class="priv-name"><?= htmlspecialchars((string) _translate($privilege['display_name'])); ?></span>
                                             </label>
                                             <span class="priv-tag"></span>
+                                            <span class="priv-auto" aria-live="polite"></span>
                                         </li>
                                     <?php } ?>
                                 </ul>
@@ -816,10 +837,60 @@ $privilegeTexts = [
 
         // Ticks or unticks every privilege the Access Type allows inside el.
         function setAll(el, on) {
-            el.querySelectorAll('.priv-item:not(.mode-hidden) .priv-check').forEach(function (check) {
-                check.checked = on;
+            var changed = [];
+            el.querySelectorAll('.priv-item:not(.mode-hidden)').forEach(function (item) {
+                if (checkOf(item).checked !== on) {
+                    checkOf(item).checked = on;
+                    changed.push(item);
+                }
             });
+            // Parents and children can sit outside el.
+            changed.forEach(function (item) { if (on) { tickParents(item); } else { untickChildren(item); } });
             refresh();
+        }
+
+        function nameOf(item) {
+            var el = item.querySelector('.priv-name');
+            return el.getAttribute('data-text') || el.textContent;
+        }
+
+        // A short note beside a privilege that changed because of another one.
+        function note(item, text) {
+            var el = item.querySelector('.priv-auto');
+            el.textContent = text;
+            item.classList.add('just-changed');
+            clearTimeout(item.noteTimer);
+            item.noteTimer = setTimeout(function () {
+                el.textContent = '';
+                item.classList.remove('just-changed');
+            }, 3500);
+        }
+
+        // A privilege needs its parents: ticking it ticks them.
+        function tickParents(item) {
+            var seen = [];
+            for (var parent = parentOf(item); parent && seen.indexOf(parent) < 0; parent = parentOf(parent)) {
+                seen.push(parent);
+                var check = checkOf(parent);
+                if (!check.checked && !parent.classList.contains('mode-hidden')) {
+                    check.checked = true;
+                    note(parent, format(texts.tickedFor, nameOf(item)));
+                }
+            }
+        }
+
+        // Unticking a privilege unticks everything that needs it.
+        function untickChildren(item) {
+            items.forEach(function (other) {
+                if (other === item || !checkOf(other).checked) { return; }
+                for (var parent = parentOf(other), steps = 0; parent && steps < 10; parent = parentOf(parent), steps++) {
+                    if (parent === item) {
+                        checkOf(other).checked = false;
+                        note(other, format(texts.untickedWith, nameOf(item)));
+                        return;
+                    }
+                }
+            });
         }
 
         editor.addEventListener('change', function (event) {
@@ -827,6 +898,8 @@ $privilegeTexts = [
             if (target.classList.contains('priv-resource-toggle')) {
                 setAll(target.closest('.priv-resource'), target.checked);
             } else if (target.classList.contains('priv-check')) {
+                var item = target.closest('.priv-item');
+                if (target.checked) { tickParents(item); } else { untickChildren(item); }
                 refresh();
             }
         });
@@ -869,6 +942,10 @@ $privilegeTexts = [
                 items.forEach(function (item) {
                     if (item.classList.contains('mode-hidden')) { return; }
                     checkOf(item).checked = compareSet.has(Number(item.getAttribute('data-privilegeid')));
+                });
+                // The other role may hold a privilege without its parent.
+                items.forEach(function (item) {
+                    if (checkOf(item).checked) { tickParents(item); }
                 });
                 refresh();
             });

@@ -5,6 +5,7 @@
 // control layer to grant module privileges via parent / sibling URLs.
 
 use App\Services\DatabaseService;
+use App\Utilities\PrivilegeTree;
 use App\Registries\ContainerRegistry;
 
 require __DIR__ . '/../lib/help.php';
@@ -337,4 +338,48 @@ foreach ($privilegesToUpdate as $privilegeName => $sharedPrivileges) {
     $sharedPrivilegesJson = json_encode($sharedPrivileges);
     $sql = "UPDATE `privileges` SET `shared_privileges` = ? WHERE privilege_name = ?";
     $db->rawQuery($sql, [$sharedPrivilegesJson, $privilegeName]);
+}
+
+
+// PARENTS: the privilege each privilege needs first (Edit needs the list page).
+// A role saved with a privilege also gets its parents. Every parent is set by the
+// rules in PrivilegeTree::parentsByName(), then by the exceptions below.
+//
+// Exceptions: child privilege_name => parent privilege_name, or null for none.
+$parentExceptions = [
+    '/vl/reference/add-vl-results.php' => '/vl/reference/vl-results.php',
+    '/vl/reference/edit-vl-results.php' => '/vl/reference/vl-results.php',
+];
+
+$hasParentColumn = !empty($db->rawQuery("SHOW COLUMNS FROM `privileges` LIKE 'parent_privilege'"));
+if ($hasParentColumn) {
+    $byResource = [];
+    $nameOf = [];
+    $rows = $db->rawQuery("SELECT privilege_id, resource_id, privilege_name, display_name FROM `privileges`
+                           ORDER BY display_order IS NULL, display_order, privilege_id") ?: [];
+    foreach ($rows as $row) {
+        $byResource[$row['resource_id']][] = $row;
+        $nameOf[(int) $row['privilege_id']] = $row['privilege_name'];
+    }
+
+    $parentNames = [];
+    foreach ($byResource as $rows) {
+        foreach (PrivilegeTree::parentsByName($rows) as $id => $parentId) {
+            $parentNames[$id] = $parentId === null ? null : $nameOf[$parentId];
+        }
+    }
+    foreach ($parentExceptions as $child => $parent) {
+        foreach (array_keys($nameOf, $child, true) as $id) {
+            $parentNames[$id] = $parent;
+        }
+    }
+
+    $db->beginTransaction();
+    $db->rawQuery("UPDATE `privileges` SET `parent_privilege` = NULL");
+    foreach ($parentNames as $id => $parent) {
+        if ($parent !== null) {
+            $db->rawQuery("UPDATE `privileges` SET `parent_privilege` = ? WHERE privilege_id = ?", [$parent, $id]);
+        }
+    }
+    $db->commitTransaction();
 }
