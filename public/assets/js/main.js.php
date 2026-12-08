@@ -1315,6 +1315,21 @@ $remoteURL = $general->getRemoteURL();
                 $group.toggleClass('vlsm-section-hidden', !open);
             };
 
+            // The collapsed sidebar shows one row per section, a short tag, in
+            // place of every page: the test types repeat the same pages and
+            // icons, so a column of icons could not say which test each was for.
+            const SECTION_TAGS = {
+                'vl': 'VL', 'eid': 'EID', 'covid19': 'C19', 'hepatitis': 'HEP',
+                'tb': 'TB', 'cd4': 'CD4', 'generic-tests': 'OTH'
+            };
+            const tagFor = function ($header, label) {
+                const known = SECTION_TAGS[$header.attr('data-module')];
+                if (known) return known;
+                // Any other section: the first letters of its first three words.
+                return label.split(/[\s()]+/).filter(Boolean).slice(0, 3)
+                    .map(function (word) { return word.charAt(0); }).join('').toUpperCase();
+            };
+
             $menu.children('li.header').each(function (idx) {
                 const $header = $(this);
                 const $group = $header.nextUntil('li.header');
@@ -1323,10 +1338,16 @@ $remoteURL = $general->getRemoteURL();
                 const key = $header.text().trim() || ('section-' + idx);
                 $header.attr('data-section', key).addClass('vlsm-section-toggle');
                 if (!$header.find('.vlsm-section-caret').length) {
+                    $header.contents().filter(function () { return this.nodeType === 3 && this.nodeValue.trim() !== ''; })
+                        .wrapAll('<span class="vlsm-section-label"></span>');
+                    $header.prepend($('<span class="vlsm-section-tag" aria-hidden="true"></span>').text(tagFor($header, key)));
+                    $header.attr('title', key);
                     $header.append('<i class="fa fa-angle-down vlsm-section-caret"></i>');
                 }
+                $group.addClass('vlsm-section-item');
 
                 const hasActive = $group.filter('.active').length > 0 || $group.find('.active').length > 0;
+                $header.toggleClass('section-current', hasActive);
                 // Default to open (don't collapse on first visit); stored
                 // choices win; the active section is always revealed.
                 let open = (key in stored) ? stored[key] : true;
@@ -1334,11 +1355,39 @@ $remoteURL = $general->getRemoteURL();
                 apply($header, $group, open);
 
                 $header.on('click', function () {
+                    // Collapsed: the tag opens the sidebar (for touch screens,
+                    // which have no hover), with the current page's section open.
+                    if ($('body').hasClass('sidebar-collapse')) {
+                        $(document).trigger('vlsm:sidebar-peek', [this]);
+                        return;
+                    }
                     const next = !$header.hasClass('section-open');
                     apply($header, $group, next);
                     stored[key] = next;
                     save();
                 });
+            });
+
+            // Opening the collapsed sidebar from a section's tag shows it as an
+            // accordion: every heading, with only that section open, so the list
+            // is short enough to keep the section under the pointer. The user's
+            // own open and closed choices come back when the sidebar closes.
+            let savedStates = null;
+            $menu.on('vlsm:sections-focus', function (e, target) {
+                savedStates = [];
+                $menu.children('li.header.vlsm-section-toggle').each(function () {
+                    const $h = $(this);
+                    const $g = $h.nextUntil('li.header');
+                    savedStates.push([$h, $g, $h.hasClass('section-open')]);
+                    apply($h, $g, this === target);
+                });
+            });
+            $menu.on('vlsm:sections-restore', function () {
+                if (!savedStates) return;
+                savedStates.forEach(function (state) {
+                    apply(state[0], state[1], state[2]);
+                });
+                savedStates = null;
             });
 
             // Toolbar row: quick search + collapse/expand-all on one line.
@@ -1371,6 +1420,100 @@ $remoteURL = $general->getRemoteURL();
                         .toggleClass('fa-angle-double-down', anyOpen);
                 });
             }
+        })();
+
+        // --- Collapsed sidebar: remember it, and open it on hover -----------
+        // The collapsed or expanded choice is saved, so the next page opens the
+        // same way (header.php applies it before the page paints).
+        //
+        // While collapsed, the sidebar opens when the pointer rests on it and
+        // closes when the pointer leaves. It opens over the page (CSS:
+        // body.sidebar-hover-open), so the content does not move. Opening it
+        // uses the normal expanded sidebar, so the current page's section is
+        // open and its item highlighted. Small delays stop it flickering when
+        // the pointer only passes over it. Phones keep AdminLTE's own menu.
+        (function initSidebarHover() {
+            const $body = $('body');
+            const OPEN_DELAY = 150;
+            const CLOSE_DELAY = 300;
+            let openTimer = null;
+            let closeTimer = null;
+
+            const remember = function (collapsed) {
+                try { localStorage.setItem('sidebarCollapsed', collapsed ? 'yes' : 'no'); } catch (e) { /* ignore */ }
+            };
+            $(document).on('collapsed.pushMenu', function () {
+                $body.removeClass('sidebar-hover-open');
+                $('.sidebar-menu').trigger('vlsm:sections-restore');
+                remember(true);
+            });
+            $(document).on('expanded.pushMenu', function () {
+                $('.sidebar-menu').trigger('vlsm:sections-restore');
+                remember(false);
+            });
+
+            const close = function () {
+                if ($body.hasClass('sidebar-hover-open')) {
+                    $body.removeClass('sidebar-hover-open').addClass('sidebar-collapse');
+                    $('.sidebar-menu').trigger('vlsm:sections-restore');
+                }
+            };
+
+            // The section tag under the pointer, if any. Opening from a tag
+            // shows that section, so hovering VL while on a TB page opens VL.
+            // Anywhere else on the strip, it opens at the current page.
+            let pointedSection = null;
+            $('.sidebar-menu').on('mouseover', '> li.header.vlsm-section-toggle', function () {
+                if ($body.hasClass('sidebar-collapse')) {
+                    pointedSection = this;
+                }
+            }).on('mouseover', '> li:not(.header)', function () {
+                if ($body.hasClass('sidebar-collapse')) {
+                    pointedSection = null;
+                }
+            });
+
+            const peek = function (section) {
+                // Where the tag sits now, to keep its section at that height once
+                // the sidebar is open: it stays under the pointer, and the items
+                // above it stay in view when there is room.
+                const tagTop = section ? section.getBoundingClientRect().top : 0;
+                $body.removeClass('sidebar-collapse').addClass('sidebar-hover-open');
+                if (section) {
+                    $('.sidebar-menu').trigger('vlsm:sections-focus', [section]);
+                    const menuArea = $('.main-sidebar .sidebar').get(0);
+                    if (menuArea) {
+                        menuArea.scrollTop += section.getBoundingClientRect().top - tagTop;
+                    }
+                    return;
+                }
+                const active = $('.sidebar-menu li.active').last().get(0);
+                if (active) {
+                    active.scrollIntoView({ block: 'nearest' });
+                }
+            };
+            $(document).on('vlsm:sidebar-peek', function (e, section) {
+                if ($body.hasClass('sidebar-collapse') && window.innerWidth > 767) {
+                    clearTimeout(openTimer);
+                    peek(section || null);
+                }
+            });
+
+            $('.main-sidebar')
+                .on('mouseenter', function () {
+                    clearTimeout(closeTimer);
+                    if (!$body.hasClass('sidebar-collapse') || window.innerWidth <= 767) {
+                        return;
+                    }
+                    openTimer = setTimeout(function () {
+                        peek(pointedSection);
+                    }, OPEN_DELAY);
+                })
+                .on('mouseleave', function () {
+                    clearTimeout(openTimer);
+                    pointedSection = null;
+                    closeTimer = setTimeout(close, CLOSE_DELAY);
+                });
         })();
 
         // Sidebar quick-search opens the spotlight palette via its Ctrl+K
