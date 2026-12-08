@@ -52,6 +52,12 @@ final class ActivityLogTest extends TestCase
         $this->booted = true;
         if ($migrated) {
             LegacyAppHarness::addMigrationColumns('5.9.1', ['activity_log']);
+        } else {
+            // sql/init.sql already has the 5.9.1 columns. An install that skipped 5.9.1 does not.
+            $db->rawQuery("ALTER TABLE activity_log DROP INDEX idx_activity_log_entity,
+                           DROP INDEX idx_activity_log_important, DROP COLUMN entity_type, DROP COLUMN entity_id,
+                           DROP COLUMN entity_label, DROP COLUMN details, DROP COLUMN important,
+                           DROP COLUMN request_id, DROP COLUMN route, DROP COLUMN channel");
         }
         $db->rawQuery("INSERT INTO roles (role_id, role_name, role_code, status)
                        VALUES (1, 'Admin', 'AD', 'active'), (2, 'Lab User', 'lab-user', 'active')");

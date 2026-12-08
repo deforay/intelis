@@ -148,7 +148,7 @@ $vlView = false;
 if ((_isAllowed("/eid/requests/eid-edit-request.php"))) {
     $vlRequest = true;
 }
-if ((_isAllowed("/eid/requests/eid-requests.phpp"))) {
+if ((_isAllowed("/eid/requests/eid-requests.php"))) {
     $vlView = true;
 }
 

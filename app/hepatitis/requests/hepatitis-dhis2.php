@@ -338,7 +338,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<th scope="row">
 										<?php echo _translate("Status"); ?>
 									</th>
-									<?php if ((_isAllowed("hepatitis-edit-request.php")) || (_isAllowed("hepatitis-view-request.php"))) { ?>
+									<?php if (_isAllowed("/hepatitis/requests/hepatitis-edit-request.php")) { ?>
 										<th>
 											<?php echo _translate("Action"); ?>
 										</th>
@@ -516,7 +516,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 				}, {
 					"sClass": "center"
 				},
-				<?php if ((_isAllowed("hepatitis-edit-request.php")) || (_isAllowed("hepatitis-view-request.php"))) { ?> {
+				<?php if (_isAllowed("/hepatitis/requests/hepatitis-edit-request.php")) { ?> {
 						"sClass": "center",
 						"bSortable": false
 					},

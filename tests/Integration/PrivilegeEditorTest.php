@@ -53,8 +53,6 @@ final class PrivilegeEditorTest extends TestCase
                               (102, 'vl-requests', 'add', 'Add Request', 2, 'lis'),
                               (103, 'vl-requests', 'manifest', 'Add Manifest', 3, 'sts'),
                               (201, 'vl-results', 'enter', 'Enter Result', 1, 'lis')");
-        // sql/init.sql predates the 5.9.8 column.
-        $db->rawQuery("ALTER TABLE privileges ADD COLUMN parent_privilege VARCHAR(255) NULL DEFAULT NULL");
         $db->rawQuery("UPDATE privileges SET parent_privilege = 'view' WHERE privilege_id IN (102, 103)");
         $db->rawQuery("INSERT INTO roles_privileges_map (role_id, privilege_id)
                        VALUES (2, 101), (2, 102), (2, 201), (5, 101)");

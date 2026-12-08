@@ -111,7 +111,7 @@ foreach ($rResult as $aRow) {
     $row[] = ($aRow['unit_name']);
     $row[] = ucwords((string) $aRow['unit_status']);
     $row[] = $aRow['updated_datetime'] = DateUtility::humanReadableDateFormat($aRow['updated_datetime'], true);
-    if (_isAllowed("/generic-tests/configuration/symptoms/generic-edit-test-result-units.php") && $general->isSTSInstance()) {
+    if (_isAllowed("/generic-tests/configuration/test-result-units/generic-edit-test-result-units.php") && $general->isSTSInstance()) {
         $row[] = '<a href="generic-edit-test-result-units.php?id=' . base64_encode((string) $aRow['unit_id']) . '" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
     }
     $output['aaData'][] = $row;

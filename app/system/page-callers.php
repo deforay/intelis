@@ -1855,6 +1855,7 @@ return [
         '/eid/requests/forms/edit-sierraleone.php',
         '/eid/requests/forms/edit-southsudan.php',
         '/eid/results/forms/update-drc-result.php',
+        '/eid/results/get-eid-result-status.php',
         '/roles/_role-details.php',
     ],
     '/eid/requests/export-eid-requests.php' => [
