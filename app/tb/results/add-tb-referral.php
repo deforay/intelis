@@ -95,7 +95,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Referral Manifest Code"); ?> <span
                                         class="mandatory">*</span></label>
                                 <input type="text" class="form-control isRequired" id="packageCode" name="packageCode"
-                                    placeholder="Manifest Code" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
+                                    placeholder="<?= _htmlTranslate("Manifest Code"); ?>" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
                                     value="<?php echo strtoupper(htmlspecialchars($sampleManifestCode)); ?>" />
                                 <input type="hidden" class="form-control isRequired" id="module" name="module"
                                     placeholder="" title="" readonly value="tb" />
@@ -163,7 +163,7 @@ if ($general->treatAsLIS()) {
                                 <?php echo _translate("Reason for Referral"); ?> <span
                                     class="mandatory">*</span></label>
                             <textarea type="text" class="form-control isRequired" id="referralReason"
-                                name="referralReason" placeholder="Enter referral reason"
+                                name="referralReason" placeholder="<?= _htmlTranslate("Referral reason"); ?>"
                                 title="<?= _htmlTranslate("Enter the referral reason"); ?>"></textarea>
                         </div>
                     </div>

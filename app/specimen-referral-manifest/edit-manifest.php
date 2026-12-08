@@ -271,7 +271,7 @@ if ($module == 'generic-tests') {
 								</label>
 								<div class="col-lg-7" style="margin-left:3%;">
 									<input type="text" class="form-control" id="daterange" name="daterange"
-										placeholder="<?php echo _translate('Sample Collection Date Range'); ?>"
+										placeholder="<?php echo _htmlTranslate('Sample Collection Date Range'); ?>"
 										title="<?= _htmlTranslate("Choose one sample collection date range"); ?>">
 								</div>
 							</div>
@@ -315,7 +315,7 @@ if ($module == 'generic-tests') {
 								<div class="col-lg-7" style="margin-left:3%;">
 									<textarea class="form-control isRequired" id="reasonForChange"
 										name="reasonForChange"
-										placeholder="<?php echo _translate('Reason for changing this manifest'); ?>"
+										placeholder="<?php echo _htmlTranslate('Reason for changing this manifest'); ?>"
 										title="Enter the Reason for changing this manifest"></textarea>
 								</div>
 							</div>

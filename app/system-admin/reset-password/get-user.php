@@ -62,7 +62,7 @@ $userInfo = $usersService->getUserByID($userId);
           <div class="col-lg-7">
             <div class="input-group">
               <input type="password" class="form-control ppwd isRequired" id="password" name="password"
-                placeholder="<?php echo _translate('Password'); ?>"
+                placeholder="<?php echo _htmlTranslate('Password'); ?>"
                 title="<?php echo _htmlTranslate('Enter the password'); ?>" />
               <span class="input-group-btn">
                 <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();"
@@ -84,7 +84,7 @@ $userInfo = $usersService->getUserByID($userId);
               class="mandatory">*</span></label>
           <div class="col-lg-7">
             <input type="password" class="form-control cpwd confirmPassword" id="confirmPassword" name="password"
-              placeholder="<?php echo _translate('Confirm Password'); ?>" title="" />
+              placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>" title="" />
           </div>
         </div>
       </div>

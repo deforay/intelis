@@ -35,7 +35,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="currentPassword" class="col-lg-4 control-label"><?php echo _translate("Current Password"); ?></label>
                   <div class="col-lg-8">
-                    <input type="password" class="form-control" id="currentPassword" name="currentPassword" placeholder="<?php echo _translate('Current Password'); ?>" title="" />
+                    <input type="password" class="form-control" id="currentPassword" name="currentPassword" placeholder="<?php echo _htmlTranslate('Current Password'); ?>" title="" />
                     <div id="currentPasswordError" style="color: red;"></div>
                   </div>
                 </div>
@@ -48,7 +48,7 @@ require_once APPLICATION_PATH . '/header.php';
                   <label for="newPassword" class="col-lg-4 control-label"><?php echo _translate("Password"); ?></label>
                   <div class="col-lg-8">
                     <div class="input-group">
-                      <input type="password" class="form-control" id="newPassword" name="newPassword" placeholder="<?php echo _translate('Password'); ?>" title="<?php echo _htmlTranslate('Enter the password'); ?>" />
+                      <input type="password" class="form-control" id="newPassword" name="newPassword" placeholder="<?php echo _htmlTranslate('Password'); ?>" title="<?php echo _htmlTranslate('Enter the password'); ?>" />
                       <span class="input-group-btn">
                         <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();" title="Generate Password">
                           <i class="fa fa-random"></i> <?= _translate("Generate"); ?>
@@ -68,7 +68,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="confirmPassword" class="col-lg-4 control-label"><?php echo _translate("Confirm Password"); ?></label>
                   <div class="col-lg-8">
-                    <input type="password" class="form-control ppwd" id="confirmPassword" name="confirmPassword" placeholder="<?php echo _translate('Confirm Password'); ?>" title="" />
+                    <input type="password" class="form-control ppwd" id="confirmPassword" name="confirmPassword" placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>" title="" />
                   </div>
                 </div>
               </div>

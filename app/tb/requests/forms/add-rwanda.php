@@ -84,7 +84,7 @@ if ($isLisInstance) {
                                                 for="sampleCode"><?php echo _translate("Sample ID"); ?><span
                                                     class="mandatory">*</span></label></span>
                                         <input style="width: 80%;" type="text" class="form-control isRequired"
-                                            id="sampleCode" name="sampleCode" readonly placeholder="Sample ID"
+                                            id="sampleCode" name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>"
                                             title="<?php echo _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" />
                                     <?php } ?>
                                 </div>
@@ -135,7 +135,7 @@ if ($isLisInstance) {
                                             for="affiliatedDistrictHospital"><?php echo _translate("Affiliated District Hospital"); ?></label>
                                         <input type="text" class="form-control" id="affiliatedDistrictHospital"
                                             name="affiliatedDistrictHospital"
-                                            placeholder="<?php echo _translate("Enter affiliated district hospital"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Enter affiliated district hospital"); ?>"
                                             title="<?php echo _htmlTranslate("Enter affiliated district hospital"); ?>" />
                                     </td> -->
                                     <!-- <td style="width: 33.33%;">
@@ -160,7 +160,7 @@ if ($isLisInstance) {
                                             <label class="label-control" for="labAssignedCode"><?= _translate("Lab Assigned Code"); ?></label>
                                             <input type="text" class="form-control" id="labAssignedCode" name="labAssignedCode" maxlength="32"
                                                 value=""
-                                                placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
+                                                placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                 title="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                 onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, null, '<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>', null)" />
                                         <?php } ?>
@@ -184,7 +184,7 @@ if ($isLisInstance) {
                                     style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?php echo _translate("No Patient Found"); ?></strong></span>
                                 <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo"
                                     class="pull-right"
-                                    placeholder="<?php echo _translate("Enter Patient ID or Patient Name"); ?>"
+                                    placeholder="<?php echo _htmlTranslate("Enter Patient ID or Patient Name"); ?>"
                                     title="<?php echo _htmlTranslate("Enter ART number or patient name"); ?>" />
                             </div>
 
@@ -206,14 +206,14 @@ if ($isLisInstance) {
                                     <td style="width: 33.33%;">
                                         <label for="trackerNo"><?= _translate('e-TB tracker No.'); ?></label>
                                         <input type="text" class="form-control" id="trackerNo" name="trackerNo"
-                                            placeholder="<?php echo _translate("Enter the e-TB tracker number"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Enter the e-TB tracker number"); ?>"
                                             title="<?php echo _htmlTranslate("Enter the e-TB tracker number"); ?>" />
                                     </td>
                                     <td style="width: 33.33%;">
                                         <label for="dob"><?= _translate('Date of Birth'); ?><span
                                                 class="mandatory">*</span></label>
                                         <input type="text" class="form-control date isRequired" id="dob" name="dob"
-                                            placeholder="<?php echo _translate("Date of Birth"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Date of Birth"); ?>"
                                             title="<?php echo _htmlTranslate("Enter Date of Birth"); ?>"
                                             onchange="calculateAgeInYears('dob', 'patientAge');" />
                                     </td>
@@ -222,7 +222,7 @@ if ($isLisInstance) {
                                                 class="mandatory">*</span></label>
                                         <input type="number" max="150" maxlength="3" class="form-control isRequired"
                                             id="patientAge" name="patientAge"
-                                            placeholder="<?php echo _translate("Age (in years)"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Age (in years)"); ?>"
                                             title="<?php echo _htmlTranslate("Patient Age"); ?>" />
                                     </td>
                                 </tr>
@@ -230,7 +230,7 @@ if ($isLisInstance) {
                                     <td style="width: 33.33%;">
                                         <label for="patientId"><?php echo _translate("Patient ID"); ?></label>
                                         <input type="text" class="form-control patientId" id="patientId"
-                                            name="patientId" placeholder="Patient Identification"
+                                            name="patientId" placeholder="<?= _htmlTranslate("Patient ID"); ?>"
                                             title="<?php echo _htmlTranslate("Enter Patient ID"); ?>" />
                                     </td>
                                     <td style="width: 33.33%;">
@@ -248,7 +248,7 @@ if ($isLisInstance) {
                                         <label for="firstName"><?php echo _translate("First Name"); ?><span
                                                 class="mandatory">*</span></label>
                                         <input type="text" class="form-control isRequired" id="firstName"
-                                            name="firstName" placeholder="<?php echo _translate("First Name"); ?>"
+                                            name="firstName" placeholder="<?php echo _htmlTranslate("First Name"); ?>"
                                             title="<?php echo _htmlTranslate("Enter First name"); ?>" />
                                     </td>
                                 </tr>
@@ -256,7 +256,7 @@ if ($isLisInstance) {
                                     <td style="width: 33.33%;">
                                         <label for="lastName"><?php echo _translate("Surname"); ?></label>
                                         <input type="text" class="form-control" id="lastName" name="lastName"
-                                            placeholder="<?php echo _translate("Last name"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Last name"); ?>"
                                             title="<?php echo _htmlTranslate("Enter Last name"); ?>" />
                                     </td>
                                     <td style="width: 33.33%;">
@@ -264,7 +264,7 @@ if ($isLisInstance) {
                                             for="patientPhoneNumber"><?php echo _translate("Phone contact"); ?>:</label>
                                         <input type="text" pattern="[0-9]+" class="form-control checkNum"
                                             id="patientPhoneNumber" name="patientPhoneNumber"
-                                            placeholder="<?php echo _translate("Phone Number"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Phone Number"); ?>"
                                             title="<?php echo _htmlTranslate("Enter phone number"); ?>" />
                                     </td>
                                     <td style="width: 33.33%;">
@@ -285,7 +285,7 @@ if ($isLisInstance) {
                                         </select>
                                         <input type="text" class="form-control typeOfPatientOther"
                                             id="typeOfPatientOther" name="typeOfPatientOther"
-                                            placeholder="<?php echo _translate("Enter case type if other"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Enter case type if other"); ?>"
                                             title="<?php echo _htmlTranslate("Enter case type if other"); ?>"
                                             style="display: none;" />
                                     </td>
@@ -339,7 +339,7 @@ if ($isLisInstance) {
                                         </select>
                                         <input style="display: none;" type="text" id="riskFactorsOther"
                                             name="riskFactorsOther" class="form-control"
-                                            placeholder="Enter the other risk factor"
+                                            placeholder="<?= _htmlTranslate("Enter the other risk factor"); ?>"
                                             title="<?= _htmlTranslate("Enter the other risk factor"); ?>" />
                                     </td>
                                     <td style="width: 33.33%;"></td>
@@ -349,7 +349,7 @@ if ($isLisInstance) {
                                         <label class="label-control"
                                             for="treatmentDate"><?php echo _translate("Date of Treatment Initiation"); ?></label>
                                         <input type="text" name="treatmentDate" id="treatmentDate"
-                                            placeholder="Enter the date of treatment initiation"
+                                            placeholder="<?= _htmlTranslate("Treatment start date"); ?>"
                                             class="treatmentSelectedInput form-control date"
                                             title="<?= _htmlTranslate("Select the treatment date"); ?>" onchange="dataCheckValidation();" />
                                     </td>
@@ -371,7 +371,7 @@ if ($isLisInstance) {
                                         <label class="label-control"
                                             for="regimenDate"><?php echo _translate("Date of Initiation of Current Regimen"); ?></label>
                                         <input type="text" name="regimenDate" id="regimenDate"
-                                            placeholder="Enter the initiation of current regimen"
+                                            placeholder="<?= _htmlTranslate("Current regimen start date"); ?>"
                                             class="treatmentSelectedInput form-control date"
                                             title="<?= _htmlTranslate("Select the start date of the current regimen"); ?>"
                                             onchange="dataCheckValidation();" />
@@ -447,7 +447,7 @@ if ($isLisInstance) {
                                                 class="mandatory">*</span></label>
                                         <input class="form-control isRequired date-time" type="text"
                                             name="sampleCollectionDate" id="sampleCollectionDate"
-                                            placeholder="<?php echo _translate("Sample Collection Date"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Sample Collection Date"); ?>"
                                             onchange="generateSampleCode(); checkCollectionDate(this.value);" />
                                         <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                     </td>
@@ -464,7 +464,7 @@ if ($isLisInstance) {
                                         </select>
                                         <input type="text" class="form-control specimenTypeOther" id="specimenTypeOther"
                                             name="specimenTypeOther"
-                                            placeholder="<?php echo _translate("Enter specimen type of others"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Enter specimen type of others"); ?>"
                                             title="<?php echo _htmlTranslate("Enter the specimen type if other"); ?>"
                                             style="display: none;" />
                                     </td>
@@ -546,7 +546,7 @@ if ($isLisInstance) {
                                                         for="sampleReceivedDate1"><?php echo _translate("Date specimen received at TB testing site"); ?></label>
                                                     <input type="text" class="date-time form-control"
                                                         id="sampleReceivedDate1" name="testResult[sampleReceivedDate][]"
-                                                        placeholder="<?= _translate("Enter date"); ?>"
+                                                        placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                         title="<?php echo _htmlTranslate("Enter sample receipt date"); ?>" />
                                                 </td>
                                                 <td style="width: 33.33%;"></td>
@@ -586,7 +586,7 @@ if ($isLisInstance) {
                                                         for="comments1"><?php echo _translate("Comments"); ?></label>
                                                     <textarea class="form-control" id="comments1"
                                                         name="testResult[comments][]"
-                                                        placeholder="<?= _translate("Enter comments"); ?>"
+                                                        placeholder="<?= _htmlTranslate("Enter comments"); ?>"
                                                         title="<?php echo _htmlTranslate("Enter comments"); ?>"></textarea>
                                                 </td>
                                             </tr>
@@ -605,7 +605,7 @@ if ($isLisInstance) {
                                                         for="sampleTestedDateTime1"><?php echo _translate("Tested On"); ?></label>
                                                     <input type="text" class="date-time form-control test-required-field"
                                                         id="sampleTestedDateTime1" name="testResult[sampleTestedDateTime][]"
-                                                        placeholder="<?= _translate("Enter date"); ?>"
+                                                        placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                         title="<?php echo _htmlTranslate("Enter tested date"); ?>" />
                                                 </td>
                                                 <td style="width: 33.33%;">
@@ -624,7 +624,7 @@ if ($isLisInstance) {
                                                         for="reviewedOn1"><?php echo _translate("Reviewed On"); ?></label>
                                                     <input type="text" name="testResult[reviewedOn][]" id="reviewedOn1"
                                                         class="date-time disabled-field form-control test-required-field"
-                                                        placeholder="<?php echo _translate("Reviewed On"); ?>"
+                                                        placeholder="<?php echo _htmlTranslate("Reviewed On"); ?>"
                                                         title="<?php echo _htmlTranslate("Enter reviewed date"); ?>" />
                                                 </td>
                                                 <td style="width: 33.33%;">
@@ -641,7 +641,7 @@ if ($isLisInstance) {
                                                         for="approvedOn1"><?php echo _translate("Approved On"); ?></label>
                                                     <input type="text" name="testResult[approvedOn][]" id="approvedOn1"
                                                         class="date-time form-control test-required-field"
-                                                        placeholder="<?php echo _translate("Approved On"); ?>"
+                                                        placeholder="<?php echo _htmlTranslate("Approved On"); ?>"
                                                         title="<?php echo _htmlTranslate("Enter approved date"); ?>" />
                                                 </td>
                                             </tr>
@@ -686,7 +686,7 @@ if ($isLisInstance) {
                                                 class="mandatory">*</span></label>
                                         <input class="form-control date" type="text" name="rejectionDate"
                                             id="rejectionDate"
-                                            placeholder="<?php echo _translate("Select rejection date"); ?>"
+                                            placeholder="<?php echo _htmlTranslate("Select rejection date"); ?>"
                                             title="<?php echo _htmlTranslate("Select the rejection date"); ?>" />
                                     </div>
                                 </div>
@@ -708,7 +708,7 @@ if ($isLisInstance) {
                                         <div class="resultInputContainer">
                                             <input type="text" list="possibleFinalResults" class="form-control"
                                                 id="finalResult" name="finalResult"
-                                                placeholder="<?php echo _translate('Select or Type Final Interpretation'); ?>"
+                                                placeholder="<?php echo _htmlTranslate('Select or Type Final Interpretation'); ?>"
                                                 title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" />
                                             <datalist id="possibleFinalResults">
                                                 <?php foreach ($tbResults as $resultValue) { ?>
@@ -724,7 +724,7 @@ if ($isLisInstance) {
                                         <div class="resultInputContainer">
                                             <?php $resultValues = implode(',', $tbResults); ?>
                                             <input id="finalResult" name="finalResult" value="<?= _escapeRequestValue($resultValues); ?>" title="<?php echo _htmlTranslate('Enter the final interpretation'); ?>" autocomplete="off"
-                                                placeholder="<?php echo _translate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
+                                                placeholder="<?php echo _htmlTranslate('Select or Type Final Interpretation'); ?>" onchange="handleFinalInterpretationChange(this);">
                                         </div>
                                     </div>
                                 </div>

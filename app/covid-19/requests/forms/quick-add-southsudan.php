@@ -75,7 +75,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <?php } else { ?>
                                             <td><label for="sampleCode">Sample ID </label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                             </td>
                                         <?php } ?>
                                         <td><label for="sourceOfAlertPOE">Source of Alert / POE</label></td>
@@ -94,7 +94,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         </td>
                                         <td class="show-alert-poe" style="display: none;"><label for="sourceOfAlertPOE">Source of Alert / POE Others<span class="mandatory">*</span></label></td>
                                         <td class="show-alert-poe" style="display: none;">
-                                            <input type="text" class="form-control" name="alertPoeOthers" id="alertPoeOthers" placeholder="Source of Alert / POE Others" title="<?= _htmlTranslate("Select source of Alert / POE"); ?>" style="width:100%;">
+                                            <input type="text" class="form-control" name="alertPoeOthers" id="alertPoeOthers" placeholder="<?= _htmlTranslate("Source of Alert / POE Others"); ?>" title="<?= _htmlTranslate("Select source of Alert / POE"); ?>" style="width:100%;">
                                         </td>
 
                                         <td><label for="facilityId">Facility </label><span class="mandatory">*</span></td>
@@ -107,11 +107,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row"><label for="patientId">Case ID <span class="mandatory">*</span> </label></th>
                                         <td>
-                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="Case Identification" title="<?= _htmlTranslate("Enter Case ID"); ?>" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="<?= _htmlTranslate("Case Identification"); ?>" title="<?= _htmlTranslate("Enter Case ID"); ?>" style="width:100%;" onchange="" />
                                         </td>
 
                                         <th scope="row"><label for="externalSampleCode">DHIS2 Case ID </label></th>
-                                        <td><input type="text" class="form-control" id="externalSampleCode" name="externalSampleCode" placeholder="DHIS2 Case ID" title="<?= _htmlTranslate("Enter DHIS2 Case ID"); ?>" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control" id="externalSampleCode" name="externalSampleCode" placeholder="<?= _htmlTranslate("DHIS2 Case ID"); ?>" title="<?= _htmlTranslate("Enter DHIS2 Case ID"); ?>" style="width:100%;" /></td>
                                         <th scope="row">Specimen Type <span class="mandatory">*</span></th>
                                         <td>
                                             <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>" style="width:100%">
@@ -122,12 +122,12 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row">Sample Collection Date <span class="mandatory">*</span> </th>
                                         <td>
-                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" onchange="generateSampleCode();" />
+                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" onchange="generateSampleCode();" />
                                         </td>
 
                                         <th scope="row"><label for="">Sample Received Date <span class="mandatory">*</span></label></th>
                                         <td>
-                                            <input type="text" class="form-control isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" <?php echo (isset($labFieldDisabled) && trim((string) $labFieldDisabled) !== '') ? $labFieldDisabled : ''; ?>onchange="" style="width:100%;" />
+                                            <input type="text" class="form-control isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" <?php echo (isset($labFieldDisabled) && trim((string) $labFieldDisabled) !== '') ? $labFieldDisabled : ''; ?>onchange="" style="width:100%;" />
                                         </td>
                                     </tr>
                                     <tr>

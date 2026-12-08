@@ -58,7 +58,7 @@ foreach ($syncedTypeResults as $synced) {
 								</strong></td>
 							<td>
 								<input type="text" id="dateRange" name="dateRange" class="form-control daterangefield"
-									placeholder="<?php echo _translate('Enter date range'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter date range'); ?>"
 									style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
@@ -66,7 +66,7 @@ foreach ($syncedTypeResults as $synced) {
 								</strong></td>
 							<td>
 								<select id="testType" name="testType" class="form-control"
-									placeholder="<?php echo _translate('Please select the Test types'); ?>">
+									placeholder="<?php echo _htmlTranslate('Test types'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -118,7 +118,7 @@ foreach ($syncedTypeResults as $synced) {
 								</strong></td>
 							<td>
 								<input type="text" id="apiToken" name="apiToken" class="form-control"
-									placeholder="<?php echo _translate('Enter bearer token to search'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter bearer token to search'); ?>"
 									style="width:220px;" />
 							</td>
 							<td><strong>
@@ -126,7 +126,7 @@ foreach ($syncedTypeResults as $synced) {
 								</strong></td>
 							<td>
 								<input type="text" id="transactionId" name="transactionId" class="form-control"
-									placeholder="<?php echo _translate('Enter transaction ID to search'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter transaction ID to search'); ?>"
 									style="width:220px;" />
 							</td>
 							<td>

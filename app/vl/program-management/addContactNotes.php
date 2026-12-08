@@ -76,7 +76,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <textarea class="form-control isRequired" name="notes" id="notes" title="<?= _htmlTranslate("Enter the contact notes"); ?>"
-                      placeholder="Enter Contact Notes"></textarea>
+                      placeholder="<?= _htmlTranslate("Contact notes"); ?>"></textarea>
                     <input type="hidden" name="treamentId" id="treamentId"
                       value="<?= htmlspecialchars((string) $id); ?>" />
                   </div>
@@ -88,7 +88,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control date readonly" readonly='readonly' id="date" name="date"
-                      placeholder="Contacted On" title="Enter Contacted on" />
+                      placeholder="<?= _htmlTranslate("Contacted on"); ?>" title="Enter Contacted on" />
                   </div>
                 </div>
               </div>

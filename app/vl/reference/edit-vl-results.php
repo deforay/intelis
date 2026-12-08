@@ -68,7 +68,7 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="resultName"
 											name="resultName" value="<?php echo _sanitizeOutput($resultInfo[0]['result']); ?>"
-											placeholder="Viral Load Result" title="<?= _htmlTranslate("Enter Result name"); ?>" readonly
+											placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="<?= _htmlTranslate("Enter Result name"); ?>" readonly
 											onblur="checkNameValidation('r_vl_results','result',this,<?= _jsAttributeEscape("result_id##" . $id); ?>,'<?= _jsTranslate("This result already exists. Enter a different result."); ?>',null)" />
 										<input type="hidden" class="form-control" id="resultId" name="resultId"
 											value="<?php echo _sanitizeOutput(base64_encode((string) $id)); ?>" />
@@ -82,7 +82,7 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 									<label for="resultStatus" class="col-lg-4 control-label">Result Status</label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" id="resultStatus" name="resultStatus"
-											placeholder="Result Status" title="<?= _htmlTranslate("Select Result Status"); ?>">
+											placeholder="<?= _htmlTranslate("Result Status"); ?>" title="<?= _htmlTranslate("Select Result Status"); ?>">
 											<option value="active" <?php echo ($resultInfo[0]['status'] == "active" ? 'selected' : ''); ?>>Active</option>
 											<option value="inactive" <?php echo ($resultInfo[0]['status'] == "inactive" ? 'selected' : ''); ?>>Inactive</option>
 										</select>

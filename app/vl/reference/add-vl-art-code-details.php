@@ -44,7 +44,7 @@ foreach ($categoryInfo as $category) {
 								<div class="form-group">
 									<label for="artCode" class="col-lg-4 control-label"><?php echo _translate("ART Code"); ?> <span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="artCode" name="artCode" placeholder="<?php echo _translate('Enter art code'); ?>" title="<?php echo _htmlTranslate('Enter art code'); ?>" onblur='checkNameValidation("r_vl_art_regimen","art_code",this,null,"<?= _jsTranslate("This ART code already exists. Enter a different code."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="artCode" name="artCode" placeholder="<?php echo _htmlTranslate('Enter art code'); ?>" title="<?php echo _htmlTranslate('Enter art code'); ?>" onblur='checkNameValidation("r_vl_art_regimen","art_code",this,null,"<?= _jsTranslate("This ART code already exists. Enter a different code."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -52,7 +52,7 @@ foreach ($categoryInfo as $category) {
 								<div class="form-group">
 									<label for="category" class="col-lg-4 control-label"><?php echo _translate("Category"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control select2" id="category" name="category" placeholder="<?php echo _translate('Select category'); ?>" title="<?php echo _htmlTranslate('Select category'); ?>">
+										<select class="form-control select2" id="category" name="category" placeholder="<?php echo _htmlTranslate('Select category'); ?>" title="<?php echo _htmlTranslate('Select category'); ?>">
 											<?= $general->generateSelectOptions($categoryData, null, _translate("-- Select --")); ?>
 										</select>
 									</div>
@@ -65,7 +65,7 @@ foreach ($categoryInfo as $category) {
 							<div class="form-group">
 								<label for="parentArtCode" class="col-lg-4 control-label"><?php echo _translate("Parent ART Code"); ?></label>
 								<div class="col-lg-7">
-									<select class="form-control select2" id="parentArtCode" name="parentArtCode" placeholder="<?php echo _translate('Select parent art code'); ?>" title="<?php echo _htmlTranslate('Select parent art code'); ?>">
+									<select class="form-control select2" id="parentArtCode" name="parentArtCode" placeholder="<?php echo _htmlTranslate('Select parent art code'); ?>" title="<?php echo _htmlTranslate('Select parent art code'); ?>">
 										<option value=""><?php echo _translate("--Select--"); ?></option>
 										<?= $general->generateSelectOptions($artParent, null, '-- Select --'); ?>
 									</select>
@@ -76,7 +76,7 @@ foreach ($categoryInfo as $category) {
 							<div class="form-group">
 								<label for="artStatus" class="col-lg-4 control-label"><?php echo _translate("Status"); ?></label>
 								<div class="col-lg-7">
-									<select class="form-control isRequired" id="artStatus" name="artStatus" placeholder="<?php echo _translate('Select art status'); ?>" title="<?php echo _htmlTranslate('Select art status'); ?>">
+									<select class="form-control isRequired" id="artStatus" name="artStatus" placeholder="<?php echo _htmlTranslate('Select art status'); ?>" title="<?php echo _htmlTranslate('Select art status'); ?>">
 										<option value=""><?php echo _translate("--Select--"); ?></option>
 										<option value="active"><?php echo _translate("Active"); ?></option>
 										<option value="inactive"><?php echo _translate("Inactive"); ?></option>

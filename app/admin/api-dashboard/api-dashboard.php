@@ -249,7 +249,7 @@ $state = $geolocationService->getProvinces("yes");
                             <td><strong><?= _translate('Test Request Date Range'); ?>&nbsp;:</strong></td>
                             <td>
                                 <input type="text" id="dateRange" name="dateRange" class="form-control daterangefield"
-                                    placeholder="<?php echo _translate('Enter date range'); ?>"
+                                    placeholder="<?php echo _htmlTranslate('Enter date range'); ?>"
                                     style="width:220px;background:#fff;" />
                             </td>
                             <td><strong><?= _translate('Test Type'); ?>&nbsp;:</strong></td>

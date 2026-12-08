@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="testCategory" class="col-lg-4 control-label"><?php echo _translate("Test Category"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="testCategory" name="testCategory" placeholder="<?php echo _translate('Test Category'); ?>" title="<?php echo _htmlTranslate('Enter test Category'); ?>" onblur='checkNameValidation("r_generic_test_categories","test_category_name",this,null,"<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="testCategory" name="testCategory" placeholder="<?php echo _htmlTranslate('Test Category'); ?>" title="<?php echo _htmlTranslate('Enter test Category'); ?>" onblur='checkNameValidation("r_generic_test_categories","test_category_name",this,null,"<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>

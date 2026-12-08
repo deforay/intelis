@@ -187,7 +187,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <input type="text"
                                                        class="form-control isRequired <?php echo $sampleClass; ?>"
                                                        id="sampleCode" name="sampleCode" value="<?= $pf($sampleCode) ?>" <?php echo $maxLength; ?>
-                                                       placeholder="<?php echo _translate('Enter Sample ID'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Enter Sample ID'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter sample id'); ?>"
                                                        style="width:100%;" readonly
                                                        onblur="checkSampleNameValidation('form_generic','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
@@ -268,7 +268,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" class="form-control" style="width:100%;"
                                                             name="facilityCode" id="facilityCode"
-                                                            placeholder="<?php echo _translate('Clinic/Health Center Code'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Clinic/Health Center Code'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter clinic/health center code'); ?>">
                                                   </div>
                                              </div>
@@ -364,7 +364,7 @@ if ($general->hasNoAssignedLab()) {
                                         <?php if ($showPatientSearch) { ?>
                                         &nbsp;&nbsp;&nbsp;
                                         <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo"
-                                             class="" placeholder="<?php echo _translate('Enter Patient Identifier'); ?>"
+                                             class="" placeholder="<?php echo _htmlTranslate('Enter Patient Identifier'); ?>"
                                              title="<?php echo _htmlTranslate('Enter the Enter Patient Identifier'); ?>" />&nbsp;&nbsp;
                                         <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                              class="btn btn-default btn-sm" onclick="showPatientList();"><em
@@ -383,7 +383,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="artNo" id="artNo" value="<?= $pf('patient_id') ?>"
                                                             class="form-control <?= $mandatoryClass; ?> patientId"
-                                                            placeholder="<?php echo _translate('Enter Patient Identifier'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter Patient Identifier'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter Patient Identifier'); ?>"
                                                             onchange="checkPatientDetails('form_generic','patient_id',this,null)" />
                                                   </div>
@@ -396,7 +396,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="laboratoryNumber" id="laboratoryNumber" value="<?= $pf('laboratory_number') ?>"
                                                             class="form-control <?= $mandatoryClass; ?>"
-                                                            placeholder="<?php echo _translate('Enter Laboratory Number'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter Laboratory Number'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter Laboratory Number'); ?>" />
                                                   </div>
                                              </div>
@@ -407,7 +407,7 @@ if ($general->hasNoAssignedLab()) {
                                                   </label>
                                                   <div class="col-lg-7">
                                                        <input type="text" name="dob" id="dob" value="<?= $pf('patient_dob') ?>" class="form-control date"
-                                                            placeholder="<?php echo _translate('Enter DOB'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter DOB'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter dob'); ?>"
                                                             onchange="getAge();" />
                                                   </div>
@@ -419,7 +419,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="ageInYears" id="ageInYears" value="<?= $pf('patient_age_in_years') ?>"
                                                             class="form-control forceNumeric" maxlength="3"
-                                                            placeholder="<?php echo _translate('Age in Years'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Age in Years'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter age in years'); ?>" />
                                                   </div>
                                              </div>
@@ -432,7 +432,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="ageInMonths" id="ageInMonths" value="<?= $pf('patient_age_in_months') ?>"
                                                             class="form-control forceNumeric" maxlength="2"
-                                                            placeholder="<?php echo _translate('Age in Month'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Age in Month'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter age in months'); ?>" />
                                                   </div>
                                              </div>
@@ -443,7 +443,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" name="patientFirstName" id="patientFirstName" value="<?= htmlspecialchars((string) ($patientFullName ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                                                             class="form-control isRequired"
-                                                            placeholder="<?php echo _translate('Enter Patient Name'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter Patient Name'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter patient name'); ?>" />
                                                   </div>
                                              </div>
@@ -498,7 +498,7 @@ if ($general->hasNoAssignedLab()) {
                                                        <input type="text" name="patientPhoneNumber"
                                                             id="patientPhoneNumber" value="<?= $pf('patient_mobile_number') ?>" class="form-control phone-number"
                                                             maxlength="15"
-                                                            placeholder="<?php echo _translate('Enter Phone Number'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter Phone Number'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter phone number'); ?>" />
                                                   </div>
                                              </div>
@@ -547,7 +547,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <div class="col-lg-7">
                                                        <input type="text" class="form-control" id="treatPeriod"
                                                             name="treatPeriod" value="<?= $pf('treatment_initiation') ?>"
-                                                            placeholder="<?php echo _translate('Enter Treatment Period'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Enter Treatment Period'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter how long has this patient been on treatment'); ?>" />
                                                   </div>
                                              </div>
@@ -576,7 +576,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <input type="text" class="form-control isRequired dateTime"
                                                                  style="width:100%;" name="sampleCollectionDate"
                                                                  id="sampleCollectionDate" value="<?= $pf('sample_collection_date') ?>"
-                                                                 placeholder="<?php echo _translate('Sample Collection Date'); ?>"
+                                                                 placeholder="<?php echo _htmlTranslate('Sample Collection Date'); ?>"
                                                                  title="<?php echo _htmlTranslate('Select sample collection date'); ?>"
                                                                  onchange="<?= htmlspecialchars((string) $onSampleCollectionChange, ENT_QUOTES, 'UTF-8'); ?>">
                                                             <span class="expiredCollectionDate"
@@ -591,7 +591,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <input type="text" class="form-control isRequired dateTime"
                                                                  style="width:100%;" name="sampleDispatchedDate"
                                                                  id="sampleDispatchedDate" value="<?= $pf('sample_dispatched_datetime') ?>"
-                                                                 placeholder="<?php echo _translate('Sample Dispatched On'); ?>"
+                                                                 placeholder="<?php echo _htmlTranslate('Sample Dispatched On'); ?>"
                                                                  title="<?php echo _htmlTranslate('Select sample dispatched on'); ?>">
                                                        </div>
                                                   </div>
@@ -665,7 +665,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <select class="form-control ajax-select2" id="vlFocalPerson"
                                                                       name="vlFocalPerson"
-                                                                      placeholder="<?php echo _translate('Focal Person'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Focal Person'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter focal person name'); ?>"><?php if ($pf('testing_lab_focal_person') !== '') { ?><option value="<?= $pf('testing_lab_focal_person') ?>" selected="selected"><?= $pf('testing_lab_focal_person') ?></option><?php } ?></select>
                                                             </div>
                                                        </div>
@@ -677,7 +677,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  <input type="text" class="form-control phone-number"
                                                                       id="vlFocalPersonPhoneNumber"
                                                                       name="vlFocalPersonPhoneNumber" value="<?= $pf('testing_lab_focal_person_phone_number') ?>"
-                                                                      placeholder="<?php echo _translate('Phone Number'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Phone Number'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter focal person phone number'); ?>" />
                                                             </div>
                                                        </div>
@@ -690,7 +690,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <input type="text" class="form-control dateTime"
                                                                       id="sampleReceivedAtHubOn" name="sampleReceivedAtHubOn" value="<?= $pf('sample_received_at_hub_datetime') ?>"
-                                                                      placeholder="<?php echo _translate('Sample Received at HUB Date'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Sample Received at HUB Date'); ?>"
                                                                       title="<?php echo _htmlTranslate('Select sample received at Hub date'); ?>" />
                                                             </div>
                                                        </div>
@@ -701,7 +701,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <input type="text" class="form-control dateTime"
                                                                       id="sampleReceivedDate" name="sampleReceivedDate" value="<?= $pf('sample_received_at_lab_datetime') ?>"
-                                                                      placeholder="<?php echo _translate('Sample Received at LAB Date'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Sample Received at LAB Date'); ?>"
                                                                       title="<?php echo _htmlTranslate('Select sample received at Lab date'); ?>" />
                                                             </div>
                                                        </div>
@@ -773,7 +773,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  </select>
                                                                  <input type="text" class="form-control newRejectionReason"
                                                                       name="newRejectionReason" id="newRejectionReason"
-                                                                      placeholder="<?php echo _translate('Rejection Reason'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Rejection Reason'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter rejection reason'); ?>"
                                                                       style="width:100%;display:none;margin-top:2px;">
                                                             </div>
@@ -785,7 +785,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <input class="form-control date rejection-date" type="text"
                                                                       name="rejectionDate" id="rejectionDate" value="<?= $pf('rejection_on') ?>"
-                                                                      placeholder="<?php echo _translate('Select Rejection Date'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Select Rejection Date'); ?>"
                                                                       title="<?php echo _htmlTranslate('Select rejection date'); ?>" />
                                                             </div>
                                                        </div>
@@ -800,7 +800,7 @@ if ($general->hasNoAssignedLab()) {
                                                                       class="form-control result-fields dateTime"
                                                                       id="sampleTestingDateAtLab"
                                                                       name="sampleTestingDateAtLab" value="<?= $pf('sample_tested_datetime') ?>"
-                                                                      placeholder="<?php echo _translate('Sample Testing Date'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Sample Testing Date'); ?>"
                                                                       title="<?php echo _htmlTranslate('Select sample testing date'); ?>"
                                                                       onchange="checkSampleTestingDate();" disabled />
                                                             </div>
@@ -813,7 +813,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <input type="text" class="form-control dateTime"
                                                                       id="resultDispatchedOn" name="resultDispatchedOn" value="<?= $pf('result_dispatched_datetime') ?>"
-                                                                      placeholder="<?php echo _translate('Result Dispatch Date'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Result Dispatch Date'); ?>"
                                                                       title="<?php echo _htmlTranslate('Select result dispatched date'); ?>" />
                                                             </div>
                                                        </div>
@@ -893,7 +893,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <input type="text" name="reviewedOn" id="reviewedOn" value="<?= $pf('result_reviewed_datetime') ?>"
                                                                       class="dateTime form-control"
-                                                                      placeholder="<?php echo _translate('Reviewed on'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Reviewed on'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter the Reviewed on'); ?>" />
                                                             </div>
                                                        </div>
@@ -937,7 +937,7 @@ if ($general->hasNoAssignedLab()) {
                                                                       id="approvedOn"
                                                                       title="<?php echo _htmlTranslate('Select Approved On'); ?>"
                                                                       name="approvedOn"
-                                                                      placeholder="<?= _translate("Enter date"); ?>"
+                                                                      placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                                       style="width:100%;" />
                                                             </div>
                                                        </div>
@@ -952,7 +952,7 @@ if ($general->hasNoAssignedLab()) {
                                                             <div class="col-lg-7">
                                                                  <textarea class="form-control" name="labComments"
                                                                       id="labComments"
-                                                                      placeholder="<?php echo _translate('Lab comments'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Lab comments'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter LabComments'); ?>"><?= $pf('lab_tech_comments') ?></textarea>
                                                             </div>
                                                        </div>
@@ -967,7 +967,7 @@ if ($general->hasNoAssignedLab()) {
                                                                       <span class="mandatory">*</span></label>
                                                                  <textarea class="form-control" name="reasonForResultChanges"
                                                                       id="reasonForResultChanges"
-                                                                      placeholder="<?php echo _translate('Enter Reason For Result Changes'); ?>"
+                                                                      placeholder="<?php echo _htmlTranslate('Enter Reason For Result Changes'); ?>"
                                                                       title="<?php echo _htmlTranslate('Enter reason for result changes'); ?>"><?= htmlspecialchars((string) ($latestChangeReason ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                                                             </div>
                                                        </div>

@@ -83,7 +83,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     class="mandatory">*</span></td>
                                             <td>
                                                 <input type="text" class="form-control isRequired" id="sampleCode"
-                                                    name="sampleCode" placeholder="<?= _translate('Sample ID'); ?>"
+                                                    name="sampleCode" placeholder="<?= _htmlTranslate('Sample ID'); ?>"
                                                     title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" readonly="readonly" />
                                             </td>
@@ -129,7 +129,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <label for="facilityCode"><?= _translate('Facility Code'); ?> </label><br>
                                             <input type="text" class="form-control" style="width:100%;"
                                                 name="facilityCode" id="facilityCode"
-                                                placeholder="<?= _translate('Clinic/Health Center Code'); ?>"
+                                                placeholder="<?= _htmlTranslate('Clinic/Health Center Code'); ?>"
                                                 title="<?= _htmlTranslate('Enter clinic/health center code'); ?>">
                                         </td>
                                     </tr>
@@ -189,7 +189,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <h3 class="box-title"><?= _translate("CHILD'S IDENTIFICATION"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="childIdNo" id="childIdNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Child Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Child Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -219,7 +219,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired patientId" id="childId"
                                                 name="childId"
-                                                placeholder="<?= _translate('Infant Identification (Patient)'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant Identification (Patient)'); ?>"
                                                 title="<?= _htmlTranslate('Enter Exposed Infant Identification'); ?>"
                                                 style="width:100%;" onchange="" />
                                             <span class="artNoGroup"></span>
@@ -228,7 +228,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 for="childName"><?= _translate('Infant name'); ?> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="childName" name="childName"
-                                                placeholder="<?= _translate('Infant name'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant name'); ?>"
                                                 title="<?= _htmlTranslate('Enter Infant Name'); ?>"
                                                 style="width:100%;" onchange="" />
                                         </td>
@@ -238,7 +238,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     class="mandatory">*</span> </label></th>
                                         <td>
                                             <input type="text" class="form-control date" id="childDob" name="childDob"
-                                                placeholder="<?= _translate('Date of birth'); ?>"
+                                                placeholder="<?= _htmlTranslate('Date of birth'); ?>"
                                                 title="<?= _htmlTranslate('Enter Date of birth'); ?>"
                                                 style="width:100%;" onchange="calculateAgeInMonths();" />
                                             <input type="checkbox" name="ageUnreported" id="ageUnreported"
@@ -250,7 +250,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td><input type="number" max="24" maxlength="2"
                                                 oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                                 class="form-control" id="childAge" name="childAge"
-                                                placeholder="<?= _translate('Age'); ?>"
+                                                placeholder="<?= _htmlTranslate('Age'); ?>"
                                                 title="<?= _htmlTranslate('Age'); ?>" style="width:100%;" /></td>
 
                                     </tr>
@@ -270,7 +270,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Universal Health Coverage'); ?></th>
                                         <td><input type="text" name="healthInsuranceCode" id="healthInsuranceCode"
                                                 class="form-control"
-                                                placeholder="<?= _translate('Enter Universal Health Coverage'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>"
                                                 title="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>"
                                                 maxlength="32" /></td>
                                     </tr>
@@ -278,7 +278,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Weight of the day'); ?></th>
                                         <td><input type="text" class="form-control forceNumeric" id="childWeight"
                                                 name="childWeight"
-                                                placeholder="<?= _translate('Infant weight of the day in Kg'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
                                                 title="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
                                                 style="width:100%;" /></td>
 
@@ -286,7 +286,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td><input type="text" class="form-control phone-number"
                                                 id="caretakerPhoneNumber" name="caretakerPhoneNumber"
                                                 maxlength="<?= $maxPhoneLength; ?>"
-                                                placeholder="<?= _translate('Caretaker Phone Number'); ?>"
+                                                placeholder="<?= _htmlTranslate('Caretaker Phone Number'); ?>"
                                                 title="<?= _htmlTranslate('Caretaker Phone Number'); ?>"
                                                 style="width:100%;" /></td>
 
@@ -296,7 +296,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <th scope="row"><?= _translate('Infant caretaker address'); ?></th>
                                         <td><textarea class="form-control " id="caretakerAddress"
                                                 name="caretakerAddress"
-                                                placeholder="<?= _translate('Caretaker Address'); ?>"
+                                                placeholder="<?= _htmlTranslate('Caretaker Address'); ?>"
                                                 title="<?= _htmlTranslate('Caretaker Address'); ?>"
                                                 style="width:100%;"></textarea></td>
 
@@ -315,7 +315,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             </select>
                                             <input type="text" name="childProphylacticArvOther"
                                                 id="childProphylacticArvOther" class="form-control"
-                                                placeholder="<?= _translate('Enter the other prophylactic ARV given'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter the other prophylactic ARV given'); ?>"
                                                 title="<?= _htmlTranslate('Enter the other prophylactic ARV given'); ?>"
                                                 style="display:none;" />
                                         </td>
@@ -326,7 +326,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input type="text" class="form-control date"
                                                 name="childTreatmentInitiationDate" id="childTreatmentInitiationDate"
-                                                placeholder="<?= _translate('Enter date of initiation'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of initiation'); ?>" />
                                         </td>
                                     </tr>
                                 </table>
@@ -336,7 +336,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <h3 class="box-title"><?= _translate("MOTHER'S INFORMATION"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Mother Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -351,7 +351,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 for="mothersName"><?= _translate('Mother name'); ?> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control" id="mothersName" name="mothersName"
-                                                placeholder="<?= _translate('Mother name'); ?>"
+                                                placeholder="<?= _htmlTranslate('Mother name'); ?>"
                                                 title="<?= _htmlTranslate('Enter Infant Name'); ?>"
                                                 style="width:100%;" onchange="" />
                                         </td>
@@ -359,7 +359,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     class="mandatory">*</span> </label></th>
                                         <td>
                                             <input type="text" class="form-control isRequired" id="mothersDob"
-                                                name="mothersDob" placeholder="<?= _translate('Date of birth'); ?>"
+                                                name="mothersDob" placeholder="<?= _htmlTranslate('Date of birth'); ?>"
                                                 title="<?= _htmlTranslate('Enter Date of birth'); ?>"
                                                 style="width:100%;" onchange="calculateAgeInMonths();" />
                                         </td>
@@ -371,7 +371,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input class="form-control" type="text" name="nextAppointmentDate"
                                                 id="nextAppointmentDate"
-                                                placeholder="<?= _translate('Please enter date of next appointment'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Date of next appointment'); ?>" />
                                         </td>
                                         <th scope="row" style="width:18% !important">
                                             <?= _translate('Mode of Delivery'); ?>
@@ -393,7 +393,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input class="form-control forceNumeric" type="text"
                                                 name="noOfExposedChildren" id="noOfExposedChildren"
-                                                placeholder="<?= _translate('Please enter number of exposed children'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Number of exposed children'); ?>" />
                                         </td>
                                         <th scope="row" style="width:18% !important">
                                             <?= _translate('Number of infected children'); ?>
@@ -401,7 +401,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input class="form-control forceNumeric" type="text"
                                                 name="noOfInfectedChildren" id="noOfInfectedChildren"
-                                                placeholder="<?= _translate('Please enter number of infected children'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Number of infected children'); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -426,7 +426,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input type="text" class="form-control date"
                                                 name="motherTreatmentInitiationDate" id="motherTreatmentInitiationDate"
-                                                placeholder="<?= _translate('Enter date of initiation'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of initiation'); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -434,7 +434,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <td>
                                             <input type="text" class="form-control date" name="motherHivTestDate"
                                                 id="motherHivTestDate"
-                                                placeholder="<?= _translate("Enter date of Mother's Hiv Test"); ?>"
+                                                placeholder="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>"
                                                 title="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>" />
                                         </td>
                                     </tr>
@@ -467,7 +467,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 value="<?= _escapeRequestValue($_SESSION['eidData']['date_of_weaning']); ?>"
                                                 class="form-control date" name="dateOfWeaning" id="dateOfWeaning"
                                                 title="<?= _htmlTranslate('Enter date of weaning'); ?>"
-                                                placeholder="<?= _translate('Enter date of weaning'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of weaning'); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -517,7 +517,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 class="form-control date" name="childStartedCotrimDate"
                                                 id="childStartedCotrimDate"
                                                 title="<?= _htmlTranslate('Enter date of Initiation'); ?>"
-                                                placeholder="<?= _translate('Enter date of Initiation'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of Initiation'); ?>" />
 
                                         </td>
                                     </tr>
@@ -541,7 +541,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 class="form-control date" name="childStartedArtDate"
                                                 id="childStartedArtDate"
                                                 title="<?= _htmlTranslate('Enter date of Initiation'); ?>"
-                                                placeholder="<?= _translate('Enter date of Initiation'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of Initiation'); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -561,7 +561,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <input type="number"
                                                 value="<?= _escapeRequestValue($_SESSION['eidData']['age_breastfeeding_stopped_in_months'] ?? ''); ?>"
                                                 class="form-control" style="max-width:200px;display:inline;"
-                                                placeholder="<?= _translate('Age (months) breastfeeding stopped'); ?>"
+                                                placeholder="<?= _htmlTranslate('Age (months) breastfeeding stopped'); ?>"
                                                 type="text" name="ageBreastfeedingStopped"
                                                 id="ageBreastfeedingStopped" />
                                         </td>
@@ -574,7 +574,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 value="<?= _escapeRequestValue($_SESSION['eidData']['clinician_name'] ?? null); ?>"
                                                 class="form-control editableSelectClinician" id="clinicianName"
                                                 name="clinicianName"
-                                                placeholder="<?= _translate('Requesting Clinician Name'); ?>"
+                                                placeholder="<?= _htmlTranslate('Requesting Clinician Name'); ?>"
                                                 title="<?= _htmlTranslate('Enter request clinician'); ?>">
                                                 <option value=""> --Choose Request Clinician--</option>
                                             </select>
@@ -610,15 +610,15 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <input class="form-control date" type="text"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($_SESSION['eidData']['pcr_1_test_date']); ?>"
                                                 name="pcr1TestDate" id="pcr1TestDate"
-                                                placeholder="<?= _translate('Test date'); ?>" /><br>
+                                                placeholder="<?= _htmlTranslate('Test date'); ?>" /><br>
                                             <input class="form-control date" type="text"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($_SESSION['eidData']['pcr_21_test_date']); ?>"
                                                 name="pcr2TestDate" id="pcr2TestDate"
-                                                placeholder="<?= _translate('Test date'); ?>" /><br>
+                                                placeholder="<?= _htmlTranslate('Test date'); ?>" /><br>
                                             <input class="form-control date" type="text"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($_SESSION['eidData']['pcr_3_test_date']); ?>"
                                                 name="pcr3TestDate" id="pcr3TestDate"
-                                                placeholder="<?= _translate('Test date'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Test date'); ?>" />
                                         </td>
                                         <td>
                                             <?= _translate('Results'); ?><br><br>
@@ -685,7 +685,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <input type="text" name="labTestingPointOther" id="labTestingPointOther"
                                                 class="form-control"
                                                 title="<?= _htmlTranslate('Enter the other point of entry') ?>"
-                                                placeholder="<?= _translate('Enter the other point of entry') ?>"
+                                                placeholder="<?= _htmlTranslate('Enter the other point of entry') ?>"
                                                 style="display:none;" />
                                         </td>
                                     </tr>
@@ -696,7 +696,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 <input type="text"
                                                     value="<?= _escapeRequestValue($_SESSION['eidData']['lab_assigned_code']); ?>"
                                                     class="form-control" id="labAssignedCode" name="labAssignedCode"
-                                                    placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     onchange="" style="width:100%;"
                                                     onblur='checkNameValidation("form_eid","lab_assigned_code",this,null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)' />
@@ -720,7 +720,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <input class="form-control dateTime isRequired" value="<?php if (isset($_SESSION['eidData']['sample_collection_date']) && !empty($_SESSION['eidData']['sample_collection_date'])) {
                                                 echo DateUtility::humanReadableDateFormat($_SESSION['eidData']['sample_collection_date'], true);
                                             } ?>" type="text" name="sampleCollectionDate" id="sampleCollectionDate"
-                                                placeholder="<?= _translate('Sample Collection Date'); ?>"
+                                                placeholder="<?= _htmlTranslate('Sample Collection Date'); ?>"
                                                 onchange="generateSampleCode(); checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
@@ -750,7 +750,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 value="<?= _escapeRequestValue($_SESSION['eidData']['sample_requestor_name'] ?? null); ?>"
                                                 class="form-control" type="text" name="sampleRequestorName"
                                                 id="sampleRequestorName"
-                                                placeholder="<?= _translate('Requesting Officer'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Requesting Officer'); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -761,7 +761,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                 class="form-control phone-number" type="text"
                                                 name="sampleRequestorPhone" id="sampleRequestorPhone"
                                                 maxlength="<?= $maxPhoneLength; ?>"
-                                                placeholder="<?= _translate('Requesting Officer Phone'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Requesting Officer Phone'); ?>" />
                                         </td>
                                         <?php if ($general->isLISInstance()) { ?>
                                             <th scope="row"><label for=""><?= _translate('Sample Received Date'); ?>
@@ -769,7 +769,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <td>
                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Sample Reception Date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Sample Reception Date"); ?>"
                                                     title="<?= _htmlTranslate("Enter Sample Reception Date"); ?>" value="<?php if (isset($_SESSION['eidData']['sample_received_at_lab_datetime']) && !empty($_SESSION['eidData']['sample_received_at_lab_datetime'])) {
                                                           echo DateUtility::humanReadableDateFormat($_SESSION['eidData']['sample_received_at_lab_datetime'], true);
                                                       } ?>" onchange="" style="width:100%;" />
@@ -791,7 +791,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <th><?= _translate('EID Number'); ?> </th>
                                             <td>
                                                 <input name="eidNumber" id="eidNumber" class="form-control"
-                                                    placeholder="<?= _translate('Enter EID Number'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Enter EID Number'); ?>"
                                                     title="<?= _htmlTranslate('Enter EID Number'); ?>">
                                             </td>
                                             <th><?= _translate('Testing Platform'); ?> </th>
@@ -828,7 +828,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     class="mandatory">*</span></td>
                                             <td><input class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
-                                                    placeholder="<?= _translate('Select Rejection Date'); ?>" /></td>
+                                                    placeholder="<?= _htmlTranslate('Select Rejection Date'); ?>" /></td>
                                         </tr>
                                         <tr>
                                             <td style="width:25%;"><label for=""><?= _translate('Sample Test Date'); ?>
@@ -836,7 +836,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <td style="width:25%;">
                                                 <input type="text" class="form-control dateTime" id="sampleTestedDateTime"
                                                     name="sampleTestedDateTime"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
                                             </td>
 
@@ -857,7 +857,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <th scope="row"><?= _translate('Reviewed On'); ?></th>
                                             <td><input type="text" name="reviewedOn" id="reviewedOn"
                                                     class="dateTime disabled-field form-control"
-                                                    placeholder="<?= _translate('Reviewed on'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Reviewed on'); ?>"
                                                     title="<?= _htmlTranslate('Enter the Reviewed on'); ?>" /></td>
                                             <th scope="row"><?= _translate('Reviewed By'); ?></th>
                                             <td>
@@ -872,7 +872,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <th scope="row"><?= _translate('Approved On'); ?></th>
                                             <td><input type="text" name="approvedOnDateTime" id="approvedOnDateTime"
                                                     class="dateTime disabled-field form-control"
-                                                    placeholder="<?= _translate('Approved on'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Approved on'); ?>"
                                                     title="<?= _htmlTranslate('Enter the Approved on'); ?>" /></td>
                                             <th scope="row"><?= _translate('Approved By'); ?></th>
                                             <td>

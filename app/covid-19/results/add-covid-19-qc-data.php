@@ -67,7 +67,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                     <div class="col-lg-7">
                                         <input type="text" value="<?= _escapeRequestValue($code['code']); ?>"
                                             class="form-control isRequired" id="qcCode" name="qcCode"
-                                            placeholder="<?php echo _translate('QC Code'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('QC Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter QC Code'); ?>" readonly />
                                         <input type="hidden" value="<?= _escapeRequestValue($code['key']); ?>" id="qcKey"
                                             name="qcKey" />
@@ -97,7 +97,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="lotNo" name="lotNo"
-                                            placeholder="<?php echo _translate('Lot number'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Lot number'); ?>"
                                             title="<?php echo _htmlTranslate('Enter lot no'); ?>" />
                                     </div>
                                 </div>
@@ -109,7 +109,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control date isRequired" id="expiryDate"
-                                            name="expiryDate" placeholder="<?php echo _translate('Expiry date'); ?>"
+                                            name="expiryDate" placeholder="<?php echo _htmlTranslate('Expiry date'); ?>"
                                             title="<?php echo _htmlTranslate('Enter expiry date'); ?>" />
                                     </div>
                                 </div>
@@ -192,7 +192,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control date-time isRequired" id="receivedOn"
-                                            name="receivedOn" placeholder="<?php echo _translate('Received on'); ?>"
+                                            name="receivedOn" placeholder="<?php echo _htmlTranslate('Received on'); ?>"
                                             title="<?php echo _htmlTranslate('Enter received on'); ?>" />
                                     </div>
                                 </div>
@@ -204,7 +204,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control date-time isRequired" id="testedOn"
-                                            name="testedOn" placeholder="<?php echo _translate('Tested on'); ?>"
+                                            name="testedOn" placeholder="<?php echo _htmlTranslate('Tested on'); ?>"
                                             title="<?php echo _htmlTranslate('Enter tested on'); ?>" />
                                     </div>
                                 </div>

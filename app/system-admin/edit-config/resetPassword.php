@@ -35,7 +35,7 @@ $userInfo = $db->query($userQuery);
                 <div class="form-group">
                   <label for="password" class="col-lg-4 control-label"><?php echo _translate("Password"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="password" class="form-control ppwd isRequired" id="password" name="password" placeholder="<?php echo _translate('Password'); ?>" title="<?php echo _htmlTranslate('Enter the password'); ?>" />
+                    <input type="password" class="form-control ppwd isRequired" id="password" name="password" placeholder="<?php echo _htmlTranslate('Password'); ?>" title="<?php echo _htmlTranslate('Enter the password'); ?>" />
                     <code><?= _translate("Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.") ?></code>
                   </div>
                 </div>
@@ -44,7 +44,7 @@ $userInfo = $db->query($userQuery);
                 <div class="form-group">
                   <label for="confirmPassword" class="col-lg-4 control-label"><?php echo _translate("Confirm Password"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="password" class="form-control cpwd confirmPassword" id="confirmPassword" name="password" placeholder="<?php echo _translate('Confirm Password'); ?>" title="" />
+                    <input type="password" class="form-control cpwd confirmPassword" id="confirmPassword" name="password" placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>" title="" />
                   </div>
                 </div>
               </div>

@@ -232,7 +232,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     <td style="width: 30%;">
                         <input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
                             class="form-control daterange"
-                            placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
+                            placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
                             style="width:100%;background:#fff;" />
                     </td>
                     <th style="width: 20%;" scope="col">
@@ -241,7 +241,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     <td style="width: 30%;">
                         <input type="text" id="sampleReceivedAtLab" name="sampleReceivedAtLab"
                             class="form-control daterange"
-                            placeholder="<?php echo _translate('Select Received at Lab Date'); ?>" readonly
+                            placeholder="<?php echo _htmlTranslate('Select Received at Lab Date'); ?>" readonly
                             style="width:100%;background:#fff;" />
                     </td>
                 </tr>
@@ -251,7 +251,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     </th>
                     <td style="width: 30%;">
                         <input type="text" id="lastModifiedDateTime" name="lastModifiedDateTime"
-                            class="form-control daterange" placeholder="<?php echo _translate('Last Modified'); ?>"
+                            class="form-control daterange" placeholder="<?php echo _htmlTranslate('Last Modified'); ?>"
                             readonly style="width:100%;background:#fff;" />
                     </td>
                     <th style="width: 20%;" scope="col">
@@ -350,7 +350,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                     <div class="col-lg-7" style="margin-left:3%;">
                                         <input type="text" readonly="readonly" class="form-control isRequired"
                                             id="batchCode" name="batchCode"
-                                            placeholder="<?php echo _translate('Batch Code'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Batch Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter batch code'); ?>"
                                             value="<?= _sanitizeOutput($batchCode); ?>"
                                             onblur='checkNameValidation("batch_details","batch_code",this,null,"<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>",null)' />
@@ -375,7 +375,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                         <div class="col-lg-7" style="margin-left:3%;">
                                             <input type="text" name="labAssignedBatchCode" id="labAssignedBatchCode"
                                                 class="form-control"
-                                                placeholder="<?php echo _translate('Enter Lab Assigned Batch Code'); ?>" />
+                                                placeholder="<?php echo _htmlTranslate('Enter Lab Assigned Batch Code'); ?>" />
                                         </div>
                                     </div>
                                 <?php } ?>

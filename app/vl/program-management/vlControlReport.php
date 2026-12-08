@@ -54,7 +54,7 @@ $sResult = $db->rawQuery($sQuery);
               <td><strong>
                   <?php echo _translate("Sample Tested Date"); ?>&nbsp;
                 </strong><span class="mandatory">*</span></td>
-              <td><input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly style="width:220px;background:#fff;" />
+              <td><input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly style="width:220px;background:#fff;" />
               </td>
               <td><strong>
                   <?php echo _translate("Control Type"); ?>&nbsp;

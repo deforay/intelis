@@ -49,7 +49,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testFailureReason"
                                             name="testFailureReason"
-                                            placeholder="<?php echo _translate('Test Failure Reason'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Test Failure Reason'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test failure reason'); ?>"
                                             onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason']); ?>" />
@@ -66,7 +66,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testFailureReasonCode"
                                             name="testFailureReasonCode"
-                                            placeholder="<?php echo _translate('Test Failure Reason Code'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Test Failure Reason Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test failure reason code'); ?>"
                                             onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason_code',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason_code']); ?>" />

@@ -35,7 +35,7 @@ require_once APPLICATION_PATH . '/header.php';
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control isRequired" id="sampleName" name="sampleName"
-                      placeholder="<?php echo _translate('Sample Name'); ?>"
+                      placeholder="<?php echo _htmlTranslate('Sample Name'); ?>"
                       title="<?php echo _htmlTranslate('Enter Sample name'); ?>"
                       onblur='checkNameValidation("r_hepatitis_sample_type","sample_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
                   </div>
@@ -48,7 +48,7 @@ require_once APPLICATION_PATH . '/header.php';
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <select class="form-control isRequired" id="sampleStatus" name="sampleStatus"
-                      placeholder="<?php echo _translate('Sample Status'); ?>"
+                      placeholder="<?php echo _htmlTranslate('Sample Status'); ?>"
                       title="<?php echo _htmlTranslate('Enter Sample Status'); ?>">
                       <option value="active"><?php echo _translate("Active"); ?></option>
                       <option value="inactive"><?php echo _translate("Inactive"); ?></option>

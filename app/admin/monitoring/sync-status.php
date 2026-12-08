@@ -632,7 +632,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                     <div class="form-group command-params resend-results-params resend-requests-params">
                         <label for="queueCommandDays"><?= _translate('Resend data from last N days'); ?></label>
                         <input type="number" class="form-control" id="queueCommandDays" min="1" max="3650"
-                            placeholder="<?= _translate('e.g. 45'); ?>">
+                            placeholder="<?= _htmlTranslate('e.g. 45'); ?>">
                         <small class="text-muted"><?= _translate('Leave blank to send only unsynced records.'); ?></small>
                     </div>
                     <div class="form-group command-params resend-results-params">

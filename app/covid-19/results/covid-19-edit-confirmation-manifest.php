@@ -101,7 +101,7 @@ $result = $db->rawQuery($query, [$id]);
                       class="mandatory">*</span></label>
                   <div class="col-lg-7" style="margin-left:3%;">
                     <input type="text" class="form-control isRequired" id="manifestCode" name="manifestCode"
-                      placeholder="Manifest Code" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
+                      placeholder="<?= _htmlTranslate("Manifest Code"); ?>" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
                       value="<?php echo strtoupper((string) $pResult['manifest_code']); ?>" />
                   </div>
                 </div>

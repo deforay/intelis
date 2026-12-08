@@ -112,7 +112,7 @@ $statusLabels = [
                                 <label for="daterange"><?= _translate("Manifest Date"); ?></label>
                                 <input type="text" class="form-control" id="daterange" readonly
                                     style="background-color:#fff;cursor:pointer;"
-                                    placeholder="<?= _translate('Last 6 months', 'html'); ?>"
+                                    placeholder="<?= _htmlTranslate('Last 6 months'); ?>"
                                     title="<?= _htmlTranslate('Choose the date range the manifests were created in'); ?>">
                             </div>
                         </div>

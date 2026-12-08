@@ -383,7 +383,7 @@ $dateRange = $_GET['dateRange'] ?? '';
                 <div class="form-group">
                     <label><?= _translate('Comments'); ?>:</label>
                     <textarea id="actionComments" class="form-control" rows="4"
-                        placeholder="<?= _translate('Enter your comments or notes...'); ?>"></textarea>
+                        placeholder="<?= _htmlTranslate('Enter your comments or notes...'); ?>"></textarea>
                 </div>
             </div>
             <div class="modal-footer">

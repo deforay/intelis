@@ -82,7 +82,7 @@ $lastUrl2 = '';
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
 									style="width:220px;background:#fff;" value="<?= _escapeRequestValue($collectionDate); ?>" />
 							</td>
 							<td>&nbsp;<strong>

@@ -104,7 +104,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td colspan="5">
                                                 <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                    placeholder="Sample ID"
+                                                    placeholder="<?= _htmlTranslate("Sample ID"); ?>"
                                                     title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:30%;" onchange="" />
                                             </td>
@@ -194,7 +194,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                 <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired" id="firstName"
-                                                name="firstName" placeholder="First Name"
+                                                name="firstName" placeholder="<?= _htmlTranslate("First Name"); ?>"
                                                 title="<?= _htmlTranslate("Enter the patient's first name"); ?>" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                         </td>
@@ -202,7 +202,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="lastName" name="lastName"
-                                                placeholder="Last name" title="<?= _htmlTranslate("Enter patient last name"); ?>"
+                                                placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter patient last name"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                         </td>
@@ -212,7 +212,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                 <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired patientId" id="patientId"
-                                                name="patientId" placeholder="Patient Identification"
+                                                name="patientId" placeholder="<?= _htmlTranslate("Patient ID"); ?>"
                                                 title="<?= _htmlTranslate("Enter Patient ID"); ?>" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                         </td>
@@ -220,7 +220,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             </label></th>
                                         <td>
                                             <input type="text" class="form-control isRequired" id="dob" name="dob"
-                                                placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
+                                                placeholder="<?= _htmlTranslate("Date of Birth"); ?>" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
                                                 style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
                                         </td>
@@ -230,7 +230,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td><input type="number" max="150" maxlength="3"
                                                 oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                                 class="form-control " id="patientAge" name="patientAge"
-                                                placeholder="Patient Age (in years)" title="Patient Age"
+                                                placeholder="<?= _htmlTranslate("Patient age (years)"); ?>" title="Patient Age"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_age']); ?>" /></td>
                                         <th scope="row"><label for="patientGender">Sex <span class="mandatory">*</span>
@@ -249,13 +249,13 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                     <tr>
                                         <th scope="row">Phone number</th>
                                         <td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
-                                                name="patientPhoneNumber" placeholder="Patient Phone Number"
+                                                name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Patient Phone Number"); ?>"
                                                 title="Patient Phone Number" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_phone_number']); ?>" /></td>
 
                                         <th scope="row">Patient address</th>
                                         <td><textarea class="form-control " id="patientAddress" name="patientAddress"
-                                                placeholder="Patient Address" title="Patient Address"
+                                                placeholder="<?= _htmlTranslate("Patient Address"); ?>" title="Patient Address"
                                                 style="width:100%;"
                                                 onchange=""><?php echo $covid19Info['patient_address']; ?></textarea>
                                         </td>
@@ -264,14 +264,14 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <th scope="row">Patient Province</th>
                                         <td><input type="text" value="<?= _escapeRequestValue($covid19Info['patient_province']); ?>"
                                                 class="form-control " id="patientProvince" name="patientProvince"
-                                                placeholder="Patient Province" title="<?= _htmlTranslate("Enter the patient's province"); ?>"
+                                                placeholder="<?= _htmlTranslate("Patient Province"); ?>" title="<?= _htmlTranslate("Enter the patient's province"); ?>"
                                                 style="width:100%;" /></td>
 
                                         <th scope="row">Patient District</th>
                                         <td><input class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_district']); ?>"
                                                 id="patientDistrict" name="patientDistrict"
-                                                placeholder="Patient District" title="<?= _htmlTranslate("Enter the patient's district"); ?>"
+                                                placeholder="<?= _htmlTranslate("Patient's district"); ?>" title="<?= _htmlTranslate("Enter the patient's district"); ?>"
                                                 style="width:100%;"></td>
                                     </tr>
                                     <tr>
@@ -279,7 +279,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td><input type="text" class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_nationality']); ?>"
                                                 id="patientNationality" name="patientNationality"
-                                                placeholder="Country of Residence" title="<?= _htmlTranslate("Enter the transit location"); ?>"
+                                                placeholder="<?= _htmlTranslate("Country of residence"); ?>" title="<?= _htmlTranslate("Enter the transit location"); ?>"
                                                 style="width:100%;" /></td>
 
                                         <th scope="row"></th>
@@ -294,13 +294,13 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <th scope="row">Airline</th>
                                         <td><input type="text" class="form-control "
                                                 value="<?= _escapeRequestValue($covid19Info['flight_airline']); ?>" id="airline"
-                                                name="airline" placeholder="Airline" title="<?= _htmlTranslate("Enter the airline"); ?>"
+                                                name="airline" placeholder="<?= _htmlTranslate("Airline"); ?>" title="<?= _htmlTranslate("Enter the airline"); ?>"
                                                 style="width:100%;" /></td>
 
                                         <th scope="row">Seat Number</th>
                                         <td><input type="text" class="form-control "
                                                 value="<?= _escapeRequestValue($covid19Info['flight_seat_no']); ?>" id="seatNo"
-                                                name="seatNo" placeholder="Seat Number"
+                                                name="seatNo" placeholder="<?= _htmlTranslate("Seat number"); ?>"
                                                 title="<?= _htmlTranslate("Enter the seat number"); ?>" style="width:100%;" /></td>
                                     </tr>
                                     <tr>
@@ -308,7 +308,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td><input type="text" class="form-control dateTime"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime']); ?>"
                                                 id="arrivalDateTime" name="arrivalDateTime"
-                                                placeholder="Arrival Date and Time"
+                                                placeholder="<?= _htmlTranslate("Arrival date and time"); ?>"
                                                 title="<?= _htmlTranslate("Enter the arrival date and time"); ?>" style="width:100%;" />
                                         </td>
 
@@ -316,7 +316,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td><input type="text" class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['flight_airport_of_departure']); ?>"
                                                 id="airportOfDeparture" name="airportOfDeparture"
-                                                placeholder="Airport of Departure"
+                                                placeholder="<?= _htmlTranslate("Departure airport"); ?>"
                                                 title="<?= _htmlTranslate("Enter the departure airport"); ?>" style="width:100%;" />
                                         </td>
                                     </tr>
@@ -324,12 +324,12 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <th scope="row">Transit</th>
                                         <td><input type="text" class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['flight_transit']); ?>" id="transit"
-                                                name="transit" placeholder="Transit" title="<?= _htmlTranslate("Enter the transit location"); ?>"
+                                                name="transit" placeholder="<?= _htmlTranslate("Transit"); ?>" title="<?= _htmlTranslate("Enter the transit location"); ?>"
                                                 style="width:100%;" /></td>
                                         <th scope="row">Reason of Visit (if applicable)</th>
                                         <td><input type="text" class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['reason_of_visit']); ?>"
-                                                id="reasonOfVisit" name="reasonOfVisit" placeholder="Reason of Visit"
+                                                id="reasonOfVisit" name="reasonOfVisit" placeholder="<?= _htmlTranslate("Reason of Visit"); ?>"
                                                 title="<?= _htmlTranslate("Enter the reason for the visit"); ?>" style="width:100%;" /></td>
 
                                     </tr>
@@ -345,14 +345,14 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td style="width:35% !important;">
                                             <input class="form-control date isRequired" type="text"
                                                 name="dateOfSymptomOnset" id="dateOfSymptomOnset"
-                                                placeholder="Symptom Onset Date"
+                                                placeholder="<?= _htmlTranslate("Date of symptom onset"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['date_of_symptom_onset']); ?> " />
                                         </td>
                                         <th scope="row" style="width:15% !important">Date of Initial Consultation</th>
                                         <td style="width:35% !important;">
                                             <input class="form-control date" type="text"
                                                 name="dateOfInitialConsultation" id="dateOfInitialConsultation"
-                                                placeholder="Date of Initial Consultation"
+                                                placeholder="<?= _htmlTranslate("Date of Initial Consultation"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['date_of_initial_consultation']); ?> " />
                                         </td>
                                     </tr>
@@ -362,7 +362,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td style="width:35% !important;">
                                             <input class="form-control isRequired" type="number"
                                                 value="<?= _escapeRequestValue($covid19Info['fever_temp']); ?>" name="feverTemp"
-                                                id="feverTemp" placeholder="Fever/Temperature (in &deg;Celcius)" />
+                                                id="feverTemp" placeholder="<?= _htmlTranslate("Fever/temperature (°C)"); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"></th>
                                         <td style="width:35% !important;"></td>
@@ -449,7 +449,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <input class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_occupation']); ?>" type="text"
                                                 name="patientOccupation" id="patientOccupation"
-                                                placeholder="Patient's Occupation" />
+                                                placeholder="<?= _htmlTranslate("Patient's occupation"); ?>" />
                                         </td>
                                         <th scope="row"></th>
                                         <td></td>
@@ -503,7 +503,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td style="width:35% !important;">
                                             <input class="form-control isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
-                                                placeholder="Sample Collection Date"
+                                                placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
                                                 value="<?= _escapeRequestValue($covid19Info['sample_collection_date']); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
@@ -540,7 +540,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td>
                                                 <input type="text" class="form-control" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                     onchange="" style="width:100%;" />
@@ -590,7 +590,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['rejection_on']); ?>"
                                                     class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
-                                                    placeholder="Select Rejection Date"
+                                                    placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>"
                                                     title="<?= _htmlTranslate("Select the Rejection Date"); ?>" /></td>
                                             <td></td>
                                             <td></td>
@@ -619,14 +619,14 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                     <td><input type="text" value="<?= _escapeRequestValue($rows['test_name']); ?>"
                                                                             name="testName[]" id="testName<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input"
-                                                                            placeholder="Test name"
+                                                                            placeholder="<?= _htmlTranslate("Test name"); ?>"
                                                                             title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td><input type="text"
                                                                             value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime"
-                                                                            placeholder="Tested on"
+                                                                            placeholder="<?= _htmlTranslate("Tested on"); ?>"
                                                                             title="<?= sprintf(_htmlTranslate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td><select
@@ -657,11 +657,11 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                 <td class="text-center">1</td>
                                                                 <td><input type="text" name="testName[]" id="testName1"
                                                                         class="form-control test-name-table-input"
-                                                                        placeholder="Test name"
+                                                                        placeholder="<?= _htmlTranslate("Test name"); ?>"
                                                                         title="<?= _htmlTranslate("Enter the test name for row 1"); ?>" /></td>
                                                                 <td><input type="text" name="testDate[]" id="testDate1"
                                                                         class="form-control test-name-table-input dateTime"
-                                                                        placeholder="Tested on"
+                                                                        placeholder="<?= _htmlTranslate("Tested on"); ?>"
                                                                         title="<?= _htmlTranslate("Enter the test date for row 1"); ?>" /></td>
                                                                 <td><select
                                                                         class="form-control test-result test-name-table-input"
@@ -711,7 +711,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td><input type="text"
                                                     value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
-                                                    class="dateTime disabled-field form-control" placeholder="Reviewed on"
+                                                    class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>"
                                                     title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
                                             <th scope="row">Reviewed By</th>
                                             <td>
@@ -726,7 +726,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td><input type="text"
                                                     value="<?= _escapeRequestValue($covid19Info['result_approved_datetime']); ?>"
                                                     name="approvedOn" id="approvedOn"
-                                                    class="dateTime disabled-field form-control" placeholder="Approved on"
+                                                    class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>"
                                                     title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
                                             <th scope="row">Approved By</th>
                                             <td>
@@ -739,7 +739,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <tr class="change-reason" style="display: none;">
                                             <th scope="row">Reason for Changing <span class="mandatory">*</span></th>
                                             <td colspan="3"><textarea name="reasonForChanging" id="reasonForChanging"
-                                                    class="form-control" placeholder="Enter the reason for changing"
+                                                    class="form-control" placeholder="<?= _htmlTranslate("Enter the reason for changing"); ?>"
                                                     title="<?= _htmlTranslate("Enter the reason for changing"); ?>"></textarea></td>
                                         </tr>
                                         <tr>
@@ -769,7 +769,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td><input type="text" <?php echo $disabled; ?>
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['authorized_on']); ?>"
                                                     name="authorizedOn" id="authorizedOn"
-                                                    class="disabled-field form-control date" placeholder="Authorized on"
+                                                    class="disabled-field form-control date" placeholder="<?= _htmlTranslate("Authorized on"); ?>"
                                                     title="<?= _htmlTranslate("Select the Authorized On"); ?>" /></td>
                                             <th scope="row"></th>
                                             <td></td>
@@ -777,7 +777,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <!-- <tr>
                                             <td style="width:25%;"><label for="">Sample Test Date </label></td>
                                             <td style="width:25%;">
-                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_tested_datetime']) ?>" style="width:100%;" />
+                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_tested_datetime']) ?>" style="width:100%;" />
                                             </td>
 
 
@@ -1015,8 +1015,8 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         f.setAttribute("style", "vertical-align:middle");
 
         b.innerHTML = tableRowId;
-        c.innerHTML = '<input type="text" name="testName[]" id="testName' + tableRowId + '" class="form-control test-name-table-input" placeholder="Test name" title="Enter the test name for row ' + tableRowId + '"/>';
-        d.innerHTML = '<input type="text" name="testDate[]" id="testDate' + tableRowId + '" class="form-control test-name-table-input dateTime" placeholder="Tested on"  title="Enter the test date for row ' + tableRowId + '"/>';
+        c.innerHTML = '<input type="text" name="testName[]" id="testName' + tableRowId + '" class="form-control test-name-table-input" placeholder="<?= _jsTranslate("Test name"); ?>" title="Enter the test name for row ' + tableRowId + '"/>';
+        d.innerHTML = '<input type="text" name="testDate[]" id="testDate' + tableRowId + '" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate("Tested on"); ?>"  title="Enter the test date for row ' + tableRowId + '"/>';
         e.innerHTML = '<select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult' + tableRowId + '" title="Select the result for row ' + tableRowId + '"><option value=""> -- Select -- </option><?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?> <option value="<?= _jsStringEscape(_escapeRequestValue($c19ResultKey)); ?>"> <?php echo _jsStringEscape($c19ResultValue); ?> </option> <?php } ?> </select>';
         f.innerHTML = '<a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;<a class="btn btn-xs btn-default test-name-table" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
         $(a).fadeIn(800);

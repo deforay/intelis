@@ -589,7 +589,7 @@ $jsResponse = JsonUtility::encodeUtf8Json($res['decoded']);
                     <?php endif; ?>
                 </div>
                 <div class="toolbar-group">
-                    <input type="text" class="search-box" placeholder="Search…" id="search-input"
+                    <input type="text" class="search-box" placeholder="<?= _htmlTranslate("Search…"); ?>" id="search-input"
                         oninput="searchJSON(this.value)">
                     <button class="toolbar-btn" onclick="expandAll()"><i class="fa fa-plus-square-o"></i> Expand</button>
                     <button class="toolbar-btn" onclick="collapseAll()"><i class="fa fa-minus-square-o"></i>

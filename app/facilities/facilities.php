@@ -102,7 +102,7 @@ $state = $geolocationService->getProvinces("yes");
                   <td>
                     <select id="testType" name="testType" onchange="return checkFacilityType();"
                       class="form-control select2-element"
-                      placeholder="<?php echo _translate('Please select the Test types'); ?>">
+                      placeholder="<?php echo _htmlTranslate('Test types'); ?>">
                       <option value=""><?= _translate("-- Choose Test Type --"); ?> </option>
                       <?php if ($activeTests !== [] && in_array('vl', $activeTests)) { ?>
                         <option <?php echo (isset($_POST['testType']) && $_POST['testType'] == 'vl') ? "selected='selected'" : ""; ?> value="vl"><?php echo _translate("Viral Load"); ?></option>

@@ -80,7 +80,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control isRequired" id="facilityName" name="facilityName"
-                      placeholder="Facility Name" title="<?= _htmlTranslate("Enter facility name"); ?>" />
+                      placeholder="<?= _htmlTranslate("Facility Name"); ?>" title="<?= _htmlTranslate("Enter facility name"); ?>" />
                   </div>
                 </div>
               </div>
@@ -89,7 +89,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="facilityCode" class="col-lg-4 control-label">Facility Code</label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control" id="facilityCode" name="facilityCode"
-                      placeholder="Facility Code" title="<?= _htmlTranslate("Enter facility code"); ?>"
+                      placeholder="<?= _htmlTranslate("Facility Code"); ?>" title="<?= _htmlTranslate("Enter facility code"); ?>"
                       onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                   </div>
                 </div>
@@ -101,7 +101,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="otherId" class="col-lg-4 control-label">Other ID </label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control" id="otherId" name="otherId" placeholder="Other ID" />
+                    <input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?= _htmlTranslate("Other ID"); ?>" />
                   </div>
                 </div>
               </div>
@@ -135,7 +135,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="email" class="col-lg-4 control-label">Email </label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isEmail" id="email" name="email" placeholder="Email" />
+                    <input type="text" class="form-control isEmail" id="email" name="email" placeholder="<?= _htmlTranslate("Email"); ?>" />
                   </div>
                 </div>
               </div>
@@ -148,7 +148,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="contactPerson" class="col-lg-4 control-label">Contact Person</label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control" id="contactPerson" name="contactPerson"
-                      placeholder="Contact Person" />
+                      placeholder="<?= _htmlTranslate("Contact Person"); ?>" />
                   </div>
                 </div>
               </div>
@@ -157,7 +157,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="phoneNo" class="col-lg-4 control-label">Phone Number</label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo"
-                      placeholder="Phone Number" />
+                      placeholder="<?= _htmlTranslate("Phone Number"); ?>" />
                   </div>
                 </div>
               </div>
@@ -187,7 +187,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="state" class="col-lg-4 control-label">District</label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control" id="district" name="district" placeholder="District" />
+                    <input type="text" class="form-control" id="district" name="district" placeholder="<?= _htmlTranslate("District"); ?>" />
                   </div>
                 </div>
               </div>
@@ -198,7 +198,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="hubName" class="col-lg-4 control-label">Linked Hub Name (If Applicable)</label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control" id="hubName" name="hubName" placeholder="Hub Name"
+                    <input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?= _htmlTranslate("Hub Name"); ?>"
                       title="<?= _htmlTranslate("Enter hub name"); ?>" />
                   </div>
                 </div>
@@ -207,7 +207,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="address" class="col-lg-4 control-label">Address</label>
                   <div class="col-lg-7">
-                    <textarea class="form-control" name="address" id="address" placeholder="Address"></textarea>
+                    <textarea class="form-control" name="address" id="address" placeholder="<?= _htmlTranslate("Address"); ?>"></textarea>
                   </div>
                 </div>
               </div>
@@ -217,7 +217,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                 <div class="form-group">
                   <label for="country" class="col-lg-4 control-label">Country</label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control" id="country" name="country" placeholder="Country" />
+                    <input type="text" class="form-control" id="country" name="country" placeholder="<?= _htmlTranslate("Country"); ?>" />
                   </div>
                 </div>
               </div>

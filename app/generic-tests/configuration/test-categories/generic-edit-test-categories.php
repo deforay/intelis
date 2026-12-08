@@ -49,7 +49,7 @@ $testCategoryInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testCategory"
                                             name="testCategory"
-                                            placeholder="<?php echo _translate('Test Categories'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Test Categories'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test category'); ?>"
                                             onblur="checkNameValidation('r_generic_test_categories','test_category_name',this,'<?= _jsStringEscape("test_category_id##" . $testCategoryInfo[0]['test_category_id']); ?>','<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>',null)"
                                             value="<?= _escapeRequestValue($testCategoryInfo[0]['test_category_name']); ?>" />

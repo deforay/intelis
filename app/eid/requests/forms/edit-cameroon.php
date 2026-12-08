@@ -108,7 +108,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <td>
                                                 <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                    placeholder="<?= _translate('Sample ID'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Sample ID'); ?>"
                                                     title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
@@ -157,7 +157,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <label for="facilityCode"><?= _translate('Facility Code'); ?> </label><br>
                                             <input type="text" class="form-control" style="width:100%;"
                                                 name="facilityCode" id="facilityCode"
-                                                placeholder="<?= _translate('Clinic/Health Center Code'); ?>"
+                                                placeholder="<?= _htmlTranslate('Clinic/Health Center Code'); ?>"
                                                 title="<?= _htmlTranslate('Enter clinic/health center code'); ?>"
                                                 value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>">
                                         </td>
@@ -217,7 +217,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                     <h3 class="box-title"><?= _translate("CHILD'S IDENTIFICATION"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="childIdNo" id="childIdNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Child Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Child Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -249,7 +249,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired patientId" id="childId"
                                                 name="childId"
-                                                placeholder="<?= _translate('Infant Identification (Patient)'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant Identification (Patient)'); ?>"
                                                 title="<?= _htmlTranslate('Enter Exposed Infant Identification'); ?>"
                                                 style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>"
                                                 onchange="" />
@@ -258,7 +258,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 for="childName"><?= _translate('Infant name'); ?> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="childName" name="childName"
-                                                placeholder="<?= _translate('Infant name'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant name'); ?>"
                                                 title="<?= _htmlTranslate('Enter Infant Name'); ?>"
                                                 style="width:100%;"
                                                 value="<?= htmlspecialchars((string) $eidInfo['child_name']); ?>"
@@ -270,7 +270,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     class="mandatory">*</span> </label></th>
                                         <td>
                                             <input type="text" class="form-control date" id="childDob" name="childDob"
-                                                placeholder="<?= _translate('Date of birth'); ?>"
+                                                placeholder="<?= _htmlTranslate('Date of birth'); ?>"
                                                 title="<?= _htmlTranslate('Enter Date of birth'); ?>"
                                                 style="width:100%;"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_dob']) ?>"
@@ -287,7 +287,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td><input type="number" max=24 maxlength="2"
                                                 oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                                 class="form-control " id="childAge" name="childAge"
-                                                placeholder="<?= _translate('Age'); ?>"
+                                                placeholder="<?= _htmlTranslate('Age'); ?>"
                                                 title="<?= _htmlTranslate('Age'); ?>" style="width:100%;" onchange=""
                                                 value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" <?php if ($ageInfo === "ageUnreported") {
                                                        echo "readonly";
@@ -310,7 +310,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <th scope="row"><?= _translate('Universal Health Coverage'); ?></th>
                                         <td><input type="text" name="healthInsuranceCode" id="healthInsuranceCode"
                                                 class="form-control" value="<?= _escapeRequestValue($eidInfo['health_insurance_code']); ?>"
-                                                placeholder="<?= _translate('Enter Universal Health Coverage'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>"
                                                 title="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>"
                                                 maxlength="32" /></td>
 
@@ -319,7 +319,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <th scope="row"><?= _translate('Weight of the day'); ?></th>
                                         <td><input type="text" class="form-control forceNumeric" id="childWeight"
                                                 name="childWeight"
-                                                placeholder="<?= _translate('Infant weight of the day in Kg'); ?>"
+                                                placeholder="<?= _htmlTranslate('Infant weight of the day in Kg'); ?>"
                                                 title="<?= _htmlTranslate('Infant weight of the day'); ?>"
                                                 style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_weight']); ?>" /></td>
 
@@ -327,7 +327,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td><input type="text" class="form-control phone-number"
                                                 id="caretakerPhoneNumber" name="caretakerPhoneNumber"
                                                 maxlength="<?= $maxPhoneLength; ?>"
-                                                placeholder="<?= _translate('Caretaker Phone Number'); ?>"
+                                                placeholder="<?= _htmlTranslate('Caretaker Phone Number'); ?>"
                                                 title="Caretaker Phone Number" style="width:100%;"
                                                 value="<?= htmlspecialchars((string) $eidInfo['caretaker_phone_number']); ?>"
                                                 onchange="" /></td>
@@ -338,7 +338,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <th scope="row"><?= _translate('Infant caretaker address'); ?></th>
                                         <td><textarea class="form-control " id="caretakerAddress"
                                                 name="caretakerAddress"
-                                                placeholder="<?= _translate('Caretaker Address'); ?>"
+                                                placeholder="<?= _htmlTranslate('Caretaker Address'); ?>"
                                                 title="<?= _htmlTranslate('Caretaker Address'); ?>" style="width:100%;"
                                                 onchange=""><?= htmlspecialchars((string) $eidInfo['caretaker_address']); ?></textarea>
                                         </td>
@@ -362,7 +362,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 id="childProphylacticArvOther"
                                                 value="<?= _escapeRequestValue($eidInfo['child_prophylactic_arv_other']); ?>"
                                                 class="form-control"
-                                                placeholder="<?= _translate('Enter the other prophylactic ARV given'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter the other prophylactic ARV given'); ?>"
                                                 title="<?= _htmlTranslate('Enter the other prophylactic ARV given'); ?>"
                                                 style="display:none;" />
                                         </td>
@@ -373,7 +373,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input type="text" class="form-control date"
                                                 name="childTreatmentInitiationDate" id="childTreatmentInitiationDate"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_treatment_initiation_date']); ?>"
-                                                placeholder="<?= _translate('Enter date of initiation'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Enter date of initiation'); ?>" />
                                         </td>
 
                                     </tr>
@@ -384,7 +384,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                     <h3 class="box-title"><?= _translate("MOTHER'S INFORMATION"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Mother Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -399,7 +399,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 for="mothersName"><?= _translate('Mother name'); ?> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="mothersName" name="mothersName"
-                                                placeholder="<?= _translate('Mother name'); ?>"
+                                                placeholder="<?= _htmlTranslate('Mother name'); ?>"
                                                 title="<?= _htmlTranslate('Enter Infant Name'); ?>"
                                                 style="width:100%;" onchange=""
                                                 value="<?= _escapeRequestValue($eidInfo['mother_name']); ?>" />
@@ -408,7 +408,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     class="mandatory">*</span> </label></th>
                                         <td>
                                             <input type="text" class="form-control isRequired" id="mothersDob"
-                                                name="mothersDob" placeholder="<?= _translate('Date of birth'); ?>"
+                                                name="mothersDob" placeholder="<?= _htmlTranslate('Date of birth'); ?>"
                                                 title="<?= _htmlTranslate('Enter Date of birth'); ?>"
                                                 style="width:100%;" onchange="calculateAgeInMonths();"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_dob']); ?>" />
@@ -421,7 +421,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input class="form-control" type="text" name="nextAppointmentDate"
                                                 id="nextAppointmentDate"
-                                                placeholder="<?= _translate('Please enter date of next appointment'); ?>"
+                                                placeholder="<?= _htmlTranslate('Date of next appointment'); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['next_appointment_date']); ?>" />
                                         </td>
                                         <th scope="row" style="width:18% !important">
@@ -445,7 +445,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input class="form-control forceNumeric" type="text"
                                                 value="<?= _escapeRequestValue($eidInfo['no_of_exposed_children']); ?>"
                                                 name="noOfExposedChildren" id="noOfExposedChildren"
-                                                placeholder="<?= _translate('Please enter number of exposed children'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Number of exposed children'); ?>" />
                                         </td>
                                         <th scope="row" style="width:18% !important">
                                             <?= _translate('Number of infected children'); ?>
@@ -455,7 +455,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                 name="noOfInfectedChildren"
                                                 value="<?= _escapeRequestValue($eidInfo['no_of_infected_children']); ?>"
                                                 id="noOfInfectedChildren"
-                                                placeholder="<?= _translate('Please enter number of infected children'); ?>" />
+                                                placeholder="<?= _htmlTranslate('Number of infected children'); ?>" />
                                         </td>
                                     </tr>
 
@@ -481,7 +481,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input type="text" class="form-control date"
                                                 name="motherTreatmentInitiationDate" id="motherTreatmentInitiationDate"
-                                                placeholder="<?= _translate('Enter date of initiation'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter date of initiation'); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_treatment_initiation_date']); ?>" />
                                         </td>
                                     </tr>
@@ -490,7 +490,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input type="text" class="form-control date" name="motherHivTestDate"
                                                 id="motherHivTestDate"
-                                                placeholder="<?= _translate("Enter date of Mother's Hiv Test"); ?>"
+                                                placeholder="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>"
                                                 title="<?= _htmlTranslate("Enter date of Mother's Hiv Test"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['mother_hiv_test_date']); ?>" />
                                         </td>
@@ -524,7 +524,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td style="width:30% !important">
                                             <input type="text" class="form-control date" name="dateOfWeaning"
                                                 id="dateOfWeaning" title="<?= _htmlTranslate('Enter date of weaning'); ?>"
-                                                placeholder="<?= _translate('Enter date of weaning'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter date of weaning'); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['date_of_weaning']); ?>" />
                                         </td>
                                     </tr>
@@ -572,7 +572,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input type="text" class="form-control date" name="childStartedCotrimDate"
                                                 id="childStartedCotrimDate"
                                                 title="<?= _htmlTranslate('Enter date of Initiation'); ?>"
-                                                placeholder="<?= _translate('Enter date of Initiation'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter date of Initiation'); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_started_cotrim_date']); ?>" />
 
                                         </td>
@@ -595,7 +595,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input type="text" class="form-control date" name="childStartedArtDate"
                                                 id="childStartedArtDate"
                                                 title="<?= _htmlTranslate('Enter date of Initiation'); ?>"
-                                                placeholder="<?= _translate('Enter date of Initiation'); ?>"
+                                                placeholder="<?= _htmlTranslate('Enter date of Initiation'); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_started_art_date']); ?>" />
 
                                         </td>
@@ -616,7 +616,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input type="number" class="form-control"
                                                 style="max-width:200px;display:inline;"
-                                                placeholder="<?= _translate('Age (months) breastfeeding stopped'); ?>"
+                                                placeholder="<?= _htmlTranslate('Age (months) breastfeeding stopped'); ?>"
                                                 type="text" name="ageBreastfeedingStopped" id="ageBreastfeedingStopped"
                                                 value="<?= _escapeRequestValue($eidInfo['age_breastfeeding_stopped_in_months']); ?>" />
                                         </td>
@@ -665,15 +665,15 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['pcr_1_test_date']); ?>"
                                                 class="form-control date" type="text" name="pcr1TestDate"
-                                                id="pcr1TestDate" placeholder="<?= _translate('Test date'); ?>" /><br>
+                                                id="pcr1TestDate" placeholder="<?= _htmlTranslate('Test date'); ?>" /><br>
                                             <input
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['pcr_2_test_date']); ?>"
                                                 class="form-control date" type="text" name="pcr2TestDate"
-                                                id="pcr2TestDate" placeholder="<?= _translate('Test date'); ?>" /><br>
+                                                id="pcr2TestDate" placeholder="<?= _htmlTranslate('Test date'); ?>" /><br>
                                             <input
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['pcr_3_test_date']); ?>"
                                                 class="form-control date" type="text" name="pcr3TestDate"
-                                                id="pcr3TestDate" placeholder="<?= _translate('Test date'); ?>" />
+                                                id="pcr3TestDate" placeholder="<?= _htmlTranslate('Test date'); ?>" />
                                         </td>
                                         <td>
                                             <?= _translate('Results'); ?><br><br>
@@ -738,7 +738,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input type="text" name="labTestingPointOther" id="labTestingPointOther"
                                                 class="form-control"
                                                 title="<?= _htmlTranslate('Enter the other point of entry') ?>"
-                                                placeholder="<?= _translate('Enter the other point of entry') ?>"
+                                                placeholder="<?= _htmlTranslate('Enter the other point of entry') ?>"
                                                 style="display:<?php echo ($eidInfo['lab_testing_point'] == 'other') ? 'none' : '' ?>;"
                                                 value="<?= _escapeRequestValue($eidInfo['lab_testing_point_other']); ?>" />
                                         </td>
@@ -749,7 +749,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <td>
                                                 <input type="text" class="form-control" id="labAssignedCode"
                                                     name="labAssignedCode"
-                                                    placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onchange=""
                                                     style="width:100%;"
@@ -773,7 +773,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td style="width:35% !important;">
                                             <input class="form-control dateTime isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
-                                                placeholder="<?= _translate('Sample Collection Date'); ?>"
+                                                placeholder="<?= _htmlTranslate('Sample Collection Date'); ?>"
                                                 value="<?= _escapeRequestValue($eidInfo['sample_collection_date']); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
@@ -803,7 +803,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorName"
                                                 id="sampleRequestorName"
-                                                placeholder="<?= _translate('Requesting Officer'); ?>"
+                                                placeholder="<?= _htmlTranslate('Requesting Officer'); ?>"
                                                 value="<?= _escapeRequestValue($eidInfo['sample_requestor_name']); ?>" />
                                         </td>
 
@@ -814,7 +814,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <input class="form-control phone-number" type="text"
                                                 name="sampleRequestorPhone" id="sampleRequestorPhone"
                                                 maxlength="<?= $maxPhoneLength; ?>"
-                                                placeholder="<?= _translate('Requesting Officer Phone'); ?>"
+                                                placeholder="<?= _htmlTranslate('Requesting Officer Phone'); ?>"
                                                 value="<?= _escapeRequestValue($eidInfo['sample_requestor_phone']); ?>" />
                                         </td>
                                         <?php if ($general->isLISInstance()) { ?>
@@ -823,7 +823,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <td>
                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
                                                     value="<?= _escapeRequestValue($eidInfo['sample_received_at_lab_datetime']); ?>"
                                                     onchange="" style="width:100%;" />
@@ -847,7 +847,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <th><?= _translate('EID Number'); ?> </th>
                                             <td>
                                                 <input name="eidNumber" id="eidNumber" class="form-control"
-                                                    placeholder="<?= _translate('Enter EID Number'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Enter EID Number'); ?>"
                                                     title="<?= _htmlTranslate('Enter EID Number'); ?>"
                                                     value="<?= _escapeRequestValue($eidInfo['eid_number']); ?>">
                                             </td>
@@ -898,7 +898,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['rejection_on']); ?>"
                                                     class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
-                                                    placeholder="<?= _translate('Select Rejection Date'); ?>" /></td>
+                                                    placeholder="<?= _htmlTranslate('Select Rejection Date'); ?>" /></td>
 
                                         </tr>
                                         <tr>
@@ -907,7 +907,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             <td style="width:25%;">
                                                 <input type="text" class="form-control dateTime" id="sampleTestedDateTime"
                                                     name="sampleTestedDateTime"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange=""
                                                     value="<?= _escapeRequestValue($eidInfo['sample_tested_datetime']); ?>"
                                                     style="width:100%;" />
@@ -929,7 +929,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     value="<?= _escapeRequestValue($eidInfo['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
                                                     class="dateTime disabled-field form-control"
-                                                    placeholder="<?= _translate('Reviewed on'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Reviewed on'); ?>"
                                                     title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
                                             <th scope="row"><?= _translate('Reviewed By'); ?></th>
                                             <td>
@@ -946,7 +946,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>"
                                                     name="approvedOnDateTime" id="approvedOnDateTime"
                                                     class="dateTime disabled-field form-control"
-                                                    placeholder="<?= _translate('Approved on'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Approved on'); ?>"
                                                     title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
                                             <th scope="row"><?= _translate('Approved By'); ?></th>
                                             <td>
@@ -962,7 +962,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                             </th>
                                             <td class="change-reason" style="display: none;"><textarea
                                                     name="reasonForChanging" id="reasonForChanging" class="form-control"
-                                                    placeholder="<?= _translate('Enter the reason for changing'); ?>"
+                                                    placeholder="<?= _htmlTranslate('Enter the reason for changing'); ?>"
                                                     title="<?= _htmlTranslate('Enter the reason for changing'); ?>"></textarea>
                                             </td>
                                             <th scope="row"></th>

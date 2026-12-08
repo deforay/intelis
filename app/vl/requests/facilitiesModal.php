@@ -55,17 +55,17 @@ $type = $_GET['type'];
             <tr>
               <td><strong>Hub&nbsp;:</strong></td>
               <td>
-                <input type="text" id="hub" name="hub" class="form-control" placeholder="Enter Hub" style="background:#fff;" />
+                <input type="text" id="hub" name="hub" class="form-control" placeholder="<?= _htmlTranslate("Hub"); ?>" style="background:#fff;" />
               </td>
               <td>&nbsp;<strong>District/County&nbsp;:</strong></td>
               <td>
-                <input type="text" id="district" name="district" class="form-control" placeholder="Enter District/County" />
+                <input type="text" id="district" name="district" class="form-control" placeholder="<?= _htmlTranslate("Enter District/County"); ?>" />
               </td>
             </tr>
             <tr>
               <td><strong>Province/State&nbsp;:</strong></td>
               <td>
-                <input type="text" id="state" name="state" class="form-control" placeholder="Enter Province/State" style="background:#fff;" />
+                <input type="text" id="state" name="state" class="form-control" placeholder="<?= _htmlTranslate("Enter Province/State"); ?>" style="background:#fff;" />
               </td>
               <td>&nbsp;<strong>Clinic Type&nbsp;:</strong></td>
               <td>

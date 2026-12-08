@@ -268,7 +268,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="testStandardName"
 											name="testStandardName"
-											placeholder='<?php echo _translate("Test Standard Name"); ?>'
+											placeholder='<?php echo _htmlTranslate("Test Standard Name"); ?>'
 											title='<?php echo _htmlTranslate("Enter standard name"); ?>'
 											value="<?php echo $esc($prefillStandardName); ?>"
 											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name already exists. Enter a different name."); ?>',null)" />
@@ -287,7 +287,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="testGenericName"
 											name="testGenericName"
-											placeholder='<?php echo _translate("Test Generic Name"); ?>'
+											placeholder='<?php echo _htmlTranslate("Test Generic Name"); ?>'
 											title='<?php echo _htmlTranslate("Enter the test generic name"); ?>'
 											value="<?php echo $esc($prefillGenericName); ?>"
 											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This generic name already exists. Enter a different name."); ?>',null)" />
@@ -305,7 +305,7 @@ $i = 1;
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="testShortCode"
 											name="testShortCode"
-											placeholder='<?php echo _translate("Test Short Code"); ?>'
+											placeholder='<?php echo _htmlTranslate("Test Short Code"); ?>'
 											title='<?php echo _htmlTranslate("Enter short code"); ?>'
 											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This short code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillShortCode); ?>"
@@ -320,7 +320,7 @@ $i = 1;
 										class="col-lg-4 control-label"><?php echo _translate("LOINC Codes"); ?></label>
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="testLoincCode" name="testLoincCode"
-											placeholder='<?php echo _translate("Test LOINC Code"); ?>'
+											placeholder='<?php echo _htmlTranslate("Test LOINC Code"); ?>'
 											title='<?php echo _htmlTranslate("Enter test loinc code"); ?>'
 											value="<?php echo $esc($prefillLoincCode); ?>"
 											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This LOINC code already exists. Enter a different code."); ?>',null)"
@@ -482,11 +482,11 @@ $i = 1;
 <tr>
 	<td align="center" style="vertical-align:middle;text-align:left;">
 		<input type="text" name="fieldName[]" id="fieldName<?php echo $i; ?>" data-attributenumber="<?php echo $i; ?>"
-			class="form-control fieldName isRequired" placeholder="<?php echo _translate('Field Name'); ?>"
+			class="form-control fieldName isRequired" placeholder="<?php echo _htmlTranslate('Field Name'); ?>"
 			title="<?php echo _htmlTranslate('Enter field name'); ?>" onblur="checkDuplication(this, 'fieldName');"
 			value="<?php echo $esc($name); ?>" />
 		<input type="text" name="fieldCode[]" id="fieldCode<?php echo $i; ?>" data-attributenumber="<?php echo $i; ?>"
-			class="form-control input-sm fieldCode isRequired dataClass" placeholder="<?php echo _translate('Field Code'); ?>"
+			class="form-control input-sm fieldCode isRequired dataClass" placeholder="<?php echo _htmlTranslate('Field Code'); ?>"
 			title="<?php echo $readonly !== '' ? _translate('Double-click to edit the field code') : _translate('Auto-filled from the field name'); ?>"
 			onblur="checkDuplication(this, 'fieldCode');" onchange="this.value=Utilities.toSnakeCase(this.value)"
 			value="<?php echo $esc($code); ?>" <?php echo $readonly; ?>
@@ -506,7 +506,7 @@ $i = 1;
 		</select>
 		<div class="tag-input dropDown<?php echo $i; ?>" style="<?php echo $isDrop ? '' : 'display:none;'; ?>">
 			<input type="text" name="dropDown[]" id="dropDown<?php echo $i; ?>" onkeyup="showTags(event,this,'<?= _jsStringEscape($i); ?>')"
-				class="tag-input-field form-control" placeholder="<?php echo _translate('Enter options...'); ?>"
+				class="tag-input-field form-control" placeholder="<?php echo _htmlTranslate('Enter options...'); ?>"
 				title="<?php echo _htmlTranslate('Enter the options'); ?>" />
 			<input type="hidden" value="<?php echo $opts === '' ? '' : $esc($opts) . ','; ?>" id="fdropDown<?php echo $i; ?>"
 				name="fdropDown[]" class="fdropDown" />
@@ -550,14 +550,14 @@ $i = 1;
 			<option value="otherSection" <?php echo $selSec('otherSection'); ?>><?php echo _translate('Other'); ?></option>
 		</select>
 		<input type="text" name="sectionOther[]" id="sectionOther<?php echo $i; ?>" onchange="addNewSection(this.value)"
-			class="form-control auto-complete-tbx" placeholder="<?php echo _translate('Section Other'); ?>"
+			class="form-control auto-complete-tbx" placeholder="<?php echo _htmlTranslate('Section Other'); ?>"
 			title="<?php echo _htmlTranslate('Enter section other'); ?>"
 			style="<?php echo $sec === 'otherSection' ? '' : 'display:none;'; ?>"
 			value="<?php echo $sec === 'otherSection' ? $esc($secName) : ''; ?>" />
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<input type="text" name="fieldOrder[]" id="fieldOrder<?php echo $i; ?>" class="form-control forceNumeric"
-			placeholder="<?php echo _translate('Order'); ?>" title="<?php echo _htmlTranslate('Enter field order'); ?>"
+			placeholder="<?php echo _htmlTranslate('Order'); ?>" title="<?php echo _htmlTranslate('Enter field order'); ?>"
 			value="<?php echo $esc($order); ?>" />
 	</td>
 	<td align="center" style="vertical-align:middle;">
@@ -646,7 +646,7 @@ $i = 1;
 																	id="resultSubGroup<?php echo $key; ?>"
 																	value="<?php echo (isset($resultName) && !empty($resultName)) ? $esc($resultName) : 'Test Level 1'; ?>"
 																	class="form-control input-sm firstSubTest-input"
-																	placeholder="<?php echo _translate("Result / assay name, e.g. RT-PCR"); ?>"
+																	placeholder="<?php echo _htmlTranslate("Result / assay name, e.g. RT-PCR"); ?>"
 																	title="<?= _htmlTranslate("Enter the sub-test name for row"); ?> <?php echo $key; ?>" />
 															</td>
 															<td style="width:20%;">
@@ -692,19 +692,19 @@ $i = 1;
 																						value="<?php echo $esc($value); ?>"
 																						name="resultConfig[qualitative][expectedResult][<?php echo $key; ?>][<?php echo $ikey; ?>]"
 																						class="form-control qualitative-input-<?php echo $key; ?><?php echo $ikey; ?> input-sm"
-																						placeholder="Enter the expected result"
+																						placeholder="<?= _htmlTranslate("Enter the expected result"); ?>"
 																						title="<?= _htmlTranslate("Enter the expected result"); ?>" /></td>
 																				<td><input type="text"
 																						value="<?php echo $esc($resultsInnerList['resultCode'][$key][$ikey] ?? null); ?>"
 																						name="resultConfig[qualitative][resultCode][<?php echo $key; ?>][<?php echo $ikey; ?>]"
 																						class="form-control qualitative-input-<?php echo $key; ?><?php echo $ikey; ?> input-sm"
-																						placeholder="Enter the result code"
+																						placeholder="<?= _htmlTranslate("Enter the result code"); ?>"
 																						title="<?= _htmlTranslate("Enter the result code"); ?>" /></td>
 																				<td><input type="text"
 																						value="<?php echo $esc($resultsInnerList['sortOrder'][$key][$ikey] ?? null); ?>"
 																						name="resultConfig[qualitative][sortOrder][<?php echo $key; ?>][<?php echo $ikey; ?>]"
 																						class="form-control qualitative-input-<?php echo $key; ?><?php echo $ikey; ?> input-sm"
-																						placeholder="Enter the sort order"
+																						placeholder="<?= _htmlTranslate("Enter the sort order"); ?>"
 																						title="<?= _htmlTranslate("Enter the sort order"); ?>" /></td>
 																				<td style="text-align:center;"><a
 																						href="javascript:void(0);"
@@ -740,7 +740,7 @@ $i = 1;
 																	value="<?php echo $esc($resultsInnerList['high_range'][$key] ?? null); ?>"
 																	name="resultConfig[quantitative][high_range][<?php echo $key; ?>]"
 																	class="form-control quantitative-input-<?php echo $key; ?>1 input-sm"
-																	placeholder="Enter the high value"
+																	placeholder="<?= _htmlTranslate("Enter the high value"); ?>"
 																	title="<?= _htmlTranslate("Enter the high value"); ?>" />
 															</td>
 															<td>
@@ -748,7 +748,7 @@ $i = 1;
 																	value="<?php echo $esc($resultsInnerList['threshold_range'][$key] ?? null); ?>"
 																	name="resultConfig[quantitative][threshold_range][<?php echo $key; ?>]"
 																	class="form-control quantitative-input-<?php echo $key; ?>1 input-sm"
-																	placeholder="Enter the threshold value"
+																	placeholder="<?= _htmlTranslate("Enter the threshold value"); ?>"
 																	title="<?= _htmlTranslate("Enter the threshold value"); ?>" />
 															</td>
 															<td>
@@ -756,7 +756,7 @@ $i = 1;
 																	value="<?php echo $esc($resultsInnerList['low_range'][$key] ?? null); ?>"
 																	name="resultConfig[quantitative][low_range][<?php echo $key; ?>]"
 																	class="form-control quantitative-input-<?php echo $key; ?>1 input-sm"
-																	placeholder="Enter the low value"
+																	placeholder="<?= _htmlTranslate("Enter the low value"); ?>"
 																	title="<?= _htmlTranslate("Enter the low value"); ?>" />
 															</td>
 														</tr>
@@ -794,7 +794,7 @@ $i = 1;
 													<input type="text" name="resultConfig[sub_test_name][1]"
 														id="resultSubGroup1"
 														class="form-control input-sm firstSubTest-input"
-														placeholder="<?php echo _translate("Result / assay name, e.g. RT-PCR"); ?>"
+														placeholder="<?php echo _htmlTranslate("Result / assay name, e.g. RT-PCR"); ?>"
 														title="<?= _htmlTranslate("Enter the sub-test name for row 1"); ?>" />
 												</td>
 												<td style="width:20%;">
@@ -829,21 +829,21 @@ $i = 1;
 																<input type="text"
 																	name="resultConfig[qualitative][expectedResult][1][1]"
 																	class="form-control qualitative-input-11 input-sm"
-																	placeholder="Enter the expected result"
+																	placeholder="<?= _htmlTranslate("Enter the expected result"); ?>"
 																	title="<?= _htmlTranslate("Enter the expected result"); ?>" />
 															</td>
 															<td>
 																<input type="text"
 																	name="resultConfig[qualitative][resultCode][1][1]"
 																	class="form-control qualitative-input-11 input-sm"
-																	placeholder="Enter the result code"
+																	placeholder="<?= _htmlTranslate("Enter the result code"); ?>"
 																	title="<?= _htmlTranslate("Enter the result code"); ?>" />
 															</td>
 															<td>
 																<input type="text"
 																	name="resultConfig[qualitative][sortOrder][1][1]"
 																	class="form-control qualitative-input-11 input-sm"
-																	placeholder="Enter the sort order"
+																	placeholder="<?= _htmlTranslate("Enter the sort order"); ?>"
 																	title="<?= _htmlTranslate("Enter the sort order"); ?>" />
 															</td>
 															<td style="text-align:center;">
@@ -870,21 +870,21 @@ $i = 1;
 																<input type="text"
 																	name="resultConfig[quantitative][high_range][1]"
 																	class="form-control quantitative-input-11 input-sm"
-																	placeholder="Enter the high value"
+																	placeholder="<?= _htmlTranslate("Enter the high value"); ?>"
 																	title="<?= _htmlTranslate("Enter the high value"); ?>" />
 															</td>
 															<td>
 																<input type="text"
 																	name="resultConfig[quantitative][threshold_range][1]"
 																	class="form-control quantitative-input-11 input-sm"
-																	placeholder="Enter the threshold value"
+																	placeholder="<?= _htmlTranslate("Enter the threshold value"); ?>"
 																	title="<?= _htmlTranslate("Enter the threshold value"); ?>" />
 															</td>
 															<td>
 																<input type="text"
 																	name="resultConfig[quantitative][low_range][1]"
 																	class="form-control quantitative-input-11 input-sm"
-																	placeholder="Enter the low value"
+																	placeholder="<?= _htmlTranslate("Enter the low value"); ?>"
 																	title="<?= _htmlTranslate("Enter the low value"); ?>" />
 															</td>
 														</tr>
@@ -1237,13 +1237,13 @@ $i = 1;
 		$(obj).attr('disabled', true);
 		var html = '<tr align="center"> \
 			<td>\
-				<input type="text" name="resultConfig[qualitative][expectedResult][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="Enter the expected result" title="<?= _jsTranslate("Enter the expected result"); ?>" />\
+				<input type="text" name="resultConfig[qualitative][expectedResult][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the expected result"); ?>" title="<?= _jsTranslate("Enter the expected result"); ?>" />\
 			</td>\
 			<td>\
-				<input type="text" name="resultConfig[qualitative][resultCode][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="Enter the result code" title="<?= _jsTranslate("Enter the result code"); ?>" />\
+				<input type="text" name="resultConfig[qualitative][resultCode][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the result code"); ?>" title="<?= _jsTranslate("Enter the result code"); ?>" />\
 			</td>\
 			<td>\
-				<input type="text" name="resultConfig[qualitative][sortOrder][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="Enter the sort order" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
+				<input type="text" name="resultConfig[qualitative][sortOrder][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 			</td>\
 			<td><a href="javascript:void(0);" onclick="addQualitativeRow(this, ' + row1 + ',' + (row2 + 1) + ');" class="btn btn-xs btn-info qualitative-insrow-' + row1 + row2 + '"><i class="fa-solid fa-plus"></i></a>&nbsp;&nbsp;<a  href="javascript:void(0);" onclick="removeQualitativeRow(this, ' + row1 + ', ' + (row2 - 1) + ')" class="btn btn-xs btn-danger"  title="Remove this row completely" alt="Remove this row completely"><i class="fa-solid fa-minus"></i></a></td> \
 		</tr>'
@@ -1287,13 +1287,13 @@ $i = 1;
 									</tr>\
 									<tr>\
 										<td>\
-											<input type="text" name="resultConfig[qualitative][expectedResult][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the expected result" title="<?= _jsTranslate("Enter the expected result"); ?>" />\
+											<input type="text" name="resultConfig[qualitative][expectedResult][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the expected result"); ?>" title="<?= _jsTranslate("Enter the expected result"); ?>" />\
 										</td>\
 										<td>\
-											<input type="text" name="resultConfig[qualitative][resultCode][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the result code" title="<?= _jsTranslate("Enter the result code"); ?>" />\
+											<input type="text" name="resultConfig[qualitative][resultCode][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the result code"); ?>" title="<?= _jsTranslate("Enter the result code"); ?>" />\
 										</td>\
 										<td>\
-											<input type="text" name="resultConfig[qualitative][sortOrder][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the sort order" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
+											<input type="text" name="resultConfig[qualitative][sortOrder][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 										</td>\
 										<td style="text-align:center;">\
 											<a href="javascript:void(0);" onclick="addQualitativeRow(this, ' + sampleCounter + ', 2);" class="btn btn-xs btn-info qualitative-insrow-' + sampleCounter + '1"><i class="fa-solid fa-plus"></i></a>\
@@ -1312,13 +1312,13 @@ $i = 1;
 									</tr>\
 									<tr>\
 										<td>\
-											<input type="text" name="resultConfig[quantitative][high_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the high value" title="<?= _jsTranslate("Enter the high value"); ?>" />\
+											<input type="text" name="resultConfig[quantitative][high_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the high value"); ?>" title="<?= _jsTranslate("Enter the high value"); ?>" />\
 										</td>\
 										<td>\
-											<input type="text" name="resultConfig[quantitative][threshold_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the threshold value" title="<?= _jsTranslate("Enter the threshold value"); ?>" />\
+											<input type="text" name="resultConfig[quantitative][threshold_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the threshold value"); ?>" title="<?= _jsTranslate("Enter the threshold value"); ?>" />\
 										</td>\
 										<td>\
-											<input type="text" name="resultConfig[quantitative][low_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="Enter the low value" title="<?= _jsTranslate("Enter the low value"); ?>" />\
+											<input type="text" name="resultConfig[quantitative][low_range][' + sampleCounter + ']" class="form-control quantitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the low value"); ?>" title="<?= _jsTranslate("Enter the low value"); ?>" />\
 										</td>\
 									</tr>\
 								</table>\

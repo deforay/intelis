@@ -86,7 +86,7 @@ $districtOptions = $db->rawQuery(
                             <div class="col-lg-7">
                                 <select name="selectedProvinces[]" id="selectedProvinces"
                                     class="form-control select2-element" multiple
-                                    data-placeholder="<?php echo _translate("Choose one or more provinces"); ?>">
+                                    data-placeholder="<?php echo _htmlTranslate("Choose one or more provinces"); ?>">
                                     <?php foreach ($provinceOptions as $province) { ?>
                                         <option value="<?php echo _sanitizeOutput($province['geo_id']); ?>">
                                             <?php echo htmlspecialchars((string) $province['geo_name']); ?>
@@ -105,7 +105,7 @@ $districtOptions = $db->rawQuery(
                                     class="mandatory">*</span></label>
                             <div class="col-lg-7">
                                 <select name="primaryProvince" id="primaryProvince" class="form-control select2-element"
-                                    data-placeholder="<?php echo _translate("Select primary province"); ?>">
+                                    data-placeholder="<?php echo _htmlTranslate("Select primary province"); ?>">
                                     <option value=""><?php echo _translate("-- Select --"); ?></option>
                                 </select>
                             </div>
@@ -120,7 +120,7 @@ $districtOptions = $db->rawQuery(
                             <div class="col-lg-7">
                                 <select name="selectedDistricts[]" id="selectedDistricts"
                                     class="form-control select2-element" multiple
-                                    data-placeholder="<?php echo _translate("Choose one or more districts"); ?>">
+                                    data-placeholder="<?php echo _htmlTranslate("Choose one or more districts"); ?>">
                                     <?php foreach ($districtOptions as $district) { ?>
                                         <option value="<?php echo _sanitizeOutput($district['geo_id']); ?>"
                                             data-province="<?php echo _sanitizeOutput($district['province_id']); ?>">
@@ -141,7 +141,7 @@ $districtOptions = $db->rawQuery(
                                     class="mandatory">*</span></label>
                             <div class="col-lg-7">
                                 <select name="primaryDistrict" id="primaryDistrict" class="form-control select2-element"
-                                    data-placeholder="<?php echo _translate("Select primary district"); ?>">
+                                    data-placeholder="<?php echo _htmlTranslate("Select primary district"); ?>">
                                     <option value=""><?php echo _translate("-- Select --"); ?></option>
                                 </select>
                             </div>

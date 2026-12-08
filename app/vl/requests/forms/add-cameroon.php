@@ -108,7 +108,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                             <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" />
                                                        <?php } else { ?>
                                                             <label for="sampleCode"><?= _translate('Sample ID'); ?> <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" readonly="readonly" <?php echo $maxLength; ?> placeholder="<?= _translate('Enter Sample ID'); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onblur="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" readonly="readonly" <?php echo $maxLength; ?> placeholder="<?= _htmlTranslate('Enter Sample ID'); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onblur="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                                        <?php } ?>
                                                   </div>
                                              </div>
@@ -161,7 +161,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="">
                                                        <label for="facilityCode"><?= _translate('Facility code'); ?> </label>
-                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _translate('Clinic/Health Center Code'); ?>" title="<?= _htmlTranslate('Enter clinic/health center code'); ?>">
+                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _htmlTranslate('Clinic/Health Center Code'); ?>" title="<?= _htmlTranslate('Enter clinic/health center code'); ?>">
                                                   </div>
                                              </div>
                                         </div>
@@ -213,7 +213,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="row">
                                                   <div class="col-xs-3 col-md-3">
                                                        <label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-                                                       <input name="labAssignedCode" value="<?= _escapeRequestValue($_SESSION['vlData']['lab_assigned_code'] ?? null); ?>" id="labAssignedCode" class="form-control" placeholder="<?= _translate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" onblur='checkNameValidation("form_vl","lab_assigned_code",this,null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)'>
+                                                       <input name="labAssignedCode" value="<?= _escapeRequestValue($_SESSION['vlData']['lab_assigned_code'] ?? null); ?>" id="labAssignedCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" onblur='checkNameValidation("form_vl","lab_assigned_code",this,null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)'>
                                                   </div>
                                              </div>
                                    </div>
@@ -221,7 +221,7 @@ foreach ($testReasonsResultDetails as $row) {
                               <div class="box box-primary">
                                    <div class="box-header with-border">
                                         <h3 class="box-title"><?= _translate('Patient Information'); ?></h3>&nbsp;&nbsp;&nbsp;
-                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _translate('Enter Unique ART Number or Patient Name'); ?>" title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate('Enter Unique ART Number or Patient Name'); ?>" title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                         <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate('No Patient Found'); ?></strong></span>
                                    </div>
 
@@ -244,14 +244,14 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="artNo"><?= _translate('Patient ID'); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _translate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter art number'); ?>" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
+                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter art number'); ?>" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="dob"><?= _translate('Date of Birth'); ?> <span class='mandatory'>*</span></label>
-                                                       <input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _translate('Enter DOB'); ?>" title="<?= _htmlTranslate('Enter dob'); ?>" onchange="getAge();checkARTInitiationDate();" />
+                                                       <input type="text" name="dob" id="dob" class="form-control date" placeholder="<?= _htmlTranslate('Enter DOB'); ?>" title="<?= _htmlTranslate('Enter dob'); ?>" onchange="getAge();checkARTInitiationDate();" />
                                                        <?php if ($general->isLISInstance()) { ?>
                                                             <input type="checkbox" name="ageUnreported" id="ageUnreported" onclick="updateAgeInfo();" /> <label for="dob"><?= _translate('Unreported'); ?> </label>
                                                        <?php } ?>
@@ -260,13 +260,13 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="ageInYears"><?= _translate('If DOB unknown, Age in Year(s)'); ?><span class="mandatory">*</span> </label>
-                                                       <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year(s)'); ?>" title="<?= _htmlTranslate('Enter age in years'); ?>" />
+                                                       <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate('Age in Year(s)'); ?>" title="<?= _htmlTranslate('Enter age in years'); ?>" />
 
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
-                                                       <label for="ageInMonths"><?= _translate('If Age < 1, Age in Month(s)'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month(s)'); ?>" title="<?= _htmlTranslate('Enter age in months'); ?>" />
+                                                       <label for="ageInMonths"><?= _translate('If Age < 1, Age in Month(s)'); ?> </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate('Age in Month(s)'); ?>" title="<?= _htmlTranslate('Enter age in months'); ?>" />
                                                   </div>
                                              </div>
                                         </div>
@@ -274,13 +274,13 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientFirstName"><?= _translate('Patient First Name'); ?> </label>
-                                                       <input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="<?= _translate('Enter Patient First Name'); ?>" title="<?= _htmlTranslate('Enter patient First name'); ?>" />
+                                                       <input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="<?= _htmlTranslate('Enter Patient First Name'); ?>" title="<?= _htmlTranslate('Enter patient First name'); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientLastName"><?= _translate('Patient Last Name'); ?> </label>
-                                                       <input type="text" name="patientLastName" id="patientLastName" class="form-control" placeholder="<?= _translate('Enter Patient Last Name'); ?>" title="<?= _htmlTranslate('Enter patient last name'); ?>" />
+                                                       <input type="text" name="patientLastName" id="patientLastName" class="form-control" placeholder="<?= _htmlTranslate('Enter Patient Last Name'); ?>" title="<?= _htmlTranslate('Enter patient last name'); ?>" />
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
@@ -300,7 +300,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="healthInsuranceCode"><?= _translate('Universal Health Coverage'); ?></label>
-                                                       <input type="text" name="healthInsuranceCode" id="healthInsuranceCode" class="form-control" placeholder="<?= _translate('Enter Universal Health Coverage'); ?>" title="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>" maxlength="32" />
+                                                       <input type="text" name="healthInsuranceCode" id="healthInsuranceCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>" title="<?= _htmlTranslate('Enter Universal Health Coverage'); ?>" maxlength="32" />
                                                   </div>
                                              </div>
                                         </div>
@@ -308,7 +308,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPhoneNumber"><?= _translate('Phone Number'); ?></label>
-                                                       <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" placeholder="<?= _translate('Enter Phone Number'); ?>" maxlength="<?= $maxPhoneLength; ?>" title="<?= _htmlTranslate('Enter phone number'); ?>" />
+                                                       <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" placeholder="<?= _htmlTranslate('Enter Phone Number'); ?>" maxlength="<?= $maxPhoneLength; ?>" title="<?= _htmlTranslate('Enter phone number'); ?>" />
                                                   </div>
                                              </div>
 
@@ -328,7 +328,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPregnant"><?= _translate('If Yes, Number of weeks of pregnancy?'); ?> </label>
-                                                       <input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" title="<?= _htmlTranslate('Number of weeks of pregnancy'); ?>" placeholder="<?= _translate('Number of weeks of pregnancy'); ?>">
+                                                       <input type="text" class="forceNumeric form-control" id="noOfPregnancyWeeks" name="noOfPregnancyWeeks" title="<?= _htmlTranslate('Number of weeks of pregnancy'); ?>" placeholder="<?= _htmlTranslate('Number of weeks of pregnancy'); ?>">
                                                   </div>
                                              </div>
                                              <div class="col-xs-3 col-md-3">
@@ -345,7 +345,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="patientPregnant"><?= _translate('If Yes, For how many weeks?'); ?> </label>
-                                                       <input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" title="<?= _htmlTranslate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _translate('Number of weeks of breastfeeding'); ?>">
+                                                       <input type="text" class="forceNumeric form-control" id="noOfBreastfeedingWeeks" name="noOfBreastfeedingWeeks" title="<?= _htmlTranslate('Number of weeks of breastfeeding'); ?>" placeholder="<?= _htmlTranslate('Number of weeks of breastfeeding'); ?>">
                                                   </div>
                                              </div>
                                         </div>
@@ -361,7 +361,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                             <label for=""><?= _translate('Date of Sample Collection'); ?> <span class="mandatory">*</span></label>
                                                             <input type="text" class="form-control isRequired dateTime" value="<?php if (isset($_SESSION['vlData']['sample_collection_date'])) {
                                                                                                                                        echo DateUtility::humanReadableDateFormat($_SESSION['vlData']['sample_collection_date'], true);
-                                                                                                                                  } ?>" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _translate('Sample Collection Date'); ?>" title="<?= _htmlTranslate('Select sample collection date'); ?>" onchange="generateSampleCode(); checkCollectionDate(this.value);">
+                                                                                                                                  } ?>" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate('Sample Collection Date'); ?>" title="<?= _htmlTranslate('Select sample collection date'); ?>" onchange="generateSampleCode(); checkCollectionDate(this.value);">
                                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                                        </div>
                                                   </div>
@@ -393,7 +393,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   <div class="col-md-3">
                                                        <div class="form-group">
                                                             <label for="reqClinicianPhoneNumber" class=""><?= _translate('Contact Number'); ?> </label>
-                                                            <input type="text" class="form-control phone-number" value="<?= _escapeRequestValue($_SESSION['vlData']['request_clinician_phone_number'] ?? null); ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _translate('Phone Number'); ?>" title="<?= _htmlTranslate('Enter request clinician phone number'); ?>" />
+                                                            <input type="text" class="form-control phone-number" value="<?= _escapeRequestValue($_SESSION['vlData']['request_clinician_phone_number'] ?? null); ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _htmlTranslate('Phone Number'); ?>" title="<?= _htmlTranslate('Enter request clinician phone number'); ?>" />
 
                                                        </div>
                                                   </div>
@@ -405,7 +405,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <label class="" for="sampleReceivedDate"><?= _translate('Date Sample Received at Testing Lab'); ?> </label>
                                                                  <input type="text" class="form-control dateTime" value="<?php if (isset($_SESSION['vlData']['sample_received_at_lab_datetime'])) {
                                                                                                                                   echo DateUtility::humanReadableDateFormat($_SESSION['vlData']['sample_received_at_lab_datetime'], true);
-                                                                                                                             } ?>" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate('Sample Received Date'); ?>" title="<?= _htmlTranslate('Select sample received date'); ?>" />
+                                                                                                                             } ?>" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate('Sample Received Date'); ?>" title="<?= _htmlTranslate('Select sample received date'); ?>" />
 
                                                             </div>
                                                        </div>
@@ -423,7 +423,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                        <div class="col-xs-3 col-md-3">
                                                             <div class="form-group">
                                                                  <label for=""><?= _translate('Treatment Start Date'); ?></label>
-                                                                 <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _translate('Treatment Start Date'); ?>" title="<?= _htmlTranslate('Treatment Start Date'); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
+                                                                 <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _htmlTranslate('Treatment Start Date'); ?>" title="<?= _htmlTranslate('Treatment Start Date'); ?>" style="width:100%;" onchange="checkARTInitiationDate();">
                                                             </div>
                                                        </div>
 
@@ -486,7 +486,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                            <div class="col-md-6">
                                                                                 <label class="col-lg-5 control-label"><?= _translate('Please specify other reasons'); ?></label>
                                                                                 <div class="col-lg-7">
-                                                                                     <input type="text" class="form-control" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _translate('Enter the other test reason') ?>" title="<?= _htmlTranslate('Enter the other test reason') ?>" />
+                                                                                     <input type="text" class="form-control" id="newreasonForVLTesting" name="newreasonForVLTesting" placeholder="<?= _htmlTranslate('Enter the other test reason') ?>" title="<?= _htmlTranslate('Enter the other test reason') ?>" />
                                                                                 </div>
                                                                            </div>
                                                                       </div>
@@ -523,7 +523,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label for="cvNumber" class="col-lg-5 control-label"><?= _translate('CV Number'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _translate('Enter CV Number'); ?>" title="<?= _htmlTranslate('Enter CV Number'); ?>">
+                                                                           <input name="cvNumber" id="cvNumber" class="form-control" placeholder="<?= _htmlTranslate('Enter CV Number'); ?>" title="<?= _htmlTranslate('Enter CV Number'); ?>">
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
@@ -543,7 +543,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="sampleTestingDateAtLab"><?= _translate('Sample Testing Date'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate('Sample Testing Date'); ?>" title="<?= _htmlTranslate('Select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
+                                                                           <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate('Sample Testing Date'); ?>" title="<?= _htmlTranslate('Select sample testing date'); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
@@ -580,7 +580,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6 rejectionReason" style="display:none;">
                                                                       <label class="col-lg-5 control-label labels" for="rejectionDate"><?= _translate('Rejection Date'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _translate('Select Rejection Date'); ?>" title="<?= _htmlTranslate('Select rejection date'); ?>" />
+                                                                           <input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate('Select Rejection Date'); ?>" title="<?= _htmlTranslate('Select rejection date'); ?>" />
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -589,7 +589,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6 vlResult">
                                                                       <label class="col-lg-5 control-label" for="vlResult"><?= _translate('Viral Load Result (copies/mL)'); ?> </label>
                                                                       <div class="col-lg-7 resultInputContainer">
-                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" name="vlResult" placeholder="<?= _translate('Viral Load Result'); ?>" title="<?= _htmlTranslate('Enter viral load result'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
+                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate('Viral Load Result'); ?>" title="<?= _htmlTranslate('Enter viral load result'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this)" disabled />
                                                                            <datalist id="possibleVlResults">
 
                                                                            </datalist>
@@ -606,7 +606,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6 vlResult">
                                                                       <label class="col-lg-5 control-label" for="vlLog"><?= _translate('Viral Load (Log)'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control" id="vlLog" name="vlLog" placeholder="<?= _translate('Viral Load Log'); ?>" title="<?= _htmlTranslate('Enter viral load log'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this);" />
+                                                                           <input type="text" class="form-control" id="vlLog" name="vlLog" placeholder="<?= _htmlTranslate('Viral Load Log'); ?>" title="<?= _htmlTranslate('Enter viral load log'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" onchange="calculateLogValue(this);" />
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -614,7 +614,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="reviewedOn"><?= _translate('Reviewed On'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="<?= _translate('Reviewed on'); ?>" title="<?= _htmlTranslate('Enter the Reviewed on'); ?>" />
+                                                                           <input type="text" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="<?= _htmlTranslate('Reviewed on'); ?>" title="<?= _htmlTranslate('Enter the Reviewed on'); ?>" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
@@ -630,7 +630,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="approvedOnDateTime"><?= _translate('Approved On'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="<?= _translate('Approved on'); ?>" title="<?= _htmlTranslate('Enter the Approved on'); ?>" />
+                                                                           <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="<?= _htmlTranslate('Approved on'); ?>" title="<?= _htmlTranslate('Enter the Approved on'); ?>" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
@@ -650,7 +650,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="resultDispatchedOn"><?= _translate('Date Results Dispatched'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _translate('Result Dispatched Date'); ?>" title="<?= _htmlTranslate('Select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
+                                                                           <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _htmlTranslate('Result Dispatched Date'); ?>" title="<?= _htmlTranslate('Select result dispatched date'); ?>" <?php echo $labFieldDisabled; ?> />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
@@ -666,7 +666,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="labComments"><?= _translate('Lab Tech. Comments'); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <textarea class="form-control" name="labComments" id="labComments" placeholder="<?= _translate('Lab comments'); ?>" <?php echo $labFieldDisabled; ?>></textarea>
+                                                                           <textarea class="form-control" name="labComments" id="labComments" placeholder="<?= _htmlTranslate('Lab comments'); ?>" <?php echo $labFieldDisabled; ?>></textarea>
                                                                       </div>
                                                                  </div>
                                                             </div>

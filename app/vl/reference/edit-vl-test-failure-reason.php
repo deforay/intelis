@@ -47,7 +47,7 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
                                     <div class="col-lg-7">
                                         <input type="text" value="<?php echo _sanitizeOutput($failureReasonInfo['failure_reason']); ?>"
                                             class="form-control isRequired" id="failureReason" name="failureReason"
-                                            placeholder="<?php echo _translate('Enter Test Failure Reason'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Enter Test Failure Reason'); ?>"
                                             title="<?php echo _htmlTranslate('Enter Test Failure Reason'); ?>"
                                             onblur='checkNameValidation("r_vl_test_failure_reasons","failure_reason",this,<?= _jsAttributeEscape("failure_id##" . $id); ?>,"<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>",null)' />
                                     </div>
@@ -59,7 +59,7 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
                                         class="col-lg-4 control-label"><?php echo _translate("Status"); ?></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="status" name="status"
-                                            placeholder="<?php echo _translate('Select status'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Select status'); ?>"
                                             title="<?php echo _htmlTranslate('Select art status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo (isset($failureReasonInfo['status']) && $failureReasonInfo['status'] == 'active') ? "selected='selected'" : ""; ?>><?php echo _translate("Active"); ?></option>

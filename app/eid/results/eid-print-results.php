@@ -122,7 +122,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Sample Collection Date"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="width:100%;background:#fff;" />
+                                                        <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:100%;background:#fff;" />
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Province/State"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
@@ -139,13 +139,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Sample Test Date"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _translate('Select Sample Test Date'); ?>" readonly style="width:100%;background:#fff;" />
+                                                        <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="width:100%;background:#fff;" />
                                                     </td>
                                                     <td><strong>
                                                             <?php echo _translate("Sample Received at Lab"); ?>&nbsp;:
                                                         </strong></td>
                                                     <td>
-                                                        <input type="text" id="sampleReceivedDate" name="sampleReceivedDate" class="form-control" placeholder="<?php echo _translate('Select Sample Received Date'); ?>" readonly style="background:#fff;" />
+                                                        <input type="text" id="sampleReceivedDate" name="sampleReceivedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date'); ?>" readonly style="background:#fff;" />
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
                                                     <td style="width:20%;">
@@ -164,19 +164,19 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Child ID"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="childId" name="childId" class="form-control" placeholder="<?php echo _translate('Enter Child ID'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="childId" name="childId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child ID'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <?php if ($formId != COUNTRY\DRC) { ?>
                                                     <td style="width:10%;"><strong><?php echo _translate("Child Name"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="childName" name="childName" class="form-control" placeholder="<?php echo _translate('Enter Child Name'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="childName" name="childName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child Name'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <?php } ?>
                                                 </tr>
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _translate('Enter Batch Code'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <td><strong>
                                                             <?php echo _translate("Manifest Code"); ?>&nbsp;:
@@ -313,7 +313,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Sample Collection Date"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="printSampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="width:100%;background:#fff;" />
+                                                        <input type="text" id="printSampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:100%;background:#fff;" />
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Province/State"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
@@ -331,13 +331,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Sample Test Date"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="printSampleTestDate" name="printSampleTestDate" class="form-control" placeholder="<?php echo _translate('Select Sample Test Date'); ?>" readonly style="background:#fff;" />
+                                                        <input type="text" id="printSampleTestDate" name="printSampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="background:#fff;" />
                                                     </td>
                                                     <td><strong>
                                                             <?php echo _translate("Sample Received at Lab"); ?>&nbsp;:
                                                         </strong></td>
                                                     <td>
-                                                        <input type="text" id="printSampleReceivedDate" name="printSampleReceivedDate" class="form-control" placeholder="<?php echo _translate('Select Sample Received Date'); ?>" readonly style="background:#fff;" />
+                                                        <input type="text" id="printSampleReceivedDate" name="printSampleReceivedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date'); ?>" readonly style="background:#fff;" />
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
                                                     <td style="width:20%;">
@@ -355,12 +355,12 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Child ID"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="printChildId" name="childId" class="form-control" placeholder="<?php echo _translate('Enter Child ID'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="printChildId" name="childId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child ID'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <?php if ($formId != COUNTRY\DRC) { ?>
                                                     <td style="width:10%;"><strong><?php echo _translate("Child Name"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="printChildName" name="childName" class="form-control" placeholder="<?php echo _translate('Enter Child Name'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="printChildName" name="childName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child Name'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <?php } ?>
 
@@ -368,7 +368,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <input type="text" id="printBatchCode" name="printBatchCode" class="form-control autocomplete" placeholder="<?php echo _translate('Enter Batch Code'); ?>" style="background:#fff;" />
+                                                        <input type="text" id="printBatchCode" name="printBatchCode" class="form-control autocomplete" placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>" style="background:#fff;" />
                                                     </td>
                                                     <td><strong>
                                                             <?php echo _translate("Manifest Code"); ?>&nbsp;:

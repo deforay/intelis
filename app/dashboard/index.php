@@ -156,7 +156,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate("Date Range"); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="vlSampleCollectionDate" name="vlSampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="vlSampleCollectionDate" name="vlSampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('vl');" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('vl');"><span>
@@ -200,7 +200,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="recencySampleCollectionDate" name="recencySampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="recencySampleCollectionDate" name="recencySampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('recency')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('recency');"><span>
@@ -246,7 +246,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="eidSampleCollectionDate" name="eidSampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="eidSampleCollectionDate" name="eidSampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('eid')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('eid');"><span>
@@ -293,7 +293,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="covid19SampleCollectionDate" name="covid19SampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="covid19SampleCollectionDate" name="covid19SampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('covid19')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('covid19');"><span>
@@ -341,7 +341,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="hepatitisSampleCollectionDate" name="hepatitisSampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="hepatitisSampleCollectionDate" name="hepatitisSampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('hepatitis')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('hepatitis');"><span>
@@ -389,7 +389,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="tbSampleCollectionDate" name="tbSampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="tbSampleCollectionDate" name="tbSampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('tb')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('tb');"><span>
@@ -457,7 +457,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="cd4SampleCollectionDate" name="cd4SampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="cd4SampleCollectionDate" name="cd4SampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('cd4')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('cd4');"><span>
@@ -507,7 +507,7 @@ $userModules = $_SESSION['modules'] ?? [];
 														<?= _translate('Date Range'); ?>&nbsp;:
 													</strong></th>
 												<td>
-													<input type="text" id="genericTestsSampleCollectionDate" name="genericTestsSampleCollectionDate" id="genericTestsSampleCollectionDate" class="form-control" placeholder="<?= _translate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
+													<input type="text" id="genericTestsSampleCollectionDate" name="genericTestsSampleCollectionDate" id="genericTestsSampleCollectionDate" class="form-control" placeholder="<?= _htmlTranslate('Select Sample Collection daterange'); ?>" style="width:220px;background:#fff;" />
 												</td>
 												<td colspan="3">&nbsp;<input type="button" onclick="generateDashboard('generic-tests')" value="<?= _translate('Search'); ?>" class="searchBtn btn btn-success btn-sm">
 													&nbsp;<button class="btn btn-danger btn-sm" onclick="resetSampleResultData('generic-tests');"><span>

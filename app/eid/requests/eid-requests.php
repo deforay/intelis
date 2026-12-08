@@ -193,7 +193,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -202,7 +202,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab"
 									class="form-control"
-									placeholder="<?php echo _translate('Select Sample Received Date At Lab'); ?>"
+									placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>"
 									readonly style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -223,7 +223,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control"
-									placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -231,7 +231,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete"
-									placeholder="<?php echo _translate('Enter Batch Code'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>"
 									style="background:#fff;" />
 
 							</td>
@@ -421,7 +421,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="childId" name="childId" class="form-control"
-									placeholder="<?php echo _translate('Child ID'); ?>" style="background:#fff;" />
+									placeholder="<?php echo _htmlTranslate('Child ID'); ?>" style="background:#fff;" />
 							</td>
 							<?php if ($formId != COUNTRY\DRC) { ?>
 							<td><strong>
@@ -429,7 +429,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="childName" name="childName" class="form-control"
-									placeholder="<?php echo _translate('Enter Child Name'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Child Name'); ?>"
 									style="background:#fff;" />
 							</td>
 							<?php } ?>
@@ -440,7 +440,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="motherId" name="motherId" class="form-control"
-									placeholder="<?php echo _translate('Enter Mother ID'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Mother ID'); ?>"
 									style="background:#fff;" />
 							</td>
 							<?php if ($formId != COUNTRY\DRC) { ?>
@@ -449,7 +449,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="motherName" name="motherName" class="form-control"
-									placeholder="<?php echo _translate('Enter Mother Name'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Mother Name'); ?>"
 									style="background:#fff;" />
 							</td>
 							<?php } ?>

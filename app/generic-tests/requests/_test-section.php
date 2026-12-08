@@ -127,7 +127,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Date specimen received at testing lab"); ?></label>
 					<input type="text" class="date-time isRequired form-control" id="sampleReceivedDate<?= $n; ?>"
 						name="testResult[sampleReceivedDate][]" value="<?= $gtEsc($fmt($received)); ?>"
-						placeholder="<?= _translate("Enter date"); ?>" />
+						placeholder="<?= _htmlTranslate("Enter date"); ?>" />
 				</td>
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Is Sample Rejected?"); ?></label>
@@ -160,7 +160,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Rejection Date"); ?></label>
 					<input class="form-control date" type="text" name="testResult[rejectionDate][]" id="rejectionDate<?= $n; ?>"
-						value="<?= $gtEsc($fmt($rejOn, false)); ?>" placeholder="<?= _translate("Select rejection date"); ?>" />
+						value="<?= $gtEsc($fmt($rejOn, false)); ?>" placeholder="<?= _htmlTranslate("Select rejection date"); ?>" />
 				</td>
 				<td style="width:33.33%;"></td>
 			</tr>
@@ -217,7 +217,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Comments"); ?></label>
 					<textarea class="form-control" name="testResult[comments][]" id="comments<?= $n; ?>"
-						placeholder="<?= _translate("Enter comments"); ?>"><?= $gtEsc($comments); ?></textarea>
+						placeholder="<?= _htmlTranslate("Enter comments"); ?>"><?= $gtEsc($comments); ?></textarea>
 				</td>
 			</tr>
 			<tr class="gtWorkflowRow" style="<?= $isRejected ? 'display:none;' : ''; ?>">
@@ -231,7 +231,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Tested On"); ?></label>
 					<input type="text" class="date-time form-control isRequired" id="sampleTestedDateTime<?= $n; ?>"
 						name="testResult[sampleTestedDateTime][]" value="<?= $gtEsc($fmt($testedOn)); ?>"
-						placeholder="<?= _translate("Enter date"); ?>" />
+						placeholder="<?= _htmlTranslate("Enter date"); ?>" />
 				</td>
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Reviewed By"); ?></label>
@@ -245,7 +245,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Reviewed On"); ?></label>
 					<input type="text" class="date-time form-control isRequired" id="reviewedOn<?= $n; ?>"
 						name="testResult[reviewedOn][]" value="<?= $gtEsc($fmt($reviewedOn)); ?>"
-						placeholder="<?= _translate("Reviewed On"); ?>" />
+						placeholder="<?= _htmlTranslate("Reviewed On"); ?>" />
 				</td>
 				<td style="width:33.33%;">
 					<label class="label-control"><?= _translate("Approved By"); ?></label>
@@ -257,7 +257,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 					<label class="label-control"><?= _translate("Approved On"); ?></label>
 					<input type="text" class="date-time form-control isRequired" id="approvedOn<?= $n; ?>"
 						name="testResult[approvedOn][]" value="<?= $gtEsc($fmt($approvedOn)); ?>"
-						placeholder="<?= _translate("Approved On"); ?>" />
+						placeholder="<?= _htmlTranslate("Approved On"); ?>" />
 				</td>
 			</tr>
 		</table>
@@ -403,12 +403,12 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 							<small class="text-muted">(<?= _translate("locks Add Test and referral once saved"); ?>)</small></label>
 						<input type="text" class="form-control" id="finalResult" name="finalResult"
 							value="<?= $gtEsc($gtParent['result'] ?? ''); ?>"
-							placeholder="<?= _translate("Enter the final interpretation"); ?>" />
+							placeholder="<?= _htmlTranslate("Enter the final interpretation"); ?>" />
 					</div>
 					<div class="gtRejDate" style="<?= $gtSampleRejected ? '' : 'display:none;'; ?>">
 						<label class="label-control"><?= _translate("Rejection Date"); ?></label>
 						<input class="form-control date" type="text" id="gtSampleRejectionDate" name="sampleRejectionDate"
-							value="<?= $gtEsc($gtSampleRejOn); ?>" placeholder="<?= _translate("Select rejection date"); ?>" />
+							value="<?= $gtEsc($gtSampleRejOn); ?>" placeholder="<?= _htmlTranslate("Select rejection date"); ?>" />
 					</div>
 				</td>
 			</tr>
@@ -416,7 +416,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 				<td colspan="3">
 					<label class="label-control"><?= _translate("Lab Tech. Comments"); ?></label>
 					<textarea class="form-control" name="labComments" id="labComments" rows="2"
-						placeholder="<?= _translate('Lab comments'); ?>"><?= $gtEsc($gtParent['lab_tech_comments'] ?? ''); ?></textarea>
+						placeholder="<?= _htmlTranslate('Lab comments'); ?>"><?= $gtEsc($gtParent['lab_tech_comments'] ?? ''); ?></textarea>
 				</td>
 			</tr>
 		</table>

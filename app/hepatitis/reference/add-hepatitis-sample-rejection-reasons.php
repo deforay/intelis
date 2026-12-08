@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionReasonName" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Name"); ?><span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _translate('Rejection Reason Name'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason name'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_name",this,null,"<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _htmlTranslate('Rejection Reason Name'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason name'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_name",this,null,"<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -39,7 +39,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionType" class="col-lg-4 control-label"><?php echo _translate("Rejection Type"); ?> <span class="mandatory">*</span> <em class="fas fa-edit"></em></label>
                   <div class="col-lg-7">
-                    <select class="form-control isRequired select2 editableSelect" id="rejectionType" name="rejectionType" placeholder="<?php echo _translate('Rejection Type'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Type'); ?>">
+                    <select class="form-control isRequired select2 editableSelect" id="rejectionType" name="rejectionType" placeholder="<?php echo _htmlTranslate('Rejection Type'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Type'); ?>">
                     </select>
                   </div>
                 </div>
@@ -50,7 +50,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionReasonCode" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Code"); ?><span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _translate('Rejection Reason Code'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Code'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_code",this,null,"<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _htmlTranslate('Rejection Reason Code'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Code'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_code",this,null,"<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -58,7 +58,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionReasonStatus" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Status"); ?><span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <select class="form-control isRequired" id="rejectionReasonStatus" name="rejectionReasonStatus" placeholder="<?php echo _translate('Rejection Reason Status'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Status'); ?>">
+                    <select class="form-control isRequired" id="rejectionReasonStatus" name="rejectionReasonStatus" placeholder="<?php echo _htmlTranslate('Rejection Reason Status'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Status'); ?>">
                       <option value="active"><?php echo _translate("Active"); ?></option>
                       <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                     </select>

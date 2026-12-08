@@ -48,7 +48,7 @@ $testingReasonInfo = $db->query($tQuery);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testReason"
-                                            name="testReason" placeholder="<?php echo _translate('Testing Reason'); ?>"
+                                            name="testReason" placeholder="<?php echo _htmlTranslate('Testing Reason'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test reason'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason already exists. Enter a different test reason."); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason']); ?>" />
@@ -65,7 +65,7 @@ $testingReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testReasonCode"
                                             name="testReasonCode"
-                                            placeholder="<?php echo _translate('Test Reason Code'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Test Reason Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test reason code'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason_code',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason_code']); ?>" />

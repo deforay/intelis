@@ -121,7 +121,7 @@ $statusOptions = [
                     <div class="col-md-3">
                         <label><?= _translate('Date range'); ?></label>
                         <input type="text" class="form-control" id="filterDateRange" readonly
-                            placeholder="<?= _translate('Click to pick'); ?>">
+                            placeholder="<?= _htmlTranslate('Click to pick'); ?>">
                     </div>
                     <div class="col-md-2" style="margin-top: 24px;">
                         <button class="btn btn-primary" id="applyFilters" type="button">

@@ -26997,3 +26997,575 @@ msgstr ""
 
 msgid "Select who reviewed the result"
 msgstr ""
+
+msgid "-- All --"
+msgstr ""
+
+msgid "ART number or patient name"
+msgstr ""
+
+msgid "ART regimen"
+msgstr ""
+
+msgid "ART start date"
+msgstr ""
+
+msgid "Affiliated District Hospital"
+msgstr ""
+
+msgid "Age in days"
+msgstr ""
+
+msgid "Any date"
+msgstr ""
+
+msgid "Arrival date and time"
+msgstr ""
+
+msgid "Assay"
+msgstr ""
+
+msgid "CD4 cells"
+msgstr ""
+
+msgid "CD4 count"
+msgstr ""
+
+msgid "CD4 date"
+msgstr ""
+
+msgid "CD4 focal person's name"
+msgstr ""
+
+msgid "CD4 result (%)"
+msgstr ""
+
+msgid "CD8 value"
+msgstr ""
+
+msgid "CT/QS value"
+msgstr ""
+
+msgid "Case chiefdom"
+msgstr ""
+
+msgid "Case village"
+msgstr ""
+
+msgid "Choose one or more districts"
+msgstr ""
+
+msgid "Choose one or more provinces"
+msgstr ""
+
+msgid "Click to pick"
+msgstr ""
+
+msgid "Clinic ID"
+msgstr ""
+
+msgid "Clinician's email address"
+msgstr ""
+
+msgid "Clinician's name"
+msgstr ""
+
+msgid "Clinician's phone number"
+msgstr ""
+
+msgid "Collection Date"
+msgstr ""
+
+msgid "Collection date"
+msgstr ""
+
+msgid "Contact notes"
+msgstr ""
+
+msgid "Contacted on"
+msgstr ""
+
+msgid "Content for the Dymo format"
+msgstr ""
+
+msgid "Content for the Zebra format"
+msgstr ""
+
+msgid "Country names"
+msgstr ""
+
+msgid "Country of residence"
+msgstr ""
+
+msgid "CrAg test result"
+msgstr ""
+
+msgid "Current Password"
+msgstr ""
+
+msgid "Current Regimen Initiated On"
+msgstr ""
+
+msgid "Current regimen start date"
+msgstr ""
+
+msgid "Date Of Treatment Initiated"
+msgstr ""
+
+msgid "Date of first consultation"
+msgstr ""
+
+msgid "Date of symptom onset"
+msgstr ""
+
+msgid "Default (EPID)"
+msgstr ""
+
+msgid "Departure airport"
+msgstr ""
+
+msgid "EPID"
+msgstr ""
+
+msgid "EPID number"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "Email for HF"
+msgstr ""
+
+msgid "Enter Infant Identification Number or Child Name"
+msgstr ""
+
+msgid "Enter Infant Identification Number or Mother Name"
+msgstr ""
+
+msgid "Enter Patient Identifier"
+msgstr ""
+
+msgid "Enter affiliated district hospital"
+msgstr ""
+
+msgid "Enter bearer token to search"
+msgstr ""
+
+msgid "Enter case type if other"
+msgstr ""
+
+msgid "Enter comments"
+msgstr ""
+
+msgid "Enter sample code"
+msgstr ""
+
+msgid "Enter the Approved on"
+msgstr ""
+
+msgid "Enter the header margin"
+msgstr ""
+
+msgid "Enter the test date for row %d"
+msgstr ""
+
+msgid "Enter the test name for row %d"
+msgstr ""
+
+msgid "Enter transaction ID to search"
+msgstr ""
+
+msgid "Feedback"
+msgstr ""
+
+msgid "Fever/temperature (°C)"
+msgstr ""
+
+msgid "Final Interpretation"
+msgstr ""
+
+msgid "Final VL result"
+msgstr ""
+
+msgid "First name"
+msgstr ""
+
+msgid "Follow-up"
+msgstr ""
+
+msgid ""
+"For example: the extraction kits arrived on the 12th and the run is "
+"scheduled for Friday."
+msgstr ""
+
+msgid "HBV count"
+msgstr ""
+
+msgid "HCV count"
+msgstr ""
+
+msgid "HIV-1 test date"
+msgstr ""
+
+msgid "Hub"
+msgstr ""
+
+msgid "If yes, date"
+msgstr ""
+
+msgid "If yes, test date"
+msgstr ""
+
+msgid "If yes, which countries?"
+msgstr ""
+
+msgid "Infant ID or infant name"
+msgstr ""
+
+msgid "Investigator's email address"
+msgstr ""
+
+msgid "Investigator's name"
+msgstr ""
+
+msgid "Investigator's phone number"
+msgstr ""
+
+msgid "Jump to a section"
+msgstr ""
+
+msgid "Lab technician's comments"
+msgstr ""
+
+msgid "Lab technician's name"
+msgstr ""
+
+msgid "Laboratory ID"
+msgstr ""
+
+msgid "Last 6 months"
+msgstr ""
+
+msgid "Last CD4 date"
+msgstr ""
+
+msgid "Last viral load result"
+msgstr ""
+
+msgid "Line #"
+msgstr ""
+
+msgid "Log"
+msgstr ""
+
+msgid "Month of treatment"
+msgstr ""
+
+msgid "Months"
+msgstr ""
+
+msgid "Most recent previous lab number"
+msgstr ""
+
+msgid "Mother's age"
+msgstr ""
+
+msgid "Mother's code"
+msgstr ""
+
+msgid "Mother's name"
+msgstr ""
+
+msgid "Mother's surname"
+msgstr ""
+
+msgid "Name of the EID staff member collecting the DBS"
+msgstr ""
+
+msgid "New ART regimen"
+msgstr ""
+
+msgid "Number of days ill"
+msgstr ""
+
+msgid "Officer's name"
+msgstr ""
+
+msgid "Order"
+msgstr ""
+
+msgid "Other ART regimen"
+msgstr ""
+
+msgid "Other diagnosis"
+msgstr ""
+
+msgid "Other mode of delivery"
+msgstr ""
+
+msgid "Other referring unit"
+msgstr ""
+
+msgid "Other sample type"
+msgstr ""
+
+msgid "Other, specify"
+msgstr ""
+
+msgid "Outcome date"
+msgstr ""
+
+msgid "Overseas location"
+msgstr ""
+
+msgid "Oxygen saturation"
+msgstr ""
+
+msgid "Patient address"
+msgstr ""
+
+msgid "Patient age (years)"
+msgstr ""
+
+msgid "Patient code"
+msgstr ""
+
+msgid "Patient weight"
+msgstr ""
+
+msgid "Patient's MDR number"
+msgstr ""
+
+msgid "Patient's district"
+msgstr ""
+
+msgid "Patient's district TB number"
+msgstr ""
+
+msgid "Patient's email address"
+msgstr ""
+
+msgid "Patient's first name"
+msgstr ""
+
+msgid "Patient's full address"
+msgstr ""
+
+msgid "Patient's health zone"
+msgstr ""
+
+msgid "Patient's last name"
+msgstr ""
+
+msgid "Patient's occupation"
+msgstr ""
+
+msgid "Patient's phone number"
+msgstr ""
+
+msgid "Patient's province"
+msgstr ""
+
+msgid "Patient's village"
+msgstr ""
+
+msgid "Please select sample code"
+msgstr ""
+
+msgid "Processing technician"
+msgstr ""
+
+msgid "QC date"
+msgstr ""
+
+msgid "QC technician's name"
+msgstr ""
+
+msgid "QC technician's signature"
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Reason for ART regimen change"
+msgstr ""
+
+msgid "Reason for changing the referral lab"
+msgstr ""
+
+msgid "Reason for changing the result"
+msgstr ""
+
+msgid "Reason for repeat PCR"
+msgstr ""
+
+msgid "Reason for the change"
+msgstr ""
+
+msgid "Reason for the viral load request"
+msgstr ""
+
+msgid "Reason for the visit (if any)"
+msgstr ""
+
+msgid "Received date"
+msgstr ""
+
+msgid "Referral reason"
+msgstr ""
+
+msgid "Referred By"
+msgstr ""
+
+msgid "Referred On"
+msgstr ""
+
+msgid "Rejection date"
+msgstr ""
+
+msgid "Rejection reason"
+msgstr ""
+
+msgid "Report date"
+msgstr ""
+
+msgid "Request date"
+msgstr ""
+
+msgid "Requester"
+msgstr ""
+
+msgid "Requester's name"
+msgstr ""
+
+msgid "Respiratory rate"
+msgstr ""
+
+msgid "Result / assay name, e.g. RT-PCR"
+msgstr ""
+
+msgid "Result Modified On"
+msgstr ""
+
+msgid "Result date"
+msgstr ""
+
+msgid "Return date"
+msgstr ""
+
+msgid "Review date"
+msgstr ""
+
+msgid "Reviewed by"
+msgstr ""
+
+msgid "Sample ID or Remote Sample ID"
+msgstr ""
+
+msgid "Sample collector's phone number"
+msgstr ""
+
+msgid "Sample dispatched on"
+msgstr ""
+
+msgid "Sample dispatcher's name"
+msgstr ""
+
+msgid "Sample dispatcher's phone number"
+msgstr ""
+
+msgid "Search menus, actions..."
+msgstr ""
+
+msgid "Search name, code, province or district"
+msgstr ""
+
+msgid "Search settings by keyword"
+msgstr ""
+
+msgid "Search…"
+msgstr ""
+
+msgid "Seat number"
+msgstr ""
+
+msgid "Select Test Date"
+msgstr ""
+
+msgid "Select or Type Final Interpretation"
+msgstr ""
+
+msgid "Select or Type VL Result"
+msgstr ""
+
+msgid "Select primary district"
+msgstr ""
+
+msgid "Select primary province"
+msgstr ""
+
+msgid "Session hash"
+msgstr ""
+
+msgid "Shipper's name"
+msgstr ""
+
+msgid "Start date"
+msgstr ""
+
+msgid "Stools per 24 hours"
+msgstr ""
+
+msgid "Storage temperature"
+msgstr ""
+
+msgid "Support partner"
+msgstr ""
+
+msgid "Test kit or test method used"
+msgstr ""
+
+msgid "Test name"
+msgstr ""
+
+msgid "Test types"
+msgstr ""
+
+msgid "Top margin"
+msgstr ""
+
+msgid "Treatment period"
+msgstr ""
+
+msgid "Type of vaccination"
+msgstr ""
+
+msgid "VL Result"
+msgstr ""
+
+msgid "Viral load (copies/mL)"
+msgstr ""
+
+msgid "Viral load number"
+msgstr ""
+
+msgid "Years"
+msgstr ""
+
+msgid "e.g. 45"
+msgstr ""
+
+msgid "e.g. LAB-TEC"
+msgstr ""
+
+msgid "e.g. Lab Technician"
+msgstr ""
+
+msgid "e.g. email1@example.com, email2@example.com"
+msgstr ""
+
+msgid "e.g. name@example.com"
+msgstr ""
+
+msgid "Select a sample code"
+msgstr ""
