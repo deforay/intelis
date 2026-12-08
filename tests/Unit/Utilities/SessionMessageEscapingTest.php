@@ -41,9 +41,10 @@ final class SessionMessageEscapingTest extends TestCase
     }
 
     /**
-     * Every print of alertMsg is an escaping call, not only the bare forms: a
-     * (string) cast or a json_encode() without JSON_HEX_TAG lets "</script>" end
-     * the page's script.
+     * Every print of alertMsg is json_encode() with JSON_HEX_TAG, not only the
+     * bare forms: a (string) cast or a json_encode() without the flag lets
+     * "</script>" end the page's script. Every page prints it inside alert(), so
+     * htmlspecialchars() is wrong there too: the alert would not be a string.
      */
     public function testAlertMsgIsNeverPrintedRaw(): void
     {
@@ -57,9 +58,7 @@ final class SessionMessageEscapingTest extends TestCase
                 }
                 $prints++;
                 $expression = trim($expression, " \t\n\r;");
-                $escaped = (str_starts_with($expression, 'json_encode(') && str_contains($expression, 'JSON_HEX_TAG'))
-                    || str_starts_with($expression, 'htmlspecialchars(');
-                if (!$escaped) {
+                if (!str_starts_with($expression, 'json_encode(') || !str_contains($expression, 'JSON_HEX_TAG')) {
                     $raw[] = "$path: $expression";
                 }
             }
