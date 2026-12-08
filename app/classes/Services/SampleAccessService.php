@@ -142,6 +142,63 @@ final class SampleAccessService
     }
 
     /**
+     * The privilege that lets a role edit a locked sample, by test type. A
+     * sample locks some days after its result is approved.
+     */
+    private const array EDIT_LOCKED = [
+        'vl' => '/vl/requests/edit-locked-vl-samples',
+        'eid' => '/eid/requests/edit-locked-eid-samples',
+        'covid19' => '/covid-19/requests/edit-locked-covid19-samples',
+        'hepatitis' => '/hepatitis/requests/edit-locked-hepatitis-samples',
+        'tb' => '/tb/requests/edit-locked-tb-samples',
+        'cd4' => '/cd4/requests/edit-locked-cd4-samples',
+        'generic-tests' => '/generic-tests/requests/edit-locked-generic-tests-samples',
+    ];
+
+    /**
+     * Whether the user may edit this sample on a page that needs $editPrivilege.
+     * A locked sample also needs the test type's "Edit Locked Samples" privilege.
+     *
+     * @param array<string, mixed> $sample the sample's row
+     */
+    public static function canEdit(string $testType, array $sample, string $editPrivilege): bool
+    {
+        return _isAllowed($editPrivilege) && self::mayEditIfLocked($testType, $sample);
+    }
+
+    /**
+     * Stops when the user may not edit the sample with this id: the rule of
+     * assertCanChange(), and a locked sample also needs the test type's "Edit
+     * Locked Samples" privilege. For the save handlers of the edit pages: the
+     * page hides the form, but the save takes any id that is posted.
+     *
+     * @throws SystemException 403
+     */
+    public function assertCanEdit(string $testType, int $sampleId): void
+    {
+        $this->assertCanChange($testType, $sampleId);
+        if ($sampleId <= 0) {
+            return;
+        }
+        $table = TestsService::getTestTableName($testType);
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $sample = $this->db->rawQueryOne("SELECT locked FROM $table WHERE $primaryKey = ?", [$sampleId]);
+        if (!empty($sample) && !self::mayEditIfLocked($testType, $sample)) {
+            throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
+        }
+    }
+
+    /** @param array<string, mixed> $sample */
+    private static function mayEditIfLocked(string $testType, array $sample): bool
+    {
+        if (($sample['locked'] ?? '') !== 'yes') {
+            return true;
+        }
+        $privilege = self::EDIT_LOCKED[$testType] ?? null;
+        return $privilege !== null && _isAllowed($privilege);
+    }
+
+    /**
      * The samples in this batch, after checking the user may change every one.
      * A batch has no lab of its own: it is the lab's whose samples are in it. A
      * batch can also hold a sample a second lab may see: one referred to it, or

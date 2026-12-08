@@ -37,7 +37,7 @@ try {
 
 	// The sample id is posted, so the save checks it again: the user's
 	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
-	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', (int) ($_POST['covid19SampleId'] ?? 0));
+	ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('covid19', (int) ($_POST['covid19SampleId'] ?? 0));
 
 	//Set sample received date
 	if (isset($_POST['sampleReceivedDate']) && trim((string) $_POST['sampleReceivedDate']) !== "") {

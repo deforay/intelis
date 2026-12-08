@@ -234,8 +234,7 @@ $fileArray = [
      COUNTRY\BURKINA_FASO => 'forms/edit-burkina-faso.php'
 ];
 
-$canEdit = ($tbInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-     || ($tbInfo['locked'] != 'yes' && _isAllowed("/vl/requests/editVlRequest.php"));
+$canEdit = SampleAccessService::canEdit('vl', $vlQueryInfo, "/vl/requests/editVlRequest.php");
 
 if (!$canEdit) {
      http_response_code(403);

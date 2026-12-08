@@ -199,8 +199,7 @@ $fileArray = [
 	COUNTRY\BURKINA_FASO => 'forms/update-burkina-faso-result.php'
 ];
 
-$canEdit = ($eidInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-	|| ($eidInfo['locked'] != 'yes' && _isAllowed("/eid/results/eid-update-result.php"));
+$canEdit = SampleAccessService::canEdit('eid', $eidInfo, "/eid/results/eid-update-result.php");
 
 if (!$canEdit) {
 	http_response_code(403);

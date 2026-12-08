@@ -337,16 +337,10 @@ if (isset($arr['generic_min_patient_id_length']) && $arr['generic_min_patient_id
 	$minPatientIdLength = $arr['generic_min_patient_id_length'];
 }
 
-$userId =  $_SESSION['userId'];
-$checkNonAdminUser = $general->isNonAdmin($userId);
-
-if($checkNonAdminUser != 1 && $genericResultInfo['locked'] == 'yes')
-{
+if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic-tests/requests/edit-request.php")) {
 	http_response_code(403);
-    throw new SystemException('Invalid URL', 403);
-}
-elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/requests/edit-request.php") || $checkNonAdminUser == 1 && $genericResultInfo['locked'] == 'yes')
-{
+	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
+} else {
 ?><!-- Content Wrapper. Contains page content -->
 <link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
 <style>

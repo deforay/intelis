@@ -155,8 +155,7 @@ $fileArray = [
     COUNTRY\RWANDA => 'forms/update-rwanda.php',
     COUNTRY\BURKINA_FASO => 'forms/update-burkina-faso.php'
 ];
-$canEdit = ($tbInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-    || ($tbInfo['locked'] != 'yes' && _isAllowed("/tb/results/tb-manual-results.php"));
+$canEdit = SampleAccessService::canEdit('tb', $tbInfo, "/tb/results/tb-manual-results.php");
 
 if (!$canEdit) {
     http_response_code(403);

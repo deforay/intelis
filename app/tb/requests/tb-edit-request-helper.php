@@ -109,7 +109,7 @@ try {
 
     // The sample id is posted, so the save checks it again: the user's
     // facilities and, in cloud-LIS, the user's lab, as when the page opened it.
-    $sampleAccess->assertCanChange('tb', (int) ($_POST['tbSampleId'] ?? 0));
+    $sampleAccess->assertCanEdit('tb', (int) ($_POST['tbSampleId'] ?? 0));
     if (!empty($_POST['facilityId'])) {
         $general->assertFacilityAllowed((int) $_POST['facilityId']);
     }

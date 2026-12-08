@@ -82,7 +82,7 @@ try {
 
 	// The sample id is posted, so the save checks it again: the user's
 	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
-	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('eid', (int) ($_POST['eidSampleId'] ?? 0));
+	ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('eid', (int) ($_POST['eidSampleId'] ?? 0));
 	if (!empty($_POST['facilityId'])) {
 		$general->assertFacilityAllowed((int) $_POST['facilityId']);
 	}

@@ -223,8 +223,7 @@ $fileArray = [
      COUNTRY\RWANDA => 'forms/edit-rwanda.php'
 ];
 
-$canEdit = ($cd4QueryInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-     || ($cd4QueryInfo['locked'] != 'yes' && _isAllowed("/cd4/requests/cd4-edit-request.php"));
+$canEdit = SampleAccessService::canEdit('cd4', $cd4QueryInfo, "/cd4/requests/cd4-edit-request.php");
 
 if (!$canEdit) {
      http_response_code(403);
