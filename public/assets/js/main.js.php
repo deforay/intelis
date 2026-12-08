@@ -294,23 +294,26 @@ $remoteURL = $general->getRemoteURL();
 
                     // Object response with status
                     if (typeof response === 'object' && response !== null) {
-                        if (response.status === 'not-found' && response.manifestPage && response.manifestPage.url) {
+                        // Only a path on this site becomes a link: never javascript: or another host.
+                        if (response.status === 'not-found' && response.manifestPage && /^\/(?!\/)/.test(String(response.manifestPage.url || ''))) {
                             // A manifest of another module (e.g. a TB code on the CD4 page).
-                            // The toast body is HTML, so the pasted code is escaped.
-                            let safeCode = $('<div>').text(manifestCode).html();
-                            let moduleName = $('<div>').text(response.manifestPage.label).html();
+                            // Built from nodes: the code, the module names and the
+                            // link text are set as text, never read as markup.
+                            let moduleName = String(response.manifestPage.label || '');
                             let thisModule = $('#manifestCode').data('module-label');
-                            toast.error(
-                                "<?= _jsTranslate('Manifest'); ?>" + ' ' + safeCode + ' ' +
-                                "<?= _jsTranslate('is a manifest for'); ?>" + ' <strong>' + moduleName + '</strong>. ' +
-                                (thisModule
-                                    ? "<?= _jsTranslate('This page only adds samples from'); ?>" + ' ' +
-                                        $('<div>').text(thisModule).html() + ' ' + "<?= _jsTranslate('manifests'); ?>" + '. '
-                                    : '') + '<br>' +
-                                '<a href="' + encodeURI(response.manifestPage.url) + '" style="pointer-events:auto;text-decoration:underline;">' +
-                                "<?= _jsTranslate('Open Add Samples from Manifest for'); ?>" + ' ' + moduleName + '</a>',
-                                '', MANIFEST_ERROR_TOAST_MS
+                            let $message = $('<span></span>').append(
+                                document.createTextNode("<?= _jsTranslate('Manifest'); ?>" + ' ' + manifestCode + ' ' + "<?= _jsTranslate('is a manifest for'); ?>" + ' '),
+                                $('<strong></strong>').text(moduleName),
+                                document.createTextNode('. ' + (thisModule
+                                    ? "<?= _jsTranslate('This page only adds samples from'); ?>" + ' ' + thisModule + ' ' + "<?= _jsTranslate('manifests'); ?>" + '. '
+                                    : '')),
+                                $('<br>'),
+                                $('<a></a>')
+                                    .attr('href', encodeURI(response.manifestPage.url))
+                                    .css({'pointer-events': 'auto', 'text-decoration': 'underline'})
+                                    .text("<?= _jsTranslate('Open Add Samples from Manifest for'); ?>" + ' ' + moduleName)
                             );
+                            toast.error($message, '', MANIFEST_ERROR_TOAST_MS);
                             $('.activateSample').hide();
                             $('#sampleId').val('');
                             return;
