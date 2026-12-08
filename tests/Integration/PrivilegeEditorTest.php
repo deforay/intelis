@@ -25,7 +25,7 @@ use Tests\Support\TestRun;
  * browser would, and check what editRolesHelper.php saves.
  *
  * "Compare with" lists the other roles and what each grants, never the role
- * being edited.
+ * being edited. Admin grants everything, whatever its stored list says.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -169,6 +169,7 @@ final class PrivilegeEditorTest extends TestCase
         preg_match('/var compareRoles = (\{.*\});/', $script, $m);
         $roles = json_decode($m[1], true);
         self::assertSame([101, 102, 201], $roles['2']['privileges']);
+        self::assertSame([101, 102, 103, 201], $roles['1']['privileges'], 'Admin has every privilege, stored or not.');
         self::assertArrayNotHasKey((string) self::ROLE, $roles);
     }
 }
