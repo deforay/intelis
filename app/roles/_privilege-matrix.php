@@ -23,12 +23,14 @@
  *   $currentRoleId int    the role being edited, left out of "Compare with" (0 for add)
  */
 
+use App\Utilities\PrivilegeTree;
+
 $priId = array_map('intval', $priId ?? []);
 $isSuperAdmin = $isSuperAdmin ?? false;
 $currentRoleId = (int) ($currentRoleId ?? 0);
 
 $privilegesByResource = [];
-foreach ($db->rawQuery("SELECT privilege_id, resource_id, display_name, show_mode FROM privileges ORDER BY display_order ASC, privilege_id ASC") ?: [] as $privilege) {
+foreach ($db->rawQuery("SELECT privilege_id, resource_id, display_name, show_mode FROM privileges ORDER BY display_order IS NULL, display_order ASC, privilege_id ASC") ?: [] as $privilege) {
     $privilegesByResource[(string) $privilege['resource_id']][] = $privilege;
 }
 
@@ -47,10 +49,21 @@ foreach ($db->rawQuery("SELECT role_id, privilege_id FROM roles_privileges_map O
         $compareRoles[(int) $map['role_id']]['privileges'][] = (int) $map['privilege_id'];
     }
 }
+// Admin (role 1) has every privilege whatever its stored list says.
+if (isset($compareRoles[1])) {
+    $compareRoles[1]['privileges'] = [];
+    foreach ($privilegesByResource as $rows) {
+        foreach ($rows as $row) {
+            $compareRoles[1]['privileges'][] = (int) $row['privilege_id'];
+        }
+    }
+    sort($compareRoles[1]['privileges']);
+}
 
 $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 $privilegeTexts = [
     'onlyThisRole' => _translate('only this role'),
+    'needs' => _translate('needs %s'),
     'theyHaveIt' => _translate('%s has it'),
     'granted' => _translate('%1$s of %2$s privileges granted'),
     'comparedWith' => _translate('compared with %s'),
@@ -299,6 +312,58 @@ $privilegeTexts = [
         padding: 3px 12px;
     }
 
+    /* Tree: a child sits under its parent, joined by a guide line. */
+    .priv-item.depth-1,
+    .priv-item.depth-2 {
+        position: relative;
+    }
+
+    .priv-item.depth-1 {
+        padding-left: 36px;
+    }
+
+    .priv-item.depth-2 {
+        padding-left: 60px;
+    }
+
+    .priv-item.depth-1::before,
+    .priv-item.depth-2::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 19px;
+        border-left: 1px solid #c9d3db;
+    }
+
+    .priv-item.depth-2::before {
+        left: 43px;
+    }
+
+    .priv-item.depth-1.is-last::before,
+    .priv-item.depth-2.is-last::before {
+        bottom: 50%;
+    }
+
+    .priv-item.depth-1::after,
+    .priv-item.depth-2::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 19px;
+        width: 11px;
+        border-top: 1px solid #c9d3db;
+    }
+
+    .priv-item.depth-2::after {
+        left: 43px;
+    }
+
+    /* A grandchild also continues its parent's line down the left. */
+    .priv-item.depth-2 {
+        background: linear-gradient(#c9d3db, #c9d3db) no-repeat 19px 0 / 1px 100%;
+    }
+
     .priv-item label {
         display: flex;
         align-items: flex-start;
@@ -347,6 +412,12 @@ $privilegeTexts = [
         background: #e6f4e7;
         color: #2e7d32;
         border: 1px solid #b9dfbc;
+    }
+
+    .priv-tag.needs {
+        background: #fdecea;
+        color: #a12a1e;
+        border: 1px solid #f1b8b1;
     }
 
     .priv-tag.minus {
@@ -532,12 +603,13 @@ $privilegeTexts = [
                                     <span class="priv-resource-count"></span>
                                 </label>
                                 <ul class="priv-list">
-                                    <?php foreach ($resourcePrivileges as $privilege) {
+                                    <?php foreach (PrivilegeTree::order($resourcePrivileges) as $privilege) {
                                         $pid = (int) $privilege['privilege_id'];
+                                        $itemClass = 'priv-item depth-' . (int) $privilege['depth'] . ($privilege['is_last'] ? ' is-last' : '');
                                         $granted = $isSuperAdmin || in_array($pid, $priId, true);
                                         $showMode = (string) ($privilege['show_mode'] ?? 'always');
                                         ?>
-                                        <li class="priv-item" data-privilegeid="<?= $pid; ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                        <li class="<?= $itemClass; ?>" data-privilegeid="<?= $pid; ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
                                             <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $isSuperAdmin ? 'allow' : 'deny'; ?>">
                                             <label>
                                                 <input type="checkbox" class="priv-check" name="resource[<?= $pid; ?>]" value="allow" <?= $granted ? 'checked' : ''; ?> <?= $isSuperAdmin ? 'disabled' : ''; ?>>
@@ -599,6 +671,11 @@ $privilegeTexts = [
 
         function checkOf(item) { return item.querySelector('.priv-check'); }
 
+        function parentOf(item) {
+            var id = item.getAttribute('data-parent');
+            return id && id !== '0' ? editor.querySelector('.priv-item[data-privilegeid="' + id + '"]') : null;
+        }
+
         function diffMarkup(plus, minus) {
             if (!compareSet || (plus === 0 && minus === 0)) { return ''; }
             return (plus ? '<span class="plus">+' + plus + '</span>' : '') +
@@ -656,7 +733,12 @@ $privilegeTexts = [
                         var tag = item.querySelector('.priv-tag');
                         tag.className = 'priv-tag';
                         tag.textContent = '';
-                        if (mine && !theirs) {
+                        var parent = parentOf(item);
+                        if (mine && parent && !checkOf(parent).checked && !parent.classList.contains('mode-hidden')) {
+                            tag.className = 'priv-tag needs';
+                            var parentName = parent.querySelector('.priv-name');
+                            tag.textContent = format(texts.needs, parentName.getAttribute('data-text') || parentName.textContent);
+                        } else if (mine && !theirs) {
                             tag.className = 'priv-tag plus';
                             tag.textContent = '+ ' + texts.onlyThisRole;
                             mPlus++;
@@ -833,5 +915,7 @@ $privilegeTexts = [
         if (modules.length) { markCurrent(modules[0].getAttribute('data-module')); }
 
         refresh();
+        // The footer that shows the count comes after this script.
+        document.addEventListener('DOMContentLoaded', refresh);
     })();
 </script>

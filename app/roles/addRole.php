@@ -234,7 +234,7 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 						<a href="roles.php" class="btn btn-default">
 							<?php echo _translate("Cancel"); ?>
 						</a>
-						<span class=\"priv-summary\" id=\"privSummary\" aria-live=\"polite\"></span>
+						<span class="priv-summary" id="privSummary" aria-live="polite"></span>
 					</div>
 					<!-- /.box-footer -->
 				</form>
