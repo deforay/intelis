@@ -152,7 +152,6 @@ try {
 
 
     // echo $sQuery;
-    $_SESSION['tbRequestSearchResultQuery'] = $sQuery;
 
     if (isset($sLimit) && isset($sOffset)) {
         $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
@@ -160,7 +159,6 @@ try {
 
     [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-    $_SESSION['tbRequestSearchResultQueryCount'] = $resultCount;
 
     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
     $vlRequest = false;

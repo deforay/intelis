@@ -185,13 +185,11 @@ if ($sWhere !== []) {
 $sQuery .= $sWhere;
 
 
-$_SESSION['tbResultQuery'] = $sQuery;
 
 if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
     $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
 }
-$_SESSION['tbRequestSearchResultQuery'] = $sQuery;
 
 if (isset($sLimit) && isset($sOffset)) {
     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
@@ -199,7 +197,6 @@ if (isset($sLimit) && isset($sOffset)) {
 
 [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-$_SESSION['tbResultQueryCount'] = $resultCount;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
 

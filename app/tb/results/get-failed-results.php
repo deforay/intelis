@@ -157,7 +157,6 @@ try {
         $sOrder = preg_replace('/\s+/', ' ', $sOrder);
         $sQuery = $sQuery . " ORDER BY " . $sOrder;
     }
-    $_SESSION['tbRequestSearchResultQuery'] = $sQuery;
 
 
     if (isset($sLimit) && isset($sOffset)) {
@@ -166,7 +165,6 @@ try {
 
     [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
 
-    $_SESSION['tbRequestSearchResultQueryCount'] = $resultCount;
     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
     $editRequest = false;
     if ((_isAllowed("tb-edit-request.php"))) {
