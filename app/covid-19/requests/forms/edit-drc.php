@@ -1354,7 +1354,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                 value="<?php echo (isset($sKey) && $sKey != '') ? $sKey : ''; ?>" />
                         <?php } ?>
                         <a class="btn btn-primary" href="javascript:void(0);"
-                            onclick="validateNow();return false;">Save</a>
+                            onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <input type="hidden" name="revised" id="revised" value="no" />
                         <input type="hidden" name="formId" id="formId" value="7" />
                         <input type="hidden" name="deletedRow" id="deletedRow" value="" />
@@ -1368,7 +1368,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                             value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />
                         <input type="hidden" name="provinceId" id="provinceId" />
-                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"> Cancel</a>
+                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>
@@ -1576,8 +1576,8 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             </div>
             <!-- Modal footer -->
             <div class="modal-footer">
-                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();">Submit</a>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();"><?= _htmlTranslate("Submit"); ?></a>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><?= _htmlTranslate("Close"); ?></button>
             </div>
 
         </div>

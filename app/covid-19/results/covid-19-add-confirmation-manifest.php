@@ -107,8 +107,8 @@ $packageNo = strtoupper($module) . date('ymd') .  MiscUtility::generateRandomStr
       </div>
       <!-- /.box-body -->
       <div class="box-footer">
-        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();">Save </a>
-        <a href="/covid-19/results/covid-19-confirmation-manifest.php" class="btn btn-default"> Cancel</a>
+        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();"><?= _htmlTranslate("Save"); ?></a>
+        <a href="/covid-19/results/covid-19-confirmation-manifest.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
       </div>
       <!-- /.box-footer -->
       </form>

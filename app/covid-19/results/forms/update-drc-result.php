@@ -1276,7 +1276,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                         </div>
                         <div class="box-footer">
                             <a class="btn btn-primary" href="javascript:void(0);"
-                                onclick="validateNow();return false;">Save</a>
+                                onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                             <input type="hidden" id="sampleCode" name="sampleCode"
                                 value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                             <input type="hidden" name="patientId" id="patientId"
@@ -1293,7 +1293,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                             <input type="hidden" name="provinceCode" id="provinceCode" />
                             <input type="hidden" name="provinceId" id="provinceId" />
                             <input type="hidden" name="labId" id="labId" value="<?= _escapeRequestValue($covid19Info['lab_id']); ?>" />
-                            <a href="/covid-19/results/covid-19-manual-results.php" class="btn btn-default"> Cancel</a>
+                            <a href="/covid-19/results/covid-19-manual-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                         </div>
                         <!-- /.box-footer -->
                     </form>

@@ -1076,8 +1076,8 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
             </div>
             <!-- Modal footer -->
             <div class="modal-footer">
-                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();">Submit</a>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();"><?= _htmlTranslate("Submit"); ?></a>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><?= _htmlTranslate("Close"); ?></button>
             </div>
 
         </div>

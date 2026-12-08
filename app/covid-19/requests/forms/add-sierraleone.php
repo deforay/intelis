@@ -556,11 +556,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
                             <!-- <input type="hidden" name="pageURL" id="pageURL" value="<?php echo htmlspecialchars((string) $_SERVER['PHP_SELF']); ?>" /> -->
                         <?php } ?>
-                        <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
-                        <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;">Save and Next</a>
+                        <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
+                        <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
                         <input type="hidden" name="formId" id="formId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
                         <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="" />
-                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"> Cancel</a>
+                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>
@@ -745,8 +745,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
             <!-- Modal footer -->
             <div class="modal-footer">
-                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();">Submit</a>
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                <a class="btn btn-primary" href="javascript:void(0);" onclick="addFacility();"><?= _htmlTranslate("Submit"); ?></a>
+                <button type="button" class="btn btn-danger" data-dismiss="modal"><?= _htmlTranslate("Close"); ?></button>
             </div>
 
         </div>
