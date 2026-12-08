@@ -154,15 +154,12 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 // die($sQuery);
 // echo $sQuery;
-$_SESSION['covid19RequestSearchResultQuery'] = $sQuery;
 $rResult = $db->rawQuery($sQuery);
 // print_r($rResult);
 /* Data set length after filtering */
 
 $aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
 $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
-
-$_SESSION['covid19RequestSearchResultQueryCount'] = $iTotal;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 $vlRequest = false;
