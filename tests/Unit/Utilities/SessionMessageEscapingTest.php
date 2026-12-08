@@ -40,18 +40,31 @@ final class SessionMessageEscapingTest extends TestCase
         return $sources;
     }
 
+    /**
+     * Every print of alertMsg is an escaping call, not only the bare forms: a
+     * (string) cast or a json_encode() without JSON_HEX_TAG lets "</script>" end
+     * the page's script.
+     */
     public function testAlertMsgIsNeverPrintedRaw(): void
     {
-        // An echo whose whole expression is the session value or $alertMsg.
-        $rawEcho = '/<\?(?:=|php\s+echo)\s*'
-            . '(?:\$_SESSION(?:\[\'_systemAdmin\'\])?\[\'alertMsg\'\]|\$alertMsg)'
-            . '\s*;?\s*\?>/';
+        $prints = 0;
         $raw = [];
         foreach (self::sources() as $path => $source) {
-            if (preg_match($rawEcho, $source)) {
-                $raw[] = $path;
+            preg_match_all('/<\?(?:=|php\s+echo\s)(.*?)\?>/s', $source, $echoes);
+            foreach ($echoes[1] as $expression) {
+                if (!preg_match('/\[\'alertMsg\'\]|\$alertMsg\b/', $expression)) {
+                    continue;
+                }
+                $prints++;
+                $expression = trim($expression, " \t\n\r;");
+                $escaped = (str_starts_with($expression, 'json_encode(') && str_contains($expression, 'JSON_HEX_TAG'))
+                    || str_starts_with($expression, 'htmlspecialchars(');
+                if (!$escaped) {
+                    $raw[] = "$path: $expression";
+                }
             }
         }
+        self::assertGreaterThan(4, $prints, 'The pages that print alertMsg were not found.');
         self::assertSame([], $raw, 'Print alertMsg with json_encode() and the JSON_HEX_* flags.');
     }
 
