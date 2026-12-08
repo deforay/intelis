@@ -27,7 +27,7 @@ final class NoLabNoticeTest extends TestCase
 {
     private const DATABASE = 'intelis_no_lab_notice_test';
 
-    private const NOTICE = 'No testing lab is assigned to you.';
+    private const NOTICE = 'No testing lab is assigned to you';
 
     protected function setUp(): void
     {
