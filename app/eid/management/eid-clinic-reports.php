@@ -151,7 +151,7 @@ foreach ($rejectionTypeResult as $type) {
 															</select>
 														</div>
 													</div>
-													<div class="col-md-4 col-sm-6">
+													<!-- <div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="hvlContactStatus"><?php echo _translate("Contact Status"); ?></label>
 															<select class="form-control" id="hvlContactStatus" name="hvlContactStatus" title="<?php echo _htmlTranslate('Please select contact status'); ?>">
@@ -161,7 +161,7 @@ foreach ($rejectionTypeResult as $type) {
 															<option value="all" selected="selected"><?php echo _translate("All"); ?></option>
 															</select>
 														</div>
-													</div>
+													</div> -->
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="hvlGender"><?php echo _translate("Sex"); ?></label>
@@ -716,10 +716,10 @@ foreach ($rejectionTypeResult as $type) {
 					"name": "hvlSampleType",
 					"value": $("#hvlSampleType").val()
 				});
-				aoData.push({
+				/* aoData.push({
 					"name": "hvlContactStatus",
 					"value": $("#hvlContactStatus").val()
-				});
+				}); */
 				aoData.push({
 					"name": "hvlGender",
 					"value": $("#hvlGender").val()

@@ -145,7 +145,7 @@ $state = $geolocationService->getProvinces("yes");
 															</select>
 														</div>
 													</div>
-													<div class="col-md-4 col-sm-6">
+													<!-- <div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="positiveTbContactStatus"><?php echo _translate("Contact Status"); ?></label>
 															<select class="form-control" id="positiveTbContactStatus" name="positiveTbContactStatus" title="<?php echo _htmlTranslate('Please select contact status'); ?>">
@@ -155,7 +155,7 @@ $state = $geolocationService->getProvinces("yes");
 															<option value="all" selected="selected"><?php echo _translate("All"); ?></option>
 															</select>
 														</div>
-													</div>
+													</div> -->
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="positiveTbGender"><?php echo _translate("Sex"); ?></label>
@@ -632,10 +632,10 @@ $state = $geolocationService->getProvinces("yes");
 					"name": "positiveTbSampleType",
 					"value": $("#positiveTbSampleType").val()
 				});
-				aoData.push({
+				/* aoData.push({
 					"name": "positiveTbContactStatus",
 					"value": $("#positiveTbContactStatus").val()
-				});
+				}); */
 				aoData.push({
 					"name": "positiveTbGender",
 					"value": $("#positiveTbGender").val()
