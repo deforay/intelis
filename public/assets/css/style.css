@@ -327,15 +327,97 @@ body:not(.sidebar-collapse) .sidebar-menu>li.vlsm-section-hidden {
     color: #b8c7ce;
 }
 
+/* A collapsed sidebar opens while the pointer is over it (main.js.php). It
+   opens over the page: the header and content keep their collapsed layout,
+   so nothing moves. */
+body.sidebar-hover-open .content-wrapper,
+body.sidebar-hover-open .main-footer,
+body.sidebar-hover-open .main-header .navbar {
+    margin-left: 50px !important;
+}
+
+body.sidebar-hover-open .main-header .logo {
+    width: 50px !important;
+}
+
+body.sidebar-hover-open .main-header .logo>.logo-mini {
+    display: block;
+    margin-left: -15px;
+    margin-right: -15px;
+    font-size: 18px;
+}
+
+body.sidebar-hover-open .main-header .logo>.logo-lg {
+    display: none;
+}
+
+/* No widening animation: the script measures the open sidebar right away to
+   keep the hovered section under the pointer. Closing still animates. */
+body.sidebar-hover-open .main-sidebar {
+    transition: none;
+    z-index: 1029;
+    box-shadow: 4px 0 18px rgba(0, 0, 0, 0.28);
+}
+
+/* Collapsed sidebar: one row per section, a short tag (VL, EID, TB...), in
+   place of its pages. The test types repeat the same pages and icons, so the
+   icons alone could not say which test each was for. Hovering opens the full
+   sidebar. The tag of the current page's section is highlighted. */
+.vlsm-section-tag {
+    display: none;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.vlsm-section-item {
+    display: none !important;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.vlsm-section-toggle {
+    display: flex !important;
+    justify-content: center;
+    padding: 8px 0;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-label,
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-caret {
+    display: none;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 4px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #c9d4da;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header:hover .vlsm-section-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+}
+
+body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.section-current .vlsm-section-tag {
+    background: #3c8dbc;
+    color: #fff;
+}
+
 /* Mini-collapsed sidebar: keep just the magnifier icon. */
 body.sidebar-collapse .vlsm-sidebar-toolbar {
     padding: 8px 4px;
 }
 
+/* !important: .vlsm-sidebar-allbtn sets display:flex !important, which beat
+   this rule and left the button poking out beside the page title. */
 body.sidebar-collapse .vlsm-sidebar-toolbar .sidebar-spotlight-btn>span,
 body.sidebar-collapse .vlsm-sidebar-toolbar .sidebar-spotlight-btn kbd,
 body.sidebar-collapse .vlsm-sidebar-allbtn {
-    display: none;
+    display: none !important;
 }
 
 .sampleCounterDiv {

@@ -170,8 +170,17 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	}
 </style>
 
-<body class="hold-transition <?= $skin; ?> sidebar-mini" id="lis-body" translate="no"
-	class="notranslate">
+<body class="hold-transition <?= $skin; ?> sidebar-mini notranslate" id="lis-body" translate="no">
+	<script>
+		// Open with the sidebar collapsed if the user collapsed it last time
+		// (main.js.php saves the choice). Runs before the page paints, so the
+		// sidebar does not open and then snap shut.
+		try {
+			if (localStorage.getItem('sidebarCollapsed') === 'yes' && window.innerWidth > 767) {
+				document.body.classList.add('sidebar-collapse');
+			}
+		} catch (e) { /* storage blocked: open expanded */ }
+	</script>
 
 	<div class="wrapper">
 
@@ -314,7 +323,8 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 						$classNames = trim((string) ($menu['additional_class_names'] ?? '' . ($menu['has_children'] == "yes" ? ' treeview' : '')));
 
 						if ($menu['is_header'] == 'yes') {
-							echo '<li class="header">' . _translate($menu['display_text']);
+							// data-module gives the section its short tag in the collapsed sidebar (main.js.php).
+							echo '<li class="header" data-module="' . _escapeRequestValue($menu['module'] ?? '') . '">' . _translate($menu['display_text']);
 						} else {
 							?>
 
