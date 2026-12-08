@@ -243,12 +243,13 @@ $rInfo = $db->query($resourcesQuery);
 												<?php echo _translate("-- Select --"); ?>
 											</option>
 											<option value="testing-lab">
-												<?php echo _translate("Testing Lab"); ?>
+												<?php echo _translate("Testing Lab (Cloud LIS access)"); ?>
 											</option>
 											<option value="collection-site">
-												<?php echo _translate("Collection Site"); ?>
+												<?php echo _translate("Collection Site (STS access)"); ?>
 											</option>
 										</select>
+										<p class="help-block"><?php echo _translate("Testing Lab roles work in the Cloud LIS. Collection Site roles work in the STS."); ?></p>
 									</div>
 								</div>
 								<?php else: ?>

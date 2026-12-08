@@ -254,9 +254,10 @@ if ($priInfo) {
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>
-											<option value="testing-lab" <?php echo ($roleInfo['access_type'] == 'testing-lab') ? "selected='selected'" : "" ?>><?php echo _translate("Testing Lab"); ?></option>
-											<option value="collection-site" <?php echo ($roleInfo['access_type'] == 'collection-site') ? "selected='selected'" : "" ?>><?php echo _translate("Collection Site"); ?></option>
+											<option value="testing-lab" <?php echo ($roleInfo['access_type'] == 'testing-lab') ? "selected='selected'" : "" ?>><?php echo _translate("Testing Lab (Cloud LIS access)"); ?></option>
+											<option value="collection-site" <?php echo ($roleInfo['access_type'] == 'collection-site') ? "selected='selected'" : "" ?>><?php echo _translate("Collection Site (STS access)"); ?></option>
 										</select>
+										<p class="help-block"><?php echo _translate("Testing Lab roles work in the Cloud LIS. Collection Site roles work in the STS."); ?></p>
 									</div>
 								</div>
 								<?php else: ?>
