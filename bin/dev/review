@@ -87,7 +87,7 @@ BOOT_FLOOR="$(git rev-parse --verify --quiet "HEAD~$BOOTSTRAP_COMMITS" || echo -
 SCRATCH=""
 HELD_LOCK=""
 cleanup() {
-    [ -z "$HELD_LOCK" ] || rmdir "$HELD_LOCK" 2>/dev/null || true
+    [ -z "$HELD_LOCK" ] || rm -f "$HELD_LOCK"
     [ -z "$SCRATCH" ] || rm -rf "$SCRATCH"
 }
 trap cleanup EXIT
@@ -201,10 +201,11 @@ pending_commits() {
 }
 
 # Runs "$@" holding the ledger lock. Two reviews finishing at once must not lose each other's
-# lines, and mkdir is atomic on every filesystem this runs on.
+# lines. The lock is a file that noclobber creates with O_EXCL, so the kernel makes taking it
+# atomic. Not mkdir: the Rust mkdir on Ubuntu 26.04 lets two processes create the same folder.
 with_ledger_lock() {
     local lock="$LEDGER.lock" tries=0
-    until mkdir "$lock" 2>/dev/null; do
+    until (set -C; : > "$lock") 2>/dev/null; do
         tries=$((tries + 1))
         [ "$tries" -lt 100 ] || die "Could not lock $lock (remove it if no review is running)."
         sleep 0.1
@@ -215,7 +216,7 @@ with_ledger_lock() {
     # lock left behind (the message above says how to clear it), never removing a lock another
     # run has since taken.
     HELD_LOCK=""
-    rmdir "$lock"
+    rm -f "$lock"
 }
 
 append_marks() {
