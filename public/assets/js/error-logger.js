@@ -65,7 +65,7 @@
     }
 
     // The lengths log-client-error.php keeps. Cutting here as well keeps every
-    // report far below the 64 KB that sendBeacon and keepalive fetch accept.
+    // report far below the 64 KB that a keepalive fetch accepts.
     var fieldLimits = { message: 1000, source: 500, stack: 5000, url: 500, userAgent: 500, type: 50 };
 
     function trimFields(errorData) {
@@ -79,11 +79,19 @@
         return trimmed;
     }
 
+    /** The page's CSRF token, which every POST must carry once enforcement is on. */
+    function csrfToken() {
+        return typeof window.csrf_token === 'string' ? window.csrf_token : '';
+    }
+
     function sendByXhr(body) {
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('POST', endpoint, true);
             xhr.setRequestHeader('Content-Type', 'application/json');
+            if (csrfToken()) {
+                xhr.setRequestHeader('X-CSRF-Token', csrfToken());
+            }
             xhr.send(body);
         } catch (e) {
             // Fail silently - don't cause more errors
@@ -104,9 +112,9 @@
      * Send error data to the server.
      * Internal function — use reportError() for the public API.
      *
-     * sendBeacon first: unlike a plain XHR, it still arrives when the error
-     * happens just before the user leaves the page. Older browsers refuse a
-     * JSON beacon, so it falls back to fetch with keepalive, then to XHR.
+     * fetch with keepalive first: unlike a plain XHR, it still arrives when the
+     * error happens just before the user leaves the page. Not sendBeacon: a
+     * beacon cannot carry the CSRF header. If fetch is missing or fails, XHR.
      */
     function sendError(errorData) {
         var errorKey = errorKeyOf(errorData);
@@ -119,21 +127,18 @@
         rememberSent(errorKey);
 
         var body = JSON.stringify(trimFields(errorData));
-        try {
-            if (navigator.sendBeacon && navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }))) {
-                return;
-            }
-        } catch (e) {
-            // Fall through to the next way of sending.
-        }
         if (!window.fetch) {
             sendByXhr(body);
             return;
         }
+        var headers = { 'Content-Type': 'application/json' };
+        if (csrfToken()) {
+            headers['X-CSRF-Token'] = csrfToken();
+        }
         try {
             window.fetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headers,
                 body: body,
                 credentials: 'same-origin',
                 keepalive: true
