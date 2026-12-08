@@ -7,7 +7,7 @@ use GuzzleHttp\Psr7\Request;
 
 class Fhir
 {
-	public string $requestUrl;
+	public string $requestUrl = '';
 	public bool $authenticated;
 
 

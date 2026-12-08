@@ -16,14 +16,22 @@ use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use DCarbone\PHPFHIRGenerated\R4\PHPFHIRResponseParser;
 
-$interopConfig = [];
-if (file_exists(APPLICATION_PATH . '/../configs/config.interop.php')) {
-    $interopConfig = require_once(APPLICATION_PATH . '/../configs/config.interop.php');
-}
+$container = ContainerRegistry::getContainer();
+if ($container->has(RwandaVlFhirSend::CLIENT_ENTRY)) {
+    /** @var Fhir $fhir */
+    $fhir = $container->get(RwandaVlFhirSend::CLIENT_ENTRY);
+} else {
+    $interopConfig = [];
+    if (file_exists(APPLICATION_PATH . '/../configs/config.interop.php')) {
+        $interopConfig = require_once(APPLICATION_PATH . '/../configs/config.interop.php');
+    }
 
-if (empty($interopConfig)) {
-    echo "Interop config not found";
-    exit(0);
+    if (empty($interopConfig)) {
+        echo "Interop config not found";
+        exit(0);
+    }
+
+    $fhir = new Fhir($interopConfig['FHIR']['url'], $interopConfig['FHIR']['auth']);
 }
 
 
@@ -43,8 +51,6 @@ $vlsmSystemConfig = $general->getSystemConfig();
 
 $transactionId = MiscUtility::generateULID();
 
-$fhir = new Fhir($interopConfig['FHIR']['url'], $interopConfig['FHIR']['auth']);
-
 //$query = "SELECT * FROM form_vl WHERE (source_of_request LIKE 'fhir' OR unique_id like 'fhir%') AND result_status = 7 AND (result_sent_to_source is null or result_sent_to_source NOT LIKE 'sent')";
 //$query = "SELECT * FROM form_vl WHERE source_of_request LIKE 'fhir' AND result_status = " . SAMPLE_STATUS\ACCEPTED;// AND result_sent_to_source NOT LIKE 'sent'";
 // $query = "SELECT vl.*, rej.rejection_reason_name, tester.user_name as tester_name, tester.phone_number as tester_phone_number
@@ -62,7 +68,7 @@ $query = "SELECT vl.*,
             LEFT JOIN r_vl_sample_rejection_reasons as rej ON rej.rejection_reason_id = vl.reason_for_sample_rejection
             LEFT JOIN user_details as tester ON vl.tested_by = tester.user_id
             WHERE ((source_of_request LIKE 'fhir' AND source_of_request is NOT NULL) OR (unique_id like 'fhir%'))
-            AND (result IS NOT NULL OR (is_sample_rejected IS NOT NULL AND is_sample_rejected = 'yes'))
+            AND " . RwandaVlFhirSend::SENDABLE_ROWS . "
             AND (result_sent_to_source is null or result_sent_to_source NOT LIKE 'sent') LIMIT 100";
 
 $formResults = $db->rawQuery($query);

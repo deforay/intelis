@@ -117,7 +117,29 @@ commit_sha() {
 
 # Prints "<patch-id> <sha>" for each full SHA on stdin. A commit with no diff has no patch-id.
 patch_ids() {
-    git diff-tree --stdin -p --no-color --root 2>/dev/null | git patch-id --verbatim
+    if git patch-id --verbatim < /dev/null > /dev/null 2>&1; then
+        git diff-tree --stdin -p --no-color --root 2>/dev/null | git patch-id --verbatim
+    else
+        patch_ids_without_verbatim
+    fi
+}
+
+# git before 2.39 has no --verbatim, and without it patch-id drops whitespace. Here awk spells
+# out the whitespace inside each hunk line (space ~s, tab ~t, ~ itself ~~) so patch-id keeps it.
+# One pass for every commit, as with --verbatim. The ids differ from --verbatim's, so after a
+# git upgrade commits recorded under these show as pending again once; that errs toward review.
+patch_ids_without_verbatim() {
+    git diff-tree --stdin -p --no-color --root 2>/dev/null | awk '
+        /^diff / || (/^[0-9a-f]+$/ && (length($0) == 40 || length($0) == 64)) { inHunk = 0; print; next }
+        /^@@ / { inHunk = 1; print; next }
+        inHunk && /^[-+ \\]/ {
+            rest = substr($0, 2)
+            gsub(/~/, "~~", rest); gsub(/ /, "~s", rest); gsub(/\t/, "~t", rest)
+            print substr($0, 1, 1) rest
+            next
+        }
+        { print }
+    ' | git patch-id --stable
 }
 
 # Reads full SHAs on stdin and prints, in the same order, those the ledger holds ($1 = keep)

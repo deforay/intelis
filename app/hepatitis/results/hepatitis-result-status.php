@@ -611,7 +611,7 @@ foreach ($rejectionTypeResult as $type) {
 							}
 						}).fail(function (xhr) {
 							$.unblockUI();
-							alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
+							alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 						});
 				};
 				if (stValue == '12') {
@@ -655,7 +655,7 @@ foreach ($rejectionTypeResult as $type) {
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();
-						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
+						alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 					});
 			} else {
 				$("#rejectReasonDiv").hide();
