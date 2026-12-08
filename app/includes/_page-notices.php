@@ -21,8 +21,10 @@
 // marks them read.
 //
 // Levels: blocker (the user cannot work until it is fixed), warning, info.
-// Blockers cannot be dismissed. A dismissed notice stays hidden for that user
-// until its text changes.
+// Blockers and training mode cannot be dismissed. Every dashboard notice can.
+// A dismissed notice stays hidden for that user until its text changes, or
+// until its dismissKey does when the text changes on its own (the scheduler's
+// minutes).
 
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
@@ -34,10 +36,12 @@ if (empty($_SESSION['userId'])) {
 
 /** @var CommonService $noticeGeneral */
 $noticeGeneral = ContainerRegistry::get(CommonService::class);
+// Server health and setup notices are for the administrator (role 1) only.
+// They are left out of the page entirely for anyone else, not hidden in it.
 $isAdmin = (int) ($_SESSION['roleId'] ?? 0) === 1;
 $onDashboard = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) === '/dashboard/index.php';
 
-/** @var list<array{id: string, everywhere: bool, level: string, title: string, text: string, link: ?array{url: string, label: string}, dismissible: bool}> $pageNotices */
+/** @var list<array{id: string, everywhere: bool, level: string, title: string, text: string, link: ?array{url: string, label: string}, dismissible: bool, dismissKey?: string}> $pageNotices */
 $pageNotices = [];
 
 if ((int) ($_SESSION['forcePasswordReset'] ?? 0) === 1) {
@@ -84,7 +88,9 @@ if ($isAdmin) {
 				$schemaMismatch['dbVersion']
 			),
 			'link' => null,
-			'dismissible' => false,
+			'dismissible' => true,
+			// Back when the versions change, not before.
+			'dismissKey' => $schemaMismatch['appVersion'] . '|' . $schemaMismatch['dbVersion'],
 		];
 	}
 
@@ -103,13 +109,17 @@ if ($isAdmin) {
 				: sprintf(_translate('Scheduled tasks stopped %d minutes ago'), $schedulerStale),
 			'text' => _translate('Sync, sample codes, backups and health checks wait until they run again. Ask your system administrator to run: sudo intelis doctor'),
 			'link' => null,
-			'dismissible' => false,
+			'dismissible' => true,
+			// The minutes in the title change on every page, so dismissing it
+			// snoozes it until tomorrow instead of until the words change.
+			'dismissKey' => ($schedulerStale === -1 ? 'never' : 'stopped') . '|' . date('Y-m-d'),
 		];
 	}
 }
 
-// Setup not finished. Shown only to someone who can do the fix.
-if ((int) $noticeGeneral->getNonAdminUsersCount() === 0 && _isAllowed('/users/addUser.php')) {
+// Setup not finished. Admins only, like everything else about the server:
+// a privilege alone (a lab user who may add instruments) is not enough.
+if ($isAdmin && (int) $noticeGeneral->getNonAdminUsersCount() === 0) {
 	$pageNotices[] = [
 		'id' => 'setup-users',
 		'everywhere' => false,
@@ -120,11 +130,7 @@ if ((int) $noticeGeneral->getNonAdminUsersCount() === 0 && _isAllowed('/users/ad
 		'dismissible' => true,
 	];
 }
-if (
-	$noticeGeneral->isLISInstance()
-	&& (int) $noticeGeneral->getInstrumentsCount() === 0
-	&& _isAllowed('/instruments/add-instrument.php')
-) {
+if ($isAdmin && $noticeGeneral->isLISInstance() && (int) $noticeGeneral->getInstrumentsCount() === 0) {
 	$pageNotices[] = [
 		'id' => 'setup-instruments',
 		'everywhere' => false,
@@ -165,11 +171,16 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 	   breadcrumb is absolutely placed at its top right and would sit on top of
 	   the tray. So the tray clears the fixed navbar, and the header that
 	   follows it gives up the margin that used to. */
-	.page-notices {
-		margin: 65px 15px 0;
+	/* The wrapper's 50px margin hides under the fixed navbar, as the page
+	   header's did. The gap below the navbar is padding, not margin: a margin
+	   there runs through .content-wrapper and shows the dark page background
+	   as a bar under the navbar. */
+	.page-notices-wrap {
+		margin-top: 50px;
+		padding: 15px 15px 0;
 	}
 
-	.page-notices+.content-header {
+	.page-notices-wrap+.content-header {
 		margin-top: 0;
 	}
 
@@ -419,7 +430,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
 		// Dismissed or read until the words change.
 		function fingerprint(notice) {
-			var s = notice.title + '|' + notice.text,
+			var s = notice.dismissKey || (notice.title + '|' + notice.text),
 				h = 0;
 			for (var i = 0; i < s.length; i++) {
 				h = ((h << 5) - h + s.charCodeAt(i)) | 0;
@@ -483,7 +494,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 
 		// The tray: notices about this page, under the navbar.
 		function renderTray() {
-			$('.page-notices').remove();
+			$('.page-notices-wrap').remove();
 			var shown = notices.filter(function(n) {
 				return (n.everywhere || onDashboard) && !n.hidden && !(n.dismissible && stored(n, 'notice'));
 			}).sort(bySeverity);
@@ -491,6 +502,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 				return;
 			}
 			var $box = $('<div class="page-notices" role="alert"></div>').addClass('level-' + levelOf(shown[0]));
+			var $wrap = $('<div class="page-notices-wrap"></div>').append($box);
 			if (shown.length > 1) {
 				$('<div class="notices-heading"></div>').text(heading.replace('%d', shown.length)).appendTo($box);
 			}
@@ -503,9 +515,9 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			// the CSS). Inside it, the breadcrumb would sit on top of the tray.
 			var $header = $('.content-wrapper .content-header').first();
 			if ($header.length) {
-				$header.before($box);
+				$header.before($wrap);
 			} else {
-				$('.content-wrapper').first().prepend($box);
+				$('.content-wrapper').first().prepend($wrap);
 			}
 		}
 

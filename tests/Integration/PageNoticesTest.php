@@ -203,6 +203,72 @@ final class PageNoticesTest extends TestCase
         self::assertStringContainsString('var onDashboard = false;', self::notices(['roleId' => 2, 'labId' => 5]));
     }
 
+    /**
+     * The notices the page was given, by id.
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private static function sentNotices(string $html): array
+    {
+        self::assertSame(1, preg_match('/var notices = (\\[.*?\\]);\\n/s', $html, $m), 'No notices list.');
+        return array_column((array) json_decode($m[1], true), null, 'id');
+    }
+
+    /** A LIS install with no instruments, no users, and a database behind the code. */
+    private static function everyAdminNoticeIsDue(): void
+    {
+        require_once APPLICATION_PATH . '/system/version.php';
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'vluser' WHERE name = 'sc_user_type'");
+        $db->insert('system_config', ['display_name' => 'Version', 'name' => 'sc_version', 'value' => '0.0.1']);
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        MemoUtility::clear();
+    }
+
+    /**
+     * Server health and setup are the administrator's business. A lab user
+     * allowed to add users and instruments still gets none of it: the notices
+     * are left out of the page, not hidden in it.
+     */
+    #[RunInSeparateProcess]
+    public function testANonAdminGetsNoAdminNoticeWhateverTheirPrivileges(): void
+    {
+        self::everyAdminNoticeIsDue();
+        $html = self::notices([
+            'roleId' => 2, 'labId' => 5, 'instance' => ['type' => 'vluser'],
+            'privileges' => ['/users/addUser.php', '/instruments/add-instrument.php'],
+        ], self::DASHBOARD);
+        self::assertSame([], self::sentNotices($html));
+        self::assertStringNotContainsString('database', $html);
+        self::assertStringNotContainsString('instrument', strtolower($html));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheAdministratorGetsTheAdminNotices(): void
+    {
+        self::everyAdminNoticeIsDue();
+        $sent = self::sentNotices(self::notices(
+            ['roleId' => 1, 'labId' => null, 'instance' => ['type' => 'vluser']],
+            self::DASHBOARD
+        ));
+        self::assertSame(['schema-version', 'setup-users', 'setup-instruments'], array_keys($sent));
+    }
+
+    /** Every dashboard notice can be dismissed; one about the page in front of you cannot. */
+    #[RunInSeparateProcess]
+    public function testDashboardNoticesCanBeDismissedAndBlockersCannot(): void
+    {
+        self::everyAdminNoticeIsDue();
+        $sent = self::sentNotices(self::notices(
+            ['roleId' => 1, 'labId' => null, 'instance' => ['type' => 'vluser'], 'forcePasswordReset' => 1],
+            self::DASHBOARD
+        ));
+        foreach ($sent as $id => $notice) {
+            self::assertSame(!$notice['everywhere'], $notice['dismissible'], $id);
+        }
+        self::assertSame(\VERSION . '|0.0.1', $sent['schema-version']['dismissKey']);
+    }
+
     /** The admin types this text, and it reaches every page. */
     #[RunInSeparateProcess]
     public function testTrainingModeTextIsEscaped(): void
