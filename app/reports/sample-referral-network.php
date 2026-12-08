@@ -359,7 +359,7 @@ $activeTests = TestsService::getActiveTests();
                             <em class="fa-solid fa-filter"></em>&nbsp;<?= _translate("Filters"); ?>
                         </button>
                         <button id="refreshData" class="btn btn-default btn-sm pull-right" style="margin-right:6px;"
-                            title="<?= _htmlTranslate('This data is cached for faster loading. Click to fetch the latest.', true); ?>">
+                            title="<?= _htmlTranslate('This data is cached for faster loading. Click to fetch the latest.'); ?>">
                             <em class="fa-solid fa-rotate"></em>&nbsp;<?= _translate("Refresh"); ?>
                         </button>
                     </div>
@@ -374,7 +374,7 @@ $activeTests = TestsService::getActiveTests();
                             <div class="col-md-3 col-sm-6 form-group">
                                 <label for="dateField"><?= _translate('Date Based On'); ?></label>
                                 <select class="form-control" id="dateField" name="dateField"
-                                    title="<?= _htmlTranslate('Which date the range above is measured against. A lab counting samples it tested in a month will not see the same total as one counting samples registered in that month.', true); ?>">
+                                    title="<?= _htmlTranslate('Which date the range above is measured against. A lab counting samples it tested in a month will not see the same total as one counting samples registered in that month.'); ?>">
                                     <option value="collection"><?= _translate("Sample Collection Date"); ?></option>
                                     <option value="registration"><?= _translate("Sample Registration Date"); ?></option>
                                     <option value="tested"><?= _translate("Sample Tested Date"); ?></option>

@@ -87,7 +87,7 @@ $statusLabels = [
                             <div class="form-group">
                                 <label for="manifestCodes"><?= _translate("Manifest Codes"); ?></label>
                                 <textarea class="form-control" id="manifestCodes" rows="3"
-                                    title="<?= _htmlTranslate('Enter the codes of the manifests to move', 'html'); ?>"><?= _sanitizeOutput($manifestCode); ?></textarea>
+                                    title="<?= _htmlTranslate('Enter the codes of the manifests to move'); ?>"><?= _sanitizeOutput($manifestCode); ?></textarea>
                                 <p class="help-block"><?= _translate("Type, paste or scan the codes: one per line, or separated by commas"); ?></p>
                             </div>
                         </div>
@@ -102,7 +102,7 @@ $statusLabels = [
                             <div class="form-group">
                                 <label for="testingLab"><?= _translate("Testing Lab"); ?></label>
                                 <select class="form-control" id="testingLab" style="width:100%;"
-                                    title="<?= _htmlTranslate("Choose the testing lab the manifests are at", 'html'); ?>">
+                                    title="<?= _htmlTranslate("Choose the testing lab the manifests are at"); ?>">
                                     <?= $general->generateSelectOptions($sourceLabs, null, _translate('-- Select --')); ?>
                                 </select>
                             </div>
@@ -113,7 +113,7 @@ $statusLabels = [
                                 <input type="text" class="form-control" id="daterange" readonly
                                     style="background-color:#fff;cursor:pointer;"
                                     placeholder="<?= _translate('Last 6 months', 'html'); ?>"
-                                    title="<?= _htmlTranslate('Choose the date range the manifests were created in', 'html'); ?>">
+                                    title="<?= _htmlTranslate('Choose the date range the manifests were created in'); ?>">
                             </div>
                         </div>
                     </div>
@@ -132,7 +132,7 @@ $statusLabels = [
                         <table id="manifestTable" class="table table-bordered table-striped" aria-describedby="moveSection">
                             <thead>
                                 <tr>
-                                    <th scope="col"><input type="checkbox" id="selectAll" title="<?= _htmlTranslate('Select all', 'html'); ?>"></th>
+                                    <th scope="col"><input type="checkbox" id="selectAll" title="<?= _htmlTranslate('Select all'); ?>"></th>
                                     <th scope="col"><?= _translate("Manifest Code"); ?></th>
                                     <th scope="col"><?= _translate("Testing Lab"); ?></th>
                                     <th scope="col"><?= _translate("Created On"); ?></th>
@@ -150,7 +150,7 @@ $statusLabels = [
                                     </label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="assignLab" name="assignLab" style="width:100%;"
-                                            title="<?= _htmlTranslate("Choose the testing lab the manifests are moving to", 'html'); ?>">
+                                            title="<?= _htmlTranslate("Choose the testing lab the manifests are moving to"); ?>">
                                             <?= $general->generateSelectOptions($testingLabs, null, _translate('-- Select --')); ?>
                                         </select>
                                     </div>
@@ -163,7 +163,7 @@ $statusLabels = [
                                     </label>
                                     <div class="col-lg-7">
                                         <textarea class="form-control isRequired" id="reasonForChange" name="reasonForChange" rows="3"
-                                            title="<?= _htmlTranslate("Enter the reason for moving the selected manifests", 'html'); ?>"></textarea>
+                                            title="<?= _htmlTranslate("Enter the reason for moving the selected manifests"); ?>"></textarea>
                                     </div>
                                 </div>
                             </div>

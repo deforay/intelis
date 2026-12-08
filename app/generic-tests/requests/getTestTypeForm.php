@@ -298,9 +298,9 @@ if (!empty($testResultsAttribute)) {
                                         <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $i . '" class="form-control testNameOther1" title="Enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
                                         <input type="hidden" name="testRowId[' . $subTest . '][]" value="' . (int) $row['test_id'] . '" />
                                 </td>
-                                <td><input type="text" value="' . DateUtility::humanReadableDateFormat($row['sample_tested_datetime'], true) . '" name="testDate[' . $subTest . '][]" id="testDate' . $key . $i . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title=\"' . _htmlTranslate('Enter the test date for row') . ' ' . $i . '" /></td>
+                                <td><input type="text" value="' . DateUtility::humanReadableDateFormat($row['sample_tested_datetime'], true) . '" name="testDate[' . $subTest . '][]" id="testDate' . $key . $i . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="' . _htmlTranslate('Enter the test date for row') . ' ' . $i . '" /></td>
                                 <td>
-                                        <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $i . '" class="form-control  result-optional test-name-table-input" title=\"' . _htmlTranslate('Select the testing platform for row') . ' ' . $i . '">';
+                                        <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $i . '" class="form-control  result-optional test-name-table-input" title="' . _htmlTranslate('Select the testing platform for row') . ' ' . $i . '">';
                         $resultSection .= $general->generateSelectOptions($testPlatformList, $row['testing_platform'], '-- Select --');
                         $resultSection .= '</select>
                                 </td>
@@ -348,9 +348,9 @@ if (!empty($testResultsAttribute)) {
                                 <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $n . '" class="form-control testNameOther1" title="Enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
                                 <input type="hidden" name="testRowId[' . $subTest . '][]" value="" />
                         </td>
-                        <td><input type="text" name="testDate[' . $subTest . '][]" id="testDate' . $key . $n . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title=\"' . _htmlTranslate('Enter the test date for row') . ' ' . $n . '" /></td>
+                        <td><input type="text" name="testDate[' . $subTest . '][]" id="testDate' . $key . $n . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="' . _htmlTranslate('Enter the test date for row') . ' ' . $n . '" /></td>
                         <td>
-                                <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $n . '" class="form-control  result-optional test-name-table-input" title=\"' . _htmlTranslate('Select the testing platform for row') . ' ' . $n . '">';
+                                <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $n . '" class="form-control  result-optional test-name-table-input" title="' . _htmlTranslate('Select the testing platform for row') . ' ' . $n . '">';
                 $resultSection .= $general->generateSelectOptions($testPlatformList, null, '-- Select --');
                 $resultSection .= '</select>
                         </td>

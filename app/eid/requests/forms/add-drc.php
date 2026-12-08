@@ -73,7 +73,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 											<td>
 												<input type="text" class="form-control isRequired" id="sampleCode"
 													name="sampleCode" placeholder="<?= _translate("Sample ID"); ?>"
-													title="<?= _htmlTranslate("Enter the Sample ID", true); ?>"
+													title="<?= _htmlTranslate("Enter the Sample ID"); ?>"
 													style="width:100%;" readonly="readonly" />
 											</td>
 										<?php } ?>

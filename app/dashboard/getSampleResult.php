@@ -487,7 +487,7 @@ try {
 </style>
 
 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 top-stats-toolbar">
-    <button type="button" class="top-stats-toggle" id="topStatsToggleBtn_<?= htmlspecialchars($testType); ?>" data-mode="compact" title="<?= _htmlTranslate("Toggle compact / expanded view", escapeTextOrContext: true); ?>">
+    <button type="button" class="top-stats-toggle" id="topStatsToggleBtn_<?= htmlspecialchars($testType); ?>" data-mode="compact" title="<?= _htmlTranslate("Toggle compact / expanded view"); ?>">
         <em class="fa-solid fa-expand"></em>
         <span class="top-stats-toggle-label"><?= _translate("Expand"); ?></span>
     </button>

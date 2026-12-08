@@ -562,7 +562,7 @@ sort($fileList);
 														<input type="text"
 															class="form-control"
 															placeholder="<?= _translate("Manual: d/m/Y H:i", true); ?>"
-															title="<?= _htmlTranslate("Enter date format manually", true); ?>"
+															title="<?= _htmlTranslate("Enter date format manually"); ?>"
 															style="border: 1px solid #ccc; font-size: 12px;"
 															onchange="document.getElementById('dateFormat1').value = this.value;" />
 													</div>
@@ -633,7 +633,7 @@ sort($fileList);
 															<input type="text"
 																class="form-control"
 																placeholder="<?= _translate("Manual: d/m/Y H:i", true); ?>"
-																title="<?= _htmlTranslate("Enter date format manually", true); ?>"
+																title="<?= _htmlTranslate("Enter date format manually"); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
 																value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>"
 																onchange="document.getElementById('dateFormat<?= _jsStringEscape($i); ?>').value = this.value;" />
