@@ -189,7 +189,7 @@ if ($isLisInstance) {
                                                 value="<?= _sanitizeOutput($tbInfo['lab_assigned_code'] ?? ''); ?>"
                                                 placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
                                                 title="<?= _translate("Please enter Lab Assigned Code"); ?>"
-                                                onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, 'tb_id##<?= (int) $tbInfo['tb_id']; ?>', '<?= _translate("This Lab Assigned Code already exists. Enter another Lab Assigned Code.", true); ?>', null)" />
+                                                onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, 'tb_id##<?= (int) $tbInfo['tb_id']; ?>', '<?= _jsTranslate("This Lab Assigned Code already exists. Enter another Lab Assigned Code.", true); ?>', null)" />
                                         <?php } ?>
                                     </td>
                                     <td style="width: 33.33%;"></td>
@@ -712,7 +712,7 @@ if ($isLisInstance) {
                                                                 class="form-control test-type-select resultSectionInput test-required-field"
                                                                 name="testResult[testType][]" id="testType<?php echo $n; ?>"
                                                                 title="<?php echo _translate("Please select the test type"); ?>"
-                                                                onchange="updateTestResults(<?php echo $n; ?>);showRevisedFields(this);updateTestFieldsRequired(this);">
+                                                                onchange="updateTestResults(<?= (int) $n; ?>);showRevisedFields(this);updateTestFieldsRequired(this);">
                                                                 <option value="">
                                                                     <?php echo _translate("Select test type"); ?>
                                                                 </option>

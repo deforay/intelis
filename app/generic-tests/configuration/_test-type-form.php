@@ -271,7 +271,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test Standard Name"); ?>'
 											title='<?php echo _translate("Please enter standard name"); ?>'
 											value="<?php echo $esc($prefillStandardName); ?>"
-											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?php echo $uniqueExclusion; ?>','<?php echo _translate("This test standard name that you entered already exists.Try another name"); ?>',null)" />
+											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name that you entered already exists.Try another name"); ?>',null)" />
 										<input type="hidden" name="testTypeId" id="testTypeId"
 											value="<?php echo base64_encode((string) $testTypeInfo['test_type_id']); ?>" />
 											<input type="hidden" name="testTypeUuid" id="testTypeUuid" value="<?php echo $esc($testTypeInfo['test_type_uuid'] ?? ''); ?>" />
@@ -290,7 +290,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test Generic Name"); ?>'
 											title='<?php echo _translate("Please enter the test generic name"); ?>'
 											value="<?php echo $esc($prefillGenericName); ?>"
-											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?php echo $uniqueExclusion; ?>','<?php echo _translate("This test generic name that you entered already exists.Try another name"); ?>',null)" />
+											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test generic name that you entered already exists.Try another name"); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -307,7 +307,7 @@ $i = 1;
 											name="testShortCode"
 											placeholder='<?php echo _translate("Test Short Code"); ?>'
 											title='<?php echo _translate("Please enter short code"); ?>'
-											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?php echo $uniqueExclusion; ?>','<?php echo _translate("This test short code that you entered already exists.Try another code"); ?>',null)"
+											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test short code that you entered already exists.Try another code"); ?>',null)"
 											value="<?php echo $esc($prefillShortCode); ?>"
 											onchange="alphanumericValidation(this.value);" />
 									</div>
@@ -323,7 +323,7 @@ $i = 1;
 											placeholder='<?php echo _translate("Test LOINC Code"); ?>'
 											title='<?php echo _translate("Please enter test loinc code"); ?>'
 											value="<?php echo $esc($prefillLoincCode); ?>"
-											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?php echo $uniqueExclusion; ?>','<?php echo _translate("This test loinc code that you entered already exists.Try another code"); ?>',null)"
+											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test loinc code that you entered already exists.Try another code"); ?>',null)"
 											value="<?php echo $esc($prefillLoincCode); ?>" />
 									</div>
 								</div>
@@ -496,7 +496,7 @@ $i = 1;
 	<td align="center" style="vertical-align:middle;">
 		<select class="form-control isRequired" name="fieldType[]" id="fieldType<?php echo $i; ?>"
 			data-attributenumber="<?php echo $i; ?>" title="<?php echo _translate('Please select the field type'); ?>"
-			onchange="changeField(this, <?php echo $i; ?>)">
+			onchange="changeField(this, <?= (int) $i; ?>)">
 			<option value=""> <?php echo _translate('-- Select --'); ?> </option>
 			<option value="number" <?php echo $selType('number'); ?>><?php echo _translate('Number'); ?></option>
 			<option value="text" <?php echo $selType('text'); ?>><?php echo _translate('Text'); ?></option>
@@ -505,7 +505,7 @@ $i = 1;
 			<option value="multiple" <?php echo $selType('multiple'); ?>><?php echo _translate('Multiselect Dropdown'); ?></option>
 		</select>
 		<div class="tag-input dropDown<?php echo $i; ?>" style="<?php echo $isDrop ? '' : 'display:none;'; ?>">
-			<input type="text" name="dropDown[]" id="dropDown<?php echo $i; ?>" onkeyup="showTags(event,this,'<?php echo $i; ?>')"
+			<input type="text" name="dropDown[]" id="dropDown<?php echo $i; ?>" onkeyup="showTags(event,this,'<?= _jsStringEscape($i); ?>')"
 				class="tag-input-field form-control" placeholder="<?php echo _translate('Enter options...'); ?>"
 				title="<?php echo _translate('Please enter the options'); ?>" />
 			<input type="hidden" value="<?php echo $opts === '' ? '' : $esc($opts) . ','; ?>" id="fdropDown<?php echo $i; ?>"
@@ -540,7 +540,7 @@ $i = 1;
 	</td>
 	<td align="center" style="vertical-align:middle;">
 		<select class="form-control isRequired" name="section[]" id="section<?php echo $i; ?>"
-			title="<?php echo _translate('Please select the section'); ?>" onchange="checkSection('<?php echo $i; ?>')">
+			title="<?php echo _translate('Please select the section'); ?>" onchange="checkSection('<?= _jsStringEscape($i); ?>')">
 			<option value=""> <?php echo _translate('-- Select --'); ?> </option>
 			<option value="facilitySection" <?php echo $selSec('facilitySection'); ?>><?php echo _translate('Facility'); ?></option>
 			<option value="patientSection" <?php echo $selSec('patientSection'); ?>><?php echo _translate('Patient'); ?></option>
@@ -659,7 +659,7 @@ $i = 1;
 																	id="testType<?php echo $key; ?>"
 																	class="form-control input-sm"
 																	title="Please select the type of result"
-																	onchange="setResultType(this.value, <?php echo $key; ?>)">
+																	onchange="setResultType(this.value, <?= (int) $key; ?>)">
 																	<option value=""> <?= _translate("-- Select --"); ?>
 																	</option>
 																	<option value="qualitative" <?php echo (isset($testResultAttribute['result_type'][$key]) && !empty($testResultAttribute['result_type'][$key]) && $testResultAttribute['result_type'][$key] == 'qualitative') ? 'selected="selected"' : ''; ?>>
@@ -708,11 +708,11 @@ $i = 1;
 																						title="Please enter the sort order" /></td>
 																				<td style="text-align:center;"><a
 																						href="javascript:void(0);"
-																						onclick="addQualitativeRow(this, <?php echo $key; ?>,<?php echo ($ikey + 1); ?>);"
+																						onclick="addQualitativeRow(this, <?= (int) $key; ?>,<?= (int) ($ikey + 1); ?>);"
 																						class="btn btn-xs btn-info qualitative-insrow-<?php echo $key; ?><?php echo $ikey; ?>"><i
 																							class="fa-solid fa-plus"></i></a>&nbsp;&nbsp;<a
 																						href="javascript:void(0);"
-																						onclick="removeQualitativeRow(this, <?php echo $key; ?>, <?php echo ($ikey + 1); ?>)"
+																						onclick="removeQualitativeRow(this, <?= (int) $key; ?>, <?= (int) ($ikey + 1); ?>)"
 																						class="btn btn-xs btn-danger"
 																						title="Remove this row completely"
 																						alt="Remove this row completely"><i

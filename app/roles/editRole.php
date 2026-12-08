@@ -175,7 +175,7 @@ if ($priInfo) {
 											placeholder="<?php echo _translate('Role Name'); ?>"
 											title="<?php echo _translate('Please enter a name for this role'); ?>"
 											value="<?= _escapeRequestValue($roleInfo['role_name']); ?>"
-											onblur="checkNameValidation('roles','role_name',this,'<?php echo "role_id##" . $roleInfo['role_id']; ?>','<?php echo _translate("This role name that you entered already exists.Try another role name"); ?>',null)"
+											onblur="checkNameValidation('roles','role_name',this,'<?= _jsStringEscape("role_id##" . $roleInfo['role_id']); ?>','<?= _jsTranslate("This role name that you entered already exists.Try another role name"); ?>',null)"
 											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
 										<input type="hidden" name="roleId" id="roleId"
 											value="<?php echo base64_encode((string) $roleInfo['role_id']); ?>" />
@@ -193,7 +193,7 @@ if ($priInfo) {
 											placeholder="<?php echo _translate('Role Code'); ?>"
 											title="<?php echo _translate('Please enter role code'); ?>"
 											value="<?= _escapeRequestValue($roleInfo['role_code']); ?>"
-											onblur="checkNameValidation('roles','role_code',this,'<?php echo "role_id##" . $roleInfo['role_id']; ?>','<?php echo _translate("This role code that you entered already exists.Try another role code"); ?>',null)"
+											onblur="checkNameValidation('roles','role_code',this,'<?= _jsStringEscape("role_id##" . $roleInfo['role_id']); ?>','<?= _jsTranslate("This role code that you entered already exists.Try another role code"); ?>',null)"
 											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
 									</div>
 								</div>

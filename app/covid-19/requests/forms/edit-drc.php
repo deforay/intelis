@@ -766,7 +766,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     <tr class="row<?php echo $index; ?>">
                                                         <!-- <td style="display: flex;">
                                                             <label class="radio-inline" style="width:4%;margin-left:0;">
-                                                                <input type="checkbox" class="checkSymptoms" id="xsymptom<?php echo $symptomId; ?>" name="symptom[]" value="<?= _escapeRequestValue($symptomId); ?>" title="Veuillez choisir la valeur pour <?php echo $symptomName; ?>" onclick="checkSubSymptoms(this.value,<?php echo $symptomId; ?>,<?php echo $index; ?>);">
+                                                                <input type="checkbox" class="checkSymptoms" id="xsymptom<?php echo $symptomId; ?>" name="symptom[]" value="<?= _escapeRequestValue($symptomId); ?>" title="Veuillez choisir la valeur pour <?php echo $symptomName; ?>" onclick="checkSubSymptoms(this.value,<?= (int) $symptomId; ?>,<?= (int) $index; ?>);">
                                                             </label>
                                                             <label class="radio-inline" for="symptom<?php echo $symptomId; ?>" style="padding-left:17px !important;margin-left:0;"><strong><?php echo $symptomName; ?></strong></label>
                                                         </td> -->
@@ -1132,7 +1132,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                                     </td>
                                                                     <td>
                                                                         <select
-                                                                            onchange="changeDRCTestName(this.value,<?= ($indexKey + 1); ?>)"
+                                                                            onchange="changeDRCTestName(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                             class="form-control test-name-table-input"
                                                                             id="testName<?= ($indexKey + 1); ?>" name="testName[]"
                                                                             title="<?= sprintf(_translate("Please enter the test name for row %d"), $indexKey + 1); ?>">

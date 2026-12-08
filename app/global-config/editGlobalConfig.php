@@ -587,14 +587,14 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																<input type="file" class="readPage" id="logo"
 																	name="logo"
 																	title="<?php echo _translate('Please select logo image'); ?>"
-																	onchange="getNewImage('<?php echo $arr['logo']; ?>');">
+																	onchange="getNewImage('<?= _jsStringEscape($arr['logo']); ?>');">
 															</span>
 															<?php
 															if (isset($arr['logo']) && trim((string) $arr['logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $arr['logo'])) {
 																?>
 																<a id="clearImage" href="javascript:void(0);"
 																	class="btn btn-default" data-dismiss="fileupload"
-																	onclick="clearImage('<?php echo $arr['logo']; ?>')"><?php echo _translate("Clear"); ?></a>
+																	onclick="clearImage('<?= _jsStringEscape($arr['logo']); ?>')"><?php echo _translate("Clear"); ?></a>
 															<?php } ?>
 															<a href="#" class="btn btn-default fileinput-exists"
 																data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
@@ -1014,11 +1014,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																					<a href="javascript:void(0);"
 																						class="btn readPage btn-warning oldFile<?php echo $n; ?>"
 																						title="Replace Report Layout"
-																						onclick="removeReport(<?php echo $n; ?>);">Replace</a>
+																						onclick="removeReport(<?= (int) $n; ?>);">Replace</a>
 																					<a href="javascript:void(0);"
 																						class="btn readPage btn-danger oldFile<?php echo $n; ?>"
 																						title="Delete Report Template"
-																						onclick="deleteReport(<?php echo $n; ?>);removeReport(<?php echo $n; ?>);"><i
+																						onclick="deleteReport(<?= (int) $n; ?>);removeReport(<?= (int) $n; ?>);"><i
 																							class="icon-trash"></i> Remove</a>
 																					<input type="hidden"
 																						value="<?= _escapeRequestValue($file->file); ?>"
@@ -1048,7 +1048,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																					class="fa-solid fa-plus"></em></a>&nbsp;
 																			<a class="btn btn-xs readPage btn-default"
 																				href="javascript:void(0);"
-																				onclick="deleteReport(<?php echo $n; ?>);removeReport(<?php echo $n; ?>);removeTestTypeFileRow(this.parentNode.parentNode);"><em
+																				onclick="deleteReport(<?= (int) $n; ?>);removeReport(<?= (int) $n; ?>);removeTestTypeFileRow(this.parentNode.parentNode);"><em
 																					class="fa-solid fa-minus"></em></a>
 																		</td>
 																	</tr>

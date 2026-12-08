@@ -437,7 +437,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                         } else {
                                                                             $show =  "none";
                                                                         } ?>
-                                                                        <select onchange="testMethodChanged(this.value,<?= ($indexKey + 1); ?>)" class="form-control test-name-table-input isRequired" id="testName<?= ($indexKey + 1); ?>" name="testName[]" title="<?= _translate("Please enter the name of the Testkit (or) Test Method used"); ?>">
+                                                                        <select onchange="testMethodChanged(this.value,<?= (int) ($indexKey + 1); ?>)" class="form-control test-name-table-input isRequired" id="testName<?= ($indexKey + 1); ?>" name="testName[]" title="<?= _translate("Please enter the name of the Testkit (or) Test Method used"); ?>">
                                                                             <option value=""><?= _translate("-- Select --"); ?></option>
                                                                             <option value="Real Time RT-PCR" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'Real Time RT-PCR') ? "selected='selected'" : ""; ?>><?= _translate("Real Time RT-PCR"); ?></option>
                                                                             <option value="RDT-Antibody" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'RDT-Antibody') ? "selected='selected'" : ""; ?>><?= _translate("RDT-Antibody"); ?></option>

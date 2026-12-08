@@ -42,7 +42,7 @@ require_once APPLICATION_PATH . '/header.php';
 										<?php echo _translate("Result Name"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Result Name'); ?>" title="<?php echo _translate('Please enter Result name'); ?>" onblur='checkNameValidation("r_tb_results","result",this,null,"<?php echo _translate("The Result name that you entered already exists.Enter another name"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Result Name'); ?>" title="<?php echo _translate('Please enter Result name'); ?>" onblur='checkNameValidation("r_tb_results","result",this,null,"<?= _jsTranslate("The Result name that you entered already exists.Enter another name"); ?>",null)' />
 									</div>
 								</div>
 							</div>

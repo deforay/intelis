@@ -341,7 +341,7 @@ if ($showInterfaceConnections) {
 										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo"
 											placeholder="<?php echo _translate('Phone Number'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['facility_mobile_numbers']); ?>"
-											onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,'<?php echo "facility_id##" . $facilityInfo['facility_id']; ?>','<?php echo _translate("The mobile no that you entered already exists.Enter another mobile no."); ?>',null)" />
+											onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,'<?= _jsStringEscape("facility_id##" . $facilityInfo['facility_id']); ?>','<?= _jsTranslate("The mobile no that you entered already exists.Enter another mobile no."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -704,13 +704,13 @@ if ($showInterfaceConnections) {
 													class="fileinput-exists"><?php echo _translate("Change"); ?></span>
 												<input type="file" id="labLogo" name="labLogo"
 													title="<?php echo _translate('Please select logo image'); ?>"
-													onchange="getNewLabImage('<?= ((string) $facilityInfo['facility_logo']); ?>');">
+													onchange="getNewLabImage('<?= _jsStringEscape(((string) $facilityInfo['facility_logo'])); ?>');">
 											</span>
 											<?php
 											if (isset($facilityInfo['facility_logo']) && trim((string) $facilityInfo['facility_logo']) !== '' && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $facilityInfo['facility_id'] . DIRECTORY_SEPARATOR . $facilityInfo['facility_logo'])) { ?>
 												<a id="clearLabImage" href="javascript:void(0);" class="btn btn-default"
 													data-dismiss="fileupload"
-													onclick="clearLabImage('<?= ((string) $facilityInfo['facility_logo']); ?>')"><?php echo _translate("Clear"); ?></a>
+													onclick="clearLabImage('<?= _jsStringEscape(((string) $facilityInfo['facility_logo'])); ?>')"><?php echo _translate("Clear"); ?></a>
 											<?php } ?>
 											<a href="#" class="btn btn-default fileinput-exists"
 												data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
@@ -873,7 +873,7 @@ if ($showInterfaceConnections) {
 													$show = "style='display:none'";
 													?>
 													<span id="spanClass<?php echo ($key + 1); ?>"><a href="javascript:void(0);"
-															onclick="showFile(<?= $key + 1; ?>);"><span class="alert-danger"
+															onclick="showFile(<?= (int) ($key + 1); ?>);"><span class="alert-danger"
 																style="padding: 0.4em; border-radius: 50%; float: right; height: 1.6em; width: 1.6em; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;">X</span></a><img
 															alt="Facility" src="<?php echo $lmSign; ?>"
 															style="width: 100px;" /></span>
@@ -921,7 +921,7 @@ if ($showInterfaceConnections) {
 												<a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);"
 													onclick="addNewRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;
 												<a class="btn btn-xs btn-default test-name-table" href="javascript:void(0);"
-													onclick="removeNewRow(this.parentNode.parentNode);deletedRow(<?php echo $row['signatory_id'] ?>);"><em
+													onclick="removeNewRow(this.parentNode.parentNode);deletedRow(<?= (int) $row['signatory_id']; ?>);"><em
 														class="fa-solid fa-minus"></em></a>
 											</td>
 										</tr>
@@ -1051,11 +1051,11 @@ if ($showInterfaceConnections) {
 															<a href="javascript:void(0);"
 																class="btn btn-warning oldFile<?php echo $n; ?>"
 																title="Replace Report Layout"
-																onclick="removeReport(<?php echo $n; ?>);">Replace</a>
+																onclick="removeReport(<?= (int) $n; ?>);">Replace</a>
 															<a href="javascript:void(0);"
 																class="btn btn-danger oldFile<?php echo $n; ?>"
 																title="Delete Report Template"
-																onclick="deleteReport(<?php echo $n; ?>);removeReport(<?php echo $n; ?>);"><i
+																onclick="deleteReport(<?= (int) $n; ?>);removeReport(<?= (int) $n; ?>);"><i
 																	class="icon-trash"></i> Remove</a>
 															<input type="hidden" name="deleteTemplate[<?php echo ($n - 1); ?>]"
 																id="deleteTemplate<?php echo $n; ?>" />

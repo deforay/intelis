@@ -618,7 +618,7 @@ sort($fileList);
 																placeholder="📅 Enter sample date to change format"
 																title="Enter a sample date from your instrument files"
 																style="border: 2px solid #007bff; font-size: 13px;"
-																oninput="debounceDetection(this.value, <?php echo $i; ?>)" />
+																oninput="debounceDetection(this.value, <?= (int) $i; ?>)" />
 															<small style="color: #666; font-size: 11px;">💡 Current: <code><?php echo $machine['date_format'] ?: 'd/m/Y H:i'; ?></code></small>
 														</div>
 
@@ -636,13 +636,13 @@ sort($fileList);
 																title="<?= _translate("Enter date format manually", true); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
 																value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>"
-																onchange="document.getElementById('dateFormat<?php echo $i; ?>').value = this.value;" />
+																onchange="document.getElementById('dateFormat<?= _jsStringEscape($i); ?>').value = this.value;" />
 														</div>
 
 														<!-- Toggle Link -->
 														<div style="text-align: center; margin-top: 5px;">
 															<a href="javascript:void(0);"
-																onclick="toggleManualFormat(<?php echo $i; ?>)"
+																onclick="toggleManualFormat(<?= (int) $i; ?>)"
 																style="font-size: 11px; color: #007bff; text-decoration: none;">
 																⚙️ Manual entry
 															</a>
@@ -660,7 +660,7 @@ sort($fileList);
 													</td>
 													<td>
 														<div class="col-md-3">
-															<input type="checkbox" id="pocdevice<?php echo $i; ?>" name="pocdevice[]" value="" onclick="getLatiLongi(<?php echo $i; ?>);" <?php echo $check; ?>>
+															<input type="checkbox" id="pocdevice<?php echo $i; ?>" name="pocdevice[]" value="" onclick="getLatiLongi(<?= (int) $i; ?>);" <?php echo $check; ?>>
 														</div>
 														<div class="latLong<?php echo $i; ?>" style="<?php echo $style; ?>">
 															<div class="col-md-4">

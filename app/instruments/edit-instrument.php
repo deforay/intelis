@@ -183,7 +183,7 @@ $activeTests = TestsService::getActiveTests();
 											placeholder="<?php echo _translate('eg. Roche or Abbott'); ?>"
 											title="<?php echo _translate('Please enter instrument name'); ?>"
 											value="<?= _escapeRequestValue($sInfo['machine_name']); ?>"
-											onblur="checkNameValidation('instruments','machine_name',this,'<?php echo "instrument_id##" . $sInfo['instrument_id']; ?>','<?php echo _jsTranslate('This instrument name already exists.Try another name'); ?>',null);" />
+											onblur="checkNameValidation('instruments','machine_name',this,'<?= _jsStringEscape("instrument_id##" . $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists.Try another name'); ?>',null);" />
 									</div>
 								</div>
 							</div>
@@ -896,7 +896,7 @@ $activeTests = TestsService::getActiveTests();
 															placeholder="<?= _translate("Manual: d/m/Y H:i"); ?>"
 															title="<?= _translate("Enter date format manually"); ?>"
 															style="border: 1px solid #ccc; font-size: 12px;"
-															onchange="document.getElementById('dateFormat<?php echo $i; ?>').value = this.value;" />
+															onchange="document.getElementById('dateFormat<?= _jsStringEscape($i); ?>').value = this.value;" />
 													</div>
 												</td>
 												</td>
@@ -919,7 +919,7 @@ $activeTests = TestsService::getActiveTests();
 													<div class="col-md-3">
 														<input type="checkbox" id="pocdevice<?php echo $i; ?>"
 															name="pocdevice[]" value=""
-															onclick="getLatiLongi(<?php echo $i; ?>);" <?php echo $check; ?>>
+															onclick="getLatiLongi(<?= (int) $i; ?>);" <?php echo $check; ?>>
 													</div>
 													<div class="latLong<?php echo $i; ?> " style="<?php echo $style; ?>">
 														<div class="col-md-4">

@@ -142,7 +142,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['user_name']); ?>"
-                                                       onblur="checkNameValidation('user_details','user_name',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _translate("A user with this full name already exists. Please use a different name."); ?>',null)" />
+                                                       onblur="checkNameValidation('user_details','user_name',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?= _jsTranslate("A user with this full name already exists. Please use a different name."); ?>',null)" />
                                                   <input type="hidden" name="userId" id="userId"
                                                        value="<?php echo base64_encode((string) $userInfo['user_id']); ?>" />
                                              </div>
@@ -158,7 +158,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _translate('Email'); ?>"
                                                        title="<?php echo _translate('Please enter email'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['email']); ?>"
-                                                       onblur="checkNameValidation('user_details','email',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This email id that you entered already exists.Try another email id"); ?>',null)" />
+                                                       onblur="checkNameValidation('user_details','email',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email id that you entered already exists.Try another email id"); ?>',null)" />
                                              </div>
                                         </div>
                                    </div>
@@ -335,14 +335,14 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                                       name="userSignature"
                                                                       accept="image/png,image/gpg,image/jpeg"
                                                                       title="<?php echo _translate('Please select user signature'); ?>"
-                                                                      onchange="getNewSignatureImage('<?php echo $userInfo['user_signature']; ?>');">
+                                                                      onchange="getNewSignatureImage('<?= _jsStringEscape($userInfo['user_signature']); ?>');">
                                                             </span>
                                                             <?php
                                                             if (isset($userInfo['user_signature']) && trim((string) $userInfo['user_signature']) !== '' && file_exists($userInfo['user_signature'])) {
                                                                  ?>
                                                                  <a id="clearUserSignature" href="javascript:void(0);"
                                                                       class="btn btn-default" data-dismiss="fileupload"
-                                                                      onclick="clearUserSignature('<?php echo $userInfo['user_signature']; ?>')"><?php echo _translate("Clear"); ?></a>
+                                                                      onclick="clearUserSignature('<?= _jsStringEscape($userInfo['user_signature']); ?>')"><?php echo _translate("Clear"); ?></a>
                                                             <?php } ?>
                                                             <a href="#" class="btn btn-default fileinput-exists"
                                                                  data-dismiss="fileinput"><?php echo _translate("Remove"); ?></a>
@@ -368,7 +368,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
                                                        title="<?php echo _translate('Please enter Login ID'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['login_id']); ?>"
-                                                       onblur="checkNameValidation('user_details','login_id',this,'<?php echo "user_id##" . $userInfo['user_id']; ?>','<?php echo _jsTranslate("This login id that you entered already exists.Try another login id"); ?>',null)" />
+                                                       onblur="checkNameValidation('user_details','login_id',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This login id that you entered already exists.Try another login id"); ?>',null)" />
                                                   <input type="hidden" id="originalLoginId"
                                                        value="<?php echo htmlspecialchars((string) $userInfo['login_id'], ENT_QUOTES); ?>" />
                                                   <small class="form-text text-muted">

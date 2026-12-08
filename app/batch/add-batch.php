@@ -353,7 +353,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                             placeholder="<?php echo _translate('Batch Code'); ?>"
                                             title="<?php echo _translate('Please enter batch code'); ?>"
                                             value="<?= _sanitizeOutput($batchCode); ?>"
-                                            onblur='checkNameValidation("batch_details","batch_code",this,null,"<?php echo _translate("This batch code already exists.Try another batch code"); ?>",null)' />
+                                            onblur='checkNameValidation("batch_details","batch_code",this,null,"<?= _jsTranslate("This batch code already exists.Try another batch code"); ?>",null)' />
                                         <input type="hidden" name="batchCodeKey" id="batchCodeKey"
                                             value="<?php echo _sanitizeOutput($maxId); ?>" />
                                         <input type="hidden" name="platform" id="platform" value="" />

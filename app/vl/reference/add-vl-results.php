@@ -61,7 +61,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 										<?php echo _translate("Viral Load Result"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Viral Load Result'); ?>" title="<?php echo _translate('Please enter Result name'); ?>" onblur='checkNameValidation("r_vl_results","result",this,null,"<?php echo _translate("The Result name that you entered already exists.Enter another name"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Viral Load Result'); ?>" title="<?php echo _translate('Please enter Result name'); ?>" onblur='checkNameValidation("r_vl_results","result",this,null,"<?= _jsTranslate("The Result name that you entered already exists.Enter another name"); ?>",null)' />
 									</div>
 								</div>
 							</div>

@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="rejectionReasonName" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Name"); ?> <span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _translate('Rejection Reason Name'); ?>" title="<?php echo _translate('Please enter Rejection Reason name'); ?>" onblur='checkNameValidation("r_tb_sample_rejection_reasons","rejection_reason_name",this,null,"<?php echo _translate("The Rejection Reason name that you entered already exists.Enter another Rejection Reason name"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _translate('Rejection Reason Name'); ?>" title="<?php echo _translate('Please enter Rejection Reason name'); ?>" onblur='checkNameValidation("r_tb_sample_rejection_reasons","rejection_reason_name",this,null,"<?= _jsTranslate("The Rejection Reason name that you entered already exists.Enter another Rejection Reason name"); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -50,7 +50,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="rejectionReasonCode" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Code"); ?> <span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _translate('Rejection Reason Code'); ?>" title="<?php echo _translate('Please enter Rejection Reason Code'); ?>" onblur='checkNameValidation("r_tb_sample_rejection_reasons","rejection_reason_code",this,null,"<?php echo _translate("The Rejection Reason code that you entered already exists.Enter another Rejection Reason code"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _translate('Rejection Reason Code'); ?>" title="<?php echo _translate('Please enter Rejection Reason Code'); ?>" onblur='checkNameValidation("r_tb_sample_rejection_reasons","rejection_reason_code",this,null,"<?= _jsTranslate("The Rejection Reason code that you entered already exists.Enter another Rejection Reason code"); ?>",null)' />
 									</div>
 								</div>
 							</div>

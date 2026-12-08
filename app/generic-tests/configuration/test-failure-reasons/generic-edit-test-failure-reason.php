@@ -51,7 +51,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                             name="testFailureReason"
                                             placeholder="<?php echo _translate('Test Failure Reason'); ?>"
                                             title="<?php echo _translate('Please enter test reason'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason',this,'<?php echo "test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason']; ?>','<?php echo _translate("This test reason that you entered already exists.Try another name"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason']); ?>','<?= _jsTranslate("This test reason that you entered already exists.Try another name"); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason']); ?>" />
                                         <input type="hidden" name="testFailureReasonId" id="testFailureReasonId"
                                             value="<?php echo base64_encode((string) $testFailureReasonInfo[0]['test_failure_reason_id']); ?>" />
@@ -68,7 +68,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                             name="testFailureReasonCode"
                                             placeholder="<?php echo _translate('Test Reason Code'); ?>"
                                             title="<?php echo _translate('Please enter test failure reason code'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason_code',this,'<?php echo "test_failure_reason_code##" . $testFailureReasonInfo[0]['test_failure_reason_code']; ?>','<?php echo _translate("This test reason code that you entered already exists.Try another code"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason_code',this,'<?= _jsStringEscape("test_failure_reason_code##" . $testFailureReasonInfo[0]['test_failure_reason_code']); ?>','<?= _jsTranslate("This test reason code that you entered already exists.Try another code"); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason_code']); ?>" />
                                     </div>
                                 </div>

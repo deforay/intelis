@@ -50,7 +50,7 @@ $symptomInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="symptomName"
                                             name="symptomName" placeholder="<?php echo _translate('Symptom Name'); ?>"
                                             title="<?php echo _translate('Please enter symptom name'); ?>"
-                                            onblur="checkNameValidation('r_generic_symptoms','symptom_name',this,'<?php echo "symptom_id##" . $symptomInfo[0]['symptom_id']; ?>','<?php echo _translate("This symptom name that you entered already exists.Try another name"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_symptoms','symptom_name',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom name that you entered already exists.Try another name"); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_name']); ?>" />
                                         <input type="hidden" name="symptomId" id="symptomId"
                                             value="<?php echo base64_encode((string) $symptomInfo[0]['symptom_id']); ?>" />
@@ -66,7 +66,7 @@ $symptomInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="symptomCode"
                                             name="symptomCode" placeholder="<?php echo _translate('Symptom Code'); ?>"
                                             title="<?php echo _translate('Please enter symptom code'); ?>"
-                                            onblur="checkNameValidation('r_generic_symptoms','symptom_code',this,'<?php echo "symptom_id##" . $symptomInfo[0]['symptom_id']; ?>','<?php echo _translate("This symptom code that you entered already exists.Try another code"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_symptoms','symptom_code',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom code that you entered already exists.Try another code"); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_code']); ?>" />
                                     </div>
                                 </div>

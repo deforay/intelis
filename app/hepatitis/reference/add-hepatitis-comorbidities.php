@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="comorbidityName" class="col-lg-4 control-label"><?php echo _translate("Comorbidity Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _translate('Comorbidity Name'); ?>" title="<?php echo _translate('Please enter Comorbidity name'); ?>" onblur='checkNameValidation("r_hepatitis_comorbidities","comorbidity_name",this,null,"<?php echo _translate("The comorbidity name that you entered already exists.Enter another name"); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _translate('Comorbidity Name'); ?>" title="<?php echo _translate('Please enter Comorbidity name'); ?>" onblur='checkNameValidation("r_hepatitis_comorbidities","comorbidity_name",this,null,"<?= _jsTranslate("The comorbidity name that you entered already exists.Enter another name"); ?>",null)' />
                   </div>
                 </div>
               </div>
