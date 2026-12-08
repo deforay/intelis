@@ -492,13 +492,13 @@ $state = $geolocationService->getProvinces("yes");
             }
         });
         $("#state, #printState").select2({
-            placeholder: "<?php echo _translate("Select Province"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
         });
         $("#district, #printDistrict").select2({
-            placeholder: "<?php echo _translate("Select District"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select District"); ?>"
         });
         $("#facility,#printFacility, #labId, #printLabId").select2({
-            placeholder: "<?php echo _translate("Select Facilities"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
         });
         $('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').daterangepicker({
                 locale: {
@@ -880,7 +880,7 @@ $state = $geolocationService->getProvinces("yes");
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert("<?php echo _translate("Unable to generate download"); ?>");
+                    alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
                     if (oTable) {
@@ -912,11 +912,11 @@ $state = $geolocationService->getProvinces("yes");
         }
         if (rowsLength != 0 && rowsLength > 100) {
             $.unblockUI();
-            alert("<?php echo _translate("You have selected"); ?> " + rowsLength + " <?php echo _translate("results out of the maximum allowed 100 at a time", true); ?>");
+            alert("<?php echo _jsTranslate("You have selected"); ?> " + rowsLength + " <?php echo _translate("results out of the maximum allowed 100 at a time", true); ?>");
             return false;
         } else if (totalCount != 0 && totalCount > 100 && rowsLength == 0) {
             $.unblockUI();
-            alert("<?php echo _translate("Maximum of 100 results allowed to print at a time"); ?>");
+            alert("<?php echo _jsTranslate("Maximum of 100 results allowed to print at a time"); ?>");
             return false;
         } else {
             id = checkedRow;
@@ -929,7 +929,7 @@ $state = $geolocationService->getProvinces("yes");
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert("<?php echo _translate("Unable to generate download"); ?>");
+                    alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
                     if (newData == null) {

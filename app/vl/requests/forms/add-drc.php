@@ -919,10 +919,10 @@ $sFormat = '';
 	});
 	$("#gender").change(function () {
 		if ($(this).val() == 'female') {
-			//$('#keyPopulation').html('<option value=""><?= _translate("-- Select --"); ?> </option><option value="ps"><?= _translate("PS"); ?> </option>');
+			//$('#keyPopulation').html('<option value=""><?= _jsTranslate("-- Select --"); ?> </option><option value="ps"><?= _jsTranslate("PS"); ?> </option>');
 			showFemaleSection();
 		} else if ($(this).val() == 'male') {
-			//$('#keyPopulation').html('<option value=""><?= _translate("-- Select --"); ?> </option><option value="cps"><?= _translate("CPS"); ?> </option><option value="msm"><?= _translate("MSM"); ?> </option>');
+			//$('#keyPopulation').html('<option value=""><?= _jsTranslate("-- Select --"); ?> </option><option value="cps"><?= _jsTranslate("CPS"); ?> </option><option value="msm"><?= _jsTranslate("MSM"); ?> </option>');
 			hideFemaleSection();
 		}
 	});

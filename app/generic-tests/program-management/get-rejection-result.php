@@ -169,7 +169,7 @@ if (isset($tableResult) && count($tableResult) > 0) { ?>
                 type: 'pie'
             },
             title: {
-                text: "<?php echo _translate("Sample Rejection Reasons"); ?>"
+                text: "<?php echo _jsTranslate("Sample Rejection Reasons"); ?>"
             },
             credits: {
                 enabled: false

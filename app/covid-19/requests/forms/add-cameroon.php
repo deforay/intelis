@@ -862,7 +862,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
             $("#province").html("<?php echo $province; ?>");
             $("#facilityId").html("<?php echo ((string) $facility); ?>");
             $("#facilityId").select2("val", "");
-            $("#district").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#district").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -884,7 +884,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                 });
         } else if (pName == '') {
             $(obj).html("<?php echo $province; ?>");
-            $("#patientDistrict").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#patientDistrict").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -950,7 +950,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                     }
                 });
         } else {
-            $("#facilityId").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#facilityId").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -1060,23 +1060,23 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
         });
         $('#reviewedBy').select2({
             width: '100%',
-            placeholder: "<?= _translate('Select Reviewed By'); ?>"
+            placeholder: "<?= _jsTranslate('Select Reviewed By'); ?>"
         });
         $('#province').select2({
-            placeholder: "<?= _translate('Select Province'); ?>"
+            placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
         $('#district').select2({
-            placeholder: "<?= _translate('Select District'); ?>"
+            placeholder: "<?= _jsTranslate('Select District'); ?>"
         });
         $('#facilityId').select2({
-            placeholder: "<?= _translate('Select Clinic/Health Center'); ?>"
+            placeholder: "<?= _jsTranslate('Select Clinic/Health Center'); ?>"
         });
         $('#labTechnician').select2({
-            placeholder: "<?= _translate('Select Lab Technician'); ?>"
+            placeholder: "<?= _jsTranslate('Select Lab Technician'); ?>"
         });
 
         $('#patientNationality').select2({
-            placeholder: "<?= _translate('Select Nationality'); ?>"
+            placeholder: "<?= _jsTranslate('Select Nationality'); ?>"
         });
 
         $('#patientProvince').select2({
@@ -1084,7 +1084,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
         });
         $('#authorizedBy').select2({
             width: '100%',
-            placeholder: "<?= _translate('Select Authorized By'); ?>"
+            placeholder: "<?= _jsTranslate('Select Authorized By'); ?>"
         });
 
         $('#isResultAuthorized').change(function(e) {

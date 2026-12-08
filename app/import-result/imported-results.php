@@ -1102,7 +1102,7 @@ foreach ($rejectionTypeResult as $type) {
 			return false;
 		}
 		if (obj.value == '4') {
-			var confrm = confirm("<?= _translate("Do you wish to overwrite this result?"); ?>");
+			var confrm = confirm("<?= _jsTranslate("Do you wish to overwrite this result?"); ?>");
 			if (confrm) {
 				var pos = $("#" + obj.id).offset();
 				$("#rejectReasonDiv").show();
@@ -1193,7 +1193,7 @@ foreach ($rejectionTypeResult as $type) {
 		}
 
 		if (somethingmissing == true) {
-			alert("<?= _translate("Please ensure that you have updated the status of all the Controls and Samples"); ?> ");
+			alert("<?= _jsTranslate("Please ensure that you have updated the status of all the Controls and Samples"); ?> ");
 			$.unblockUI();
 			return false;
 		}

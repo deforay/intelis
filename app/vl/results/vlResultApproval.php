@@ -441,7 +441,7 @@ foreach ($rejectionTypeResult as $type) {
 	var selectedTestsId = [];
 	$(document).ready(function() {
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>",
 			allowClear: true
 		});
 		$("#sampleType").select2({
@@ -449,20 +449,20 @@ foreach ($rejectionTypeResult as $type) {
 			allowClear: true
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#bulkRejectionReason").select2({
-			placeholder: "<?php echo _translate("Select Rejection Reason"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>",
 			width: '100%'
 		});
 		$("#approver").select2({
-			placeholder: "<?php echo _translate("Select approver"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select approver"); ?>"
 		});
 		$("#tester").select2({
-			placeholder: "<?php echo _translate("Select tester"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select tester"); ?>"
 		});
 		$("#reviewer").select2({
-			placeholder: "<?php echo _translate("Select reviewer"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select reviewer"); ?>"
 		});
 		$('#sampleTestDate').daterangepicker({
 				locale: {

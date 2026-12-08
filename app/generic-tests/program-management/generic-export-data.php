@@ -375,13 +375,13 @@ $state = $geolocationService->getProvinces("yes");
 	var oTable = null;
 	$(document).ready(function() {
 		$("#state").select2({
-			placeholder: "<?php echo _translate("Select Province"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
 		$("#district").select2({
-			placeholder: "<?php echo _translate("Select District"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
 		$("#status").select2({
-			placeholder: "<?php echo _translate("Select Status"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").selectize({
@@ -391,7 +391,7 @@ $state = $geolocationService->getProvinces("yes");
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 		$('.daterangefield').daterangepicker({
 				locale: {

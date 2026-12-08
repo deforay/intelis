@@ -1155,13 +1155,13 @@ $state = $geolocationService->getProvinces("yes");
             ],
             responsive: true,
             language: {
-                search: "<?= _translate('Search facilities'); ?>:",
+                search: "<?= _jsTranslate('Search facilities'); ?>:",
                 lengthMenu: "<?= _jsTranslate('Show'); ?> _MENU_ <?= _jsTranslate('facilities'); ?>",
                 info: "<?= _jsTranslate('Showing'); ?> _START_ <?= _jsTranslate('to'); ?> _END_ <?= _jsTranslate('of'); ?> _TOTAL_ <?= _jsTranslate('facilities'); ?>",
                 emptyTable: "<?= _jsTranslate('No facilities with duplicate suspects found'); ?>",
                 zeroRecords: "<?= _jsTranslate('No matching facilities found'); ?>",
                 paginate: {
-                    first: "<?= _translate('First'); ?>",
+                    first: "<?= _jsTranslate('First'); ?>",
                     last: "<?= _jsTranslate('Last'); ?>",
                     next: "<?= _jsTranslate('Next'); ?>",
                     previous: "<?= _jsTranslate('Previous'); ?>"

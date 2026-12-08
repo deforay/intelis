@@ -269,11 +269,11 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
     $(document).ready(function() {
         getByProvince(<?php echo $patientQueryInfo['patient_province']; ?>);
         $('#province').select2({
-            placeholder: "<?= _translate('Select Province'); ?>"
+            placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
 
         $('#district').select2({
-            placeholder: "<?= _translate('Select Distrct'); ?>"
+            placeholder: "<?= _jsTranslate('Select Distrct'); ?>"
         });
         $("input:radio[name=gender]").click(function() {
             if ($(this).val() == 'male' || $(this).val() == 'unreported') {

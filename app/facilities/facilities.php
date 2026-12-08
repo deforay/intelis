@@ -272,20 +272,20 @@ $state = $geolocationService->getProvinces("yes");
 
     var $btn = $('[data-target="#advanceFilter"]');
     $('#advanceFilter').on('shown.bs.collapse', function () {
-      $btn.find('.text').text('<?= _translate("Hide Filters") ?>');
+      $btn.find('.text').text('<?= _jsTranslate("Hide Filters") ?>');
     })
       .on('hidden.bs.collapse', function () {
-        $btn.find('.text').text('<?= _translate("Advanced Search") ?>');
+        $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
 
 
 
     $("#state").select2({
-      placeholder: "<?php echo _translate("Select Province"); ?>"
+      placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
     });
     $("#district").select2({
-      placeholder: "<?php echo _translate("Select District"); ?>"
+      placeholder: "<?php echo _jsTranslate("Select District"); ?>"
     });
     oTable = $('#facilityDataTable').dataTable({
       "lengthMenu": [

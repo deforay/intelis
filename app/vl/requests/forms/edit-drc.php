@@ -895,10 +895,10 @@ $storageInfo = $storageService->getLabStorage();
 	});
 	$("#gender").change(function() {
 		if ($(this).val() == 'female') {
-			//$('#keyPopulation').html('<option value=""><?= _translate("-- Select --"); ?> </option><option value="ps" <?php echo (trim((string) $vlQueryInfo['key_population']) === "ps") ? 'selected="selected"' : ''; ?>><?= _translate("PS"); ?> </option>');
+			//$('#keyPopulation').html('<option value=""><?= _jsTranslate("-- Select --"); ?> </option><option value="ps" <?php echo (trim((string) $vlQueryInfo['key_population']) === "ps") ? 'selected="selected"' : ''; ?>><?= _jsTranslate("PS"); ?> </option>');
 			showFemaleSection();
 		} else if ($(this).val() == 'male') {
-			//$('#keyPopulation').html('<option value=""><?= _translate("-- Select --"); ?> </option><option value="cps" <?php echo (trim((string) $vlQueryInfo['key_population']) === "cps") ? 'selected="selected"' : ''; ?>><?= _translate("CPS"); ?> </option><option value="msm" <?php echo (trim((string) $vlQueryInfo['key_population']) === "msm") ? 'selected="selected"' : ''; ?>><?= _translate("MSM"); ?> </option>');
+			//$('#keyPopulation').html('<option value=""><?= _jsTranslate("-- Select --"); ?> </option><option value="cps" <?php echo (trim((string) $vlQueryInfo['key_population']) === "cps") ? 'selected="selected"' : ''; ?>><?= _jsTranslate("CPS"); ?> </option><option value="msm" <?php echo (trim((string) $vlQueryInfo['key_population']) === "msm") ? 'selected="selected"' : ''; ?>><?= _jsTranslate("MSM"); ?> </option>');
 			hideFemaleSection();
 		}
 	});

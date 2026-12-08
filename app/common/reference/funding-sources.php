@@ -93,7 +93,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	function updateStatus(obj, optVal) {
 		if (obj.value != '') {
-			conf = confirm('<?php echo _translate("Are you sure you want to change the status"); ?>?');
+			conf = confirm('<?php echo _jsTranslate("Are you sure you want to change the status"); ?>?');
 			if (conf) {
 				$.post("update-funding-source-status.php", {
 					status: obj.value,

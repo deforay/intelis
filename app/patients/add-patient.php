@@ -251,11 +251,11 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
 <script type="text/javascript">
     $(document).ready(function() {
         $('#province').select2({
-            placeholder: "<?= _translate('Select Province'); ?>"
+            placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
 
         $('#district').select2({
-            placeholder: "<?= _translate('Select Distrct'); ?>"
+            placeholder: "<?= _jsTranslate('Select Distrct'); ?>"
         });
         $("input:radio[name=gender]").click(function() {
             if ($(this).val() == 'male' || $(this).val() == 'unreported') {

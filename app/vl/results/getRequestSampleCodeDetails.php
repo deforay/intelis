@@ -153,7 +153,7 @@ $result = $db->rawQuery($query);
       },
       afterSelect: function () {
         if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-          $("#errorMsg").html("<strong><?php echo _translate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _translate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _translate("samples"); ?></strong>");
+          $("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
           $("#requestSubmit").attr("disabled", true);
           $("#requestSubmit").css("pointer-events", "none");
         }
@@ -162,7 +162,7 @@ $result = $db->rawQuery($query);
       },
       afterDeselect: function () {
         if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-          $("#errorMsg").html("<strong><?php echo _translate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _translate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _translate("samples"); ?></strong>");
+          $("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
           $("#requestSubmit").attr("disabled", true);
           $("#requestSubmit").css("pointer-events", "none");
         } else if (this.qs2.cache().matchedResultsCount <= noOfAllowedSamples) {

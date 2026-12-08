@@ -1150,7 +1150,7 @@ if ($isLisInstance) {
         const selectedTestType = testTypeSelect.value;
 
         // Clear existing options
-        testResultSelect.innerHTML = '<option value=""><?php echo _translate("Select test result"); ?></option>';
+        testResultSelect.innerHTML = '<option value=""><?php echo _jsTranslate("Select test result"); ?></option>';
 
         // Populate based on selected test type
         if (selectedTestType && testResultOptions[selectedTestType]) {
@@ -1353,7 +1353,7 @@ if ($isLisInstance) {
         } else {
             $dateInput.prop('readonly', false).attr('name', 'testResult[sampleReceivedDate][]')
                 .addClass('date-time')
-                .attr('placeholder', '<?= _translate("Please enter date"); ?>');
+                .attr('placeholder', '<?= _jsTranslate("Please enter date"); ?>');
         }
 
         // A new card has no stored result to change
@@ -1689,12 +1689,12 @@ if ($isLisInstance) {
         }
         // Initialize Select2 for main form elements
         $("#facilityId").select2({
-            placeholder: "<?php echo _translate('Select option'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select option'); ?>",
             width: '100%'
         });
 
         $('#typeOfPatient').select2({
-            placeholder: "<?php echo _translate('Select case type'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select case type'); ?>",
             width: '100%'
         });
 
@@ -1704,7 +1704,7 @@ if ($isLisInstance) {
         });
 
         $('#riskFactors').select2({
-            placeholder: "<?php echo _translate('Select risk factor'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select risk factor'); ?>",
             width: '100%'
         });
 

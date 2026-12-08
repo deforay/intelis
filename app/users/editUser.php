@@ -578,8 +578,8 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
 
           $('#search').deforayDualBox({
                search: {
-                    left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _translate("Search"); ?>..." />',
-                    right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _translate("Search"); ?>..." />'
+                    left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
+                    right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />'
                },
                fireSearch: function (value) {
                     return value.length > 2;
@@ -684,7 +684,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                               if (data != "") {
                                    details = data.split("###");
                                    $("#districtId").html(details[1]);
-                                   $("#districtId").append('<option value="other"><?php echo _translate("Other"); ?></option>');
+                                   $("#districtId").append('<option value="other"><?php echo _jsTranslate("Other"); ?></option>');
                               }
                          });
                }
@@ -771,7 +771,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           var pwd = $('#confirmPassword').val();
           var regex = /^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/;
           if (regex.test(pwd) == false) {
-               alert("<?= _translate("Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.") ?>");
+               alert("<?= _jsTranslate("Password must be at least 8 characters long and must include AT LEAST one number, one alphabet and may have special characters.") ?>");
                $('.ppwd').focus();
           }
           return regex.test(pwd);

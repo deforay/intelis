@@ -155,7 +155,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 <script type="text/javascript">
 	$(document).ready(function () {
 		$("#labName").select2({
-			placeholder: "<?php echo _translate("Select Lab"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Lab"); ?>"
 		});
 	});
 

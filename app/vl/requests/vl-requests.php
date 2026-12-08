@@ -936,13 +936,13 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 		}
 		?>
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$("#status").select2({
-			placeholder: "<?php echo _translate("Select Status"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').daterangepicker({
@@ -1381,7 +1381,7 @@ function fnShowHide(iCol) {
 							$("#status").val('');
 							$("#status").prop('disabled', true);
 							oTable.fnDraw();
-							alert("<?php echo _translate("Updated successfully."); ?>");
+							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();
@@ -1389,7 +1389,7 @@ function fnShowHide(iCol) {
 					});
 			}
 		} else {
-			alert("<?php echo _translate("Please checked atleast one checkbox."); ?>");
+			alert("<?php echo _jsTranslate("Please checked atleast one checkbox."); ?>");
 		}
 	}
 
@@ -1414,7 +1414,7 @@ function fnShowHide(iCol) {
 
 		function forceResultSync(sampleCode) {
 			$.blockUI({
-				message: "<h3><?php echo _translate("Trying to sync"); ?> " + sampleCode + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
+				message: "<h3><?php echo _jsTranslate("Trying to sync"); ?> " + sampleCode + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
 			});
 
 			if (remoteSync && remoteURL != null && remoteURL != '') {
@@ -1438,7 +1438,7 @@ function fnShowHide(iCol) {
 
 	function receiveEMRDataFromFHIR() {
 		$.blockUI({
-			message: "<h3><?php echo _translate("Trying to sync from EMR/FHIR"); ?> " + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
+			message: "<h3><?php echo _jsTranslate("Trying to sync from EMR/FHIR"); ?> " + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
 		});
 
 
@@ -1469,7 +1469,7 @@ function fnShowHide(iCol) {
 
 	function sendEMRDataToFHIR() {
 		$.blockUI({
-			message: "<h3><?php echo _translate("Trying to sync to EMR/FHIR"); ?> " + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
+			message: "<h3><?php echo _jsTranslate("Trying to sync to EMR/FHIR"); ?> " + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
 		});
 
 		var jqxhr = $.ajax({

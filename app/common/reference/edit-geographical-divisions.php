@@ -361,14 +361,14 @@ if (!$isProvince) {
         $('#geoParent').select2({
             width: '100%',
             allowClear: true,
-            placeholder: "<?php echo _translate('-- Select --'); ?>"
+            placeholder: "<?php echo _jsTranslate('-- Select --'); ?>"
         });
     });
 
     var isProvinceDivision = <?php echo $isProvince ? 'true' : 'false'; ?>;
-    var moveProvinceRequiredMsg = "<?php echo _translate("Please select an active province to move existing districts and facilities."); ?>";
-    var moveDistrictRequiredMsg = "<?php echo _translate("Please select an active district to move existing facilities."); ?>";
-    var selectPlaceholderText = "<?php echo _translate("-- Select --"); ?>";
+    var moveProvinceRequiredMsg = "<?php echo _jsTranslate("Please select an active province to move existing districts and facilities."); ?>";
+    var moveDistrictRequiredMsg = "<?php echo _jsTranslate("Please select an active district to move existing facilities."); ?>";
+    var selectPlaceholderText = "<?php echo _jsTranslate("-- Select --"); ?>";
 
     function validateNow() {
 

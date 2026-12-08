@@ -734,13 +734,13 @@ $stateNameList = $geolocationService->getProvinces("yes");
 
         $('#province').select2({
             width: '100%',
-            placeholder: "<?php echo _translate('Select Province'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select Province'); ?>",
             allowClear: true
         });
 
         $('#district').select2({
             width: '100%',
-            placeholder: "<?php echo _translate('Select District'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select District'); ?>",
             allowClear: true
         });
 
@@ -796,7 +796,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 }
                 $('#queueCommandModal').data('labId', labId);
                 $('#queueCommandModal').data('prepared', prepared);
-                $('#queueCommandLabName').text(labName ? ('<?= _translate('Lab'); ?>: ' + labName) : '');
+                $('#queueCommandLabName').text(labName ? ('<?= _jsTranslate('Lab'); ?>: ' + labName) : '');
 
                 // Filter the command-type <select> to only verbs the lab's
                 // courier reported it can handle. Disable + grey out anything
@@ -838,7 +838,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 const $dep = $('#queueCommandDependsOn');
                 $dep.empty();
                 if (Array.isArray(prepared) && prepared.length > 0) {
-                    $dep.append('<option value=""><?= _translate('-- Select a prepared staging --'); ?></option>');
+                    $dep.append('<option value=""><?= _jsTranslate('-- Select a prepared staging --'); ?></option>');
                     prepared.forEach(function (p) {
                         const label = p.stagedVersion + '  (' + (p.requestedAt || '') + ')';
                         $dep.append($('<option>').val(p.commandId).text(label));
@@ -878,7 +878,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 if (command === 'upgrade-apply') {
                     const dep = $('#queueCommandDependsOn').val();
                     if (!dep) {
-                        showNotification('<?= _translate('Select a prepared staging to apply.'); ?>', 'error');
+                        showNotification('<?= _jsTranslate('Select a prepared staging to apply.'); ?>', 'error');
                         return;
                     }
                     payload.dependsOn = dep;
@@ -950,7 +950,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                     timeout: 15000,
                     success: function (res) {
                         if (res && res.status === 'success') {
-                            showNotification('<?= _translate('Command cancelled.'); ?>', 'success');
+                            showNotification('<?= _jsTranslate('Command cancelled.'); ?>', 'success');
                             loadData(true);
                         } else {
                             showNotification((res && res.error) ? res.error : '<?= _jsTranslate('Failed to cancel command'); ?>', 'error');
@@ -1043,7 +1043,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
 
                 // Show success message for manual refreshes
                 if (!silent) {
-                    showNotification('<?php echo _translate("Data loaded successfully"); ?>', 'success');
+                    showNotification('<?php echo _jsTranslate("Data loaded successfully"); ?>', 'success');
                 }
             },
             error: function (xhr, status, error) {
@@ -1052,11 +1052,11 @@ $stateNameList = $geolocationService->getProvinces("yes");
                     $("#syncStatusTable").html(
                         '<tr><td colspan="<?= $syncColspan; ?>" class="text-center text-danger">' +
                         '<i class="fa fa-exclamation-triangle"></i> ' +
-                        '<?php echo _translate("Failed to load data. Please try again."); ?>' +
+                        '<?php echo _jsTranslate("Failed to load data. Please try again."); ?>' +
                         '</td></tr>'
                     );
                     hideLoading();
-                    showNotification('<?php echo _translate("Failed to load data"); ?>', 'error');
+                    showNotification('<?php echo _jsTranslate("Failed to load data"); ?>', 'error');
                 }
             },
             complete: function () {

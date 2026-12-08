@@ -143,7 +143,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	$(document).ready(function () {
 		$("#testType").select2({
 			width: '100%',
-			placeholder: "<?php echo _translate("Select Test Type"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
 		});
 
 		oTable = $('#batchCodeDataTable').dataTable({
@@ -217,7 +217,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 
 	function deleteBatchCode(bId, batchCode) {
-		var conf = confirm("<?php echo _translate("Are you sure you want to delete Batch"); ?> : " + batchCode + "?\n<?php echo _translate("This action cannot be undone."); ?>");
+		var conf = confirm("<?php echo _jsTranslate("Are you sure you want to delete Batch"); ?> : " + batchCode + "?\n<?php echo _jsTranslate("This action cannot be undone."); ?>");
 		if (conf) {
 			$.post("/batch/delete-batch.php", {
 				id: bId,

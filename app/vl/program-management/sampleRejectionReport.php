@@ -139,10 +139,10 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 <script>
 	$(function() {
 		$("#clinicName").select2({
-			placeholder: "<?php echo _translate("Select Clinics"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Clinics"); ?>"
 		});
 		$("#labName").select2({
-			placeholder: "<?php echo _translate("Select Labs"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({
 				locale: {

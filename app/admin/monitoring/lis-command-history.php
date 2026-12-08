@@ -192,12 +192,12 @@ const canReplay = <?= $canReplay ? 'true' : 'false'; ?>;
 let dateFrom = '', dateTo = '';
 
 $(function () {
-    $('#filterLab').select2({ width: '100%', allowClear: true, placeholder: '<?= _translate("All labs"); ?>' });
+    $('#filterLab').select2({ width: '100%', allowClear: true, placeholder: '<?= _jsTranslate("All labs"); ?>' });
 
     $('#filterDateRange').daterangepicker({
         autoUpdateInput: false,
         locale: {
-            cancelLabel: "<?= _translate('Clear'); ?>",
+            cancelLabel: "<?= _jsTranslate('Clear'); ?>",
             format: 'DD-MMM-YYYY'
         }
     });
@@ -223,7 +223,7 @@ $(function () {
     $('#cmdHistoryBody').on('click', '.details-link', function (e) {
         e.preventDefault();
         const commandId = $(this).data('commandId');
-        $('#cmdDetailsBody').html('<p class="text-muted"><i class="fa fa-spinner fa-spin"></i> <?= _translate('Loading...'); ?></p>');
+        $('#cmdDetailsBody').html('<p class="text-muted"><i class="fa fa-spinner fa-spin"></i> <?= _jsTranslate('Loading...'); ?></p>');
         $('#cmdDetailsModal').modal('show');
         $.get('/admin/monitoring/get-lis-command-history.php', { detailFor: commandId }, function (html) {
             $('#cmdDetailsBody').html(html);
@@ -235,7 +235,7 @@ $(function () {
                 this.scrollTop = this.scrollHeight;
             });
         }).fail(function () {
-            $('#cmdDetailsBody').html('<p class="text-danger"><?= _translate('Failed to load details.'); ?></p>');
+            $('#cmdDetailsBody').html('<p class="text-danger"><?= _jsTranslate('Failed to load details.'); ?></p>');
         });
     });
 
@@ -243,7 +243,7 @@ $(function () {
         $('#cmdHistoryBody').on('click', '.cancel-link', function (e) {
             e.preventDefault();
             const commandId = $(this).data('commandId');
-            if (!window.confirm('<?= _translate('Cancel this pending command?'); ?>')) return;
+            if (!window.confirm('<?= _jsTranslate('Cancel this pending command?'); ?>')) return;
             $.post('/admin/monitoring/cancel-lis-command.php', { commandId: commandId }, function (res) {
                 if (res && res.status === 'success') {
                     loadHistory();
@@ -267,10 +267,10 @@ $(function () {
                 if (res && res.status === 'success') {
                     loadHistory();
                 } else {
-                    alert((res && res.error) || '<?= _translate('Failed to replay'); ?>');
+                    alert((res && res.error) || '<?= _jsTranslate('Failed to replay'); ?>');
                 }
             }, 'json').fail(function (xhr) {
-                let msg = '<?= _translate('Failed to replay'); ?>';
+                let msg = '<?= _jsTranslate('Failed to replay'); ?>';
                 try { const b = JSON.parse(xhr.responseText); if (b && b.error) msg = b.error; } catch (_) {}
                 alert(msg);
             });
@@ -288,7 +288,7 @@ function loadHistory() {
         dateFrom: dateFrom,
         dateTo: dateTo
     };
-    $('#cmdHistoryBody').html('<tr><td colspan="8" class="text-center"><i class="fa fa-spinner fa-spin"></i> <?= _translate("Loading..."); ?></td></tr>');
+    $('#cmdHistoryBody').html('<tr><td colspan="8" class="text-center"><i class="fa fa-spinner fa-spin"></i> <?= _jsTranslate("Loading..."); ?></td></tr>');
     $.post('/admin/monitoring/get-lis-command-history.php', params, function (html) {
         $('#cmdHistoryBody').html(html);
     }).fail(function () {

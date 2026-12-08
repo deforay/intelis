@@ -112,7 +112,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 	function updateStatus(obj, optVal) {
 		if (obj.value != '') {
-			conf = confirm('<?php echo _translate("Are you sure you want to change the status"); ?>?');
+			conf = confirm('<?php echo _jsTranslate("Are you sure you want to change the status"); ?>?');
 			if (conf) {
 				$.post("update-lab-storage-status.php", {
 						status: obj.value,

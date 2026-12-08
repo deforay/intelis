@@ -573,7 +573,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
             $("#province").html("<?php echo $province; ?>");
             $("#facilityId").html("<?php echo $facility; ?>");
             $("#facilityId").select2("val", "");
-            $("#district").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+            $("#district").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
         }
         $.unblockUI();
     }
@@ -595,7 +595,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                 });
         } else if (pName == '') {
             $(obj).html("<?php echo $province; ?>");
-            $("#patientDistrict").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+            $("#patientDistrict").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
         }
         $.unblockUI();
     }
@@ -647,7 +647,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
                     }
                 });
         } else {
-            $("#facilityId").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+            $("#facilityId").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
         }
         $.unblockUI();
     }

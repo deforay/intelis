@@ -354,16 +354,16 @@ $state = $geolocationService->getProvinces("yes");
             plugins: ["restore_on_backspace", "remove_button", "clear_button"],
         });
         $("#state").select2({
-            placeholder: "<?php echo _translate("Select Province"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
         });
         $("#district").select2({
-            placeholder: "<?php echo _translate("Select District"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select District"); ?>"
         });
         $("#vlLab").select2({
-            placeholder: "<?php echo _translate("Select Labs"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
         });
         $("#facilityName").select2({
-            placeholder: "<?php echo _translate("Select Facilities"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
         });
 
 
@@ -650,7 +650,7 @@ $state = $geolocationService->getProvinces("yes");
                 function (data) {
                     $.unblockUI();
                     if (data > 0) {
-                        alert("<?php echo _translate("Retest has been submitted"); ?>.");
+                        alert("<?php echo _jsTranslate("Retest has been submitted"); ?>.");
                         oTable.fnDraw();
                         // Clear selectedTests and selectedTestsId arrays
                         selectedTests = [];
@@ -674,7 +674,7 @@ $state = $geolocationService->getProvinces("yes");
         if (id == "" || (Array.isArray(id) && id.length === 0)) {
             return;
         }
-        if (!confirm("<?php echo _translate("Move the selected sample(s) back to Accepted? Genuine failed/invalid results will be skipped."); ?>")) {
+        if (!confirm("<?php echo _jsTranslate("Move the selected sample(s) back to Accepted? Genuine failed/invalid results will be skipped."); ?>")) {
             return;
         }
         $.blockUI();
@@ -686,7 +686,7 @@ $state = $geolocationService->getProvinces("yes");
                 $.unblockUI();
                 var moved = parseInt(data, 10);
                 if (moved > 0) {
-                    alert(moved + " <?php echo _translate("sample(s) moved to Accepted"); ?>.");
+                    alert(moved + " <?php echo _jsTranslate("sample(s) moved to Accepted"); ?>.");
                     oTable.fnDraw();
                     selectedTests = [];
                     selectedTestsId = [];

@@ -769,29 +769,29 @@ foreach ($testReasonsResultDetails as $row) {
                }
           });
           $('#province').select2({
-               placeholder: "<?= _translate('Select Province'); ?>"
+               placeholder: "<?= _jsTranslate('Select Province'); ?>"
           });
           $('#district').select2({
-               placeholder: "<?= _translate('Select District'); ?>"
+               placeholder: "<?= _jsTranslate('Select District'); ?>"
           });
 
           $('#facilityId').select2({
-               placeholder: "<?= _translate('Select Clinic/Health Center'); ?>"
+               placeholder: "<?= _jsTranslate('Select Clinic/Health Center'); ?>"
           });
           $('#labId').select2({
-               placeholder: "<?= _translate('Select Lab Name'); ?>"
+               placeholder: "<?= _jsTranslate('Select Lab Name'); ?>"
           });
           $('#reviewedBy').select2({
-               placeholder: "<?= _translate('Select Reviewed By'); ?>"
+               placeholder: "<?= _jsTranslate('Select Reviewed By'); ?>"
           });
           $('#approvedBy').select2({
-               placeholder: "<?= _translate('Select Approved By'); ?>"
+               placeholder: "<?= _jsTranslate('Select Approved By'); ?>"
           });
           $('#testedBy').select2({
-               placeholder: "<?= _translate('Select Tested By'); ?>"
+               placeholder: "<?= _jsTranslate('Select Tested By'); ?>"
           });
           $('#artRegimen').select2({
-               placeholder: "<?= _translate('Select Current ARV Protocol'); ?>"
+               placeholder: "<?= _jsTranslate('Select Current ARV Protocol'); ?>"
           });
           // BARCODESTUFF START
           <?php

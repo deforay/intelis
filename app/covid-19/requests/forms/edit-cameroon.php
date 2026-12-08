@@ -658,7 +658,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             $("#province").html("<?php echo $province; ?>");
             $("#facilityId").html("<?php echo $facility; ?>");
             $("#facilityId").select2("val", "");
-            $("#district").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#district").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -706,7 +706,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                 });
         } else if (pName == '') {
             $("#province").html("<?php echo $province; ?>");
-            $("#patientDistrict").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#patientDistrict").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -728,7 +728,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                     }
                 });
         } else {
-            $("#facilityId").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+            $("#facilityId").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
     }
@@ -865,34 +865,34 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         });
         $('#reviewedBy').select2({
             width: '100%',
-            placeholder: "<?= _translate('Select Reviewed By'); ?>"
+            placeholder: "<?= _jsTranslate('Select Reviewed By'); ?>"
         });
         if (testCounter == 0) {
             addTestRow();
         }
         $('#patientNationality').select2({
-            placeholder: "<?= _translate('Select Nationality'); ?>"
+            placeholder: "<?= _jsTranslate('Select Nationality'); ?>"
         });
 
         $('#patientProvince').select2({
             placeholder: "<?= _jsTranslate('Select Case State'); ?>"
         });
         $('#province').select2({
-            placeholder: "<?= _translate('Select Province'); ?>"
+            placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
         $('#district').select2({
-            placeholder: "<?= _translate('Select District'); ?>"
+            placeholder: "<?= _jsTranslate('Select District'); ?>"
         });
         $('#facilityId').select2({
-            placeholder: "<?= _translate('Select Clinic/Health Center'); ?>"
+            placeholder: "<?= _jsTranslate('Select Clinic/Health Center'); ?>"
         });
 
         $('#labTechnician').select2({
-            placeholder: "<?= _translate('Select Lab Technician'); ?>"
+            placeholder: "<?= _jsTranslate('Select Lab Technician'); ?>"
         });
         $('#authorizedBy').select2({
             width: '100%',
-            placeholder: "<?= _translate('Select Authorized By'); ?>"
+            placeholder: "<?= _jsTranslate('Select Authorized By'); ?>"
         });
         getfacilityProvinceDetails($("#facilityId").val());
         getTestingPoints();
@@ -942,7 +942,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         let rowString = `<tr>
                     <td class="text-center">${testCounter}</td>
                     <td>
-                    <select onchange="testMethodChanged(this.value,${testCounter})" class="form-control test-name-table-input" id="testName${testCounter}" name="testName[]" title="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>">
+                    <select onchange="testMethodChanged(this.value,${testCounter})" class="form-control test-name-table-input" id="testName${testCounter}" name="testName[]" title="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>">
                     <option value="">-- Select --</option>
                     <option value="Real Time RT-PCR">Real Time RT-PCR</option>
                     <option value="RDT-Antibody">RDT-Antibody</option>
@@ -951,11 +951,11 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
                     <option value="ELISA">ELISA</option>
                     <option value="other">Others</option>
                 </select>
-                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>" placeholder="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
+                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" placeholder="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
             </td>
-            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _translate('Tested on'); ?>" title="<?= _translate('Please enter the tested on for row'); ?> ${testCounter}" /></td>
-            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="<?= _translate('Please select the Testing Platform for'); ?> ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
-            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _translate('Kit lot no'); ?>" title="<?= _translate('Please enter the kit lot no. for row'); ?> ${testCounter}" style="display:none;"/></td>
+            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate('Tested on'); ?>" title="<?= _jsTranslate('Please enter the tested on for row'); ?> ${testCounter}" /></td>
+            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="<?= _jsTranslate('Please select the Testing Platform for'); ?> ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
+            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate('Kit lot no'); ?>" title="<?= _jsTranslate('Please enter the kit lot no. for row'); ?> ${testCounter}" style="display:none;"/></td>
             <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate('Expiry date'); ?>" title="<?= _jsTranslate('Please enter the expiry date for row'); ?> ${testCounter}" style="display:none;"/></td>
             <td>
                 <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="Please select the result"><?= $general->generateSelectOptions($covid19Results, null, '-- Select --'); ?></select>

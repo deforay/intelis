@@ -106,7 +106,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 	function updateStatus(obj, optVal) {
 		if (obj.value != '') {
-			conf = confirm("<?php echo _translate("Are you sure you want to change the status?"); ?>");
+			conf = confirm("<?php echo _jsTranslate("Are you sure you want to change the status?"); ?>");
 			if (conf) {
 				$.post("update-vl-test-reason-status.php", {
 						status: obj.value,
@@ -116,7 +116,7 @@ require_once APPLICATION_PATH . '/header.php';
 						//console.log(data);
 						if (data != "") {
 							oTable.fnDraw();
-							alert("<?php echo _translate("Updated successfully"); ?>.");
+							alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 						}
 					});
 			} else {

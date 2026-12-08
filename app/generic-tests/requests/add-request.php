@@ -335,7 +335,7 @@ $multiTestResults = $general->treatAsLIS();
           // BARCODESTUFF END
 
           $("#reqClinician").select2({
-               placeholder: "<?= _translate('Enter Request Clinician name'); ?>",
+               placeholder: "<?= _jsTranslate('Enter Request Clinician name'); ?>",
                minimumInputLength: 0,
                width: '100%',
                allowClear: true,
@@ -343,7 +343,7 @@ $multiTestResults = $general->treatAsLIS();
                     return bond._id;
                },
                ajax: {
-                    placeholder: "<?= _translate('Type one or more character to search'); ?>",
+                    placeholder: "<?= _jsTranslate('Type one or more character to search'); ?>",
                     url: "/includes/get-data-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -400,7 +400,7 @@ $multiTestResults = $general->treatAsLIS();
                     return bond._id;
                },
                ajax: {
-                    placeholder: "<?= _translate('Type one or more character to search'); ?>",
+                    placeholder: "<?= _jsTranslate('Type one or more character to search'); ?>",
                     url: "/includes/get-data-list.php",
                     dataType: 'json',
                     delay: 250,
@@ -1035,11 +1035,11 @@ $multiTestResults = $general->treatAsLIS();
 
                               $(".dynamicFacilitySelect2").select2({
                                    width: '100%',
-                                   placeholder: "<?php echo _translate("-- Select --"); ?>"
+                                   placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
                               });
                               $(".dynamicSelect2").select2({
                                    width: '100%',
-                                   placeholder: "<?php echo _translate("-- Select --"); ?>"
+                                   placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
                               });
 
                               $(".multipleSelectize").selectize({
@@ -1149,7 +1149,7 @@ $multiTestResults = $general->treatAsLIS();
                     if (data != "") {
                          $("#subTestResult").append(data);
                          $("#subTestResult").multipleSelect({
-                              placeholder: '<?php echo _translate("Select Sub Tests"); ?>',
+                              placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
                               width: '100%'
                          });
                          var length = $('#subTestResult > option').length;
@@ -1193,11 +1193,11 @@ $multiTestResults = $general->treatAsLIS();
                     <td class="text-center">${(subrow + 1)}</td>
                     <td>
                          <select class="form-control test-name-table-input" id="testName${row}${testCounter}" name="testName[${subTest}][]" title="Please enter the name of the Testkit (or) Test Method used">${testMethodOptions}</select>
-                         <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?php echo _translate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
+                         <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?php echo _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
                     </td>
-                    <td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?php echo _translate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
+                    <td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?php echo _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
                     <td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
-                    <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?php echo _translate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
+                    <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?php echo _jsTranslate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
                     <td class="kitlabels" style="display: none;"><input type="text" name="expDate[${subTest}][]" id="expDate${row}${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?php echo _jsTranslate('Expiry date'); ?>" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
                     <td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="Enter result">${options}</select></td>
                     ${unitTest}

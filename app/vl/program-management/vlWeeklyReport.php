@@ -317,11 +317,11 @@ $facilityResult = $db->rawQuery($facilityQuery);
   var oTableFemale = null;
   $(document).ready(function() {
     $('#lab').select2({
-      placeholder: "<?php echo _translate("All Labs"); ?>"
+      placeholder: "<?php echo _jsTranslate("All Labs"); ?>"
     });
     $('#femaleLab').select2({
       width: '250px',
-      placeholder: "<?php echo _translate("All Labs"); ?>"
+      placeholder: "<?php echo _jsTranslate("All Labs"); ?>"
     });
     $('#sampleTestDate,#sampleCollectionDate,#femaleSampleTestDate,#femaleSampleCollectionDate').daterangepicker({
         locale: {

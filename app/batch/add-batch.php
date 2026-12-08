@@ -430,7 +430,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
         $("#testType").select2({
             width: '100%',
-            placeholder: "<?php echo _translate("Select Test Type"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
         });
 
         $("#facilityName").selectize({

@@ -155,20 +155,20 @@ if ($activeModules !== []) {
 
     var $btn = $('[data-target="#advanceFilter"]');
     $('#advanceFilter').on('shown.bs.collapse', function () {
-      $btn.find('.text').text('<?= _translate("Hide Filters") ?>');
+      $btn.find('.text').text('<?= _jsTranslate("Hide Filters") ?>');
     })
       .on('hidden.bs.collapse', function () {
-        $btn.find('.text').text('<?= _translate("Advanced Search") ?>');
+        $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
     $("#accessType").select2({
       placeholder: "<?php echo _jsTranslate("Select Access Type"); ?>"
     });
     $("#status").select2({
-      placeholder: "<?php echo _translate("Select Status"); ?>"
+      placeholder: "<?php echo _jsTranslate("Select Status"); ?>"
     });
     $("#permission").select2({
-      placeholder: "<?php echo _translate("Select Permission"); ?>",
+      placeholder: "<?php echo _jsTranslate("Select Permission"); ?>",
       allowClear: true
     });
 

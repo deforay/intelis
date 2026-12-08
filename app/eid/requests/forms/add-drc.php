@@ -914,7 +914,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 			$("#facilityId").html("<?php echo $facility; ?>");
 			$("#facilityId").html("<?php echo $facility; ?>");
 			$("#facilityId").select2("val", "");
-			$("#district").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+			$("#district").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
 		}
 		$.unblockUI();
 	}
@@ -969,7 +969,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 					}
 				});
 		} else {
-			$("#facilityId").html("<option value=''> <?= _translate("-- Select --"); ?> </option>");
+			$("#facilityId").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
 		}
 		$.unblockUI();
 	}

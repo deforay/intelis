@@ -420,7 +420,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 
 	$(document).ready(function() {
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>",
 			allowClear: true
 		});
 		$("#sampleType").select2({
@@ -432,17 +432,17 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 		});
 
 		$("#bulkRejectionReason").select2({
-			placeholder: "<?php echo _translate("Select Rejection Reason"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>",
 			width: '100%'
 		});
 		$("#approver").select2({
-			placeholder: "<?php echo _translate("Select approver"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select approver"); ?>"
 		});
 		$("#tester").select2({
-			placeholder: "<?php echo _translate("Select tester"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select tester"); ?>"
 		});
 		$("#reviewer").select2({
-			placeholder: "<?php echo _translate("Select reviewer"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select reviewer"); ?>"
 		});
 		$('#sampleTestDate').daterangepicker({
 				locale: {
@@ -745,7 +745,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 								$("#checkTestsData").attr("checked", false);
 								resetBulkActionForm();
 								oTable.fnDraw();
-								alert("<?= _translate("Updated successfully."); ?>");
+								alert("<?= _jsTranslate("Updated successfully."); ?>");
 							}
 						}).fail(function (xhr) {
 							$.unblockUI();
@@ -765,7 +765,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 				}
 			}
 		} else {
-			alert("<?= _translate("Please select at least one checkbox"); ?>");
+			alert("<?= _jsTranslate("Please select at least one checkbox"); ?>");
 		}
 		$.unblockUI();
 
@@ -774,7 +774,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 
 	function updateRejectionReasonStatus(obj) {
 		if (obj.value != '') {
-			conf = confirm("<?= _translate("Do you wish to change the status ?"); ?>");
+			conf = confirm("<?= _jsTranslate("Do you wish to change the status ?"); ?>");
 			if (conf) {
 				$.post("/generic-tests/results/update-test-status.php", {
 						status: '4',
@@ -792,7 +792,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 							$("#statusDropDownId").val('');
 							$("#rejectionReason").val('');
 							oTable.fnDraw();
-							alert("<?= _translate("Updated successfully."); ?>");
+							alert("<?= _jsTranslate("Updated successfully."); ?>");
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();
