@@ -108,5 +108,6 @@ sample in the pool.
 
 - Every sample of a negative pool has **MTB not detected**.
 - Every sample of a pool that was not negative shows **This sample was in
-  GeneXpert pool …, which was not negative** on its result page.
+  GeneXpert pool …, which was not negative. Test this sample on its own.** on
+  its result page.
 - Every cartridge on the worksheet has a result.
