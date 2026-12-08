@@ -20,9 +20,11 @@ again on its own cartridge.
   rejected
 - Permission to manage batches
 - **Record a negative GeneXpert pool on every sample in it** set to **Yes** on
-  the STS. It is in **ADMIN → Settings → General Configuration**, in the
-  **TB Settings** panel. If it is **No**, negative pools give no result and
-  each sample needs **MTB not detected** entered by hand.
+  the STS, in the **TB Settings** panel of **ADMIN → Settings → General
+  Configuration**. The STS administrator sets it, and only if the national
+  programme accepts pooled testing for release. While it is **No**, a negative
+  pool gives no result and each sample needs **MTB not detected** entered by
+  hand.
 
 Follow the national guidelines on which samples may be pooled and how to
 prepare a pooled cartridge.
@@ -42,7 +44,7 @@ prepare a pooled cartridge.
 9. In the **Manage Batch** list, select **Batch PDF** for the batch.
 10. Print the worksheet.
 
-After printing, the pools cannot change. The batch also cannot be renamed or
+After printing, or once a pool has a result, the pools cannot change. The batch also cannot be renamed or
 deleted. Put any further samples in a new batch.
 
 ??? question "If a sample shows Test individually"
@@ -59,6 +61,9 @@ The worksheet has one row per cartridge. For each row:
 2. Write the row's code on the cartridge.
 3. At the GeneXpert's sample ID prompt, scan the row's barcode.
 
+A **Control** row has no barcode. Run the control as the GeneXpert SOP
+describes.
+
 If the code is typed instead, copy every character, including **POOL-**.
 
 ## Act on the result
@@ -71,8 +76,9 @@ sample in the pool.
     Each sample in the pool gets **MTB not detected**, with the comment
     **Pool POOL-… NOT DETECTED, pooled with** and the other sample codes.
 
-    [Review and approve](approve-results.md) each result as for any other
-    sample.
+    1. Open each sample in **Enter Result Manually**.
+    2. Complete the result as for any other sample.
+    3. [Review and approve](approve-results.md) the result.
 
 === "Pool positive, trace, invalid or error"
 
@@ -89,9 +95,14 @@ sample in the pool.
 ??? failure "If no sample in the pool has a result"
 
     Check the sample ID in the GeneXpert test report. If it is not the pool
-    code, the result could not be matched. If it is, a sample in the pool is
-    rejected or already has a final result. Test each sample in the pool on its
-    own.
+    code, the result could not be matched.
+
+    If the pool code is right and the pool was negative, check the setting in
+    [Before starting](#before-starting). Enter **MTB not detected** on each
+    sample by hand.
+
+    Otherwise a sample in the pool is rejected or already has a final result.
+    Test each sample in the pool on its own.
 
 ## Check the run is complete
 
