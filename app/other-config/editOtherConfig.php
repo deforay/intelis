@@ -41,7 +41,7 @@ for ($i = 0; $i < $counter; $i++) {
                 <div class="form-group">
                   <label for="email" class="col-lg-3 control-label">Email </label>
                   <div class="col-lg-9">
-                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" title="Please enter email" value="<?= _escapeRequestValue($arr['email']); ?>">
+                    <input type="text" class="form-control" id="email" name="email" placeholder="Email" title="<?= _htmlTranslate("Enter email"); ?>" value="<?= _escapeRequestValue($arr['email']); ?>">
                   </div>
                 </div>
               </div>
@@ -51,7 +51,7 @@ for ($i = 0; $i < $counter; $i++) {
                 <div class="form-group">
                   <label for="password" class="col-lg-3 control-label">Password </label>
                   <div class="col-lg-9">
-                    <input type="text" class="form-control" id="password" name="password" placeholder="Password" title="Please enter password" value="<?= _escapeRequestValue($arr['password']); ?>">
+                    <input type="text" class="form-control" id="password" name="password" placeholder="Password" title="<?= _htmlTranslate("Enter password"); ?>" value="<?= _escapeRequestValue($arr['password']); ?>">
                   </div>
                 </div>
               </div>

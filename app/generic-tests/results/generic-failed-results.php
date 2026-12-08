@@ -66,13 +66,13 @@ $state = $geolocationService->getProvinces("yes");
                             </td>
                             <td><strong><?php echo _translate("Province/State"); ?>&nbsp;:</strong></td>
                             <td>
-                                <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
+                                <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _htmlTranslate('Select Province/State'); ?>">
                                     <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                 </select>
                             </td>
                             <td><strong><?php echo _translate("District/County"); ?> :</strong></td>
                             <td>
-                                <select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value)">
+                                <select class="form-control select2-element" id="district" name="district" title="<?php echo _htmlTranslate('Select Province/State'); ?>" onchange="getByDistrict(this.value)">
                                 </select>
                             </td>
 
@@ -80,19 +80,19 @@ $state = $geolocationService->getProvinces("yes");
                         <tr>
                             <td><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
                             <td>
-                                <select id="facilityName" name="facilityName" multiple="multiple" title="<?php echo _translate('Select facility name'); ?>">
+                                <select id="facilityName" name="facilityName" multiple="multiple" title="<?php echo _htmlTranslate('Select facility name'); ?>">
                                     <?= $facilitiesDropdown; ?>
                                 </select>
                             </td>
                             <td><strong><?php echo _translate("Testing Lab"); ?> :</strong></td>
                             <td>
-                                <select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Select Testing Lab'); ?>">
+                                <select class="form-control" id="vlLab" name="vlLab" title="<?php echo _htmlTranslate('Select Testing Lab'); ?>">
                                     <?= $testingLabsDropdown; ?>
                                 </select>
                             </td>
                             <td><strong><?php echo _translate("Sample Type"); ?> :</strong></td>
                             <td>
-                                <select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
+                                <select class="form-control" id="sampleType" name="sampleType" title="<?php echo _htmlTranslate('Select sample type'); ?>">
                                     <option value=""> <?php echo _translate("-- Select --"); ?> </option>
                                     <?php foreach ($sResult as $type) { ?>
                                         <option value="<?= _escapeRequestValue($type['sample_type_id']); ?>"><?php echo ($type['sample_type_name']); ?></option>
@@ -103,7 +103,7 @@ $state = $geolocationService->getProvinces("yes");
                         <tr>
                             <td><strong><?php echo _translate("Result Status"); ?>&nbsp;:</strong></td>
                             <td>
-                                <select name="status[]" id="status" multiple="multiple" title="<?php echo _translate('Select Sample Status'); ?>">
+                                <select name="status[]" id="status" multiple="multiple" title="<?php echo _htmlTranslate('Select Sample Status'); ?>">
                                     <option value="<?= SAMPLE_STATUS\TEST_FAILED; ?>" selected="selected"><?php echo _translate("Failed"); ?></option>
                                     <option value="<?= SAMPLE_STATUS\ON_HOLD; ?>" selected="selected"><?php echo _translate("Hold"); ?></option>
                                     <option value="<?= SAMPLE_STATUS\LOST_OR_MISSING; ?>"><?php echo _translate("Lost"); ?></option>

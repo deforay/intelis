@@ -294,7 +294,7 @@ foreach ($rows as $r) {
             <?php if ($canQueue && in_array($r['status'], $terminalStatuses, true)) { ?>
                 &nbsp;
                 <a href="#" class="replay-link" data-command-id="<?= htmlspecialchars((string) $r['command_id']); ?>"
-                   title="<?= _translate('Re-queue this command with the same params'); ?>">
+                   title="<?= _htmlTranslate('Re-queue this command with the same params'); ?>">
                     <i class="fa fa-repeat"></i> <?= _translate('Replay'); ?>
                 </a>
             <?php } ?>

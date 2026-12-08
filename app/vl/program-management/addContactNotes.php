@@ -75,7 +75,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
                   <label for="address" class="col-lg-4 control-label">Contact Notes<span
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <textarea class="form-control isRequired" name="notes" id="notes" title="Please enter contact notes"
+                    <textarea class="form-control isRequired" name="notes" id="notes" title="<?= _htmlTranslate("Enter the contact notes"); ?>"
                       placeholder="Enter Contact Notes"></textarea>
                     <input type="hidden" name="treamentId" id="treamentId"
                       value="<?= htmlspecialchars((string) $id); ?>" />

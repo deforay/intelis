@@ -137,7 +137,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>"
 													class="form-control isRequired" id="sampleCode" name="sampleCode"
 													readonly="readonly" placeholder="Sample ID"
-													title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
+													title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
 													style="width:100%;" />
 											</td>
 										<?php } ?>
@@ -156,7 +156,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</label><span class="mandatory">*</span></td>
 										<td>
 											<select class="form-control select2 isRequired" name="province"
-												id="province" title="Please choose region"
+												id="province" title="<?= _htmlTranslate("Select the region"); ?>"
 												onchange="getfacilityDetails(this);" style="width:100%;">
 												<?php echo $province; ?>
 											</select>
@@ -165,7 +165,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</label><span class="mandatory">*</span></td>
 										<td>
 											<select class="form-control select2 isRequired" name="district"
-												id="district" title="Please choose district" style="width:100%;"
+												id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;"
 												onchange="getfacilityDistrictwise(this);">
 												<option value=""> -- Select -- </option>
 											</select>
@@ -174,7 +174,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</label><span class="mandatory">*</span></td>
 										<td>
 											<select class="form-control select2 isRequired" name="facilityId" id="facilityId"
-												title="Please choose facility" style="width:100%;"
+												title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;"
 												onchange="getfacilityProvinceDetails(this);">
 												<?php echo $facility; ?>
 											</select>
@@ -189,7 +189,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												class="date-time form-control" id="requestedDate"
 												name="requestedDate"
 												placeholder="<?= _translate("Enter date"); ?>"
-												title="Please enter date of request date" style="width:100%;" />
+												title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
 										</td>
 										<th scope="row"><label for="requestingClinician">Clinician Name </label></th>
 										<td>
@@ -203,7 +203,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</td>
 										<td>
 											<select class="form-control select2" name="referringUnit" id="referringUnit"
-												title="Please choose referring unit" style="width:100%;"
+												title="<?= _htmlTranslate("Select the referring unit"); ?>" style="width:100%;"
 												onchange="showOther(this.value, 'typeOfReferringUnit');">
 												<option value="">-- Select --</option>
 												<option value="art" <?php echo (isset($tbInfo['referring_unit']) && $tbInfo['referring_unit'] == 'art') ? "selected='selected'" : ""; ?>>
@@ -223,7 +223,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												id="typeOfReferringUnit"
 												value="<?= _escapeRequestValue($tbInfo['other_referring_unit']); ?>"
 												placeholder="Enter other reffering unit"
-												title="Please enter the other referring unit" />
+												title="<?= _htmlTranslate("Enter the other referring unit"); ?>" />
 										</td>
 									</tr>
 									<tr>
@@ -231,7 +231,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														class="mandatory">*</span></label> </td>
 											<td>
 												<select name="labId" id="labId" class="form-control select2 isRequired"
-													title="Please select Testing Testing Laboratory" style="width:100%;">
+													title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
 													<?= $general->generateSelectOptions($testingLabs, $tbInfo['lab_id'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -258,7 +258,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												for="childId"><?= _translate('Encrypt PII'); ?> </label></th>
 										<td>
 											<select name="encryptPII" id="encryptPII" class="form-control"
-												title="<?= _translate('Encrypt PII'); ?>">
+												title="<?= _htmlTranslate('Encrypt PII'); ?>">
 												<option value=""><?= _translate('--Select--'); ?></option>
 												<option value="no" <?php echo ($tbInfo['is_encrypted'] == "no") ? "selected='selected'" : ""; ?>><?= _translate('No'); ?></option>
 												<option value="yes" <?php echo ($tbInfo['is_encrypted'] == "yes") ? "selected='selected'" : ""; ?>><?= _translate('Yes'); ?></option>
@@ -272,14 +272,14 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>"
 												class="form-control isRequired patientId" id="patientId"
 												name="patientId" placeholder="Patient Identification"
-												title="Please enter Patient ID" style="width:100%;" onchange="" />
+												title="<?= _htmlTranslate("Enter Patient ID"); ?>" style="width:100%;" onchange="" />
 										</td>
 										<th scope="row" style="width:15%"><label for="firstName">First Name <span
 													class="mandatory">*</span> </label></th>
 										<td style="width:35%">
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>"
 												class="form-control isRequired" id="firstName" name="firstName"
-												placeholder="First Name" title="Please enter First name"
+												placeholder="First Name" title="<?= _htmlTranslate("Enter First name"); ?>"
 												style="width:100%;" onchange="" />
 										</td>
 									</tr>
@@ -288,7 +288,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td>
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>"
 												class="form-control " id="lastName" name="lastName"
-												placeholder="Last name" title="Please enter Last name"
+												placeholder="Last name" title="<?= _htmlTranslate("Enter Last name"); ?>"
 												style="width:100%;" onchange="" />
 										</td>
 										<th scope="row"><label for="dob">Date of Birth<span class="mandatory">*</span>
@@ -297,7 +297,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text"
 												value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>"
 												class="form-control date" id="dob" name="dob"
-												placeholder="Date of Birth" title="Please enter Date of birth"
+												placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
 												style="width:100%;"
 												onchange="calculateAgeInYears('dob', 'patientAge');" />
 										</td>
@@ -314,7 +314,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</label></th>
 										<td>
 											<select class="form-control isRequired" name="patientGender"
-												id="patientGender" title="Please choose sex">
+												id="patientGender" title="<?= _htmlTranslate("Select sex"); ?>">
 												<option value=''> -- Select -- </option>
 												<option value='male' <?php echo (isset($tbInfo['patient_gender']) && $tbInfo['patient_gender'] == 'male') ? "selected='selected'" : ""; ?>>
 													Male </option>
@@ -340,7 +340,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													class="mandatory">*</span> </label></th>
 										<td>
 											<select class="select2 form-control isRequired" name="typeOfPatient"
-												id="typeOfPatient" title="Please select the type of patient"
+												id="typeOfPatient" title="<?= _htmlTranslate("Select the patient type"); ?>"
 												onchange="showOther(this.value,'typeOfPatientOther');">
 												<option value=''> -- Select -- </option>
 												<option value='new' <?php echo ($typeOfPatient == "new") ? "selected='selected'" : ""; ?>>
@@ -358,7 +358,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												value="<?= _escapeRequestValue($tbInfo['other_patient_type']); ?>"
 												id="typeOfPatientOther" name="typeOfPatientOther"
 												placeholder="Enter type of patient if others"
-												title="Please enter type of patient if others" style="display: none;" />
+												title="<?= _htmlTranslate("Enter type of patient if others"); ?>" style="display: none;" />
 										</td>
 									</tr>
 									<tr>
@@ -435,7 +435,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														id="followUpMonthOfTreatment"
 														name="reasonForTbTest[elaboration][follow-up][month-of-treatment]"
 														placeholder="Enter Month Of Treatment"
-														title="Please enter Month Of Treatment">
+														title="<?= _htmlTranslate("Enter the month of treatment"); ?>">
 												</li>
 												<li style="margin-right: 20px;">
 													<label>Patient's District TB No.</label>
@@ -445,7 +445,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														id="followUpDistrictTbNo"
 														name="reasonForTbTest[elaboration][follow-up][patient-district-tb-no]"
 														placeholder="Enter Patient's District TB No."
-														title="Please enter Patient's District TB No.">
+														title="<?= _htmlTranslate("Enter the patient's district TB number"); ?>">
 												</li>
 												<li>
 													<label>Patient's MDR No.</label>
@@ -455,7 +455,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														id="followUpMdrNo"
 														name="reasonForTbTest[elaboration][follow-up][patient-mdr-no]"
 														placeholder="Enter Patient's MDR No."
-														title="Please enter Patient's MDR No.">
+														title="<?= _htmlTranslate("Enter the patient's MDR number"); ?>">
 												</li>
 											</ul>
 										</td>
@@ -465,7 +465,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													class="mandatory">*</span></label></th>
 										<td>
 											<select class="form-control isRequired" name="hivStatus" id="hivStatus"
-												title="Please select HIV Status">
+												title="<?= _htmlTranslate("Select the HIV status"); ?>">
 												<option value=''> -- Select -- </option>
 												<option value='yes' <?php echo (isset($tbInfo['hiv_status']) && $tbInfo['hiv_status'] == 'yes') ? "selected='selected'" : ""; ?>> Yes
 												</option>
@@ -479,7 +479,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												<span class="mandatory">*</span></label></th>
 										<td>
 											<select class="form-control isRequired" name="previouslyTreatedForTB"
-												id="previouslyTreatedForTB" title="Please select options">
+												id="previouslyTreatedForTB" title="<?= _htmlTranslate("Select an option"); ?>">
 												<option value=''> -- Select -- </option>
 												<option value='yes' <?php echo (isset($tbInfo['previously_treated_for_tb']) && $tbInfo['previously_treated_for_tb'] == 'yes') ? "selected='selected'" : ""; ?>> Yes </option>
 												<option value='no' <?php echo (isset($tbInfo['previously_treated_for_tb']) && $tbInfo['previously_treated_for_tb'] == 'no') ? "selected='selected'" : ""; ?>> No </option>
@@ -508,7 +508,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												<span class="mandatory">*</span></label></th>
 										<td style="width:35%">
 											<select name="specimenType" id="specimenType"
-												class="form-control isRequired" title="Please choose specimen type"
+												class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>"
 												style="width:100%" onchange="showOther(this.value,'specimenTypeOther')">
 												<?php echo $general->generateSelectOptions($specimenTypeResult, $tbInfo['specimen_type'], '-- Select --'); ?>
 												<option value='other' <?php echo ($tbInfo['specimen_type'] == 'other') ? "selected='selected'" : ""; ?>> Other </option>
@@ -519,7 +519,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												id="specimenTypeOther"
 												value="<?= _escapeRequestValue($tbInfo['other_specimen_type']); ?>"
 												name="specimenTypeOther" placeholder="Enter sample type of others"
-												title="Please enter the sample type if others" style="display: none;" />
+												title="<?= _htmlTranslate("Enter the other sample type"); ?>" style="display: none;" />
 										</td>
 									</tr>
 									<tr>
@@ -541,7 +541,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td>
 											<select name="tbTestsRequested[]" id="tbTestsRequested"
 												class="select2 form-control isRequired"
-												title="Please choose type of test request" style="width:100%" multiple>
+												title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%" multiple>
 												<optgroup label="Microscopy">
 													<option value="ZN" <?php echo (isset($testTypeRequested) && in_array("ZN", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>ZN</option>
 													<option value="FM" <?php echo (isset($testTypeRequested) && in_array("FM", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>FM</option>
@@ -570,7 +570,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text" class="form-control isRequired"
 												value="<?= _escapeRequestValue($tbInfo['sample_requestor_name']); ?>"
 												id="sampleRequestorName" name="sampleRequestorName"
-												placeholder="Enter Name" title="Please enter the Name" />
+												placeholder="Enter Name" title="<?= _htmlTranslate("Enter the name"); ?>" />
 										</td>
 									</tr>
 								</table>
@@ -594,7 +594,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													value="<?= _escapeRequestValue($tbInfo['sample_received_at_lab_datetime']); ?>"
 													id="sampleReceivedDate" name="sampleReceivedDate"
 													placeholder="<?= _translate("Enter date"); ?>"
-													title="Please enter sample receipt date" style="width:100%;" />
+													title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
 											</td>
 												<th scope="row"><label class="label-control" for="sampleTestedDateTime">Date of
 													Sample Tested</label></th>
@@ -604,7 +604,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>"
 													id="sampleTestedDateTime" name="sampleTestedDateTime"
 													placeholder="<?= _translate("Enter date"); ?>"
-													title="Please enter sample tested" style="width:100%;" />
+													title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
@@ -617,7 +617,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
 													placeholder="<?= _translate("Enter date"); ?>"
-													title="Please choose sample dispatched date" style="width:100%;" />
+													title="<?= _htmlTranslate("Select the sample dispatch date"); ?>" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="testedBy">Tested By</label>
 											</th>
@@ -636,13 +636,13 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												<input type="text" class="date-time form-control"
 													value="<?= _escapeRequestValue($tbInfo['result_date']); ?>" id="resultDate"
 													name="resultDate" placeholder="<?= _translate("Enter date"); ?>"
-													title="Please enter result date" style="width:100%;" />
+													title="<?= _htmlTranslate("Enter the result date"); ?>" style="width:100%;" />
 											</td>
 										<th scope="row"><label class="label-control" for="isSampleRejected">Is Sample
 													Rejected?</label></th>
 											<td>
 												<select class="form-control" name="isSampleRejected" id="isSampleRejected"
-													title="Please select the Is sample rejected?">
+													title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
 													<option value=''> -- Select -- </option>
 													<option value="yes" <?php echo (isset($tbInfo['is_sample_rejected']) && $tbInfo['is_sample_rejected'] == "yes") ? "selected='selecetd'" : ""; ?>> Yes </option>
 													<option value="no" <?php echo (isset($tbInfo['is_sample_rejected']) && $tbInfo['is_sample_rejected'] == "no") ? "selected='selecetd'" : ""; ?>> No </option>
@@ -657,7 +657,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td class="show-rejection" style="display:none;">
 												<select class="form-control" name="sampleRejectionReason"
 													id="sampleRejectionReason"
-													title="Please select the reason for rejection"
+													title="<?= _htmlTranslate("Select the reason for rejection"); ?>"
 													onchange="checkRejectionReason();">
 													<option value="">-- Select --</option>
 													<?php foreach ($rejectionTypeResult as $type) { ?>
@@ -681,13 +681,13 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												</select>
 												<input type="text" class="form-control newRejectionReason"
 													name="newRejectionReason" id="newRejectionReason"
-													placeholder="Rejection Reason" title="Please enter rejection reason"
+													placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
 													style="width:100%;display:none;margin-top:2px;">
 
 											</td>
 											<th class="labels">Recommended Corrective Action</th>
 											<td><select name="correctiveAction" id="correctiveAction" class="form-control"
-													title="Please choose Recommended corrective action">
+													title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
 													<option value="">-- Select --</option>
 													<?php foreach ($correctiveActions as $action) { ?>
 														<option
@@ -709,7 +709,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													class="form-control date rejection-date" type="text"
 													name="rejectionDate" id="rejectionDate"
 													placeholder="Select rejection date"
-													title="Please select the rejection date" /></td>
+													title="<?= _htmlTranslate("Select the rejection date"); ?>" /></td>
 										</tr>
 										<tr class="platform microscopy" <?php echo !in_array("microscopy", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 											<td colspan="4">
@@ -742,7 +742,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																		<select
 																			class="form-control test-result test-name-table-input"
 																			name="testResult[]" id="testResult<?php echo $no; ?>"
-																			title="Please select the result for row <?php echo $no; ?>">
+																			title="<?= _htmlTranslate("Select the result for row"); ?> <?php echo $no; ?>">
 																			<?= $general->generateSelectOptions(\App\Services\TbTestsService::microscopyOptions($microscope, $tbTestInfo[$no - 1]['test_result']), $tbTestInfo[$no - 1]['test_result'], '-- Select --'); ?>
 																		</select>
 																	</td>
@@ -752,7 +752,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
 																			placeholder="Enter the actual number"
-																			title="Please enter the actual number" />
+																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="<?= (int) $tbTestInfo[$no - 1]['tb_test_id']; ?>" />
 																	</td>
 																</tr>
@@ -764,7 +764,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																		<select
 																			class="form-control test-result test-name-table-input"
 																			name="testResult[]" id="testResult<?php echo $no; ?>"
-																			title="Please select the result for row <?php echo $no; ?>">
+																			title="<?= _htmlTranslate("Select the result for row"); ?> <?php echo $no; ?>">
 																			<?= $general->generateSelectOptions($microscope, null, '-- Select --'); ?>
 																		</select>
 																	</td>
@@ -773,7 +773,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
 																			placeholder="Enter the actual number"
-																			title="Please enter the actual number" />
+																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="" />
 																	</td>
 																</tr>
@@ -804,7 +804,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 															<td>
 																<select class="form-control" name="xPertMTMResult"
 																	id="xPertMTMResult"
-																	title="Please select the Xpert MTM Result">
+																	title="<?= _htmlTranslate("Select the Xpert MTB result"); ?>">
 																	<?= $general->generateSelectOptions($tbXPertResults, $tbInfo['xpert_mtb_result'], '-- Select --'); ?>
 																</select>
 															</td>
@@ -812,7 +812,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																<input type="text" name="xpertDateOfResult"
 																	id="xpertDateOfResult" class="dateTime form-control"
 																	placeholder="Date Of Result"
-																	title="Please enter the Date Of Result"
+																	title="<?= _htmlTranslate("Enter the result date"); ?>"
 																	value="<?= _escapeRequestValue($tbInfo['xpert_result_date']); ?>" />
 															</td>
 														</tr>
@@ -821,7 +821,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 															<td>
 																<select class="form-control" name="tbLamResult"
 																	id="tbLamResult"
-																	title="Please select the TB LAM result">
+																	title="<?= _htmlTranslate("Select the TB LAM result"); ?>">
 																	<?= $general->generateSelectOptions($tbLamResults, $tbInfo['tb_lam_result'], '-- Select --'); ?>
 																</select>
 															</td>
@@ -829,7 +829,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																<input type="text" name="tbLamDateOfResult"
 																	id="tbLamDateOfResult" class="dateTime form-control"
 																	placeholder="Date Of Result"
-																	title="Please enter the Date Of Result"
+																	title="<?= _htmlTranslate("Enter the result date"); ?>"
 																	value="<?= _escapeRequestValue($tbInfo['tblam_result_date']); ?>" />
 															</td>
 
@@ -839,14 +839,14 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td class="text-center">Culture Result (LG & MGIT)</td>
 											<td>
 												<select class="form-control" name="cultureResult" id="cultureResult"
-													title="Please select the Culture Result">
+													title="<?= _htmlTranslate("Select the culture result"); ?>">
 													<?= $general->generateSelectOptions($tbCultureResults, $tbInfo['culture_result'], '-- Select --'); ?>
 												</select>
 											</td>
 											<td>
 												<input type="text" name="cultureDateOfResult" id="cultureDateOfResult"
 													class="dateTime form-control" placeholder="Date Of Result"
-													title="Please enter the Date Of Result"
+													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['culture_result_date']); ?>" />
 											</td>
 
@@ -856,14 +856,14 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td class="text-center">Identification Result (Rapid Test)</td>
 											<td>
 												<select class="form-control" name="identicationResult"
-													id="identicationResult" title="Please select the Identification result">
+													id="identicationResult" title="<?= _htmlTranslate("Select the identification result"); ?>">
 													<?= $general->generateSelectOptions($tbIdentificationResults, $tbInfo['identification_result'], '-- Select --'); ?>
 												</select>
 											</td>
 											<td>
 												<input type="text" name="identificationDateOfResult"
 													id="identificationDateOfResult" class="dateTime form-control"
-													placeholder="Date Of Result" title="Please enter the Date Of Result"
+													placeholder="Date Of Result" title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['identification_result_date']); ?>" />
 											</td>
 
@@ -880,7 +880,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td>
 												<input type="text" name="drugMGITDateOfResult" id="drugMGITDateOfResult"
 													class="dateTime form-control" placeholder="Date Of Result"
-													title="Please enter the Date Of Result"
+													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['drug_mgit_result_date']); ?>" />
 											</td>
 
@@ -890,14 +890,14 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td class="text-center">Drug Susceptibility Results (LPA - 1st & 2nd Line)</td>
 											<td>
 												<select class="form-control" name="drugLPAResult" id="drugLPAResult"
-													title="Please select the Drug LPA result">
+													title="<?= _htmlTranslate("Select the LPA drug result"); ?>">
 													<?= $general->generateSelectOptions($tbdrugLPAResults, $tbInfo['drug_lpa_result'], '-- Select --'); ?>
 												</select>
 											</td>
 											<td>
 												<input type="text" name="drugLPADateOfResult" id="drugLPADateOfResult"
 													class="dateTime form-control" placeholder="Date Of Result"
-													title="Please enter the Date Of Result"
+													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['drug_lpa_result_date']); ?>" />
 											</td>
 
@@ -910,13 +910,13 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 									<!--<tr>
 											<th scope="row" class="platform xpert" <?php echo !in_array("xpert", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>><label class="label-control" for="xPertMTMResult">Xpert MTB Result</label></th>
 											<td class="platform xpert" <?php echo !in_array("xpert", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
-												<select class="form-control" name="xPertMTMResult" id="xPertMTMResult" title="Please select the Xpert MTM Result">
+												<select class="form-control" name="xPertMTMResult" id="xPertMTMResult" title="<?= _htmlTranslate("Select the Xpert MTB result"); ?>">
 													< ?= $general->generateSelectOptions($tbXPertResults, $tbInfo['xpert_mtb_result'], '-- Select --'); ?>
 												</select>
 											</td>
 											<th scope="row" class="platform lam" <?php echo !in_array("lam", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>><label class="label-control" for="result">TB LAM Result</label></th>
 											<td class="platform lam" <?php echo !in_array("lam", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
-												<select class="form-control" name="result" id="result" title="Please select the TB LAM result">
+												<select class="form-control" name="result" id="result" title="<?= _htmlTranslate("Select the TB LAM result"); ?>">
 													< ?= $general->generateSelectOptions($tbLamResults, $tbInfo['result'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -930,7 +930,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td>
 											<input type="text" class="form-control" name="finalResult"
 												placeholder="Final Interpretation"
-												title="Please enter the final interpretation" id="finalResult"
+												title="<?= _htmlTranslate("Enter the final interpretation"); ?>" id="finalResult"
 												value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" />
 										</td>
 										<td></td>
@@ -942,7 +942,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</th>
 										<td>
 											<select name="reviewedBy" id="reviewedBy" class="select2 form-control"
-												title="Please choose reviewed by" style="width: 100%;">
+												title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
 												<?= $general->generateSelectOptions($userInfo, $tbInfo['result_reviewed_by'], '-- Select --'); ?>
 											</select>
 										</td>
@@ -951,14 +951,14 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td><input type="text" value="<?= _escapeRequestValue($tbInfo['result_reviewed_datetime']); ?>"
 												name="reviewedOn" id="reviewedOn"
 												class="dateTime disabled-field form-control" placeholder="Reviewed on"
-												title="Please enter the reviewed on" /></td>
+												title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
 									</tr>
 									<tr>
 										<th scope="row"><label class="label-control" for="approvedBy">Approved By</label>
 										</th>
 										<td>
 											<select name="approvedBy" id="approvedBy" class="select2 form-control"
-												title="Please choose approved by" style="width: 100%;">
+												title="<?= _htmlTranslate("Select approved by"); ?>" style="width: 100%;">
 												<?= $general->generateSelectOptions($userInfo, $tbInfo['result_approved_by'], '-- Select --'); ?>
 											</select>
 										</td>
@@ -966,7 +966,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</th>
 										<td><input type="text" value="<?= _escapeRequestValue($tbInfo['result_approved_datetime']); ?>"
 												name="approvedOn" id="approvedOn" class="date-time form-control"
-												placeholder="Approved on" title="Please enter the approved on date" /></td>
+												placeholder="Approved on" title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
 									</tr>
 									<tr>
 										<th scope="row"><label class="label-control" for="labComments">Lab Comments</label>

@@ -78,7 +78,7 @@ $aResult = $db->query($aQuery);
                                         <?php } else { ?>
                                             <td class="labels"><label for="sampleCode">Sample ID </label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" readonly="readonly" />
+                                                <input type="text" class="form-control" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" readonly="readonly" />
                                             </td>
                                         <?php } ?>
                                         <td></td>
@@ -89,20 +89,20 @@ $aResult = $db->query($aQuery);
                                     <tr>
                                         <td class="labels"><label for="province">Health Facility/POE Region </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <select class="form-control isRequired" name="province" id="province" title="Please choose region" onchange="getfacilityDetails(this);" style="width:100%;">
+                                            <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select the region"); ?>" onchange="getfacilityDetails(this);" style="width:100%;">
                                                 <?php echo $province; ?>
                                             </select>
                                         </td>
                                         <td class="labels"><label for="district">Health Facility/POE District
                                             </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <select class="form-control isRequired" name="district" id="district" title="Please choose district" style="width:100%;" onchange="getfacilityDistrictwise(this);">
+                                            <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;" onchange="getfacilityDistrictwise(this);">
                                                 <option value=""> -- Select -- </option>
                                             </select>
                                         </td>
                                         <td class="labels"><label for="facilityId">Health Facility/POE </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="Please choose facility" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
+                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
                                                 <?php echo $facility; ?>
                                             </select>
                                         </td>
@@ -110,8 +110,8 @@ $aResult = $db->query($aQuery);
                                     <tr>
                                         <td class="labels"><label for="supportPartner">Implementing Partner <span class="mandatory">*</span></label></td>
                                         <td>
-                                            <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="Please enter Partenaire d'appui" style="width:100%;"/> -->
-                                            <select class="form-control isRequired" name="implementingPartner" id="implementingPartner" title="<?= _translate("Select implementing partner"); ?>" style="width:100%;">
+                                            <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
+                                            <select class="form-control isRequired" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;">
                                                 <option value=""> -- Select -- </option>
                                                 <?php
                                                 foreach ($implementingPartnerList as $implementingPartner) {
@@ -123,7 +123,7 @@ $aResult = $db->query($aQuery);
                                         </td>
                                         <td class="labels"><label for="fundingSource">Funding Partner<span class="mandatory">*</span></label></td>
                                         <td>
-                                            <select class="form-control isRequired" name="fundingSource" id="fundingSource" title="Please choose source de financement" style="width:100%;">
+                                            <select class="form-control isRequired" name="fundingSource" id="fundingSource" title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
                                                 <option value=""> -- Select -- </option>
                                                 <?php
                                                 foreach ($fundingSourceList as $fundingSource) {
@@ -135,7 +135,7 @@ $aResult = $db->query($aQuery);
 
                                         <td class="labels"><label for="labId">Testing Laboratory <span class="mandatory">*</span></label> </td>
                                         <td>
-                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="Please select the Testing Laboratory" style="width:100%;">
+                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -143,12 +143,12 @@ $aResult = $db->query($aQuery);
                                     <tr>
                                     <tr>
                                         <th scope="row"><?= _translate('Requesting Clinician Name'); ?></th>
-                                        <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="Please enter request clinician" /></td>
+                                        <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="<?= _htmlTranslate("Enter request clinician"); ?>" /></td>
                                     </tr>
                                     <tr class="testingPoint" style="display:none;">
                                         <td class="labels"><label for="labTestingPoint">Lab Testing Points <span class="mandatory">*</span></label> </td>
                                         <td>
-                                            <select name="labTestingPoint" id="labTestingPoint" class="select2 form-control" title="Please select the Lab Testing Points" style="width:100%;">
+                                            <select name="labTestingPoint" id="labTestingPoint" class="select2 form-control" title="<?= _htmlTranslate("Select the lab testing points"); ?>" style="width:100%;">
 
                                             </select>
                                         </td>
@@ -170,7 +170,7 @@ $aResult = $db->query($aQuery);
                                     <tr class="encryptPIIContainer">
                                         <th scope="row" style="width:15% !important"><label for="encryptPII"><?= _translate('Encrypt PII'); ?> </label></th>
                                         <td>
-                                            <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _translate('Encrypt Patient Identifying Information'); ?>">
+                                            <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _htmlTranslate('Encrypt Patient Identifying Information'); ?>">
                                                 <option value=""><?= _translate('--Select--'); ?></option>
                                                 <option value="no" selected='selected'><?= _translate('No'); ?></option>
                                                 <option value="yes"><?= _translate('Yes'); ?></option>
@@ -180,18 +180,18 @@ $aResult = $db->query($aQuery);
                                     <tr>
                                         <th scope="row" style="width:15% !important" class="labels"><label for="childId">Infant Code <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="Infant Identification (Patient)" title="Please enter Exposed Infant Identification" style="width:100%;" oninput="showPatientList($(this).val(), 1500);" />
+                                            <input type="text" class="form-control isRequired patientId" id="childId" name="childId" placeholder="Infant Identification (Patient)" title="<?= _htmlTranslate("Enter Exposed Infant Identification"); ?>" style="width:100%;" oninput="showPatientList($(this).val(), 1500);" />
                                         </td>
                                         <th scope="row" style="width:15% !important" class="labels"><label for="childName">Infant name </label>
                                         </th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control" id="childName" name="childName" placeholder="Infant name" title="Please enter Infant Name" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control" id="childName" name="childName" placeholder="Infant name" title="<?= _htmlTranslate("Enter Infant Name"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" class="labels"><label for="childDob">Date of Birth <span class="mandatory">*</span></label></th>
                                         <td>
-                                            <input type="text" class="form-control isRequired date" id="childDob" name="childDob" placeholder="Date of birth" title="Please enter Date of birth" style="width:100%;" onchange="calculateAgeInMonths();" />
+                                            <input type="text" class="form-control isRequired date" id="childDob" name="childDob" placeholder="Date of birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;" onchange="calculateAgeInMonths();" />
                                         </td>
                                         <th scope="row" class="labels"><label for="childGender"><?= _translate("Sex"); ?> <span class="mandatory">*</span> </label></th>
                                         <td>
@@ -218,7 +218,7 @@ $aResult = $db->query($aQuery);
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
                                         placeholder="<?= _translate('Enter Infant Identification Number or Child Name'); ?>"
-                                        title="<?= _translate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
@@ -240,7 +240,7 @@ $aResult = $db->query($aQuery);
                                         </td>
                                         <th scope="row" class="labels motherRegimen" style="display:none;">Mother's Regimen</th>
                                         <td class="motherRegimen" style="display:none;">
-                                            <select class="form-control" id="motherRegimen" name="motherRegimen" title="Please choose Mother's ART Regimen" style="width:100%;" onchange="checkMotherARTRegimenValue();">
+                                            <select class="form-control" id="motherRegimen" name="motherRegimen" title="<?= _htmlTranslate("Select the mother's ART regimen"); ?>" style="width:100%;" onchange="checkMotherARTRegimenValue();">
                                                 <option value="">-- Select --</option>
                                                 <?php foreach ($artRegimenResult as $heading) { ?>
                                                     <optgroup label="<?= $heading['headings']; ?>">
@@ -259,7 +259,7 @@ $aResult = $db->query($aQuery);
                                                     <option value="other">Other</option>
                                                 <?php } ?>
                                             </select>
-                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="Please enter art regimen" style="width:100%;display:none;margin-top:2px;">
+                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
                                         </td>
                                     </tr>
                                     <tr>
@@ -397,7 +397,7 @@ $aResult = $db->query($aQuery);
                                     <tr>
                                         <th scope="row" style="width:15% !important" class="labels">Sample Type <span class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
-                                            <select name="specimenType" id="specimenType" class="form-control isRequired" title="Please choose specimen type" style="width:100%">
+                                            <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>" style="width:100%">
                                                 <?php echo $general->generateSelectOptions($specimenTypeResult, null, '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -414,7 +414,7 @@ $aResult = $db->query($aQuery);
                                         <?php if (_isAllowed('/eid/results/eid-manual-results.php') && $_SESSION['accessType'] != 'collection-site') { ?>
                                             <th scope="row" class="labels">Sample Received Date (at Testing Lab) <span class="mandatory">*</span></th>
                                             <td>
-                                                <input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample received date" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
+                                                <input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
                                             </td>
                                         <?php } ?>
                                     </tr>
@@ -440,21 +440,21 @@ $aResult = $db->query($aQuery);
                                     <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
                                         <tr>
                                             <th scope="row" class="labels">Testing Platform </th>
-                                            <td><select name="eidPlatform" id="eidPlatform" class="form-control result-optional" title="Please select the testing platform">
+                                            <td><select name="eidPlatform" id="eidPlatform" class="form-control result-optional" title="<?= _htmlTranslate("Select the testing platform"); ?>">
                                                     <?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
 
 
                                             <th scope="row" class="labels">Machine used to test </th>
-                                            <td><select name="machineName" id="machineName" class="form-control result-optional" title="Please select the machine name">
+                                            <td><select name="machineName" id="machineName" class="form-control result-optional" title="<?= _htmlTranslate("Select the instrument"); ?>">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                             </td>
                                         <tr>
                                             <th scope="row" class="labels">Is Sample Rejected?</th>
                                             <td>
-                                                <select class=" form-control" name="isSampleRejected" id="isSampleRejected" title="Please select if the sample is rejected or not">
+                                                <select class=" form-control" name="isSampleRejected" id="isSampleRejected" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
                                                     <option value=''> -- Select -- </option>
                                                     <option value="yes"> Yes </option>
                                                     <option value="no"> No </option>
@@ -463,18 +463,18 @@ $aResult = $db->query($aQuery);
                                             <th scope="row" class="rejected labels" style="display: none;">Reason for
                                                 Rejection</th>
                                             <td class="rejected" style="display: none;">
-                                                <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="Please select the reason for sample rejection" onchange="checkRejectionReason();">
+                                                <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="<?= _htmlTranslate("Select the rejection reason"); ?>" onchange="checkRejectionReason();">
                                                     <option value=''> -- Select -- </option>
                                                     <?php echo $rejectionReason; ?>
                                                     <option value="other">Other (Please Specify) </option>
                                                 </select>
-                                                <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="Please enter rejection reason" style="width:100%;display:none;margin-top:2px;">
+                                                <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
 
                                             </td>
                                         </tr>
                                         <tr class="show-rejection rejected" style="display:none;">
                                             <td class="labels">Recommended Corrective Action</td>
-                                            <td><select name="correctiveAction" id="correctiveAction" class="form-control" title="Please choose Recommended corrective action">
+                                            <td><select name="correctiveAction" id="correctiveAction" class="form-control" title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
                                                     <option value="">-- Select --</option>
                                                     <?php foreach ($correctiveActions as $action) { ?>
                                                         <option value="<?= _escapeRequestValue($action['recommended_corrective_action_id']); ?>"><?= $action['recommended_corrective_action_name']; ?></option>
@@ -489,11 +489,11 @@ $aResult = $db->query($aQuery);
                                         <tr>
                                             <th scope="row" style="width:25%;" class="labels">Sample Test Date </th>
                                             <td style="width:25%;">
-                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter the sample tested date and time" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
+                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample test date and time"); ?>" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
                                             </td>
                                             <th scope="row" class="labels">Result</th>
                                             <td>
-                                                <select class="form-control" name="result" id="result" title="Please select the test result">
+                                                <select class="form-control" name="result" id="result" title="<?= _htmlTranslate("Select the test result"); ?>">
                                                     <option value=''> -- Select -- </option>
                                                     <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
                                                         <option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
@@ -504,23 +504,23 @@ $aResult = $db->query($aQuery);
                                         <tr>
                                             <th scope="row" class="labels">Tested By</th>
                                             <td>
-                                                <select name="testedBy" id="testedBy" class="select2 form-control" title="Please choose tested by">
+                                                <select name="testedBy" id="testedBy" class="select2 form-control" title="<?= _htmlTranslate("Select tested by"); ?>">
                                                     <?= $general->generateSelectOptions($userInfo, $eidInfo['tested_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
                                             <th scope="row" class="labels">Reviewed By</th>
                                             <td>
-                                                <select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="Please choose reviewed by" style="width: 100%;">
+                                                <select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($userInfo, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
                                         </tr>
                                         <tr>
                                             <th scope="row" class="labels">Reviewed on</th>
-                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Reviewed on" title="Please enter reviewed on" /></td>
+                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
                                             <th scope="row" class="labels">Approved By</th>
                                             <td>
-                                                <select name="approvedBy" id="approvedBy" class="form-control labSection" title="Please choose approved by">
+                                                <select name="approvedBy" id="approvedBy" class="form-control labSection" title="<?= _htmlTranslate("Select approved by"); ?>">
                                                     <?= $general->generateSelectOptions($userInfo, $eidInfo['result_approved_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -528,17 +528,17 @@ $aResult = $db->query($aQuery);
                                         <tr>
                                             <th scope="row" class="labels">Approved On </th>
                                             <td style="width:25%;">
-                                                <input type="text" value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime()); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="Please select approved on" />
+                                                <input type="text" value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime()); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="<?= _htmlTranslate("Select the approval date"); ?>" />
                                             </td>
                                             <th scope="row" class="labels">Results Dispatched Date</th>
                                             <td>
-                                                <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatch Date" title="Please select result dispatched date" />
+                                                <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatch Date" title="<?= _htmlTranslate("Select result dispatched date"); ?>" />
                                             </td>
                                         </tr>
                                         <tr>
                                             <th scope="row" class="labels">Lab Tech. Comments </th>
                                             <td style="width:25%;">
-                                                <textarea class="form-control" id="labTechCmt" name="labTechCmt" <?php echo $labFieldDisabled; ?> style="width:100%;" placeholder="Comments from the Lab Technician " title="Please Comments from the Lab Technician "></textarea>
+                                                <textarea class="form-control" id="labTechCmt" name="labTechCmt" <?php echo $labFieldDisabled; ?> style="width:100%;" placeholder="Comments from the Lab Technician " title="<?= _htmlTranslate("Enter the lab technician's comments"); ?>"></textarea>
                                             </td>
                                             <th scope="row"></th>
                                             <td></td>

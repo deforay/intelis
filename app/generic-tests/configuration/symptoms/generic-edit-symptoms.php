@@ -49,7 +49,7 @@ $symptomInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="symptomName"
                                             name="symptomName" placeholder="<?php echo _translate('Symptom Name'); ?>"
-                                            title="<?php echo _translate('Enter symptom name'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter symptom name'); ?>"
                                             onblur="checkNameValidation('r_generic_symptoms','symptom_name',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_name']); ?>" />
                                         <input type="hidden" name="symptomId" id="symptomId"
@@ -65,7 +65,7 @@ $symptomInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="symptomCode"
                                             name="symptomCode" placeholder="<?php echo _translate('Symptom Code'); ?>"
-                                            title="<?php echo _translate('Enter symptom code'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter symptom code'); ?>"
                                             onblur="checkNameValidation('r_generic_symptoms','symptom_code',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_code']); ?>" />
                                     </div>
@@ -78,7 +78,7 @@ $symptomInfo = $db->query($tQuery);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="status" name="status"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($symptomInfo[0]['symptom_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?></option>
                                             <option value="inactive" <?php echo ($symptomInfo[0]['symptom_status'] == 'inactive') ? "selected='selected'" : "" ?>><?php echo _translate("Inactive"); ?></option>

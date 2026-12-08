@@ -38,7 +38,7 @@ $sResult = $db->rawQuery($sQuery);
               <td><strong><?php echo _translate("Login ID"); ?>&nbsp;:</strong></td>
               <td>
                 <select style="width:220px;" class="form-control select2" id="loginId" name="loginId"
-                  title="<?php echo _translate('Select login id'); ?>">
+                  title="<?php echo _htmlTranslate('Select login id'); ?>">
                   <option value=""> <?php echo _translate("-- Select --"); ?> </option>
                   <?php
                   foreach ($sResult as $type) {

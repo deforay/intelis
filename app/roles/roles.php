@@ -75,7 +75,7 @@ if ($activeModules !== []) {
                   <td><strong><?= _translate("Permission"); ?>&nbsp;:</strong></td>
                   <td colspan="3">
                     <select class="form-control select2-element" id="permission" name="permission"
-                      style="width:100%;" title="<?php echo _translate('Filter roles having this permission enabled'); ?>">
+                      style="width:100%;" title="<?php echo _htmlTranslate('Filter roles having this permission enabled'); ?>">
                       <option value=""><?php echo _translate("-- Select Permission --"); ?></option>
                       <?php foreach ($permissions as $permission) { ?>
                         <option value="<?= _escapeRequestValue($permission['privilege_id']); ?>">

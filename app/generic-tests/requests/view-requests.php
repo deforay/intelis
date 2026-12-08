@@ -131,7 +131,7 @@ $sampleStatusData = $general->getSampleStatus();
 								</strong></td>
 							<td style="width: 50%;">
 								<select class="form-control" name="testType" id="testType"
-									title="Please choose test type" style="width:100%;">
+									title="<?= _htmlTranslate("Select test type"); ?>" style="width:100%;">
 									<option value=""> -- Select -- </option>
 									<?php foreach ($testTypeResult as $testType) { ?>
 										<option value="<?= _escapeRequestValue($testType['test_type_id']); ?>"
@@ -148,7 +148,7 @@ $sampleStatusData = $general->getSampleStatus();
 								</strong></td>
 							<td style="width: 50%;">
 								<select class="form-control" name="status" id="statusFilter" multiple="multiple"
-									title="<?php echo _translate('Select status'); ?>" style="width:100%;">
+									title="<?php echo _htmlTranslate('Select status'); ?>" style="width:100%;">
 									<?php foreach ($sampleStatusData as $sample) { ?>
 										<option value="<?= _escapeRequestValue($sample['status_id']); ?>"><?= $sample['status_name'] ?></option>
 									<?php } ?>

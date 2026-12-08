@@ -112,7 +112,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 												<div class="col-lg-7">
 													<select name="machineName" id="machineName"
 														class="form-control isRequired"
-														title="<?php echo _translate('Select the import machine type'); ?>"
+														title="<?php echo _htmlTranslate('Select the import machine type'); ?>"
 														onchange="getConfigMachineName();">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
@@ -134,7 +134,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 												<div class="col-lg-7">
 													<select name="configMachineName" id="configMachineName"
 														class="form-control"
-														title="<?php echo _translate('Select instrument'); ?>">
+														title="<?php echo _htmlTranslate('Select instrument'); ?>">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
 													</select>
@@ -161,7 +161,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 															<input type="text" name="sampleDateInput"
 																id="sampleDateInput" class="form-control"
 																placeholder="📅 <?php echo _translate("Enter sample date from your file (e.g., 06.19.2025 11:19 AM)"); ?>"
-																title="<?php echo _translate("Enter a sample date from your import file"); ?>"
+																title="<?php echo _htmlTranslate("Enter a sample date from your import file"); ?>"
 																style="border: 2px solid #007bff; font-size: 13px;"
 																data-smart-date-format
 																data-suggestions-container="formatSuggestions"
@@ -188,7 +188,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 															style="display: none; margin-top: 8px;">
 															<input type="text" class="form-control"
 																placeholder="<?php echo _translate("Manual: d/m/Y H:i"); ?>"
-																title="<?php echo _translate("Enter date format manually"); ?>"
+																title="<?php echo _htmlTranslate("Enter date format manually"); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
 																onchange="document.getElementById('dateFormat').value = this.value;" />
 														</div>
@@ -205,7 +205,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 													<span class="mandatory">*</span></label>
 												<div class="col-lg-7">
 													<select name="labId" id="labId" class="form-control isRequired"
-														title="<?php echo _translate('Select the lab name'); ?>">
+														title="<?php echo _htmlTranslate('Select the lab name'); ?>">
 														<option value=""> <?php echo _translate("-- Select --"); ?>
 														</option>
 														<?php
@@ -233,7 +233,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 													<input type="file" class="isRequired"
 														accept=".xls,.xlsx,.csv,.txt,.lis" name="resultFile"
 														id="resultFile"
-														title="<?php echo _translate('Select result file'); ?>">
+														title="<?php echo _htmlTranslate('Select result file'); ?>">
 													<?php echo _translate("(Upload xls, xlsx, csv, txt format)"); ?>
 												</div>
 											</div>
@@ -259,7 +259,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 												</div>
 												<a class="btn btn-primary disabled" href="javascript:void(0);"
 													style="pointer-events:none;opacity:0.6;cursor:not-allowed;"
-													title="<?php echo _translate('Submit is disabled due to upload directory issue'); ?>">
+													title="<?php echo _htmlTranslate('Submit is disabled due to upload directory issue'); ?>">
 													<?php echo _translate("Submit"); ?>
 												</a>
 											<?php else : ?>

@@ -37783,3 +37783,790 @@ msgstr "Cet EPID existe déjà. Saisissez un autre EPID."
 
 msgid "This facility code already exists. Enter a different code."
 msgstr "Ce code de structure existe déjà. Saisissez un autre code."
+
+msgid "Enter the ART regimen"
+msgstr "Saisissez le schéma ARV"
+
+msgid "Enter the ART start date"
+msgstr "Saisissez la date de début des ARV"
+
+msgid "Enter the CD4 count"
+msgstr "Saisissez le nombre de CD4"
+
+msgid "Enter the CD4 date"
+msgstr "Saisissez la date du CD4"
+
+msgid "Enter the CD4 focal person's name"
+msgstr "Saisissez le nom du point focal CD4"
+
+msgid "Enter the CD4 focal person's phone number"
+msgstr "Saisissez le numéro de téléphone du point focal CD4"
+
+msgid "Enter the CD4 percentage"
+msgstr "Saisissez le pourcentage de CD4"
+
+msgid "Enter the CD4 result"
+msgstr "Saisissez le résultat CD4"
+
+msgid "Enter the CD4 result as a percentage"
+msgstr "Saisissez le résultat CD4 en pourcentage"
+
+msgid "Enter the CD8 value"
+msgstr "Saisissez la valeur CD8"
+
+msgid "Enter the EID test result"
+msgstr "Saisissez le résultat du test EID"
+
+msgid "Enter the EPID"
+msgstr "Saisissez l'EPID"
+
+msgid "Enter the HBV count"
+msgstr "Saisissez la charge VHB"
+
+msgid "Enter the HCV count"
+msgstr "Saisissez la charge VHC"
+
+msgid "Enter the HIV-1 result"
+msgstr "Saisissez le résultat VIH-1"
+
+msgid "Enter the HIV-1 test date"
+msgstr "Saisissez la date du test VIH-1"
+
+msgid "Enter the VL focal person's name"
+msgstr "Saisissez le nom du point focal CV"
+
+msgid "Enter the VL focal person's phone number"
+msgstr "Saisissez le numéro de téléphone du point focal CV"
+
+msgid "Enter the VL shipper's phone number"
+msgstr "Saisissez le numéro de téléphone du transporteur CV"
+
+msgid "Enter the actual number"
+msgstr "Saisissez le nombre réel"
+
+msgid "Enter the affiliated district hospital"
+msgstr "Saisissez l'hôpital de district affilié"
+
+msgid "Enter the age in months"
+msgstr "Saisissez l'âge en mois"
+
+msgid "Enter the age in years"
+msgstr "Saisissez l'âge en années"
+
+msgid "Enter the airline"
+msgstr "Saisissez la compagnie aérienne"
+
+msgid "Enter the approval date"
+msgstr "Saisissez la date d'approbation"
+
+msgid "Enter the arrival date and time"
+msgstr "Saisissez la date et l'heure d'arrivée"
+
+msgid "Enter the case chiefdom"
+msgstr "Saisissez la chefferie du cas"
+
+msgid "Enter the case village"
+msgstr "Saisissez le village du cas"
+
+msgid "Enter the child's code"
+msgstr "Saisissez le code de l'enfant"
+
+msgid "Enter the child's name"
+msgstr "Saisissez le nom de l'enfant"
+
+msgid "Enter the city or village"
+msgstr "Saisissez la ville ou le village"
+
+msgid "Enter the clinic ID"
+msgstr "Saisissez l'ID de la clinique"
+
+msgid "Enter the clinician's email address"
+msgstr "Saisissez l'adresse courriel du clinicien"
+
+msgid "Enter the clinician's name"
+msgstr "Saisissez le nom du clinicien"
+
+msgid "Enter the clinician's phone number"
+msgstr "Saisissez le numéro de téléphone du clinicien"
+
+msgid "Enter the contact notes"
+msgstr "Saisissez les notes de contact"
+
+msgid "Enter the country names"
+msgstr "Saisissez les noms des pays"
+
+msgid "Enter the date of birth"
+msgstr "Saisissez la date de naissance"
+
+msgid "Enter the date of the last viral load"
+msgstr "Saisissez la date de la dernière charge virale"
+
+msgid "Enter the date sent to the molecular biology lab"
+msgstr "Saisissez la date de départ au labo de biologie moléculaire"
+
+msgid "Enter the date the ART regimen changed"
+msgstr "Saisissez la date du changement de schéma ARV"
+
+msgid "Enter the departure airport"
+msgstr "Saisissez l'aéroport de départ"
+
+msgid "Enter the district"
+msgstr "Saisissez le district"
+
+msgid "Enter the email address"
+msgstr "Saisissez l'adresse courriel"
+
+msgid "Enter the expected result"
+msgstr "Saisissez le résultat attendu"
+
+msgid "Enter the facility code"
+msgstr "Saisissez le code de la structure"
+
+msgid "Enter the feedback"
+msgstr "Saisissez le commentaire"
+
+msgid "Enter the final result"
+msgstr "Saisissez le résultat final"
+
+msgid "Enter the follow-up"
+msgstr "Saisissez le suivi"
+
+msgid "Enter the high value"
+msgstr "Saisissez la valeur haute"
+
+msgid "Enter the indication for starting treatment"
+msgstr "Saisissez l'indication de mise sous traitement"
+
+msgid "Enter the investigator's email address"
+msgstr "Saisissez l'adresse courriel de l'investigateur"
+
+msgid "Enter the investigator's name"
+msgstr "Saisissez le nom de l'investigateur"
+
+msgid "Enter the investigator's phone number"
+msgstr "Saisissez le numéro de téléphone de l'investigateur"
+
+msgid "Enter the lab technician's comments"
+msgstr "Saisissez les commentaires du technicien de laboratoire"
+
+msgid "Enter the lab technician's name"
+msgstr "Saisissez le nom du technicien de laboratoire"
+
+msgid "Enter the laboratory ID"
+msgstr "Saisissez l'ID de laboratoire"
+
+msgid "Enter the last viral load result"
+msgstr "Saisissez le résultat de la dernière charge virale"
+
+msgid "Enter the log value"
+msgstr "Saisissez la valeur log"
+
+msgid "Enter the low value"
+msgstr "Saisissez la valeur basse"
+
+msgid "Enter the month of treatment"
+msgstr "Saisissez le mois de traitement"
+
+msgid "Enter the mother's age"
+msgstr "Saisissez l'âge de la mère"
+
+msgid "Enter the mother's code"
+msgstr "Saisissez le code de la mère"
+
+msgid "Enter the mother's name"
+msgstr "Saisissez le nom de la mère"
+
+msgid "Enter the mother's surname"
+msgstr "Saisissez le nom de famille de la mère"
+
+msgid "Enter the new ART regimen"
+msgstr "Saisissez le nouveau schéma ARV"
+
+msgid "Enter the other diagnosis"
+msgstr "Saisissez l'autre diagnostic"
+
+msgid "Enter the other referring unit"
+msgstr "Saisissez l'autre unité de référence"
+
+msgid "Enter the other risk factor"
+msgstr "Saisissez l'autre facteur de risque"
+
+msgid "Enter the other sample type"
+msgstr "Saisissez l'autre type d'échantillon"
+
+msgid "Enter the other specimen type"
+msgstr "Saisissez l'autre type de spécimen"
+
+msgid "Enter the overseas location"
+msgstr "Saisissez le lieu à l'étranger"
+
+msgid "Enter the patient's MDR number"
+msgstr "Saisissez le numéro MDR du patient"
+
+msgid "Enter the patient's address"
+msgstr "Saisissez l'adresse du patient"
+
+msgid "Enter the patient's close contacts"
+msgstr "Saisissez les contacts proches du patient"
+
+msgid "Enter the patient's district"
+msgstr "Saisissez le district du patient"
+
+msgid "Enter the patient's district TB number"
+msgstr "Saisissez le numéro TB de district du patient"
+
+msgid "Enter the patient's first name"
+msgstr "Saisissez le prénom du patient"
+
+msgid "Enter the patient's last name"
+msgstr "Saisissez le nom de famille du patient"
+
+msgid "Enter the patient's occupation"
+msgstr "Saisissez la profession du patient"
+
+msgid "Enter the patient's phone number"
+msgstr "Saisissez le numéro de téléphone du patient"
+
+msgid "Enter the patient's province"
+msgstr "Saisissez la province du patient"
+
+msgid "Enter the patient's village"
+msgstr "Saisissez le village du patient"
+
+msgid "Enter the patient's weight"
+msgstr "Saisissez le poids du patient"
+
+msgid "Enter the phone number"
+msgstr "Saisissez le numéro de téléphone"
+
+msgid "Enter the province or region"
+msgstr "Saisissez la province ou la région"
+
+msgid "Enter the reason for changing the referral lab"
+msgstr "Saisissez le motif du changement de laboratoire de référence"
+
+msgid "Enter the reason for changing the result"
+msgstr "Saisissez le motif de la modification du résultat"
+
+msgid "Enter the reason for the ART regimen change"
+msgstr "Saisissez le motif du changement de schéma ARV"
+
+msgid "Enter the reason for the viral load request"
+msgstr "Saisissez le motif de la demande de charge virale"
+
+msgid "Enter the reason for the visit"
+msgstr "Saisissez le motif de la visite"
+
+msgid "Enter the referral reason"
+msgstr "Saisissez le motif de référence"
+
+msgid "Enter the region"
+msgstr "Saisissez la région"
+
+msgid "Enter the rejection reason"
+msgstr "Saisissez le motif de rejet"
+
+msgid "Enter the request date"
+msgstr "Saisissez la date de la demande"
+
+msgid "Enter the result"
+msgstr "Saisissez le résultat"
+
+msgid "Enter the result code"
+msgstr "Saisissez le code du résultat"
+
+msgid "Enter the result date"
+msgstr "Saisissez la date du résultat"
+
+msgid "Enter the result interpretation"
+msgstr "Saisissez l'interprétation du résultat"
+
+msgid "Enter the return date"
+msgstr "Saisissez la date de retour"
+
+msgid "Enter the review date"
+msgstr "Saisissez la date de revue"
+
+msgid "Enter the sample ID"
+msgstr "Saisissez l'ID de l'échantillon"
+
+msgid "Enter the sample collection date"
+msgstr "Saisissez la date du prélèvement"
+
+msgid "Enter the sample received date"
+msgstr "Saisissez la date de réception de l'échantillon"
+
+msgid "Enter the sample rejection date"
+msgstr "Saisissez la date de rejet de l'échantillon"
+
+msgid "Enter the sample test date"
+msgstr "Saisissez la date du test de l'échantillon"
+
+msgid "Enter the sample test date and time"
+msgstr "Saisissez la date et l'heure du test de l'échantillon"
+
+msgid "Enter the seat number"
+msgstr "Saisissez le numéro de siège"
+
+msgid "Enter the shipper's name"
+msgstr "Saisissez le nom du transporteur"
+
+msgid "Enter the sort order"
+msgstr "Saisissez l'ordre de tri"
+
+msgid "Enter the storage duration"
+msgstr "Saisissez la durée de conservation"
+
+msgid "Enter the storage temperature"
+msgstr "Saisissez la température de conservation"
+
+msgid "Enter the sub-test name for row"
+msgstr "Saisissez le nom du sous-test pour la ligne"
+
+msgid "Enter the sub-test name for row 1"
+msgstr "Saisissez le nom du sous-test pour la ligne 1"
+
+msgid "Enter the support partner"
+msgstr "Saisissez le partenaire d'appui"
+
+msgid "Enter the test date"
+msgstr "Saisissez la date du test"
+
+msgid "Enter the test date for row 1"
+msgstr "Saisissez la date du test pour la ligne 1"
+
+msgid "Enter the test name for row 1"
+msgstr "Saisissez le nom du test pour la ligne 1"
+
+msgid "Enter the test result"
+msgstr "Saisissez le résultat du test"
+
+msgid "Enter the threshold value"
+msgstr "Saisissez la valeur seuil"
+
+msgid "Enter the training mode text"
+msgstr "Saisissez le texte du mode formation"
+
+msgid "Enter the transit location"
+msgstr "Saisissez le lieu de transit"
+
+msgid "Enter the treatment period"
+msgstr "Saisissez la période de traitement"
+
+msgid "Enter the type of vaccination"
+msgstr "Saisissez le type de vaccination"
+
+msgid "Enter the viral load number"
+msgstr "Saisissez le numéro de charge virale"
+
+msgid "Enter the viral load test date"
+msgstr "Saisissez la date de réalisation de la charge virale"
+
+msgid "Enter when the result was referred"
+msgstr "Saisissez la date de référence du résultat"
+
+msgid "Enter who approved the result"
+msgstr "Saisissez qui a approuvé le résultat"
+
+msgid "Enter who authorized the result"
+msgstr "Saisissez qui a autorisé le résultat"
+
+msgid "Enter who referred the result"
+msgstr "Saisissez qui a référé le résultat"
+
+msgid "Enter who reviewed the result"
+msgstr "Saisissez qui a revu le résultat"
+
+msgid "Enter your email address"
+msgstr "Saisissez votre adresse courriel"
+
+msgid "Enter your login ID"
+msgstr "Saisissez votre identifiant de connexion"
+
+msgid "Enter your name"
+msgstr "Saisissez votre nom"
+
+msgid "Select BDL"
+msgstr "Sélectionnez BDL"
+
+msgid "Select Failed"
+msgstr "Sélectionnez Échec"
+
+msgid "Select Invalid"
+msgstr "Sélectionnez Invalide"
+
+msgid "Select Other"
+msgstr "Sélectionnez Autre"
+
+msgid "Select Routine"
+msgstr "Sélectionnez Routine"
+
+msgid "Select TND"
+msgstr "Sélectionnez TND"
+
+msgid "Select a CD4 testing hub"
+msgstr "Sélectionnez un centre de test CD4"
+
+msgid "Select a VL testing hub"
+msgstr "Sélectionnez un centre de test de CV"
+
+msgid "Select a rejection reason"
+msgstr "Sélectionnez un motif de rejet"
+
+msgid "Select a risk factor"
+msgstr "Sélectionnez un facteur de risque"
+
+msgid "Select a sample type"
+msgstr "Sélectionnez un type d'échantillon"
+
+msgid "Select a value for"
+msgstr "Sélectionnez une valeur pour"
+
+msgid "Select an ART regimen"
+msgstr "Sélectionnez un schéma ARV"
+
+msgid "Select an option"
+msgstr "Sélectionnez une option"
+
+msgid "Select another diagnosis"
+msgstr "Sélectionnez un autre diagnostic"
+
+msgid "Select how long the patient has been on treatment"
+msgstr "Sélectionnez depuis combien de temps le patient est sous traitement"
+
+msgid "Select routine monitoring"
+msgstr "Sélectionnez le suivi de routine"
+
+msgid "Select the ART given to the mother"
+msgstr "Sélectionnez les ARV administrés à la mère"
+
+msgid "Select the ART line"
+msgstr "Sélectionnez la ligne ARV"
+
+msgid "Select the CD4 testing indication"
+msgstr "Sélectionnez l'indication du test CD4"
+
+msgid "Select the COVID-19 sample ID format"
+msgstr "Sélectionnez le format d'ID d'échantillon COVID-19"
+
+msgid "Select the CrAg test result"
+msgstr "Sélectionnez le résultat du test CrAg"
+
+msgid "Select the EID result"
+msgstr "Sélectionnez le résultat EID"
+
+msgid "Select the EID testing platform"
+msgstr "Sélectionnez la plateforme de test EID"
+
+msgid "Select the HBsAg result"
+msgstr "Sélectionnez le résultat HBsAg"
+
+msgid "Select the HIV status"
+msgstr "Sélectionnez le statut VIH"
+
+msgid "Select the LPA drug result"
+msgstr "Sélectionnez le résultat LPA"
+
+msgid "Select the PMTCT status"
+msgstr "Sélectionnez le statut PTME"
+
+msgid "Select the TB LAM result"
+msgstr "Sélectionnez le résultat TB LAM"
+
+msgid "Select the TB phase"
+msgstr "Sélectionnez la phase de la TB"
+
+msgid "Select the TB tests requested"
+msgstr "Sélectionnez les tests TB demandés"
+
+msgid "Select the VL result"
+msgstr "Sélectionnez le résultat de la CV"
+
+msgid "Select the VL suppression status"
+msgstr "Sélectionnez le statut de suppression de la CV"
+
+msgid "Select the VL test purpose"
+msgstr "Sélectionnez l'objectif du test de CV"
+
+msgid "Select the VL testing platform"
+msgstr "Sélectionnez la plateforme de test de CV"
+
+msgid "Select the Xpert MTB result"
+msgstr "Sélectionnez le résultat Xpert MTB"
+
+msgid "Select the adherence percentage"
+msgstr "Sélectionnez le pourcentage d'observance"
+
+msgid "Select the anti-HCV result"
+msgstr "Sélectionnez le résultat anti-VHC"
+
+msgid "Select the approval date"
+msgstr "Sélectionnez la date d'approbation"
+
+msgid "Select the authorization date"
+msgstr "Sélectionnez la date d'autorisation"
+
+msgid "Select the batch number"
+msgstr "Sélectionnez le numéro du lot"
+
+msgid "Select the case district"
+msgstr "Sélectionnez le district du cas"
+
+msgid "Select the clinic or ward"
+msgstr "Sélectionnez la clinique ou le service"
+
+msgid "Select the clinic type"
+msgstr "Sélectionnez le type de clinique"
+
+msgid "Select the community actor who referred the patient"
+msgstr "Sélectionnez l'acteur communautaire qui a référé le patient"
+
+msgid "Select the comorbidities in the medical history"
+msgstr "Sélectionnez les comorbidités des antécédents médicaux"
+
+msgid "Select the control"
+msgstr "Sélectionnez le contrôle"
+
+msgid "Select the country of origin"
+msgstr "Sélectionnez le pays d'origine"
+
+msgid "Select the culture result"
+msgstr "Sélectionnez le résultat de la culture"
+
+msgid "Select the current ART regimen"
+msgstr "Sélectionnez le schéma ARV en cours"
+
+msgid "Select the date of birth"
+msgstr "Sélectionnez la date de naissance"
+
+msgid "Select the date of symptom onset"
+msgstr "Sélectionnez la date d'apparition des symptômes"
+
+msgid "Select the decision taken"
+msgstr "Sélectionnez la décision prise"
+
+msgid "Select the details"
+msgstr "Sélectionnez les précisions"
+
+msgid "Select the displaced population"
+msgstr "Sélectionnez la population déplacée"
+
+msgid "Select the district"
+msgstr "Sélectionnez le district"
+
+msgid "Select the district or county"
+msgstr "Sélectionnez le district ou le comté"
+
+msgid "Select the email fields"
+msgstr "Sélectionnez les champs du courriel"
+
+msgid "Select the facility and the sample collection date first"
+msgstr "Sélectionnez d'abord la structure et la date de prélèvement"
+
+msgid "Select the final result"
+msgstr "Sélectionnez le résultat final"
+
+msgid "Select the funding source"
+msgstr "Sélectionnez la source de financement"
+
+msgid "Select the health facility"
+msgstr "Sélectionnez la structure de santé"
+
+msgid "Select the health outcome"
+msgstr "Sélectionnez l'issue sanitaire"
+
+msgid "Select the hepatitis test type"
+msgstr "Sélectionnez le type de test d'hépatite"
+
+msgid "Select the identification result"
+msgstr "Sélectionnez le résultat de l'identification"
+
+msgid "Select the instrument"
+msgstr "Sélectionnez l'instrument"
+
+msgid "Select the insurance"
+msgstr "Sélectionnez l'assurance"
+
+msgid "Select the investigator"
+msgstr "Sélectionnez l'investigateur"
+
+msgid "Select the lab technician who did the VL test"
+msgstr "Sélectionnez le technicien de laboratoire qui a réalisé le test de CV"
+
+msgid "Select the lab testing points"
+msgstr "Sélectionnez les points de test du laboratoire"
+
+msgid "Select the laboratory"
+msgstr "Sélectionnez le laboratoire"
+
+msgid "Select the last CD4 date"
+msgstr "Sélectionnez la date du dernier CD4"
+
+msgid "Select the line of treatment"
+msgstr "Sélectionnez la ligne de traitement"
+
+msgid "Select the mother's ART regimen"
+msgstr "Sélectionnez le schéma ARV de la mère"
+
+msgid "Select the outcome date"
+msgstr "Sélectionnez la date de l'issue"
+
+msgid "Select the patient type"
+msgstr "Sélectionnez le type de patient"
+
+msgid "Select the patient's district"
+msgstr "Sélectionnez le district du patient"
+
+msgid "Select the patient's province"
+msgstr "Sélectionnez la province du patient"
+
+msgid "Select the patient's sex"
+msgstr "Sélectionnez le sexe du patient"
+
+msgid "Select the province or region"
+msgstr "Sélectionnez la province ou la région"
+
+msgid "Select the reason for the request"
+msgstr "Sélectionnez le motif de la demande"
+
+msgid "Select the recommended corrective action"
+msgstr "Sélectionnez la mesure corrective recommandée"
+
+msgid "Select the referring unit"
+msgstr "Sélectionnez l'unité de référence"
+
+msgid "Select the region"
+msgstr "Sélectionnez la région"
+
+msgid "Select the response"
+msgstr "Sélectionnez la réponse"
+
+msgid "Select the result"
+msgstr "Sélectionnez le résultat"
+
+msgid "Select the result for row"
+msgstr "Sélectionnez le résultat pour la ligne"
+
+msgid "Select the result for row 1"
+msgstr "Sélectionnez le résultat pour la ligne 1"
+
+msgid "Select the result type"
+msgstr "Sélectionnez le type de résultat"
+
+msgid "Select the sample collection date"
+msgstr "Sélectionnez la date de prélèvement"
+
+msgid "Select the sample dispatch date"
+msgstr "Sélectionnez la date d'expédition de l'échantillon"
+
+msgid "Select the sample type for"
+msgstr "Sélectionnez le type d'échantillon pour"
+
+msgid "Select the social category"
+msgstr "Sélectionnez la catégorie sociale"
+
+msgid "Select the specimen type"
+msgstr "Sélectionnez le type de spécimen"
+
+msgid "Select the stamp image"
+msgstr "Sélectionnez l'image du cachet"
+
+msgid "Select the start date of the current regimen"
+msgstr "Sélectionnez la date de début du schéma actuel"
+
+msgid "Select the state or province"
+msgstr "Sélectionnez l'État ou la province"
+
+msgid "Select the test purpose"
+msgstr "Sélectionnez l'objectif du test"
+
+msgid "Select the testing lab"
+msgstr "Sélectionnez le laboratoire de test"
+
+msgid "Select the testing platform for row 1"
+msgstr "Sélectionnez la plateforme de test pour la ligne 1"
+
+msgid "Select the testing site"
+msgstr "Sélectionnez le site de test"
+
+msgid "Select the treatment date"
+msgstr "Sélectionnez la date du traitement"
+
+msgid "Select the treatment duration"
+msgstr "Sélectionnez la durée du traitement"
+
+msgid "Select the treatment indication"
+msgstr "Sélectionnez l'indication du traitement"
+
+msgid "Select the treatment status"
+msgstr "Sélectionnez le statut du traitement"
+
+msgid "Select the trimester"
+msgstr "Sélectionnez le trimestre"
+
+msgid "Select the type of vaccination"
+msgstr "Sélectionnez le type de vaccination"
+
+msgid "Select the user type"
+msgstr "Sélectionnez le type d'utilisateur"
+
+msgid "Select the vaccination dose"
+msgstr "Sélectionnez la dose de vaccination"
+
+msgid "Select the vaccination status"
+msgstr "Sélectionnez le statut vaccinal"
+
+msgid "Select the ward"
+msgstr "Sélectionnez le service"
+
+msgid "Select when the samples were received at the testing lab"
+msgstr ""
+"Sélectionnez la date de réception des échantillons au laboratoire de test"
+
+msgid "Select whether a previous PCR test was done"
+msgstr "Indiquez si un test PCR antérieur a été réalisé"
+
+msgid "Select whether failure was assessed"
+msgstr "Indiquez si l'échec a été évalué"
+
+msgid "Select whether the baby is receiving treatment"
+msgstr "Indiquez si le bébé reçoit le traitement"
+
+msgid "Select whether the patient has active TB"
+msgstr "Indiquez si le patient a une TB active"
+
+msgid "Select whether the patient is alive"
+msgstr "Indiquez si le patient est vivant"
+
+msgid "Select whether the patient is on ARV"
+msgstr "Indiquez si le patient est sous ARV"
+
+msgid "Select whether the patient recently travelled to an affected area"
+msgstr "Indiquez si le patient a récemment voyagé dans une zone touchée"
+
+msgid ""
+"Select whether the patient was in a healthcare facility in the past 14 days"
+msgstr ""
+"Indiquez si le patient s'est rendu dans un établissement de santé au cours "
+"des 14 derniers jours"
+
+msgid "Select whether the person cared for a COVID-19 patient"
+msgstr "Indiquez si la personne a soigné un patient atteint de la COVID-19"
+
+msgid "Select whether the sample was referred for other testing"
+msgstr "Indiquez si l'échantillon a été référé pour d'autres tests"
+
+msgid "Select whether there is another diagnosis"
+msgstr "Indiquez s'il existe un autre diagnostic"
+
+msgid "Select whether this is a suspected case"
+msgstr "Indiquez s'il s'agit d'un cas suspect"
+
+msgid "Select whether treatment failure is suspected"
+msgstr "Indiquez si un échec thérapeutique est suspecté"
+
+msgid "Select who approved the result"
+msgstr "Sélectionnez qui a approuvé le résultat"
+
+msgid "Select who reviewed the result"
+msgstr "Sélectionnez qui a revu le résultat"

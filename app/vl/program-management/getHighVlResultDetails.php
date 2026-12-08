@@ -203,7 +203,7 @@ try {
         $row[] = $aRow['labName'];
         $row[] = $aRow['result'];
         $row[] = $aRow['i_partner_name'];
-        $row[] = '<select class="form-control" name="status" id=' . $aRow['vl_sample_id'] . ' title="Please select status" onchange="updateStatus(this.id,this.value)">
+        $row[] = '<select class="form-control" name="status" id=' . $aRow['vl_sample_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
                             <option value=""> ' . _translate("-- Select --") . ' </option>
                             <option value="yes" ' . ($aRow['contact_complete_status'] == "yes" ? "selected=selected" : "") . '>' . _translate("Yes") . '</option>
                             <option value="no" ' . ($aRow['contact_complete_status'] == "no" ? "selected=selected" : "") . '>' . _translate("No") . '</option>

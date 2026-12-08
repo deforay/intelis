@@ -91,7 +91,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <?php } else { ?>
                                         <td class="labels"><label for="sampleCode">Sample ID </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <input type="text" readonly value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Échantillon ID" title="Please enter échantillon id" style="width:100%;" onchange="" />
+                                            <input type="text" readonly value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Échantillon ID" title="<?= _htmlTranslate("Enter the sample ID"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     <?php } ?>
                                     <td></td>
@@ -102,19 +102,19 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                 <tr>
                                     <td class="labels"><label for="province">Health Facility/POE State </label><span class="mandatory">*</span></td>
                                     <td>
-                                        <select class="form-control isRequired" name="province" id="province" title="Please choose province" onchange="getfacilityDetails(this);" style="width:100%;">
+                                        <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select province"); ?>" onchange="getfacilityDetails(this);" style="width:100%;">
                                             <?php echo $province; ?>
                                         </select>
                                     </td>
                                     <td class="labels"><label for="district">Health Facility/POE County </label><span class="mandatory">*</span></td>
                                     <td>
-                                        <select class="form-control isRequired" name="district" id="district" title="Please choose district" style="width:100%;" onchange="getfacilityDistrictwise(this);">
+                                        <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;" onchange="getfacilityDistrictwise(this);">
                                             <option value=""><?= _translate("-- Select --"); ?> </option>
                                         </select>
                                     </td>
                                     <td class="labels"><label for="facilityId">Health Facility/POE </label><span class="mandatory">*</span></td>
                                     <td>
-                                        <select class="form-control isRequired " name="facilityId" id="facilityId" title="Please choose facility" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
+                                        <select class="form-control isRequired " name="facilityId" id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
                                             <?php echo $facility; ?>
                                         </select>
                                     </td>
@@ -122,8 +122,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                 <tr>
                                     <td class="labels"><label for="supportPartner">Implementing Partner </label></td>
                                     <td>
-                                        <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="Please enter Partenaire d'appui" style="width:100%;"/> -->
-                                        <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _translate("Select implementing partner"); ?>" style="width:100%;">
+                                        <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
+                                        <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;">
                                             <option value=""> -- Select -- </option>
                                             <?php
                                             foreach ($implementingPartnerList as $implementingPartner) { ?>
@@ -133,7 +133,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     </td>
                                     <td class="labels"><label for="fundingSource">Funding Partner</label></td>
                                     <td>
-                                        <select class="form-control" name="fundingSource" id="fundingSource" title="Please choose source de financement" style="width:100%;">
+                                        <select class="form-control" name="fundingSource" id="fundingSource" title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
                                             <option value=""> -- Select -- </option>
                                             <?php
                                             foreach ($fundingSourceList as $fundingSource) { ?>
@@ -144,7 +144,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <?php if ($general->isSTSInstance() && $_SESSION['accessType'] == 'collection-site') { ?>
                                         <th class="labels" scope="row">Testing Laboratory <span class="mandatory">*</span></th>
                                         <td>
-                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="Please select Testing Testing Laboratory" style="width:100%;">
+                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($testingLabs, $eidInfo['lab_id'], '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -152,7 +152,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                 </tr>
                                 <tr>
                                     <th scope="row"><?= _translate('Requesting Clinician Name'); ?></th>
-                                    <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="Please enter request clinician" value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" /></td>
+                                    <td> <input type="text" class="form-control" id="clinicianName" name="clinicianName" placeholder="Requesting Clinician Name" title="<?= _htmlTranslate("Enter request clinician"); ?>" value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" /></td>
 
                                 </tr>
                             </table>
@@ -162,17 +162,17 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                 <tr>
                                     <th scope="row" class="labels" style="width:15% !important"><label for="childId">Exposed Infant Identification <span class="mandatory">*</span> </label></th>
                                     <td style="width:35% !important">
-                                        <input type="text" class="form-control isRequired" id="childId" name="childId" placeholder="Exposed Infant Identification (Patient)" title="Please enter Exposed Infant Identification" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" onchange="" />
+                                        <input type="text" class="form-control isRequired" id="childId" name="childId" placeholder="Exposed Infant Identification (Patient)" title="<?= _htmlTranslate("Enter Exposed Infant Identification"); ?>" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" onchange="" />
                                     </td>
                                     <th scope="row" class="labels" style="width:15% !important"><label for="childName">Infant name </label></th>
                                     <td style="width:35% !important">
-                                        <input type="text" class="form-control " id="childName" name="childName" placeholder="Infant name" title="Please enter Infant Name" style="width:100%;" value="<?= htmlspecialchars((string) $eidInfo['child_name']); ?>" onchange="" />
+                                        <input type="text" class="form-control " id="childName" name="childName" placeholder="Infant name" title="<?= _htmlTranslate("Enter Infant Name"); ?>" style="width:100%;" value="<?= htmlspecialchars((string) $eidInfo['child_name']); ?>" onchange="" />
                                     </td>
                                 </tr>
                                 <tr>
                                     <th class="labels" scope="row"><label for="childDob">Date of Birth </label></th>
                                     <td>
-                                        <input type="text" class="form-control date" id="childDob" name="childDob" placeholder="Date of birth" title="Please enter Date of birth" style="width:100%;" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_dob']) ?>" onchange="" />
+                                        <input type="text" class="form-control date" id="childDob" name="childDob" placeholder="Date of birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_dob']) ?>" onchange="" />
                                     </td>
                                     <th class="labels" scope="row"><label for="childGender"><?= _translate("Sex"); ?> </label></th>
                                     <td>
@@ -213,7 +213,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     </td>
                                     <th scope="row" class="labels motherRegimen" style="display:none;">Mother's Regimen</th>
                                     <td class="motherRegimen" style="display:none;">
-                                        <select class="form-control" id="motherRegimen" name="motherRegimen" title="Please choose Mother's ART Regimen" style="width:100%;" onchange="checkMotherARTRegimenValue();">
+                                        <select class="form-control" id="motherRegimen" name="motherRegimen" title="<?= _htmlTranslate("Select the mother's ART regimen"); ?>" style="width:100%;" onchange="checkMotherARTRegimenValue();">
                                             <option value="">-- Select --</option>
                                             <?php foreach ($artRegimenResult as $heading) { ?>
                                                 <optgroup label="<?= $heading['headings']; ?>">
@@ -232,7 +232,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <option value="other">Other</option>
                                             <?php } ?>
                                         </select>
-                                        <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="Please enter art regimen" style="width:100%;display:none;margin-top:2px;">
+                                        <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
                                     </td>
 
                                 </tr>
@@ -336,7 +336,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     </td>
                                     <th scope="row" class="labels" style="width:15% !important">Sample Type <span class="mandatory">*</span> </th>
                                     <td style="width:35% !important;">
-                                        <select name="specimenType" id="specimenType" class="form-control isRequired" title="Please choose specimen type" style="width:100%">
+                                        <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>" style="width:100%">
                                             <?php echo $general->generateSelectOptions($specimenTypeResult, $eidInfo['specimen_type'], '-- Select --'); ?>
                                         </select>
                                     </td>
@@ -354,7 +354,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                 <tr>
                                     <th class="labels" scope="row">Sample Received Date (at Testing Lab) <span class="mandatory">*</span></th>
                                     <td>
-                                        <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample receipt date" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" onchange="" style="width:100%;" />
+                                        <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" onchange="" style="width:100%;" />
                                     </td>
                                     <th scope="row"></th>
                                     <td></td>
@@ -384,27 +384,27 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr>
                                         <th class="labels" scope="row">Testing Laboratory <span class="mandatory">*</span></th>
                                         <td>
-                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="Please select the Testing Laboratory" style="width:100%;">
+                                            <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($testingLabs, $eidInfo['lab_id'], '-- Select --'); ?>
                                             </select>
                                         </td>
 
                                         <th class="labels" scope="row">Testing Platform<span class="mandatory">*</span></th>
-                                        <td><select name="eidPlatform" id="eidPlatform" class="form-control isRequired result-optional" title="Please select the testing platform">
+                                        <td><select name="eidPlatform" id="eidPlatform" class="form-control isRequired result-optional" title="<?= _htmlTranslate("Select the testing platform"); ?>">
                                                 <?= $general->generateSelectOptions($testPlatformList, $eidInfo['eid_test_platform'] . '##' . $eidInfo['instrument_id'], '-- Select --'); ?>
                                             </select>
                                         </td>
                                     </tr>
                                     <tr>
                                         <th class="labels" scope="row">Machine used to test<span class="mandatory">*</span> </th>
-                                        <td><select name="machineName" id="machineName" class="form-control result-optional isRequired" title="Please select the machine name" ">
+                                        <td><select name="machineName" id="machineName" class="form-control result-optional isRequired" title="<?= _htmlTranslate("Select the instrument"); ?>" ">
                                                 <?= $general->generateSelectOptions($machine, $eidInfo['import_machine_name'], '-- Select --'); ?>
                                         </td>
 
 
                                         <th class=" labels" scope="row">Is Sample Rejected? <span class=" mandatory">*</span></th>
                                         <td>
-                                            <select class="form-control isRequired" name="isSampleRejected" id="isSampleRejected" title="Please select if sample is rejected or not">
+                                            <select class="form-control isRequired" name="isSampleRejected" id="isSampleRejected" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <option value="yes" <?php echo ($eidInfo['is_sample_rejected'] == 'yes') ? "selected='selected'" : ""; ?>> Yes </option>
                                                 <option value="no" <?php echo ($eidInfo['is_sample_rejected'] == 'no') ? "selected='selected'" : ""; ?>> No </option>
@@ -416,7 +416,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr class="show-rejection rejected" style="display:none;">
                                         <th scope="row" class="rejected labels" style="display: none;">Reason for Rejection</th>
                                         <td class="rejected" style="display: none;">
-                                            <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="Please choose the rejection reason" onchange="checkRejectionReason();">
+                                            <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="<?= _htmlTranslate("Select the rejection reason"); ?>" onchange="checkRejectionReason();">
                                                 <option value="">-- Select --</option>
                                                 <?php foreach ($rejectionTypeResult as $type) { ?>
                                                     <optgroup label="<?php echo strtoupper((string) $type['rejection_type']); ?>">
@@ -430,12 +430,12 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <?php } ?>
                                                 <option value="other">Other (Please Specify) </option>
                                             </select>
-                                            <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="Please enter rejection reason" style="width:100%;display:none;margin-top:2px;">
+                                            <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
 
                                         </td>
                                         <td class="rejected labels" style="display: none;">Recommended Corrective Action</td>
                                         <td class="rejected" style="display: none;">
-                                            <select name="correctiveAction" id="correctiveAction" class="form-control" title="Please choose Recommended corrective action">
+                                            <select name="correctiveAction" id="correctiveAction" class="form-control" title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
                                                 <option value="">-- Select --</option>
                                                 <?php foreach ($correctiveActions as $action) {
                                                 ?>
@@ -448,16 +448,16 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     </tr>
                                     <tr class="show-rejection rejected" style="display:none;">
                                         <th class="labels" scope="row">Rejection Date<span class="mandatory">*</span></th>
-                                        <td><input value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['rejection_on']); ?>" class="form-control date rejection-date isRequired" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" title="Please enter sample rejection date" /></td>
+                                        <td><input value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['rejection_on']); ?>" class="form-control date rejection-date isRequired" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" title="<?= _htmlTranslate("Enter the sample rejection date"); ?>" /></td>
                                     </tr>
                                     <tr>
                                         <th class="labels" style="width:25%;">Sample Test Date<span class="mandatory">*</span></th>
                                         <td style="width:25%;">
-                                            <input type="text" class="form-control dateTime isRequired" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter the Sample Tested Date and Time" <?php echo $labFieldDisabled; ?> onchange="" value="<?= DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>" style="width:100%;" />
+                                            <input type="text" class="form-control dateTime isRequired" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample test date and time"); ?>" <?php echo $labFieldDisabled; ?> onchange="" value="<?= DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>" style="width:100%;" />
                                         </td>
                                         <th scope="row">Result<span class="mandatory">*</span></th>
                                         <td>
-                                            <select class="form-control isRequired" name="result" id="result" data-result="<?= $eidInfo['result']; ?>" title="Please enter the EID Test Result">
+                                            <select class="form-control isRequired" name="result" id="result" data-result="<?= $eidInfo['result']; ?>" title="<?= _htmlTranslate("Enter the EID test result"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
                                                     <option value="<?= _escapeRequestValue($eidResultKey); ?>" <?php echo ($eidInfo['result'] == $eidResultKey) ? "selected='selected'" : ""; ?>> <?php echo $eidResultValue; ?> </option>
@@ -468,13 +468,13 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr>
                                         <th class="labels" scope="row">Tested By<span class="mandatory">*</span></th>
                                         <td>
-                                            <select name="testedBy" id="testedBy" class="select2 form-control isRequired" title="Please choose tested by">
+                                            <select name="testedBy" id="testedBy" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select tested by"); ?>">
                                                 <?= $general->generateSelectOptions($userInfo, $eidInfo['tested_by'], '-- Select --'); ?>
                                             </select>
                                         </td>
                                         <th class="labels" scope="row">Reviewed By <span class="mandatory review-approve-span" style="display: <?php echo ($eidInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></th>
                                         <td>
-                                            <select name="reviewedBy" id="reviewedBy" class="select2 form-control isRequired" title="Please choose reviewed by" style="width: 100%;">
+                                            <select name="reviewedBy" id="reviewedBy" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
                                                 <?= $general->generateSelectOptions($userInfo, $eidInfo['result_reviewed_by'], '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -482,10 +482,10 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr>
 
                                         <th class="labels" scope="row">Reviewed on <span class="mandatory review-approve-span" style="display: <?php echo ($eidInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></th>
-                                        <td><input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control isRequired" placeholder="Reviewed on" title="Please enter reviewed on" /></td>
+                                        <td><input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control isRequired" placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
                                         <th class="labels" scope="row">Approved By <span class="mandatory review-approve-span" style="display: <?php echo ($eidInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></th>
                                         <td>
-                                            <select name="approvedBy" id="approvedBy" class="form-control labSection isRequired" title="Please choose approved by">
+                                            <select name="approvedBy" id="approvedBy" class="form-control labSection isRequired" title="<?= _htmlTranslate("Select approved by"); ?>">
                                                 <?= $general->generateSelectOptions($userInfo, $eidInfo['result_approved_by'], '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -494,20 +494,20 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
 
                                         <th class="labels" style="width:25%;">Approved On <span class="mandatory review-approve-span" style="display: <?php echo ($eidInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></th>
                                         <td style="width:25%;">
-                                            <input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_approved_datetime']); ?>" class="form-control dateTime isRequired" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter approved on" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+                                            <input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_approved_datetime']); ?>" class="form-control dateTime isRequired" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter approved on"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
                                         </td>
                                         <th class="labels" scope="row">Results Dispatched Date<span class="mandatory">*</span></th>
                                         <td>
-                                            <input type="text" value="<?= _escapeRequestValue($eidInfo['result_dispatched_datetime']); ?>" class="form-control dateTime isRequired" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatch Date" title="Please select result dispatched date" />
+                                            <input type="text" value="<?= _escapeRequestValue($eidInfo['result_dispatched_datetime']); ?>" class="form-control dateTime isRequired" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatch Date" title="<?= _htmlTranslate("Select result dispatched date"); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th class="labels" style="width:25%;">Lab Tech. Comments <span class="mandatory">*</span></th>
                                         <td style="width:25%;">
-                                            <textarea class="form-control isRequired" id="labTechCmt" name="labTechCmt" <?php echo $labFieldDisabled; ?> style="width:100%;" placeholder="Comments from the Lab Technician " title="Please Comments from the Lab Technician "><?= htmlspecialchars((string) $eidInfo['lab_tech_comments']); ?></textarea>
+                                            <textarea class="form-control isRequired" id="labTechCmt" name="labTechCmt" <?php echo $labFieldDisabled; ?> style="width:100%;" placeholder="Comments from the Lab Technician " title="<?= _htmlTranslate("Enter the lab technician's comments"); ?>"><?= htmlspecialchars((string) $eidInfo['lab_tech_comments']); ?></textarea>
                                         </td>
                                         <th scope="row" class="change-reason" style="display: none;">Reason for Changing <span class="mandatory">*</span></th>
-                                        <td class="change-reason" style="display: none;"><textarea name="reasonForChanging" id="reasonForChanging" class="form-control isRequired" placeholder="Enter the reason for changing" title="Please enter the reason for changing"></textarea></td>
+                                        <td class="change-reason" style="display: none;"><textarea name="reasonForChanging" id="reasonForChanging" class="form-control isRequired" placeholder="Enter the reason for changing" title="<?= _htmlTranslate("Enter the reason for changing"); ?>"></textarea></td>
                                     </tr>
                                 </table>
                             </div>
@@ -520,7 +520,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                         <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                     <?php } ?>
                     <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
-                    <input type="hidden" class="" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample receipt date" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" />
+                    <input type="hidden" class="" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" />
                     <input type="hidden" name="revised" id="revised" value="no" />
                     <input type="hidden" name="formId" id="formId" value="1" />
                     <input type="hidden" name="eidSampleId" id="eidSampleId" value="<?= _escapeRequestValue($eidInfo['eid_id']); ?>" />

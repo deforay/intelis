@@ -169,7 +169,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <td><label for="labId">LAB ID <span class="mandatory">*</span></label> </td>
                                         <td>
-                                            <select name="labId" id="labId" class="form-control isRequired" title="Please select Testing Lab name" style="width:100%;">
+                                            <select name="labId" id="labId" class="form-control isRequired" title="<?= _htmlTranslate("Select Testing Lab name"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($testingLabs, null, '-- Sélectionner --'); ?>
                                             </select>
                                         </td>
@@ -179,7 +179,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
 
                                 <div class="box-header with-border sectionHeader">
                                     <h3 class="box-title">INFORMATION PATIENT</h3>&nbsp;&nbsp;&nbsp;
-                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="Code du patient" title="<?= _translate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
+                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="Code du patient" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
@@ -745,7 +745,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <tr>
                                             <th scope="row"><?= _translate("Is Sample Rejected?"); ?></th>
                                             <td>
-                                                <select class="form-control" name="isSampleRejected" id="isSampleRejected" title="<?= _translate("Is Sample Rejected?"); ?>">
+                                                <select class="form-control" name="isSampleRejected" id="isSampleRejected" title="<?= _htmlTranslate("Is Sample Rejected?"); ?>">
                                                     <option value=""><?= _translate("-- Select --"); ?></option>
                                                     <option value="yes">Oui</option>
                                                     <option value="no">Non</option>
@@ -843,10 +843,10 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         </tr>
                                         <tr>
                                             <th scope="row">Revu le</th>
-                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Revu le" title="Please enter the Revu le" /></td>
+                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Revu le" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
                                             <th scope="row">Revu par</th>
                                             <td>
-                                                <select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="Please choose Revu par" style="width: 100%;">
+                                                <select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="<?= _htmlTranslate("Select who reviewed the result"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -862,7 +862,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                             </td>
                                             <th scope="row">Approuvé par</th>
                                             <td>
-                                                <select name="approvedBy" id="approvedBy" class="select2 form-control" title="Please choose Approuvé par" style="width: 100%;">
+                                                <select name="approvedBy" id="approvedBy" class="select2 form-control" title="<?= _htmlTranslate("Select who approved the result"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -870,7 +870,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <tr>
                                             <th scope="row">Approuvé le</th>
                                             <td>
-                                                <input type="text" name="approvedOn" id="approvedOn" class="dateTime disabled-field form-control" placeholder="Approuvé le" title="Please enter the Approuvé le" />
+                                                <input type="text" name="approvedOn" id="approvedOn" class="dateTime disabled-field form-control" placeholder="Approuvé le" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
                                             </td>
                                             <th scope="row"></th>
                                             <td></td>
@@ -926,7 +926,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="facilityName" class="col-lg-4 control-label">Facility Name <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Facility Name" title="Please enter facility name" onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
+                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Facility Name" title="<?= _htmlTranslate("Enter facility name"); ?>" onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -934,7 +934,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="facilityCode" class="col-lg-4 control-label">Facility Code</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="Facility Code" title="Please enter facility code" onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
+                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="Facility Code" title="<?= _htmlTranslate("Enter facility code"); ?>" onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -946,7 +946,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <label for="otherId" class="col-lg-4 control-label">Other ID </label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control" id="otherId" name="otherId" placeholder="Other ID" />
-                                        <input type="hidden" class="form-control isRequired" id="facilityType" name="facilityType" value="1" title="Please select facility type" />
+                                        <input type="hidden" class="form-control isRequired" id="facilityType" name="facilityType" value="1" title="<?= _htmlTranslate("Select facility type"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -985,11 +985,11 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="state" class="col-lg-4 control-label">Province/State <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select name="state" id="state" class="form-control isRequired" title="Please choose province/state">
+                                        <select name="state" id="state" class="form-control isRequired" title="<?= _htmlTranslate("Select province/state"); ?>">
                                             <?= $general->generateSelectOptions($geoLocationParentArray, null, '-- Select --'); ?>
                                             <option value="other">Other</option>
                                         </select>
-                                        <input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="Enter Province/State" title="Please enter province/state" style="margin-top:4px;display:none;" />
+                                        <input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="Enter Province/State" title="<?= _htmlTranslate("Enter province/state"); ?>" style="margin-top:4px;display:none;" />
                                     </div>
                                 </div>
                             </div>
@@ -1007,7 +1007,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="hubName" class="col-lg-4 control-label">Linked Hub Name (If Applicable)</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="hubName" name="hubName" placeholder="Hub Name" title="Please enter hub name" />
+                                        <input type="text" class="form-control" id="hubName" name="hubName" placeholder="Hub Name" title="<?= _htmlTranslate("Enter hub name"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1015,7 +1015,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="districtFacility" class="col-lg-4 control-label">District/County <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select name="district" id="districtFacility" class="form-control isRequired" title="Please choose District/County">
+                                        <select name="district" id="districtFacility" class="form-control isRequired" title="<?= _htmlTranslate("Select District/County"); ?>">
                                             <option value="">-- Select --</option>
                                             <option value="other">Other</option>
                                         </select>
@@ -1048,7 +1048,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="latitude" class="col-lg-4 control-label">Latitude</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="Latitude" title="Please enter latitude" />
+                                        <input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="Latitude" title="<?= _htmlTranslate("Enter latitude"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1056,7 +1056,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="longitude" class="col-lg-4 control-label">Longitude</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="Longitude" title="Please enter longitude" />
+                                        <input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="Longitude" title="<?= _htmlTranslate("Enter longitude"); ?>" />
                                         <input type="hidden" name="reqForm" id="reqForm" value="1" />
                                         <input type="hidden" name="headerText" id="headerText" />
                                         <input type="hidden" name="testType[]" id="testType" value="covid19" />

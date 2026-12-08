@@ -50,7 +50,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testFailureReason"
                                             name="testFailureReason"
                                             placeholder="<?php echo _translate('Test Failure Reason'); ?>"
-                                            title="<?php echo _translate('Enter test failure reason'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter test failure reason'); ?>"
                                             onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason']); ?>" />
                                         <input type="hidden" name="testFailureReasonId" id="testFailureReasonId"
@@ -67,7 +67,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testFailureReasonCode"
                                             name="testFailureReasonCode"
                                             placeholder="<?php echo _translate('Test Failure Reason Code'); ?>"
-                                            title="<?php echo _translate('Enter test failure reason code'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter test failure reason code'); ?>"
                                             onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason_code',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason_code']); ?>" />
                                     </div>
@@ -81,7 +81,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="testFailureReasonStatus"
                                             name="testFailureReasonStatus"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($testFailureReasonInfo[0]['test_failure_reason_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>

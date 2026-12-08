@@ -167,7 +167,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-4 col-md-4">
 									<div class="form-group">
 										<label for="sampleCode">Sample ID <span class="mandatory">*</span></label>
-										<input type="text" class="form-control " id="sampleCode" name="sampleCode" placeholder="Enter Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
+										<input type="text" class="form-control " id="sampleCode" name="sampleCode" placeholder="Enter Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" <?php echo $disable; ?> style="width:100%;" />
 									</div>
 								</div>
 								<div class="col-xs-4 col-md-4">
@@ -181,7 +181,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-4 col-md-4">
 									<div class="form-group">
 										<label for="communitySample">Community Sample</label>
-										<select class="form-control" name="communitySample" id="communitySample" title="Please choose if this is a community sample" style="width:100%;">
+										<select class="form-control" name="communitySample" id="communitySample" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" style="width:100%;">
 											<option value=""> -- Select -- </option>
 											<option value="yes" <?php echo (isset($vlQueryInfo['community_sample']) && $vlQueryInfo['community_sample'] == 'yes') ? 'selected="selected"' : ''; ?>>Yes</option>
 											<option value="no" <?php echo (isset($vlQueryInfo['community_sample']) && $vlQueryInfo['community_sample'] == 'no') ? 'selected="selected"' : ''; ?>>No</option>
@@ -193,7 +193,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="province">State <span class="mandatory">*</span></label>
-										<select class="form-control " name="province" id="province" title="Please choose state" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDetails(this);">
+										<select class="form-control " name="province" id="province" title="<?= _htmlTranslate("Select state"); ?>" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDetails(this);">
 											<option value=""> -- Select -- </option>
 											<?php foreach ($pdResult as $provinceName) { ?>
 												<option value="<?= _escapeRequestValue($provinceName['geo_name'] . "##" . $provinceName['geo_code']); ?>" <?php echo ($facilityResult[0]['facility_state'] . "##" . $stateResult[0]['geo_code'] === $provinceName['geo_name'] . "##" . $provinceName['geo_code']) ? "selected='selected'" : "" ?>><?php echo ($provinceName['geo_name']); ?></option>;
@@ -204,7 +204,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="district">County <span class="mandatory">*</span></label>
-										<select class="form-control" name="district" id="district" title="Please choose county" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDistrictwise(this);">
+										<select class="form-control" name="district" id="district" title="<?= _htmlTranslate("Select county"); ?>" <?php echo $disable; ?> style="width:100%;" onchange="getfacilityDistrictwise(this);">
 											<option value=""> -- Select -- </option>
 											<?php
 											foreach ($districtResult as $districtName) { ?>
@@ -217,7 +217,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="facilityId">Clinic/Health Center <span class="mandatory">*</span></label>
-										<select class="form-control " id="facilityId" name="facilityId" title="Please select clinic/health center name" <?php echo $disable; ?> style="width:100%;" onchange="autoFillFacilityCode();">
+										<select class="form-control " id="facilityId" name="facilityId" title="<?= _htmlTranslate("Select clinic/health center name"); ?>" <?php echo $disable; ?> style="width:100%;" onchange="autoFillFacilityCode();">
 											<?= $facility; ?>
 										</select>
 									</div>
@@ -225,7 +225,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="facilityCode">Clinic/Health Center Code </label>
-										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Clinic/Health Center Code" title="Please enter clinic/health center code" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>" <?php echo $disable; ?>>
+										<input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Clinic/Health Center Code" title="<?= _htmlTranslate("Enter clinic/health center code"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>" <?php echo $disable; ?>>
 									</div>
 								</div>
 							</div>
@@ -252,7 +252,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 							<div class="col-xs-3 col-md-3">
 								<div class="form-group">
 									<label for="implementingPartner">Implementing Partner</label>
-									<select class="form-control" name="implementingPartner" id="implementingPartner" title="Please choose implementing partner" style="width:100%;" <?php echo $disable; ?>>
+									<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;" <?php echo $disable; ?>>
 										<option value=""> -- Select -- </option>
 										<?php
 										foreach ($implementingPartnerList as $implementingPartner) {
@@ -265,7 +265,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 							<div class="col-xs-3 col-md-3">
 								<div class="form-group">
 									<label for="fundingSource">Funding Source</label>
-									<select class="form-control" name="fundingSource" id="fundingSource" title="Please choose implementing partner" style="width:100%;" <?php echo $disable; ?>>
+									<select class="form-control" name="fundingSource" id="fundingSource" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;" <?php echo $disable; ?>>
 										<option value=""> -- Select -- </option>
 										<?php
 										foreach ($fundingSourceList as $fundingSource) {
@@ -319,14 +319,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 									<div class="form-group">
 										<label for="gender"><?= _translate("Sex"); ?></label><br>
 										<label class="radio-inline" style="margin-left:0px;">
-											<input type="radio" class="" id="genderMale" name="gender" value="male" title="Please choose sex" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'male') ? "checked='checked'" : "" ?>>
+											<input type="radio" class="" id="genderMale" name="gender" value="male" title="<?= _htmlTranslate("Select sex"); ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'male') ? "checked='checked'" : "" ?>>
 											Male
 										</label>
 										<label class="radio-inline" style="margin-left:0px;">
-											<input type="radio" class="" id="genderFemale" name="gender" value="female" title="Please choose sex" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'female') ? "checked='checked'" : "" ?>> Female
+											<input type="radio" class="" id="genderFemale" name="gender" value="female" title="<?= _htmlTranslate("Select sex"); ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'female') ? "checked='checked'" : "" ?>> Female
 										</label>
 										<label class="radio-inline" style="margin-left:0px;">
-											<input type="radio" class="" id="genderUnreported" name="gender" value="unreported" title="Please choose sex" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'unreported') ? "checked='checked'" : "" ?>>Unreported
+											<input type="radio" class="" id="genderUnreported" name="gender" value="unreported" title="<?= _htmlTranslate("Select sex"); ?>" <?php echo $disable; ?> <?php echo ($vlQueryInfo['patient_gender'] == 'unreported') ? "checked='checked'" : "" ?>>Unreported
 										</label>
 									</div>
 								</div>
@@ -358,19 +358,19 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="">Date of Sample Collection <span class="mandatory">*</span></label>
-											<input type="text" class="form-control " style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="Please select sample collection date" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" <?php echo $disable; ?>>
+											<input type="text" class="form-control " style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="<?= _htmlTranslate("Select sample collection date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" <?php echo $disable; ?>>
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="">Sample Dispatched On <span class="mandatory">*</span></label>
-											<input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="Sample Dispatched On" title="Please select sample dispatched on" value="<?= _escapeRequestValue($vlQueryInfo['sample_dispatched_datetime']); ?>" <?php echo $disable; ?>>
+											<input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="Sample Dispatched On" title="<?= _htmlTranslate("Select sample dispatched on"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_dispatched_datetime']); ?>" <?php echo $disable; ?>>
 										</div>
 									</div>
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="specimenType">Sample Type <span class="mandatory">*</span></label>
-											<select name="specimenType" id="specimenType" class="form-control " title="Please choose sample type" <?php echo $disable; ?>>
+											<select name="specimenType" id="specimenType" class="form-control " title="<?= _htmlTranslate("Select sample type"); ?>" <?php echo $disable; ?>>
 												<option value=""> -- Select -- </option>
 												<?php
 												foreach ($sResult as $name) {
@@ -399,7 +399,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 										<div class="col-xs-3 col-md-3">
 											<div class="form-group">
 												<label for="artRegimen">Current Regimen</label>
-												<select class="form-control" id="artRegimen" name="artRegimen" title="Please choose ART Regimen" <?php echo $disable; ?> style="width:100%;" onchange="checkARTValue();">
+												<select class="form-control" id="artRegimen" name="artRegimen" title="<?= _htmlTranslate("Select ART Regimen"); ?>" <?php echo $disable; ?> style="width:100%;" onchange="checkARTValue();">
 													<option value="">-- Select --</option>
 													<?php foreach ($artRegimenResult as $heading) { ?>
 														<optgroup label="<?= $heading['headings']; ?>">
@@ -415,19 +415,19 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														</optgroup>
 													<?php } ?>
 												</select>
-												<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="Please enter art regimen" <?php echo $disable; ?> style="width:100%;display:none;margin-top:2px;">
+												<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="<?= _htmlTranslate("Enter art regimen"); ?>" <?php echo $disable; ?> style="width:100%;display:none;margin-top:2px;">
 											</div>
 										</div>
 										<div class="col-xs-3 col-md-3">
 											<div class="form-group">
 												<label for="">Date of Initiation of Current Regimen </label>
-												<input type="text" class="form-control date" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Current Regimen Initiated On" title="Please enter current regimen initiated on" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['date_of_initiation_of_current_regimen']); ?>">
+												<input type="text" class="form-control date" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Current Regimen Initiated On" title="<?= _htmlTranslate("Enter current regimen initiated on"); ?>" <?php echo $disable; ?> value="<?= _escapeRequestValue($vlQueryInfo['date_of_initiation_of_current_regimen']); ?>">
 											</div>
 										</div>
 										<div class="col-xs-3 col-md-3">
 											<div class="form-group">
 												<label for="arvAdherence">ARV Adherence </label>
-												<select name="arvAdherence" id="arvAdherence" class="form-control" title="Please choose adherence" <?php echo $disable; ?>>
+												<select name="arvAdherence" id="arvAdherence" class="form-control" title="<?= _htmlTranslate("Select adherence"); ?>" <?php echo $disable; ?>>
 													<option value=""> -- Select -- </option>
 													<option value="good" <?php echo ($vlQueryInfo['arv_adherance_percentage'] == 'good') ? "selected='selected'" : "" ?>>Good >= 95%</option>
 													<option value="fair" <?php echo ($vlQueryInfo['arv_adherance_percentage'] == 'fair') ? "selected='selected'" : "" ?>>Fair (85-94%)</option>
@@ -462,7 +462,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 										<div class="col-xs-3 col-md-3" style="display:none;">
 											<div class="form-group">
 												<label for="">How long has this patient been on treatment ? </label>
-												<input type="text" class="form-control" id="treatPeriod" name="treatPeriod" placeholder="Enter Treatment Period" <?php echo $disable; ?> title="Please enter how long has this patient been on treatment" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiation']); ?>" />
+												<input type="text" class="form-control" id="treatPeriod" name="treatPeriod" placeholder="Enter Treatment Period" <?php echo $disable; ?> title="<?= _htmlTranslate("Enter how long has this patient been on treatment"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiation']); ?>" />
 											</div>
 										</div>
 									</div>
@@ -489,7 +489,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 																$display = 'none';
 															}
 															?>
-															<input type="radio" class="" id="rmTesting" name="reasonForVLTesting" value="routine" title="Please check routine monitoring" <?php echo $disable; ?> <?php echo $checked; ?> onclick="showTesting('rmTesting');">
+															<input type="radio" class="" id="rmTesting" name="reasonForVLTesting" value="routine" title="<?= _htmlTranslate("Select routine monitoring"); ?>" <?php echo $disable; ?> <?php echo $checked; ?> onclick="showTesting('rmTesting');">
 															<strong>Routine Monitoring</strong>
 														</label>
 													</div>
@@ -500,14 +500,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 											<div class="col-md-6">
 												<label class="col-lg-5 control-label">Date of Last VL Test</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control date viralTestData" id="rmTestingLastVLDate" name="rmTestingLastVLDate" placeholder="Select Last VL Date" title="Please select Last VL Date" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_routine']) !== '' && $vlQueryInfo['last_vl_date_routine'] != null && $vlQueryInfo['last_vl_date_routine'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_routine']) : ''; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control date viralTestData" id="rmTestingLastVLDate" name="rmTestingLastVLDate" placeholder="Select Last VL Date" title="<?= _htmlTranslate("Select Last VL Date"); ?>" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_routine']) !== '' && $vlQueryInfo['last_vl_date_routine'] != null && $vlQueryInfo['last_vl_date_routine'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_routine']) : ''; ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-6">
 												<label for="rmTestingVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_routine']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="Enter VL Result" title="<?= _htmlTranslate("Enter VL Result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_routine']); ?>" <?php echo $disable; ?> />
 													(copies/mL)
 												</div>
 											</div>
@@ -540,14 +540,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 											<div class="col-md-6">
 												<label class="col-lg-5 control-label">Date of Last VL Test</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control date viralTestData" id="repeatTestingLastVLDate" name="repeatTestingLastVLDate" placeholder="Select Last VL Date" title="Please select Last VL Date" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_failure_ac']) !== '' && $vlQueryInfo['last_vl_date_failure_ac'] != null && $vlQueryInfo['last_vl_date_failure_ac'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_failure_ac']) : ''; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control date viralTestData" id="repeatTestingLastVLDate" name="repeatTestingLastVLDate" placeholder="Select Last VL Date" title="<?= _htmlTranslate("Select Last VL Date"); ?>" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_failure_ac']) !== '' && $vlQueryInfo['last_vl_date_failure_ac'] != null && $vlQueryInfo['last_vl_date_failure_ac'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_failure_ac']) : ''; ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-6">
 												<label for="repeatTestingVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure_ac']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="Enter VL Result" title="<?= _htmlTranslate("Enter VL Result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure_ac']); ?>" <?php echo $disable; ?> />
 													(copies/mL)
 												</div>
 											</div>
@@ -579,14 +579,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 											<div class="col-md-6">
 												<label class="col-lg-5 control-label">Date of Last VL Test</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control date viralTestData" id="suspendTreatmentLastVLDate" name="suspendTreatmentLastVLDate" placeholder="Select Last VL Date" title="Please select Last VL Date" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_failure']) !== '' && $vlQueryInfo['last_vl_date_failure'] != null && $vlQueryInfo['last_vl_date_failure'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_failure']) : ''; ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control date viralTestData" id="suspendTreatmentLastVLDate" name="suspendTreatmentLastVLDate" placeholder="Select Last VL Date" title="<?= _htmlTranslate("Select Last VL Date"); ?>" value="<?php echo (trim((string) $vlQueryInfo['last_vl_date_failure']) !== '' && $vlQueryInfo['last_vl_date_failure'] != null && $vlQueryInfo['last_vl_date_failure'] != '0000-00-00') ? DateUtility::humanReadableDateFormat($vlQueryInfo['last_vl_date_failure']) : ''; ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-6">
 												<label for="suspendTreatmentVlValue" class="col-lg-3 control-label">VL
 													Result</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="Enter VL Result" title="Please enter VL Result" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="Enter VL Result" title="<?= _htmlTranslate("Enter VL Result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_vl_result_failure']); ?>" <?php echo $disable; ?> />
 													(copies/mL)
 												</div>
 											</div>
@@ -596,20 +596,20 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 												<label for="reqClinician" class="col-lg-5 control-label">Request
 													Clinician</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control" id="reqClinician" name="reqClinician" placeholder="Requesting Clinician" title="Please enter request clinician" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control" id="reqClinician" name="reqClinician" placeholder="Requesting Clinician" title="<?= _htmlTranslate("Enter request clinician"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
 												<label for="reqClinicianPhoneNumber" class="col-lg-5 control-label">Phone Number</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter request clinician phone number" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="Phone Number" title="<?= _htmlTranslate("Enter request clinician phone number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 											<div class="col-md-4">
 												<label class="col-lg-5 control-label" for="requestDate">Request Date
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control date" id="requestDate" name="requestDate" placeholder="Request Date" title="Please select request date" value="<?= _escapeRequestValue($vlQueryInfo['test_requested_on']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control date" id="requestDate" name="requestDate" placeholder="Request Date" title="<?= _htmlTranslate("Select request date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['test_requested_on']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 										</div>
@@ -618,7 +618,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 												<label class="col-lg-5 control-label" for="emailHf">Email for HF
 												</label>
 												<div class="col-lg-7">
-													<input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="Email for HF" title="Please enter email for hf" value="<?= _escapeRequestValue($facilityResult[0]['facility_emails']); ?>" <?php echo $disable; ?> />
+													<input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="Email for HF" title="<?= _htmlTranslate("Enter email for hf"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_emails']); ?>" <?php echo $disable; ?> />
 												</div>
 											</div>
 										</div>
@@ -635,7 +635,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-md-4">
 														<label for="labId" class="col-lg-5 control-label">Lab Name<span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<select name="labId" id="labId" class="select2 isRequired form-control labSection" title="Please choose lab" onchange="autoFillFocalDetails();">
+															<select name="labId" id="labId" class="select2 isRequired form-control labSection" title="<?= _htmlTranslate("Select lab"); ?>" onchange="autoFillFocalDetails();">
 																<option value="">-- Select --</option>
 																<?php foreach ($lResult as $labName) { ?>
 																	<option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>" <?php echo (isset($vlQueryInfo['lab_id']) && $vlQueryInfo['lab_id'] == $labName['facility_id']) ? 'selected="selected"' : ''; ?>><?= $labName['facility_name']; ?></option>
@@ -647,7 +647,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label for="vlFocalPerson" class="col-lg-5 control-label">VL Focal
 															Person <span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<select class="form-control labSection ajax-select2" id="vlFocalPerson" name="vlFocalPerson" title="Please enter VL Focal Person">
+															<select class="form-control labSection ajax-select2" id="vlFocalPerson" name="vlFocalPerson" title="<?= _htmlTranslate("Enter the VL focal person's name"); ?>">
 																<option value="<?= _escapeRequestValue($vlQueryInfo['vl_focal_person']); ?>" selected='selected'> <?= ($vlQueryInfo['vl_focal_person']); ?></option>
 															</select>
 														</div>
@@ -655,7 +655,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-md-4">
 														<label for="vlFocalPersonPhoneNumber" class="col-lg-5 control-label">VL Focal Person Phone Number<span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<input type="text" class="form-control forceNumeric labSection isRequired  phone-number" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="Phone Number" title="Please enter vl focal person phone number" value="<?= _escapeRequestValue($vlQueryInfo['vl_focal_person_phone_number']); ?>" />
+															<input type="text" class="form-control forceNumeric labSection isRequired  phone-number" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="Phone Number" title="<?= _htmlTranslate("Enter the VL focal person's phone number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['vl_focal_person_phone_number']); ?>" />
 														</div>
 													</div>
 												</div>
@@ -664,20 +664,20 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="sampleReceivedAtHubOn">Date Sample Received at Hub
 															<span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<input type="text" class="form-control dateTime isRequired" id="sampleReceivedAtHubOn" name="sampleReceivedAtHubOn" placeholder="Sample Received at HUB Date" title="Please select sample received at HUB date" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_hub_datetime']); ?>" />
+															<input type="text" class="form-control dateTime isRequired" id="sampleReceivedAtHubOn" name="sampleReceivedAtHubOn" placeholder="Sample Received at HUB Date" title="<?= _htmlTranslate("Select sample received at HUB date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_hub_datetime']); ?>" />
 														</div>
 													</div>
 													<div class="col-md-4">
 														<label class="col-lg-5 control-label" for="sampleReceivedDate">Date
 															Sample Received at Testing Lab <span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<input type="text" class="form-control dateTime labSection isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="Sample Received Date" title="Please select sample received date" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" />
+															<input type="text" class="form-control dateTime labSection isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="Sample Received Date" title="<?= _htmlTranslate("Select sample received date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" />
 														</div>
 													</div>
 													<div class="col-md-4">
 														<label class="col-lg-5 control-label" for="sampleTestingDateAtLab">Sample Testing Date<span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<input type="text" class="form-control result-fields labSection  <?php echo ($vlQueryInfo['is_sample_rejected'] == 'no') ? 'isRequired' : ''; ?>" <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? ' disabled="disabled" ' : ''; ?> id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="Sample Testing Date" title="Please select sample testing date" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" />
+															<input type="text" class="form-control result-fields labSection  <?php echo ($vlQueryInfo['is_sample_rejected'] == 'no') ? 'isRequired' : ''; ?>" <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? ' disabled="disabled" ' : ''; ?> id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="Sample Testing Date" title="<?= _htmlTranslate("Select sample testing date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" />
 														</div>
 													</div>
 
@@ -687,7 +687,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label for="testingPlatform" class="col-lg-5 control-label">VL
 															Testing Platform <span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<select name="testingPlatform" id="testingPlatform" class="isRequired result-optional form-control labSection" title="Please choose the VL Testing Platform">
+															<select name="testingPlatform" id="testingPlatform" class="isRequired result-optional form-control labSection" title="<?= _htmlTranslate("Select the VL testing platform"); ?>">
 																<option value="">-- Select --</option>
 																<?php foreach ($importResult as $mName) { ?>
 																	<option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>" <?php echo ($vlQueryInfo['vl_test_platform'] == $mName['machine_name']) ? 'selected="selected"' : ''; ?>><?php echo $mName['machine_name']; ?></option>
@@ -699,7 +699,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-md-4">
 														<label class="col-lg-5 control-label" for="isSampleRejected">Is Sample Rejected? <span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<select name="isSampleRejected" id="isSampleRejected" class="form-control labSection isRequired" title="Please check if sample is rejected or not">
+															<select name="isSampleRejected" id="isSampleRejected" class="form-control labSection isRequired" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
 																<option value="">-- Select --</option>
 																<option value="yes" <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'selected="selected"' : ''; ?>>Yes</option>
 																<option value="no" <?php echo ($vlQueryInfo['is_sample_rejected'] == 'no') ? 'selected="selected"' : ''; ?>>No</option>
@@ -709,7 +709,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-md-4 rejectionReason" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? '' : 'none'; ?>;">
 														<label class="col-lg-5 control-label" for="rejectionReason">Rejection Reason<span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<select name="rejectionReason" id="rejectionReason" class="form-control labSection isRequired" title="Please choose reason" onchange="checkRejectionReason();">
+															<select name="rejectionReason" id="rejectionReason" class="form-control labSection isRequired" title="<?= _htmlTranslate("Select reason"); ?>" onchange="checkRejectionReason();">
 																<option value="">-- Select --</option>
 																<?php foreach ($rejectionTypeResult as $type) { ?>
 																	<optgroup label="<?php echo strtoupper((string) $type['rejection_type']); ?>">
@@ -722,14 +722,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 																<?php } ?>
 																<option value="other">Other (Please Specify) </option>
 															</select>
-															<input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="Please enter rejection reason" style="width:100%;display:none;margin-top:2px;">
+															<input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
 														</div>
 													</div>
 													<br>
 													<div class="col-md-4 rejectionReason" style="display:none;">
 														<label class="col-lg-5 control-label labels" for="correctiveAction">Recommended Corrective Action </label>
 														<div class="col-lg-7">
-															<select name="correctiveAction" id="correctiveAction" class="form-control" title="Please choose Recommended corrective action">
+															<select name="correctiveAction" id="correctiveAction" class="form-control" title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
 																<option value="">-- Select --</option>
 																<?php foreach ($correctiveActions as $action) {
 																?>
@@ -743,14 +743,14 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="rejectionDate">Rejection
 															Date <span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<input value="<?php echo DateUtility::humanReadableDateFormat($vlQueryInfo['rejection_on']); ?>" class="form-control date rejection-date <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'isRequired' : ''; ?>" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" title="Please select Sample Rejection Date" />
+															<input value="<?php echo DateUtility::humanReadableDateFormat($vlQueryInfo['rejection_on']); ?>" class="form-control date rejection-date <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'isRequired' : ''; ?>" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" title="<?= _htmlTranslate("Select Sample Rejection Date"); ?>" />
 														</div>
 													</div>
 													<div class="col-md-4 hivDetection" style="<?php echo (($isGeneXpert === false) || ($isGeneXpert && $vlQueryInfo['is_sample_rejected'] === 'yes')) ? 'display: none;' : ''; ?>">
 														<label for="hivDetection" class="col-lg-5 control-label">HIV
 															Detection <span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<select name="hivDetection" id="hivDetection" class="form-control hivDetection labSection" title="Please choose HIV detection">
+															<select name="hivDetection" id="hivDetection" class="form-control hivDetection labSection" title="<?= _htmlTranslate("Select HIV detection"); ?>">
 																<option value="">-- Select --</option>
 																<option value="HIV-1 Detected" <?php echo (isset($vlQueryInfo['result_value_hiv_detection']) && $vlQueryInfo['result_value_hiv_detection'] == 'HIV-1 Detected') ? 'selected="selected"' : ''; ?>>HIV-1
 																	Detected</option>
@@ -767,7 +767,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<label class="col-lg-5 control-label" for="vlResult">Viral Load
 														Result (copies/mL) <span class="mandatory">*</span></label>
 													<div class="col-lg-7 resultInputContainer">
-														<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="Select or Type VL Result" title="Please enter viral load result" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
+														<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="Select or Type VL Result" title="<?= _htmlTranslate("Enter viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 														<datalist id="possibleVlResults">
 															<!--<option value="No Result" <?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == 'No Result') ? "selected='selected'" : ""; ?>> No Result </option>
 															<option value="Failed" <?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == 'Failed') ? "selected='selected'" : ""; ?>> Failed </option>
@@ -780,7 +780,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<label class="col-lg-5 control-label" for="vlLog">Viral Load (Log)
 														<span class="mandatory">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control labSection" id="vlLog" name="vlLog" placeholder="Viral Load (Log)" title="Please enter viral load in log" value="<?= _escapeRequestValue($vlQueryInfo['result_value_log']); ?>" <?php echo ($vlQueryInfo['result'] == 'Target Not Detected' || $vlQueryInfo['result'] == 'Below Detection Level') ? 'readonly="readonly"' : ''; ?> style="width:100%;" onchange="calculateLogValue(this);" />
+														<input type="text" class="form-control labSection" id="vlLog" name="vlLog" placeholder="Viral Load (Log)" title="<?= _htmlTranslate("Enter viral load in log"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_value_log']); ?>" <?php echo ($vlQueryInfo['result'] == 'Target Not Detected' || $vlQueryInfo['result'] == 'Below Detection Level') ? 'readonly="readonly"' : ''; ?> style="width:100%;" onchange="calculateLogValue(this);" />
 													</div>
 												</div>
 												<?php if (count($reasonForFailure) > 0) { ?>
@@ -788,7 +788,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="reasonForFailure">Reason
 															for Failure <span class="mandatory">*</span> </label>
 														<div class="col-lg-7">
-															<select name="reasonForFailure" id="reasonForFailure" class="form-control" title="Please choose reason for failure" style="width: 100%;">
+															<select name="reasonForFailure" id="reasonForFailure" class="form-control" title="<?= _htmlTranslate("Select reason for failure"); ?>" style="width: 100%;">
 																<?= $general->generateSelectOptions($reasonForFailure, $vlQueryInfo['reason_for_failure'], '-- Select --'); ?>
 															</select>
 														</div>
@@ -798,7 +798,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<label class="col-lg-5 control-label" for="reviewedBy">Reviewed By
 														<span class="mandatory review-approve-span" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></label>
 													<div class="col-lg-7">
-														<select name="reviewedBy" id="reviewedBy" class="select2 form-control isRequired" title="Please choose reviewed by" style="width: 100%;">
+														<select name="reviewedBy" id="reviewedBy" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
 															<?= $general->generateSelectOptions($userInfo, $vlQueryInfo['result_reviewed_by'], '-- Select --'); ?>
 														</select>
 													</div>
@@ -810,13 +810,13 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="reviewedOn">Reviewed On
 															<span class="mandatory review-approve-span" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></label>
 														<div class="col-lg-7">
-															<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="Reviewed on" title="Please enter the Reviewed on" />
+															<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" />
 														</div>
 													</div>
 													<div class="col-md-4">
 														<label class="col-lg-5 control-label" for="testedBy">Tested By <span class="mandatory">*</span></label>
 														<div class="col-lg-7">
-															<select name="testedBy" id="testedBy" class="select2 form-control isRequired" title="Please choose approved by">
+															<select name="testedBy" id="testedBy" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select approved by"); ?>">
 																<?= $general->generateSelectOptions($userInfo, $vlQueryInfo['tested_by'], '-- Select --'); ?>
 															</select>
 														</div>
@@ -825,7 +825,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="approvedBy">Approved By
 															<span class="mandatory review-approve-span" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span></label>
 														<div class="col-lg-7">
-															<select name="approvedBy" id="approvedBy" class="form-control labSection isRequired" title="Please choose approved by">
+															<select name="approvedBy" id="approvedBy" class="form-control labSection isRequired" title="<?= _htmlTranslate("Select approved by"); ?>">
 																<?= $general->generateSelectOptions($userInfo, $vlQueryInfo['result_approved_by'], '-- Select --'); ?>
 															</select>
 														</div>
@@ -845,7 +845,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 														<label class="col-lg-5 control-label" for="resultDispatchedOn">Date
 															Results Dispatched </label>
 														<div class="col-lg-7">
-															<input type="text" class="form-control labSection isRequired" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatched Date" title="Please select result dispatched date" value="<?= _escapeRequestValue($vlQueryInfo['result_dispatched_datetime']); ?>" />
+															<input type="text" class="form-control labSection isRequired" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatched Date" title="<?= _htmlTranslate("Select result dispatched date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_dispatched_datetime']); ?>" />
 														</div>
 													</div>
 													<div class="col-md-6">
@@ -858,7 +858,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 													<div class="col-md-6 reasonForResultChanges" style="display:none;">
 														<label class="col-lg-6 control-label" for="reasonForResultChanges">Reason For Changes in Result<span class="mandatory">*</span> </label>
 														<div class="col-lg-6">
-															<textarea class="form-control" name="reasonForResultChanges" id="reasonForResultChanges" placeholder="Enter Reason For Result Changes" title="Please enter reason for result changes" style="width:100%;"></textarea>
+															<textarea class="form-control" name="reasonForResultChanges" id="reasonForResultChanges" placeholder="Enter Reason For Result Changes" title="<?= _htmlTranslate("Enter reason for result changes"); ?>" style="width:100%;"></textarea>
 														</div>
 													</div>
 												</div>

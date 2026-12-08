@@ -66,7 +66,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
                   <td><strong><?= _translate("Role"); ?>&nbsp;:</strong></td>
                   <td>
                     <select class="form-control select2-element" id="role" name="role"
-                      title="<?php echo _translate('Select Role'); ?>">
+                      title="<?php echo _htmlTranslate('Select Role'); ?>">
                       <option value=""><?php echo _translate("-- Select --"); ?></option>
                       <?php foreach ($roles as $role) { ?>
                         <option value="<?= _escapeRequestValue($role['role_id']); ?>" <?= (int) $role['role_id'] === $preselectedRole ? 'selected' : ''; ?>><?php echo $role['role_name'] . ($role['status'] === 'active' ? '' : ' (' . _translate("Inactive") . ')'); ?></option>

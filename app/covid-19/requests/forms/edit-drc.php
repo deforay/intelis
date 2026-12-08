@@ -225,7 +225,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td><label for="labId">LAB ID <span class="mandatory">*</span></label> </td>
                                         <td>
                                             <select name="labId" id="labId" class="form-control isRequired"
-                                                title="Please select Testing Lab name" style="width:100%;">
+                                                title="<?= _htmlTranslate("Select Testing Lab name"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($testingLabs, $covid19Info['lab_id'], '-- Sélectionner --'); ?>
                                             </select>
                                         </td>
@@ -236,7 +236,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <h3 class="box-title">INFORMATION PATIENT</h3>&nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class=""
                                         placeholder="Code du patient"
-                                        title="<?= _translate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
+                                        title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm" onclick="showPatientList();"><em
                                             class="fa-solid fa-magnifying-glass"></em>Search</a><span
@@ -377,7 +377,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td colspan="2">
                                             <label class="radio-inline" style="margin-left:0;">
                                                 <input type="radio" class="" id="reason1" name="reasonForCovid19Test"
-                                                    value="1" title="Please check response"
+                                                    value="1" title="<?= _htmlTranslate("Select the response"); ?>"
                                                     onchange="checkSubReason(this,'Cas_suspect_de_COVID_19');" <?php echo (isset($covid19SelectedReasonsDetailsForTesting['reasons_id']) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                                 <strong>Cas suspect de COVID-19</strong>
                                             </label>
@@ -391,7 +391,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="suspect1"
                                                     name="reasonDetails[]"
                                                     value="Fièvre d'accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d'urgence, la consultation externe, ou l'hôpital) ET(cochez une ou deux des cases suivantes)"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Fièvre d'accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d'urgence, la consultation externe, ou l'hôpital) ET(cochez une ou deux des cases suivantes)", $reasonDetails)) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Fièvre d'accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d'urgence, la consultation externe, ou l'hôpital) ET(cochez une ou deux des cases suivantes)", $reasonDetails)) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="suspect1"
                                                 style="padding-left:17px !important;margin-left:0;">Fièvre d'accès
@@ -408,7 +408,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     <label class="radio-inline" style="width:4%;margin-left:0;">
                                                         <input type="checkbox" class="checkbox" id="suspect2"
                                                             name="reasonDetails[]" value="Toux"
-                                                            title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Toux", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                            title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Toux", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                                     </label>
                                                     <label class="radio-inline" for="suspect2"
                                                         style="padding-left:17px !important;margin-left:0;">Toux</label>
@@ -417,7 +417,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     <label class="radio-inline" style="width:4%;margin-left:0;">
                                                         <input type="checkbox" class="checkbox" id="suspect3"
                                                             name="reasonDetails[]" value="Rhume"
-                                                            title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Rhume", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                            title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Rhume", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                                     </label>
                                                     <label class="radio-inline" for="suspect3"
                                                         style="padding-left:17px !important;margin-left:0;">Rhume</label>
@@ -426,7 +426,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     <label class="radio-inline" style="width:4%;margin-left:0;">
                                                         <input type="checkbox" class="checkbox" id="suspect4"
                                                             name="reasonDetails[]" value="Mal de gorge"
-                                                            title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Mal de gorge", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                            title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Mal de gorge", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                                     </label>
                                                     <label class="radio-inline" for="suspect4"
                                                         style="padding-left:17px !important;margin-left:0;">Mal de
@@ -436,7 +436,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     <label class="radio-inline" style="width:4%;margin-left:0;">
                                                         <input type="checkbox" class="checkbox" id="suspect5"
                                                             name="reasonDetails[]" value="Difficulté respiratoire"
-                                                            title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Difficulté respiratoire", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                            title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Difficulté respiratoire", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                                     </label>
                                                     <label class="radio-inline" for="suspect5"
                                                         style="padding-left:17px !important;margin-left:0;">Difficulté
@@ -452,7 +452,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="suspect6"
                                                     name="reasonDetails[]"
                                                     value="Notion de séjour ou voyage dans les zones a épidémie a COVID-19 dans les 14 jours précédant les symptômes ci-dessous."
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Notion de séjour ou voyage dans les zones a épidémie a COVID-19 dans les 14 jours précédant les symptômes ci-dessous.", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Notion de séjour ou voyage dans les zones a épidémie a COVID-19 dans les 14 jours précédant les symptômes ci-dessous.", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="suspect6"
                                                 style="padding-left:17px !important;margin-left:0;">Notion de séjour ou
@@ -474,7 +474,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="suspect7"
                                                     name="reasonDetails[]"
                                                     value="IRA d'intensité variable (simple a sévère) ayant été en contact étroite avec cas probable ou un cas confirmé de la maladie a COVID-19"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("IRA d'intensité variable (simple a sévère) ayant été en contact étroite avec cas probable ou un cas confirmé de la maladie a COVID-19", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("IRA d'intensité variable (simple a sévère) ayant été en contact étroite avec cas probable ou un cas confirmé de la maladie a COVID-19", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 1) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="suspect7"
                                                 style="padding-left:17px !important;margin-left:0;">IRA d'intensité
@@ -487,7 +487,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td colspan="2">
                                             <label class="radio-inline" style="margin-left:0;">
                                                 <input type="radio" id="reason2" name="reasonForCovid19Test" value="2"
-                                                    title="Please check response"
+                                                    title="<?= _htmlTranslate("Select the response"); ?>"
                                                     onchange="checkSubReason(this,'Cas_probable_de_COVID_19');" <?php echo (isset($covid19SelectedReasonsDetailsForTesting['reasons_id']) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
                                                 <strong>Cas probable de COVID-19</strong>
                                             </label>
@@ -501,7 +501,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="probable1"
                                                     name="reasonDetails[]"
                                                     value="Tout cas suspects dont le résultat de laboratoire pour le diagnostic de COVID-19 n'est pas concluant (indéterminé)"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Tout cas suspects dont le résultat de laboratoire pour le diagnostic de COVID-19 n'est pas concluant (indéterminé)", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Tout cas suspects dont le résultat de laboratoire pour le diagnostic de COVID-19 n'est pas concluant (indéterminé)", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="probable1"
                                                 style="padding-left:17px !important;margin-left:0;">Tout cas suspects
@@ -523,7 +523,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="probable2"
                                                     name="reasonDetails[]"
                                                     value="Tout décès dans un tableau d'IRA pour lequel il n'a pas été possible d'obtenir des échantillons biologiques pour confirmation au laboratoire mais dont les investigations ont révélé un lien épidémiologique avec un cas confirmé ou probable"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Tout décès dans un tableau d'IRA pour lequel il n'a pas été possible d'obtenir des échantillons biologiques pour confirmation au laboratoire mais dont les investigations ont révélé un lien épidémiologique avec un cas confirmé ou probable", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Tout décès dans un tableau d'IRA pour lequel il n'a pas été possible d'obtenir des échantillons biologiques pour confirmation au laboratoire mais dont les investigations ont révélé un lien épidémiologique avec un cas confirmé ou probable", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="probable2"
                                                 style="padding-left:17px !important;margin-left:0;">Tout décès dans un
@@ -547,7 +547,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="probable4"
                                                     name="reasonDetails[]"
                                                     value="Une notion de séjour ou voyage dans les 14 jours précédant le décès dans les zones a épidémie de la maladie a COVID-19"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Notion de séjour ou voyage dans les 14 jours précédant le décès dans les zones a épidémie de la maladie a COVID-19", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Notion de séjour ou voyage dans les 14 jours précédant le décès dans les zones a épidémie de la maladie a COVID-19", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 2) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="probable4"
                                                 style="padding-left:17px !important;margin-left:0;">Une notion de séjour
@@ -560,7 +560,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td colspan="2">
                                             <label class="radio-inline" style="margin-left:0;">
                                                 <input type="radio" id="reason3" name="reasonForCovid19Test" value="3"
-                                                    title="Please check response"
+                                                    title="<?= _htmlTranslate("Select the response"); ?>"
                                                     onchange="checkSubReason(this,'Cas_confirme_de_COVID_19');" <?php echo (isset($covid19SelectedReasonsDetailsForTesting['reasons_id']) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 3) ? "checked" : ""; ?>>
                                                 <strong>Cas confirme de covid-19</strong>
                                             </label>
@@ -574,7 +574,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="confirme1"
                                                     name="reasonDetails[]"
                                                     value="Toute personne avec une confirmation en laboratoire de l'infection au COVID-19, quelles que soient les signes et symptômes cliniques"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Toute personne avec une confirmation en laboratoire de l'infection au COVID-19, quelles que soient les signes et symptômes cliniques", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 3) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Toute personne avec une confirmation en laboratoire de l'infection au COVID-19, quelles que soient les signes et symptômes cliniques", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 3) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="confirme1"
                                                 style="padding-left:17px !important;margin-left:0;">Toute personne avec
@@ -587,7 +587,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <td colspan="2">
                                             <label class="radio-inline" style="margin-left:0;">
                                                 <input type="radio" id="reason4" name="reasonForCovid19Test" value="4"
-                                                    title="Please check response"
+                                                    title="<?= _htmlTranslate("Select the response"); ?>"
                                                     onchange="checkSubReason(this,'Non_cas_contact_de_COVID_19');" <?php echo (isset($covid19SelectedReasonsDetailsForTesting['reasons_id']) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 4) ? "checked" : ""; ?>>
                                                 <strong>Non cas contact de COVID-19</strong>
                                             </label>
@@ -601,7 +601,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="checkbox" class="checkbox" id="contact1"
                                                     name="reasonDetails[]"
                                                     value="Tout cas suspects avec deux résultats de laboratoire négatifs au COVID-19 a au moins 48 heures d'intervalle"
-                                                    title="Please check response" <?php echo (is_array($reasonDetails) && in_array("Tout cas suspects avec deux résultats de laboratoire négatifs au COVID-19 a au moins 48 heures d'intervalle", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 4) ? "checked" : ""; ?>>
+                                                    title="<?= _htmlTranslate("Select the response"); ?>" <?php echo (is_array($reasonDetails) && in_array("Tout cas suspects avec deux résultats de laboratoire négatifs au COVID-19 a au moins 48 heures d'intervalle", $reasonDetails) && $covid19SelectedReasonsDetailsForTesting['reasons_id'] == 4) ? "checked" : ""; ?>>
                                             </label>
                                             <label class="radio-inline" for="contact1"
                                                 style="padding-left:17px !important;margin-left:0;">Tout cas suspects
@@ -1072,7 +1072,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             <th scope="row"><?= _translate("Is Sample Rejected?"); ?></th>
                                             <td>
                                                 <select class="form-control result-focus" name="isSampleRejected"
-                                                    id="isSampleRejected" title="<?= _translate("Is Sample Rejected?"); ?>">
+                                                    id="isSampleRejected" title="<?= _htmlTranslate("Is Sample Rejected?"); ?>">
                                                     <option value=''><?= _translate("-- Select --"); ?></option>
                                                     <option value="yes" <?php echo ($covid19Info['is_sample_rejected'] == 'yes') ? "selected='selected'" : ""; ?>> Oui </option>
                                                     <option value="no" <?php echo ($covid19Info['is_sample_rejected'] == 'no') ? "selected='selected'" : ""; ?>> Non </option>
@@ -1135,7 +1135,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                                             onchange="changeDRCTestName(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                             class="form-control test-name-table-input"
                                                                             id="testName<?= ($indexKey + 1); ?>" name="testName[]"
-                                                                            title="<?= sprintf(_translate("Enter the test name for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>">
                                                                             <option value=''><?= _translate("-- Select --"); ?>
                                                                             </option>
                                                                             <option value="PCR/RT-PCR" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'PCR/RT-PCR') ? "selected='selected'" : ""; ?>>PCR/RT-PCR</option>
@@ -1158,23 +1158,23 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                                             name="testNameOther[]"
                                                                             id="testNameOther<?= ($indexKey + 1); ?>"
                                                                             class="form-control testInputOther<?= ($indexKey + 1); ?>"
-                                                                            title="<?= sprintf(_translate("Enter the test name for row %d"), $indexKey + 1); ?>"
+                                                                            title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>"
                                                                             placeholder="<?= sprintf(_translate("Enter the name of the test %d"), $indexKey + 1); ?>"
                                                                             style="display: <?php echo $show; ?>;margin-top: 10px;" />
                                                                     </td>
-                                                                    <!-- <td><input type="text" value="<?= _escapeRequestValue($rows['test_name']); ?>" name="testName[]" id="testName<?= ($indexKey + 1); ?>" class="form-control test-name-table-input" placeholder="Nom du test" title="<?= sprintf(_translate("Enter the test name for row %d"), $indexKey + 1); ?>" /></td> -->
+                                                                    <!-- <td><input type="text" value="<?= _escapeRequestValue($rows['test_name']); ?>" name="testName[]" id="testName<?= ($indexKey + 1); ?>" class="form-control test-name-table-input" placeholder="Nom du test" title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>" /></td> -->
                                                                     <td><input type="text"
                                                                             value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime"
                                                                             placeholder="Testé sur"
-                                                                            title="<?= sprintf(_translate("Select the test date for row %d"), $indexKey + 1); ?>" />
+                                                                            title="<?= sprintf(_htmlTranslate("Select the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td><select
                                                                             class="form-control test-result test-name-table-input result-focus"
                                                                             name="testResult[]"
                                                                             id="testResult<?= ($indexKey + 1); ?>"
-                                                                            title="<?= sprintf(_translate("Select the result for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_htmlTranslate("Select the result for row %d"), $indexKey + 1); ?>">
                                                                             <option value=''><?= _translate("-- Select --"); ?>
                                                                             </option>
                                                                             <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
@@ -1300,11 +1300,11 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                     value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
                                                     class="dateTime disabled-field form-control" placeholder="Revu par"
-                                                    title="Please enter the Revu par" /></td>
+                                                    title="<?= _htmlTranslate("Enter who reviewed the result"); ?>" /></td>
                                             <th scope="row">Revu par</th>
                                             <td>
                                                 <select name="reviewedBy" id="reviewedBy" class="select2 form-control"
-                                                    title="Please choose Revu par" style="width: 100%;">
+                                                    title="<?= _htmlTranslate("Select who reviewed the result"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['result_reviewed_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -1323,7 +1323,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             <th scope="row">Approuvé par</th>
                                             <td>
                                                 <select name="approvedBy" id="approvedBy" class="select2 form-control"
-                                                    title="Please choose Approuvé par" style="width: 100%;">
+                                                    title="<?= _htmlTranslate("Select who approved the result"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['result_approved_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -1334,7 +1334,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                 <input type="text" name="approvedOn" id="approvedOn"
                                                     value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['result_approved_datetime'])); ?>"
                                                     class="dateTime disabled-field form-control" placeholder="Approuvé le"
-                                                    title="Please enter the Approuvé le" />
+                                                    title="<?= _htmlTranslate("Enter the approval date"); ?>" />
                                             </td>
                                             <th scope="row"></th>
                                             <td></td>
@@ -1403,7 +1403,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="facilityName"
                                             name="facilityName" placeholder="Facility Name"
-                                            title="Please enter facility name"
+                                            title="<?= _htmlTranslate("Enter facility name"); ?>"
                                             onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
@@ -1413,7 +1413,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <label for="facilityCode" class="col-lg-4 control-label">Facility Code</label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control" id="facilityCode" name="facilityCode"
-                                            placeholder="Facility Code" title="Please enter facility code"
+                                            placeholder="Facility Code" title="<?= _htmlTranslate("Enter facility code"); ?>"
                                             onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
@@ -1428,7 +1428,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <input type="text" class="form-control" id="otherId" name="otherId"
                                             placeholder="Other ID" />
                                         <input type="hidden" class="form-control isRequired" id="facilityType"
-                                            name="facilityType" value="1" title="Please select facility type" />
+                                            name="facilityType" value="1" title="<?= _htmlTranslate("Select facility type"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1473,12 +1473,12 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select name="state" id="state" class="form-control isRequired"
-                                            title="Please choose province/state">
+                                            title="<?= _htmlTranslate("Select province/state"); ?>">
                                             <?= $general->generateSelectOptions($geoLocationParentArray, null, '-- Select --'); ?>
                                             <option value="other">Other</option>
                                         </select>
                                         <input type="text" class="form-control" name="provinceNew" id="provinceNew"
-                                            placeholder="Enter Province/State" title="Please enter province/state"
+                                            placeholder="Enter Province/State" title="<?= _htmlTranslate("Enter province/state"); ?>"
                                             style="margin-top:4px;display:none;" />
                                     </div>
                                 </div>
@@ -1501,7 +1501,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         Applicable)</label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control" id="hubName" name="hubName"
-                                            placeholder="Hub Name" title="Please enter hub name" />
+                                            placeholder="Hub Name" title="<?= _htmlTranslate("Enter hub name"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1511,7 +1511,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select name="district" id="districtFacility" class="form-control isRequired"
-                                            title="Please choose District/County">
+                                            title="<?= _htmlTranslate("Select District/County"); ?>">
                                             <option value="">-- Select --</option>
                                             <option value="other">Other</option>
                                         </select>
@@ -1547,7 +1547,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <label for="latitude" class="col-lg-4 control-label">Latitude</label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control forceNumeric" id="latitude"
-                                            name="latitude" placeholder="Latitude" title="Please enter latitude" />
+                                            name="latitude" placeholder="Latitude" title="<?= _htmlTranslate("Enter latitude"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1556,7 +1556,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <label for="longitude" class="col-lg-4 control-label">Longitude</label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control forceNumeric" id="longitude"
-                                            name="longitude" placeholder="Longitude" title="Please enter longitude" />
+                                            name="longitude" placeholder="Longitude" title="<?= _htmlTranslate("Enter longitude"); ?>" />
                                         <input type="hidden" name="reqForm" id="reqForm" value="1" />
                                         <input type="hidden" name="headerText" id="headerText" />
                                         <input type="hidden" name="testType[]" id="testType" value="covid19" />
@@ -2010,7 +2010,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         let rowString = `<tr>
                     <td class="text-center">${tableRowId}</td>
                     <td>
-                    <select onchange="otherCovidTestName(this.value,${tableRowId})" class="form-control test-name-table-input" id="testName${tableRowId}" name="testName[]" title="Please enter the name of the Testkit (or) Test Method used">
+                    <select onchange="otherCovidTestName(this.value,${tableRowId})" class="form-control test-name-table-input" id="testName${tableRowId}" name="testName[]" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>">
                     <option value=''><?= _jsTranslate("-- Select --"); ?></option>
                     <option value="PCR/RT-PCR">PCR/RT-PCR</option>
                     <option value="RdRp-SARS Cov-2">RdRp-SARS Cov-2</option>
@@ -2018,11 +2018,11 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                     <option value="Rapid Antigen Test">Rapid Antigen Test</option>
                     <option value="other">Others</option>
                 </select>
-                <input type="text" name="testNameOther[]" id="testNameOther${tableRowId}" class="form-control testInputOther' + tableRowId + '" title="Please enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                <input type="text" name="testNameOther[]" id="testNameOther${tableRowId}" class="form-control testInputOther' + tableRowId + '" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
             </td>
-            <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ${tableRowId}" /></td>
+            <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="<?= _jsTranslate("Enter the test date for row"); ?> ${tableRowId}" /></td>
             <td>
-                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="Please select the result"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Sélectionner --')); ?></select>
+                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="<?= _jsTranslate("Select the result"); ?>"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Sélectionner --')); ?></select>
             </td>
             <td style="vertical-align:middle;text-align: center;">
                 <a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="addTestRow(this);"><em class="fa-solid fa-plus"></em></a>&nbsp;

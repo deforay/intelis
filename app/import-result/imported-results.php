@@ -421,7 +421,7 @@ foreach ($rejectionTypeResult as $type) {
 		<h3 style="color:red;">
 			<?= _translate("Choose Rejection Reason"); ?>
 		</h3>
-		<select name="rejectionReason" id="rejectionReason" class="form-control" title="Please choose reason"
+		<select name="rejectionReason" id="rejectionReason" class="form-control" title="<?= _htmlTranslate("Select reason"); ?>"
 			onchange="updateRejectionReasonStatus(this);">
 			<?php echo $rejectionReason; ?>
 		</select>
@@ -532,7 +532,7 @@ foreach ($rejectionTypeResult as $type) {
 										<?= _translate("Tested By"); ?><span class="mandatory">*</span>&nbsp;
 									</strong>
 									<select name="testedBy" id="testedBy" class="select2 form-control"
-										title="Please choose tested by" style="width: 100%;">
+										title="<?= _htmlTranslate("Select tested by"); ?>" style="width: 100%;">
 										<option value="">-- Select --</option>
 										<?php
 										foreach ($userResult as $uName) {
@@ -548,9 +548,9 @@ foreach ($rejectionTypeResult as $type) {
 									<strong>
 										<?= _translate("Reviewed By"); ?><span class="mandatory">*</span>&nbsp;
 									</strong>
-									<!--<input type="text" name="reviewedBy" id="reviewedBy" class="form-control" title="Please enter Reviewed By" placeholder ="Reviewed By"/>-->
+									<!--<input type="text" name="reviewedBy" id="reviewedBy" class="form-control" title="<?= _htmlTranslate("Enter who reviewed the result"); ?>" placeholder ="Reviewed By"/>-->
 									<select name="reviewedBy" id="reviewedBy" class="form-control"
-										title="Please choose reviewed by" style="width: 100%;">
+										title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
 										<option value="">-- Select --</option>
 										<?php
 										foreach ($userResult as $uName) {
@@ -567,9 +567,9 @@ foreach ($rejectionTypeResult as $type) {
 									<strong>
 										<?= _translate("Approved By"); ?><span class="mandatory">*</span>&nbsp;
 									</strong>
-									<!--<input type="text" name="approvedBy" id="approvedBy" class="form-control" title="Please enter Approved By" placeholder ="Approved By"/>-->
+									<!--<input type="text" name="approvedBy" id="approvedBy" class="form-control" title="<?= _htmlTranslate("Enter who approved the result"); ?>" placeholder ="Approved By"/>-->
 									<select name="approvedBy" id="approvedBy" class="form-control"
-										title="Please choose approved by" style="width: 100%;">
+										title="<?= _htmlTranslate("Select approved by"); ?>" style="width: 100%;">
 										<option value="">-- Select --</option>
 										<?php
 										foreach ($userResult as $uName) {

@@ -114,14 +114,14 @@ $patientProvince = $patientProvinceInfo[0];
                                                 <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                     placeholder="Sample ID"
-                                                    title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
+                                                    title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
                                         <?php } ?>
                                         <td><label for="sourceOfAlertPOE">Source of Alert / POE</label></td>
                                         <td>
                                             <select class="form-control select2" name="sourceOfAlertPOE"
-                                                id="sourceOfAlertPOE" title="Please choose source of Alert / POE"
+                                                id="sourceOfAlertPOE" title="<?= _htmlTranslate("Select source of Alert / POE"); ?>"
                                                 style="width:100%;">
                                                 <option value=""> -- Select -- </option>
                                                 <option value="hotline" <?php echo (isset($covid19Info['source_of_alert']) && $covid19Info['source_of_alert'] == 'hotline') ? "selected='selected'" : ""; ?>>Hotline</option>
@@ -147,7 +147,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 value="<?= _escapeRequestValue($covid19Info['source_of_alert_other']); ?>"
                                                 class="form-control" name="alertPoeOthers" id="alertPoeOthers"
                                                 placeholder="Source of Alert / POE Others"
-                                                title="Please choose source of Alert / POE" style="width:100%;">
+                                                title="<?= _htmlTranslate("Select source of Alert / POE"); ?>" style="width:100%;">
                                         </td>
                                     </tr>
                                     <tr>
@@ -155,7 +155,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 class="mandatory">*</span></td>
                                         <td>
                                             <select class="form-control select2 isRequired" name="province"
-                                                id="province" title="Please choose State"
+                                                id="province" title="<?= _htmlTranslate("Select State"); ?>"
                                                 onchange="getfacilityDetails(this);" style="width:100%;">
                                                 <?php echo $province; ?>
                                             </select>
@@ -164,7 +164,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 class="mandatory">*</span></td>
                                         <td>
                                             <select class="form-control select2 isRequired" name="district"
-                                                id="district" title="Please choose district" style="width:100%;"
+                                                id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;"
                                                 onchange="getfacilityDistrictwise(this);">
                                                 <option value=""> -- Select -- </option>
                                             </select>
@@ -173,7 +173,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 class="mandatory">*</span></td>
                                         <td>
                                             <select class="form-control select2 isRequired " name="facilityId"
-                                                id="facilityId" title="Please choose facility" style="width:100%;"
+                                                id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;"
                                                 onchange="getfacilityProvinceDetails(this);">
                                                 <?php echo $facility; ?>
                                             </select>
@@ -186,7 +186,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                         class="mandatory">*</span></label> </td>
                                             <td>
                                                 <select name="labId" id="labId" class="form-control select2 isRequired"
-                                                    title="Please select Testing Testing Laboratory" style="width:100%;">
+                                                    title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
                                                     <?= $general->generateSelectOptions($testingLabs, $covid19Info['lab_id'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -224,7 +224,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control patientId" id="patientId"
-                                                name="patientId" placeholder="Identification" title="Please enter ID"
+                                                name="patientId" placeholder="Identification" title="<?= _htmlTranslate("Enter ID"); ?>"
                                                 style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label
@@ -232,7 +232,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important"><input type="text" class="form-control"
                                                 id="externalSampleCode" name="externalSampleCode"
-                                                placeholder="DHIS2 Case ID" title="Please enter DHIS2 Case ID"
+                                                placeholder="DHIS2 Case ID" title="<?= _htmlTranslate("Enter DHIS2 Case ID"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['external_sample_code']); ?>" /></td>
                                     </tr>
@@ -242,14 +242,14 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired" id="firstName"
                                                 name="firstName" placeholder="First Name"
-                                                title="Please enter Case first name" style="width:100%;"
+                                                title="<?= _htmlTranslate("Enter Case first name"); ?>" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="lastName">Last name
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="lastName" name="lastName"
-                                                placeholder="Last name" title="Please enter Case last name"
+                                                placeholder="Last name" title="<?= _htmlTranslate("Enter Case last name"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                         </td>
@@ -258,7 +258,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row"><label for="dob">Date of Birth </label></th>
                                         <td>
                                             <input type="text" class="form-control date" id="dob" name="dob"
-                                                placeholder="Date of Birth" title="Please enter Date of birth"
+                                                placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
                                                 style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
                                         </td>
@@ -299,7 +299,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Case Region</th>
                                         <td>
                                             <select class="form-control select2" name="patientProvince"
-                                                id="patientProvince" title="Please Case State"
+                                                id="patientProvince" title="<?= _htmlTranslate("Select the case state"); ?>"
                                                 onchange="getPatientDistrictDetails(this.value);" style="width:100%;">
                                                 <?= $general->generateSelectOptions($provinceInfo, $patientProvince, '-- Select --'); ?>
                                             </select>
@@ -309,14 +309,14 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">District</th>
                                         <td>
                                             <select class="form-control select2" name="patientDistrict"
-                                                id="patientDistrict" title="Please Case district" style="width:100%;">
+                                                id="patientDistrict" title="<?= _htmlTranslate("Select the case district"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($provinceInfo, $patientProvince, '-- Select --'); ?>
                                             </select>
                                         </td>
                                         <th scope="row">Chiefdom</th>
                                         <td><input class="form-control" id="patientZone"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_zone']); ?>" name="patientZone"
-                                                placeholder="Case Chiefdom" title="Please enter the Case Chiefdom"
+                                                placeholder="Case Chiefdom" title="<?= _htmlTranslate("Enter the case chiefdom"); ?>"
                                                 style="width:100%;"></td>
 
                                     </tr>
@@ -325,11 +325,11 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td><input class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_city']); ?>" id="patientCity"
                                                 name="patientCity" placeholder="Case Village"
-                                                title="Please enter the Case Village" style="width:100%;"></td>
+                                                title="<?= _htmlTranslate("Enter the case village"); ?>" style="width:100%;"></td>
                                         <th scope="row">Nationality</th>
                                         <td>
                                             <select name="patientNationality" id="patientNationality"
-                                                class="form-control" title="Please choose nationality"
+                                                class="form-control" title="<?= _htmlTranslate("Select nationality"); ?>"
                                                 style="width:100%">
                                                 <?= $general->generateSelectOptions($nationalityList, $covid19Info['patient_nationality'], '-- Select --'); ?>
                                             </select>
@@ -340,12 +340,12 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td><input class="form-control" id="patientPassportNumber"
                                                 name="patientPassportNumber"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_passport_number']); ?>"
-                                                placeholder="Passport Number" title="Please enter Passport Number"
+                                                placeholder="Passport Number" title="<?= _htmlTranslate("Enter Passport Number"); ?>"
                                                 style="width:100%;"></td>
                                         <th scope="row"><label for="vaccinationStatus">Vaccination Status </label></th>
                                         <td>
                                             <select class="form-control" name="vaccinationStatus" id="vaccinationStatus"
-                                                title="Please select the Status of Vaccination"
+                                                title="<?= _htmlTranslate("Select the vaccination status"); ?>"
                                                 onchange="vaccinationInfoShow();">
                                                 <option value=''> -- Select -- </option>
                                                 <option value='yes' <?php echo ($covid19Info['vaccination_status'] == 'yes') ? "selected='selected'" : ""; ?>> Yes </option>
@@ -357,7 +357,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row"><label for="vaccinationDosage">Vaccination Dosage</label></th>
                                         <td>
                                             <select class="form-control" name="vaccinationDosage" id="vaccinationDosage"
-                                                title="Please select the Dosage of Vaccination">
+                                                title="<?= _htmlTranslate("Select the vaccination dose"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <option value='first' <?php echo ($covid19Info['vaccination_dosage'] == 'first') ? "selected='selected'" : ""; ?>> First </option>
                                                 <option value='second' <?php echo ($covid19Info['vaccination_dosage'] == 'second') ? "selected='selected'" : ""; ?>> Second </option>
@@ -366,7 +366,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row"><label for="vaccinationType">Vaccination Type </label></th>
                                         <td>
                                             <select class="form-control" name="vaccinationType" id="vaccinationType"
-                                                title="Please select the Type of Vaccination"
+                                                title="<?= _htmlTranslate("Select the type of vaccination"); ?>"
                                                 onchange="addNewVaccinationType();">
                                                 <option value=''> -- Select -- </option>
                                                 <option value='johnson & johnson' <?php echo ($covid19Info['vaccination_type'] == 'johnson & johnson') ? "selected='selected'" : ""; ?>> JOHNSON & JOHNSON </option>
@@ -379,7 +379,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 name="vaccinationTypeOther" id="vaccinationTypeOther"
                                                 value="<?= _escapeRequestValue($covid19Info['vaccination_type_other']); ?>"
                                                 placeholder="Enter Type of Vaccination"
-                                                title="Please enter Type of Vaccination"
+                                                title="<?= _htmlTranslate("Enter the type of vaccination"); ?>"
                                                 style="margin-top:4px;display:none;" />
                                     </tr>
                                 </table>
@@ -405,7 +405,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Type of Test Request</th>
                                         <td>
                                             <select name="testTypeRequested" id="testTypeRequested" class="form-control"
-                                                title="Please choose type of test request" style="width:100%">
+                                                title="<?= _htmlTranslate("Select type of test request"); ?>" style="width:100%">
                                                 <option value="">-- Select --</option>
                                                 <option value="Real Time RT-PCR" <?php echo (isset($covid19Info['type_of_test_requested']) && $covid19Info['type_of_test_requested'] == 'Real Time RT-PCR') ? "selected='selected'" : ""; ?>>Real Time RT-PCR</option>
                                                 <option value="RDT-Antibody" <?php echo (isset($covid19Info['type_of_test_requested']) && $covid19Info['type_of_test_requested'] == 'RDT-Antibody') ? "selected='selected'" : ""; ?>>RDT-Antibody</option>
@@ -416,7 +416,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Reason for Test Request <span class="mandatory">*</span></th>
                                         <td>
                                             <select name="reasonForCovid19Test" id="reasonForCovid19Test"
-                                                class="form-control isRequired" title="Please choose specimen type"
+                                                class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>"
                                                 style="width:100%">
                                                 <option value="">-- Select --</option>
                                                 <?php echo $general->generateSelectOptions($covid19ReasonsForTesting, $covid19Info['reason_for_covid19_test']); ?>
@@ -447,7 +447,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Specimen Type <span class="mandatory">*</span></th>
                                         <td>
                                             <select name="specimenType" id="specimenType"
-                                                class="form-control isRequired" title="Please choose specimen type"
+                                                class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>"
                                                 style="width:100%">
                                                 <option value="">-- Select --</option>
                                                 <?php echo $general->generateSelectOptions($specimenTypeResult, $covid19Info['specimen_type']); ?>
@@ -492,14 +492,14 @@ $patientProvince = $patientProvinceInfo[0];
                                                 <input type="text" class="form-control" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
                                                     placeholder="<?= _translate("Enter date"); ?>"
-                                                    title="Please enter sample receipt date"
+                                                    title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                     onchange="" style="width:100%;" />
                                             </td>
                                             <td class="lab-show"><label for="labId">Testing Laboratory </label> </td>
                                             <td class="lab-show">
                                                 <select name="labId" id="labId" class="form-control"
-                                                    title="Please select Testing Testing Laboratory" style="width:100%;"
+                                                    title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;"
                                                     onchange="getTestingPoints();">
                                                     <?= $general->generateSelectOptions($testingLabs, $covid19Info['lab_id'], '-- Select --'); ?>
                                                 </select>
@@ -509,7 +509,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td><label for="specimenQuality">Specimen Quality</label></td>
                                             <td>
                                                 <select class="form-control" id="specimenQuality" name="specimenQuality"
-                                                    title="Please enter the specimen quality">
+                                                    title="<?= _htmlTranslate("Enter the specimen quality"); ?>">
                                                     <option value="">--Select--</option>
                                                     <option value="good" <?php echo (isset($covid19Info['sample_condition']) && $covid19Info['sample_condition'] == 'good') ? "selected='selected'" : ""; ?>>Good</option>
                                                     <option value="poor" <?php echo (isset($covid19Info['sample_condition']) && $covid19Info['sample_condition'] == 'poor') ? "selected='selected'" : ""; ?>>Poor</option>
@@ -518,7 +518,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <th scope="row"><label for="labTechnician">Lab Technician </label></th>
                                             <td>
                                                 <select name="labTechnician" id="labTechnician" class="form-control"
-                                                    title="Please select a Lab Technician" style="width:100%;">
+                                                    title="<?= _htmlTranslate("Select a Lab Technician"); ?>" style="width:100%;">
                                                     <option value="">--Select--</option>
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['lab_technician'], '-- Select --'); ?>
                                                 </select>
@@ -529,7 +529,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     for="">Testing Point </label></th>
                                             <td class="testingPointField" style="display:none;">
                                                 <select name="testingPoint" id="testingPoint" class="form-control"
-                                                    title="Please select a Testing Point" style="width:100%;">
+                                                    title="<?= _htmlTranslate("Select a Testing Point"); ?>" style="width:100%;">
                                                 </select>
                                             </td>
                                         </tr>
@@ -549,7 +549,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td class="show-rejection" style="display:none;">
                                                 <select class="form-control" name="sampleRejectionReason"
                                                     id="sampleRejectionReason"
-                                                    title="Please select the Reason for Rejection"
+                                                    title="<?= _htmlTranslate("Select the Reason for Rejection"); ?>"
                                                     onchange="checkRejectionReason();">
                                                     <option value="">-- Select --</option>
                                                     <?php foreach ($rejectionTypeResult as $type) { ?>
@@ -571,7 +571,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 </select>
                                                 <input type="text" class="form-control newRejectionReason"
                                                     name="newRejectionReason" id="newRejectionReason"
-                                                    placeholder="Rejection Reason" title="Please enter rejection reason"
+                                                    placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
                                                     style="width:100%;display:none;margin-top:2px;">
 
                                             </td>
@@ -579,7 +579,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <tr class="show-rejection" style="display:none;">
                                             <th class="labels">Recommended Corrective Action</th>
                                             <td><select name="correctiveAction" id="correctiveAction" class="form-control"
-                                                    title="Please choose Recommended corrective action">
+                                                    title="<?= _htmlTranslate("Select the recommended corrective action"); ?>">
                                                     <option value="">-- Select --</option>
                                                     <?php foreach ($correctiveActions as $action) { ?>
                                                         <option
@@ -595,7 +595,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
                                                     placeholder="Select Rejection Date"
-                                                    title="Please select the Rejection Date" /></td>
+                                                    title="<?= _htmlTranslate("Select the Rejection Date"); ?>" /></td>
 
                                         </tr>
                                         <tr>
@@ -639,7 +639,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             onchange="testMethodChanged(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                             class="form-control test-name-table-input"
                                                                             id="testName<?= ($indexKey + 1); ?>" name="testName[]"
-                                                                            title="Please enter the name of the Testkit (or) Test Method used">
+                                                                            title="<?= _htmlTranslate("Enter the name of the Testkit (or) Test Method used"); ?>">
                                                                             <option value="">--Select--</option>
                                                                             <option value="Real Time RT-PCR" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'Real Time RT-PCR') ? "selected='selected'" : ""; ?>>Real Time RT-PCR
                                                                             </option>
@@ -653,7 +653,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             name="testNameOther[]"
                                                                             id="testNameOther<?= ($indexKey + 1); ?>"
                                                                             class="form-control testNameOther<?= ($indexKey + 1); ?>"
-                                                                            title="Please enter the name of the Testkit (or) Test Method used"
+                                                                            title="<?= _htmlTranslate("Enter the name of the Testkit (or) Test Method used"); ?>"
                                                                             placeholder="Enter Test Method used"
                                                                             style="display: <?php echo $show; ?>;margin-top: 10px;" />
                                                                     </td>
@@ -662,13 +662,13 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input date"
                                                                             placeholder="Tested on"
-                                                                            title="<?= sprintf(_translate("Enter the test date for row %d"), $indexKey + 1); ?>" />
+                                                                            title="<?= sprintf(_htmlTranslate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td>
                                                                         <select name="testingPlatform[]"
                                                                             id="testingPlatform<?= ($indexKey + 1); ?>"
                                                                             class="form-control result-optional test-name-table-input"
-                                                                            title="<?= sprintf(_translate("Select the testing platform for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_htmlTranslate("Select the testing platform for row %d"), $indexKey + 1); ?>">
                                                                             <?php $display = "display:none;";
                                                                             if ((str_contains((string) $rows['test_name'], 'RDT'))) {
                                                                                 $display = "";
@@ -695,20 +695,20 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             name="lotNo[]" id="lotNo<?= ($indexKey + 1); ?>"
                                                                             class="form-control kit-fields<?= ($indexKey + 1); ?>"
                                                                             placeholder="Kit lot no"
-                                                                            title="Please enter the kit lot no. for row 1"
+                                                                            title="<?= _htmlTranslate("Enter the kit lot no. for row 1"); ?>"
                                                                             style="<?php echo $display; ?>" /></td>
                                                                     <td class="kitlabels" style="display: none;"><input type="text"
                                                                             value="<?php echo DateUtility::humanReadableDateFormat($rows['kit_expiry_date']); ?>"
                                                                             name="expDate[]" id="expDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control expDate kit-fields<?= ($indexKey + 1); ?>"
                                                                             placeholder="Expiry date"
-                                                                            title="Please enter the expiry date for row 1"
+                                                                            title="<?= _htmlTranslate("Enter the expiry date for row 1"); ?>"
                                                                             style="<?php echo $display; ?>" /></td>
                                                                     <td><select
                                                                             class="form-control test-result test-name-table-input result-focus"
                                                                             name="testResult[]"
                                                                             id="testResult<?= ($indexKey + 1); ?>"
-                                                                            title="<?= sprintf(_translate("Select the result for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_htmlTranslate("Select the result for row %d"), $indexKey + 1); ?>">
                                                                             <option value=''> -- Select -- </option>
                                                                             <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
                                                                                 <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>
@@ -755,7 +755,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <th scope="row">Reviewed By</th>
                                             <td>
                                                 <select name="reviewedBy" id="reviewedBy" class="select2 form-control"
-                                                    title="Please choose reviewed by" style="width: 100%;">
+                                                    title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['result_reviewed_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -764,13 +764,13 @@ $patientProvince = $patientProvinceInfo[0];
                                                     value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
                                                     class="dateTime disabled-field form-control" placeholder="Reviewed on"
-                                                    title="Please enter the Reviewed on" /></td>
+                                                    title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
                                         </tr>
                                         <tr>
                                             <th scope="row">Tested By</th>
                                             <td>
                                                 <select name="testedBy" id="testedBy" class="select2 form-control"
-                                                    title="Please choose approved by" style="width: 100%;">
+                                                    title="<?= _htmlTranslate("Select approved by"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['tested_by'], '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -779,7 +779,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td class="change-reason" style="display: none;"><textarea
                                                     name="reasonForChanging" id="reasonForChanging" class="form-control"
                                                     placeholder="Enter the reason for changing"
-                                                    title="Please enter the reason for changing"></textarea></td>
+                                                    title="<?= _htmlTranslate("Enter the reason for changing"); ?>"></textarea></td>
                                         </tr>
                                         <tr>
                                             <th scope="row">Is Result Authorized ?</th>
@@ -797,7 +797,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <th scope="row">Authorized By</th>
                                             <td>
                                                 <select name="authorizedBy" <?php echo $disabled; ?> id="authorizedBy"
-                                                    class="disabled-field form-control" title="Please choose authorized by"
+                                                    class="disabled-field form-control" title="<?= _htmlTranslate("Select authorized by"); ?>"
                                                     style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $covid19Info['authorized_by'], '-- Select --'); ?>
                                                 </select>
@@ -809,7 +809,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['authorized_on']); ?>"
                                                     name="authorizedOn" id="authorizedOn"
                                                     class="disabled-field form-control date" placeholder="Authorized on"
-                                                    title="Please select the Authorized On" /></td>
+                                                    title="<?= _htmlTranslate("Select the Authorized On"); ?>" /></td>
                                             <th scope="row"></th>
                                             <td></td>
                                         </tr>
@@ -1182,7 +1182,7 @@ $patientProvince = $patientProvinceInfo[0];
         let rowString = `<tr>
                     <td class="text-center">${testCounter}</td>
                     <td>
-                    <select onchange="testMethodChanged(this.value,${testCounter})" class="form-control test-name-table-input" id="testName${testCounter}" name="testName[]" title="Please enter the name of the Testkit (or) Test Method used">
+                    <select onchange="testMethodChanged(this.value,${testCounter})" class="form-control test-name-table-input" id="testName${testCounter}" name="testName[]" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>">
                     <option value="">-- Select --</option>
                     <option value="Real Time RT-PCR">Real Time RT-PCR</option>
                     <option value="RDT-Antibody">RDT-Antibody</option>
@@ -1191,14 +1191,14 @@ $patientProvince = $patientProvinceInfo[0];
                     <option value="ELISA">ELISA</option>
                     <option value="other">Others</option>
                 </select>
-                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
             </td>
-            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ${testCounter}" /></td>
-            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
-            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="Kit lot no" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
-            <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="Expiry date" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
+            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="<?= _jsTranslate("Enter the test date for row"); ?> ${testCounter}" /></td>
+            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="<?= _jsTranslate("Select the testing platform for row"); ?> ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
+            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="Kit lot no" title="<?= _jsTranslate("Enter the kit lot number for row"); ?> ${testCounter}" style="display:none;"/></td>
+            <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="Expiry date" title="<?= _jsTranslate("Enter the expiry date for row"); ?> ${testCounter}" style="display:none;"/></td>
             <td>
-                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="Please select the result"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Select --')); ?></select>
+                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="<?= _jsTranslate("Select the result"); ?>"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Select --')); ?></select>
             </td>
             <td style="vertical-align:middle;text-align: center;width:100px;">
                 <a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="addTestRow(this);"><em class="fa-solid fa-plus"></em></a>&nbsp;

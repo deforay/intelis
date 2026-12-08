@@ -848,7 +848,7 @@ $tiles = [
 							<table class="table fu-table" aria-label="<?= _translate("Facility upload review"); ?>">
 								<thead>
 									<tr>
-										<th scope="col" style="width:36px;"><input type="checkbox" id="tickAllRows" title="<?= _translate("Tick all shown rows that can be imported"); ?>" aria-label="<?= _translate("Tick all shown rows that can be imported"); ?>" /></th>
+										<th scope="col" style="width:36px;"><input type="checkbox" id="tickAllRows" title="<?= _htmlTranslate("Tick all shown rows that can be imported"); ?>" aria-label="<?= _translate("Tick all shown rows that can be imported"); ?>" /></th>
 										<th scope="col" style="width:50px;"><?= _translate("Row"); ?></th>
 										<th scope="col" style="width:110px;"><?= _translate("Result"); ?></th>
 										<th scope="col"><?= _translate("Facility"); ?></th>

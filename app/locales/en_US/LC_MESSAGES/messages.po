@@ -17068,3 +17068,952 @@ msgid ""
 "A test with the same name or short code already exists, so the import "
 "changed the name and short code. Review them before you save."
 msgstr ""
+
+msgid "Enter CD4 Result"
+msgstr ""
+
+msgid "Enter Exposed Infant Identification"
+msgstr ""
+
+msgid "Enter First name"
+msgstr ""
+
+msgid "Enter LabComments"
+msgstr ""
+
+msgid "Enter Last name"
+msgstr ""
+
+msgid "Enter Patient Code"
+msgstr ""
+
+msgid "Enter approved on"
+msgstr ""
+
+msgid "Enter art regimen"
+msgstr ""
+
+msgid "Enter current regimen initiated on"
+msgstr ""
+
+msgid "Enter email for hf"
+msgstr ""
+
+msgid "Enter how long has this patient been on treatment"
+msgstr ""
+
+msgid "Enter manifest code"
+msgstr ""
+
+msgid "Enter patient last name"
+msgstr ""
+
+msgid "Enter reason for result changes"
+msgstr ""
+
+msgid "Enter rejection reason"
+msgstr ""
+
+msgid "Enter the ART regimen"
+msgstr ""
+
+msgid "Enter the ART start date"
+msgstr ""
+
+msgid "Enter the CD4 count"
+msgstr ""
+
+msgid "Enter the CD4 date"
+msgstr ""
+
+msgid "Enter the CD4 focal person's name"
+msgstr ""
+
+msgid "Enter the CD4 focal person's phone number"
+msgstr ""
+
+msgid "Enter the CD4 percentage"
+msgstr ""
+
+msgid "Enter the CD4 result"
+msgstr ""
+
+msgid "Enter the CD4 result as a percentage"
+msgstr ""
+
+msgid "Enter the CD8 value"
+msgstr ""
+
+msgid "Enter the EID test result"
+msgstr ""
+
+msgid "Enter the EPID"
+msgstr ""
+
+msgid "Enter the HBV count"
+msgstr ""
+
+msgid "Enter the HCV count"
+msgstr ""
+
+msgid "Enter the HIV-1 result"
+msgstr ""
+
+msgid "Enter the HIV-1 test date"
+msgstr ""
+
+msgid "Enter the VL focal person's name"
+msgstr ""
+
+msgid "Enter the VL focal person's phone number"
+msgstr ""
+
+msgid "Enter the VL shipper's phone number"
+msgstr ""
+
+msgid "Enter the actual number"
+msgstr ""
+
+msgid "Enter the affiliated district hospital"
+msgstr ""
+
+msgid "Enter the age in months"
+msgstr ""
+
+msgid "Enter the age in years"
+msgstr ""
+
+msgid "Enter the airline"
+msgstr ""
+
+msgid "Enter the approval date"
+msgstr ""
+
+msgid "Enter the arrival date and time"
+msgstr ""
+
+msgid "Enter the case chiefdom"
+msgstr ""
+
+msgid "Enter the case village"
+msgstr ""
+
+msgid "Enter the child's code"
+msgstr ""
+
+msgid "Enter the child's name"
+msgstr ""
+
+msgid "Enter the city or village"
+msgstr ""
+
+msgid "Enter the clinic ID"
+msgstr ""
+
+msgid "Enter the clinician's email address"
+msgstr ""
+
+msgid "Enter the clinician's name"
+msgstr ""
+
+msgid "Enter the clinician's phone number"
+msgstr ""
+
+msgid "Enter the contact notes"
+msgstr ""
+
+msgid "Enter the country names"
+msgstr ""
+
+msgid "Enter the date of birth"
+msgstr ""
+
+msgid "Enter the date of the last viral load"
+msgstr ""
+
+msgid "Enter the date sent to the molecular biology lab"
+msgstr ""
+
+msgid "Enter the date the ART regimen changed"
+msgstr ""
+
+msgid "Enter the departure airport"
+msgstr ""
+
+msgid "Enter the district"
+msgstr ""
+
+msgid "Enter the email address"
+msgstr ""
+
+msgid "Enter the expected result"
+msgstr ""
+
+msgid "Enter the facility code"
+msgstr ""
+
+msgid "Enter the feedback"
+msgstr ""
+
+msgid "Enter the final interpretation"
+msgstr ""
+
+msgid "Enter the final result"
+msgstr ""
+
+msgid "Enter the follow-up"
+msgstr ""
+
+msgid "Enter the high value"
+msgstr ""
+
+msgid "Enter the indication for starting treatment"
+msgstr ""
+
+msgid "Enter the investigator's email address"
+msgstr ""
+
+msgid "Enter the investigator's name"
+msgstr ""
+
+msgid "Enter the investigator's phone number"
+msgstr ""
+
+msgid "Enter the lab technician's comments"
+msgstr ""
+
+msgid "Enter the lab technician's name"
+msgstr ""
+
+msgid "Enter the laboratory ID"
+msgstr ""
+
+msgid "Enter the last viral load result"
+msgstr ""
+
+msgid "Enter the log value"
+msgstr ""
+
+msgid "Enter the low value"
+msgstr ""
+
+msgid "Enter the month of treatment"
+msgstr ""
+
+msgid "Enter the mother's age"
+msgstr ""
+
+msgid "Enter the mother's code"
+msgstr ""
+
+msgid "Enter the mother's name"
+msgstr ""
+
+msgid "Enter the mother's surname"
+msgstr ""
+
+msgid "Enter the new ART regimen"
+msgstr ""
+
+msgid "Enter the other diagnosis"
+msgstr ""
+
+msgid "Enter the other referring unit"
+msgstr ""
+
+msgid "Enter the other risk factor"
+msgstr ""
+
+msgid "Enter the other sample type"
+msgstr ""
+
+msgid "Enter the other specimen type"
+msgstr ""
+
+msgid "Enter the overseas location"
+msgstr ""
+
+msgid "Enter the patient's MDR number"
+msgstr ""
+
+msgid "Enter the patient's address"
+msgstr ""
+
+msgid "Enter the patient's close contacts"
+msgstr ""
+
+msgid "Enter the patient's district"
+msgstr ""
+
+msgid "Enter the patient's district TB number"
+msgstr ""
+
+msgid "Enter the patient's first name"
+msgstr ""
+
+msgid "Enter the patient's last name"
+msgstr ""
+
+msgid "Enter the patient's occupation"
+msgstr ""
+
+msgid "Enter the patient's phone number"
+msgstr ""
+
+msgid "Enter the patient's province"
+msgstr ""
+
+msgid "Enter the patient's village"
+msgstr ""
+
+msgid "Enter the patient's weight"
+msgstr ""
+
+msgid "Enter the phone number"
+msgstr ""
+
+msgid "Enter the province or region"
+msgstr ""
+
+msgid "Enter the reason for changing the referral lab"
+msgstr ""
+
+msgid "Enter the reason for changing the result"
+msgstr ""
+
+msgid "Enter the reason for the ART regimen change"
+msgstr ""
+
+msgid "Enter the reason for the viral load request"
+msgstr ""
+
+msgid "Enter the reason for the visit"
+msgstr ""
+
+msgid "Enter the referral reason"
+msgstr ""
+
+msgid "Enter the region"
+msgstr ""
+
+msgid "Enter the rejection reason"
+msgstr ""
+
+msgid "Enter the request date"
+msgstr ""
+
+msgid "Enter the result"
+msgstr ""
+
+msgid "Enter the result code"
+msgstr ""
+
+msgid "Enter the result date"
+msgstr ""
+
+msgid "Enter the result interpretation"
+msgstr ""
+
+msgid "Enter the return date"
+msgstr ""
+
+msgid "Enter the review date"
+msgstr ""
+
+msgid "Enter the sample ID"
+msgstr ""
+
+msgid "Enter the sample collection date"
+msgstr ""
+
+msgid "Enter the sample received date"
+msgstr ""
+
+msgid "Enter the sample rejection date"
+msgstr ""
+
+msgid "Enter the sample test date"
+msgstr ""
+
+msgid "Enter the sample test date and time"
+msgstr ""
+
+msgid "Enter the seat number"
+msgstr ""
+
+msgid "Enter the shipper's name"
+msgstr ""
+
+msgid "Enter the sort order"
+msgstr ""
+
+msgid "Enter the storage duration"
+msgstr ""
+
+msgid "Enter the storage temperature"
+msgstr ""
+
+msgid "Enter the sub-test name for row"
+msgstr ""
+
+msgid "Enter the sub-test name for row 1"
+msgstr ""
+
+msgid "Enter the support partner"
+msgstr ""
+
+msgid "Enter the test date"
+msgstr ""
+
+msgid "Enter the test date for row 1"
+msgstr ""
+
+msgid "Enter the test name for row 1"
+msgstr ""
+
+msgid "Enter the test result"
+msgstr ""
+
+msgid "Enter the threshold value"
+msgstr ""
+
+msgid "Enter the training mode text"
+msgstr ""
+
+msgid "Enter the transit location"
+msgstr ""
+
+msgid "Enter the treatment period"
+msgstr ""
+
+msgid "Enter the type of vaccination"
+msgstr ""
+
+msgid "Enter the viral load number"
+msgstr ""
+
+msgid "Enter the viral load test date"
+msgstr ""
+
+msgid "Enter type of patient if others"
+msgstr ""
+
+msgid "Enter viral load in log"
+msgstr ""
+
+msgid "Enter viral load result in Log"
+msgstr ""
+
+msgid "Enter when the result was referred"
+msgstr ""
+
+msgid "Enter who approved the result"
+msgstr ""
+
+msgid "Enter who authorized the result"
+msgstr ""
+
+msgid "Enter who referred the result"
+msgstr ""
+
+msgid "Enter who reviewed the result"
+msgstr ""
+
+msgid "Enter your email address"
+msgstr ""
+
+msgid "Enter your login ID"
+msgstr ""
+
+msgid "Enter your name"
+msgstr ""
+
+msgid "Select ART Regimen"
+msgstr ""
+
+msgid "Select Approved On"
+msgstr ""
+
+msgid "Select BDL"
+msgstr ""
+
+msgid "Select Failed"
+msgstr ""
+
+msgid "Select HIV detection"
+msgstr ""
+
+msgid "Select Invalid"
+msgstr ""
+
+msgid "Select Last VL Date"
+msgstr ""
+
+msgid "Select Other"
+msgstr ""
+
+msgid "Select Routine"
+msgstr ""
+
+msgid "Select Sample Rejection Date"
+msgstr ""
+
+msgid "Select TND"
+msgstr ""
+
+msgid "Select Testing Lab name"
+msgstr ""
+
+msgid "Select Testing Laboratory"
+msgstr ""
+
+msgid "Select a CD4 testing hub"
+msgstr ""
+
+msgid "Select a VL testing hub"
+msgstr ""
+
+msgid "Select a file to upload"
+msgstr ""
+
+msgid "Select a rejection reason"
+msgstr ""
+
+msgid "Select a risk factor"
+msgstr ""
+
+msgid "Select a sample type"
+msgstr ""
+
+msgid "Select a value for"
+msgstr ""
+
+msgid "Select adherence"
+msgstr ""
+
+msgid "Select an ART regimen"
+msgstr ""
+
+msgid "Select an option"
+msgstr ""
+
+msgid "Select another diagnosis"
+msgstr ""
+
+msgid "Select clinic/health center name"
+msgstr ""
+
+msgid "Select county"
+msgstr ""
+
+msgid "Select facility"
+msgstr ""
+
+msgid "Select how long the patient has been on treatment"
+msgstr ""
+
+msgid "Select indication/reason for testing"
+msgstr ""
+
+msgid "Select location of sample collection"
+msgstr ""
+
+msgid "Select manifest status"
+msgstr ""
+
+msgid "Select province"
+msgstr ""
+
+msgid "Select reason for examination"
+msgstr ""
+
+msgid "Select reason for failure"
+msgstr ""
+
+msgid "Select request date"
+msgstr ""
+
+msgid "Select routine monitoring"
+msgstr ""
+
+msgid "Select sample dispatched on"
+msgstr ""
+
+msgid "Select sample received at HUB date"
+msgstr ""
+
+msgid "Select sample received at Hub date"
+msgstr ""
+
+msgid "Select sample received at Lab date"
+msgstr ""
+
+msgid "Select sex"
+msgstr ""
+
+msgid "Select state"
+msgstr ""
+
+msgid "Select test type"
+msgstr ""
+
+msgid "Select tested by"
+msgstr ""
+
+msgid "Select testing lab"
+msgstr ""
+
+msgid "Select the ART given to the mother"
+msgstr ""
+
+msgid "Select the ART line"
+msgstr ""
+
+msgid "Select the CD4 testing indication"
+msgstr ""
+
+msgid "Select the COVID-19 sample ID format"
+msgstr ""
+
+msgid "Select the CrAg test result"
+msgstr ""
+
+msgid "Select the EID result"
+msgstr ""
+
+msgid "Select the EID testing platform"
+msgstr ""
+
+msgid "Select the HBsAg result"
+msgstr ""
+
+msgid "Select the HIV status"
+msgstr ""
+
+msgid "Select the LPA drug result"
+msgstr ""
+
+msgid "Select the PMTCT status"
+msgstr ""
+
+msgid "Select the TB LAM result"
+msgstr ""
+
+msgid "Select the TB phase"
+msgstr ""
+
+msgid "Select the TB tests requested"
+msgstr ""
+
+msgid "Select the VL result"
+msgstr ""
+
+msgid "Select the VL suppression status"
+msgstr ""
+
+msgid "Select the VL test purpose"
+msgstr ""
+
+msgid "Select the VL testing platform"
+msgstr ""
+
+msgid "Select the Xpert MTB result"
+msgstr ""
+
+msgid "Select the adherence percentage"
+msgstr ""
+
+msgid "Select the anti-HCV result"
+msgstr ""
+
+msgid "Select the approval date"
+msgstr ""
+
+msgid "Select the authorization date"
+msgstr ""
+
+msgid "Select the batch number"
+msgstr ""
+
+msgid "Select the case district"
+msgstr ""
+
+msgid "Select the clinic or ward"
+msgstr ""
+
+msgid "Select the clinic type"
+msgstr ""
+
+msgid "Select the community actor who referred the patient"
+msgstr ""
+
+msgid "Select the comorbidities in the medical history"
+msgstr ""
+
+msgid "Select the control"
+msgstr ""
+
+msgid "Select the country of origin"
+msgstr ""
+
+msgid "Select the culture result"
+msgstr ""
+
+msgid "Select the current ART regimen"
+msgstr ""
+
+msgid "Select the date of birth"
+msgstr ""
+
+msgid "Select the date of symptom onset"
+msgstr ""
+
+msgid "Select the decision taken"
+msgstr ""
+
+msgid "Select the details"
+msgstr ""
+
+msgid "Select the displaced population"
+msgstr ""
+
+msgid "Select the district"
+msgstr ""
+
+msgid "Select the district or county"
+msgstr ""
+
+msgid "Select the email fields"
+msgstr ""
+
+msgid "Select the facility and the sample collection date first"
+msgstr ""
+
+msgid "Select the final result"
+msgstr ""
+
+msgid "Select the funding source"
+msgstr ""
+
+msgid "Select the health facility"
+msgstr ""
+
+msgid "Select the health outcome"
+msgstr ""
+
+msgid "Select the hepatitis test type"
+msgstr ""
+
+msgid "Select the identification result"
+msgstr ""
+
+msgid "Select the instrument"
+msgstr ""
+
+msgid "Select the insurance"
+msgstr ""
+
+msgid "Select the investigator"
+msgstr ""
+
+msgid "Select the lab technician who did the VL test"
+msgstr ""
+
+msgid "Select the lab testing points"
+msgstr ""
+
+msgid "Select the laboratory"
+msgstr ""
+
+msgid "Select the last CD4 date"
+msgstr ""
+
+msgid "Select the line of treatment"
+msgstr ""
+
+msgid "Select the mother's ART regimen"
+msgstr ""
+
+msgid "Select the outcome date"
+msgstr ""
+
+msgid "Select the patient type"
+msgstr ""
+
+msgid "Select the patient's district"
+msgstr ""
+
+msgid "Select the patient's province"
+msgstr ""
+
+msgid "Select the patient's sex"
+msgstr ""
+
+msgid "Select the province or region"
+msgstr ""
+
+msgid "Select the reason for rejection"
+msgstr ""
+
+msgid "Select the reason for the request"
+msgstr ""
+
+msgid "Select the recommended corrective action"
+msgstr ""
+
+msgid "Select the referring unit"
+msgstr ""
+
+msgid "Select the region"
+msgstr ""
+
+msgid "Select the rejection date"
+msgstr ""
+
+msgid "Select the rejection reason"
+msgstr ""
+
+msgid "Select the response"
+msgstr ""
+
+msgid "Select the result"
+msgstr ""
+
+msgid "Select the result for row"
+msgstr ""
+
+msgid "Select the result for row 1"
+msgstr ""
+
+msgid "Select the result type"
+msgstr ""
+
+msgid "Select the sample collection date"
+msgstr ""
+
+msgid "Select the sample collection date and the requesting facility first"
+msgstr ""
+
+msgid "Select the sample dispatch date"
+msgstr ""
+
+msgid "Select the sample type for"
+msgstr ""
+
+msgid "Select the social category"
+msgstr ""
+
+msgid "Select the specimen type"
+msgstr ""
+
+msgid "Select the stamp image"
+msgstr ""
+
+msgid "Select the start date of the current regimen"
+msgstr ""
+
+msgid "Select the state or province"
+msgstr ""
+
+msgid "Select the test purpose"
+msgstr ""
+
+msgid "Select the test result"
+msgstr ""
+
+msgid "Select the testing lab"
+msgstr ""
+
+msgid "Select the testing platform"
+msgstr ""
+
+msgid "Select the testing platform for row 1"
+msgstr ""
+
+msgid "Select the testing site"
+msgstr ""
+
+msgid "Select the treatment date"
+msgstr ""
+
+msgid "Select the treatment duration"
+msgstr ""
+
+msgid "Select the treatment indication"
+msgstr ""
+
+msgid "Select the treatment status"
+msgstr ""
+
+msgid "Select the trimester"
+msgstr ""
+
+msgid "Select the type of vaccination"
+msgstr ""
+
+msgid "Select the user type"
+msgstr ""
+
+msgid "Select the vaccination dose"
+msgstr ""
+
+msgid "Select the vaccination status"
+msgstr ""
+
+msgid "Select the ward"
+msgstr ""
+
+msgid "Select when the samples were received at the testing lab"
+msgstr ""
+
+msgid "Select whether a previous PCR test was done"
+msgstr ""
+
+msgid "Select whether failure was assessed"
+msgstr ""
+
+msgid "Select whether the baby is receiving treatment"
+msgstr ""
+
+msgid "Select whether the patient has active TB"
+msgstr ""
+
+msgid "Select whether the patient is alive"
+msgstr ""
+
+msgid "Select whether the patient is on ARV"
+msgstr ""
+
+msgid "Select whether the patient recently travelled to an affected area"
+msgstr ""
+
+msgid ""
+"Select whether the patient was in a healthcare facility in the past 14 days"
+msgstr ""
+
+msgid "Select whether the person cared for a COVID-19 patient"
+msgstr ""
+
+msgid "Select whether the sample is reordered"
+msgstr ""
+
+msgid "Select whether the sample was referred for other testing"
+msgstr ""
+
+msgid "Select whether there is another diagnosis"
+msgstr ""
+
+msgid "Select whether this is a community sample"
+msgstr ""
+
+msgid "Select whether this is a suspected case"
+msgstr ""
+
+msgid "Select whether treatment failure is suspected"
+msgstr ""
+
+msgid "Select who approved the result"
+msgstr ""
+
+msgid "Select who reviewed the result"
+msgstr ""

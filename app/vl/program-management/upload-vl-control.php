@@ -87,7 +87,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 									</label>
 									<div class="col-lg-5">
 										<select class="form-control isRequired" id="labName" name="labName"
-											title="<?php echo _translate('Select lab name'); ?>">
+											title="<?php echo _htmlTranslate('Select lab name'); ?>">
 											<?= $testingLabsDropdown; ?>
 										</select>
 									</div>
@@ -98,7 +98,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 									</label>
 									<div class="col-lg-5">
 										<select name="machineName" id="machineName" class="form-control isRequired"
-											title="<?php echo _translate('Select machine'); ?>">
+											title="<?php echo _htmlTranslate('Select machine'); ?>">
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>
@@ -116,7 +116,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 									</label>
 									<div class="col-lg-5">
 										<input type="file" class="form-control isRequired" id="controlInfo"
-											name="controlInfo" accept=".xlsx" title="<?= _translate('Click to upload file'); ?>" />
+											name="controlInfo" accept=".xlsx" title="<?= _htmlTranslate('Click to upload file'); ?>" />
 										<?= _translate("(Upload xlsx format)"); ?><br>
 										<?php if (file_exists($formatFilePath)) { ?>
 											<a class="text-primary" style="text-decoration:underline;"

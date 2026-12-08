@@ -414,7 +414,7 @@ foreach ($resultSet as $aRow) {
                                            style="color: white; margin-left: 6px; font-weight: bold; text-decoration: none;"
                                            data-command-id="<?= htmlspecialchars((string) $pc['command_id']); ?>"
                                            data-command="<?= htmlspecialchars((string) $pc['command']); ?>"
-                                           title="<?= _translate('Cancel this pending command'); ?>">&times;</a>
+                                           title="<?= _htmlTranslate('Cancel this pending command'); ?>">&times;</a>
                                     <?php } ?>
                                 </span>
                             <?php } ?>

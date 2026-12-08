@@ -196,7 +196,7 @@ $state = $geolocationService->getProvinces("yes");
 								</strong>
 							</td>
 							<td>
-								<select name="state" id="state" class="form-control" title="<?php echo _translate('Select Province/State/Region'); ?>" onchange="getByProvince(this.value)" onkeyup="searchVlRequestData()">
+								<select name="state" id="state" class="form-control" title="<?php echo _htmlTranslate('Select Province/State/Region'); ?>" onchange="getByProvince(this.value)" onkeyup="searchVlRequestData()">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
 							</td>
@@ -209,7 +209,7 @@ $state = $geolocationService->getProvinces("yes");
 								</strong>
 							</td>
 							<td>
-								<select name="district" id="district" class="form-control" title="<?php echo _translate('Select District/County'); ?>" onchange="getByDistrict(this.value)" onkeyup="searchVlRequestData()">
+								<select name="district" id="district" class="form-control" title="<?php echo _htmlTranslate('Select District/County'); ?>" onchange="getByDistrict(this.value)" onkeyup="searchVlRequestData()">
 								</select>
 							</td>
 							<td><strong>
@@ -217,7 +217,7 @@ $state = $geolocationService->getProvinces("yes");
 								</strong>
 							</td>
 							<td>
-								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>">
+								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _htmlTranslate('Select facility name'); ?>">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>

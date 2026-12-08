@@ -72,7 +72,7 @@ $type = $_GET['type'];
                 <?php
                 if ($type == 'all') {
                 ?>
-                  <select class="form-control" id="facilityTypeName" name="facilityTypeName" title="Please select clinic type">
+                  <select class="form-control" id="facilityTypeName" name="facilityTypeName" title="<?= _htmlTranslate("Select the clinic type"); ?>">
                     <option value=""> -- Select -- </option>
                     <?php
                     foreach ($fResult as $name) {

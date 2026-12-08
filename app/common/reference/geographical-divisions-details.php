@@ -127,7 +127,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<div class="col-md-3 col-sm-6">
 								<label for="provinceFilter"><?php echo _translate("Province/Region"); ?></label>
 								<select class="form-control select2-element" id="provinceFilter" name="provinceFilter"
-									title="<?php echo _translate('Select a province/region'); ?>"
+									title="<?php echo _htmlTranslate('Select a province/region'); ?>"
 									data-placeholder="<?php echo _translate('-- All --'); ?>">
 									<?= $general->generateSelectOptions($provinceList, null, _translate("-- All --")); ?>
 								</select>
@@ -135,7 +135,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<div class="col-md-3 col-sm-6">
 								<label for="districtFilter"><?php echo _translate("District/County"); ?></label>
 								<select class="form-control select2-element" id="districtFilter" name="districtFilter"
-									title="<?php echo _translate('Select a district/county'); ?>"
+									title="<?php echo _htmlTranslate('Select a district/county'); ?>"
 									data-placeholder="<?php echo _translate('-- All --'); ?>">
 									<?= $general->generateSelectOptions($districtList, null, _translate("-- All --")); ?>
 								</select>
@@ -143,7 +143,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<div class="col-md-3 col-sm-6">
 								<label for="levelFilter"><?php echo _translate("Show"); ?></label>
 								<select class="form-control select2-element" id="levelFilter" name="levelFilter"
-									title="<?php echo _translate('Select level'); ?>">
+									title="<?php echo _htmlTranslate('Select level'); ?>">
 									<option value="all" selected><?php echo _translate("All"); ?></option>
 									<option value="provinces"><?php echo _translate("Only Provinces"); ?></option>
 									<option value="districts"><?php echo _translate("Only Districts"); ?></option>

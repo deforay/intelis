@@ -164,7 +164,7 @@ if ($module == 'generic-tests') {
 											class="mandatory">*</span></label>
 									<div class="col-lg-7" style="margin-left:3%;">
 										<select class="form-control select2 isRequired" name="testType" id="testType"
-											title="Please choose test type" style="width:100%;"
+											title="<?= _htmlTranslate("Select test type"); ?>" style="width:100%;"
 											onchange="getManifestCodeForm(this.value)">
 											<option value=""> -- Select -- </option>
 											<?php foreach ($testTypeResult as $testType) { ?>
@@ -286,7 +286,7 @@ if ($module == 'generic-tests') {
 					<div class="row">
 						<div class="col-md-12 text-center">
 							<div class="form-group">
-								<a class="btn btn-primary" href="javascript:void(0);" title="Please select testing lab"
+								<a class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select testing lab"); ?>"
 									onclick="getSamplesForManifest();return false;"><?= _translate("Search"); ?> </a>
 								<a href="javascript:void(0);" class="btn btn-default"
 									onclick="document.location.href = document.location">
@@ -306,7 +306,7 @@ if ($module == 'generic-tests') {
 		<div class="box-footer">
 			<input type="hidden" name="selectedSample" id="selectedSample" />
 			<input type="hidden" name="type" id="type" value="<?php echo _sanitizeOutput($_GET['type']); ?>" />
-			<a id="packageSubmit" class="btn btn-primary" href="javascript:void(0);" title="Please select machine"
+			<a id="packageSubmit" class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select machine"); ?>"
 				onclick="validateNow();return false;" style="pointer-events:none;" disabled><?= _translate("Save"); ?>
 			</a>
 			<a href="view-manifests.php?t=<?= _sanitizeOutput($_GET['t']); ?>" class="btn btn-default">

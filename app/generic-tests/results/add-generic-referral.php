@@ -84,7 +84,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Test Type"); ?>
                                     <span class="mandatory">*</span></label>
                                 <select name="testType" id="testType" class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Select test type"); ?>"
+                                    title="<?php echo _htmlTranslate("Select test type"); ?>"
                                     onchange="updateManifestCode();" required>
                                     <option value=""> -- <?php echo _translate("Select"); ?> -- </option>
                                     <?php foreach ($testTypeResult as $row) { ?>
@@ -122,7 +122,7 @@ if ($general->treatAsLIS()) {
                                         <span class="mandatory">*</span></label>
                                     <select name="referralLabId" id="referralLabId"
                                         class="form-control select2 isRequired"
-                                        title="<?php echo _translate("Select sending lab"); ?>" required>
+                                        title="<?php echo _htmlTranslate("Select sending lab"); ?>" required>
                                         <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                     </select>
                                 </div>
@@ -180,7 +180,7 @@ if ($general->treatAsLIS()) {
                                     <?php echo _translate("Receiving Lab"); ?> <span class="mandatory">*</span></label>
                                 <select name="referralToLabId" id="referralToLabId"
                                     class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Select receiving lab"); ?>" required>
+                                    title="<?php echo _htmlTranslate("Select receiving lab"); ?>" required>
                                     <?= $general->generateSelectOptions($receivingLabs, null, '-- Select --'); ?>
                                 </select>
                             </div>
@@ -191,7 +191,7 @@ if ($general->treatAsLIS()) {
                                     class="mandatory">*</span></label>
                             <textarea type="text" class="form-control isRequired" id="referralReason"
                                 name="referralReason" placeholder="Enter referral reason"
-                                title="Please enter reerral reason"></textarea>
+                                title="<?= _htmlTranslate("Enter the referral reason"); ?>"></textarea>
                         </div>
                     </div>
                     <div class="box-footer sampleSelectionArea" style="margin-top: 20px;display:none;">

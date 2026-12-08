@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="resultName" class="col-lg-4 control-label"><?php echo _translate("Result Name"); ?><span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Result Name'); ?>" title="<?php echo _translate('Enter Result name'); ?>" onblur='checkNameValidation("r_covid19_results", "result" , this , null, "<?= _jsTranslate("This result already exists. Enter a different result."); ?>", null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Result Name'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_covid19_results", "result" , this , null, "<?= _jsTranslate("This result already exists. Enter a different result."); ?>", null)' />
 									</div>
 								</div>
 							</div>
@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="resultStatus" class="col-lg-4 control-label"><?php echo _translate("Result Status"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _translate('Result Status'); ?>" title="<?php echo _translate('Select Result Status'); ?>">
+										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _translate('Result Status'); ?>" title="<?php echo _htmlTranslate('Select Result Status'); ?>">
 											<option value="active"><?php echo _translate("Active"); ?></option>
 											<option value="inactive"><?php echo _translate("Inactive"); ?></option>
 										</select>

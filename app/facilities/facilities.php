@@ -69,14 +69,14 @@ $state = $geolocationService->getProvinces("yes");
                   <td><strong><?= _translate("Province/State"); ?>&nbsp;:</strong></td>
                   <td>
                     <select class="form-control select2-element" id="state" onchange="getDistrictByProvince(this.value)"
-                      name="state" title="<?php echo _translate('Select Province/State'); ?>">
+                      name="state" title="<?php echo _htmlTranslate('Select Province/State'); ?>">
                       <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                     </select>
                   </td>
                   <td><strong><?= _translate("District/County"); ?> :</strong></td>
                   <td>
                     <select class="form-control select2-element" id="district" name="district"
-                      title="<?php echo _translate('Select Province/State'); ?>">
+                      title="<?php echo _htmlTranslate('Select Province/State'); ?>">
                     </select>
                   </td>
 
@@ -85,7 +85,7 @@ $state = $geolocationService->getProvinces("yes");
                   <td>&nbsp;<strong><?= _translate("Facility Type"); ?> &nbsp;:</strong></td>
                   <td>
                     <select class="form-control isRequired select2-element" id="facilityType" name="facilityType"
-                      title="<?php echo _translate('Select facility type'); ?>"
+                      title="<?php echo _htmlTranslate('Select facility type'); ?>"
                       onchange="getTestType(); showSignature(this.value);">
                       <option value=""> <?php echo _translate("-- Select --"); ?> </option>
                       <?php
@@ -131,7 +131,7 @@ $state = $geolocationService->getProvinces("yes");
                   <td>&nbsp;<strong><?= _translate("Show Only Active"); ?> &nbsp;:</strong></td>
                   <td>
                     <select class="form-control select2-element" id="activeFacility" name="activeFacility"
-                      title="<?php echo _translate('Select whether to show only active items'); ?>">
+                      title="<?php echo _htmlTranslate('Select whether to show only active items'); ?>">
                       <option value=""> <?php echo _translate("-- Select --"); ?> </option>
                       <option value="active"><?php echo _translate("Yes"); ?></option>
                       <option value="inactive"><?php echo _translate("No"); ?></option>

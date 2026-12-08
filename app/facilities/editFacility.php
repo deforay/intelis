@@ -87,7 +87,7 @@ if (!empty($testTypeInfo)) {
 		$testOrg = '';
 		if ($test['test_type'] == 'vl') {
 			$testOrg = 'Viral Load';
-			$extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' . $tf . '" value="' . $test['suppressed_monthly_target'] . '" title="Please enter Suppressed monthly target"/></td>';
+			$extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' . $tf . '" value="' . $test['suppressed_monthly_target'] . '" title="Enter Suppressed monthly target"/></td>';
 		} elseif ($test['test_type'] == 'eid') {
 			$testOrg = 'Early Infant Diagnosis';
 			$extraDiv = '<td></td>';
@@ -96,7 +96,7 @@ if (!empty($testTypeInfo)) {
 			$extraDiv = '<td></td>';
 		}
 		$div .= '<tr><td>' . $testOrg . '<input type="hidden" name="testData[]" id ="testData' . $tf . '" value="' . $test['test_type'] . '" /></td>';
-		$div .= '<td><input type="text" class="" name="monTar[]" id ="monTar' . $tf . '" value="' . $test['monthly_target'] . '" title="Please enter monthly target"/></td>';
+		$div .= '<td><input type="text" class="" name="monTar[]" id ="monTar' . $tf . '" value="' . $test['monthly_target'] . '" title="Enter monthly target"/></td>';
 		$div .= $extraDiv;
 		$div .= '</tr>';
 		$tf++;
@@ -202,7 +202,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control isRequired" id="facilityName"
 											name="facilityName" placeholder="<?php echo _translate('Facility Name'); ?>"
-											title="<?php echo _translate('Enter facility name'); ?>"
+											title="<?php echo _htmlTranslate('Enter facility name'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['facility_name']); ?>"
 											onblur="checkFacilityNameInArea()" />
 										<input type="hidden" class="form-control isRequired" id="facilityId"
@@ -219,7 +219,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="facilityCode" name="facilityCode"
 											placeholder="<?php echo _translate('Facility Code'); ?>"
-											title="<?php echo _translate('Enter facility code'); ?>"
+											title="<?php echo _htmlTranslate('Enter facility code'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['facility_code']); ?>" autocomplete="off" />
 										<small id="facilityCodeMsg" class="form-text text-muted"></small>
 									</div>
@@ -246,7 +246,7 @@ if ($showInterfaceConnections) {
 											class="mandatory">*</span> </label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" id="facilityType" name="facilityType"
-											title="<?php echo _translate('Select facility type'); ?>"
+											title="<?php echo _htmlTranslate('Select facility type'); ?>"
 											onchange="getTestType(); showSignature(this.value);">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<?php
@@ -284,7 +284,7 @@ if ($showInterfaceConnections) {
 										<span class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<select class="form-control" id="allowResultUpload" name="allowResultUpload"
-											title="<?php echo _translate('Select whether this lab can upload result files'); ?>">
+											title="<?php echo _htmlTranslate('Select whether this lab can upload result files'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option <?php if (isset($facilityAttributes->allow_results_file_upload) && $facilityAttributes->allow_results_file_upload === 'yes') {
 												echo 'selected="selected"';
@@ -322,7 +322,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Lab Manager"); ?></label>
 									<div class="col-lg-7">
 										<select name="contactPerson" id="contactPerson" class="select2 form-control"
-											title="<?php echo _translate('Select Lab Manager'); ?>"
+											title="<?php echo _htmlTranslate('Select Lab Manager'); ?>"
 											style="width: 100%;">
 											<?= $general->generateSelectOptions($userInfo, $facilityInfo['contact_person'], _translate("-- Select --")); ?>
 										</select>
@@ -353,13 +353,13 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<?php if (count($geoLocationParentArray) > 0) { ?>
 											<select name="stateId" id="stateId" class="form-control isRequired"
-												title="<?php echo _translate('Select province/state'); ?>">
+												title="<?php echo _htmlTranslate('Select province/state'); ?>">
 												<?= $general->generateSelectOptions($geoLocationParentArray, $facilityInfo['facility_state_id'], _translate("-- Select --")); ?>
 												<option value="other">Other</option>
 											</select>
 											<input type="text" class="form-control" name="provinceNew" id="provinceNew"
 												placeholder="<?php echo _translate('Enter Province/State'); ?>"
-												title="<?php echo _translate('Enter province/state'); ?>"
+												title="<?php echo _htmlTranslate('Enter province/state'); ?>"
 												style="margin-top:4px;display:none;" />
 											<input type="hidden" name="state" id="state"
 												value="<?= _escapeRequestValue((string) $facilityInfo['facility_state']); ?>" />
@@ -368,7 +368,7 @@ if ($showInterfaceConnections) {
 											<input type="text" value="<?= _escapeRequestValue((string) $facilityInfo['facility_state']); ?>"
 												class="form-control isRequired" name="oldState" id="oldState"
 												placeholder="<?php echo _translate('Enter Province/State'); ?>"
-												title="<?php echo _translate('Enter province/state'); ?>" />
+												title="<?php echo _htmlTranslate('Enter province/state'); ?>" />
 										<?php } ?>
 									</div>
 								</div>
@@ -384,13 +384,13 @@ if ($showInterfaceConnections) {
 										<span class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<select name="districtId" id="districtId" class="form-control isRequired"
-											title="<?php echo _translate('Select District/County'); ?>">
+											title="<?php echo _htmlTranslate('Select District/County'); ?>">
 											<?= $general->generateSelectOptions($geoLocationChildArray, $facilityInfo['facility_district_id'], _translate("-- Select --")); ?>
 											<option value="other">Other</option>
 										</select>
 										<input type="text" class="form-control" name="districtNew" id="districtNew"
 											placeholder="<?php echo _translate('Enter District/County'); ?>"
-											title="<?php echo _translate('Enter District/County'); ?>"
+											title="<?php echo _htmlTranslate('Enter District/County'); ?>"
 											style="margin-top:4px;display:none;" />
 										<input type="hidden" id="district" name="district"
 											value="<?= _escapeRequestValue((string) $facilityInfo['facility_district']); ?>" />
@@ -398,7 +398,7 @@ if ($showInterfaceConnections) {
 											<input type="text" value="<?= _escapeRequestValue((string) $facilityInfo['facility_district']); ?>"
 												class="form-control isRequired" name="oldDistrict" id="oldDistrict"
 												placeholder="<?php echo _translate('Enter District/County'); ?>"
-												title="<?php echo _translate('Enter district/county'); ?>" />
+												title="<?php echo _htmlTranslate('Enter district/county'); ?>" />
 										<?php } ?>
 									</div>
 								</div>
@@ -410,7 +410,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control" id="hubName" name="hubName"
 											placeholder="<?php echo _translate('Hub Name'); ?>"
-											title="<?php echo _translate('Enter hub name'); ?>"
+											title="<?php echo _htmlTranslate('Enter hub name'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['facility_hub_name']); ?>" />
 									</div>
 								</div>
@@ -450,7 +450,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control forceNumeric" id="latitude"
 											name="latitude" placeholder="<?php echo _translate('Latitude'); ?>"
-											title="<?php echo _translate('Enter latitude'); ?>"
+											title="<?php echo _htmlTranslate('Enter latitude'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['latitude']); ?>" />
 									</div>
 								</div>
@@ -463,7 +463,7 @@ if ($showInterfaceConnections) {
 									<div class="col-lg-7">
 										<input type="text" class="form-control forceNumeric" id="longitude"
 											name="longitude" placeholder="<?php echo _translate('Longitude'); ?>"
-											title="<?php echo _translate('Enter longitude'); ?>"
+											title="<?php echo _htmlTranslate('Enter longitude'); ?>"
 											value="<?= _escapeRequestValue((string) $facilityInfo['longitude']); ?>" />
 									</div>
 								</div>
@@ -478,7 +478,7 @@ if ($showInterfaceConnections) {
 											class="mandatory">*</span></label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" name='status' id='status'
-											title="<?php echo _translate('Select the status'); ?>">
+											title="<?php echo _htmlTranslate('Select the status'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option value="active" <?php echo ($facilityInfo['status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
 											</option>
@@ -494,7 +494,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label test-type"><?php echo _translate("Test Type"); ?></label>
 									<div class="col-lg-7">
 										<select id="testType" name="testType[]"
-											title="<?php echo _translate('Choose at least one test type'); ?>"
+											title="<?php echo _htmlTranslate('Choose at least one test type'); ?>"
 											onchange="getTestType();" multiple>
 											<option value=""><?php echo _translate("Select Test Types"); ?></option>
 
@@ -545,7 +545,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Available Platforms"); ?></label>
 									<div class="col-lg-7">
 										<select id="availablePlatforms" name="availablePlatforms[]"
-											title="<?php echo _translate('Choose one Available Platforms'); ?>"
+											title="<?php echo _htmlTranslate('Choose one Available Platforms'); ?>"
 											multiple>
 											<option value="microscopy" <?php echo in_array('microscopy', $availPlatforms) ? "selected='selected'" : ''; ?>>
 												<?php echo _translate("Microscopy"); ?>
@@ -567,7 +567,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Report Format For VL"); ?></label>
 									<div class="col-lg-7">
 										<select class="form-control" name='reportFormat[vl]' id='reportFormatVl'
-											title="<?php echo _translate('Select the status'); ?>"
+											title="<?php echo _htmlTranslate('Select the status'); ?>"
 											onchange="checkIfExist(this);">
 											<?php if ($count > 1) { ?>
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
@@ -592,7 +592,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Report Format For EID"); ?></label>
 									<div class="col-lg-7">
 										<select class="form-control" name='reportFormat[eid]' id='reportFormatEid'
-											title="<?php echo _translate('Select the status'); ?>"
+											title="<?php echo _htmlTranslate('Select the status'); ?>"
 											onchange="checkIfExist(this);">
 											<?php if (($count > 1)) { ?>
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
@@ -616,7 +616,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Report Format For Covid-19"); ?></label>
 									<div class="col-lg-7">
 										<select class="form-control" name='reportFormat[covid19]' id='reportFormatCovid19'
-											title="<?php echo _translate('Select the status'); ?>"
+											title="<?php echo _htmlTranslate('Select the status'); ?>"
 											onchange="checkIfExist(this);">
 											<?php if (($count > 1)) { ?>
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
@@ -641,7 +641,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Report Format For Hepatitis"); ?></label>
 									<div class="col-lg-7">
 										<select class="form-control" name='reportFormat[hepatitis]' id='reportFormatHepatitis'
-											title="<?php echo _translate('Select the status'); ?>"
+											title="<?php echo _htmlTranslate('Select the status'); ?>"
 											onchange="checkIfExist(this);">
 											<?php if (($count > 1)) { ?>
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
@@ -664,7 +664,7 @@ if ($showInterfaceConnections) {
 										class="col-lg-4 control-label"><?php echo _translate("Report Format For TB"); ?></label>
 									<div class="col-lg-7">
 										<select class="form-control" name='reportFormat[tb]' id='reportFormatTb'
-											title="<?php echo _translate('Select the status'); ?>"
+											title="<?php echo _htmlTranslate('Select the status'); ?>"
 											onchange="checkIfExist(this);">
 											<?php if (($count > 1)) { ?>
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
@@ -703,7 +703,7 @@ if ($showInterfaceConnections) {
 													class="fileinput-new"><?php echo _translate("Select image"); ?></span><span
 													class="fileinput-exists"><?php echo _translate("Change"); ?></span>
 												<input type="file" id="labLogo" name="labLogo"
-													title="<?php echo _translate('Select logo image'); ?>"
+													title="<?php echo _htmlTranslate('Select logo image'); ?>"
 													onchange="getNewLabImage('<?= _jsStringEscape(((string) $facilityInfo['facility_logo'])); ?>');">
 											</span>
 											<?php
@@ -730,7 +730,7 @@ if ($showInterfaceConnections) {
 								<div class="col-lg-7">
 									<input type="text" class="form-control " id="headerText" name="headerText"
 										placeholder="<?php echo _translate('Header Text'); ?>"
-										title="<?php echo _translate('Enter header text'); ?>"
+										title="<?php echo _htmlTranslate('Enter header text'); ?>"
 										value="<?= _escapeRequestValue((string) $facilityInfo['header_text']); ?>" />
 								</div>
 							</div>
@@ -773,7 +773,7 @@ if ($showInterfaceConnections) {
 									</label>
 									<div class="col-lg-7">
 										<select class="form-control" name='displayPagenoInFooter' id='displayPagenoInFooter'
-											title="<?php echo _translate('Display Page Number in Footer'); ?>">
+											title="<?php echo _htmlTranslate('Display Page Number in Footer'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option value="yes" <?php echo (isset($facilityAttributes->display_page_number_in_footer) && $facilityAttributes->display_page_number_in_footer === 'yes') ? "selected='selected'" : "" ?>><?php echo _translate("Yes"); ?></option>
 											<option value="no" <?php echo (isset($facilityAttributes->display_page_number_in_footer) && $facilityAttributes->display_page_number_in_footer === 'no') ? "selected='selected'" : "" ?>><?php echo _translate("No"); ?></option>
@@ -788,7 +788,7 @@ if ($showInterfaceConnections) {
 									</label>
 									<div class="col-lg-7">
 										<select class="form-control" name='displaySignatureTable' id='displaySignatureTable'
-											title="<?php echo _translate('Display Signature Table'); ?>">
+											title="<?php echo _htmlTranslate('Display Signature Table'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option value="yes" <?php echo (isset($facilityAttributes->display_signature_table) && $facilityAttributes->display_signature_table === 'yes') ? "selected='selected'" : "" ?>><?php echo _translate("Yes"); ?></option>
 											<option value="no" <?php echo (isset($facilityAttributes->display_signature_table) && $facilityAttributes->display_signature_table === 'no') ? "selected='selected'" : "" ?>><?php echo _translate("No"); ?></option>
@@ -808,7 +808,7 @@ if ($showInterfaceConnections) {
 											value="<?php echo $facilityAttributes->report_top_margin ?? '17' ?>"
 											class="form-control" name="reportTopMargin" id="reportTopMargin"
 											placeholder="<?php echo _translate('Report Top Margin'); ?>"
-											title="<?php echo _translate('Enter the report top margin'); ?>">
+											title="<?php echo _htmlTranslate('Enter the report top margin'); ?>">
 									</div>
 								</div>
 							</div>
@@ -819,7 +819,7 @@ if ($showInterfaceConnections) {
 									</label>
 									<div class="col-lg-7">
 										<select class="form-control" name="bottomTextLocation" id="bottomTextLocation"
-											title="<?php echo _translate('Enter the Bottom Text Location'); ?>">
+											title="<?php echo _htmlTranslate('Enter the Bottom Text Location'); ?>">
 											<option value="aboveFooter" <?php echo (isset($facilityAttributes->bottom_text_location) && $facilityAttributes->bottom_text_location === 'aboveFooter') ? "selected='selected'" : "" ?>><?php echo _translate("Above Footer"); ?>
 											</option>
 											<option value="belowPlatformName" <?php echo (isset($facilityAttributes->bottom_text_location) && $facilityAttributes->bottom_text_location === 'belowPlatformName') ? "selected='selected'" : "" ?>>
@@ -860,12 +860,12 @@ if ($showInterfaceConnections) {
 													class="form-control" name="signName[]"
 													id="signName<?php echo ($key + 1); ?>"
 													placeholder="<?php echo _translate('Name'); ?>"
-													title="<?php echo _translate('Enter the name'); ?>"></td>
+													title="<?php echo _htmlTranslate('Enter the name'); ?>"></td>
 											<td style="vertical-align:middle;width:10%;"><input
 													value="<?= _escapeRequestValue($row['designation']); ?>" type="text" class="form-control"
 													name="designation[]" id="designation<?php echo ($key + 1); ?>"
 													placeholder="<?php echo _translate('Designation'); ?>"
-													title="<?php echo _translate('Enter the Designation'); ?>"></td>
+													title="<?php echo _htmlTranslate('Enter the Designation'); ?>"></td>
 											<td style="vertical-align:middle;width:10%;">
 												<?php $lmSign = "/uploads/labs/" . $row['lab_id'] . "/signatures/" . $row['signature'];
 												$show = "style='display:block'";
@@ -882,12 +882,12 @@ if ($showInterfaceConnections) {
 												<input <?php echo $show; ?> class="showFile<?php echo ($key + 1); ?>"
 													type="file" name="signature[]" id="signature<?= $key + 1; ?>"
 													placeholder="<?php echo _translate('Signature'); ?>"
-													title="<?php echo _translate('Enter the Signature'); ?>">
+													title="<?php echo _htmlTranslate('Enter the Signature'); ?>">
 											</td>
 											<td style="vertical-align:middle;width:10%;">
 												<select class="select2 testSignType" id="testSignType<?php echo ($key + 1); ?>"
 													name="testSignType[<?= $key + 1; ?>][]"
-													title="<?php echo _translate('Choose at least one test type'); ?>" multiple>
+													title="<?php echo _htmlTranslate('Choose at least one test type'); ?>" multiple>
 													<option value="vl" <?php echo (isset($row['test_types']) && in_array("vl", explode(",", (string) $row['test_types']))) ? 'selected="selected"' : ''; ?>><?php echo _translate("Viral Load"); ?></option>
 													<option value="eid" <?php echo (isset($row['test_types']) && in_array("eid", explode(",", (string) $row['test_types']))) ? 'selected="selected"' : ''; ?>><?php echo _translate("Early Infant Diagnosis"); ?></option>
 													<option value="covid19" <?php echo (isset($row['test_types']) && in_array("covid19", explode(",", (string) $row['test_types']))) ? 'selected="selected"' : ''; ?>><?php echo _translate("Covid-19"); ?>
@@ -905,10 +905,10 @@ if ($showInterfaceConnections) {
 													value="<?= _escapeRequestValue($row['display_order']); ?>" type="number"
 													class="form-control" name="sortOrder[]" id="sortOrder<?= $key + 1; ?>"
 													placeholder="<?php echo _translate('Display Order'); ?>"
-													title="<?php echo _translate('Enter the Display Order'); ?>"></td>
+													title="<?php echo _htmlTranslate('Enter the Display Order'); ?>"></td>
 											<td style="vertical-align:middle;width:7%;">
 												<select class="form-control" id="signStatus<?= $key + 1; ?>" name="signStatus[]"
-													title="<?php echo _translate('Select the status'); ?>">
+													title="<?php echo _htmlTranslate('Select the status'); ?>">
 													<option value="active" <?php echo (isset($row['test_types']) && $row['test_types'] == 'active') ? 'selected="selected"' : ''; ?>>
 														<?php echo _translate("Active"); ?>
 													</option>
@@ -930,16 +930,16 @@ if ($showInterfaceConnections) {
 									<tr>
 										<td style="width:14%;"><input type="text" class="form-control" name="signName[]"
 												id="signName1" placeholder="<?php echo _translate('Name'); ?>"
-												title="<?php echo _translate('Enter the name'); ?>"></td>
+												title="<?php echo _htmlTranslate('Enter the name'); ?>"></td>
 										<td style="width:14%;"><input type="text" class="form-control" name="designation[]"
 												id="designation1" placeholder="<?php echo _translate('Designation'); ?>"
-												title="<?php echo _translate('Enter the Designation'); ?>"></td>
+												title="<?php echo _htmlTranslate('Enter the Designation'); ?>"></td>
 										<td style="width:10%;"><input type="file" name="signature[]" id="signature1"
 												placeholder="<?php echo _translate('Signature'); ?>"
-												title="<?php echo _translate('Enter the Signature'); ?>"></td>
+												title="<?php echo _htmlTranslate('Enter the Signature'); ?>"></td>
 										<td style="width:14%;">
 											<select class="select2 testSignType" id="testSignType1" name="testSignType[1][]"
-												title="<?php echo _translate('Choose at least one test type'); ?>" multiple>
+												title="<?php echo _htmlTranslate('Choose at least one test type'); ?>" multiple>
 												<option value="vl"><?php echo _translate("Viral Load"); ?></option>
 												<option value="eid"><?php echo _translate("Early Infant Diagnosis"); ?>
 												</option>
@@ -953,10 +953,10 @@ if ($showInterfaceConnections) {
 										</td>
 										<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]"
 												id="sortOrder1" placeholder="<?php echo _translate('Display Order'); ?>"
-												title="<?php echo _translate('Enter the Display Order'); ?>"></td>
+												title="<?php echo _htmlTranslate('Enter the Display Order'); ?>"></td>
 										<td style="width:14%;">
 											<select class="form-control" id="signStatus1" name="signStatus[]"
-												title="<?php echo _translate('Select the status'); ?>">
+												title="<?php echo _htmlTranslate('Select the status'); ?>">
 												<option value="active"><?php echo _translate("Active"); ?></option>
 												<option value="inactive"><?php echo _translate("Inactive"); ?></option>
 											</select>
@@ -1067,14 +1067,14 @@ if ($showInterfaceConnections) {
 													<input <?php echo (isset($file->file) && !empty($file->file) && file_exists($filePath)) ? 'style="display:none;"' : ''; ?> type="file"
 														class="form-control newFile<?php echo $n; ?>" name="reportTemplate[]"
 														id="reportTemplate<?php echo $n; ?>" accept=".pdf"
-														title="<?php echo _translate('Upload a PDF file'); ?>">
+														title="<?php echo _htmlTranslate('Upload a PDF file'); ?>">
 												</td>
 												<td>
 													<input value="<?= _escapeRequestValue($file->mtop); ?>" type="text" class="form-control"
 														name="headerMargin[<?php echo ($n - 1); ?>]"
 														id="headerMargin<?php echo $n; ?>"
 														placeholder="<?php echo _translate('Top margin'); ?>"
-														title="<?php echo _translate('Enter the header margin'); ?>">
+														title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
 												</td>
 												<td style="vertical-align:middle;text-align: center;">
 													<a class="btn btn-xs btn-primary" href="javascript:void(0);"
@@ -1098,12 +1098,12 @@ if ($showInterfaceConnections) {
 											<td>
 												<input type="file" class="form-control" name="reportTemplate[]"
 													id="reportTemplate1" accept=".pdf"
-													title="<?php echo _translate('Upload a PDF file'); ?>">
+													title="<?php echo _htmlTranslate('Upload a PDF file'); ?>">
 											</td>
 											<td>
 												<input type="text" class="form-control" name="headerMargin[]"
 													id="headerMargin1" placeholder="<?php echo _translate('Top margin'); ?>"
-													title="<?php echo _translate('Enter the header margin'); ?>">
+													title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
 											</td>
 											<td style="vertical-align:middle;text-align: center;">
 												<a class="btn btn-xs btn-primary" href="javascript:void(0);"
@@ -1407,7 +1407,7 @@ if ($showInterfaceConnections) {
 						else
 							var supM = '';
 						testOrg = 'Viral Load';
-						var extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' + i + '" value="' + supM + '" title="<?php echo _translate('Enter Suppressed monthly target', true); ?>"/></td>';
+						var extraDiv = '<td><input type="text" class="" name="supMonTar[]" id ="supMonTar' + i + '" value="' + supM + '" title="<?php echo _jsTranslate('Enter Suppressed monthly target', true); ?>"/></td>';
 					} else if (testType[i] == 'eid') {
 						testOrg = '<?php echo _translate("Early Infant Diagnosis", true); ?>';
 						var extraDiv = '<td></td>';
@@ -1426,7 +1426,7 @@ if ($showInterfaceConnections) {
 					}
 
 					div += '<tr><td>' + testOrg + '<input type="hidden" name="testData[]" id ="testData' + i + '" value="' + testType[i] + '" /></td>';
-					div += '<td><input type="text" class="" name="monTar[]" id ="monTar' + i + '" value="' + oldMonTar + '" title="<?php echo _translate('Enter monthly target', true); ?>"/></td>';
+					div += '<td><input type="text" class="" name="monTar[]" id ="monTar' + i + '" value="' + oldMonTar + '" title="<?php echo _jsTranslate('Enter monthly target', true); ?>"/></td>';
 					div += extraDiv;
 					div += '</tr>';
 				}
@@ -1456,11 +1456,11 @@ if ($showInterfaceConnections) {
 	function addNewRow() {
 		testCounter++;
 		let rowString = `<tr>
-			<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName${testCounter}" placeholder="<?php echo _translate('Name', true); ?>" title="<?php echo _translate('Enter the name', true); ?>"></td>
-			<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation${testCounter}" placeholder="<?php echo _translate('Designation', true); ?>" title="<?php echo _translate('Enter the Designation', true); ?>"></td>
-			<td style="width:14%;"><input type="file" name="signature[]" id="signature${testCounter}" placeholder="<?php echo _translate('Signature', true); ?>" title="<?php echo _translate('Enter the Signature', true); ?>"></td>
+			<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName${testCounter}" placeholder="<?php echo _translate('Name', true); ?>" title="<?php echo _jsTranslate('Enter the name', true); ?>"></td>
+			<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation${testCounter}" placeholder="<?php echo _translate('Designation', true); ?>" title="<?php echo _jsTranslate('Enter the Designation', true); ?>"></td>
+			<td style="width:14%;"><input type="file" name="signature[]" id="signature${testCounter}" placeholder="<?php echo _translate('Signature', true); ?>" title="<?php echo _jsTranslate('Enter the Signature', true); ?>"></td>
 			<td style="width:14%;">
-				<select class="select2 testSignType" id="testSignType${testCounter}" name="testSignType[${testCounter}][]" title="<?php echo _translate('Choose at least one test type', true); ?>" multiple>
+				<select class="select2 testSignType" id="testSignType${testCounter}" name="testSignType[${testCounter}][]" title="<?php echo _jsTranslate('Choose at least one test type', true); ?>" multiple>
 					<option value="vl"><?php echo _translate("Viral Load", true); ?></option>
 					<option value="eid"><?php echo _translate("Early Infant Diagnosis", true); ?></option>
 					<option value="covid19"><?php echo _translate("Covid-19", true); ?></option>
@@ -1470,9 +1470,9 @@ if ($showInterfaceConnections) {
 					<option value='cd4'><?php echo _translate("CD4", true); ?></option>
 				</select>
 			</td>
-			<td style="width:14%;"><input type="text" class="form-control" name="sortOrder[]" id="sortOrder${testCounter}" placeholder="<?php echo _translate('Display Order', true); ?>" title="<?php echo _translate('Enter the Display Order', true); ?>"></td>
+			<td style="width:14%;"><input type="text" class="form-control" name="sortOrder[]" id="sortOrder${testCounter}" placeholder="<?php echo _translate('Display Order', true); ?>" title="<?php echo _jsTranslate('Enter the Display Order', true); ?>"></td>
 			<td style="width:14%;">
-				<select class="form-control" id="signStatus${testCounter}" name="signStatus[]" title="<?php echo _translate('Select the status', true); ?>">
+				<select class="form-control" id="signStatus${testCounter}" name="signStatus[]" title="<?php echo _jsTranslate('Select the status', true); ?>">
 					<option value="active"><?php echo _translate("Active", true); ?></option>
 					<option value="inactive"><?php echo _translate("Inactive", true); ?></option>
 				</select>
@@ -1549,7 +1549,7 @@ if ($showInterfaceConnections) {
 				</select>
 			</td>
 			<td>
-				<input type="file" class="form-control" name="reportTemplate[]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _translate('Upload a PDF file', true); ?>">
+				<input type="file" class="form-control" name="reportTemplate[]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _jsTranslate('Upload a PDF file', true); ?>">
 			</td>
 			<td>
 				<input type="text" class="form-control" name="headerMargin[]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _jsTranslate('Top margin'); ?>" title="<?php echo _jsTranslate('Enter the header margin'); ?>">

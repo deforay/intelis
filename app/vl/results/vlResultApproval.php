@@ -136,7 +136,7 @@ foreach ($rejectionTypeResult as $type) {
 			<?php echo _translate("Choose Rejection Reason"); ?>
 		</h3>
 		<select name="rejectionReason" id="rejectionReason" class="form-control"
-			title="<?php echo _translate('Select reason'); ?>" onchange="updateRejectionReasonStatus(this);">
+			title="<?php echo _htmlTranslate('Select reason'); ?>" onchange="updateRejectionReasonStatus(this);">
 			<option value=''>
 				<?php echo _translate("-- Select --"); ?>
 			</option>
@@ -165,7 +165,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="batchCode" name="batchCode"
-									title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
+									title="<?php echo _htmlTranslate('Select batch code'); ?>" style="width:220px;">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -185,7 +185,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType"
-									title="<?php echo _translate('Select sample type'); ?>">
+									title="<?php echo _htmlTranslate('Select sample type'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -203,7 +203,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName"
-									title="<?php echo _translate('Select facility name'); ?>" multiple="multiple"
+									title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple"
 									style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
@@ -215,7 +215,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<select class="form-control" id="statusFilter" name="statusFilter"
-									title="<?php echo _translate('Select a status'); ?>" style="width:220px;">
+									title="<?php echo _htmlTranslate('Select a status'); ?>" style="width:220px;">
 									<option value="notApprovedOrRejected">
 										<?php echo _translate("Not Approved/Rejected"); ?>
 									</option>
@@ -274,7 +274,7 @@ foreach ($rejectionTypeResult as $type) {
 										<div class="col-md-3 col-sm-4">
 											<label><?php echo _translate("Status"); ?></label>
 											<select class="form-control" id="status" name="status"
-												title="<?php echo _translate('Select test status'); ?>"
+												title="<?php echo _htmlTranslate('Select test status'); ?>"
 												disabled="disabled" onchange="showSampleRejectionReason()">
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 												<option value="<?= SAMPLE_STATUS\ACCEPTED; ?>">
@@ -296,7 +296,7 @@ foreach ($rejectionTypeResult as $type) {
 										<div class="col-md-3 col-sm-4 bulkRejectionReason" style="display:none;">
 											<label><?php echo _translate("Rejection Reason"); ?></label>
 											<select class="form-control" id="bulkRejectionReason" name="bulkRejectionReason"
-												title="<?php echo _translate('Select rejection reason'); ?>">
+												title="<?php echo _htmlTranslate('Select rejection reason'); ?>">
 												<option value=''><?php echo _translate("-- Select --"); ?></option>
 												<?php echo $rejectionReason; ?>
 											</select>
@@ -306,7 +306,7 @@ foreach ($rejectionTypeResult as $type) {
 										<div class="col-md-2 col-sm-4 approverDiv">
 											<label><?php echo _translate("Approver"); ?></label>
 											<select class="form-control" id="approver" name="approver"
-												title="<?php echo _translate('Select approver'); ?>"
+												title="<?php echo _htmlTranslate('Select approver'); ?>"
 												disabled="disabled">
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 												<?php foreach ($userInfo as $userId => $userName) { ?>
@@ -325,7 +325,7 @@ foreach ($rejectionTypeResult as $type) {
 										<div class="col-md-2 col-sm-4 testerDiv">
 											<label><?php echo _translate("Tester"); ?></label>
 											<select class="form-control" id="tester" name="tester"
-												title="<?php echo _translate('Select tester'); ?>"
+												title="<?php echo _htmlTranslate('Select tester'); ?>"
 												disabled="disabled">
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 												<?php foreach ($userInfo as $userId => $userName) { ?>
@@ -344,7 +344,7 @@ foreach ($rejectionTypeResult as $type) {
 										<div class="col-md-2 col-sm-4 reviewerDiv">
 											<label><?php echo _translate("Reviewer"); ?></label>
 											<select class="form-control" id="reviewer" name="reviewer"
-												title="<?php echo _translate('Select reviewer'); ?>"
+												title="<?php echo _htmlTranslate('Select reviewer'); ?>"
 												disabled="disabled">
 												<option value=""><?php echo _translate("-- Select --"); ?></option>
 												<?php foreach ($userInfo as $userId => $userName) { ?>
