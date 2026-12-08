@@ -371,7 +371,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 												<td class="dataTables_empty labCol">
 													<select type="text" name="lab[<?= $i; ?>]" id="lab[<?= $i; ?>]"
 														class="form-control labSelect" style="width:90px;"
-														onchange="getFreezers(this.value, 'freezer<?= $i; ?>');">
+														onchange="getFreezers(this.value, 'freezer<?= _jsStringEscape($i); ?>');">
 														<?php if ($general->isLISInstance()) {
 															echo $general->generateSelectOptions($testingLabs, $arr['vl_lab_id'], '-- Select --');
 														} else {
@@ -412,12 +412,11 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 													<?php if ($canRemove) {
 														?>
 														<a href="#" class="btn btn-danger btn-xs"
-															onclick="showRemovalReason(<?= $i; ?>);"><em
+															onclick="showRemovalReason(<?= (int) $i; ?>);"><em
 																class="fa-solid fa-xmark"></em>&nbsp; <?= _translate("Remove"); ?></a>
 														<select id="sampleRemovalReason<?= $i;
 														?>" name="sampleRemovalReason[<?= $i; ?>]" class="form-control"
-															title="<?= _htmlTranslate("Please enter sample removal reason"); ?>" onchange="removeSampleFromFreezer(this.value,<?= $i;
-															?>);" style="width:100%; display:none;">
+															title="<?= _htmlTranslate("Please enter sample removal reason"); ?>" onchange="removeSampleFromFreezer(this.value,<?= (int) $i; ?>);" style="width:100%; display:none;">
 															<option value=""><?= _translate("-- Select --");
 															?> </option>
 															<?php
@@ -430,8 +429,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 														</select>
 														<input type="text" class="form-control"
 															name="newSampleRemovalReason[<?= $i; ?>]" id="newSampleRemovalReason<?= $i;
-															  ?>" onchange="removeSampleFromFreezer(this.value,<?= $i;
-															  ?>);" style="display:none;" />
+															  ?>" onchange="removeSampleFromFreezer(this.value,<?= (int) $i; ?>);" style="display:none;" />
 														<?php
 													} elseif ($vl['removal_reason_name'] != "") {
 														echo "Sample Removed Reason : " . $vl['removal_reason_name'];

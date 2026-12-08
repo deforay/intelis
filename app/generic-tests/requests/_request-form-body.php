@@ -151,7 +151,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <select class="form-control isRequired" name="testType" id="testType"
                                                        title="Please choose test type" style="width:100%;"
                                                        <?= $gtTypeLocked ? 'disabled' : '' ?>
-                                                       onchange="<?= $onTestTypeChange ?>">
+                                                       onchange="<?= htmlspecialchars((string) $onTestTypeChange, ENT_QUOTES, 'UTF-8'); ?>">
                                                        <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                        <?php foreach ($testTypeResult as $testType) { ?>
                                                             <option value="<?= _escapeRequestValue($testType['test_type_id']); ?>" <?= $pfSel('test_type', $testType['test_type_id']) ?>
@@ -190,7 +190,7 @@ if ($general->hasNoAssignedLab()) {
                                                        placeholder="<?php echo _translate('Enter Sample ID'); ?>"
                                                        title="<?php echo _translate('Please enter sample id'); ?>"
                                                        style="width:100%;" readonly
-                                                       onblur="checkSampleNameValidation('form_generic','<?php echo $sampleCode; ?>',this.id,null,'This sample number already exists.Try another number',null)" />
+                                                       onblur="checkSampleNameValidation('form_generic','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'This sample number already exists.Try another number',null)" />
                                              </div>
                                         </div>
                                         <div class="col-md-4">
@@ -257,7 +257,7 @@ if ($general->hasNoAssignedLab()) {
                                                             name="facilityId"
                                                             title="Please select clinic/health center name"
                                                             style="width:100%;"
-                                                            onchange="<?= $onFacilityChange ?>">
+                                                            onchange="<?= htmlspecialchars((string) $onFacilityChange, ENT_QUOTES, 'UTF-8'); ?>">
                                                             <?= $general->generateSelectOptions($healthFacilities, $pfRaw('facility_id') ?: null, '-- Select --'); ?>
                                                        </select>
                                                   </div>
@@ -279,7 +279,7 @@ if ($general->hasNoAssignedLab()) {
                                                        <select name="labId" id="labId"
                                                             class="select2 form-control isRequired"
                                                             title="Please choose lab"
-                                                            onchange="<?= $onLabChange ?>"
+                                                            onchange="<?= htmlspecialchars((string) $onLabChange, ENT_QUOTES, 'UTF-8'); ?>"
                                                             style="width:100%;">
                                                             <option value=""><?= _translate("-- Select --"); ?></option>
                                                             <?php foreach ($lResult as $labName) {
@@ -578,7 +578,7 @@ if ($general->hasNoAssignedLab()) {
                                                                  id="sampleCollectionDate" value="<?= $pf('sample_collection_date') ?>"
                                                                  placeholder="<?php echo _translate('Sample Collection Date'); ?>"
                                                                  title="<?php echo _translate('Please select sample collection date'); ?>"
-                                                                 onchange="<?= $onSampleCollectionChange ?>">
+                                                                 onchange="<?= htmlspecialchars((string) $onSampleCollectionChange, ENT_QUOTES, 'UTF-8'); ?>">
                                                             <span class="expiredCollectionDate"
                                                                  style="color:red; display:none;"></span>
                                                        </div>

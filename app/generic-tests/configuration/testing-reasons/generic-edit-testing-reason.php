@@ -50,7 +50,7 @@ $testingReasonInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testReason"
                                             name="testReason" placeholder="<?php echo _translate('Testing Reason'); ?>"
                                             title="<?php echo _translate('Please enter test reason'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_reasons','test_reason',this,'<?php echo "test_reason_id##" . $testingReasonInfo[0]['test_reason_id']; ?>','<?php echo _translate("This test reason that you entered already exists.Try another name"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_reasons','test_reason',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason that you entered already exists.Try another name"); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason']); ?>" />
                                         <input type="hidden" name="testReasonId" id="testReasonId"
                                             value="<?php echo base64_encode((string) $testingReasonInfo[0]['test_reason_id']); ?>" />
@@ -67,7 +67,7 @@ $testingReasonInfo = $db->query($tQuery);
                                             name="testReasonCode"
                                             placeholder="<?php echo _translate('Test Reason Code'); ?>"
                                             title="<?php echo _translate('Please enter test reason code'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_reasons','test_reason_code',this,'<?php echo "test_reason_id##" . $testingReasonInfo[0]['test_reason_id']; ?>','<?php echo _translate("This test reason code that you entered already exists.Try another code"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_reasons','test_reason_code',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason code that you entered already exists.Try another code"); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason_code']); ?>" />
                                     </div>
                                 </div>

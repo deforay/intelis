@@ -217,9 +217,9 @@ $isSuperAdmin = $isSuperAdmin ?? false;
                         <div class="resource-heading">
                             <h4><?= _translate($resourceName); ?></h4>
                             <div class="super-switch privilege-switch">
-                                <input type='radio' id='all<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= $resourceId; ?>",true);'>
+                                <input type='radio' id='all<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= _jsStringEscape($resourceId); ?>",true);'>
                                 <label for='all<?= $resourceId; ?>'><?= _translate("All"); ?></label>
-                                <input type='radio' id='none<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= $resourceId; ?>",false);' <?= $isSuperAdmin ? 'disabled' : ''; ?>>
+                                <input type='radio' id='none<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= _jsStringEscape($resourceId); ?>",false);' <?= $isSuperAdmin ? 'disabled' : ''; ?>>
                                 <label for='none<?= $resourceId; ?>'><?= _translate("None"); ?></label>
                             </div>
                         </div>

@@ -699,7 +699,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     placeholder="<?= _translate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     onchange="" style="width:100%;"
-                                                    onblur='checkNameValidation("form_eid","lab_assigned_code",this,null,"<?php echo _translate("The Lab Assigned Code that you entered already exists.Enter another Lab Assigned Code"); ?>",null)' />
+                                                    onblur='checkNameValidation("form_eid","lab_assigned_code",this,null,"<?= _jsTranslate("The Lab Assigned Code that you entered already exists.Enter another Lab Assigned Code"); ?>",null)' />
                                             </td>
                                         </tr>
                                 </table>

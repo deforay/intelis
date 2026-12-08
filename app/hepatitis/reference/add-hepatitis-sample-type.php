@@ -37,7 +37,7 @@ require_once APPLICATION_PATH . '/header.php';
                     <input type="text" class="form-control isRequired" id="sampleName" name="sampleName"
                       placeholder="<?php echo _translate('Sample Name'); ?>"
                       title="<?php echo _translate('Please enter Sample name'); ?>"
-                      onblur='checkNameValidation("r_hepatitis_sample_type","sample_name",this,null,"<?php echo _translate("The Sample name that you entered already exists.Enter another name"); ?>",null)' />
+                      onblur='checkNameValidation("r_hepatitis_sample_type","sample_name",this,null,"<?= _jsTranslate("The Sample name that you entered already exists.Enter another name"); ?>",null)' />
                   </div>
                 </div>
               </div>

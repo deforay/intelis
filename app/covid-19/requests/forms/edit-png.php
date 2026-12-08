@@ -748,7 +748,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                     </td>
                                                                     <td>
                                                                         <select
-                                                                            onchange="otherCovidTestName(this.value,<?= ($indexKey + 1); ?>)"
+                                                                            onchange="otherCovidTestName(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                             class="form-control test-name-table-input"
                                                                             id="testName<?= ($indexKey + 1); ?>" name="testName[]"
                                                                             title="Please enter the name of the Testkit (or) Test Method used">

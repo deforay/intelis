@@ -771,7 +771,7 @@ $exitLabels = [
                                 <ul class="sf-stage-list" id="sfStages" aria-describedby="sf-description">
                                     <?php foreach ($stageLabels as $stageKey => $label) { ?>
                                         <li class="sf-item"><button type="button" class="sf-row" data-stage="<?= $stageKey; ?>"
-                                            onclick="sfSelectStage('<?= $stageKey; ?>');">
+                                            onclick="sfSelectStage('<?= _jsStringEscape($stageKey); ?>');">
                                             <span class="sf-row-label">
                                                 <?= htmlspecialchars($label, ENT_QUOTES); ?>
                                                 <small class="sf-old" id="old-<?= $stageKey; ?>"></small>
@@ -783,7 +783,7 @@ $exitLabels = [
                                     <li class="sf-section"><?= _htmlTranslate('Closed without a result'); ?></li>
                                     <?php foreach ($exitLabels as $exitKey => $label) { ?>
                                         <li class="sf-item"><button type="button" class="sf-row" data-stage="<?= $exitKey; ?>"
-                                            onclick="sfSelectStage('<?= $exitKey; ?>');">
+                                            onclick="sfSelectStage('<?= _jsStringEscape($exitKey); ?>');">
                                             <span class="sf-row-label"><?= htmlspecialchars($label, ENT_QUOTES); ?></span>
                                             <span class="sf-count" id="count-<?= $exitKey; ?>">&ndash;</span>
                                             <em class="fa-solid fa-chevron-right sf-go" aria-hidden="true"></em>
@@ -808,7 +808,7 @@ $exitLabels = [
                                             <div class="btn-group btn-group-sm" role="group">
                                                 <?php foreach ($groupLabels as $gKey => $gLabel) { ?>
                                                     <button type="button" class="btn btn-default" data-group="<?= $gKey; ?>"
-                                                        onclick="sfSelectGroup('<?= $gKey; ?>');"><?= htmlspecialchars($gLabel, ENT_QUOTES); ?></button>
+                                                        onclick="sfSelectGroup('<?= _jsStringEscape($gKey); ?>');"><?= htmlspecialchars($gLabel, ENT_QUOTES); ?></button>
                                                 <?php } ?>
                                             </div>
                                         </div>

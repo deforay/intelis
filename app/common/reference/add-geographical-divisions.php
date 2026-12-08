@@ -59,7 +59,7 @@ foreach ($geoParentInfo as $type) {
                                         <input type="text" class="form-control isRequired" id="geoName" name="geoName"
                                             placeholder="<?php echo _translate('Geographical Division Name'); ?>"
                                             title="<?php echo _translate('Please enter Geographical Division name'); ?>"
-                                            onblur='checkNameValidation("geographical_divisions","geo_name",this,null,"<?php echo _translate("The Geographical Division name that you entered already exists. Please enter another name"); ?>",null)' />
+                                            onblur='checkNameValidation("geographical_divisions","geo_name",this,null,"<?= _jsTranslate("The Geographical Division name that you entered already exists. Please enter another name"); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -72,7 +72,7 @@ foreach ($geoParentInfo as $type) {
                                         <input type="text" class="form-control isRequired" id="geoCode" name="geoCode"
                                             placeholder="<?php echo _translate('Geographical Division code'); ?>"
                                             title="<?php echo _translate('Please enter Geographical Division code'); ?>"
-                                            onblur='checkNameValidation("geographical_divisions","geo_code",this,null,"<?php echo _translate("The Geographical Division code that you entered already exists. Please enter another code"); ?>",null)' />
+                                            onblur='checkNameValidation("geographical_divisions","geo_code",this,null,"<?= _jsTranslate("The Geographical Division code that you entered already exists. Please enter another code"); ?>",null)' />
                                     </div>
                                 </div>
                             </div>

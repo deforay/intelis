@@ -753,7 +753,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onchange=""
                                                     style="width:100%;"
-                                                    onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?php echo "eid_id##" . $id; ?>','This Lab Assigned Code that you entered already exists.Try another Lab Assigned Code',null)" />
+                                                    onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?= _jsStringEscape("eid_id##" . $id); ?>','This Lab Assigned Code that you entered already exists.Try another Lab Assigned Code',null)" />
                                             </td>
                                         </tr>
                                 </table>

@@ -51,7 +51,7 @@ $testCategoryInfo = $db->query($tQuery);
                                             name="testCategory"
                                             placeholder="<?php echo _translate('Test Categories'); ?>"
                                             title="<?php echo _translate('Please enter test category'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_categories','test_category_name',this,'<?php echo "test_category_id##" . $testCategoryInfo[0]['test_category_id']; ?>','<?php echo _translate("This test category that you entered already exists.Try another name"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_categories','test_category_name',this,'<?= _jsStringEscape("test_category_id##" . $testCategoryInfo[0]['test_category_id']); ?>','<?= _jsTranslate("This test category that you entered already exists.Try another name"); ?>',null)"
                                             value="<?= _escapeRequestValue($testCategoryInfo[0]['test_category_name']); ?>" />
                                         <input type="hidden" name="testCategoryId" id="testCategoryId"
                                             value="<?php echo base64_encode((string) $testCategoryInfo[0]['test_category_id']); ?>" />

@@ -636,7 +636,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             $show = "none";
                                                                         } ?>
                                                                         <select
-                                                                            onchange="testMethodChanged(this.value,<?= ($indexKey + 1); ?>)"
+                                                                            onchange="testMethodChanged(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                             class="form-control test-name-table-input"
                                                                             id="testName<?= ($indexKey + 1); ?>" name="testName[]"
                                                                             title="Please enter the name of the Testkit (or) Test Method used">

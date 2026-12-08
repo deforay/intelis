@@ -150,7 +150,7 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 										<?php echo _translate("Role Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleName" name="roleName" maxlength="<?= RoleNameRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Name'); ?>" title="<?php echo _translate('Please enter a name for this role'); ?>" onblur='checkNameValidation("roles","role_name",this,null,"<?php echo _translate("This role name that you entered already exists.Try another role name"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="roleName" name="roleName" maxlength="<?= RoleNameRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Name'); ?>" title="<?php echo _translate('Please enter a name for this role'); ?>" onblur='checkNameValidation("roles","role_name",this,null,"<?= _jsTranslate("This role name that you entered already exists.Try another role name"); ?>",null)' />
 										<p class="help-block"><?= htmlspecialchars(RoleNameRule::hint()); ?></p>
 									</div>
 								</div>

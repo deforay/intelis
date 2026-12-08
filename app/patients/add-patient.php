@@ -77,7 +77,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientCodePrefix" class="col-lg-4 control-label"><?php echo _translate("Patient Code Prefix"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _translate('Please enter Patient Code Prefix'); ?>" onblur='checkNameValidation("patients","patient_code_prefix",this,null,"<?php echo _translate("This Patient code prefix already exists.Please try another"); ?>",null)' />
+                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _translate('Please enter Patient Code Prefix'); ?>" onblur='checkNameValidation("patients","patient_code_prefix",this,null,"<?= _jsTranslate("This Patient code prefix already exists.Please try another"); ?>",null)' />
                                         </div>
                                     </div>
                                 </div>
