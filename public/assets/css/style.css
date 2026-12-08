@@ -367,44 +367,53 @@ body.sidebar-hover-open .main-sidebar {
     display: none;
 }
 
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.vlsm-section-item {
-    display: none !important;
+/* Desktop widths only, as AdminLTE's mini sidebar: a phone keeps the full
+   menu even if the sidebar was collapsed on a wider screen. */
+@media (min-width: 768px) {
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.vlsm-section-item {
+        display: none !important;
+    }
+
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.vlsm-section-toggle {
+        display: flex !important;
+        justify-content: center;
+        padding: 8px 0;
+    }
+
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-label,
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-caret {
+        display: none;
+    }
+
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 28px;
+        padding: 0 4px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        color: #c9d4da;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+    }
+
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header:hover .vlsm-section-tag {
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+    }
+
+    body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.section-current .vlsm-section-tag {
+        background: #3c8dbc;
+        color: #fff;
+    }
 }
 
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.vlsm-section-toggle {
-    display: flex !important;
-    justify-content: center;
-    padding: 8px 0;
-}
-
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-label,
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-caret {
-    display: none;
-}
-
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header .vlsm-section-tag {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 28px;
-    padding: 0 4px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #c9d4da;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-}
-
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header:hover .vlsm-section-tag {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-}
-
-body.sidebar-mini.sidebar-collapse .sidebar-menu>li.header.section-current .vlsm-section-tag {
-    background: #3c8dbc;
-    color: #fff;
+body.sidebar-mini .sidebar-menu>li.header.vlsm-section-toggle:focus-visible {
+    outline: 2px solid #3c8dbc;
+    outline-offset: -2px;
 }
 
 /* Mini-collapsed sidebar: keep just the magnifier icon. */
