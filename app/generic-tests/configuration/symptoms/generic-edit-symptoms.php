@@ -19,7 +19,7 @@ $symptomInfo = $db->query($tQuery);
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-gears"></em> <?php echo _translate("Edit Symptoms"); ?></h1>
+        <h1><em class="fa-solid fa-gears"></em> <?php echo _translate("Edit Symptom"); ?></h1>
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
             <li class="active"><?php echo _translate("Symptoms"); ?></li>

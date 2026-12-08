@@ -8,10 +8,10 @@ require_once APPLICATION_PATH . '/header.php';
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("Add Covid-19 Results"); ?></h1>
+		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("Add COVID-19 Result"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Covid-19 Results"); ?></li>
+			<li class="active"><?php echo _translate("COVID-19 Results"); ?></li>
 		</ol>
 	</section>
 

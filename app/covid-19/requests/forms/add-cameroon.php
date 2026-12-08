@@ -141,7 +141,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                             </select>
                                         </td>
                                         <td>
-                                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility">Add Facility</button>
+                                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility"><?= _htmlTranslate("Add Facility"); ?></button>
                                         </td>
                                     </tr>
                                     <tr>
@@ -584,7 +584,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
 
             <!-- Modal Header -->
             <div class="modal-header">
-                <h4 class="modal-title">Add Facility</h4>
+                <h4 class="modal-title"><?= _htmlTranslate("Add Facility"); ?></h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
 

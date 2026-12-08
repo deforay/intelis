@@ -486,7 +486,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						</button>
 						<?php if (_isAllowed("/cd4/requests/export-cd4-requests.php")) { ?>
 							<a class="filter-export btn btn-success btn-sm pull-right" href="javascript:void(0);" onclick="exportTestRequests();">
-								<em class="fa-solid fa-file-excel"></em> <?= _htmlTranslate("Export Excel"); ?>
+								<em class="fa-solid fa-file-excel"></em> <?= _htmlTranslate("Export to Excel"); ?>
 							</a>
 						<?php } ?>
 						<?php if (!empty($interopConfig['FHIR']['url'])) { ?>

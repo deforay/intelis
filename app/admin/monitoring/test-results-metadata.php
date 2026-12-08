@@ -111,7 +111,7 @@ $activeTests = TestsService::getActiveTests();
                             <td><button onclick="searchData();" value="Search" class="btn btn-primary btn-sm"><span>
                                         <?php echo _translate("Search"); ?>
                                     </span></button>
-                                <button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span>Reset</span></button>
+                                <button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span><?= _htmlTranslate("Reset"); ?></span></button>
                             </td>
                         </tr>
                     </table>
@@ -119,7 +119,7 @@ $activeTests = TestsService::getActiveTests();
                     <div class="box-body">
 
                         <a class="btn btn-success btn-sm pull-right" style="margin-right:5px;" href="javascript:void(0);" onclick="exportTestRequests();"><em class="fa-solid fa-file-excel"></em>&nbsp;&nbsp;
-                            <?php echo _translate("Export To Excel"); ?>
+                            <?php echo _translate("Export to Excel"); ?>
                         </a>
                         <table aria-describedby="table" id="testResultReport" class="table table-bordered table-striped" aria-hidden="true">
                             <thead>

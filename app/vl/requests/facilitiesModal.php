@@ -41,9 +41,9 @@ $type = $_GET['type'];
   <section class="content-header">
     <div class="pull-left" style="font-size:22px;">Search Clinics</div>
     <?php if ($type == 'all') { ?>
-      <div class="pull-right"><a class="btn btn-primary" href="javascript:void(0);" onclick="showModal('addFacilityModal.php?type=all',900,520);" style="margin-bottom:20px;">Add Clinic</a></div>
+      <div class="pull-right"><a class="btn btn-primary" href="javascript:void(0);" onclick="showModal('addFacilityModal.php?type=all',900,520);" style="margin-bottom:20px;"><?= _htmlTranslate("Add Clinic"); ?></a></div>
     <?php } else { ?>
-      <div class="pull-right"><a class="btn btn-primary" href="javascript:void(0);" onclick="showModal('addFacilityModal.php?type=lab',900,520);" style="margin-bottom:20px;">Add Clinic</a></div>
+      <div class="pull-right"><a class="btn btn-primary" href="javascript:void(0);" onclick="showModal('addFacilityModal.php?type=lab',900,520);" style="margin-bottom:20px;"><?= _htmlTranslate("Add Clinic"); ?></a></div>
     <?php } ?>
   </section>
   <!-- Main content -->
@@ -91,7 +91,7 @@ $type = $_GET['type'];
             </tr>
             <tr>
               <td colspan="4">&nbsp;<input type="button" onclick="searchFacilityData();" value="Search" class="btn btn-success btn-sm">
-                &nbsp;<button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span>Reset</span></button>
+                &nbsp;<button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span><?= _htmlTranslate("Reset"); ?></span></button>
 
               </td>
             </tr>

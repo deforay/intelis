@@ -76,8 +76,8 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> COVID-19 VIRUS LABORATORY TEST PNG REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> HOME</a></li>
-            <li class="active">Add New Request</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -678,7 +678,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                         <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?php echo (isset($sFormat) && $sFormat != '') ? $sFormat : ''; ?>" />
                         <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?php echo (isset($sKey) && $sKey != '') ? $sKey : ''; ?>" />
                     <?php } ?>
-                    <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Update</a>
+                    <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Update"); ?></a>
                     <input type="hidden" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                     <input type="hidden" name="patientId" id="patientId" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                     <input type="hidden" name="revised" id="revised" value="no" />

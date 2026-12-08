@@ -275,7 +275,7 @@ $batResult = $db->rawQuery($batQuery);
 			'<i class="fa fa-spinner fa-spin fa-3x text-primary"></i>' +
 			'<p class="text-muted" style="margin-top: 15px;">Loading chart data, please wait...</p>' +
 			'<button class="btn btn-warning btn-sm" style="margin-top: 10px;" onclick="cancelSearch()">' +
-			'<i class="fa fa-times"></i> Cancel</button>' +
+			'<i class="fa fa-times"></i> <?= _jsTranslate("Cancel"); ?></button>' +
 			'</div>' +
 			'</div>' +
 			'</div>'

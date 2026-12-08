@@ -128,11 +128,11 @@ $contentData = $batchService->generateContent($samplesResult, $batchInfo, $batch
 					<div class="col-lg-7">
 						<div class="col-lg-4">
 							<button type="button" class="btn btn-primary pull-right form-control"
-								onclick="changeSampleOrder();return false;">Change Sample Order</button>
+								onclick="changeSampleOrder();return false;"><?= _htmlTranslate("Change Sample Order"); ?></button>
 						</div>
 						<div class="col-lg-3">
 							<button type="button" class="btn btn-danger pull-right form-control"
-								onclick="sortBatch();return false;">Reset to Default</button>
+								onclick="sortBatch();return false;"><?= _htmlTranslate("Reset to Default"); ?></button>
 						</div>
 
 					</div>
@@ -170,8 +170,8 @@ $contentData = $batchService->generateContent($samplesResult, $batchInfo, $batch
 							value="<?= _sanitizeOutput(implode(",", $contentData['displayOrder'])); ?>" />
 						<input type="hidden" name="batchId" id="batchId" value="<?= htmlspecialchars($id); ?>" />
 						<a class="btn btn-primary" href="javascript:void(0);"
-							onclick="validateNow();return false;">Save</a>
-						<a href="/batch/batches.php?type=<?= _sanitizeOutput($_GET['type']); ?>" class="btn btn-default"> Cancel</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
+						<a href="/batch/batches.php?type=<?= _sanitizeOutput($_GET['type']); ?>" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 				</form>
 			</div>

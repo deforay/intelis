@@ -141,8 +141,8 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 		<h1><em class="fa-solid fa-jar"></em>
 			<?php echo _translate("Samples Storage"); ?>
 			<!--<ol class="breadcrumb">-->
-			<!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>-->
-			<!--  <li class="active">Export Result</li>-->
+			<!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>-->
+			<!--  <li class="active"><?= _htmlTranslate("Export Results"); ?></li>-->
 			<!--</ol>-->
 
 		</h1>
@@ -252,7 +252,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 									&nbsp;<button class="btn btn-success btn-sm" style="margin-right:5px;"
 										href="javascript:void(0);" onclick="exportStorageSamples();"><em
 											class="fa-solid fa-file-excel"></em>&nbsp;&nbsp;
-										<?php echo _translate("Export Excel"); ?></button>
+										<?php echo _translate("Export to Excel"); ?></button>
 
 									<?php
 									if (_isAllowed("/vl/requests/vl-requests.php") && $formId == COUNTRY\DRC) { ?>

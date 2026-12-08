@@ -408,8 +408,8 @@ foreach ($rejectionTypeResult as $type) {
 			<?= _translate("Imported Results"); ?><?= TestsService::moduleHeadingTag($module); ?>
 		</h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Test Request</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Test Request"); ?></li>
 		</ol>
 	</section>
 	<!-- for sample rejection -->

@@ -74,10 +74,10 @@ $storageInfo = $storageService->getLabStorage();
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> VIRAL LOAD LABORATORY REQUEST FORM</h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("VIRAL LOAD LABORATORY REQUEST FORM"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">ENter VL Result</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Enter VL Result"); ?></li>
 		</ol>
 	</section>
 
@@ -617,8 +617,8 @@ $storageInfo = $storageService->getLabStorage();
 						<input type="hidden" name="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
 						<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 						<input type="hidden" name="labId" value="<?= _escapeRequestValue($vlQueryInfo['lab_id']); ?>" />
-						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
-						<a href="vlTestResult.php" class="btn btn-default"> Cancel</a>
+						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
+						<a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

@@ -493,17 +493,17 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						</button>
 						<?php if (_isAllowed("/eid/requests/eid-add-request.php") && !$hidesrcofreq) { ?>
 							<a href="/eid/requests/eid-add-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add new EID Request"); ?>
+								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add EID Request"); ?>
 							</a>
 							<?php if ($formId == COUNTRY\SOUTH_SUDAN) { ?>
 								<a href="/eid/requests/eid-bulk-import-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Bulk Import EID Request"); ?>
+									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Bulk Import EID Requests"); ?>
 								</a>
 							<?php } ?>
 						<?php } ?>
 						<?php if (_isAllowed("/eid/requests/export-eid-requests.php")) { ?>
 							<a class="filter-export btn btn-success btn-sm pull-right" href="javascript:void(0);" onclick="exportAllEidRequests();">
-								<em class="fa-solid fa-cloud-arrow-down"></em> <?= _htmlTranslate("Export Excel"); ?>
+								<em class="fa-solid fa-cloud-arrow-down"></em> <?= _htmlTranslate("Export to Excel"); ?>
 							</a>
 						<?php } ?>
 					</div>

@@ -17,10 +17,10 @@ for ($i = 0; $i < $counter; $i++) {
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h1><em class="fa-sharp fa-solid fa-gears"></em> Edit Email/SMS Configuration</h1>
+    <h1><em class="fa-sharp fa-solid fa-gears"></em> <?= _htmlTranslate("Edit Email/SMS Configuration"); ?></h1>
     <ol class="breadcrumb">
-      <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-      <li class="active">Manage Email/SMS Config</li>
+      <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+      <li class="active"><?= _htmlTranslate("Manage Email/SMS Configuration"); ?></li>
     </ol>
   </section>
 
@@ -59,8 +59,8 @@ for ($i = 0; $i < $counter; $i++) {
           </div>
           <!-- /.box-body -->
           <div class="box-footer">
-            <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Submit</a>
-            <a href="otherConfig.php" class="btn btn-default"> Cancel</a>
+            <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+            <a href="otherConfig.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
           </div>
           <!-- /.box-footer -->
         </form>

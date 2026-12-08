@@ -5423,21 +5423,6 @@ msgstr "Sélectionnez le nom du laboratoire"
 msgid "Select the sample collection date range"
 msgstr "Sélectionnez la période de prélèvement"
 
-#: app/admin/monitoring/lab-sync-details.php:195
-#: app/admin/monitoring/sync-status.php:476
-#: app/cd4/management/get-rejected-samples.php:100
-#: app/cd4/requests/cd4-requests.php:482
-#: app/covid-19/management/get-rejected-samples.php:98
-#: app/eid/management/get-rejected-samples.php:104
-#: app/eid/requests/eid-requests.php:499
-#: app/generic-tests/program-management/get-rejection-result.php:97
-#: app/hepatitis/management/get-rejected-samples.php:100
-#: app/tb/management/get-rejected-samples.php:103
-#: app/vl/program-management/getRejectionResult.php:116
-#: app/vl/requests/sample-storage.php:261 app/vl/requests/vl-requests.php:640
-msgid "Export Excel"
-msgstr "Exporter vers Excel"
-
 #: app/admin/monitoring/lab-sync-details.php:238
 msgid ""
 "Requests entered on STS and pulled by the lab, for samples collected in the "
@@ -7029,10 +7014,6 @@ msgstr "Code de l'échantillon/Code du lot"
 #: app/vl/results/vl-print-results.php:649
 msgid "Enter Batch Code"
 msgstr "Saisir le code du lot"
-
-#: app/admin/monitoring/test-results-metadata.php:122
-msgid "Export To Excel"
-msgstr "Exporter vers Excel"
 
 #: app/admin/monitoring/test-results-metadata.php:181
 msgid ""
@@ -8885,39 +8866,6 @@ msgstr "Femme"
 #: app/vl/results/vlTestResult.php:168
 msgid "Unreported"
 msgstr "Non déclarée"
-
-#: app/cd4/management/cd4-clinic-report.php:183
-#: app/cd4/management/cd4-clinic-report.php:299
-#: app/cd4/management/cd4-clinic-report.php:403
-#: app/cd4/management/cd4-sample-status.php:112
-#: app/cd4/management/cd4-testing-target-report.php:215
-#: app/covid-19/management/covid-19-clinic-report.php:174
-#: app/covid-19/management/covid-19-clinic-report.php:290
-#: app/covid-19/management/covid-19-clinic-report.php:395
-#: app/covid-19/management/covid-19-sample-status.php:107
-#: app/covid-19/management/covid19TestingTargetReport.php:218
-#: app/eid/management/eid-clinic-reports.php:192
-#: app/eid/management/eid-clinic-reports.php:323
-#: app/eid/management/eid-clinic-reports.php:451
-#: app/eid/management/eid-sample-status.php:111
-#: app/eid/management/eidTestingTargetReport.php:217
-#: app/hepatitis/management/hepatitis-clinic-report.php:177
-#: app/hepatitis/management/hepatitis-clinic-report.php:294
-#: app/hepatitis/management/hepatitis-clinic-report.php:398
-#: app/hepatitis/management/hepatitis-sample-status.php:110
-#: app/hepatitis/management/hepatitis-testing-target-report.php:217
-#: app/tb/management/tb-clinic-report.php:175
-#: app/tb/management/tb-clinic-report.php:291
-#: app/tb/management/tb-clinic-report.php:397
-#: app/tb/management/tb-sample-status.php:109
-#: app/vl/program-management/sample-storage-reports.php:121
-#: app/vl/program-management/sample-storage-reports.php:222
-#: app/vl/program-management/vl-clinic-reports.php:353
-#: app/vl/program-management/vl-clinic-reports.php:816
-#: app/vl/program-management/vl-clinic-reports.php:1089
-#: app/vl/program-management/vlMonitoringReport.php:233
-msgid "Export to excel"
-msgstr "Exporter vers Excel"
 
 #: app/cd4/management/cd4-clinic-report.php:195
 #: app/cd4/management/cd4-clinic-report.php:310
@@ -11172,8 +11120,8 @@ msgstr "Motifs du test"
 
 #: app/cd4/reference/add-cd4-sample-rejection-reasons.php:10
 #: app/cd4/reference/cd4-sample-rejection-reasons.php:33
-msgid "Add CD4 Sample Rejection Reasons"
-msgstr "Ajouter les raisons du rejet de l'échantillon de CD4"
+msgid "Add CD4 Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon CD4"
 
 #: app/cd4/reference/add-cd4-sample-rejection-reasons.php:13
 #: app/cd4/reference/cd4-sample-rejection-reasons.php:9
@@ -11492,8 +11440,8 @@ msgstr "Saisissez le statut de l'échantillon"
 
 #: app/cd4/reference/add-cd4-test-reasons.php:16
 #: app/cd4/reference/cd4-test-reasons.php:34
-msgid "Add CD4 Test Reasons"
-msgstr "Ajouter les raisons du test CD4"
+msgid "Add CD4 Test Reason"
+msgstr "Ajouter un motif de test CD4"
 
 #: app/cd4/reference/add-cd4-test-reasons.php:38
 #: app/cd4/reference/add-cd4-test-reasons.php:40
@@ -12903,16 +12851,6 @@ msgstr "Sélectionnez les laboratoires d'analyse"
 msgid "Print Selected Results PDF"
 msgstr "Imprimer les résultats sélectionnés en PDF"
 
-#: app/cd4/results/cd4-print-results.php:403
-#: app/covid-19/results/covid-19-print-results.php:407
-#: app/eid/results/eid-print-results.php:459
-#: app/generic-tests/results/generic-print-result.php:489
-#: app/hepatitis/results/hepatitis-print-results.php:622
-#: app/tb/results/tb-print-results.php:395
-#: app/vl/results/vl-print-results.php:819
-msgid "Print selected Results PDF"
-msgstr "Imprimer les résultats sélectionnés en PDF"
-
 #: app/cd4/results/cd4-print-results.php:915
 #: app/cd4/results/email-results.php:416 app/cd4/results/email-results.php:425
 #: app/cd4/results/getRequestSampleCodeDetails.php:154
@@ -13379,21 +13317,6 @@ msgstr "Retour"
 #: app/cd4/results/email-results.php:9
 msgid "Email CD4 Test Results"
 msgstr "Envoyer par courriel les résultats du test CD4"
-
-#: app/cd4/results/email-results.php:55 app/cd4/results/email-results.php:62
-#: app/covid-19/results/email-results.php:57
-#: app/covid-19/results/email-results.php:64
-#: app/eid/results/email-results.php:54 app/eid/results/email-results.php:61
-#: app/generic-tests/results/email-results.php:57
-#: app/generic-tests/results/email-results.php:64
-#: app/hepatitis/results/email-results.php:57
-#: app/hepatitis/results/email-results.php:64 app/mail/vlResultMail.php:57
-#: app/mail/vlResultMail.php:64 app/system/translate-strings.php:88
-#: app/tb/results/email-results.php:57 app/tb/results/email-results.php:64
-#: app/vl/results/email-results.php:57 app/vl/results/email-results.php:64
-#: app/vl/results/vlResultMail.php:57 app/vl/results/vlResultMail.php:64
-msgid "E-mail Test Result"
-msgstr "Envoyer le résultat du test par courriel"
 
 #: app/cd4/results/email-results.php:85 app/cd4/results/email-results.php:88
 #: app/covid-19/results/email-results.php:87
@@ -15630,8 +15553,8 @@ msgstr "Divisions géographiques"
 #: app/common/reference/add-geographical-divisions.php:31
 #: app/common/reference/add-geographical-divisions.php:34
 #: app/system/translate-strings.php:169
-msgid "Add Geographical Divisions"
-msgstr "Ajouter des divisions géographiques"
+msgid "Add Geographical Division"
+msgstr "Ajouter une division géographique"
 
 #: app/common/reference/add-geographical-divisions.php:56
 #: app/common/reference/add-geographical-divisions.php:60
@@ -15695,8 +15618,8 @@ msgstr "Partenaires de mise en oeuvre"
 
 #: app/common/reference/add-implementation-partners.php:11
 #: app/common/reference/implementation-partners.php:27
-msgid "Add Implementation Partners"
-msgstr "Ajouter des partenaires de mise en œuvre"
+msgid "Add Implementation Partner"
+msgstr "Ajouter un partenaire de mise en œuvre"
 
 #: app/common/reference/add-implementation-partners.php:33
 #: app/common/reference/add-implementation-partners.php:35
@@ -15803,8 +15726,8 @@ msgstr "Province non attribuée"
 #: app/common/reference/edit-geographical-divisions.php:123
 #: app/common/reference/edit-geographical-divisions.php:126
 #: app/system/translate-strings.php:170
-msgid "Edit Geographical Divisions"
-msgstr "Modifier les divisions géographiques"
+msgid "Edit Geographical Division"
+msgstr "Modifier la division géographique"
 
 #: app/common/reference/edit-geographical-divisions.php:154
 msgid "Geo Division Name"
@@ -15915,10 +15838,6 @@ msgstr "Statut du congélateur/stockage"
 msgid "Edit Recommended Corrective Action"
 msgstr "Modifier l'action corrective recommandée"
 
-#: app/common/reference/funding-sources.php:26
-msgid "Add Funding Sources"
-msgstr "Ajouter source de financement"
-
 #: app/common/reference/funding-sources.php:35
 msgid "Funding Source Name"
 msgstr "Nom de source de financement"
@@ -15935,10 +15854,6 @@ msgstr "Nom de source de financement"
 #: app/generic-tests/configuration/testing-reasons/generic-testing-reason.php:123
 msgid "Are you sure you want to change the status"
 msgstr "Êtes-vous sûr de vouloir changer de statut"
-
-#: app/common/reference/geographical-divisions-details.php:107
-msgid "Add New Geographical Divisions"
-msgstr "Ajouter de nouvelles divisions géographiques"
 
 #: app/common/reference/geographical-divisions-details.php:110
 #: app/common/reference/merge-geographical-divisions.php:14
@@ -16214,20 +16129,20 @@ msgid "Unable to generate excel."
 msgstr "Impossible de générer le fichier Excel."
 
 #: app/covid-19/management/covid-19-sample-rejection-report.php:6
-msgid "Covid-19 | Sample Rejection Report"
-msgstr "Covid-19 | Rapport de rejet d'échantillon"
+msgid "COVID-19 | Sample Rejection Report"
+msgstr "COVID-19 | Rapport de rejet d'échantillons"
 
 #: app/covid-19/management/covid-19-sample-status.php:9
-msgid "Covid-19 | Sample Status Report"
-msgstr "Covid-19 | Rapport sur le statut de l'échantillon"
+msgid "COVID-19 | Sample Status Report"
+msgstr "COVID-19 | Rapport sur le statut des échantillons"
 
 #: app/covid-19/management/covid-19-sample-status.php:43
-msgid "Covid-19 Sample Status Report"
-msgstr "Covid-19-Rapport de statut des échantillons"
+msgid "COVID-19 Sample Status Report"
+msgstr "Rapport sur le statut des échantillons COVID-19"
 
 #: app/covid-19/management/covid-19-sample-status.php:46
-msgid "Covid-19 Sample Status"
-msgstr "Covid-19-Statut d'echantillons"
+msgid "COVID-19 Sample Status"
+msgstr "Statut des échantillons COVID-19"
 
 #: app/covid-19/management/covid-19-sample-status.php:111
 msgid "Covid-19 Sample ID"
@@ -16537,8 +16452,8 @@ msgstr "Date de publication du résultat"
 #: app/covid-19/reference/covid19-results.php:2
 #: app/covid-19/reference/covid19-results.php:10
 #: app/covid-19/reference/covid19-results.php:13
-msgid "Covid-19 Results"
-msgstr "Résultat Covid-19"
+msgid "COVID-19 Results"
+msgstr "Résultats COVID-19"
 
 #: app/covid-19/management/getSampleStatus.php:229
 #: app/covid-19/management/getSampleStatus.php:234
@@ -16550,8 +16465,8 @@ msgstr "Délai d'exécution du laboratoire COVID-19"
 #: app/covid-19/reference/covid19-test-reasons.php:2
 #: app/covid-19/reference/covid19-test-reasons.php:10
 #: app/covid-19/reference/covid19-test-reasons.php:13
-msgid "Covid-19 Test Reasons"
-msgstr "Raisons du test Covid-19"
+msgid "COVID-19 Test Reasons"
+msgstr "Motifs de test COVID-19"
 
 #: app/covid-19/reference/add-comorbidity-helper.php:34
 msgid "Comorbidity details added successfully"
@@ -16559,15 +16474,15 @@ msgstr "Les détails de la comorbidité ont été ajoutés avec succès"
 
 #: app/covid-19/reference/add-covid19-comorbidities.php:10
 #: app/covid-19/reference/covid19-comorbidities.php:51
-msgid "Add Covid-19 Co-morbidities"
-msgstr "Ajouter les comorbidités Covid-19"
+msgid "Add COVID-19 Comorbidity"
+msgstr "Ajouter une comorbidité COVID-19"
 
 #: app/covid-19/reference/add-covid19-comorbidities.php:13
 #: app/covid-19/reference/covid19-comorbidities.php:9
 #: app/covid-19/reference/covid19-comorbidities.php:16
 #: app/covid-19/reference/covid19-comorbidities.php:19
-msgid "Covid-19 Co-morbidities"
-msgstr "Covid-19 Co-morbidités"
+msgid "COVID-19 Comorbidities"
+msgstr "Comorbidités COVID-19"
 
 #: app/covid-19/reference/add-covid19-comorbidities.php:32
 #: app/covid-19/reference/add-covid19-comorbidities.php:34
@@ -16603,15 +16518,15 @@ msgstr "Saisissez le statut de la comorbidité"
 
 #: app/covid-19/reference/add-covid19-qc-test-kit.php:25
 #: app/covid-19/results/add-covid-19-qc-data.php:41
-msgid "Add Covid-19 QC Test Kit"
-msgstr "Ajouter le kit de test Covid-19 QC"
+msgid "Add COVID-19 QC Test Kit"
+msgstr "Ajouter un kit de test QC COVID-19"
 
 #: app/covid-19/reference/add-covid19-qc-test-kit.php:28
 #: app/covid-19/reference/edit-covid19-qc-test-kit.php:39
 #: app/covid-19/results/add-covid-19-qc-data.php:44
 #: app/covid-19/results/edit-covid-19-qc-data.php:60
-msgid "Covid-19 QC Test Kit"
-msgstr "Kit de test Covid-19 QC"
+msgid "COVID-19 QC Test Kits"
+msgstr "Kits de test QC COVID-19"
 
 #: app/covid-19/reference/add-covid19-qc-test-kit.php:47
 #: app/covid-19/reference/add-covid19-qc-test-kit.php:49
@@ -16660,8 +16575,8 @@ msgstr "Saisissez l'étiquette du test qc"
 
 #: app/covid-19/reference/add-covid19-results.php:11
 #: app/covid-19/reference/covid19-results.php:24
-msgid "Add Covid-19 Results"
-msgstr "Ajouter les résultats de Covid-19"
+msgid "Add COVID-19 Result"
+msgstr "Ajouter un résultat COVID-19"
 
 #: app/covid-19/reference/add-covid19-results.php:33
 #: app/covid-19/reference/add-covid19-results.php:35
@@ -16699,39 +16614,39 @@ msgstr "Sélectionnez le statut du résultat"
 
 #: app/covid-19/reference/add-covid19-sample-rejection-reason.php:10
 #: app/covid-19/reference/covid19-sample-rejection-reasons.php:33
-msgid "Add Covid-19 Sample Rejection Reasons"
-msgstr "Ajouter les raisons du rejet de l'échantillon Covid-19"
+msgid "Add COVID-19 Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon COVID-19"
 
 #: app/covid-19/reference/add-covid19-sample-rejection-reason.php:13
 #: app/covid-19/reference/covid19-sample-rejection-reasons.php:9
 #: app/covid-19/reference/covid19-sample-rejection-reasons.php:16
 #: app/covid-19/reference/covid19-sample-rejection-reasons.php:19
-msgid "Covid-19 Sample Rejection Reasons"
-msgstr "Raisons du rejet de l'échantillon Covid-19"
+msgid "COVID-19 Sample Rejection Reasons"
+msgstr "Motifs de rejet d'échantillon COVID-19"
 
 #: app/covid-19/reference/add-covid19-sample-type.php:10
 #: app/covid-19/reference/covid19-sample-type.php:51
-msgid "Add Covid-19 Sample Type"
-msgstr "Ajouter un type d'échantillon Covid-19"
+msgid "Add COVID-19 Sample Type"
+msgstr "Ajouter un type d'échantillon COVID-19"
 
 #: app/covid-19/reference/add-covid19-sample-type.php:13
 #: app/covid-19/reference/covid19-sample-type.php:9
 #: app/covid-19/reference/covid19-sample-type.php:16
 #: app/covid-19/reference/covid19-sample-type.php:19
-msgid "Covid-19 Sample Type"
-msgstr "Type d'échantillon Covid-19"
+msgid "COVID-19 Sample Type"
+msgstr "Type d'échantillon COVID-19"
 
 #: app/covid-19/reference/add-covid19-symptoms.php:12
 #: app/covid-19/reference/covid19-symptoms.php:33
-msgid "Add Covid-19 Symptoms"
-msgstr "Ajouter les symptômes de Covid-19"
+msgid "Add COVID-19 Symptom"
+msgstr "Ajouter un symptôme COVID-19"
 
 #: app/covid-19/reference/add-covid19-symptoms.php:15
 #: app/covid-19/reference/covid19-symptoms.php:9
 #: app/covid-19/reference/covid19-symptoms.php:16
 #: app/covid-19/reference/covid19-symptoms.php:19
-msgid "Covid-19 Symptoms"
-msgstr "Covid-19 Symptômes"
+msgid "COVID-19 Symptoms"
+msgstr "Symptômes COVID-19"
 
 #: app/covid-19/reference/add-covid19-symptoms.php:34
 #: app/covid-19/reference/add-covid19-symptoms.php:36
@@ -16773,8 +16688,8 @@ msgstr "Saisissez l'état des symptomes"
 
 #: app/covid-19/reference/add-covid19-test-reasons.php:12
 #: app/covid-19/reference/covid19-test-reasons.php:24
-msgid "Add Covid-19 Test Reasons"
-msgstr "Raison du test Covid-19"
+msgid "Add COVID-19 Test Reason"
+msgstr "Ajouter un motif de test COVID-19"
 
 #: app/covid-19/reference/add-rejection-reason-helper.php:37
 msgid "Covid-19 Sample Rejection Reasons details added successfully"
@@ -16794,16 +16709,6 @@ msgstr "Details de symptome ajoutée avec succès"
 msgid "COVID 19 Test reasons details added successfully"
 msgstr "Les détails des motifs de test COVID-19 ont été ajoutés avec succès"
 
-#: app/covid-19/reference/covid19-qc-test-kits.php:9
-#: app/covid-19/reference/covid19-qc-test-kits.php:16
-#: app/covid-19/reference/covid19-qc-test-kits.php:19
-msgid "Covid-19 QC Test Kits"
-msgstr "Kits de test QC Covid-19"
-
-#: app/covid-19/reference/covid19-qc-test-kits.php:33
-msgid "Add New Covid-19 QC Test Kit"
-msgstr "Ajouter un nouveau QC test kit Covid-19"
-
 #: app/covid-19/reference/covid19-qc-test-kits.php:41
 msgid "QC Test Kit Name"
 msgstr "Nom du kit QC"
@@ -16814,8 +16719,8 @@ msgstr "Créé le"
 
 #: app/covid-19/reference/edit-covid19-qc-test-kit.php:36
 #: app/covid-19/results/edit-covid-19-qc-data.php:57
-msgid "Edit Covid-19 QC Test Kit"
-msgstr "Modifier le kit de test QC Covid-19"
+msgid "Edit COVID-19 QC Test Kit"
+msgstr "Modifier le kit de test QC COVID-19"
 
 #: app/covid-19/reference/save-covid19-qc-test-kits-helper.php:28
 #: app/covid-19/results/save-covid-19-qc-data.php:68
@@ -16864,7 +16769,7 @@ msgstr ""
 #: app/covid-19/requests/covid-19-bulk-import-request.php:26
 #: app/eid/requests/eid-bulk-import-request.php:24
 #: app/eid/requests/eid-bulk-import-request.php:27
-msgid "Import Test Requests In Bulk"
+msgid "Import Test Requests in Bulk"
 msgstr "Importer des demandes de test en bloc"
 
 #: app/covid-19/requests/covid-19-edit-request-helper.php:453
@@ -16876,12 +16781,12 @@ msgid "COVID-19 | Edit Request"
 msgstr "COVID 19-Modifier la demande de test"
 
 #: app/covid-19/requests/covid-19-requests.php:11
-msgid "Covid-19 | View All Requests"
-msgstr "Covid-19 | Afficher toutes les demandes de test"
+msgid "COVID-19 | View All Requests"
+msgstr "COVID-19 | Afficher toutes les demandes"
 
 #: app/covid-19/requests/covid-19-requests.php:114
-msgid "Covid-19 Test Requests"
-msgstr "Demandes de test Covid-19"
+msgid "COVID-19 Test Requests"
+msgstr "Demandes de test COVID-19"
 
 #: app/covid-19/requests/covid-19-requests.php:157
 #: app/eid/requests/eid-requests.php:346
@@ -16918,16 +16823,16 @@ msgid "Sample Without Result"
 msgstr "Échantillon sans résultat"
 
 #: app/covid-19/requests/covid-19-requests.php:402
-msgid "Quick Add Covid-19 Request"
-msgstr "Ajout rapide d'une demande Covid-19"
+msgid "Quick Add COVID-19 Request"
+msgstr "Ajout rapide d'une demande COVID-19"
 
 #: app/covid-19/requests/covid-19-requests.php:406
-msgid "Add new Covid-19 Request"
-msgstr "Ajouter une nouvelle demande Covid-19"
+msgid "Add COVID-19 Request"
+msgstr "Ajouter une demande COVID-19"
 
 #: app/covid-19/requests/covid-19-requests.php:410
-msgid "Bulk Import Covid-19 Requests"
-msgstr "Importer des demandes Covid-19 en bloc"
+msgid "Bulk Import COVID-19 Requests"
+msgstr "Importer des demandes COVID-19 en bloc"
 
 #: app/covid-19/requests/covid-19-requests.php:416
 #: app/generic-tests/requests/view-requests.php:170
@@ -18535,12 +18440,8 @@ msgid "Enter tested on"
 msgstr "Saisissez la date du test"
 
 #: app/covid-19/results/covid-19-add-confirmation-manifest.php:9
-msgid "Covid-19 | Confirmation Manifest"
-msgstr "Covid-19 | Manifeste de confirmation"
-
-#: app/covid-19/results/covid-19-failed-results.php:10
-msgid "Covid19 | View All Requests"
-msgstr "Covid-19 | Afficher toutes les demandes"
+msgid "COVID-19 | Confirmation Manifest"
+msgstr "COVID-19 | Manifeste de confirmation"
 
 #: app/covid-19/results/covid-19-failed-results.php:533
 #: app/hepatitis/results/hepatitis-failed-results.php:563
@@ -18551,29 +18452,29 @@ msgstr "Échantillon(s) sélectionné(s) prêt(s) à être testé(s)"
 #: app/covid-19/results/covid-19-manual-results.php:9
 #: app/covid-19/results/covid-19-qc-data.php:3
 #: app/covid-19/results/covid-19-update-result.php:11
-msgid "Enter Covid-19 Result"
-msgstr "Saisir le résultat Covid-19"
+msgid "Enter COVID-19 Result"
+msgstr "Saisir le résultat COVID-19"
 
 #: app/covid-19/results/covid-19-manual-results.php:72
 #: app/covid-19/results/covid-19-manual-results.php:76
-msgid "Enter Covid-19 Result Manually"
-msgstr "Saisir manuellement le résultat Covid-19"
+msgid "Enter COVID-19 Result Manually"
+msgstr "Saisir manuellement le résultat COVID-19"
 
 #: app/covid-19/results/covid-19-print-results.php:9
 #: app/covid-19/results/covid-19-print-results.php:49
 #: app/covid-19/results/covid-19-print-results.php:52
-msgid "Print Covid-19 Results"
-msgstr "Imprimer les résultats Covid-19"
+msgid "Print COVID-19 Results"
+msgstr "Imprimer les résultats COVID-19"
 
 #: app/covid-19/results/covid-19-qc-data.php:59
 #: app/covid-19/results/covid-19-qc-data.php:62
 #: app/system/translate-strings.php:80
-msgid "Covid-19 QC Data"
-msgstr "Données QC Covid-19"
+msgid "COVID-19 QC Data"
+msgstr "Données QC COVID-19"
 
 #: app/covid-19/results/covid-19-qc-data.php:73
-msgid "Add New Covid-19 QC Data"
-msgstr "Ajouter de nouvelles données Covid-19 QC"
+msgid "Add COVID-19 QC Data"
+msgstr "Ajouter des données QC COVID-19"
 
 #: app/covid-19/results/covid-19-result-status.php:319
 #: app/hepatitis/results/hepatitis-result-status.php:267
@@ -20490,13 +20391,13 @@ msgstr ""
 
 #: app/eid/reference/add-eid-results.php:11
 #: app/eid/reference/eid-results.php:33
-msgid "Add EID Results"
-msgstr "EID-ajouter le résultat"
+msgid "Add EID Result"
+msgstr "Ajouter un résultat EID"
 
 #: app/eid/reference/add-eid-sample-rejection-reasons.php:9
 #: app/eid/reference/eid-sample-rejection-reasons.php:33
-msgid "Add EID Sample Rejection Reasons"
-msgstr "Ajouter les motifs de rejet de l'échantillon EID"
+msgid "Add EID Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon EID"
 
 #: app/eid/reference/add-eid-sample-rejection-reasons.php:12
 #: app/eid/reference/eid-sample-rejection-reasons.php:9
@@ -20519,8 +20420,8 @@ msgstr "Type d'échantillon EID"
 
 #: app/eid/reference/add-eid-test-reasons.php:15
 #: app/eid/reference/eid-test-reasons.php:33
-msgid "Add EID Test Reasons"
-msgstr "Ajouter les raisons de test EID"
+msgid "Add EID Test Reason"
+msgstr "Ajouter un motif de test EID"
 
 #: app/eid/reference/add-eid-test-reasons.php:18
 #: app/eid/reference/eid-test-reasons.php:9
@@ -20625,13 +20526,9 @@ msgstr "échantillons des %d derniers jours"
 msgid "Show them"
 msgstr "Les afficher"
 
-#: app/eid/requests/eid-requests.php:489
-msgid "Add new EID Request"
-msgstr "Ajouter une nouvelle demande EID"
-
 #: app/eid/requests/eid-requests.php:493
-msgid "Bulk Import EID Request"
-msgstr "Import de demandes EID en bloc"
+msgid "Bulk Import EID Requests"
+msgstr "Importer des demandes EID en bloc"
 
 #: app/eid/requests/eid-requests.php:544
 #: app/eid/results/eid-failed-results.php:235
@@ -21658,12 +21555,12 @@ msgid "Enter requesting clinician name"
 msgstr "Saisissez le nom du prescriteur"
 
 #: app/eid/requests/forms/add-drc.php:222
-msgid "Search By Mother"
-msgstr "Recherche par mère"
+msgid "Search by Mother"
+msgstr "Rechercher par mère"
 
 #: app/eid/requests/forms/add-drc.php:294
-msgid "Search By Child"
-msgstr "Recherche par enfant"
+msgid "Search by Child"
+msgstr "Rechercher par enfant"
 
 #: app/eid/requests/forms/add-drc.php:359
 #: app/eid/requests/forms/add-drc.php:360
@@ -23846,8 +23743,8 @@ msgstr ""
 "utilisé, il sera modifié afin qu'aucun élément existant ne soit écrasé."
 
 #: app/generic-tests/configuration/import-test-type.php:464
-msgid "Continue -- create a new test"
-msgstr "Continuer — créer un nouveau test"
+msgid "Continue and Create a New Test"
+msgstr "Continuer et créer un nouveau test"
 
 #: app/generic-tests/configuration/import-test-type.php:611
 #, php-format
@@ -23876,11 +23773,11 @@ msgid "Update Test Type"
 msgstr "Mise à jour du type de test"
 
 #: app/generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php:10
-msgid "Add Generic Sample Rejection Reasons"
-msgstr "Ajouter des motifs de rejet pour les tests personnalisés"
+msgid "Add Custom Test Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet pour les tests personnalisés"
 
 #: app/generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php:13
-msgid "Generic Sample Rejection Reasons"
+msgid "Custom Test Sample Rejection Reasons"
 msgstr "Motifs de rejet des tests personnalisés"
 
 #: app/generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:12
@@ -23888,10 +23785,6 @@ msgstr "Motifs de rejet des tests personnalisés"
 #: app/generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:22
 msgid "Other Lab Tests Sample Rejection Reasons"
 msgstr "Autres motifs de rejet des échantillons des tests au laboratoire"
-
-#: app/generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:36
-msgid "Add Sample Rejection Reasons"
-msgstr "Ajouter les motifs de rejet de l'échantillon"
 
 #: app/generic-tests/configuration/sample-rejection-reasons/save-generic-sample-rejection-reasons-helper.php:36
 msgid "Lab Tests Sample Rejection Reasons details added successfully"
@@ -23972,8 +23865,8 @@ msgstr "Le type d'échantillon a été ajouté avec succès"
 
 #: app/generic-tests/configuration/symptoms/generic-add-symptoms.php:10
 #: app/generic-tests/configuration/symptoms/generic-symptoms.php:36
-msgid "Add Symptoms"
-msgstr "Ajouter des symptômes"
+msgid "Add Symptom"
+msgstr "Ajouter un symptôme"
 
 #: app/generic-tests/configuration/symptoms/generic-add-symptoms.php:34
 #: app/generic-tests/configuration/symptoms/generic-edit-symptoms.php:52
@@ -23998,8 +23891,8 @@ msgid "This symptom code already exists. Enter a different code."
 msgstr "Ce code de symptôme existe déjà. Saisissez un autre code."
 
 #: app/generic-tests/configuration/symptoms/generic-edit-symptoms.php:22
-msgid "Edit Symptoms"
-msgstr "Modifier les symptômes"
+msgid "Edit Symptom"
+msgstr "Modifier le symptôme"
 
 #: app/generic-tests/configuration/symptoms/generic-symptoms.php:19
 msgid "Other Lab Tests Symptoms"
@@ -24012,10 +23905,6 @@ msgstr "Détails des symptômes mis à jour avec succès"
 #: app/generic-tests/configuration/symptoms/save-symptoms-helper.php:30
 msgid "Symptoms details added successfully"
 msgstr "Les détails des symptômes ont été ajoutés avec succès"
-
-#: app/generic-tests/configuration/test-categories/generic-add-test-categories.php:2
-msgid "Test categories"
-msgstr "Catégorie de tests"
 
 #: app/generic-tests/configuration/test-categories/generic-add-test-categories.php:10
 msgid "Add Test Category"
@@ -24040,8 +23929,8 @@ msgid "Test Categories"
 msgstr "Catégorie de test"
 
 #: app/generic-tests/configuration/test-categories/generic-edit-test-categories.php:22
-msgid "Edit Test Categories"
-msgstr "Modifier la catégorie du test"
+msgid "Edit Test Category"
+msgstr "Modifier la catégorie de test"
 
 #: app/generic-tests/configuration/test-categories/generic-edit-test-categories.php:53
 msgid "Enter test category"
@@ -24050,10 +23939,6 @@ msgstr "Saisissez la catégorie de test"
 #: app/generic-tests/configuration/test-categories/generic-test-categories.php:19
 msgid "Other Lab Test Categories"
 msgstr "Autres catégories de tests de laboratoire"
-
-#: app/generic-tests/configuration/test-categories/generic-test-categories.php:36
-msgid "Add Test Categories"
-msgstr "Ajouter des catégories de test"
 
 #: app/generic-tests/configuration/test-categories/save-test-categories-helper.php:26
 msgid "Test Category updated successfully"
@@ -24171,16 +24056,12 @@ msgstr ""
 "Cette méthode de test existe déjà. Saisissez une autre méthode de test."
 
 #: app/generic-tests/configuration/test-methods/generic-edit-test-methods.php:23
-msgid "Edit Test Methods"
-msgstr "EID-Modifier la méthode de test"
+msgid "Edit Test Method"
+msgstr "Modifier la méthode de test"
 
 #: app/generic-tests/configuration/test-methods/generic-test-methods.php:19
 msgid "Other Lab Test Methods"
 msgstr "Autres méthodes de test au laboratoire"
-
-#: app/generic-tests/configuration/test-methods/generic-test-methods.php:36
-msgid "Add Test Methods"
-msgstr "Ajouter les méthodes de Test"
 
 #: app/generic-tests/configuration/test-methods/save-test-methods-helper.php:26
 msgid "Test Method updated successfully"
@@ -24202,8 +24083,8 @@ msgstr "Unités des résultats de test"
 
 #: app/generic-tests/configuration/test-result-units/generic-add-test-result-units.php:11
 #: app/generic-tests/configuration/test-result-units/generic-test-result-units.php:37
-msgid "Add Test Result Units"
-msgstr "Ajouter les unités de résultats de test"
+msgid "Add Test Result Unit"
+msgstr "Ajouter une unité de résultat"
 
 #: app/generic-tests/configuration/test-result-units/generic-add-test-result-units.php:33
 #: app/generic-tests/configuration/test-result-units/generic-add-test-result-units.php:35
@@ -24220,8 +24101,8 @@ msgid "This unit name already exists. Enter a different name."
 msgstr "Ce nom d'unité existe déjà. Saisissez un autre nom."
 
 #: app/generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:22
-msgid "Edit Test Result Units"
-msgstr "Modifier les unités de résultats des tests"
+msgid "Edit Test Result Unit"
+msgstr "Modifier l'unité de résultat"
 
 #: app/generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:51
 #: app/generic-tests/configuration/test-result-units/generic-test-result-units.php:45
@@ -25209,8 +25090,8 @@ msgid "Please select the sending lab first"
 msgstr "Veuillez d'abord sélectionner le laboratoire d'origine"
 
 #: app/generic-tests/results/email-results.php:9
-msgid "Email Generic Test Results"
-msgstr "Envoyer par e-mail les résultats des tests personnalisés"
+msgid "Email Custom Test Results"
+msgstr "Envoyer par courriel les résultats des tests personnalisés"
 
 #: app/generic-tests/results/generate-result-pdf.php:505
 msgid "Requesting Health Facility"
@@ -26388,20 +26269,20 @@ msgstr "Sélectionnez le nom du laboratoire"
 
 #: app/hepatitis/reference/add-hepatitis-comorbidities.php:10
 #: app/hepatitis/reference/hepatitis-comorbidities.php:33
-msgid "Add Hepatitis Co-morbidities"
-msgstr "Co-morbidités des Hépatites"
+msgid "Add Hepatitis Comorbidity"
+msgstr "Ajouter une comorbidité de l'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-comorbidities.php:13
 #: app/hepatitis/reference/hepatitis-comorbidities.php:9
 #: app/hepatitis/reference/hepatitis-comorbidities.php:16
 #: app/hepatitis/reference/hepatitis-comorbidities.php:19
-msgid "Hepatitis Co-morbidities"
+msgid "Hepatitis Comorbidities"
 msgstr "Comorbidités de l'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-results.php:11
 #: app/hepatitis/reference/hepatitis-results.php:33
-msgid "Add Hepatitis Results"
-msgstr "Ajouter les résultats concernant l'hépatite"
+msgid "Add Hepatitis Result"
+msgstr "Ajouter un résultat d'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-results.php:14
 #: app/hepatitis/reference/hepatitis-results.php:9
@@ -26412,8 +26293,8 @@ msgstr "Résultats de l'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-risk-factors.php:11
 #: app/hepatitis/reference/hepatitis-risk-factors.php:33
-msgid "Add Hepatitis Risk Factors"
-msgstr "Ajouter les facteurs de risque de l'hépatite"
+msgid "Add Hepatitis Risk Factor"
+msgstr "Ajouter un facteur de risque de l'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-risk-factors.php:14
 #: app/hepatitis/reference/hepatitis-risk-factors.php:9
@@ -26448,8 +26329,8 @@ msgstr "Sélectionnez le statut du facteur de risque"
 
 #: app/hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:10
 #: app/hepatitis/reference/hepatitis-sample-rejection-reasons.php:33
-msgid "Add Hepatitis Sample Rejection Reasons"
-msgstr "Ajouter les motifs du rejet de l'échantillon d'hépatite"
+msgid "Add Hepatitis Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon d'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:13
 #: app/hepatitis/reference/hepatitis-sample-rejection-reasons.php:9
@@ -26472,8 +26353,8 @@ msgstr "Type d'échantillon d'hépatite"
 
 #: app/hepatitis/reference/add-hepatitis-test-reasons.php:15
 #: app/hepatitis/reference/hepatitis-test-reasons.php:33
-msgid "Add Hepatitis Test Reasons"
-msgstr "Ajouter les raisons du test de l'hépatite"
+msgid "Add Hepatitis Test Reason"
+msgstr "Ajouter un motif de test d'hépatite"
 
 #: app/hepatitis/reference/save-hepatitis-comorbidities-helper.php:32
 msgid "Hepatitis Comorbidity details saved successfully"
@@ -26541,8 +26422,8 @@ msgstr "Demandes de test Hépatite"
 #: app/hepatitis/requests/hepatitis-dhis2.php:245
 #: app/hepatitis/requests/hepatitis-dhis2.php:261
 #: app/hepatitis/requests/hepatitis-requests.php:402
-msgid "Add new Hepatitis Request"
-msgstr "Ajouter une nouvelle demande de test d'hépatite"
+msgid "Add Hepatitis Request"
+msgstr "Ajouter une demande d'hépatite"
 
 #: app/hepatitis/requests/hepatitis-dhis2.php:330
 #: app/hepatitis/requests/hepatitis-requests.php:452
@@ -27880,10 +27761,6 @@ msgstr "Modifier le ID patient"
 #: app/patients/save-patient-helper.php:67
 msgid "Patient information saved successfully"
 msgstr "Les informations sur le patient ont été sauvegardées avec succès"
-
-#: app/patients/view-patients.php:25
-msgid "Add Patients"
-msgstr "Ajouter des patients"
 
 #: app/remote/v2/get-token.php:94 app/remote/v2/requests.php:183
 msgid "Unable to process the request"
@@ -31862,8 +31739,8 @@ msgstr ""
 "ajoutés avec succès"
 
 #: app/tb/reference/add-tb-results.php:12 app/tb/reference/tb-results.php:31
-msgid "Add TB Results"
-msgstr "Ajouter les résultats de la tuberculose"
+msgid "Add TB Result"
+msgstr "Ajouter un résultat TB"
 
 #: app/tb/reference/add-tb-results.php:19 app/tb/reference/tb-results.php:9
 #: app/tb/reference/tb-results.php:16 app/tb/reference/tb-results.php:19
@@ -31887,8 +31764,8 @@ msgstr "X-PERT"
 
 #: app/tb/reference/add-tb-sample-rejection-reason.php:10
 #: app/tb/reference/tb-sample-rejection-reasons.php:31
-msgid "Add TB Sample Rejection Reasons"
-msgstr "Ajouter les raisons du rejet de l'échantillon de tuberculose"
+msgid "Add TB Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon TB"
 
 #: app/tb/reference/add-tb-sample-rejection-reason.php:13
 #: app/tb/reference/tb-sample-rejection-reasons.php:9
@@ -31910,8 +31787,8 @@ msgstr "Type d'échantillon TB"
 
 #: app/tb/reference/add-tb-test-reasons.php:12
 #: app/tb/reference/tb-test-reasons.php:31
-msgid "Add TB Test Reasons"
-msgstr "Ajouter les motifs du test de dépistage de la tuberculose"
+msgid "Add TB Test Reason"
+msgstr "Ajouter un motif de test TB"
 
 #: app/tb/reference/add-tb-test-reasons.php:15
 #: app/tb/reference/tb-test-reasons.php:9
@@ -32600,8 +32477,8 @@ msgid "TB Test Requests"
 msgstr "Demandes de test TB"
 
 #: app/tb/requests/tb-requests.php:320
-msgid "Add new TB Request"
-msgstr "Ajouter une nouvelle demande TB"
+msgid "Add TB Request"
+msgstr "Ajouter une demande TB"
 
 #: app/tb/results/email-results.php:9
 msgid "Email TB Test Results"
@@ -32651,10 +32528,6 @@ msgstr ""
 #: app/tb/results/forms/update-rwanda.php:740
 msgid "All fields are required"
 msgstr "Tous les champs sont requis"
-
-#: app/tb/results/forms/update-sierraleone.php:94
-msgid "Edit New Request"
-msgstr "Modifier la nouvelle demande"
 
 #: app/tb/results/pdf/result-pdf-burkina-faso.php:186
 #: app/vl/results/pdf/result-pdf-burkina-faso.php:208
@@ -33532,11 +33405,6 @@ msgstr "Date de test de l'échantillon"
 msgid "VL Lab(s)"
 msgstr "Laboratoire(s) CV"
 
-#: app/vl/program-management/vlWeeklyReport.php:106
-#: app/vl/program-management/vlWeeklyReport.php:234
-msgid "Excel Export"
-msgstr "Exportation Excel"
-
 #: app/vl/program-management/vlWeeklyReport.php:121
 #: app/vl/program-management/vlWeeklyReport.php:249
 msgid "Site Name"
@@ -33706,8 +33574,8 @@ msgid "Select art status"
 msgstr "Sélectionner le statut TARV"
 
 #: app/vl/reference/add-vl-results.php:31 app/vl/reference/vl-results.php:33
-msgid "Add VL Results"
-msgstr "Ajouter les résultats CV"
+msgid "Add VL Result"
+msgstr "Ajouter un résultat VL"
 
 #: app/vl/reference/add-vl-results.php:61
 #: app/vl/reference/add-vl-results.php:64 app/vl/reference/vl-results.php:42
@@ -33739,8 +33607,8 @@ msgid "Number of selected instruments"
 msgstr "Nombre d'instruments sélectionnés"
 
 #: app/vl/reference/add-vl-sample-rejection-reasons.php:10
-msgid "Add Viral Load Sample Rejection Reasons"
-msgstr "Ajouter les motifs du rejet de l'échantillon de charge virale"
+msgid "Add Viral Load Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon de charge virale"
 
 #: app/vl/reference/add-vl-sample-rejection-reasons.php:13
 #: app/vl/reference/vl-sample-rejection-reasons.php:17
@@ -33759,8 +33627,8 @@ msgid "VL Sample Type"
 msgstr "Type d'échantillon VL"
 
 #: app/vl/reference/add-vl-test-failure-reason.php:10
-msgid "Add VL Test Failure Reasons"
-msgstr "Ajouter les motifs de l'échec du test CV"
+msgid "Add VL Test Failure Reason"
+msgstr "Ajouter un motif d'échec du test VL"
 
 #: app/vl/reference/add-vl-test-failure-reason.php:13
 #: app/vl/reference/edit-vl-test-failure-reason.php:23
@@ -33780,11 +33648,6 @@ msgstr "Saisir le motif de l'échec du test"
 msgid "Select status"
 msgstr "Sélectionner un statut"
 
-#: app/vl/reference/add-vl-test-reasons.php:16
-#: app/vl/reference/vl-test-reasons.php:33
-msgid "Add VL Test Reasons"
-msgstr "Ajouter les raisons du test VL"
-
 #: app/vl/reference/add-vl-test-reasons.php:19
 #: app/vl/reference/vl-test-reasons.php:9
 #: app/vl/reference/vl-test-reasons.php:16
@@ -33793,8 +33656,8 @@ msgid "VL Test Reasons"
 msgstr "Raisons du test VL"
 
 #: app/vl/reference/edit-vl-test-failure-reason.php:20
-msgid "Edit VL Test Failure Reasons"
-msgstr "Modifier les motifs de l'échec du test VL"
+msgid "Edit VL Test Failure Reason"
+msgstr "Modifier le motif d'échec du test VL"
 
 #: app/vl/reference/get-vl-art-code-details-helper.php:139
 msgid ""
@@ -33881,8 +33744,8 @@ msgid "VL Sample Rejection Reasons"
 msgstr "Raisons du rejet de l'échantillon VL"
 
 #: app/vl/reference/vl-sample-rejection-reasons.php:34
-msgid "Add VL Sample Rejection Reasons"
-msgstr "Ajouter les motifs du rejet de l'échantillon CV"
+msgid "Add VL Sample Rejection Reason"
+msgstr "Ajouter un motif de rejet d'échantillon VL"
 
 #: app/vl/reference/vl-sample-type.php:16
 #: app/vl/reference/vl-sample-type.php:19
@@ -33940,12 +33803,6 @@ msgstr "Numéro de contact du clinicien"
 #: app/vl/results/forms/update-cameroon-result.php:159
 msgid "VIRAL LOAD LABORATORY REQUEST FORM"
 msgstr "FICHE DE DEMANDE DE CHARGE VIRALE VIH"
-
-#: app/vl/requests/forms/add-burkina-faso.php:85
-#: app/vl/requests/forms/edit-burkina-faso.php:163
-#: app/vl/results/forms/update-burkina-faso-result.php:166
-msgid "Add Vl Request"
-msgstr "Ajouter une demande de CV"
 
 #: app/vl/requests/forms/add-burkina-faso.php:198
 #: app/vl/requests/forms/edit-burkina-faso.php:275
@@ -34130,7 +33987,7 @@ msgstr "Point focal CV"
 #: app/vl/requests/forms/edit-burkina-faso.php:547
 #: app/vl/results/forms/update-burkina-faso-result.php:544
 msgid "VL Focal Person Phone Number"
-msgstr "Numéro de téléphone du point focal CV"
+msgstr "Numéro de téléphone du point focal VL"
 
 #: app/vl/requests/forms/add-burkina-faso.php:552
 #: app/vl/requests/forms/add-cameroon.php:590
@@ -37645,13 +37502,13 @@ msgid "Enter the HIV-1 test date"
 msgstr "Saisissez la date du test VIH-1"
 
 msgid "Enter the VL focal person's name"
-msgstr "Saisissez le nom du point focal CV"
+msgstr "Saisissez le nom du point focal VL"
 
 msgid "Enter the VL focal person's phone number"
-msgstr "Saisissez le numéro de téléphone du point focal CV"
+msgstr "Saisissez le numéro de téléphone du point focal VL"
 
 msgid "Enter the VL shipper's phone number"
-msgstr "Saisissez le numéro de téléphone du transporteur CV"
+msgstr "Saisissez le numéro de téléphone du transporteur VL"
 
 msgid "Enter the actual number"
 msgstr "Saisissez le nombre réel"
@@ -38020,7 +37877,7 @@ msgid "Select a CD4 testing hub"
 msgstr "Sélectionnez un centre de test CD4"
 
 msgid "Select a VL testing hub"
-msgstr "Sélectionnez un centre de test de CV"
+msgstr "Sélectionnez un centre de test VL"
 
 msgid "Select a rejection reason"
 msgstr "Sélectionnez un motif de rejet"
@@ -38092,16 +37949,16 @@ msgid "Select the TB tests requested"
 msgstr "Sélectionnez les tests TB demandés"
 
 msgid "Select the VL result"
-msgstr "Sélectionnez le résultat de la CV"
+msgstr "Sélectionnez le résultat VL"
 
 msgid "Select the VL suppression status"
-msgstr "Sélectionnez le statut de suppression de la CV"
+msgstr "Sélectionnez le statut de suppression VL"
 
 msgid "Select the VL test purpose"
-msgstr "Sélectionnez l'objectif du test de CV"
+msgstr "Sélectionnez l'objectif du test VL"
 
 msgid "Select the VL testing platform"
-msgstr "Sélectionnez la plateforme de test de CV"
+msgstr "Sélectionnez la plateforme de test VL"
 
 msgid "Select the Xpert MTB result"
 msgstr "Sélectionnez le résultat Xpert MTB"
@@ -38203,7 +38060,7 @@ msgid "Select the investigator"
 msgstr "Sélectionnez l'investigateur"
 
 msgid "Select the lab technician who did the VL test"
-msgstr "Sélectionnez le technicien de laboratoire qui a réalisé le test de CV"
+msgstr "Sélectionnez le technicien de laboratoire qui a réalisé le test VL"
 
 msgid "Select the lab testing points"
 msgstr "Sélectionnez les points de test du laboratoire"
@@ -38489,7 +38346,7 @@ msgid "Fever/temperature (°C)"
 msgstr "Fièvre/température (°C)"
 
 msgid "Final VL result"
-msgstr "Résultat final de la CV"
+msgstr "Résultat final VL"
 
 msgid "First name"
 msgstr "Prénom"
@@ -38660,13 +38517,13 @@ msgid "Processing technician"
 msgstr "Technicien de traitement"
 
 msgid "QC date"
-msgstr "Date du CQ"
+msgstr "Date du QC"
 
 msgid "QC technician's name"
-msgstr "Nom du technicien CQ"
+msgstr "Nom du technicien QC"
 
 msgid "QC technician's signature"
-msgstr "Signature du technicien CQ"
+msgstr "Signature du technicien QC"
 
 msgid "Reason for ART regimen change"
 msgstr "Motif du changement de schéma ARV"
@@ -38799,3 +38656,117 @@ msgstr "ex. : nom@example.com"
 
 msgid "Select a sample code"
 msgstr "Sélectionnez un code d'échantillon"
+
+msgid "Import Test Results from File"
+msgstr "Importer des résultats de test depuis un fichier"
+
+msgid "Add CD4 Request"
+msgstr "Ajouter une demande CD4"
+
+msgid "Add COVID-19 Confirmation Manifest"
+msgstr "Ajouter un manifeste de confirmation COVID-19"
+
+msgid "Add Clinic"
+msgstr "Ajouter une clinique"
+
+msgid "Add Positive Confirmation Manifest"
+msgstr "Ajouter un manifeste de confirmation positive"
+
+msgid "Beautify"
+msgstr "Mettre en forme"
+
+msgid "CD4 LABORATORY REQUEST FORM"
+msgstr "FORMULAIRE DE DEMANDE DE LABORATOIRE CD4"
+
+msgid "COVID-19 Confirmation Test Manifest"
+msgstr "Manifeste des tests de confirmation COVID-19"
+
+msgid "COVID-19 Test Requests - DHIS2"
+msgstr "Demandes de test COVID-19 - DHIS2"
+
+msgid "Change Sample Order"
+msgstr "Modifier l'ordre des échantillons"
+
+msgid "Collapse"
+msgstr "Réduire"
+
+msgid "Confirmation Test Manifest"
+msgstr "Manifeste des tests de confirmation"
+
+msgid "Continue to Print Results"
+msgstr "Continuer vers l'impression des résultats"
+
+msgid "Edit COVID-19 Sample Rejection Reason"
+msgstr "Modifier le motif de rejet d'échantillon COVID-19"
+
+msgid "Edit Email/SMS Configuration"
+msgstr "Modifier la configuration courriel/SMS"
+
+msgid "Edit HIV VL Test Request"
+msgstr "Modifier la demande de test VL VIH"
+
+msgid "Edit Other Configuration"
+msgstr "Modifier les autres paramètres"
+
+msgid "Edit Request Email Configuration"
+msgstr "Modifier la configuration des courriels de demande"
+
+msgid "Edit Result Email Configuration"
+msgstr "Modifier la configuration des courriels de résultat"
+
+msgid "Edit VL Result"
+msgstr "Modifier le résultat VL"
+
+msgid "Email/SMS Configuration"
+msgstr "Configuration courriel/SMS"
+
+msgid "HEPATITIS LABORATORY REQUEST FORM"
+msgstr "FORMULAIRE DE DEMANDE DE LABORATOIRE HÉPATITE"
+
+msgid "Hepatitis Request"
+msgstr "Demande d'hépatite"
+
+msgid "Manage Email/SMS Configuration"
+msgstr "Gérer la configuration courriel/SMS"
+
+msgid "Manage Positive Confirmation Manifests"
+msgstr "Gérer les manifestes de confirmation positive"
+
+msgid "Manage Specimen Referral Manifests"
+msgstr "Gérer les manifestes de référence des spécimens"
+
+msgid "Positive Confirmation Manifest"
+msgstr "Manifeste de confirmation positive"
+
+msgid "Print Barcode"
+msgstr "Imprimer le code-barres"
+
+msgid "Raw"
+msgstr "Brut"
+
+msgid "Receive Test Requests from DHIS2"
+msgstr "Recevoir les demandes de test depuis DHIS2"
+
+msgid "Reset to Default"
+msgstr "Rétablir les valeurs par défaut"
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "Send Results to DHIS2"
+msgstr "Envoyer les résultats vers DHIS2"
+
+msgid "Split View"
+msgstr "Vue partagée"
+
+msgid "Tree"
+msgstr "Arborescence"
+
+msgid "Update Request"
+msgstr "Mettre à jour la demande"
+
+msgid "Update Serial Numbers"
+msgstr "Mettre à jour les numéros de série"
+
+msgid "View Request"
+msgstr "Afficher la demande"

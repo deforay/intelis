@@ -408,7 +408,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						</button>
 						<?php if (_isAllowed("/hepatitis/requests/hepatitis-add-request.php") && !$hidesrcofreq) { ?>
 							<a style=" margin: 0px 5px; " href="/hepatitis/requests/hepatitis-add-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add new Hepatitis Request"); ?>
+								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add Hepatitis Request"); ?>
 							</a>
 						<?php } ?>
 						<?php if (_isAllowed("/hepatitis/requests/export-hepatitis-requests.php")) { ?>

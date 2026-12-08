@@ -29,10 +29,10 @@ $rsnInfo = $db->query($rsnQuery);
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-flask-vial"></em> Edit Covid-19 Sample Rejection Reasons</h1>
+		<h1><em class="fa-solid fa-flask-vial"></em> <?= _htmlTranslate("Edit COVID-19 Sample Rejection Reason"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Covid-19 Sample Rejection Reasons</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("COVID-19 Sample Rejection Reasons"); ?></li>
 		</ol>
 	</section>
 
@@ -117,8 +117,8 @@ $rsnInfo = $db->query($rsnQuery);
 					<!-- /.box-body -->
 					<div class="box-footer">
 						<a class="btn btn-primary" href="javascript:void(0);"
-							onclick="validateNow();return false;">Submit</a>
-						<a href="generic-sample-rejection-reasons.php" class="btn btn-default"> Cancel</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+						<a href="generic-sample-rejection-reasons.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

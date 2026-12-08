@@ -71,9 +71,9 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1>Imported Results</h1>
+        <h1><?= _htmlTranslate("Imported Results"); ?></h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -121,7 +121,7 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
                     <table aria-describedby="table" class="table" aria-hidden="true" style="margin-left:1%;margin-top:30px;width: 75%;">
                         <tr>
                             <td>
-                                <a href="/covid-19/results/covid-19-print-results.php" class="btn btn-success btn-sm">Continue to Print Results</a>
+                                <a href="/covid-19/results/covid-19-print-results.php" class="btn btn-success btn-sm"><?= _htmlTranslate("Continue to Print Results"); ?></a>
                             </td>
                         </tr>
 

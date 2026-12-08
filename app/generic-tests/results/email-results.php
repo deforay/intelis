@@ -6,7 +6,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 
 
-$title = _translate("Email Generic Test Results");
+$title = _translate("Email Custom Test Results");
 
 require_once APPLICATION_PATH . '/header.php';
 
@@ -54,14 +54,14 @@ $batchResult = $db->rawQuery($batchQuery);
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
 		<h1>
-			<?php echo _translate("E-mail Test Result"); ?>
+			<?php echo _translate("Email Test Results"); ?>
 		</h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em>
 					<?php echo _translate("Home"); ?>
 				</a></li>
 			<li class="active">
-				<?php echo _translate("E-mail Test Result"); ?>
+				<?php echo _translate("Email Test Results"); ?>
 			</li>
 		</ol>
 	</section>

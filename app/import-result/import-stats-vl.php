@@ -46,7 +46,7 @@ $sampleIdList = implode(',', $sampleIds);
             <?= _translate("Imported Results"); ?>
         </h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
         </ol>
     </section>
     <!-- Main content -->

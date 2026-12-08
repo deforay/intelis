@@ -3,7 +3,7 @@
 use App\Registries\ContainerRegistry;
 use App\Services\FacilitiesService;
 
-$title = _translate("Covid-19 | Sample Rejection Report");
+$title = _translate("COVID-19 | Sample Rejection Report");
 
 require_once APPLICATION_PATH . '/header.php';
 

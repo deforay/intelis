@@ -456,7 +456,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                             </span><br>
                                             <div id="printedResult" style="display:none;">
                                                 &nbsp;<button class="btn btn-primary btn-sm" onclick="convertSearchResultToPdf('','printData');"><em class="fa-solid fa-print"></em><span>
-                                                        <?php echo _translate("Print selected Results PDF"); ?>
+                                                        <?php echo _translate("Print Selected Results PDF"); ?>
                                                     </span></button></div>
                                             <table aria-describedby="table" id="printedVlRequestDataTable" class="table table-bordered table-striped" aria-hidden="true">
                                                 <thead>

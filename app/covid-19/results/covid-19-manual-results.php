@@ -6,7 +6,7 @@ use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 
-$title = _translate("Enter Covid-19 Result");
+$title = _translate("Enter COVID-19 Result");
 require_once APPLICATION_PATH . '/header.php';
 
 /** @var DatabaseService $db */
@@ -69,11 +69,11 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-list-check"></em> <?php echo _translate("Enter Covid-19 Result Manually"); ?></h1>
+		<h1><em class="fa-solid fa-list-check"></em> <?php echo _translate("Enter COVID-19 Result Manually"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?>
 				</a></li>
-			<li class="active"><?php echo _translate("Enter Covid-19 Result Manually"); ?></li>
+			<li class="active"><?php echo _translate("Enter COVID-19 Result Manually"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->

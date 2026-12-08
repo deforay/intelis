@@ -197,7 +197,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                                 &nbsp;<a class="btn btn-success pull-right" style="margin-right:5px;"
                                     href="javascript:void(0);" onclick="exportSyncStatus();"><em
                                         class="fa-solid fa-file-excel"></em>&nbsp;&nbsp;
-                                    <?php echo _translate("Export Excel"); ?>
+                                    <?php echo _translate("Export to Excel"); ?>
                                 </a>
                                 &nbsp;<button class="btn btn-danger pull-right"
                                     onclick="document.location.href = document.location"><span>

@@ -91,7 +91,7 @@ $state = $geolocationService->getProvinces("yes");
 													<button class="filter-export btn btn-success btn-sm" type="button"
 													onclick="sampleTestingInexcel();"><em
 													class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>

@@ -297,9 +297,9 @@ if ($module == 'generic-tests') {
 						<div class="col-md-12 text-center">
 							<div class="form-group">
 								<a class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select testing lab"); ?>"
-									onclick="getSamplesForManifest();return false;">Search </a>
+									onclick="getSamplesForManifest();return false;"><?= _htmlTranslate("Search"); ?> </a>
 								<a href="javascript:void(0);" class="btn btn-default" onclick="clearSelection();">
-									Clear</a>
+									<?= _htmlTranslate("Clear"); ?></a>
 							</div>
 						</div>
 					</div>

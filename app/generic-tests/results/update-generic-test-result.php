@@ -405,8 +405,8 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	<section class="content-header">
 		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _translate("LABORATORY REQUEST FORM"); ?> </h1>
 		<ol class="breadcrumb">
-			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Edit Request</li>
+			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Edit Request"); ?></li>
 		</ol>
 	</section>
 	<?php

@@ -9,7 +9,7 @@ require_once APPLICATION_PATH . '/header.php';
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
 		<h1><em class="fa-solid fa-heart-pulse"></em>
-			<?php echo _translate("Add TB Results"); ?>
+			<?php echo _translate("Add TB Result"); ?>
 		</h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em>

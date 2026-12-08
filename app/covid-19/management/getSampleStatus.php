@@ -184,7 +184,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                 type: 'pie'
             },
             title: {
-                text: "<?= _jsTranslate("Covid-19 Results"); ?>"
+                text: "<?= _jsTranslate("COVID-19 Results"); ?>"
             },
             credits: {
                 enabled: false
@@ -318,7 +318,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                 type: 'pie'
             },
             title: {
-                text: "<?= _jsTranslate("Covid-19 Test Reasons"); ?>"
+                text: "<?= _jsTranslate("COVID-19 Test Reasons"); ?>"
             },
             credits: {
                 enabled: false

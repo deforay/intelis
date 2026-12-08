@@ -101,7 +101,7 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                   <div class="col-lg-12" style="text-align:center;padding-left:0;">
                      <a href="/covid-19/results/email-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>&nbsp;
                      <a class="btn btn-primary" href="javascript:void(0);" onclick="confirmResultMail();"><em
-                           class="fa-solid fa-paper-plane"></em> Send</a>
+                           class="fa-solid fa-paper-plane"></em> <?= _htmlTranslate("Send"); ?></a>
                      <p style="margin-top:10px;"><a class="send-mail" href="#"
                            onclick="resultPDF(<?= _jsAttributeEscape((string) $sampleIds); ?>,'printData')" style="text-decoration:none;">Click
                            here to download the result only pdf</a></p>

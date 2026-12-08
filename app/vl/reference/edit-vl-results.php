@@ -39,10 +39,10 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-flask-vial"></em> Edit VL Results</h1>
+		<h1><em class="fa-solid fa-flask-vial"></em> <?= _htmlTranslate("Edit VL Result"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">VL Results</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("VL Results"); ?></li>
 		</ol>
 	</section>
 
@@ -176,8 +176,8 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 						<input type="hidden" name="selectedInstruments" id="selectedInstruments" />
 
 						<a class="btn btn-primary" href="javascript:void(0);"
-							onclick="validateNow();return false;">Submit</a>
-						<a href="vl-results.php" class="btn btn-default"> Cancel</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+						<a href="vl-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

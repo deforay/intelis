@@ -39,9 +39,9 @@ $_SESSION['hepatitisPrintSearchResultQuery'] = $samplePrintQuery;
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1>Imported Results</h1>
+        <h1><?= _htmlTranslate("Imported Results"); ?></h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
         </ol>
     </section>
     <!-- Main content -->

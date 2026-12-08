@@ -593,8 +593,8 @@ $storageInfo = $storageService->getLabStorage();
 					<input type="hidden" name="revised" id="revised" value="no" />
 					<input type="hidden" name="labId" id="labId" value="<?= _escapeRequestValue($eidInfo['lab_id']); ?>" />
 
-					<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
-					<a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
+					<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
+					<a href="/eid/requests/eid-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 				</div>
 				<!-- /.box-footer -->
 				</form>

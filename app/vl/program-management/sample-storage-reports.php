@@ -118,7 +118,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 															</span></button>
 														&nbsp;<button class="btn btn-primary btn-sm" type="button"
 															onclick="exportStorageData('storage');">
-															<span><?php echo _translate("Export to excel"); ?></span></button>
+															<span><?php echo _translate("Export to Excel"); ?></span></button>
 
 													</td>
 												</tr>
@@ -219,7 +219,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 															</span></button>
 														&nbsp;<button class="btn btn-primary btn-sm" type="button"
 															onclick="exportStorageData('history');">
-															<span><?php echo _translate("Export to excel"); ?></span></button>
+															<span><?php echo _translate("Export to Excel"); ?></span></button>
 
 													</td>
 												</tr>

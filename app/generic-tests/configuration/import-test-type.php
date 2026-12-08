@@ -461,7 +461,7 @@ if ($importMode === null && $existingTest === null) {
                             </div>
                             <div class="box-footer">
                                 <button type="submit" name="importMode" value="new" class="btn btn-primary">
-                                    <em class="fa-solid fa-plus"></em> <?php echo _htmlTranslate("Continue -- create a new test"); ?>
+                                    <em class="fa-solid fa-plus"></em> <?php echo _htmlTranslate("Continue and Create a New Test"); ?>
                                 </button>
                                 <a href="test-type.php" class="btn btn-default"><?php echo _htmlTranslate("Cancel"); ?></a>
                             </div>

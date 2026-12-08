@@ -15,10 +15,10 @@ use App\Services\CommonService;
 
 <div class="content-wrapper">
 	<section class="content-header">
-		<h1><em class="fa-solid fa-check"></em> Confirmation Test Manifest</h1>
+		<h1><em class="fa-solid fa-check"></em> <?= _htmlTranslate("Confirmation Test Manifest"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Covid-19 Confirmation Test Manifest</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("COVID-19 Confirmation Test Manifest"); ?></li>
 		</ol>
 	</section>
 

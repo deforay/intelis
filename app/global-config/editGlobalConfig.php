@@ -1019,7 +1019,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																						class="btn readPage btn-danger oldFile<?php echo $n; ?>"
 																						title="Delete Report Template"
 																						onclick="deleteReport(<?= (int) $n; ?>);removeReport(<?= (int) $n; ?>);"><i
-																							class="icon-trash"></i> Remove</a>
+																							class="icon-trash"></i> <?= _htmlTranslate("Remove"); ?></a>
 																					<input type="hidden"
 																						value="<?= _escapeRequestValue($file->file); ?>"
 																						name="reportFormat[old_template][<?php echo ($n - 1); ?>]"

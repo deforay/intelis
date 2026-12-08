@@ -1,5 +1,5 @@
 <?php
-$title = _translate("Test categories");
+$title = _translate("Test Categories");
 
 require_once APPLICATION_PATH . '/header.php';
 ?>

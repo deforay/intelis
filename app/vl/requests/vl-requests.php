@@ -652,7 +652,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 						</button>
 						<?php if (_isAllowed("/vl/requests/export-vl-requests.php")) { ?>
 							<a class="filter-export btn btn-success btn-sm pull-right" href="javascript:void(0);" onclick="exportTestRequests();">
-								<em class="fa-solid fa-file-excel"></em> <?= _htmlTranslate("Export Excel"); ?>
+								<em class="fa-solid fa-file-excel"></em> <?= _htmlTranslate("Export to Excel"); ?>
 							</a>
 						<?php } ?>
 						<?php if (!empty($interopConfig['FHIR']['url'])) { ?>

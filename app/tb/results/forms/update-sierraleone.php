@@ -84,7 +84,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 		</h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Edit New Request"); ?></li>
+			<li class="active"><?php echo _translate("Edit Request"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->
@@ -223,7 +223,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										title="Enter art number or patient name" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
-											class="fa-solid fa-magnifying-glass"></em>Search</a><span
+											class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span
 										id="showEmptyResult"
 										style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
 											Found</strong></span>
@@ -890,10 +890,10 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
 						<?php } ?>
 						<a class="btn btn-primary" href="javascript:void(0);"
-							onclick="validateNow();return false;">Save</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="1" />
 						<input type="hidden" name="tbSampleId" id="tbSampleId" value="<?= _escapeRequestValue($id); ?>" />
-						<a href="/tb/results/tb-manual-results.php" class="btn btn-default"> Cancel</a>
+						<a href="/tb/results/tb-manual-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

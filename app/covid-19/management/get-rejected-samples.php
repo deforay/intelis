@@ -95,7 +95,7 @@ if ($tResult !== []) {
 if (!empty($tableResult)) { ?>
     <div class="pull-right">
         <button class="btn btn-success" type="button" onclick="exportInexcel()"><em
-                class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export Excel"); ?></button>
+                class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
     </div>
 <?php } ?>
 <table aria-describedby="table" id="vlRequestDataTable" class="table table-bordered table-striped table-hover">

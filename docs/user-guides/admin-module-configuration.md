@@ -60,14 +60,14 @@ it on the tab of each test that needs it.
 
             | List | Button |
             | --- | --- |
-            | HIV Viral Load tab | **Add VL Sample Type**, **Add VL Sample Rejection Reasons**, **Add VL Test Reasons**, **Add VL Results**, **Add VL ART Regimen**, **Add VL Test Reason** (on Test Failure Reasons), **Add Recommended Corrective Actions** |
-            | EID tab | **Add EID Sample Type**, **Add EID Sample Rejection Reasons**, **Add EID Test Reasons**, **Add EID Results** |
-            | COVID-19 tab | **Add Covid-19 Sample Type**, **Add Covid-19 Sample Rejection Reasons**, **Add Covid-19 Test Reasons**, **Add Covid-19 Results**, **Add Covid-19 Symptoms**, **Add Covid-19 Co-morbidities**, **Add New Covid-19 QC Test Kit** |
-            | Hepatitis tab | **Add Hepatitis Sample Type**, **Add Hepatitis Sample Rejection Reasons**, **Add Hepatitis Test Reasons**, **Add Hepatitis Results**, **Add Hepatitis Co-morbidities**, **Add Hepatitis Risk Factors** |
-            | TB tab | **Add TB Sample Type**, **Add TB Sample Rejection Reasons**, **Add TB Test Reasons**, **Add TB Results** |
-            | CD4 tab | **Add CD4 Sample Type**, **Add CD4 Sample Rejection Reasons**, **Add CD4 Test Reasons** |
-            | Custom Tests tab | **Add Sample Type**, **Add Testing Reason**, **Add Test Failure Reason**, **Add Symptoms**, **Add Sample Rejection Reasons**, **Add Test Result Units**, **Add Test Methods**, **Add Test Categories**, **Add Test Type** |
-            | Reference Lists | **Add New Geographical Divisions**, **Add Implementation Partners**, **Add Funding Sources** |
+            | HIV Viral Load tab | **Add VL Sample Type**, **Add VL Sample Rejection Reason**, **Add VL Test Reason**, **Add VL Result**, **Add VL ART Regimen**, **Add VL Test Failure Reason** (on Test Failure Reasons), **Add Recommended Corrective Actions** |
+            | EID tab | **Add EID Sample Type**, **Add EID Sample Rejection Reason**, **Add EID Test Reason**, **Add EID Result** |
+            | COVID-19 tab | **Add Covid-19 Sample Type**, **Add COVID-19 Sample Rejection Reason**, **Add COVID-19 Test Reason**, **Add COVID-19 Result**, **Add COVID-19 Symptom**, **Add COVID-19 Comorbidity**, **Add COVID-19 QC Test Kit** |
+            | Hepatitis tab | **Add Hepatitis Sample Type**, **Add Hepatitis Sample Rejection Reason**, **Add Hepatitis Test Reason**, **Add Hepatitis Result**, **Add Hepatitis Comorbidity**, **Add Hepatitis Risk Factor** |
+            | TB tab | **Add TB Sample Type**, **Add TB Sample Rejection Reason**, **Add TB Test Reason**, **Add TB Result** |
+            | CD4 tab | **Add CD4 Sample Type**, **Add CD4 Sample Rejection Reason**, **Add CD4 Test Reason** |
+            | Custom Tests tab | **Add Sample Type**, **Add Testing Reason**, **Add Test Failure Reason**, **Add Symptom**, **Add Sample Rejection Reason**, **Add Test Result Units**, **Add Test Method**, **Add Test Category**, **Add Test Type** |
+            | Reference Lists | **Add Geographical Division**, **Add Implementation Partner**, **Add Funding Source** |
 
     3. Enter the name of the entry, and its code where the form asks for one.
     4. Set the status to **Active**.

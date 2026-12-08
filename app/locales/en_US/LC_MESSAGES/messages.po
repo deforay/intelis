@@ -1813,19 +1813,6 @@ msgstr ""
 msgid "Select the Lab name"
 msgstr ""
 
-#: admin/monitoring/lab-sync-details.php:167
-#: admin/monitoring/sync-status.php:137
-#: covid-19/management/get-rejected-samples.php:87
-#: eid/management/get-rejected-samples.php:85 eid/requests/eid-requests.php:399
-#: eid/requests/eid-requests.php:424
-#: generic-tests/program-management/get-rejection-result.php:84
-#: hepatitis/management/get-rejected-samples.php:88
-#: tb/management/get-rejected-samples.php:94
-#: vl/program-management/getRejectionResult.php:86
-#: vl/requests/vl-requests.php:514 vl/requests/vl-requests.php:536
-msgid "Export Excel"
-msgstr ""
-
 #: admin/monitoring/lab-sync-details.php:201
 #: covid-19/management/covid-19-clinic-report.php:420
 #: eid/management/eid-clinic-report.php:423
@@ -1938,10 +1925,6 @@ msgstr ""
 #: hepatitis/requests/hepatitis-requests.php:276
 #: tb/requests/tb-requests.php:128 vl/requests/vl-requests.php:373
 msgid "Select source of request"
-msgstr ""
-
-#: admin/monitoring/sources-of-requests.php:201
-msgid "Export To Excel"
 msgstr ""
 
 #: admin/monitoring/sources-of-requests.php:210
@@ -3237,7 +3220,7 @@ msgstr ""
 #: common/reference/add-geographical-divisions.php:18
 #: common/reference/add-geographical-divisions.php:21
 #: system/translate-strings.php:153
-msgid "Add Geographical Divisions"
+msgid "Add Geographical Division"
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:39
@@ -3444,7 +3427,7 @@ msgstr ""
 
 #: common/reference/add-implementation-partners.php:11
 #: common/reference/implementation-partners.php:25
-msgid "Add Implementation Partners"
+msgid "Add Implementation Partner"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:33
@@ -3517,7 +3500,7 @@ msgstr ""
 #: common/reference/edit-geographical-divisions.php:31
 #: common/reference/edit-geographical-divisions.php:34
 #: system/translate-strings.php:154
-msgid "Edit Geographical Divisions"
+msgid "Edit Geographical Division"
 msgstr ""
 
 #: common/reference/edit-geographical-divisions.php:55
@@ -3550,10 +3533,6 @@ msgstr ""
 #: tb/requests/tb-requests.php:153 vl/program-management/vl-export-data.php:285
 #: vl/requests/vl-requests.php:295
 msgid "Funding Sources"
-msgstr ""
-
-#: common/reference/funding-sources.php:25
-msgid "Add Funding Sources"
 msgstr ""
 
 #: common/reference/funding-sources.php:33
@@ -3599,10 +3578,6 @@ msgstr ""
 #: vl/reference/vl-test-failure-reasons.php:111
 #: vl/reference/vl-test-reasons.php:113
 msgid "Updated successfully"
-msgstr ""
-
-#: common/reference/geographical-divisions-details.php:25
-msgid "Add New Geographical Divisions"
 msgstr ""
 
 #: common/reference/geographical-divisions-details.php:33
@@ -4161,37 +4136,6 @@ msgstr ""
 #: vl/results/vlPrintResult.php:176 vl/results/vlPrintResult.php:424
 #: vl/results/vlTestResult.php:162
 msgid "Not Recorded"
-msgstr ""
-
-#: covid-19/management/covid-19-clinic-report.php:173
-#: covid-19/management/covid-19-clinic-report.php:278
-#: covid-19/management/covid-19-clinic-report.php:377
-#: covid-19/management/covid-19-clinic-report.php:432
-#: covid-19/management/covid-19-sample-status.php:108
-#: covid-19/management/covid19TestingTargetReport.php:217
-#: eid/management/eid-clinic-report.php:174
-#: eid/management/eid-clinic-report.php:283
-#: eid/management/eid-clinic-report.php:380
-#: eid/management/eid-clinic-report.php:435
-#: eid/management/eid-sample-status.php:118
-#: eid/management/eidTestingTargetReport.php:216
-#: hepatitis/management/hepatitis-clinic-report.php:175
-#: hepatitis/management/hepatitis-clinic-report.php:281
-#: hepatitis/management/hepatitis-clinic-report.php:377
-#: hepatitis/management/hepatitis-clinic-report.php:431
-#: hepatitis/management/hepatitis-sample-status.php:111
-#: hepatitis/management/hepatitis-testing-target-report.php:216
-#: tb/management/tb-clinic-report.php:173
-#: tb/management/tb-clinic-report.php:278
-#: tb/management/tb-clinic-report.php:375
-#: tb/management/tb-clinic-report.php:428
-#: tb/management/tb-sample-status.php:110
-#: vl/program-management/highViralLoad.php:258
-#: vl/program-management/highViralLoad.php:537
-#: vl/program-management/highViralLoad.php:739
-#: vl/program-management/highViralLoad.php:857
-#: vl/program-management/vlMonitoringReport.php:246
-msgid "Export to excel"
 msgstr ""
 
 #: covid-19/management/covid-19-clinic-report.php:186
@@ -5288,7 +5232,7 @@ msgid "Please select Sample Test Date Range"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-rejection-report.php:6
-msgid "Covid-19 | Sample Rejection Report"
+msgid "COVID-19 | Sample Rejection Report"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-rejection-report.php:37
@@ -5388,15 +5332,15 @@ msgid "Unable to generate excel"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-status.php:10
-msgid "Covid-19 | Sample Status Report"
+msgid "COVID-19 | Sample Status Report"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-status.php:44
-msgid "Covid-19 Sample Status Report"
+msgid "COVID-19 Sample Status Report"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-status.php:47
-msgid "Covid-19 Sample Status"
+msgid "COVID-19 Sample Status"
 msgstr ""
 
 #: covid-19/management/covid-19-sample-status.php:79
@@ -5942,7 +5886,7 @@ msgstr ""
 #: covid-19/reference/covid19-results.php:2
 #: covid-19/reference/covid19-results.php:10
 #: covid-19/reference/covid19-results.php:13
-msgid "Covid-19 Results"
+msgid "COVID-19 Results"
 msgstr ""
 
 #: covid-19/management/getSampleStatus.php:271
@@ -6047,7 +5991,7 @@ msgstr ""
 #: covid-19/reference/covid19-test-reasons.php:2
 #: covid-19/reference/covid19-test-reasons.php:10
 #: covid-19/reference/covid19-test-reasons.php:13
-msgid "Covid-19 Test Reasons"
+msgid "COVID-19 Test Reasons"
 msgstr ""
 
 #: covid-19/management/getSampleStatus.php:465
@@ -6062,14 +6006,14 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:10
 #: covid-19/reference/covid19-comorbidities.php:46
-msgid "Add Covid-19 Co-morbidities"
+msgid "Add COVID-19 Comorbidity"
 msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:13
 #: covid-19/reference/covid19-comorbidities.php:2
 #: covid-19/reference/covid19-comorbidities.php:14
 #: covid-19/reference/covid19-comorbidities.php:17
-msgid "Covid-19 Co-morbidities"
+msgid "COVID-19 Comorbidities"
 msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:32
@@ -6106,14 +6050,14 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:25
 #: covid-19/results/add-covid-19-qc-data.php:49
-msgid "Add Covid-19 QC Test Kit"
+msgid "Add COVID-19 QC Test Kit"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:28
 #: covid-19/reference/edit-covid19-qc-test-kit.php:38
 #: covid-19/results/add-covid-19-qc-data.php:52
 #: covid-19/results/edit-covid-19-qc-data.php:69
-msgid "Covid-19 QC Test Kit"
+msgid "COVID-19 QC Test Kits"
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:47
@@ -6168,7 +6112,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:11
 #: covid-19/reference/covid19-results.php:24
-msgid "Add Covid-19 Results"
+msgid "Add COVID-19 Result"
 msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:33
@@ -6219,14 +6163,14 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:10
 #: covid-19/reference/covid19-sample-rejection-reasons.php:28
-msgid "Add Covid-19 Sample Rejection Reasons"
+msgid "Add COVID-19 Sample Rejection Reason"
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:13
 #: covid-19/reference/covid19-sample-rejection-reasons.php:2
 #: covid-19/reference/covid19-sample-rejection-reasons.php:14
 #: covid-19/reference/covid19-sample-rejection-reasons.php:17
-msgid "Covid-19 Sample Rejection Reasons"
+msgid "COVID-19 Sample Rejection Reasons"
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:32
@@ -6351,14 +6295,14 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-sample-type.php:10
 #: covid-19/reference/covid19-sample-type.php:46
-msgid "Add Covid-19 Sample Type"
+msgid "Add COVID-19 Sample Type"
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-type.php:13
 #: covid-19/reference/covid19-sample-type.php:2
 #: covid-19/reference/covid19-sample-type.php:14
 #: covid-19/reference/covid19-sample-type.php:17
-msgid "Covid-19 Sample Type"
+msgid "COVID-19 Sample Type"
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-type.php:32
@@ -6403,14 +6347,14 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:12
 #: covid-19/reference/covid19-symptoms.php:28
-msgid "Add Covid-19 Symptoms"
+msgid "Add COVID-19 Symptom"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:15
 #: covid-19/reference/covid19-symptoms.php:2
 #: covid-19/reference/covid19-symptoms.php:14
 #: covid-19/reference/covid19-symptoms.php:17
-msgid "Covid-19 Symptoms"
+msgid "COVID-19 Symptoms"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:34
@@ -6453,7 +6397,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-test-reasons.php:12
 #: covid-19/reference/covid19-test-reasons.php:24
-msgid "Add Covid-19 Test Reasons"
+msgid "Add COVID-19 Test Reason"
 msgstr ""
 
 #: covid-19/reference/add-covid19-test-reasons.php:34
@@ -6617,16 +6561,6 @@ msgstr ""
 msgid "Updated successfully."
 msgstr ""
 
-#: covid-19/reference/covid19-qc-test-kits.php:2
-#: covid-19/reference/covid19-qc-test-kits.php:10
-#: covid-19/reference/covid19-qc-test-kits.php:13
-msgid "Covid-19 QC Test Kits"
-msgstr ""
-
-#: covid-19/reference/covid19-qc-test-kits.php:24
-msgid "Add New Covid-19 QC Test Kit"
-msgstr ""
-
 #: covid-19/reference/covid19-qc-test-kits.php:32
 msgid "QC Test Kit Name"
 msgstr ""
@@ -6655,7 +6589,7 @@ msgstr ""
 
 #: covid-19/reference/edit-covid19-qc-test-kit.php:35
 #: covid-19/results/edit-covid-19-qc-data.php:66
-msgid "Edit Covid-19 QC Test Kit"
+msgid "Edit COVID-19 QC Test Kit"
 msgstr ""
 
 #: covid-19/reference/save-covid19-qc-test-kits-helper.php:36
@@ -6798,7 +6732,7 @@ msgstr ""
 #: covid-19/requests/covid-19-bulk-import-request.php:25
 #: eid/requests/eid-bulk-import-request.php:23
 #: eid/requests/eid-bulk-import-request.php:26
-msgid "Import Test Requests In Bulk"
+msgid "Import Test Requests in Bulk"
 msgstr ""
 
 #: covid-19/requests/covid-19-dhis2.php:93
@@ -6831,11 +6765,11 @@ msgid "COVID-19 | Edit Request"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:9
-msgid "Covid-19 | View All Requests"
+msgid "COVID-19 | View All Requests"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:111
-msgid "Covid-19 Test Requests"
+msgid "COVID-19 Test Requests"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:118
@@ -6915,7 +6849,7 @@ msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:368
 #: covid-19/requests/covid-19-requests.php:402
-msgid "Add new Covid-19 Request"
+msgid "Add COVID-19 Request"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:372
@@ -6924,7 +6858,7 @@ msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:377
 #: covid-19/requests/covid-19-requests.php:397
-msgid "Quick Add Covid-19 Request"
+msgid "Quick Add COVID-19 Request"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:383
@@ -6939,7 +6873,7 @@ msgid "Export Requests"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:406
-msgid "Bulk Import Covid-19 Requests"
+msgid "Bulk Import COVID-19 Requests"
 msgstr ""
 
 #: covid-19/requests/covid-19-requests.php:416
@@ -8240,10 +8174,6 @@ msgstr ""
 msgid "Enter tested on"
 msgstr ""
 
-#: covid-19/results/covid-19-failed-results.php:9
-msgid "Covid19 | View All Requests"
-msgstr ""
-
 #: covid-19/results/covid-19-failed-results.php:53
 #: eid/results/eid-failed-results.php:57
 #: generic-tests/results/generic-failed-results.php:48
@@ -8339,12 +8269,12 @@ msgstr ""
 #: covid-19/results/covid-19-manual-results.php:7
 #: covid-19/results/covid-19-qc-data.php:3
 #: covid-19/results/covid-19-update-result.php:10
-msgid "Enter Covid-19 Result"
+msgid "Enter COVID-19 Result"
 msgstr ""
 
 #: covid-19/results/covid-19-manual-results.php:68
 #: covid-19/results/covid-19-manual-results.php:71
-msgid "Enter Covid-19 Result Manually"
+msgid "Enter COVID-19 Result Manually"
 msgstr ""
 
 #: covid-19/results/covid-19-manual-results.php:136
@@ -8409,7 +8339,7 @@ msgstr ""
 #: covid-19/results/covid-19-print-results.php:8
 #: covid-19/results/covid-19-print-results.php:52
 #: covid-19/results/covid-19-print-results.php:55
-msgid "Print Covid-19 Results"
+msgid "Print COVID-19 Results"
 msgstr ""
 
 #: covid-19/results/covid-19-print-results.php:69
@@ -8487,11 +8417,11 @@ msgstr ""
 
 #: covid-19/results/covid-19-qc-data.php:59
 #: covid-19/results/covid-19-qc-data.php:62 system/translate-strings.php:81
-msgid "Covid-19 QC Data"
+msgid "COVID-19 QC Data"
 msgstr ""
 
 #: covid-19/results/covid-19-qc-data.php:73
-msgid "Add New Covid-19 QC Data"
+msgid "Add COVID-19 QC Data"
 msgstr ""
 
 #: covid-19/results/covid-19-qc-data.php:83
@@ -9037,12 +8967,12 @@ msgid "EID Laboratory Turnaround Time"
 msgstr ""
 
 #: eid/reference/add-eid-results.php:11 eid/reference/eid-results.php:24
-msgid "Add EID Results"
+msgid "Add EID Result"
 msgstr ""
 
 #: eid/reference/add-eid-sample-rejection-reasons.php:9
 #: eid/reference/eid-sample-rejection-reasons.php:24
-msgid "Add EID Sample Rejection Reasons"
+msgid "Add EID Sample Rejection Reason"
 msgstr ""
 
 #: eid/reference/add-eid-sample-rejection-reasons.php:12
@@ -9064,7 +8994,7 @@ msgstr ""
 
 #: eid/reference/add-eid-test-reasons.php:15
 #: eid/reference/eid-test-reasons.php:24
-msgid "Add EID Test Reasons"
+msgid "Add EID Test Reason"
 msgstr ""
 
 #: eid/reference/add-eid-test-reasons.php:18
@@ -9139,12 +9069,8 @@ msgstr ""
 msgid "Select show rejected samples"
 msgstr ""
 
-#: eid/requests/eid-requests.php:388 eid/requests/eid-requests.php:414
-msgid "Add new EID Request"
-msgstr ""
-
 #: eid/requests/eid-requests.php:392 eid/requests/eid-requests.php:418
-msgid "Bulk Import EID Request"
+msgid "Bulk Import EID Requests"
 msgstr ""
 
 #: eid/requests/eid-requests.php:507 eid/results/eid-failed-results.php:278
@@ -10889,21 +10815,17 @@ msgid "Test type updated successfully"
 msgstr ""
 
 #: generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php:10
-msgid "Add Generic Sample Rejection Reasons"
+msgid "Add Custom Test Sample Rejection Reason"
 msgstr ""
 
 #: generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php:13
-msgid "Generic Sample Rejection Reasons"
+msgid "Custom Test Sample Rejection Reasons"
 msgstr ""
 
 #: generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:2
 #: generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:17
 #: generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:20
 msgid "Other Lab Tests Sample Rejection Reasons"
-msgstr ""
-
-#: generic-tests/configuration/sample-rejection-reasons/generic-sample-rejection-reasons.php:31
-msgid "Add Sample Rejection Reasons"
 msgstr ""
 
 #: generic-tests/configuration/sample-rejection-reasons/save-generic-sample-rejection-reasons-helper.php:41
@@ -10985,7 +10907,7 @@ msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:11
 #: generic-tests/configuration/symptoms/generic-symptoms.php:32
-msgid "Add Symptoms"
+msgid "Add Symptom"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:35
@@ -11011,7 +10933,7 @@ msgid "This symptom code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-edit-symptoms.php:20
-msgid "Edit Symptoms"
+msgid "Edit Symptom"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-symptoms.php:18
@@ -11024,10 +10946,6 @@ msgstr ""
 
 #: generic-tests/configuration/symptoms/save-symptoms-helper.php:34
 msgid "Symptoms details added successfully"
-msgstr ""
-
-#: generic-tests/configuration/test-categories/generic-add-test-categories.php:3
-msgid "Test categories"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-add-test-categories.php:11
@@ -11052,7 +10970,7 @@ msgid "Test Categories"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-edit-test-categories.php:20
-msgid "Edit Test Categories"
+msgid "Edit Test Category"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-edit-test-categories.php:44
@@ -11061,10 +10979,6 @@ msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-test-categories.php:18
 msgid "Other Lab Test Categories"
-msgstr ""
-
-#: generic-tests/configuration/test-categories/generic-test-categories.php:32
-msgid "Add Test Categories"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/save-test-categories-helper.php:33
@@ -11178,15 +11092,11 @@ msgid "This test method already exists. Enter a different test method."
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-edit-test-methods.php:20
-msgid "Edit Test Methods"
+msgid "Edit Test Method"
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-test-methods.php:17
 msgid "Other Lab Test Methods"
-msgstr ""
-
-#: generic-tests/configuration/test-methods/generic-test-methods.php:31
-msgid "Add Test Methods"
 msgstr ""
 
 #: generic-tests/configuration/test-methods/save-test-methods-helper.php:33
@@ -11209,7 +11119,7 @@ msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:11
 #: generic-tests/configuration/test-result-units/generic-test-result-units.php:33
-msgid "Add Test Result Units"
+msgid "Add Test Result Unit"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:33
@@ -11227,7 +11137,7 @@ msgid "This unit name already exists. Enter a different name."
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:20
-msgid "Edit Test Result Units"
+msgid "Edit Test Result Unit"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:44
@@ -12543,19 +12453,19 @@ msgstr ""
 
 #: hepatitis/reference/add-hepatitis-comorbidities.php:10
 #: hepatitis/reference/hepatitis-comorbidities.php:28
-msgid "Add Hepatitis Co-morbidities"
+msgid "Add Hepatitis Comorbidity"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-comorbidities.php:13
 #: hepatitis/reference/hepatitis-comorbidities.php:2
 #: hepatitis/reference/hepatitis-comorbidities.php:14
 #: hepatitis/reference/hepatitis-comorbidities.php:17
-msgid "Hepatitis Co-morbidities"
+msgid "Hepatitis Comorbidities"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-results.php:11
 #: hepatitis/reference/hepatitis-results.php:24
-msgid "Add Hepatitis Results"
+msgid "Add Hepatitis Result"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-results.php:14
@@ -12567,7 +12477,7 @@ msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:11
 #: hepatitis/reference/hepatitis-risk-factors.php:24
-msgid "Add Hepatitis Risk Factors"
+msgid "Add Hepatitis Risk Factor"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:14
@@ -12602,7 +12512,7 @@ msgstr ""
 
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:10
 #: hepatitis/reference/hepatitis-sample-rejection-reasons.php:24
-msgid "Add Hepatitis Sample Rejection Reasons"
+msgid "Add Hepatitis Sample Rejection Reason"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:13
@@ -12626,7 +12536,7 @@ msgstr ""
 
 #: hepatitis/reference/add-hepatitis-test-reasons.php:15
 #: hepatitis/reference/hepatitis-test-reasons.php:24
-msgid "Add Hepatitis Test Reasons"
+msgid "Add Hepatitis Test Reason"
 msgstr ""
 
 #: hepatitis/reference/save-hepatitis-comorbidities-helper.php:36
@@ -12684,7 +12594,7 @@ msgstr ""
 #: hepatitis/requests/hepatitis-dhis2.php:268
 #: hepatitis/requests/hepatitis-requests.php:372
 #: hepatitis/requests/hepatitis-requests.php:388
-msgid "Add new Hepatitis Request"
+msgid "Add Hepatitis Request"
 msgstr ""
 
 #: hepatitis/requests/hepatitis-dhis2.php:337
@@ -13499,7 +13409,7 @@ msgid "Email VL Test Results"
 msgstr ""
 
 #: mail/vlResultMail.php:56 mail/vlResultMail.php:63
-msgid "E-mail Test Result"
+msgid "Email Test Results"
 msgstr ""
 
 #: mail/vlResultMail.php:86 mail/vlResultMail.php:89
@@ -14950,7 +14860,7 @@ msgid "TB Sample Rejection Reasons details added successfully"
 msgstr ""
 
 #: tb/reference/add-tb-results.php:12 tb/reference/tb-results.php:24
-msgid "Add TB Results"
+msgid "Add TB Result"
 msgstr ""
 
 #: tb/reference/add-tb-results.php:55
@@ -14963,7 +14873,7 @@ msgstr ""
 
 #: tb/reference/add-tb-sample-rejection-reason.php:10
 #: tb/reference/tb-sample-rejection-reasons.php:28
-msgid "Add TB Sample Rejection Reasons"
+msgid "Add TB Sample Rejection Reason"
 msgstr ""
 
 #: tb/reference/add-tb-sample-rejection-reason.php:13
@@ -14983,7 +14893,7 @@ msgid "TB Sample Type"
 msgstr ""
 
 #: tb/reference/add-tb-test-reasons.php:12 tb/reference/tb-test-reasons.php:28
-msgid "Add TB Test Reasons"
+msgid "Add TB Test Reason"
 msgstr ""
 
 #: tb/reference/add-test-reasons-helper.php:39
@@ -15030,17 +14940,12 @@ msgid "TB Test Requests"
 msgstr ""
 
 #: tb/requests/tb-requests.php:281 tb/requests/tb-requests.php:295
-msgid "Add new TB Request"
+msgid "Add TB Request"
 msgstr ""
 
 #: tb/results/forms/update-sierraleone.php:98
 #: tb/results/forms/update-southsudan.php:98
 msgid "TB LABORATORY TEST REQUEST FORM"
-msgstr ""
-
-#: tb/results/forms/update-sierraleone.php:101
-#: tb/results/forms/update-southsudan.php:101
-msgid "Edit New Request"
 msgstr ""
 
 #: tb/results/tb-manual-results.php:7
@@ -15341,11 +15246,6 @@ msgstr ""
 msgid "Select lab"
 msgstr ""
 
-#: vl/program-management/vlWeeklyReport.php:93
-#: vl/program-management/vlWeeklyReport.php:221
-msgid "Excel Export"
-msgstr ""
-
 #: vl/program-management/vlWeeklyReport.php:108
 #: vl/program-management/vlWeeklyReport.php:236
 msgid "Site Name"
@@ -15520,7 +15420,7 @@ msgid "Select art status"
 msgstr ""
 
 #: vl/reference/add-vl-results.php:29 vl/reference/vl-results.php:24
-msgid "Add VL Results"
+msgid "Add VL Result"
 msgstr ""
 
 #: vl/reference/add-vl-results.php:59 vl/reference/add-vl-results.php:62
@@ -15547,7 +15447,7 @@ msgid "Select Instruments"
 msgstr ""
 
 #: vl/reference/add-vl-sample-rejection-reasons.php:10
-msgid "Add Viral Load Sample Rejection Reasons"
+msgid "Add Viral Load Sample Rejection Reason"
 msgstr ""
 
 #: vl/reference/add-vl-sample-rejection-reasons.php:13
@@ -15567,7 +15467,7 @@ msgid "Viral Load Sample Type"
 msgstr ""
 
 #: vl/reference/add-vl-test-failure-reason.php:10
-msgid "Add VL Test Failure Reasons"
+msgid "Add VL Test Failure Reason"
 msgstr ""
 
 #: vl/reference/add-vl-test-failure-reason.php:13
@@ -15588,17 +15488,13 @@ msgstr ""
 msgid "Select status"
 msgstr ""
 
-#: vl/reference/add-vl-test-reasons.php:16 vl/reference/vl-test-reasons.php:24
-msgid "Add VL Test Reasons"
-msgstr ""
-
 #: vl/reference/add-vl-test-reasons.php:19 vl/reference/vl-test-reasons.php:2
 #: vl/reference/vl-test-reasons.php:10 vl/reference/vl-test-reasons.php:13
 msgid "VL Test Reasons"
 msgstr ""
 
 #: vl/reference/edit-vl-test-failure-reason.php:18
-msgid "Edit VL Test Failure Reasons"
+msgid "Edit VL Test Failure Reason"
 msgstr ""
 
 #: vl/reference/save-vl-art-code-details-helper.php:43
@@ -15642,7 +15538,7 @@ msgid "Viral Load Results"
 msgstr ""
 
 #: vl/reference/vl-sample-rejection-reasons.php:25
-msgid "Add VL Sample Rejection Reasons"
+msgid "Add VL Sample Rejection Reason"
 msgstr ""
 
 #: vl/reference/vl-test-failure-reasons.php:24
@@ -18897,4 +18793,151 @@ msgid "rack"
 msgstr ""
 
 msgid "Select a sample code"
+msgstr ""
+
+msgid "Add CD4 Sample Rejection Reason"
+msgstr ""
+
+msgid "Add CD4 Test Reason"
+msgstr ""
+
+msgid "Add Patient"
+msgstr ""
+
+msgid "COVID-19 | Confirmation Manifest"
+msgstr ""
+
+msgid "Continue and Create a New Test"
+msgstr ""
+
+msgid "Email Custom Test Results"
+msgstr ""
+
+msgid "Import Test Results from File"
+msgstr ""
+
+msgid "Print Selected Results PDF"
+msgstr ""
+
+msgid "Search by Child"
+msgstr ""
+
+msgid "Search by Mother"
+msgstr ""
+
+msgid "Add CD4 Request"
+msgstr ""
+
+msgid "Add COVID-19 Confirmation Manifest"
+msgstr ""
+
+msgid "Add Clinic"
+msgstr ""
+
+msgid "Add Positive Confirmation Manifest"
+msgstr ""
+
+msgid "Beautify"
+msgstr ""
+
+msgid "CD4 LABORATORY REQUEST FORM"
+msgstr ""
+
+msgid "COVID-19 Confirmation Test Manifest"
+msgstr ""
+
+msgid "COVID-19 Test Requests - DHIS2"
+msgstr ""
+
+msgid "Change Sample Order"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Collapse"
+msgstr ""
+
+msgid "Confirmation Test Manifest"
+msgstr ""
+
+msgid "Continue to Print Results"
+msgstr ""
+
+msgid "Edit COVID-19 Sample Rejection Reason"
+msgstr ""
+
+msgid "Edit Email/SMS Configuration"
+msgstr ""
+
+msgid "Edit HIV VL Test Request"
+msgstr ""
+
+msgid "Edit Other Configuration"
+msgstr ""
+
+msgid "Edit Request Email Configuration"
+msgstr ""
+
+msgid "Edit Result Email Configuration"
+msgstr ""
+
+msgid "Edit TB Request"
+msgstr ""
+
+msgid "Edit VL Result"
+msgstr ""
+
+msgid "Email/SMS Configuration"
+msgstr ""
+
+msgid "Expand"
+msgstr ""
+
+msgid "HEPATITIS LABORATORY REQUEST FORM"
+msgstr ""
+
+msgid "Hepatitis Request"
+msgstr ""
+
+msgid "Manage Email/SMS Configuration"
+msgstr ""
+
+msgid "Manage Positive Confirmation Manifests"
+msgstr ""
+
+msgid "Manage Specimen Referral Manifests"
+msgstr ""
+
+msgid "Positive Confirmation Manifest"
+msgstr ""
+
+msgid "Print Barcode"
+msgstr ""
+
+msgid "Raw"
+msgstr ""
+
+msgid "Receive Test Requests from DHIS2"
+msgstr ""
+
+msgid "Reset to Default"
+msgstr ""
+
+msgid "Send"
+msgstr ""
+
+msgid "Send Results to DHIS2"
+msgstr ""
+
+msgid "Split View"
+msgstr ""
+
+msgid "Tree"
+msgstr ""
+
+msgid "Update"
+msgstr ""
+
+msgid "Update Serial Numbers"
 msgstr ""

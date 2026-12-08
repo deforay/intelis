@@ -30,9 +30,9 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_cd4_sample_rejection_reasons', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("/cd4/reference/cd4-sample-type.php") && $general->isLISInstance() === false) { ?>
-							<a href="/cd4/reference/add-cd4-sample-rejection-reasons.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add CD4 Sample Rejection Reasons"); ?></a>
+							<a href="/cd4/reference/add-cd4-sample-rejection-reasons.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add CD4 Sample Rejection Reason"); ?></a>
 						<?php } ?>
-						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span>Manage Columns</span></button>-->
+						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">

@@ -92,8 +92,8 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> COVID-19 VIRUS LABORATORY TEST DRC REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Accueil</a></li>
-            <li class="active">Ajouter une nouvelle demande</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -163,7 +163,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                             </select>
                                         </td>
                                         <td>
-                                            <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility">Add Facility</button> -->
+                                            <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility"><?= _htmlTranslate("Add Facility"); ?></button> -->
                                         </td>
                                     </tr>
                                     <tr>
@@ -180,7 +180,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="box-header with-border sectionHeader">
                                     <h3 class="box-title">INFORMATION PATIENT</h3>&nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Patient code"); ?>" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
-                                    <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
+                                    <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
 
@@ -893,9 +893,9 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                         <input type="hidden" name="patientCodePrefix" id="patientCodePrefix" value="<?= _escapeRequestValue($patientCodePrefix); ?>" />
                         <input type="hidden" name="patientCodeKey" id="patientCodeKey" value="" />
                         <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="" />
-                        <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Sauver</a>
-                        <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;">Enregistrer et suivant</a>
-                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default submitButton"> Annuler</a>
+                        <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
+                        <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
+                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default submitButton"> <?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>
@@ -913,7 +913,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
 
             <!-- Modal Header -->
             <div class="modal-header">
-                <h4 class="modal-title">Add Facility</h4>
+                <h4 class="modal-title"><?= _htmlTranslate("Add Facility"); ?></h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
 

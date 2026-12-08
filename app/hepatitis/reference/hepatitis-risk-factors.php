@@ -30,7 +30,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_hepatitis_risk_factors', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("hepatitis-sample-type.php") && $general->isLISInstance() === false) { ?>
-							<a href="add-hepatitis-risk-factors.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Hepatitis Risk Factors"); ?></a>
+							<a href="add-hepatitis-risk-factors.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Hepatitis Risk Factor"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

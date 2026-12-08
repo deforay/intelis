@@ -45,10 +45,10 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-pen-to-square"></em> Hepatitis LABORATORY REQUEST FORM</h1>
+        <h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("HEPATITIS LABORATORY REQUEST FORM"); ?></h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-            <li class="active">Hepatitis Request</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Hepatitis Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -368,14 +368,14 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                     <input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
                     <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                 <?php } ?>
-                <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
+                <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                 <input type="hidden" name="revised" id="revised" value="no" />
                 <input type="hidden" name="formId" id="formId" value="7" />
                 <input type="hidden" name="deletedRow" id="deletedRow" value="" />
                 <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="<?= _escapeRequestValue($hepatitisInfo['hepatitis_id']); ?>" />
                 <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                 <input type="hidden" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($hepatitisInfo['sample_code']); ?>" />
-                <a href="/hepatitis/results/hepatitis-manual-results.php" class="btn btn-default"> Cancel</a>
+                <a href="/hepatitis/results/hepatitis-manual-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
             </div>
             <!-- /.box-footer -->
             <!-- /.row -->

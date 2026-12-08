@@ -264,7 +264,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                    <div class="box-header with-border">
                                         <h3 class="box-title"><?= _translate('Patient Information'); ?></h3>&nbsp;&nbsp;&nbsp;
                                         <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate('Enter Unique ART Number or Patient Name'); ?>" title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
-                                        <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
+                                        <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                    </div>
 
                                    <div class="box-body">
@@ -750,7 +750,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                                                        </div> <!-- /printer_data_loading -->
                                                        <div id="printer_details" style="display:none">
                                                             <span id="selected_printer"><?= _translate('No printer selected!'); ?></span>
-                                                            <button type="button" class="btn btn-success" onclick="changePrinter()">Change/Retry</button>
+                                                            <button type="button" class="btn btn-success" onclick="changePrinter()"><?= _htmlTranslate("Change/Retry"); ?></button>
                                                        </div><br /> <!-- /printer_details -->
                                                        <div id="printer_select" style="display:none">
                                                             <?= _translate('Zebra Printer Options'); ?><br />

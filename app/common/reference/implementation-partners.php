@@ -24,7 +24,7 @@ require_once APPLICATION_PATH . '/header.php';
 						<?php if (_isAllowed("/common/reference/add-implementation-partners.php") && $general->isLISInstance() === false) { ?>
 							<a href="/common/reference/add-implementation-partners.php" class="btn btn-primary pull-right">
 								<em class="fa-solid fa-plus"></em>
-								<?php echo _translate("Add Implementation Partners"); ?></a>
+								<?php echo _translate("Add Implementation Partner"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

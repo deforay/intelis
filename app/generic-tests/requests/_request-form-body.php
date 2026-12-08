@@ -368,7 +368,7 @@ if ($general->hasNoAssignedLab()) {
                                              title="<?php echo _htmlTranslate('Enter the Enter Patient Identifier'); ?>" />&nbsp;&nbsp;
                                         <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                              class="btn btn-default btn-sm" onclick="showPatientList();"><em
-                                                  class="fa-solid fa-magnifying-glass"></em>Search</a><span
+                                                  class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span
                                              id="showEmptyResult"
                                              style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No
                                                   Patient Found</strong></span>

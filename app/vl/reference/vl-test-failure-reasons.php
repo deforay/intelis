@@ -30,7 +30,7 @@ require_once APPLICATION_PATH . '/header.php';
                             <a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo CommonService::encrypt('r_vl_test_failure_reasons', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
                         <?php }
                         if (_isAllowed("vl-art-code-details.php") && $general->isLISInstance() === false) { ?>
-                            <a href="add-vl-test-failure-reason.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add VL Test Reason"); ?></a>
+                            <a href="add-vl-test-failure-reason.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _htmlTranslate("Add VL Test Failure Reason"); ?></a>
                         <?php } ?>
                     </div>
                     <!-- /.box-header -->

@@ -201,7 +201,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
-                                            class="fa-solid fa-magnifying-glass"></em>Search By Mother</a>
+                                            class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search by Mother"); ?></a>
                                             <span id="showEmptyResultMother"
                                         style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate('No Patient Found'); ?></strong></span>
                                 </div>

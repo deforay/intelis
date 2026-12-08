@@ -242,7 +242,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td colspan="4">
 								<?php if (_isAllowed("/hepatitis/requests/hepatitis-add-request.php")) { ?>
 									<a style=" margin: 0px 5px; " href="/hepatitis/requests/hepatitis-add-request.php" class="btn btn-primary btn-sm pull-right"> <em class="fa-solid fa-plus"></em>
-										<?php echo _translate("Add new Hepatitis Request"); ?>
+										<?php echo _translate("Add Hepatitis Request"); ?>
 									</a>
 								<?php } ?>
 								<?php if (_isAllowed("/hepatitis/requests/export-hepatitis-requests.php")) { ?>
@@ -258,7 +258,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<?php if (_isAllowed("/hepatitis/requests/hepatitis-add-request.php")) { ?>
 									<a style=" margin: 0px 5px; " href="/hepatitis/requests/hepatitis-add-request.php" class="btn btn-primary btn-sm pull-right"> <em class="fa-solid fa-plus"></em>
-										<?php echo _translate("Add new Hepatitis Request"); ?>
+										<?php echo _translate("Add Hepatitis Request"); ?>
 									</a>
 								<?php }
 								if (_isAllowed("/hepatitis/requests/export-hepatitis-requests.php")) { ?>
@@ -281,7 +281,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								if (_isAllowed("/hepatitis/requests/hepatitis-add-request.php")) { ?>
 
 									<a style=" margin: 0px 5px; " href="javascript:receiveDhis2Data();" class="btn btn-success btn-sm pull-right"> <em class="fa-solid fa-download"></em>
-										Receive Test Requests from DHIS2</a>
+										<?= _htmlTranslate("Receive Test Requests from DHIS2"); ?></a>
 									<a style=" margin: 0px 5px; " href="javascript:sendDhis2Data();" class="btn btn-warning btn-sm pull-right"> <em class="fa-solid fa-upload"></em> Send
 										Results to DHIS2</a>
 

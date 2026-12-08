@@ -28,7 +28,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
 		<h1><em class="fa-solid fa-flask-vial"></em>
-			<?php echo _translate("Add VL Results"); ?>
+			<?php echo _translate("Add VL Result"); ?>
 		</h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em>

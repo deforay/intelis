@@ -563,10 +563,10 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
                             <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                             <input type="hidden" name="saveNext" id="saveNext" />
                         <?php } ?>
-                        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
+                        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <input type="hidden" name="formId" id="formId" value="1" />
                         <input type="hidden" name="tbSampleId" id="tbSampleId" value="<?= _escapeRequestValue($id); ?>" />
-                        <a href="/tb/requests/tb-requests.php" class="btn btn-default"> Cancel</a>
+                        <a href="/tb/requests/tb-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

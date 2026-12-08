@@ -36,7 +36,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
   <section class="content-header">
     <h1><em class="fa-solid fa-book"></em> <?php echo _translate("Sample Rejection Report"); ?></h1>
     <ol class="breadcrumb">
-      <!-- <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li> -->
+      <!-- <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li> -->
       <li><em class="fa-solid fa-book"></em> <?php echo _translate("CD4"); ?></li>
       <li><?php echo _translate("Management"); ?></li>
       <li class="active"><?php echo _translate("Rejection Result"); ?></li>

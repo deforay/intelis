@@ -1,5 +1,5 @@
 <?php
-$title = _translate("Covid-19 Results");
+$title = _translate("COVID-19 Results");
 
 require_once APPLICATION_PATH . '/header.php';
 ?>
@@ -7,10 +7,10 @@ require_once APPLICATION_PATH . '/header.php';
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("Covid-19 Results"); ?></h1>
+		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("COVID-19 Results"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Covid-19 Results"); ?></li>
+			<li class="active"><?php echo _translate("COVID-19 Results"); ?></li>
 		</ol>
 	</section>
 
@@ -21,7 +21,7 @@ require_once APPLICATION_PATH . '/header.php';
 				<div class="box">
 					<div class="box-header with-border">
 						<?php if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
-							<a href="add-covid19-results.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Covid-19 Results"); ?></a>
+							<a href="add-covid19-results.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 Result"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

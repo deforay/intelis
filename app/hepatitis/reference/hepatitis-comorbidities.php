@@ -6,17 +6,17 @@ use App\Registries\ContainerRegistry;
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 $keyFromGlobalConfig = $general->getGlobalConfig('key');
-$title = _translate("Hepatitis Co-morbidities");
+$title = _translate("Hepatitis Comorbidities");
 require_once APPLICATION_PATH . '/header.php';
 ?>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-square-h"></em> <?php echo _translate("Hepatitis Co-morbidities"); ?></h1>
+		<h1><em class="fa-solid fa-square-h"></em> <?php echo _translate("Hepatitis Comorbidities"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Hepatitis Co-morbidities"); ?></li>
+			<li class="active"><?php echo _translate("Hepatitis Comorbidities"); ?></li>
 		</ol>
 	</section>
 
@@ -30,9 +30,9 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_hepatitis_comorbidities', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("hepatitis-sample-type.php") && $general->isLISInstance() === false) { ?>
-							<a href="add-hepatitis-comorbidities.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Hepatitis Co-morbidities"); ?></a>
+							<a href="add-hepatitis-comorbidities.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Hepatitis Comorbidity"); ?></a>
 						<?php } ?>
-						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span>Manage Columns</span></button>-->
+						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">

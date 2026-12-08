@@ -62,14 +62,14 @@ formulaire EID. L'ajouter sur l'onglet de chaque test qui en a besoin.
 
             | Liste | Bouton |
             | --- | --- |
-            | Onglet Charge virale du VIH | **Ajouter un type d'échantillon VL**, **Ajouter les raisons du rejet de l'échantillon VL**, **Ajouter les raisons du test VL**, **Ajouter les résultats VL**, **Ajouter un régime ART VL**, **Ajouter le motif du test VL** (sur Raisons de l'échec des tests), **Ajouter les actions correctives recommandées** |
-            | Onglet EID | **Ajouter un type d'échantillon EID**, **Ajouter les motifs de rejet de l'échantillon de l'EID**, **Ajouter les raisons du test EID**, **Ajouter des résultats EID** |
-            | Onglet COVID-19 | **Ajouter un type d'échantillon Covid-19**, **Ajouter les raisons du rejet de l'échantillon Covid-19**, **Ajouter des raisons de test Covid-19**, **Ajouter les résultats de Covid-19**, **Ajouter les symptômes de Covid-19**, **Ajouter les comorbidités Covid-19**, **Ajouter un nouveau kit de test Covid-19 QC** |
-            | Onglet Hépatite | **Ajouter un type d'échantillon d'hépatite**, **Ajouter les raisons du rejet de l'échantillon d'hépatite**, **Ajouter les raisons du test de l'hépatite**, **Ajouter les résultats concernant l'hépatite**, **Ajouter les comorbidités de l'hépatite**, **Ajouter les facteurs de risque de l'hépatite** |
-            | Onglet Tuberculose | **Ajouter un type d'échantillon de tuberculose**, **Ajouter les raisons du rejet de l'échantillon de tuberculose**, **Ajouter les motifs du test de dépistage de la tuberculose**, **Ajouter les résultats de la tuberculose** |
-            | Onglet CD4 | **Ajouter un type d'échantillon CD4**, **Ajouter les raisons du rejet de l'échantillon de CD4**, **Ajouter les raisons du test CD4** |
-            | Onglet Tests personnalisés | **Ajouter un type d'échantillon**, **Ajouter un motif de test**, **Ajouter la raison de l'échec du test**, **Ajouter des symptômes**, **Ajouter les raisons du rejet de l'échantillon**, **Ajouter des unités de résultat du test**, **Ajouter des méthodes de test**, **Ajouter des catégories de test**, **Ajouter un type de test** |
-            | Listes de référence | **Ajouter de nouvelles divisions géographiques**, **Ajouter des partenaires de mise en œuvre**, **Ajouter des sources de financement** |
+            | Onglet Charge virale du VIH | **Ajouter un type d'échantillon VL**, **Ajouter un motif de rejet d'échantillon VL**, **Ajouter le motif du test VL**, **Ajouter un résultat VL**, **Ajouter un régime ART VL**, **Ajouter un motif d'échec du test VL** (sur Raisons de l'échec des tests), **Ajouter les actions correctives recommandées** |
+            | Onglet EID | **Ajouter un type d'échantillon EID**, **Ajouter un motif de rejet d'échantillon EID**, **Ajouter un motif de test EID**, **Ajouter un résultat EID** |
+            | Onglet COVID-19 | **Ajouter un type d'échantillon COVID-19**, **Ajouter un motif de rejet d'échantillon COVID-19**, **Ajouter un motif de test COVID-19**, **Ajouter un résultat COVID-19**, **Ajouter un symptôme COVID-19**, **Ajouter une comorbidité COVID-19**, **Ajouter un kit de test QC COVID-19** |
+            | Onglet Hépatite | **Ajouter un type d'échantillon d'hépatite**, **Ajouter un motif de rejet d'échantillon d'hépatite**, **Ajouter un motif de test d'hépatite**, **Ajouter un résultat d'hépatite**, **Ajouter une comorbidité de l'hépatite**, **Ajouter un facteur de risque de l'hépatite** |
+            | Onglet Tuberculose | **Ajouter un type d'échantillon de tuberculose**, **Ajouter un motif de rejet d'échantillon TB**, **Ajouter un motif de test TB**, **Ajouter un résultat TB** |
+            | Onglet CD4 | **Ajouter un type d'échantillon CD4**, **Ajouter un motif de rejet d'échantillon CD4**, **Ajouter un motif de test CD4** |
+            | Onglet Tests personnalisés | **Ajouter un type d'échantillon**, **Ajouter un motif de test**, **Ajouter la raison de l'échec du test**, **Ajouter un symptôme**, **Ajouter le motif de rejet de l'échantillon**, **Ajouter une unité de résultat**, **Ajouter une méthode de test**, **Ajouter une catégorie de test**, **Ajouter un type de test** |
+            | Listes de référence | **Ajouter une division géographique**, **Ajouter un partenaire de mise en œuvre**, **Ajouter une source de financement** |
 
     3. Saisir le nom de l'entrée, et son code lorsque le formulaire le demande.
     4. Régler le statut sur **Actif**.

@@ -155,10 +155,10 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> VIRAL LOAD LABORATORY REQUEST FORM </h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("VIRAL LOAD LABORATORY REQUEST FORM"); ?> </h1>
 		<ol class="breadcrumb">
-			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Edit HIV VL Test Request</li>
+			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Edit HIV VL Test Request"); ?></li>
 		</ol>
 	</section>
 	<?php
@@ -990,8 +990,8 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 							<input type="hidden" name="reasonForResultChangesHistory" id="reasonForResultChangesHistory" value="<?php echo base64_encode((string) $vlQueryInfo['reason_for_result_changes']); ?>" />
 							<input type="hidden" name="oldStatus" value="<?= _escapeRequestValue($vlQueryInfo['result_status']); ?>" />
 							<input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
-							<button type="button" class="btn btn-primary" onclick="validateNow();return false;">Save</button>&nbsp;
-							<a href="/vl/requests/vl-requests.php" class="btn btn-default"> Cancel</a>
+							<button type="button" class="btn btn-primary" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></button>&nbsp;
+							<a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 						</div>
 				</form>
 			</div>

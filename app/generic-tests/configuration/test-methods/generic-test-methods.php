@@ -33,7 +33,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_generic_test_methods', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("/generic-tests/configuration/test-methods/generic-add-test-methods.php") && $general->isSTSInstance()) { ?>
-							<a href="/generic-tests/configuration/test-methods/generic-add-test-methods.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Test Methods"); ?></a>
+							<a href="/generic-tests/configuration/test-methods/generic-add-test-methods.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Test Method"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

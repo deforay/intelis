@@ -7,10 +7,10 @@ require_once APPLICATION_PATH . '/header.php';
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-flask-vial"></em> <?php echo _translate("Add Generic Sample Rejection Reasons"); ?></h1>
+		<h1><em class="fa-solid fa-flask-vial"></em> <?php echo _translate("Add Custom Test Sample Rejection Reason"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Generic Sample Rejection Reasons"); ?></li>
+			<li class="active"><?php echo _translate("Custom Test Sample Rejection Reasons"); ?></li>
 		</ol>
 	</section>
 

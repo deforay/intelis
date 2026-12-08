@@ -6,7 +6,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\GeoLocationsService;
 
-$title = _translate("Print Covid-19 Results");
+$title = _translate("Print COVID-19 Results");
 
 require_once APPLICATION_PATH . '/header.php';
 /** @var DatabaseService $db */
@@ -46,10 +46,10 @@ $state = $geolocationService->getProvinces("yes");
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-print"></em> <?php echo _translate("Print Covid-19 Results"); ?></h1>
+        <h1><em class="fa-solid fa-print"></em> <?php echo _translate("Print COVID-19 Results"); ?></h1>
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-            <li class="active"><?php echo _translate("Print Covid-19 Results"); ?></li>
+            <li class="active"><?php echo _translate("Print COVID-19 Results"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -404,7 +404,7 @@ $state = $geolocationService->getProvinces("yes");
                                             <br>
                                             <div id="printedResult" style="display:none;">
                                                 &nbsp;<button class="btn btn-primary btn-sm" onclick="convertSearchResultToPdf('','printData');"><em class="fa-solid fa-print"></em><span>
-                                                        <?php echo _translate("Print selected Results PDF"); ?>
+                                                        <?php echo _translate("Print Selected Results PDF"); ?>
                                                     </span></button></div>
                                             <table aria-describedby="table" id="alreadyPrintedTable" class="table table-bordered table-striped" aria-hidden="true">
                                                 <thead>

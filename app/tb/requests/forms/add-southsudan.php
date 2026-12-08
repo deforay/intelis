@@ -49,10 +49,10 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> TB LABORATORY TEST REQUEST FORM</h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("TB LABORATORY TEST REQUEST FORM"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Add New Request</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->
@@ -193,7 +193,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 										title="Enter art number or patient name" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
-											class="fa-solid fa-magnifying-glass"></em>Search</a><span
+											class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span
 										id="showEmptyResult"
 										style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
 											Found</strong></span>
@@ -617,12 +617,12 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 							<input type="hidden" name="saveNext" id="saveNext" />
 						<?php } ?>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-							onclick="validateNow();return false;">Save</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-							onclick="validateNow();$('#saveNext').val('next');return false;">Save and Next</a>
+							onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="1" />
 						<input type="hidden" name="tbSampleId" id="tbSampleId" value="" />
-						<a href="/tb/requests/tb-requests.php" class="btn btn-default"> Cancel</a>
+						<a href="/tb/requests/tb-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

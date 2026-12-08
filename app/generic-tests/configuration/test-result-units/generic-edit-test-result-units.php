@@ -19,7 +19,7 @@ $unitInfo = $db->query($tQuery);
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-gears"></em> <?php echo _translate("Edit Test Result Units"); ?></h1>
+        <h1><em class="fa-solid fa-gears"></em> <?php echo _translate("Edit Test Result Unit"); ?></h1>
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
             <li class="active"><?php echo _translate("Test Result Units"); ?></li>

@@ -64,10 +64,10 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> Record Confirmatory Tests</h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("Record Confirmatory Tests"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> Home </a></li>
-			<li class="active">Record Confirmatory Tests</li>
+			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?> </a></li>
+			<li class="active"><?= _htmlTranslate("Record Confirmatory Tests"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->
@@ -113,7 +113,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							<td colspan="6">&nbsp;<input type="button" onclick="searchVlRequestData();" value="Search"
 									class="btn btn-default btn-sm">
 								&nbsp;<button class="btn btn-danger btn-sm"
-									onclick="reset();"><span>Reset</span></button>
+									onclick="reset();"><span><?= _htmlTranslate("Reset"); ?></span></button>
 								&nbsp;<button class="btn btn-primary btn-sm"
 									onclick="$('#showhide').fadeToggle();return false;"><span>Manage
 										Columns</span></button>

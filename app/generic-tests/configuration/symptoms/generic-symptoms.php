@@ -33,7 +33,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_generic_symptoms', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("/generic-tests/configuration/symptoms/generic-add-symptoms.php") && $general->isSTSInstance()) { ?>
-							<a href="/generic-tests/configuration/symptoms/generic-add-symptoms.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Symptoms"); ?></a>
+							<a href="/generic-tests/configuration/symptoms/generic-add-symptoms.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Symptom"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->
