@@ -162,7 +162,7 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 									</label>
 									<div class="col-lg-8">
 										<input type="text" class="form-control isRequired" id="roleCode" name="roleCode" maxlength="<?= RoleCodeRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Code'); ?>" title="<?php echo _translate('Please enter role code'); ?>" autocomplete="off" />
-										<p class="help-block"><?= htmlspecialchars(_translate('Filled in from the role name. You can change it. Use letters, numbers and underscores.')); ?></p>
+										<p class="help-block"><?= htmlspecialchars(_translate('Filled in from the role name. You can change it. Use letters, numbers and hyphens.')); ?></p>
 									</div>
 								</div>
 							</div>
@@ -437,8 +437,8 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 
 	// searchPermissions() now lives in _privilege-matrix.php (accordion-aware).
 
-	// Role Code: made from the role name as it is typed ("Lab Manager" ->
-	// LAB_MANAGER), until the user types a code of their own. Same rule as
+	// Role Code: made from the role name as it is typed ("TB Monitoring" ->
+	// TB-MON), until the user types a code of their own. Same rule as
 	// RoleCodeRule on the server, which applies it again on save.
 	(function() {
 		const MAX = <?= (int) RoleCodeRule::MAX_LENGTH; ?>;
@@ -450,19 +450,26 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		const normalize = function(text) {
 			const code = String(text || '').trim()
 				.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-				.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-			return code.slice(0, MAX).replace(/_+$/, '');
+				.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+			return code.slice(0, MAX).replace(/-+$/, '');
 		};
 		const unique = function(code) {
 			if (!taken.has(code)) return code;
 			for (let n = 2;; n++) {
-				const suffix = '_' + n;
-				const candidate = code.slice(0, MAX - suffix.length).replace(/_+$/, '') + suffix;
+				const suffix = '-' + n;
+				const candidate = code.slice(0, MAX - suffix.length).replace(/-+$/, '') + suffix;
 				if (!taken.has(candidate)) return candidate;
 			}
 		};
+		// Words of up to four letters stay whole, longer ones keep three;
+		// a word with a digit stays whole (RoleCodeRule::fromName).
+		const shorten = function(text) {
+			return normalize(text).split('-').filter(Boolean)
+				.map(function(w) { return (w.length > 4 && /^[A-Z]+$/.test(w)) ? w.slice(0, 3) : w; })
+				.join('-').slice(0, MAX).replace(/-+$/, '');
+		};
 		const fromName = function() {
-			const code = normalize($name.val());
+			const code = shorten($name.val());
 			return /[A-Z]/.test(code) ? unique(code) : '';
 		};
 

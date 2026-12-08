@@ -99,21 +99,21 @@ final class RoleNameLimitTest extends TestCase
     public function testANumberTypedAsTheRoleCodeIsReplacedByOneFromTheName(): void
     {
         $this->drive('/roles/addRolesHelper.php', ['roleCode' => '123'] + $this->form('Lab Manager'));
-        self::assertSame('LAB_MANAGER', $this->savedCode('Lab Manager'));
+        self::assertSame('LAB-MAN', $this->savedCode('Lab Manager'));
     }
 
     #[RunInSeparateProcess]
     public function testARoleCodeAnotherRoleHasGetsANumber(): void
     {
         $this->drive('/roles/addRolesHelper.php', ['roleCode' => 'lab'] + $this->form('Lab Two'));
-        self::assertSame('LAB_2', $this->savedCode('Lab Two'));
+        self::assertSame('LAB-2', $this->savedCode('Lab Two'));
     }
 
     #[RunInSeparateProcess]
     public function testARoleNamedApiDoesNotGetTheApiCode(): void
     {
         $this->drive('/roles/addRolesHelper.php', ['roleCode' => ''] + $this->form('Api'));
-        self::assertSame('API_2', $this->savedCode('Api'));
+        self::assertSame('API-2', $this->savedCode('Api'));
     }
 
     #[RunInSeparateProcess]

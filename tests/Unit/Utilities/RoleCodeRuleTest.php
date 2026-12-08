@@ -18,11 +18,12 @@ final class RoleCodeRuleTest extends TestCase
     public static function names(): array
     {
         return [
-            'words joined by underscores' => ['Lab Manager', 'LAB_MANAGER'],
-            'accents dropped' => ['Infirmière chef', 'INFIRMIERE_CHEF'],
-            'punctuation collapsed' => ['  Data-entry (TB) / VL  ', 'DATA_ENTRY_TB_VL'],
-            'saved entity decoded' => ['Lab &amp; Admin', 'LAB_ADMIN'],
-            'capped, no trailing underscore' => [str_repeat('a', 29) . ' b', str_repeat('A', 29)],
+            'long words shortened to three letters' => ['TB Monitoring', 'TB-MON'],
+            'words of four letters kept' => ['Lab Data Manager', 'LAB-DATA-MAN'],
+            'accents dropped' => ['Infirmière chef', 'INF-CHEF'],
+            'punctuation collapsed' => ['  Data-entry (TB) / VL  ', 'DATA-ENT-TB-VL'],
+            'word with a digit kept' => ['COVID19 Reviewer', 'COVID19-REV'],
+            'saved entity decoded' => ['Lab &amp; Admin', 'LAB-ADM'],
         ];
     }
 
@@ -37,9 +38,9 @@ final class RoleCodeRuleTest extends TestCase
         self::assertSame('TB', RoleCodeRule::forNewRole('123', 'TB', []));
     }
 
-    public function testATypedCodeWithALetterIsKeptInCodeForm(): void
+    public function testATypedCodeWithALetterIsKeptInCodeFormNotShortened(): void
     {
-        self::assertSame('TB_TECH_1', RoleCodeRule::forNewRole('tb tech 1', 'Anything', []));
+        self::assertSame('TB-MONITORING-1', RoleCodeRule::forNewRole('tb monitoring_1', 'Anything', []));
     }
 
     public function testANameWithNoLetterGivesROLE(): void
@@ -49,19 +50,19 @@ final class RoleCodeRuleTest extends TestCase
 
     public function testATakenCodeGetsTheNextFreeNumber(): void
     {
-        self::assertSame('TB_3', RoleCodeRule::forNewRole('', 'TB', ['tb', 'TB_2']));
+        self::assertSame('TB-3', RoleCodeRule::forNewRole('', 'TB', ['tb', 'TB-2']));
     }
 
     public function testApiAndAdAreNeverGiven(): void
     {
-        self::assertSame('API_2', RoleCodeRule::forNewRole('', 'Api', []));
-        self::assertSame('AD_2', RoleCodeRule::forNewRole('ad', 'x', []));
+        self::assertSame('API-2', RoleCodeRule::forNewRole('', 'Api', []));
+        self::assertSame('AD-2', RoleCodeRule::forNewRole('ad', 'x', []));
     }
 
     public function testASuffixKeepsTheCodeWithinTheLimit(): void
     {
         $long = str_repeat('A', 30);
         $code = RoleCodeRule::forNewRole($long, '', [$long]);
-        self::assertSame(str_repeat('A', 28) . '_2', $code);
+        self::assertSame(str_repeat('A', 28) . '-2', $code);
     }
 }
