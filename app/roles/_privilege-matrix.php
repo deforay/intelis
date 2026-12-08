@@ -1,173 +1,378 @@
 <?php
 
 /**
- * Shared privilege matrix for role add/edit (addRole.php, editRole.php).
+ * Privilege editor shared by addRole.php and editRole.php.
  *
- * Single-page ACCORDION layout: one collapsible panel per module, each holding
- * its resources and their Yes/No privilege switches. Replaces the old tabbed
- * grid (which buried privileges across tabs and made it hard to see the whole
- * picture at once).
+ * Layout: a toolbar (search, All / Granted / Differences, Compare with a
+ * role), a sticky list of modules on the left (a row of chips on narrow
+ * screens) and the modules on the right, each a grid of resource cards with
+ * one checkbox per privilege.
  *
- * Two independent visibility layers, each driven by a CSS class so they never
- * clobber each other:
- *   .mode-hidden   -> applied by applyAccessTypeFilter() to privileges whose
- *                     show_mode is not valid for the selected Access Type.
- *                     Those cells are also forced to "deny" so they can never be
- *                     saved (the server re-enforces this in add/editRolesHelper;
- *                     the JS is UX only).
- *   .search-hidden -> applied by searchPermissions() to privileges / resources /
- *                     modules that don't match the search box.
- * A cell shows only when it carries NEITHER class (see CSS below). Decoupling
- * them is what fixes the old bug where searching un-hid cross-mode cells and the
- * access filter wiped search results.
+ * Every privilege posts resource[<privilege_id>]: a hidden "deny" first, then
+ * the checkbox's "allow", so the last value wins. The save helpers read that
+ * format and re-check the Access Type -> show_mode rule themselves; what this
+ * page hides and unticks for the Access Type is only for the person editing.
  *
- * show_mode legend: lis = testing-lab fn, sts = collection-site fn, always = both.
+ * show_mode: lis = testing-lab, sts = collection-site, always = both.
  *
  * Expected in scope (set by the including page before require):
- *   $rInfo        array  module/resource rows (the matrix source)
- *   $db                  DatabaseService
- *   $isSuperAdmin bool   role 1 -> all granted + deny locked (default false)
- *   $priId        int[]  privilege ids already granted (edit); [] for add
+ *   $rInfo         array  module rows with module_resources ("id,name##id,name")
+ *   $db                   DatabaseService
+ *   $isSuperAdmin  bool   role 1: everything granted and locked (default false)
+ *   $priId         int[]  privilege ids already granted (edit); [] for add
+ *   $currentRoleId int    the role being edited, left out of "Compare with" (0 for add)
  */
 
-$priId = $priId ?? [];
+$priId = array_map('intval', $priId ?? []);
 $isSuperAdmin = $isSuperAdmin ?? false;
+$currentRoleId = (int) ($currentRoleId ?? 0);
+
+$privilegesByResource = [];
+foreach ($db->rawQuery("SELECT privilege_id, resource_id, display_name, show_mode FROM privileges ORDER BY display_order ASC, privilege_id ASC") ?: [] as $privilege) {
+    $privilegesByResource[(string) $privilege['resource_id']][] = $privilege;
+}
+
+// Other roles and what each of them grants, for "Compare with".
+$compareRoles = [];
+foreach ($db->rawQuery("SELECT role_id, role_name, status FROM roles WHERE role_id <> ? ORDER BY role_name ASC", [$currentRoleId]) ?: [] as $role) {
+    $compareRoles[(int) $role['role_id']] = [
+        // Plain text: the page puts it in with textContent.
+        'name' => (string) _plainText((string) $role['role_name']),
+        'inactive' => ($role['status'] ?? '') === 'inactive',
+        'privileges' => [],
+    ];
+}
+foreach ($db->rawQuery("SELECT role_id, privilege_id FROM roles_privileges_map ORDER BY role_id, privilege_id") ?: [] as $map) {
+    if (isset($compareRoles[(int) $map['role_id']])) {
+        $compareRoles[(int) $map['role_id']]['privileges'][] = (int) $map['privilege_id'];
+    }
+}
+
+$jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+$privilegeTexts = [
+    'onlyThisRole' => _translate('only this role'),
+    'theyHaveIt' => _translate('%s has it'),
+    'granted' => _translate('%1$s of %2$s privileges granted'),
+    'comparedWith' => _translate('compared with %s'),
+    'copyConfirm' => _translate('Replace the privileges ticked here with the privileges of %s?'),
+];
 ?>
 <style>
-    .privilege-accordion {
+    .priv-editor {
+        --priv-top: 60px;
+        --priv-accent: #3c8dbc;
+        --priv-line: #e3e6ea;
         margin-bottom: 10px;
     }
 
-    .privilege-module-panel {
-        border: 1px solid #d2d6de;
-        border-radius: 3px;
-        margin-bottom: 8px;
-        background: #fff;
-    }
-
-    .privilege-module-panel .module-heading {
-        cursor: pointer;
-        padding: 12px 16px;
-        font-size: 1.3em;
-        font-weight: bold;
-        color: #fff;
-        background-color: #3c8dbc;
-        border-radius: 3px 3px 0 0;
-        text-transform: uppercase;
-        user-select: none;
+    .priv-toolbar {
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
         align-items: center;
+        gap: 10px 16px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        background: #f7f9fb;
+        border: 1px solid var(--priv-line);
+        border-radius: 4px;
     }
 
-    .privilege-module-panel.collapsed .module-heading {
-        border-radius: 3px;
+    .priv-search {
+        position: relative;
+        flex: 1 1 240px;
+        max-width: 360px;
     }
 
-    .privilege-module-panel .module-heading .module-count {
-        font-size: 0.65em;
-        font-weight: normal;
-        opacity: 0.9;
+    .priv-search .fa-magnifying-glass {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
     }
 
-    .privilege-module-panel .module-heading .chevron {
-        transition: transform 0.15s ease-in-out;
+    .priv-search input {
+        padding-left: 30px;
     }
 
-    .privilege-module-panel.collapsed .module-heading .chevron {
-        transform: rotate(-90deg);
+    .priv-show .btn.active {
+        background: var(--priv-accent);
+        border-color: var(--priv-accent);
+        color: #fff;
+        box-shadow: none;
     }
 
-    .privilege-module-panel.collapsed .module-body {
-        display: none;
-    }
-
-    .privilege-module-panel .module-body {
-        padding: 6px 16px 16px;
-    }
-
-    .resource-block {
-        border-bottom: 1px solid #f0f0f0;
-        padding: 10px 0 6px;
-    }
-
-    .resource-block:last-child {
-        border-bottom: 0;
-    }
-
-    .resource-block .resource-heading {
+    .priv-compare {
         display: flex;
-        justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        margin-bottom: 8px;
+        gap: 8px;
+        margin-left: auto;
+        min-width: 0;
     }
 
-    .resource-block .resource-heading h4 {
-        font-weight: bold;
+    .priv-compare label {
         margin: 0;
-        font-size: 15px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .priv-compare select {
+        width: auto;
+        min-width: 180px;
+        max-width: 260px;
+    }
+
+    .priv-message {
+        padding: 18px;
+        text-align: center;
+        color: #777;
+        border: 1px dashed #ccc;
+        border-radius: 4px;
+        margin: 0 0 14px;
+    }
+
+    .priv-layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .priv-rail {
+        position: sticky;
+        top: var(--priv-top);
+        flex: 0 0 210px;
+        max-height: calc(100vh - var(--priv-top) - 90px);
+        overflow-y: auto;
+        border: 1px solid var(--priv-line);
+        border-radius: 4px;
+        background: #fff;
+        padding: 6px;
+    }
+
+    .priv-rail-item {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        padding: 7px 10px;
+        border-radius: 3px;
+        color: #333;
+        text-decoration: none;
+        border-left: 3px solid transparent;
+    }
+
+    .priv-rail-item:hover,
+    .priv-rail-item:focus {
+        background: #f2f6f9;
+        color: #333;
+        text-decoration: none;
+    }
+
+    .priv-rail-item.is-current {
+        background: #eaf3f9;
+        border-left-color: var(--priv-accent);
+        font-weight: 600;
+    }
+
+    .priv-rail-item .name {
+        flex: 1 1 auto;
+        text-transform: uppercase;
+        font-size: 12.5px;
+    }
+
+    .priv-rail-item .count {
+        font-size: 12px;
+        color: #777;
+        font-weight: normal;
+        white-space: nowrap;
+    }
+
+    .priv-rail-item.is-empty {
+        opacity: 0.45;
+    }
+
+    .priv-diff {
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .priv-diff .plus {
+        color: #2e7d32;
+    }
+
+    .priv-diff .minus {
+        color: #b26a00;
+        margin-left: 4px;
+    }
+
+    .priv-modules {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .priv-module {
+        scroll-margin-top: calc(var(--priv-top) + 10px);
+        margin-bottom: 22px;
+    }
+
+    .priv-module-head {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+        border-bottom: 2px solid var(--priv-accent);
+    }
+
+    .priv-module-head h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        text-transform: uppercase;
         color: #2c3e50;
     }
 
-    .privilege-div.mode-hidden,
-    .privilege-div.search-hidden,
-    .resource-block.search-hidden,
-    .privilege-module-panel.search-hidden {
-        display: none !important;
+    .priv-module-head .priv-module-count {
+        color: #777;
+        font-size: 13px;
     }
 
-    .privilege-grid {
-        display: flex;
-        flex-wrap: wrap;
+    .priv-module-actions {
+        margin-left: auto;
     }
 
-    /* Compact one-line-per-privilege rows: name on the left (wraps for long
-       names), Yes/No toggle pinned to the right. Packs 2-3 per row to use
-       horizontal space instead of stacking and wasting vertical space. */
-    .privilege-div {
-        padding: 4px 6px;
+    .priv-module-actions .btn-link {
+        padding: 0 4px;
     }
 
-    .privilege-row {
+    /* Two columns that fill top to bottom, so short and long cards pack without gaps. */
+    .priv-resources {
+        column-count: 2;
+        column-gap: 12px;
+    }
+
+    .priv-resource {
+        break-inside: avoid;
+        margin-bottom: 12px;
+        border: 1px solid var(--priv-line);
+        border-radius: 4px;
+        background: #fff;
+    }
+
+    .priv-resource-head {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 6px 10px;
-        min-height: 38px;
-        border: 1px solid #ececec;
-        border-radius: 4px;
-        background: #fafafa;
-    }
-
-    .privilege-row .privilege-label {
-        flex: 1 1 auto;
-        text-align: left;
-        font-weight: 600;
-        font-size: 13px;
-        line-height: 1.25;
-        word-break: break-word;
-    }
-
-    .privilege-row .privilege-label.highlight {
-        background-color: #fff3a0;
-        border-radius: 2px;
-    }
-
-    .privilege-row .privilege-switch {
-        flex: 0 0 auto;
+        gap: 8px;
         margin: 0;
+        padding: 8px 12px;
+        background: #f7f9fb;
+        border-bottom: 1px solid var(--priv-line);
+        border-radius: 4px 4px 0 0;
+        cursor: pointer;
+        font-weight: 700;
     }
 
-    /* Tighter Yes/No buttons than the page default (8px 16px). */
-    .privilege-row .privilege-switch label {
-        padding: 4px 11px;
+    .priv-resource-head .priv-resource-name {
+        flex: 1 1 auto;
+    }
+
+    .priv-resource-head .priv-resource-count {
+        color: #777;
+        font-weight: normal;
         font-size: 12px;
     }
 
-    /* Floating Save/Cancel bar: pinned to the viewport bottom while scrolling,
-       and it snaps into its natural place once the page bottom is reached. */
+    .priv-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+    }
+
+    .priv-item {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2px 8px;
+        padding: 3px 12px;
+    }
+
+    .priv-item label {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0;
+        font-weight: normal;
+        cursor: pointer;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .priv-item input[type=checkbox],
+    .priv-resource-head input[type=checkbox] {
+        margin: 2px 0 0;
+        width: 16px;
+        height: 16px;
+        flex: 0 0 auto;
+        cursor: pointer;
+        accent-color: #398439;
+    }
+
+    .priv-item .priv-name {
+        font-weight: 400;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
+    .priv-item.is-granted .priv-name {
+        color: #1b5e20;
+        font-weight: 600;
+    }
+
+    .priv-tag {
+        font-size: 11px;
+        line-height: 1.3;
+        padding: 1px 7px;
+        border-radius: 10px;
+        white-space: nowrap;
+    }
+
+    .priv-tag:empty {
+        display: none;
+    }
+
+    .priv-tag.plus {
+        background: #e6f4e7;
+        color: #2e7d32;
+        border: 1px solid #b9dfbc;
+    }
+
+    .priv-tag.minus {
+        background: #fff8e6;
+        color: #8a5300;
+        border: 1px dashed #d99a2b;
+    }
+
+    .priv-item.mode-hidden,
+    .priv-item.filter-hidden,
+    .priv-resource.filter-hidden,
+    .priv-module.filter-hidden,
+    .priv-rail-item.mode-empty {
+        display: none !important;
+    }
+
+    .priv-match {
+        padding: 0;
+        background: #fff3a0;
+        border-radius: 2px;
+    }
+
+    .priv-editor.is-locked input[type=checkbox] {
+        cursor: not-allowed;
+    }
+
     .role-sticky-footer {
         position: sticky;
         bottom: 0;
@@ -178,224 +383,455 @@ $isSuperAdmin = $isSuperAdmin ?? false;
         padding: 12px 16px;
         margin-top: 10px;
         border-radius: 0 0 3px 3px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .role-sticky-footer .priv-summary {
+        margin-left: auto;
+        color: #555;
+    }
+
+    @media (max-width: 1199px) {
+        .priv-resources {
+            column-count: 1;
+        }
+    }
+
+    @media (max-width: 991px) {
+        .priv-layout {
+            display: block;
+        }
+
+        .priv-compare {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .priv-compare select {
+            flex: 1 1 160px;
+            min-width: 0;
+            max-width: none;
+        }
+
+        .priv-search {
+            max-width: none;
+        }
+
+        .priv-rail {
+            display: flex;
+            gap: 6px;
+            max-height: none;
+            overflow-x: auto;
+            overflow-y: hidden;
+            z-index: 50;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+            scrollbar-width: none;
+        }
+
+        .priv-rail::-webkit-scrollbar {
+            display: none;
+        }
+
+        .priv-rail-item {
+            flex: 0 0 auto;
+            flex-wrap: nowrap;
+            border-left: 0;
+            border: 1px solid var(--priv-line);
+            border-radius: 16px;
+            padding: 4px 12px;
+        }
+
+        .priv-rail-item.is-current {
+            border-color: var(--priv-accent);
+        }
     }
 </style>
 
-<div class="form-group" style="margin: 0 0 12px;">
-    <a href="javascript:void(0);" class="btn btn-xs btn-default" onclick="expandAllModules(true);">
-        <em class="fa-solid fa-chevron-down"></em> <?= _translate("Expand all"); ?>
-    </a>
-    <a href="javascript:void(0);" class="btn btn-xs btn-default" onclick="expandAllModules(false);">
-        <em class="fa-solid fa-chevron-up"></em> <?= _translate("Collapse all"); ?>
-    </a>
-</div>
-
-<div class="privilege-accordion" id="privilegeAccordion">
-    <?php
-    $moduleIdx = 0;
-    foreach ($rInfo as $moduleRow) {
-        $moduleName = ($moduleRow['module'] == 'generic-tests') ? "Other Lab Tests" : $moduleRow['module'];
-        // First module open by default; the rest collapsed.
-        $collapsedCls = $moduleIdx === 0 ? "" : "collapsed";
-        $moduleResources = explode("##", (string) $moduleRow['module_resources']);
-        ?>
-        <div class="privilege-module-panel <?= $collapsedCls; ?>" data-module="<?= htmlspecialchars((string) $moduleRow['module'], ENT_QUOTES); ?>">
-            <div class="module-heading" onclick="toggleModulePanel(this);">
-                <span><?= strtoupper((string) _translate($moduleName)); ?>
-                    <span class="module-count">(<?= count($moduleResources); ?>)</span>
-                </span>
-                <em class="fa-solid fa-chevron-down chevron"></em>
-            </div>
-            <div class="module-body">
-                <?php
-                foreach ($moduleResources as $mRes) {
-                    $mRes = explode(",", $mRes);
-                    $resourceId = $mRes[0];
-                    $resourceName = $mRes[1] ?? $mRes[0];
-                    ?>
-                    <div class="resource-block togglerTr">
-                        <div class="resource-heading">
-                            <h4><?= _translate($resourceName); ?></h4>
-                            <div class="super-switch privilege-switch">
-                                <input type='radio' id='all<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= _jsStringEscape($resourceId); ?>",true);'>
-                                <label for='all<?= $resourceId; ?>'><?= _translate("All"); ?></label>
-                                <input type='radio' id='none<?= $resourceId; ?>' name='<?= $resourceName; ?>' onclick='togglePrivilegesForThisResource("<?= _jsStringEscape($resourceId); ?>",false);' <?= $isSuperAdmin ? 'disabled' : ''; ?>>
-                                <label for='none<?= $resourceId; ?>'><?= _translate("None"); ?></label>
-                            </div>
-                        </div>
-                        <?php
-                        // Render ALL privileges; the client filters by Access Type via
-                        // data-show-mode (applyAccessTypeFilter below).
-                        $pInfo = $db->rawQuery("SELECT * FROM privileges WHERE resource_id = ? ORDER BY display_order ASC", [$resourceId]);
-                        ?>
-                        <div class="privilege-grid privilegesNode" id="<?= $resourceId; ?>">
-                            <?php
-                            foreach ($pInfo as $privilege) {
-                                if ($isSuperAdmin || in_array($privilege['privilege_id'], $priId)) {
-                                    $allowChecked = " checked='checked' ";
-                                    $denyChecked = "";
-                                    $allowStyle = "allow-label";
-                                    $denyStyle = "";
-                                } else {
-                                    $denyChecked = " checked='checked' ";
-                                    $allowChecked = "";
-                                    $denyStyle = "deny-label";
-                                    $allowStyle = "";
-                                }
-                                $showMode = htmlspecialchars((string) ($privilege['show_mode'] ?? 'always'), ENT_QUOTES);
-                                $pid = $privilege['privilege_id'];
-                                ?>
-                                <div class='col-md-6 col-lg-4 privilege-div' data-show-mode='<?= $showMode; ?>' data-privilegeid='<?= $pid; ?>' id='div<?= $pid; ?>'>
-                                    <div class='privilege-row'>
-                                        <strong class='privilege-label' data-privilegeid='<?= $pid; ?>' id='label<?= $pid; ?>'><?= _translate($privilege['display_name']); ?></strong>
-                                        <div class='privilege-switch' data-privilegeid='<?= $pid; ?>' id='switch<?= $pid; ?>'>
-                                            <input type='radio' class='selectPrivilege' name='resource[<?= $pid; ?>]' value='allow' id='selectPrivilege<?= $pid; ?>' <?= $allowChecked; ?>><label for='selectPrivilege<?= $pid; ?>' class='<?= $allowStyle; ?>'><?= _translate("Yes"); ?></label>
-                                            <input type='radio' class='unselectPrivilege' name='resource[<?= $pid; ?>]' value='deny' id='unselectPrivilege<?= $pid; ?>' <?= $denyChecked; ?> <?= $isSuperAdmin ? "disabled='disabled'" : ""; ?>> <label for='unselectPrivilege<?= $pid; ?>' class='<?= $denyStyle; ?>'><?= _translate("No"); ?></label>
-                                        </div>
-                                    </div>
-                                </div>
-                            <?php } ?>
-                        </div>
-                    </div>
-                <?php } ?>
-            </div>
+<div class="priv-editor<?= $isSuperAdmin ? ' is-locked' : ''; ?>" id="privEditor">
+    <div class="priv-toolbar">
+        <div class="priv-search">
+            <em class="fa-solid fa-magnifying-glass" aria-hidden="true"></em>
+            <input type="search" class="form-control input-sm" id="privSearch" autocomplete="off"
+                placeholder="<?= htmlspecialchars(_translate('Find a privilege'), ENT_QUOTES); ?>"
+                aria-label="<?= htmlspecialchars(_translate('Find a privilege'), ENT_QUOTES); ?>">
         </div>
-        <?php
-        $moduleIdx++;
-    } ?>
+        <div class="btn-group priv-show" role="group" aria-label="<?= htmlspecialchars(_translate('Show'), ENT_QUOTES); ?>">
+            <button type="button" class="btn btn-default btn-sm active" data-show="all" aria-pressed="true"><?= _translate('All'); ?></button>
+            <button type="button" class="btn btn-default btn-sm" data-show="granted" aria-pressed="false"><?= _translate('Granted'); ?></button>
+            <button type="button" class="btn btn-default btn-sm" data-show="diff" aria-pressed="false" disabled
+                title="<?= htmlspecialchars(_translate('Choose a role to compare with first'), ENT_QUOTES); ?>"><?= _translate('Differences'); ?></button>
+        </div>
+        <?php if (!$isSuperAdmin && !empty($compareRoles)) { ?>
+            <div class="priv-compare">
+                <label for="privCompare"><?= _translate('Compare with'); ?></label>
+                <select id="privCompare" class="form-control input-sm">
+                    <option value=""><?= _translate('-- No role --'); ?></option>
+                    <?php foreach ($compareRoles as $roleId => $role) { ?>
+                        <option value="<?= (int) $roleId; ?>"><?= _escapeRequestValue($role['name'] . ($role['inactive'] ? ' (' . _translate('Inactive') . ')' : '')); ?></option>
+                    <?php } ?>
+                </select>
+                <button type="button" class="btn btn-default btn-sm" id="privCopy" disabled>
+                    <em class="fa-regular fa-copy" aria-hidden="true"></em> <?= _translate('Copy its privileges'); ?>
+                </button>
+            </div>
+        <?php } ?>
+    </div>
+
+    <p class="priv-message" id="privNoAccessType" hidden><?= _translate('Choose an Access Type above to see the privileges.'); ?></p>
+    <p class="priv-message" id="privNoMatch" hidden><?= _translate('No privileges match.'); ?></p>
+
+    <div class="priv-layout">
+        <nav class="priv-rail" id="privRail" aria-label="<?= htmlspecialchars(_translate('Modules'), ENT_QUOTES); ?>">
+            <?php foreach ($rInfo as $moduleRow) {
+                $module = (string) $moduleRow['module'];
+                $moduleLabel = _translate($module === 'generic-tests' ? 'Other Lab Tests' : $module);
+                ?>
+                <a href="#privModule-<?= htmlspecialchars($module, ENT_QUOTES); ?>" class="priv-rail-item" data-module="<?= htmlspecialchars($module, ENT_QUOTES); ?>">
+                    <span class="name"><?= htmlspecialchars((string) $moduleLabel); ?></span>
+                    <span class="count"></span>
+                    <span class="priv-diff"></span>
+                </a>
+            <?php } ?>
+        </nav>
+
+        <div class="priv-modules" id="privModules">
+            <?php foreach ($rInfo as $moduleRow) {
+                $module = (string) $moduleRow['module'];
+                $moduleLabel = _translate($module === 'generic-tests' ? 'Other Lab Tests' : $module);
+                ?>
+                <section class="priv-module" id="privModule-<?= htmlspecialchars($module, ENT_QUOTES); ?>" data-module="<?= htmlspecialchars($module, ENT_QUOTES); ?>">
+                    <header class="priv-module-head">
+                        <h3 class="priv-module-name"><?= htmlspecialchars((string) $moduleLabel); ?></h3>
+                        <span class="priv-module-count"></span>
+                        <span class="priv-diff"></span>
+                        <?php if (!$isSuperAdmin) { ?>
+                            <span class="priv-module-actions">
+                                <button type="button" class="btn btn-link btn-xs" data-bulk="1"><?= _translate('Tick all'); ?></button>
+                                <button type="button" class="btn btn-link btn-xs" data-bulk="0"><?= _translate('Untick all'); ?></button>
+                            </span>
+                        <?php } ?>
+                    </header>
+                    <div class="priv-resources">
+                        <?php foreach (explode('##', (string) $moduleRow['module_resources']) as $resourceText) {
+                            $resourceParts = explode(',', $resourceText, 2);
+                            $resourceId = $resourceParts[0];
+                            $resourceName = $resourceParts[1] ?? $resourceParts[0];
+                            $resourcePrivileges = $privilegesByResource[$resourceId] ?? [];
+                            if (empty($resourcePrivileges)) {
+                                continue;
+                            }
+                            ?>
+                            <div class="priv-resource" data-resource="<?= htmlspecialchars($resourceId, ENT_QUOTES); ?>">
+                                <label class="priv-resource-head">
+                                    <input type="checkbox" class="priv-resource-toggle" <?= $isSuperAdmin ? 'checked disabled' : ''; ?>>
+                                    <span class="priv-resource-name"><?= htmlspecialchars((string) _translate($resourceName)); ?></span>
+                                    <span class="priv-resource-count"></span>
+                                </label>
+                                <ul class="priv-list">
+                                    <?php foreach ($resourcePrivileges as $privilege) {
+                                        $pid = (int) $privilege['privilege_id'];
+                                        $granted = $isSuperAdmin || in_array($pid, $priId, true);
+                                        $showMode = (string) ($privilege['show_mode'] ?? 'always');
+                                        ?>
+                                        <li class="priv-item" data-privilegeid="<?= $pid; ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                            <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $isSuperAdmin ? 'allow' : 'deny'; ?>">
+                                            <label>
+                                                <input type="checkbox" class="priv-check" name="resource[<?= $pid; ?>]" value="allow" <?= $granted ? 'checked' : ''; ?> <?= $isSuperAdmin ? 'disabled' : ''; ?>>
+                                                <span class="priv-name"><?= htmlspecialchars((string) _translate($privilege['display_name'])); ?></span>
+                                            </label>
+                                            <span class="priv-tag"></span>
+                                        </li>
+                                    <?php } ?>
+                                </ul>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </section>
+            <?php } ?>
+        </div>
+    </div>
 </div>
 
 <script>
-    // ---- Accordion expand/collapse ----
-    function toggleModulePanel(headingEl) {
-        var panel = headingEl.closest('.privilege-module-panel');
-        if (panel) { panel.classList.toggle('collapsed'); }
-    }
+    (function () {
+        var editor = document.getElementById('privEditor');
+        if (!editor) { return; }
 
-    function expandAllModules(expand) {
-        var panels = document.querySelectorAll('.privilege-module-panel');
-        for (var i = 0; i < panels.length; i++) {
-            if (expand) { panels[i].classList.remove('collapsed'); }
-            else { panels[i].classList.add('collapsed'); }
-        }
-    }
+        var compareRoles = <?= json_encode((object) $compareRoles, $jsonFlags); ?>;
+        var texts = <?= json_encode($privilegeTexts, $jsonFlags); ?>;
+        var locked = <?= $isSuperAdmin ? 'true' : 'false'; ?>;
 
-    // ---- Access Type filter + search (decoupled via .mode-hidden / .search-hidden) ----
-    document.addEventListener('DOMContentLoaded', function () {
-        if (!window.jQuery) { return; }
-        var $ = window.jQuery;
+        var searchInput = document.getElementById('privSearch');
+        var compareSelect = document.getElementById('privCompare');
+        var copyButton = document.getElementById('privCopy');
+        var rail = document.getElementById('privRail');
+        var showButtons = editor.querySelectorAll('.priv-show [data-show]');
+        var modules = Array.prototype.slice.call(editor.querySelectorAll('.priv-module'));
+        var items = Array.prototype.slice.call(editor.querySelectorAll('.priv-item'));
 
-        function allowedModes() {
-            var at = ($('#accessType').val() || '').toString();
-            if (at === 'testing-lab') { return ['lis', 'always', '']; }
-            if (at === 'collection-site') { return ['sts', 'always', '']; }
-            return []; // nothing selected -> matrix stays empty until an access type is chosen
-        }
+        var show = 'all';
+        var compareSet = null;
+        var compareName = '';
 
-        function denyCell($cell) {
-            var $deny = $cell.find('.unselectPrivilege');
-            if (!$deny.prop('disabled')) {
-                $cell.find('.selectPrivilege').prop('checked', false);
-                $deny.prop('checked', true);
-            }
-        }
-
-        // Mark privileges not valid for the selected Access Type with .mode-hidden
-        // and force them to "deny" so they can never be granted.
-        function applyAccessTypeFilter() {
-            var allowed = allowedModes();
-            $('.privilege-div').each(function () {
-                var sm = ($(this).attr('data-show-mode') || 'always').toString();
-                if (allowed.indexOf(sm) !== -1) {
-                    $(this).removeClass('mode-hidden');
-                } else {
-                    $(this).addClass('mode-hidden');
-                    denyCell($(this)); // a hidden privilege must never be granted
-                }
+        function format(text) {
+            var args = Array.prototype.slice.call(arguments, 1);
+            var n = 0;
+            return text.replace(/%(?:(\d)\$)?s/g, function (m, pos) {
+                return String(pos ? args[pos - 1] : args[n++]);
             });
         }
-        window.applyAccessTypeFilter = applyAccessTypeFilter;
 
-        function denyHiddenPrivileges() {
-            $('.privilege-div.mode-hidden').each(function () { denyCell($(this)); });
+        function accessType() {
+            var el = document.getElementById('accessType');
+            return el ? String(el.value || '') : 'testing-lab';
         }
 
-        applyAccessTypeFilter();
-        $('#accessType').on('change', applyAccessTypeFilter);
+        function modeAllowed(mode) {
+            var at = accessType();
+            if (at === 'testing-lab') { return mode !== 'sts'; }
+            if (at === 'collection-site') { return mode !== 'lis'; }
+            return false; // no Access Type chosen yet
+        }
 
-        // "Select All" controls set every cell to allow, including mode-hidden ones,
-        // so re-deny the hidden cells right after such a click.
-        $(document).on('click', '#allowAllPrivileges, [id^="all"]', function () {
-            setTimeout(denyHiddenPrivileges, 0);
-        });
-    });
+        function checkOf(item) { return item.querySelector('.priv-check'); }
 
-    // Search across module names, resource (heading) names and privilege labels.
-    // Toggles .search-hidden only; .mode-hidden (access-type) is left untouched so
-    // cross-mode privileges never reappear via search.
-    function searchPermissions() {
-        var $ = window.jQuery;
-        var filter = ($('#searchInput').val() || '').toUpperCase();
+        function diffMarkup(plus, minus) {
+            if (!compareSet || (plus === 0 && minus === 0)) { return ''; }
+            return (plus ? '<span class="plus">+' + plus + '</span>' : '') +
+                (minus ? '<span class="minus">−' + minus + '</span>' : '');
+        }
 
-        // While searching, the bulk Select All / per-resource All-None controls are
-        // hidden to avoid acting on a filtered subset.
-        if (filter) { $('.super-switch').hide(); } else { $('.super-switch').show(); }
+        // Matches the search in this text; marks the match when found.
+        function markMatch(el, query) {
+            var text = el.getAttribute('data-text');
+            if (text === null) {
+                text = el.textContent;
+                el.setAttribute('data-text', text);
+            }
+            var at = query ? text.toLowerCase().indexOf(query) : -1;
+            if (at < 0) {
+                el.textContent = text;
+                return false;
+            }
+            el.textContent = '';
+            el.appendChild(document.createTextNode(text.slice(0, at)));
+            var mark = document.createElement('mark');
+            mark.className = 'priv-match';
+            mark.textContent = text.slice(at, at + query.length);
+            el.appendChild(mark);
+            el.appendChild(document.createTextNode(text.slice(at + query.length)));
+            return true;
+        }
 
-        $('.privilege-module-panel').each(function () {
-            var $panel = $(this);
-            var moduleText = $panel.find('.module-heading').text().toUpperCase();
-            var moduleNameMatch = filter && moduleText.indexOf(filter) > -1;
-            var moduleHasVisibleChild = false;
+        function refresh() {
+            var query = (searchInput.value || '').trim().toLowerCase();
+            var anyAccess = accessType() !== '';
+            var grantedTotal = 0, availableTotal = 0, plusTotal = 0, minusTotal = 0, anyVisible = false;
 
-            $panel.find('.resource-block').each(function () {
-                var $block = $(this);
-                var headingText = $block.find('.resource-heading h4').text().toUpperCase();
+            modules.forEach(function (moduleEl) {
+                var moduleName = moduleEl.querySelector('.priv-module-name');
+                var moduleMatch = markMatch(moduleName, query);
+                var mGranted = 0, mAvailable = 0, mPlus = 0, mMinus = 0, moduleVisible = false;
 
-                if (!filter) {
-                    $block.removeClass('search-hidden');
-                    $block.find('.privilege-div').removeClass('search-hidden');
-                    $block.find('.privilege-label').removeClass('highlight');
-                    moduleHasVisibleChild = true;
-                    return;
-                }
+                moduleEl.querySelectorAll('.priv-resource').forEach(function (resourceEl) {
+                    var resourceMatch = markMatch(resourceEl.querySelector('.priv-resource-name'), query) || moduleMatch;
+                    var rGranted = 0, rAvailable = 0, resourceVisible = false;
 
-                // A matching module name or resource heading reveals the whole block.
-                if (moduleNameMatch || headingText.indexOf(filter) > -1) {
-                    $block.removeClass('search-hidden');
-                    $block.find('.privilege-div').removeClass('search-hidden');
-                    $block.find('.privilege-label').addClass('highlight');
-                    moduleHasVisibleChild = true;
-                    return;
-                }
+                    resourceEl.querySelectorAll('.priv-item').forEach(function (item) {
+                        var check = checkOf(item);
+                        var allowed = locked || modeAllowed(item.getAttribute('data-show-mode') || 'always');
+                        item.classList.toggle('mode-hidden', !allowed);
+                        if (!allowed) {
+                            check.checked = false; // never save a privilege this Access Type cannot use
+                            markMatch(item.querySelector('.priv-name'), '');
+                            return;
+                        }
 
-                var blockHasMatch = false;
-                $block.find('.privilege-label').each(function () {
-                    var $label = $(this);
-                    var $div = $label.closest('.privilege-div');
-                    if ($label.text().toUpperCase().indexOf(filter) > -1) {
-                        $div.removeClass('search-hidden');
-                        $label.addClass('highlight');
-                        blockHasMatch = true;
-                    } else {
-                        $div.addClass('search-hidden');
-                        $label.removeClass('highlight');
-                    }
+                        var mine = check.checked;
+                        var theirs = compareSet ? compareSet.has(Number(item.getAttribute('data-privilegeid'))) : mine;
+                        var tag = item.querySelector('.priv-tag');
+                        tag.className = 'priv-tag';
+                        tag.textContent = '';
+                        if (mine && !theirs) {
+                            tag.className = 'priv-tag plus';
+                            tag.textContent = '+ ' + texts.onlyThisRole;
+                            mPlus++;
+                        } else if (!mine && theirs) {
+                            tag.className = 'priv-tag minus';
+                            tag.textContent = '− ' + format(texts.theyHaveIt, compareName);
+                            mMinus++;
+                        }
+
+                        rAvailable++;
+                        if (mine) { rGranted++; }
+                        item.classList.toggle('is-granted', mine);
+
+                        var nameMatch = markMatch(item.querySelector('.priv-name'), query);
+                        var searchOk = !query || resourceMatch || nameMatch;
+                        var showOk = show === 'all' || (show === 'granted' && mine) || (show === 'diff' && mine !== theirs);
+                        var visible = searchOk && showOk;
+                        item.classList.toggle('filter-hidden', !visible);
+                        if (visible) { resourceVisible = true; }
+                    });
+
+                    var toggle = resourceEl.querySelector('.priv-resource-toggle');
+                    toggle.checked = rAvailable > 0 && rGranted === rAvailable;
+                    toggle.indeterminate = rGranted > 0 && rGranted < rAvailable;
+                    resourceEl.querySelector('.priv-resource-count').textContent = rGranted + ' / ' + rAvailable;
+                    resourceEl.classList.toggle('filter-hidden', !resourceVisible);
+
+                    mGranted += rGranted;
+                    mAvailable += rAvailable;
+                    if (resourceVisible) { moduleVisible = true; }
                 });
-                if (blockHasMatch) {
-                    $block.removeClass('search-hidden');
-                    moduleHasVisibleChild = true;
-                } else {
-                    $block.addClass('search-hidden');
+
+                moduleEl.classList.toggle('filter-hidden', !moduleVisible);
+                moduleEl.querySelector('.priv-module-count').textContent = mGranted + ' / ' + mAvailable;
+                moduleEl.querySelector('.priv-module-head .priv-diff').innerHTML = diffMarkup(mPlus, mMinus);
+
+                var railItem = rail.querySelector('[data-module="' + moduleEl.getAttribute('data-module') + '"]');
+                if (railItem) {
+                    railItem.querySelector('.count').textContent = mGranted + ' / ' + mAvailable;
+                    railItem.querySelector('.priv-diff').innerHTML = diffMarkup(mPlus, mMinus);
+                    railItem.classList.toggle('mode-empty', mAvailable === 0);
+                    railItem.classList.toggle('is-empty', !moduleVisible);
                 }
+
+                grantedTotal += mGranted;
+                availableTotal += mAvailable;
+                plusTotal += mPlus;
+                minusTotal += mMinus;
+                if (moduleVisible) { anyVisible = true; }
             });
 
-            if (!filter) {
-                $panel.removeClass('search-hidden');
-            } else if (moduleHasVisibleChild) {
-                $panel.removeClass('search-hidden collapsed'); // auto-expand matches
-            } else {
-                $panel.addClass('search-hidden');
+            document.getElementById('privNoAccessType').hidden = anyAccess || locked;
+            document.getElementById('privNoMatch').hidden = !anyAccess || anyVisible || locked;
+            editor.querySelector('.priv-layout').style.display = (anyAccess || locked) ? '' : 'none';
+
+            var summary = document.getElementById('privSummary');
+            if (summary) {
+                var line = format(texts.granted, grantedTotal, availableTotal);
+                if (compareSet) {
+                    line += ' · ' + format(texts.comparedWith, compareName) + ': +' + plusTotal + ' / −' + minusTotal;
+                }
+                summary.textContent = line;
+            }
+        }
+
+        function setShow(value) {
+            show = value;
+            showButtons.forEach(function (button) {
+                var on = button.getAttribute('data-show') === value;
+                button.classList.toggle('active', on);
+                button.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            refresh();
+        }
+
+        // Ticks or unticks every privilege the Access Type allows inside el.
+        function setAll(el, on) {
+            el.querySelectorAll('.priv-item:not(.mode-hidden) .priv-check').forEach(function (check) {
+                check.checked = on;
+            });
+            refresh();
+        }
+
+        editor.addEventListener('change', function (event) {
+            var target = event.target;
+            if (target.classList.contains('priv-resource-toggle')) {
+                setAll(target.closest('.priv-resource'), target.checked);
+            } else if (target.classList.contains('priv-check')) {
+                refresh();
             }
         });
-    }
+
+        editor.addEventListener('click', function (event) {
+            var bulk = event.target.closest('[data-bulk]');
+            if (bulk) {
+                setAll(bulk.closest('.priv-module'), bulk.getAttribute('data-bulk') === '1');
+                return;
+            }
+            var showButton = event.target.closest('.priv-show [data-show]');
+            if (showButton && !showButton.disabled) {
+                setShow(showButton.getAttribute('data-show'));
+            }
+        });
+
+        searchInput.addEventListener('input', refresh);
+        // Enter in the search box must not submit the role form.
+        searchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') { event.preventDefault(); }
+        });
+
+        if (compareSelect) {
+            compareSelect.addEventListener('change', function () {
+                var role = compareRoles[compareSelect.value];
+                compareSet = role ? new Set(role.privileges) : null;
+                compareName = role ? role.name : '';
+                copyButton.disabled = !role;
+                var diffButton = editor.querySelector('.priv-show [data-show="diff"]');
+                diffButton.disabled = !role;
+                if (!role && show === 'diff') {
+                    setShow('all');
+                    return;
+                }
+                refresh();
+            });
+
+            copyButton.addEventListener('click', function () {
+                if (!compareSet || !window.confirm(format(texts.copyConfirm, compareName))) { return; }
+                items.forEach(function (item) {
+                    if (item.classList.contains('mode-hidden')) { return; }
+                    checkOf(item).checked = compareSet.has(Number(item.getAttribute('data-privilegeid')));
+                });
+                refresh();
+            });
+        }
+
+        // Access Type: listen both ways, since jQuery's trigger() fires no native event.
+        var accessTypeEl = document.getElementById('accessType');
+        if (accessTypeEl) {
+            accessTypeEl.addEventListener('change', refresh);
+            if (window.jQuery) { window.jQuery(accessTypeEl).on('change', refresh); }
+        }
+
+        // Module list: scroll to the module, and mark the one in view.
+        rail.addEventListener('click', function (event) {
+            var link = event.target.closest('.priv-rail-item');
+            if (!link) { return; }
+            event.preventDefault();
+            var target = document.getElementById('privModule-' + link.getAttribute('data-module'));
+            if (target) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        });
+
+        function markCurrent(moduleName) {
+            rail.querySelectorAll('.priv-rail-item').forEach(function (link) {
+                var on = link.getAttribute('data-module') === moduleName;
+                link.classList.toggle('is-current', on);
+                // On narrow screens the list is a row of chips: keep the current one in view.
+                if (on && rail.scrollWidth > rail.clientWidth) {
+                    var left = link.offsetLeft - rail.offsetLeft;
+                    if (left < rail.scrollLeft || left + link.offsetWidth > rail.scrollLeft + rail.clientWidth) {
+                        rail.scrollLeft = left - 12;
+                    }
+                }
+            });
+        }
+
+        if ('IntersectionObserver' in window) {
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) { markCurrent(entry.target.getAttribute('data-module')); }
+                });
+            }, { rootMargin: '-20% 0px -70% 0px' });
+            modules.forEach(function (moduleEl) { observer.observe(moduleEl); });
+        }
+        if (modules.length) { markCurrent(modules[0].getAttribute('data-module')); }
+
+        refresh();
+    })();
 </script>
