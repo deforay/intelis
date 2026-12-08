@@ -1311,7 +1311,8 @@ $remoteURL = $general->getRemoteURL();
             };
 
             const apply = function ($header, $group, open) {
-                $header.toggleClass('section-open', open).toggleClass('section-collapsed', !open);
+                $header.toggleClass('section-open', open).toggleClass('section-collapsed', !open)
+                    .attr('aria-expanded', open ? 'true' : 'false');
                 $group.toggleClass('vlsm-section-hidden', !open);
             };
 
@@ -1341,7 +1342,7 @@ $remoteURL = $general->getRemoteURL();
                     $header.contents().filter(function () { return this.nodeType === 3 && this.nodeValue.trim() !== ''; })
                         .wrapAll('<span class="vlsm-section-label"></span>');
                     $header.prepend($('<span class="vlsm-section-tag" aria-hidden="true"></span>').text(tagFor($header, key)));
-                    $header.attr('title', key);
+                    $header.attr({ title: key, 'aria-label': key, role: 'button', tabindex: '0' });
                     $header.append('<i class="fa fa-angle-down vlsm-section-caret"></i>');
                 }
                 $group.addClass('vlsm-section-item');
@@ -1356,8 +1357,9 @@ $remoteURL = $general->getRemoteURL();
 
                 $header.on('click', function () {
                     // Collapsed: the tag opens the sidebar (for touch screens,
-                    // which have no hover), with the current page's section open.
-                    if ($('body').hasClass('sidebar-collapse')) {
+                    // which have no hover, and for the keyboard), with this
+                    // section open. Phones keep the full menu, so not there.
+                    if ($('body').hasClass('sidebar-collapse') && window.innerWidth > 767) {
                         $(document).trigger('vlsm:sidebar-peek', [this]);
                         return;
                     }
@@ -1365,6 +1367,11 @@ $remoteURL = $general->getRemoteURL();
                     apply($header, $group, next);
                     stored[key] = next;
                     save();
+                }).on('keydown', function (e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        $header.trigger('click');
+                    }
                 });
             });
 
@@ -1513,6 +1520,16 @@ $remoteURL = $general->getRemoteURL();
                     clearTimeout(openTimer);
                     pointedSection = null;
                     closeTimer = setTimeout(close, CLOSE_DELAY);
+                })
+                // Opened from the keyboard: it closes when focus leaves it,
+                // unless the pointer is over it.
+                .on('focusout', function () {
+                    const sidebar = this;
+                    setTimeout(function () {
+                        if (!sidebar.contains(document.activeElement) && !$(sidebar).is(':hover')) {
+                            close();
+                        }
+                    }, 0);
                 });
         })();
 
