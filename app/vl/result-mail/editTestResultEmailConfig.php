@@ -62,7 +62,7 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 										<code><?php echo _translate("(GMail only)"); ?></code>*</label>
 									<div class="col-lg-9">
 										<input type="text" class="form-control isEmail isRequired" id="rs_email"
-											name="rs_email" placeholder="e.g. example@gmail.com"
+											name="rs_email" placeholder="<?= _htmlTranslate("e.g. name@example.com"); ?>"
 											title="<?php echo _htmlTranslate('Enter email'); ?>"
 											value="<?= _escapeRequestValue($arr['rs_email']); ?>">
 									</div>
@@ -76,7 +76,7 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 										class="col-lg-3 control-label"><?php echo _translate("Password"); ?> *</label>
 									<div class="col-lg-9">
 										<input type="password" class="form-control isRequired" id="rs_password"
-											name="rs_password" placeholder="<?php echo _translate('Password'); ?>"
+											name="rs_password" placeholder="<?php echo _htmlTranslate('Password'); ?>"
 											title="<?php echo _htmlTranslate('Enter password'); ?>"
 											value="<?= _escapeRequestValue($arr['rs_password']); ?>">
 									</div>
@@ -204,8 +204,8 @@ if (isset($arr['rs_field']) && trim((string) $arr['rs_field']) !== '') {
 <script type="text/javascript">
 	$(document).ready(function () {
 		$('.search').multiSelect({
-			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _translate("Enter Field Name", true); ?>'>",
-			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _translate("Enter Field Name", true); ?>'>",
+			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
+			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
 			afterInit: function (ms) {
 				var that = this,
 					$selectableSearch = that.$selectableUl.prev(),

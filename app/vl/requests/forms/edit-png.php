@@ -199,7 +199,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 												<input type="hidden" class="" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" />
 											<?php } else { ?>
 												<label class="labels" for="sampleCode">Laboratory ID <span class="mandatory">*</span></label>
-												<input type="text" class="form-control isRequired " id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" />
+												<input type="text" class="form-control isRequired " id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="<?= _htmlTranslate("Enter Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" />
 												<input type="hidden" name="sampleCodeCol" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
 											<?php } ?>
 
@@ -267,19 +267,19 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="reqClinician">Requesting Medical Officer <span class="mandatory">*</span></label>
 										</td>
 										<td>
-											<input type="text" class="form-control isRequired" name="reqClinician" id="reqClinician" placeholder="Officer Name" title="Enter Medical Officer Name" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>">
+											<input type="text" class="form-control isRequired" name="reqClinician" id="reqClinician" placeholder="<?= _htmlTranslate("Officer's name"); ?>" title="Enter Medical Officer Name" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>">
 										</td>
 										<td class="labels">
 											<label for="reqClinicianPhoneNumber">Clinic/Ward Telephone </label>
 										</td>
 										<td>
-											<input type="text" class="form-control phone-number" name="reqClinicianPhoneNumber" id="reqClinicianPhoneNumber" placeholder="Telephone" title="Enter Telephone" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>">
+											<input type="text" class="form-control phone-number" name="reqClinicianPhoneNumber" id="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Enter Telephone" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>">
 										</td>
 										<td class="labels">
 											<label for="requestDate">Date Requested </label>
 										</td>
 										<td>
-											<input type="text" class="form-control date" name="requestDate" id="requestDate" placeholder="Date" title="Enter Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['test_requested_on']); ?>">
+											<input type="text" class="form-control date" name="requestDate" id="requestDate" placeholder="<?= _htmlTranslate("Date"); ?>" title="Enter Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['test_requested_on']); ?>">
 										</td>
 									</tr>
 									<tr>
@@ -301,7 +301,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="artNo">Patient ID <span class="mandatory">*</span></label>
 										</td>
 										<td>
-											<input type="text" class="form-control isRequired patientId" placeholder="Enter Patient ID" name="artNo" id="artNo" title="<?= _htmlTranslate("Enter the clinic ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" style="width:100%;" />
+											<input type="text" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter Patient ID"); ?>" name="artNo" id="artNo" title="<?= _htmlTranslate("Enter the clinic ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" style="width:100%;" />
 										</td>
 										<td class="labels">
 											<label for="gender"><?= _translate("Sex"); ?> &nbsp;&nbsp;</label>
@@ -347,17 +347,17 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 									<tr>
 										<td class="labels"><label for="dob">Date Of Birth</label></td>
 										<td>
-											<input type="text" class="form-control date" placeholder="DOB" name="dob" id="dob" title="<?= _htmlTranslate("Select the date of birth"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" onchange="getAge();" style="width:100%;" />
+											<input type="text" class="form-control date" placeholder="<?= _htmlTranslate("DOB"); ?>" name="dob" id="dob" title="<?= _htmlTranslate("Select the date of birth"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" onchange="getAge();" style="width:100%;" />
 										</td>
 										<td class="labels"><label for="ageInYears">If DOB unknown, Age in Years</label>
 										</td>
 										<td>
-											<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="Age in Year" title="Enter age in years" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" />
+											<input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Year"); ?>" title="Enter age in years" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" />
 										</td>
 										<td class="labels"><label for="ageInMonths">If Age < 1, Age in Months </label>
 										</td>
 										<td>
-											<input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="Age in Month" title="Enter age in months" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" />
+											<input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Month"); ?>" title="Enter age in months" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" />
 										</td>
 
 									</tr>
@@ -386,13 +386,13 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="cdCells">CD4(cells/ul) </label>
 										</td>
 										<td>
-											<input type="text" class="form-control" name="cdCells" id="cdCells" placeholder="CD4 Cells" title="CD4 Cells" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['art_cd_cells']); ?>">
+											<input type="text" class="form-control" name="cdCells" id="cdCells" placeholder="<?= _htmlTranslate("CD4 cells"); ?>" title="CD4 Cells" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['art_cd_cells']); ?>">
 										</td>
 										<td class="labels">
 											<label for="cdDate">CD4 Date </label>
 										</td>
 										<td>
-											<input type="text" class="form-control date" name="cdDate" id="cdDate" placeholder="CD4 Date" title="Enter CD4 Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['art_cd_date']); ?>">
+											<input type="text" class="form-control date" name="cdDate" id="cdDate" placeholder="<?= _htmlTranslate("CD4 date"); ?>" title="Enter CD4 Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['art_cd_date']); ?>">
 										</td>
 									</tr>
 									<tr>
@@ -412,13 +412,13 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 												?>
 												<option value="other">Other</option>
 											</select>
-											<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="New Art Regimen" title="<?= _htmlTranslate("Enter the new ART regimen"); ?>" style="display:none;width:100%;margin-top:1vh;">
+											<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("New ART regimen"); ?>" title="<?= _htmlTranslate("Enter the new ART regimen"); ?>" style="display:none;width:100%;margin-top:1vh;">
 										</td>
 										<td class="labels">
 											<label for="regimenInitiatedOn">Current Regimen Start Date</label>
 										</td>
 										<td>
-											<input type="text" class="form-control date" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Start Date" title="Enter Start Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['date_of_initiation_of_current_regimen']); ?>">
+											<input type="text" class="form-control date" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="<?= _htmlTranslate("Start date"); ?>" title="Enter Start Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['date_of_initiation_of_current_regimen']); ?>">
 										</td>
 										<td colspan="2" class="clinicalStage labels"><label for="breastfeeding">WHO
 												Clinical Stage</label>&nbsp;&nbsp;
@@ -478,7 +478,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											</label>
 											<label class="labels" for="reason">&nbsp;&nbsp;&nbsp;&nbsp;Reason</label>
 											<label class="radio-inline">
-												<input type="text" class="form-control" id="reason" name="reason" placeholder="Enter Reason" title="Enter Reason" style="width:100%;" <?php echo ($vlQueryInfo['reason_testing_png'] == 'Re-collection requested by lab' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'Re-collection requested by lab') ? "" : "readonly='readonly'" ?> value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other']); ?>" />
+												<input type="text" class="form-control" id="reason" name="reason" placeholder="<?= _htmlTranslate("Reason"); ?>" title="Enter Reason" style="width:100%;" <?php echo ($vlQueryInfo['reason_testing_png'] == 'Re-collection requested by lab' || isset($vlTestReasonResultRow[0]['test_reason_id']) && $vlTestReasonResultRow[0]['test_reason_name'] == 'Re-collection requested by lab') ? "" : "readonly='readonly'" ?> value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other']); ?>" />
 											</label>
 										</td>
 									</tr>
@@ -493,7 +493,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="sampleCollectionDate">Collection date <span class="mandatory">*</span></label>
 										</td>
 										<td>
-											<input type="text" class="form-control isRequired" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="<?= _htmlTranslate("Enter the sample collection date"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);">
+											<input type="text" class="form-control isRequired" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" title="<?= _htmlTranslate("Enter the sample collection date"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);">
 											<span class="expiredCollectionDate" style="color:red; display:none;"></span>
 										</td>
 										<td colspan="4" class="typeOfSample">
@@ -517,18 +517,18 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="collectedBy">Specimen Collected by</label>
 										</td>
 										<td>
-											<input type="text" class="form-control" name="collectedBy" id="collectedBy" placeholder="Collected By" title="Enter Collected By" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_collected_by']); ?>">
+											<input type="text" class="form-control" name="collectedBy" id="collectedBy" placeholder="<?= _htmlTranslate("Collected By"); ?>" title="Enter Collected By" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_collected_by']); ?>">
 										</td>
 										<td class="labels"><label for="processTime">For onsite plasma processing
 												only</label></td>
 										<td>
-											<input type="text" name="processTime" id="processTime" class="form-control" style="width: 100%;" placeholder="Time" title="Processing Time" value="<?= _escapeRequestValue($vlQueryInfo['plasma_process_time']); ?>" />
+											<input type="text" name="processTime" id="processTime" class="form-control" style="width: 100%;" placeholder="<?= _htmlTranslate("Time"); ?>" title="Processing Time" value="<?= _escapeRequestValue($vlQueryInfo['plasma_process_time']); ?>" />
 										</td>
 										<td class="labels">
 											<label for="processTech">Processing Tech</label>
 										</td>
 										<td>
-											<input type="text" name="processTech" id="processTech" class="form-control" style="width: 100%;" placeholder="Processing Tech" title="Processing Tech" value="<?= _escapeRequestValue($vlQueryInfo['plasma_process_tech']); ?>" />
+											<input type="text" name="processTech" id="processTech" class="form-control" style="width: 100%;" placeholder="<?= _htmlTranslate("Processing technician"); ?>" title="Processing Tech" value="<?= _escapeRequestValue($vlQueryInfo['plasma_process_tech']); ?>" />
 										</td>
 									</tr>
 									<tr>
@@ -558,7 +558,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										<td class="rejectionReason labels" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "" : "none"; ?>">
 											Rejection Date<span class="mandatory">*</span></td>
 										<td class="rejectionReason" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "" : "none"; ?>">
-											<input value="<?php echo DateUtility::humanReadableDateFormat($vlQueryInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" />
+											<input value="<?php echo DateUtility::humanReadableDateFormat($vlQueryInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" />
 										</td>
 									</tr>
 									<tr>
@@ -584,17 +584,17 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										<td class="sampleReceivedDate labels"><label for="sampleReceivedDate">Date
 												Received</label></td>
 										<td>
-											<input type="text" class="form-control" name="sampleReceivedDate" id="sampleReceivedDate" placeholder="Received Date" title="Enter Received Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>">
+											<input type="text" class="form-control" name="sampleReceivedDate" id="sampleReceivedDate" placeholder="<?= _htmlTranslate("Received date"); ?>" title="Enter Received Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>">
 										</td>
 									</tr>
 									<tr>
 										<td class="techName labels"><label for="techName">Lab Tech. Name</label></td>
 										<td>
-											<input type="text" class="form-control" name="techName" id="techName" placeholder="Enter Lab Technician Name" title="<?= _htmlTranslate("Enter the lab technician's name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['tech_name_png']); ?>">
+											<input type="text" class="form-control" name="techName" id="techName" placeholder="<?= _htmlTranslate("Lab technician's name"); ?>" title="<?= _htmlTranslate("Enter the lab technician's name"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['tech_name_png']); ?>">
 										</td>
 										<td class="labels"><label for="testDate">Test date</label></td>
 										<td>
-											<input type="text" class="form-control" name="testDate" id="testDate" placeholder="Test Date" title="Enter Testing Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>">
+											<input type="text" class="form-control" name="testDate" id="testDate" placeholder="<?= _htmlTranslate("Test Date"); ?>" title="Enter Testing Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>">
 										</td>
 										<td class="labels"><label for="testingPlatform">Testing Platform</label></td>
 										<td>
@@ -615,7 +615,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 											<label for="vlResult">VL result</label>
 										</td>
 										<td class="vlResult resultInputContainer" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "none" : ""; ?>">
-											<input list="possibleVlResults" disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['cphl_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="VL Result" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['cphl_vl_result']); ?>">
+											<input list="possibleVlResults" disabled="disabled" type="text" class="form-control" name="cphlVlResult" id="cphlvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['cphl_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['cphl_vl_result']); ?>">
 											<datalist id="possibleVlResults"></datalist>
 										</td>
 										<!--<td class="vlresultequ" style="display:<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? "" : "none"; ?>"></td>
@@ -660,7 +660,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 									<tr>
 										<td class="labels"><label for="testDate">Repeat Test date</label></td>
 										<td>
-											<input type="text" class="form-control" name="failedTestDate" id="failedTestDate" placeholder="Test Date" title="Enter Testing Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_test_date']); ?>">
+											<input type="text" class="form-control" name="failedTestDate" id="failedTestDate" placeholder="<?= _htmlTranslate("Test Date"); ?>" title="Enter Testing Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_test_date']); ?>">
 										</td>
 										<td class="labels"><label for="failedTestingTech">Testing Platform</label></td>
 										<td>
@@ -676,7 +676,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										</td>
 										<td class="labels"><label for="failedvlResult">VL result</label></td>
 										<td class="resultInputContainer">
-											<input list="failedPossibleVlResults" disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['failed_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="VL Result" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_vl_result']); ?>">
+											<input list="failedPossibleVlResults" disabled="disabled" type="text" class="form-control" name="failedvlResult" id="failedvlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['failed_vl_result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("VL Result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['failed_vl_result']); ?>">
 											<datalist id="failedPossibleVlResults"></datalist>
 										</td>
 									</tr>
@@ -717,27 +717,27 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										<td class="labels"><label for="finalViralLoadResult">Final Viral Load
 												Result(copies/mL)</label></td>
 										<td class="resultInputContainer">
-											<input list="finalPossibleVlResults" disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="Final VL Result" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>">
+											<input list="finalPossibleVlResults" disabled="disabled" type="text" class="form-control" name="finalViralLoadResult" id="finalViralLoadResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" placeholder="<?= _htmlTranslate("Final VL result"); ?>" title="Enter VL Result" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>">
 											<datalist id="finalPossibleVlResults"></datalist>
 										</td>
 										<td class="labels"><label for="testQuality">QC Tech Name</label></td>
 										<td>
-											<input type="text" class="form-control" name="qcTechName" id="qcTechName" placeholder="QC Tech Name" title="Enter QC Tech Name" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_tech_name']); ?>">
+											<input type="text" class="form-control" name="qcTechName" id="qcTechName" placeholder="<?= _htmlTranslate("QC technician's name"); ?>" title="Enter QC Tech Name" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_tech_name']); ?>">
 										</td>
 										<td class="labels"><label for="reportDate">Report Date</label></td>
 										<td>
-											<input type="text" class="form-control date" name="reportDate" id="reportDate" placeholder="Report Date" title="Enter Report Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['report_date']); ?>">
+											<input type="text" class="form-control date" name="reportDate" id="reportDate" placeholder="<?= _htmlTranslate("Report date"); ?>" title="Enter Report Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['report_date']); ?>">
 										</td>
 									</tr>
 									<tr>
 										<td class="labels"><label for="
 										">QC Tech Signature</label></td>
 										<td>
-											<input type="text" class="form-control" name="qcTechSign" id="qcTechSign" placeholder="QC Tech Signature" title="Enter QC Tech Signature" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_tech_sign']); ?>">
+											<input type="text" class="form-control" name="qcTechSign" id="qcTechSign" placeholder="<?= _htmlTranslate("QC technician's signature"); ?>" title="Enter QC Tech Signature" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_tech_sign']); ?>">
 										</td>
 										<td class="labels"><label for="testQuality">QC Date</label></td>
 										<td>
-											<input type="text" class="form-control date" name="qcDate" id="qcDate" placeholder="QC Date" title="Enter QC Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_date']); ?>">
+											<input type="text" class="form-control date" name="qcDate" id="qcDate" placeholder="<?= _htmlTranslate("QC date"); ?>" title="Enter QC Date" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['qc_date']); ?>">
 										</td>
 										<td></td>
 										<td></td>
@@ -746,7 +746,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										<td style="width:14%;" class="labels"><label for="reviewedOn"> Reviewed On
 											</label></td>
 										<td style="width:14%;">
-											<input type="text" name="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="reviewedOn" class="dateTime form-control" placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the review date"); ?>" />
+											<input type="text" name="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="reviewedOn" class="dateTime form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Enter the review date"); ?>" />
 										</td>
 										<td style="width:14%;" class="labels"><label for="reviewedBy"> Reviewed By
 											</label></td>
@@ -758,7 +758,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 										<td style="width:14%;" class="labels"><label for="approvedOnDateTime"> Approved
 												On </label></td>
 										<td style="width:14%;">
-											<input type="text" name="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" id="approvedOnDateTime" class="dateTime form-control" placeholder="Approved on" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
+											<input type="text" name="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" id="approvedOnDateTime" class="dateTime form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
 										</td>
 									</tr>
 									<tr>

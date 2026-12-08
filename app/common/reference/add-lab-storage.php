@@ -44,7 +44,7 @@ $labNameList = $facilitiesService->getTestingLabs();
                                 <div class="form-group">
                                     <label for="storageCode" class="col-lg-4 control-label"><?php echo _translate("Freezer/Storage Code"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="storageCode" name="storageCode" placeholder="<?php echo _translate('Freezer/Storage Code'); ?>" title="<?php echo _htmlTranslate('Enter Storage Code'); ?>" onblur='checkNameValidation("lab_storage","storage_code",this,null,"<?= _jsTranslate("This storage code already exists. Enter a different code."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="storageCode" name="storageCode" placeholder="<?php echo _htmlTranslate('Freezer/Storage Code'); ?>" title="<?php echo _htmlTranslate('Enter Storage Code'); ?>" onblur='checkNameValidation("lab_storage","storage_code",this,null,"<?= _jsTranslate("This storage code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>

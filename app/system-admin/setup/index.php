@@ -81,34 +81,34 @@ fclose($myfile);
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
               <input type="text" class="form-control isRequired" id="secretKey" name="secretKey"
-                placeholder="<?= _translate('Secret Key'); ?>" title="" autocomplete="no" />
+                placeholder="<?= _htmlTranslate('Secret Key'); ?>" title="" autocomplete="no" />
             </div>
             <!-- <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
-              <input id="login-username" type="text" class="form-control isRequired" name="username" value="" placeholder="<?= _translate('User Name'); ?>" title="<?php echo _htmlTranslate('Enter the user name'); ?>" autocomplete="no">
+              <input id="login-username" type="text" class="form-control isRequired" name="username" value="" placeholder="<?= _htmlTranslate('User Name'); ?>" title="<?php echo _htmlTranslate('Enter the user name'); ?>" autocomplete="no">
             </div> -->
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-envelope"></em></span>
               <input id="login-email" type="text" class="form-control isRequired" name="email" value=""
-                placeholder="<?= _translate('Email ID'); ?>"
+                placeholder="<?= _htmlTranslate('Email ID'); ?>"
                 title="<?php echo _htmlTranslate('Enter the email id'); ?>">
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-right-to-bracket"></em></span>
               <input id="login-id" type="text" class="form-control isRequired" name="loginid" value=""
-                placeholder="<?= _translate('Login ID'); ?>"
+                placeholder="<?= _htmlTranslate('Login ID'); ?>"
                 title="<?php echo _htmlTranslate('Enter the login id'); ?>">
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>
               <input type="password" class="form-control ppwd isRequired" id="password" name="password"
-                placeholder="<?php echo _translate('Password'); ?>"
+                placeholder="<?php echo _htmlTranslate('Password'); ?>"
                 title="<?php echo _htmlTranslate('Enter the password'); ?>" />
             </div>
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>
               <input type="password" class="form-control cpwd confirmPassword" id="confirmPassword" name="password"
-                placeholder="<?php echo _translate('Confirm Password'); ?>" title="" />
+                placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>" title="" />
             </div>
             <div style="margin-top:10px" class="form-group">
               <!-- Button -->

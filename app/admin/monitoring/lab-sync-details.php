@@ -142,7 +142,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                             </td>
                             <td>
                                 <select id="testType" name="testType" class="form-control"
-                                    placeholder="<?php echo _translate('Please select the Test types'); ?>">
+                                    placeholder="<?php echo _htmlTranslate('Test types'); ?>">
                                     <?php if ($activeTests !== [] && in_array('vl', $activeTests)) { ?>
                                         <option value="vl">
                                             <?php echo _translate("Viral Load"); ?>

@@ -102,7 +102,7 @@ sort($fileList);
 										<?php echo _translate("Instrument Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _translate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Enter instrument name"); ?>' onblur="checkNameValidation('instruments','machine_name',this,null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
+										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _htmlTranslate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Enter instrument name"); ?>' onblur="checkNameValidation('instruments','machine_name',this,null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
 								</div>
 							</div>
@@ -186,7 +186,7 @@ sort($fileList);
 										<?php echo _translate("Lower Limit"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control forceNumeric" id="lowerLimit" name="lowerLimit" placeholder='<?php echo _translate("eg. 20"); ?>' title='<?php echo _htmlTranslate("Enter lower limit"); ?>' />
+										<input type="text" class="form-control forceNumeric" id="lowerLimit" name="lowerLimit" placeholder='<?php echo _htmlTranslate("eg. 20"); ?>' title='<?php echo _htmlTranslate("Enter lower limit"); ?>' />
 									</div>
 								</div>
 							</div>
@@ -198,7 +198,7 @@ sort($fileList);
 										<?php echo _translate("Higher Limit"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control forceNumeric" id="higherLimit" name="higherLimit" placeholder='<?php echo _translate("eg. 10000000"); ?>' title='<?php echo _htmlTranslate("Enter lower limit"); ?>' />
+										<input type="text" class="form-control forceNumeric" id="higherLimit" name="higherLimit" placeholder='<?php echo _htmlTranslate("eg. 10000000"); ?>' title='<?php echo _htmlTranslate("Enter lower limit"); ?>' />
 									</div>
 								</div>
 							</div>
@@ -223,7 +223,7 @@ sort($fileList);
 											<?php echo _translate("Low VL Result Text"); ?>
 										</label>
 										<div class="col-lg-7">
-											<textarea class="form-control" id="lowVlResultText" name="lowVlResultText" placeholder='<?php echo _translate("Comma separated Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40"); ?>' title='<?php echo _htmlTranslate("Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40"); ?>'></textarea>
+											<textarea class="form-control" id="lowVlResultText" name="lowVlResultText" placeholder='<?php echo _htmlTranslate("Comma separated Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40"); ?>' title='<?php echo _htmlTranslate("Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40"); ?>'></textarea>
 										</div>
 									</div>
 								</div>
@@ -236,7 +236,7 @@ sort($fileList);
 										<?php echo _translate("Description/Comment to add in Test Result"); ?>
 									</label>
 									<div class="col-lg-7">
-										<textarea class="form-control richtextarea" id="additionalText" name="additionalText" placeholder='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>' title='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>'></textarea>
+										<textarea class="form-control richtextarea" id="additionalText" name="additionalText" placeholder='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>' title='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>'></textarea>
 									</div>
 								</div>
 							</div>
@@ -407,9 +407,9 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("VL"); ?><input type="hidden" name="testType[]" id="testType1" value="vl" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in vl"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in vl"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in vl"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in vl"); ?>' />
 												</td>
 												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in vl"); ?>' /></td>
 											</tr>
@@ -432,11 +432,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("Covid-19"); ?><input type="hidden" name="testType[]" id="testType1" value="covid19" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in covid-19"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in covid-19"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in covid-19"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in covid-19"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Calibrators in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in covid-19"); ?>' />
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in covid-19"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in covid-19"); ?>' />
 												</td>
 											</tr>
 										<?php }
@@ -458,9 +458,9 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("TB"); ?><input type="hidden" name="testType[]" id="testType1" value="tb" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in TB"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in TB"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in TB"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in TB"); ?>' />
 												</td>
 												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in TB"); ?>' /></td>
 											</tr>
@@ -470,9 +470,9 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("CD4"); ?><input type="hidden" name="testType[]" id="testType1" value="cd4" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in CD4"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in CD4"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in CD4"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in CD4"); ?>' />
 												</td>
 												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in CD4"); ?>' /></td>
 											</tr>
@@ -530,7 +530,7 @@ sort($fileList);
 										if (!isset($configMachineInfo) || empty($configMachineInfo)) { ?>
 											<tr>
 												<td>
-													<input type="text" name="configMachineName[]" id="configMachineName1" class="form-control configMachineName isRequired" placeholder='<?php echo _translate("Machine Name"); ?>' title='<?php echo _htmlTranslate("Enter machine name"); ?>' onblur="checkDuplication(this, 'configMachineName');" />
+													<input type="text" name="configMachineName[]" id="configMachineName1" class="form-control configMachineName isRequired" placeholder='<?php echo _htmlTranslate("Machine Name"); ?>' title='<?php echo _htmlTranslate("Enter machine name"); ?>' onblur="checkDuplication(this, 'configMachineName');" />
 												</td>
 												<td class="smart-date-cell">
 													<!-- Smart Date Format Detection Interface -->
@@ -561,7 +561,7 @@ sort($fileList);
 													<div id="manualFormatInput1" style="display: none; margin-top: 8px;">
 														<input type="text"
 															class="form-control"
-															placeholder="<?= _translate("Manual: d/m/Y H:i", true); ?>"
+															placeholder="<?= _htmlTranslate("Manual: d/m/Y H:i"); ?>"
 															title="<?= _htmlTranslate("Enter date format manually"); ?>"
 															style="border: 1px solid #ccc; font-size: 12px;"
 															onchange="document.getElementById('dateFormat1').value = this.value;" />
@@ -581,10 +581,10 @@ sort($fileList);
 													</div>
 													<div class="latLong1" style="display:none">
 														<div class="col-md-4">
-															<input type="text" name="latitude[]" id="latitude1" class="form-control" placeholder='<?php echo _translate("Latitude"); ?>' data-placement="bottom" title='<?php echo _htmlTranslate("Latitude"); ?>' />
+															<input type="text" name="latitude[]" id="latitude1" class="form-control" placeholder='<?php echo _htmlTranslate("Latitude"); ?>' data-placement="bottom" title='<?php echo _htmlTranslate("Latitude"); ?>' />
 														</div>
 														<div class="col-md-4">
-															<input type="text" name="longitude[]" id="longitude1" class="form-control" placeholder='<?php echo _translate("Longitude"); ?>' data-placement="bottom" title='<?php echo _htmlTranslate("Longitude"); ?>' />
+															<input type="text" name="longitude[]" id="longitude1" class="form-control" placeholder='<?php echo _htmlTranslate("Longitude"); ?>' data-placement="bottom" title='<?php echo _htmlTranslate("Longitude"); ?>' />
 														</div>
 													</div>
 												</td>
@@ -606,7 +606,7 @@ sort($fileList);
 												<tr>
 													<td>
 														<input type="hidden" name="configMachineId[]" value="<?= _escapeRequestValue($machine['config_machine_id']); ?>" />
-														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _htmlTranslate('Enter machine name'); ?>" value="<?= _escapeRequestValue($machine['config_machine_name']); ?>" onblur="checkDuplication(this, 'configMachineName');" />
+														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _htmlTranslate('Machine Name'); ?>" title="<?php echo _htmlTranslate('Enter machine name'); ?>" value="<?= _escapeRequestValue($machine['config_machine_name']); ?>" onblur="checkDuplication(this, 'configMachineName');" />
 													</td>
 													<td class="smart-date-cell">
 														<!-- Smart Date Format Detection Interface for Edit -->
@@ -632,7 +632,7 @@ sort($fileList);
 														<div id="manualFormatInput<?php echo $i; ?>" style="display: none; margin-top: 8px;">
 															<input type="text"
 																class="form-control"
-																placeholder="<?= _translate("Manual: d/m/Y H:i", true); ?>"
+																placeholder="<?= _htmlTranslate("Manual: d/m/Y H:i"); ?>"
 																title="<?= _htmlTranslate("Enter date format manually"); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
 																value="<?= _escapeRequestValue($machine['date_format'] ?: 'd/m/Y H:i'); ?>"
@@ -664,10 +664,10 @@ sort($fileList);
 														</div>
 														<div class="latLong<?php echo $i; ?>" style="<?php echo $style; ?>">
 															<div class="col-md-4">
-																<input type="text" name="latitude[]" id="latitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['latitude']); ?>" class="form-control" placeholder="<?php echo _translate('Latitude'); ?>" data-placement="bottom" title="<?php echo _htmlTranslate('Latitude'); ?>" />
+																<input type="text" name="latitude[]" id="latitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['latitude']); ?>" class="form-control" placeholder="<?php echo _htmlTranslate('Latitude'); ?>" data-placement="bottom" title="<?php echo _htmlTranslate('Latitude'); ?>" />
 															</div>
 															<div class="col-md-4">
-																<input type="text" name="longitude[]" id="longitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['longitude']); ?>" class="form-control" placeholder="<?php echo _translate('Longitude'); ?>" data-placement="bottom" title="<?php echo _htmlTranslate('Longitude'); ?>" />
+																<input type="text" name="longitude[]" id="longitude<?php echo $i; ?>" value="<?= _escapeRequestValue($machine['longitude']); ?>" class="form-control" placeholder="<?php echo _htmlTranslate('Longitude'); ?>" data-placement="bottom" title="<?php echo _htmlTranslate('Longitude'); ?>" />
 															</div>
 														</div>
 													</td>

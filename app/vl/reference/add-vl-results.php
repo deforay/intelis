@@ -61,7 +61,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 										<?php echo _translate("Viral Load Result"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Viral Load Result'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_vl_results","result",this,null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _htmlTranslate('Viral Load Result'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_vl_results","result",this,null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -71,7 +71,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 										<?php echo _translate("Result Status"); ?>
 									</label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _translate('Result Status'); ?>" title="<?php echo _htmlTranslate('Select Result Status'); ?>">
+										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _htmlTranslate('Result Status'); ?>" title="<?php echo _htmlTranslate('Select Result Status'); ?>">
 											<option value="active">
 												<?php echo _translate("Active"); ?>
 											</option>

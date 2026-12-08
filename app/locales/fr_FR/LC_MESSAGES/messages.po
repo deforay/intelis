@@ -38570,3 +38570,411 @@ msgstr "Sélectionnez qui a approuvé le résultat"
 
 msgid "Select who reviewed the result"
 msgstr "Sélectionnez qui a revu le résultat"
+
+msgid "ART number or patient name"
+msgstr "Numéro ARV ou nom du patient"
+
+msgid "ART start date"
+msgstr "Date de début des ARV"
+
+msgid "Age in days"
+msgstr "Âge en jours"
+
+msgid "Arrival date and time"
+msgstr "Date et heure d'arrivée"
+
+msgid "CD4 cells"
+msgstr "Cellules CD4"
+
+msgid "CD4 count"
+msgstr "Nombre de CD4"
+
+msgid "CD4 date"
+msgstr "Date du CD4"
+
+msgid "CD4 focal person's name"
+msgstr "Nom du point focal CD4"
+
+msgid "CD4 result (%)"
+msgstr "Résultat CD4 (%)"
+
+msgid "CD8 value"
+msgstr "Valeur CD8"
+
+msgid "CT/QS value"
+msgstr "Valeur CT/QS"
+
+msgid "Case chiefdom"
+msgstr "Chefferie du cas"
+
+msgid "Case village"
+msgstr "Village du cas"
+
+msgid "Clinic ID"
+msgstr "ID de la clinique"
+
+msgid "Clinician's email address"
+msgstr "Adresse courriel du clinicien"
+
+msgid "Clinician's name"
+msgstr "Nom du clinicien"
+
+msgid "Clinician's phone number"
+msgstr "Téléphone du clinicien"
+
+msgid "Collection date"
+msgstr "Date de collecte"
+
+msgid "Contact notes"
+msgstr "Notes de contact"
+
+msgid "Contacted on"
+msgstr "Contacté le"
+
+msgid "Content for the Dymo format"
+msgstr "Contenu pour le format Dymo"
+
+msgid "Content for the Zebra format"
+msgstr "Contenu pour le format Zebra"
+
+msgid "Country names"
+msgstr "Noms des pays"
+
+msgid "Country of residence"
+msgstr "Pays de résidence"
+
+msgid "CrAg test result"
+msgstr "Résultat du test CrAg"
+
+msgid "Current regimen start date"
+msgstr "Date de début du schéma actuel"
+
+msgid "Date of first consultation"
+msgstr "Date de la consultation initiale"
+
+msgid "Date of symptom onset"
+msgstr "Date d'apparition des symptômes"
+
+msgid "Departure airport"
+msgstr "Aéroport de départ"
+
+msgid "EPID"
+msgstr "EPID"
+
+msgid "EPID number"
+msgstr "Numéro EPID"
+
+msgid "Email address"
+msgstr "Adresse courriel"
+
+msgid "Feedback"
+msgstr "Commentaire"
+
+msgid "Fever/temperature (°C)"
+msgstr "Fièvre/température (°C)"
+
+msgid "Final VL result"
+msgstr "Résultat final de la CV"
+
+msgid "First name"
+msgstr "Prénom"
+
+msgid "Follow-up"
+msgstr "Suivi"
+
+msgid "HBV count"
+msgstr "Charge VHB"
+
+msgid "HCV count"
+msgstr "Charge VHC"
+
+msgid "HIV-1 test date"
+msgstr "Date du test VIH-1"
+
+msgid "Hub"
+msgstr "Centre"
+
+msgid "If yes, date"
+msgstr "Si oui, date"
+
+msgid "If yes, test date"
+msgstr "Si oui, date du test"
+
+msgid "If yes, which countries?"
+msgstr "Si oui, dans quels pays ?"
+
+msgid "Infant ID or infant name"
+msgstr "ID ou nom du nourrisson"
+
+msgid "Investigator's email address"
+msgstr "Adresse courriel de l'investigateur"
+
+msgid "Investigator's name"
+msgstr "Nom de l'investigateur"
+
+msgid "Investigator's phone number"
+msgstr "Téléphone de l'investigateur"
+
+msgid "Lab technician's comments"
+msgstr "Commentaires du technicien de laboratoire"
+
+msgid "Lab technician's name"
+msgstr "Nom du technicien de laboratoire"
+
+msgid "Laboratory ID"
+msgstr "ID de laboratoire"
+
+msgid "Last CD4 date"
+msgstr "Date du dernier CD4"
+
+msgid "Last viral load result"
+msgstr "Résultat de la dernière charge virale"
+
+msgid "Month of treatment"
+msgstr "Mois de traitement"
+
+msgid "Months"
+msgstr "Mois"
+
+msgid "Most recent previous lab number"
+msgstr "Numéro de laboratoire antérieur le plus récent"
+
+msgid "Mother's age"
+msgstr "Âge de la mère"
+
+msgid "Mother's code"
+msgstr "Code de la mère"
+
+msgid "Mother's name"
+msgstr "Nom de la mère"
+
+msgid "Mother's surname"
+msgstr "Nom de famille de la mère"
+
+msgid "Name of the EID staff member collecting the DBS"
+msgstr "Nom de l'agent EID qui prélève le DBS"
+
+msgid "New ART regimen"
+msgstr "Nouveau schéma ARV"
+
+msgid "Number of days ill"
+msgstr "Depuis combien de jours êtes-vous malade ?"
+
+msgid "Officer's name"
+msgstr "Nom de l'agent"
+
+msgid "Other ART regimen"
+msgstr "Autre schéma ARV"
+
+msgid "Other diagnosis"
+msgstr "Autre diagnostic"
+
+msgid "Other mode of delivery"
+msgstr "Autre mode d'accouchement"
+
+msgid "Other referring unit"
+msgstr "Autre unité de référence"
+
+msgid "Other sample type"
+msgstr "Autre type d'échantillon"
+
+msgid "Other, specify"
+msgstr "Autre, précisez"
+
+msgid "Outcome date"
+msgstr "Date de l'issue"
+
+msgid "Overseas location"
+msgstr "Lieu à l'étranger"
+
+msgid "Oxygen saturation"
+msgstr "Saturation en oxygène"
+
+msgid "Patient address"
+msgstr "Adresse du patient"
+
+msgid "Patient age (years)"
+msgstr "Âge du patient (années)"
+
+msgid "Patient code"
+msgstr "Code du patient"
+
+msgid "Patient weight"
+msgstr "Poids du patient"
+
+msgid "Patient's MDR number"
+msgstr "Numéro MDR du patient"
+
+msgid "Patient's district"
+msgstr "District du patient"
+
+msgid "Patient's district TB number"
+msgstr "Numéro TB de district du patient"
+
+msgid "Patient's email address"
+msgstr "Courriel du patient"
+
+msgid "Patient's first name"
+msgstr "Prénom du patient"
+
+msgid "Patient's full address"
+msgstr "Adresse complète du patient"
+
+msgid "Patient's health zone"
+msgstr "Zone de santé du patient"
+
+msgid "Patient's last name"
+msgstr "Nom de famille du patient"
+
+msgid "Patient's occupation"
+msgstr "Profession du patient"
+
+msgid "Patient's phone number"
+msgstr "Téléphone du patient"
+
+msgid "Patient's province"
+msgstr "Province du patient"
+
+msgid "Patient's village"
+msgstr "Village du patient"
+
+msgid "Processing technician"
+msgstr "Technicien de traitement"
+
+msgid "QC date"
+msgstr "Date du CQ"
+
+msgid "QC technician's name"
+msgstr "Nom du technicien CQ"
+
+msgid "QC technician's signature"
+msgstr "Signature du technicien CQ"
+
+msgid "Reason for ART regimen change"
+msgstr "Motif du changement de schéma ARV"
+
+msgid "Reason for changing the referral lab"
+msgstr "Motif du changement de laboratoire de référence"
+
+msgid "Reason for changing the result"
+msgstr "Motif de la modification du résultat"
+
+msgid "Reason for repeat PCR"
+msgstr "Motif de la PCR répétée"
+
+msgid "Reason for the change"
+msgstr "Motif du changement"
+
+msgid "Reason for the viral load request"
+msgstr "Motif de la demande de charge virale"
+
+msgid "Reason for the visit (if any)"
+msgstr "Raison de la visite (le cas échéant)"
+
+msgid "Received date"
+msgstr "Date de réception"
+
+msgid "Referral reason"
+msgstr "Motif de référence"
+
+msgid "Rejection date"
+msgstr "Date de rejet"
+
+msgid "Rejection reason"
+msgstr "Motif de rejet"
+
+msgid "Report date"
+msgstr "Date du rapport"
+
+msgid "Request date"
+msgstr "Date de la demande"
+
+msgid "Requester"
+msgstr "Demandeur"
+
+msgid "Requester's name"
+msgstr "Nom du demandeur"
+
+msgid "Respiratory rate"
+msgstr "Fréquence respiratoire"
+
+msgid "Result date"
+msgstr "Date du résultat"
+
+msgid "Return date"
+msgstr "Date de retour"
+
+msgid "Review date"
+msgstr "Date de revue"
+
+msgid "Reviewed by"
+msgstr "Revu par"
+
+msgid "Sample collector's phone number"
+msgstr "Téléphone du préleveur"
+
+msgid "Sample dispatched on"
+msgstr "Échantillon expédié le"
+
+msgid "Sample dispatcher's name"
+msgstr "Nom de l'expéditeur de l'échantillon"
+
+msgid "Sample dispatcher's phone number"
+msgstr "Téléphone de l'expéditeur de l'échantillon"
+
+msgid "Search…"
+msgstr "Rechercher…"
+
+msgid "Seat number"
+msgstr "Numéro de siège"
+
+msgid "Shipper's name"
+msgstr "Nom du transporteur"
+
+msgid "Start date"
+msgstr "Date de début"
+
+msgid "Stools per 24 hours"
+msgstr "Nombre de selles par 24 h"
+
+msgid "Storage temperature"
+msgstr "Température de conservation"
+
+msgid "Support partner"
+msgstr "Partenaire d'appui"
+
+msgid "Test kit or test method used"
+msgstr "Kit de test ou méthode de test utilisé"
+
+msgid "Test name"
+msgstr "Nom du test"
+
+msgid "Treatment period"
+msgstr "Période de traitement"
+
+msgid "Type of vaccination"
+msgstr "Type de vaccination"
+
+msgid "Viral load (copies/mL)"
+msgstr "Charge virale (copies/mL)"
+
+msgid "Viral load number"
+msgstr "Numéro de charge virale"
+
+msgid "Years"
+msgstr "Années"
+
+msgid "e.g. LAB-TEC"
+msgstr "ex. : LAB-TEC"
+
+msgid "e.g. Lab Technician"
+msgstr "ex. : Technicien de laboratoire"
+
+msgid "e.g. email1@example.com, email2@example.com"
+msgstr "ex. : courriel1@example.com, courriel2@example.com"
+
+msgid "e.g. name@example.com"
+msgstr "ex. : nom@example.com"
+
+msgid "Select a sample code"
+msgstr "Sélectionnez un code d'échantillon"

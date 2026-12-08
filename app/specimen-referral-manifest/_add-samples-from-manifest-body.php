@@ -90,7 +90,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 								</strong></td>
 							<td style="width:70%;vertical-align:middle;">
 								<input type="text" id="manifestCode" name="manifestCode" class="form-control"
-									placeholder="<?php echo _translate('Sample Manifest Code'); ?>"
+									placeholder="<?php echo _htmlTranslate('Sample Manifest Code'); ?>"
 									title="<?php echo _htmlTranslate('Enter the sample manifest code'); ?>"
 									style="background:#fff;"
 									data-module-label="<?= htmlspecialchars($moduleLabel); ?>" />
@@ -116,7 +116,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 							</th>
 							<td style="width:70%;vertical-align:middle;"><input type="text" name="sampleReceivedOn"
 									id="sampleReceivedOn" class="form-control dateTime"
-									placeholder="Sample Received at Testing Lab"
+									placeholder="<?= _htmlTranslate("Sample Received at Testing Lab"); ?>"
 									title="<?= _htmlTranslate("Select when the samples were received at the testing lab"); ?>" readonly />
 							</td>
 							<td style="width:10%;">

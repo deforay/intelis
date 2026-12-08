@@ -89,7 +89,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
                                 </div>
                                 <div class="col-md-4">
                                     <label><?php echo _translate("Reason for Referral Lab Change"); ?></label>
-                                    <textarea name="reasonForBulkReferralLab" id="reasonForBulkReferralLab" placeholder="Enter the reason for bulk referral lab change" title="<?= _htmlTranslate("Enter the reason for changing the referral lab"); ?>" class="form-control"></textarea>
+                                    <textarea name="reasonForBulkReferralLab" id="reasonForBulkReferralLab" placeholder="<?= _htmlTranslate("Reason for changing the referral lab"); ?>" title="<?= _htmlTranslate("Enter the reason for changing the referral lab"); ?>" class="form-control"></textarea>
                                 </div>
                                 <div class="col-md-4" style="padding-top: 25px;">
                                     <button type="button" class="btn btn-primary" onclick="bulkUpdateReferral();">

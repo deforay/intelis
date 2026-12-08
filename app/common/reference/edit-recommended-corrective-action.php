@@ -68,7 +68,7 @@ $correctiveInfo = $db->rawQuery($query, [$id]);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="correctiveAction"
                                             name="correctiveAction"
-                                            placeholder="<?php echo _translate('Recommended Corrective Action Name'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Recommended Corrective Action Name'); ?>"
                                             value="<?php echo _sanitizeOutput($correctiveInfo[0]['recommended_corrective_action_name']); ?>"
                                             title="<?php echo _htmlTranslate('Enter Recommended Corrective Action'); ?>"
                                             onblur='checkNameValidation("r_recommended_corrective_actions","recommended_corrective_action_name",this,<?= _jsAttributeEscape("test_type##" . $testType); ?>,"<?= _jsTranslate("This corrective action already exists. Enter a different corrective action."); ?>",null)' />

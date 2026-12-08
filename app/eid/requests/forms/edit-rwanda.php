@@ -96,7 +96,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <td>
                                                 <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                    placeholder="Sample ID"
+                                                    placeholder="<?= _htmlTranslate("Sample ID"); ?>"
                                                     title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
@@ -136,7 +136,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr>
                                         <td><label for="supportPartner">Implementing Partner </label></td>
                                         <td>
-                                            <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
+                                            <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="<?= _htmlTranslate("Support partner"); ?>" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
                                             <select class="form-control" name="implementingPartner"
                                                 id="implementingPartner"
                                                 title="<?= _htmlTranslate("Select implementing partner"); ?>"
@@ -180,7 +180,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <tr>
                                         <th scope="row"><?= _translate('Requesting Clinician Name'); ?></th>
                                         <td> <input type="text" class="form-control" id="clinicianName"
-                                                name="clinicianName" placeholder="Requesting Clinician Name"
+                                                name="clinicianName" placeholder="<?= _htmlTranslate("Requesting Clinician Name"); ?>"
                                                 title="<?= _htmlTranslate("Enter request clinician"); ?>"
                                                 value="<?= _escapeRequestValue($eidInfo['clinician_name']); ?>" /></td>
                                     </tr>
@@ -191,7 +191,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <h3 class="box-title"><?= _translate("CHILD and MOTHER INFORMATION"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="childIdNo" id="childIdNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Child Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Child Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -218,7 +218,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired patientId" id="childId"
-                                                name="childId" placeholder="Infant Identification (Patient)"
+                                                name="childId" placeholder="<?= _htmlTranslate("Infant Identification (Patient)"); ?>"
                                                 title="<?= _htmlTranslate("Enter Exposed Infant Identification"); ?>" style="width:100%;"
                                                 value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" onchange="" />
                                         </td>
@@ -226,7 +226,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="childName" name="childName"
-                                                placeholder="Infant name" title="<?= _htmlTranslate("Enter Infant Name"); ?>"
+                                                placeholder="<?= _htmlTranslate("Infant name"); ?>" title="<?= _htmlTranslate("Enter Infant Name"); ?>"
                                                 style="width:100%;"
                                                 value="<?= htmlspecialchars((string) $eidInfo['child_name']); ?>"
                                                 onchange="" />
@@ -237,7 +237,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                     class="mandatory">*</span> </label></th>
                                         <td>
                                             <input type="text" class="form-control isRequired date" id="childDob"
-                                                name="childDob" placeholder="Date of birth"
+                                                name="childDob" placeholder="<?= _htmlTranslate("Date of birth"); ?>"
                                                 title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['child_dob']) ?>"
                                                 onchange="calculateAgeInMonths();" />
@@ -257,12 +257,12 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">Infant Age (months)</th>
                                         <td><input type="number" max=24 maxlength="2"
                                                 oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
-                                                class="form-control " id="childAge" name="childAge" placeholder="Age"
+                                                class="form-control " id="childAge" name="childAge" placeholder="<?= _htmlTranslate("Age"); ?>"
                                                 title="Age" style="width:100%;" onchange=""
                                                 value="<?= htmlspecialchars((string) $eidInfo['child_age']); ?>" /></td>
                                         <th scope="row">Mother ART Number</th>
                                         <td><input type="text" class="form-control " id="mothersId" name="mothersId"
-                                                placeholder="Mother ART Number" title="Mother ART Number"
+                                                placeholder="<?= _htmlTranslate("Mother ART Number"); ?>" title="Mother ART Number"
                                                 style="width:100%;"
                                                 value="<?= htmlspecialchars((string) $eidInfo['mother_id']); ?>"
                                                 onchange="" /></td>
@@ -271,14 +271,14 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">Caretaker phone number</th>
                                         <td><input type="text" class="form-control phone-number"
                                                 id="caretakerPhoneNumber" name="caretakerPhoneNumber"
-                                                placeholder="Caretaker Phone Number" title="Caretaker Phone Number"
+                                                placeholder="<?= _htmlTranslate("Caretaker Phone Number"); ?>" title="Caretaker Phone Number"
                                                 style="width:100%;"
                                                 value="<?= htmlspecialchars((string) $eidInfo['caretaker_phone_number']); ?>"
                                                 onchange="" /></td>
 
                                         <th scope="row">Infant caretaker address</th>
                                         <td><textarea class="form-control " id="caretakerAddress"
-                                                name="caretakerAddress" placeholder="Caretaker Address"
+                                                name="caretakerAddress" placeholder="<?= _htmlTranslate("Caretaker Address"); ?>"
                                                 title="Caretaker Address" style="width:100%;"
                                                 onchange=""><?= htmlspecialchars((string) $eidInfo['caretaker_address']); ?></textarea>
                                         </td>
@@ -291,7 +291,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     <h3 class="box-title"><?= _translate("Infant and Mother's Health Information"); ?></h3>
                                     &nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="matherNo" id="matherNo" class=""
-                                        placeholder="<?= _translate('Enter Infant Identification Number or Mother Name'); ?>"
+                                        placeholder="<?= _htmlTranslate('Enter Infant Identification Number or Mother Name'); ?>"
                                         title="<?= _htmlTranslate('Enter art number or patient name'); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
@@ -321,7 +321,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <input type="checkbox" name="motherTreatment[]" value="Labour/Delivery"
                                                 <?php echo in_array('Labour/Delivery', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> Labour/Delivery <br>
                                             <input type="checkbox" name="motherTreatment[]" value="Postnatal" <?php echo in_array('Postnatal', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> Postnatal <br>
-                                            <!-- <input type="checkbox" name="motherTreatment[]" value="Other" <?php echo in_array('Other', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?>  onclick="$('#motherTreatmentOther').prop('disabled', function(i, v) { return !v; });" /> Other (Please specify): <input class="form-control" style="max-width:200px;display:inline;" disabled="disabled" placeholder="Other" type="text" name="motherTreatmentOther" id="motherTreatmentOther" /> <br> -->
+                                            <!-- <input type="checkbox" name="motherTreatment[]" value="Other" <?php echo in_array('Other', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?>  onclick="$('#motherTreatmentOther').prop('disabled', function(i, v) { return !v; });" /> Other (Please specify): <input class="form-control" style="max-width:200px;display:inline;" disabled="disabled" placeholder="<?= _htmlTranslate("Other"); ?>" type="text" name="motherTreatmentOther" id="motherTreatmentOther" /> <br> -->
                                             <input type="checkbox" name="motherTreatment[]" value="Unknown" <?php echo in_array('Unknown', $eidInfo['mother_treatment']) ? "checked='checked'" : ""; ?> /> Unknown
                                         </td>
                                     </tr>
@@ -341,7 +341,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">If yes, test date :</th>
                                         <td>
                                             <input class="form-control date" type="text" name="rapidtestDate"
-                                                id="rapidtestDate" placeholder="if yes, test date"
+                                                id="rapidtestDate" placeholder="<?= _htmlTranslate("If yes, test date"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['rapid_test_date']); ?>">
                                         </td>
                                     </tr>
@@ -374,7 +374,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <td>
                                             <input type="number" class="form-control"
                                                 style="max-width:200px;display:inline;"
-                                                placeholder="Age (months) breastfeeding stopped" type="text"
+                                                placeholder="<?= _htmlTranslate("Age (months) breastfeeding stopped"); ?>" type="text"
                                                 name="ageBreastfeedingStopped" id="ageBreastfeedingStopped"
                                                 value="<?= _escapeRequestValue($eidInfo['age_breastfeeding_stopped_in_months']); ?>" />
                                         </td>
@@ -394,7 +394,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">Previous PCR test date :</th>
                                         <td>
                                             <input class="form-control date" type="text" name="previousPCRTestDate"
-                                                id="previousPCRTestDate" placeholder="if yes, test date"
+                                                id="previousPCRTestDate" placeholder="<?= _htmlTranslate("If yes, test date"); ?>"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['last_pcr_date']); ?>" />
                                         </td>
 
@@ -432,7 +432,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <td style="width:35% !important;">
                                             <input class="form-control dateTime isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
-                                                placeholder="Sample Collection Date"
+                                                placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
                                                 value="<?= _escapeRequestValue($eidInfo['sample_collection_date']); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
@@ -444,13 +444,13 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <th scope="row">Requesting Officer</th>
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorName"
-                                                id="sampleRequestorName" placeholder="Requesting Officer"
+                                                id="sampleRequestorName" placeholder="<?= _htmlTranslate("Requesting Officer"); ?>"
                                                 value="<?= htmlspecialchars((string) $eidInfo['sample_requestor_name']); ?>" />
                                         </td>
                                         <th scope="row">Sample Requestor Phone</th>
                                         <td>
                                             <input class="form-control" type="text" name="sampleRequestorPhone"
-                                                id="sampleRequestorPhone" placeholder="Requesting Officer Phone"
+                                                id="sampleRequestorPhone" placeholder="<?= _htmlTranslate("Requesting Officer Phone"); ?>"
                                                 value="<?= htmlspecialchars((string) $eidInfo['sample_requestor_phone']); ?>" />
                                         </td>
                                     </tr>
@@ -478,7 +478,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <td>
                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>"
                                                     onchange="" style="width:100%;" />
@@ -528,7 +528,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                     value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['rejection_on']); ?>"
                                                     class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
-                                                    placeholder="Select Rejection Date" /></td>
+                                                    placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" /></td>
                                         </tr>
 
                                         <tr>
@@ -536,7 +536,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <td style="width:25%;">
                                                 <input type="text" class="form-control dateTime" id="sampleTestedDateTime"
                                                     name="sampleTestedDateTime"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange=""
                                                     value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>"
                                                     style="width:100%;" />
@@ -558,7 +558,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <td><input type="text"
                                                     value="<?= _escapeRequestValue($eidInfo['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
-                                                    class="dateTime disabled-field form-control" placeholder="Reviewed on"
+                                                    class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>"
                                                     title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
                                             <th scope="row">Reviewed By</th>
                                             <td>
@@ -573,7 +573,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <td><input type="text"
                                                     value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>"
                                                     name="approvedOnDateTime" id="approvedOnDateTime"
-                                                    class="dateTime disabled-field form-control" placeholder="Approved on"
+                                                    class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>"
                                                     title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
                                             <th scope="row">Approved By</th>
                                             <td>
@@ -588,7 +588,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <span class="mandatory">*</span></th>
                                             <td class="change-reason" style="display: none;"><textarea
                                                     name="reasonForChanging" id="reasonForChanging" class="form-control"
-                                                    placeholder="Enter the reason for changing"
+                                                    placeholder="<?= _htmlTranslate("Enter the reason for changing"); ?>"
                                                     title="<?= _htmlTranslate("Enter the reason for changing"); ?>"></textarea></td>
                                             <th scope="row"></th>
                                             <td></td>

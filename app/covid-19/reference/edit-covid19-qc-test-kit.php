@@ -62,7 +62,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                     <div class="col-lg-7">
                                         <input type="text" value="<?= _escapeRequestValue($resultInfo['testkit_name']); ?>"
                                             class=" form-control isRequired" id="testKitName" name="testKitName"
-                                            placeholder="<?php echo _translate('Test Kit Name'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Test Kit Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter Test Kit name'); ?>"
                                             onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , <?= _jsAttributeEscape("testkit_id##" . $id); ?>, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>"
                                             , null)' readonly />
@@ -76,7 +76,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="testKitStatus" name="testKitStatus"
-                                            placeholder="<?php echo _translate('Status'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Status'); ?>"
                                             title="<?php echo _htmlTranslate('Select Status'); ?>">
                                             <option value="">-- Select --</option>
                                             <option value="active" <?php echo (isset($resultInfo['status']) && $resultInfo['status'] == 'active') ? "selected='selected'" : ""; ?>>
@@ -111,7 +111,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                             <input type="text" value="<?= _escapeRequestValue($subResult['label'][$key]); ?>"
                                                 name=" qcTestLable[]" id="qcTestLable<?php echo ($key + 1); ?>"
                                                 class="form-control isRequired"
-                                                placeholder='<?php echo _translate("QC Test Label"); ?>'
+                                                placeholder='<?php echo _htmlTranslate("QC Test Label"); ?>'
                                                 title='<?php echo _htmlTranslate("Enter QC test label"); ?>'
                                                 onblur="checkLabelName(this);" />
                                         </td>
@@ -135,7 +135,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
                                     <td>
                                         <input type="text" name=" qcTestLable[]" id="qcTestLable1"
                                             class="form-control isRequired"
-                                            placeholder='<?php echo _translate("QC Test Label"); ?>'
+                                            placeholder='<?php echo _htmlTranslate("QC Test Label"); ?>'
                                             title='<?php echo _htmlTranslate("Enter QC test label"); ?>'
                                             onblur="checkLabelName(this);" />
                                     </td>

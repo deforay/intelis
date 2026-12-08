@@ -127,7 +127,7 @@ $rch = '';
                                                             <input type="hidden" class="<?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" />
                                                        <?php } else { ?>
                                                             <label for="sampleCode">Sample ID <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" onchange="checkSampleNameValidation('form_cd4','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("cd4_id##" . $cd4QueryInfo["cd4_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                            <input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="<?= _htmlTranslate("Enter Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo[$sampleCode]); ?>" style="width:100%;" readonly="readonly" onchange="checkSampleNameValidation('form_cd4','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("cd4_id##" . $cd4QueryInfo["cd4_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                                             <input type="hidden" name="sampleCodeCol" value="<?= _escapeRequestValue($cd4QueryInfo['sample_code']); ?>" />
                                                        <?php } ?>
                                                   </div>
@@ -179,7 +179,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="">
                                                   <label for="facilityCode">Faility Code </label>
-                                                  <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Clinic/Health Center Code" title="<?= _htmlTranslate("Enter clinic/health center code"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>">
+                                                  <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _htmlTranslate("Clinic/Health Center Code"); ?>" title="<?= _htmlTranslate("Enter clinic/health center code"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_code']); ?>">
                                              </div>
                                         </div>
                                    </div>
@@ -195,7 +195,7 @@ $rch = '';
                                         <!--<div class="col-xs-3 col-md-3">
                                                   <div class="">
                                                        <label for="facilityCode">Affiliated District Hospital </label>
-                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="Affiliated District Hospital" title="<?= _htmlTranslate("Enter the affiliated district hospital"); ?>">
+                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _htmlTranslate("Affiliated District Hospital"); ?>" title="<?= _htmlTranslate("Enter the affiliated district hospital"); ?>">
                                                   </div>
                                              </div>-->
                                         <div class="col-xs-3 col-md-3">
@@ -238,7 +238,7 @@ $rch = '';
                          <div class="box box-primary">
                               <div class="box-header with-border">
                                    <h3 class="box-title">Patient Information</h3>&nbsp;&nbsp;&nbsp;
-                                   <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="Enter ART Number or Patient Name" title="Enter art number or patient name" />&nbsp;&nbsp;
+                                   <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("ART number or patient name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
                                    <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                               </div>
                               <div class="box-body">
@@ -256,26 +256,26 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="artNo">Unique ART No. <span class="mandatory">*</span></label>
-                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="Enter ART Number" title="Enter art number" onchange="checkPatientDetails('form_cd4','patient_art_no',this,null)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
+                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="checkPatientDetails('form_cd4','patient_art_no',this,null)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
                                                   <span class="artNoGroup" id="artNoGroup"></span>
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="dob">Date of Birth <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
-                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" placeholder="Enter DOB" title="Enter dob" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
+                                                  <input type="text" name="dob" id="dob" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" placeholder="<?= _htmlTranslate("Enter DOB"); ?>" title="Enter dob" onchange="getAge();checkARTInitiationDate();" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['patient_dob']); ?>" />
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="ageInYears">If DOB unknown, Age in Year(s) </label>
-                                                  <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="Age in Year(s)" title="Enter age in years" value="<?= _escapeRequestValue($cd4QueryInfo['patient_age_in_years']); ?>" />
+                                                  <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Year(s)"); ?>" title="Enter age in years" value="<?= _escapeRequestValue($cd4QueryInfo['patient_age_in_years']); ?>" />
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="ageInMonths">If Age
-                                                       < 1, Age in Month(s) </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="Age in Month(s)" title="Enter age in months" />
+                                                       < 1, Age in Month(s) </label> <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _htmlTranslate("Age in Month(s)"); ?>" title="Enter age in months" />
                                              </div>
                                         </div>
                                    </div>
@@ -283,7 +283,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="patientFirstName">Patient Name / Code </label>
-                                                  <input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="Enter Patient Name" title="Enter patient name" value="<?= _escapeRequestValue($cd4QueryInfo['patient_first_name']); ?>" />
+                                                  <input type="text" name="patientFirstName" id="patientFirstName" class="form-control" placeholder="<?= _htmlTranslate("Enter Patient Name"); ?>" title="Enter patient name" value="<?= _escapeRequestValue($cd4QueryInfo['patient_first_name']); ?>" />
                                              </div>
                                         </div>
                                         <div class="col-xs-3 col-md-3">
@@ -303,7 +303,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="patientPhoneNumber">Phone Number</label>
-                                                  <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="Enter Phone Number" title="Enter phone number" value="<?= _escapeRequestValue($cd4QueryInfo['patient_mobile_number']); ?>" />
+                                                  <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" maxlength="15" placeholder="<?= _htmlTranslate("Enter Phone Number"); ?>" title="Enter phone number" value="<?= _escapeRequestValue($cd4QueryInfo['patient_mobile_number']); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -341,7 +341,7 @@ $rch = '';
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="">Date of Sample Collection <span class="mandatory">*</span></label>
-                                                       <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" title="<?= _htmlTranslate("Select sample collection date"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);">
+                                                       <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" title="<?= _htmlTranslate("Select sample collection date"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['sample_collection_date']); ?>" onchange="checkCollectionDate(this.value);">
                                                        <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                                   </div>
                                              </div>
@@ -406,7 +406,7 @@ $rch = '';
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="">Date of Treatment Initiation</label>
-                                                            <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="Date of Treatment Initiation" title="Date of treatment initiation" style="width:100%;" value="<?= _escapeRequestValue($cd4QueryInfo['treatment_initiated_date']); ?>" onchange="checkARTInitiationDate();">
+                                                            <input type="text" class="form-control date" name="dateOfArtInitiation" id="dateOfArtInitiation" placeholder="<?= _htmlTranslate("Date of Treatment Initiation"); ?>" title="Date of treatment initiation" style="width:100%;" value="<?= _escapeRequestValue($cd4QueryInfo['treatment_initiated_date']); ?>" onchange="checkARTInitiationDate();">
                                                        </div>
                                                   </div>
                                                   <div class="col-xs-3 col-md-3">
@@ -431,13 +431,13 @@ $rch = '';
                                                                       <!-- <option value="other">Other</option> -->
                                                                  <?php } ?>
                                                             </select>
-                                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="ART Regimen" title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
+                                                            <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
                                                        </div>
                                                   </div>
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="">Date of Initiation of Current Regimen<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
-                                                            <input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="Current Regimen Initiated On" title="<?= _htmlTranslate("Enter current regimen initiated on"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['date_of_initiation_of_current_regimen']); ?>">
+                                                            <input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="<?= _htmlTranslate("Current Regimen Initiated On"); ?>" title="<?= _htmlTranslate("Enter current regimen initiated on"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['date_of_initiation_of_current_regimen']); ?>">
                                                        </div>
                                                   </div>
 
@@ -486,21 +486,21 @@ $rch = '';
                                                        <div class="col-md-4">
                                                             <label class="col-lg-5 control-label">Last CD4 date</label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control date viralTestData" id="baselineInitiationLastCd4Date" name="baselineInitiationLastCd4Date" placeholder="Select Last CD4 Date" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
+                                                                 <input type="text" class="form-control date viralTestData" id="baselineInitiationLastCd4Date" name="baselineInitiationLastCd4Date" placeholder="<?= _htmlTranslate("Last CD4 date"); ?>" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="baselineInitiationLastCd4Result" class="col-lg-5 control-label"> Absolute value & Percentage :</label>
                                                             <div class="col-lg-7">
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData input-sm" id="baselineInitiationLastCd4Result" name="baselineInitiationLastCd4Result" placeholder="Enter CD4 Result" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData input-sm" id="baselineInitiationLastCd4ResultPercentage" name="baselineInitiationLastCd4ResultPercentage" placeholder="CD4 Result %" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData input-sm" id="baselineInitiationLastCd4Result" name="baselineInitiationLastCd4Result" placeholder="<?= _htmlTranslate("Enter CD4 Result"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData input-sm" id="baselineInitiationLastCd4ResultPercentage" name="baselineInitiationLastCd4ResultPercentage" placeholder="<?= _htmlTranslate("CD4 result (%)"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="baselineInitiationLastCd4Result" class="col-lg-5 control-label">CrAg Result</label>
                                                             <div class="col-lg-7">
                                                                  <div class="col-lg-7">
-                                                                      <select class="form-control viralTestData" id="baselineInitiationLastCrAgResult" name="baselineInitiationLastCrAgResult" placeholder="CrAg Test Results" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
+                                                                      <select class="form-control viralTestData" id="baselineInitiationLastCrAgResult" name="baselineInitiationLastCrAgResult" placeholder="<?= _htmlTranslate("CrAg test result"); ?>" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
                                                                            <option value="">--Select--</option>
                                                                            <option <?= ($cragResult == 'positive') ? 'selected="selected"' : ''; ?> value="positive">Positive</option>
                                                                            <option <?= ($cragResult == 'negative') ? 'selected="selected"' : ''; ?> value="negative">Negative</option>
@@ -542,21 +542,21 @@ $rch = '';
                                                        <div class="col-md-4">
                                                             <label class="col-lg-5 control-label">Last CD4 date</label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control date viralTestData" id="assessmentAHDLastCd4Date" name="assessmentAHDLastCd4Date" placeholder="Select Last CD4 Date" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
+                                                                 <input type="text" class="form-control date viralTestData" id="assessmentAHDLastCd4Date" name="assessmentAHDLastCd4Date" placeholder="<?= _htmlTranslate("Last CD4 date"); ?>" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="assessmentAHDLastCd4Result" class="col-lg-5 control-label">Absolute value & Percentage</label>
                                                             <div class="col-lg-7">
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="assessmentAHDLastCd4Result" name="assessmentAHDLastCd4Result" placeholder="CD4 Result" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="assessmentAHDLastCd4ResultPercentage" name="assessmentAHDLastCd4ResultPercentage" placeholder="CD4 Result %" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="assessmentAHDLastCd4Result" name="assessmentAHDLastCd4Result" placeholder="<?= _htmlTranslate("CD4 Result"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="assessmentAHDLastCd4ResultPercentage" name="assessmentAHDLastCd4ResultPercentage" placeholder="<?= _htmlTranslate("CD4 result (%)"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="assessmentAHDLastCd4Result" class="col-lg-5 control-label">CrAg Result</label>
                                                             <div class="col-lg-7">
                                                                  <div class="col-lg-7">
-                                                                      <select class="form-control viralTestData" id="assessmentAHDLastCrAgResult" name="assessmentAHDLastCrAgResult" placeholder="CrAg Test Results" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
+                                                                      <select class="form-control viralTestData" id="assessmentAHDLastCrAgResult" name="assessmentAHDLastCrAgResult" placeholder="<?= _htmlTranslate("CrAg test result"); ?>" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
                                                                            <option value="">--Select--</option>
                                                                            <option <?= ($cragResult == 'positive') ? 'selected="selected"' : ''; ?> value="positive">Positive</option>
                                                                            <option <?= ($cragResult == 'negative') ? 'selected="selected"' : ''; ?> value="negative">Negative</option>
@@ -598,21 +598,21 @@ $rch = '';
                                                        <div class="col-md-6">
                                                             <label class="col-lg-5 control-label">Last CD4 date</label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control date viralTestData" id="treatmentCoinfectionLastCd4Date" name="treatmentCoinfectionLastCd4Date" placeholder="Select Last CD4 Date" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
+                                                                 <input type="text" class="form-control date viralTestData" id="treatmentCoinfectionLastCd4Date" name="treatmentCoinfectionLastCd4Date" placeholder="<?= _htmlTranslate("Last CD4 date"); ?>" title="<?= _htmlTranslate("Select the last CD4 date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4Date); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-6">
                                                             <label for="treatmentCoinfectionLastCd4Result" class="col-lg-5 control-label">Absolute value & Percentage</label>
                                                             <div class="col-lg-7">
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="treatmentCoinfectionLastCd4Result" name="treatmentCoinfectionLastCd4Result" placeholder="CD4 Result" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
-                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="treatmentCoinfectionLastCd4ResultPercentage" name="treatmentCoinfectionLastCd4ResultPercentage" placeholder="CD4 Result %" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="treatmentCoinfectionLastCd4Result" name="treatmentCoinfectionLastCd4Result" placeholder="<?= _htmlTranslate("CD4 Result"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4Value); ?>" />(cells/ml)</div>
+                                                                 <div class="col-xs-6"><input type="text" class="form-control forceNumeric viralTestData" id="treatmentCoinfectionLastCd4ResultPercentage" name="treatmentCoinfectionLastCd4ResultPercentage" placeholder="<?= _htmlTranslate("CD4 result (%)"); ?>" title="<?= _htmlTranslate("Enter CD4 Result"); ?>" value="<?= _escapeRequestValue($cd4ValuePercentage); ?>" /></div>
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="assessmentAHDLastCd4Result" class="col-lg-5 control-label">CrAg Result</label>
                                                             <div class="col-lg-7">
                                                                  <div class="col-lg-7">
-                                                                      <select class="form-control viralTestData" id="treatmentCoinfectionLastCrAgResult" name="treatmentCoinfectionLastCrAgResult" placeholder="CrAg Test Results" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
+                                                                      <select class="form-control viralTestData" id="treatmentCoinfectionLastCrAgResult" name="treatmentCoinfectionLastCrAgResult" placeholder="<?= _htmlTranslate("CrAg test result"); ?>" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
                                                                            <option value="">--Select--</option>
                                                                            <option <?= ($cragResult == 'positive') ? 'selected="selected"' : ''; ?> value="positive">Positive</option>
                                                                            <option <?= ($cragResult == 'negative') ? 'selected="selected"' : ''; ?> value="negative">Negative</option>
@@ -643,19 +643,19 @@ $rch = '';
                                                        <div class="col-md-4">
                                                             <label for="reqClinician" class="col-lg-5 control-label">Requesting Clinician <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinician" name="reqClinician" placeholder="Requesting Clinician Name" title="<?= _htmlTranslate("Enter request clinician"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['request_clinician_name']); ?>" />
+                                                                 <input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requesting Clinician Name"); ?>" title="<?= _htmlTranslate("Enter request clinician"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['request_clinician_name']); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="reqClinicianPhoneNumber" class="col-lg-5 control-label">Phone Contact <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="Phone Number" title="<?= _htmlTranslate("Enter request clinician phone number"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['request_clinician_phone_number']); ?>" />
+                                                                 <input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Enter request clinician phone number"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['request_clinician_phone_number']); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label class="col-lg-5 control-label" for="requestDate">Date Requested <?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="requestDate" name="requestDate" placeholder="Request Date" title="<?= _htmlTranslate("Select request date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['test_requested_on']); ?>" />
+                                                                 <input type="text" class="form-control date <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="requestDate" name="requestDate" placeholder="<?= _htmlTranslate("Request Date"); ?>" title="<?= _htmlTranslate("Select request date"); ?>" value="<?= DateUtility::humanReadableDateFormat($cd4QueryInfo['test_requested_on']); ?>" />
                                                             </div>
                                                        </div>
                                                   </div>
@@ -663,19 +663,19 @@ $rch = '';
                                                        <div class="col-md-4">
                                                             <label for="cd4FocalPerson" class="col-lg-5 control-label">CD4 Focal Person at Transport Transit site (DH):<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="cd4FocalPerson" name="cd4FocalPerson" placeholder="CD4 Focal Name" title="<?= _htmlTranslate("Enter the CD4 focal person's name"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_focal_person']); ?>" />
+                                                                 <input type="text" class="form-control <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="cd4FocalPerson" name="cd4FocalPerson" placeholder="<?= _htmlTranslate("CD4 focal person's name"); ?>" title="<?= _htmlTranslate("Enter the CD4 focal person's name"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_focal_person']); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label for="cd4FocalPersonPhoneNumber" class="col-lg-5 control-label"> Phone Contact<?php echo ($general->isSTSInstance()) ? "<span class='mandatory'>*</span>" : ''; ?></label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="cd4FocalPersonPhoneNumber" name="cd4FocalPersonPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="Phone Number" title="<?= _htmlTranslate("Enter phone number"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_focal_person_phone_number']); ?>" />
+                                                                 <input type="text" class="form-control phone-number <?php echo ($general->isSTSInstance()) ? "isRequired" : ''; ?>" id="cd4FocalPersonPhoneNumber" name="cd4FocalPersonPhoneNumber" maxlength="<?= $maxPhoneLength; ?>" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Enter phone number"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_focal_person_phone_number']); ?>" />
                                                             </div>
                                                        </div>
                                                        <div class="col-md-4">
                                                             <label class="col-lg-5 control-label" for="emailHf">Email for HF Lab results</label>
                                                             <div class="col-lg-7">
-                                                                 <input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="Email for HF" title="<?= _htmlTranslate("Enter email for hf"); ?>" value="<?= _escapeRequestValue($facilityEmails); ?>" />
+                                                                 <input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="<?= _htmlTranslate("Email for HF"); ?>" title="<?= _htmlTranslate("Enter email for hf"); ?>" value="<?= _escapeRequestValue($facilityEmails); ?>" />
                                                             </div>
                                                        </div>
                                                   </div>
@@ -702,7 +702,7 @@ $rch = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label" for="sampleReceivedDate">Date Sample Received at Testing Lab </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="Sample Received Date" title="<?= _htmlTranslate("Select sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($cd4QueryInfo['sample_received_at_lab_datetime']); ?>" />
+                                                                      <input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Sample Received Date"); ?>" title="<?= _htmlTranslate("Select sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($cd4QueryInfo['sample_received_at_lab_datetime']); ?>" />
                                                                  </div>
                                                             </div>
                                                        </div>
@@ -710,7 +710,7 @@ $rch = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label" for="sampleTestingDateAtLab">Sample Testing Date </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="Sample Testing Date" title="<?= _htmlTranslate("Select sample testing date"); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" value="<?= _escapeRequestValue($cd4QueryInfo['sample_tested_datetime']); ?>" />
+                                                                      <input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Sample Testing Date"); ?>" title="<?= _htmlTranslate("Select sample testing date"); ?>" <?php echo $labFieldDisabled; ?> onchange="checkSampleTestingDate();" value="<?= _escapeRequestValue($cd4QueryInfo['sample_tested_datetime']); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
@@ -753,14 +753,14 @@ $rch = '';
                                                                                 <option value="other">Other (Please Specify) </option>
                                                                            <?php } ?>
                                                                       </select>
-                                                                      <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
+                                                                      <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="<?= _htmlTranslate("Rejection Reason"); ?>" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
                                                                  </div>
                                                             </div>
 
                                                             <div class="col-md-6 rejectionReason" style="display:none;">
                                                                  <label class="col-lg-5 control-label labels" for="rejectionDate">Rejection Date </label>
                                                                  <div class="col-lg-7">
-                                                                      <input value="<?php echo DateUtility::humanReadableDateFormat($cd4QueryInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select Rejection Date" title="<?= _htmlTranslate("Select rejection date"); ?>" />
+                                                                      <input value="<?php echo DateUtility::humanReadableDateFormat($cd4QueryInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" title="<?= _htmlTranslate("Select rejection date"); ?>" />
                                                                  </div>
                                                             </div>
                                                        </div>
@@ -768,13 +768,13 @@ $rch = '';
                                                             <div class="col-md-6 cd4Result">
                                                                  <label class="col-lg-5 control-label" for="cd4Result">Sample Results (CD4 count -Absolute value): </label>
                                                                  <div class="col-lg-7 resultInputContainer">
-                                                                      <input value="<?= _escapeRequestValue($cd4QueryInfo['cd4_result']); ?>" class="form-control" id="cd4Result" name="cd4Result" placeholder="CD4 Result" title="<?= _htmlTranslate("Enter the CD4 result"); ?>" style="width:100%;" onchange="getCrAgResults(this.value);" />
+                                                                      <input value="<?= _escapeRequestValue($cd4QueryInfo['cd4_result']); ?>" class="form-control" id="cd4Result" name="cd4Result" placeholder="<?= _htmlTranslate("CD4 Result"); ?>" title="<?= _htmlTranslate("Enter the CD4 result"); ?>" style="width:100%;" onchange="getCrAgResults(this.value);" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6 cd4Result">
                                                                  <label class="col-lg-5 control-label" for="cd4ResultPercentage">Sample Results (Percentage) :</label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_result_percentage']); ?>" class="form-control" id="cd4ResultPercentage" name="cd4ResultPercentage" placeholder="CD4 Result Value percentage" title="<?= _htmlTranslate("Enter the CD4 result as a percentage"); ?>" style="width:100%;" />
+                                                                      <input type="text" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_result_percentage']); ?>" class="form-control" id="cd4ResultPercentage" name="cd4ResultPercentage" placeholder="<?= _htmlTranslate("CD4 result (%)"); ?>" title="<?= _htmlTranslate("Enter the CD4 result as a percentage"); ?>" style="width:100%;" />
                                                                  </div>
                                                             </div>
                                                        </div>
@@ -782,7 +782,7 @@ $rch = '';
                                                             <div class="col-md-6 cd4Result">
                                                                  <label class="col-lg-5 control-label" for="crAgResults">CrAg test Result (If CD4 Count <= 200)</label>
                                                                            <div class="col-lg-7">
-                                                                                <select class="form-control" id="crAgResults" name="crAgResults" placeholder="CrAg Test Results" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
+                                                                                <select class="form-control" id="crAgResults" name="crAgResults" placeholder="<?= _htmlTranslate("CrAg test result"); ?>" title="<?= _htmlTranslate("Select the CrAg test result"); ?>" style="width:100%;">
                                                                                      <option value="">--Select--</option>
                                                                                      <option value="positive" <?php echo ($cd4QueryInfo['crag_test_results'] == "positive") ? 'selected="selected"' : ''; ?>>Positive</option>
                                                                                      <option value="negative" <?php echo ($cd4QueryInfo['crag_test_results'] == "negative") ? 'selected="selected"' : ''; ?>>Negative</option>
@@ -796,7 +796,7 @@ $rch = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label" for="approvedOnDateTime">Approved On </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="Approved on" title="<?= _htmlTranslate("Enter the approval date"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['result_approved_datetime']); ?>" />
+                                                                      <input type="text" name="approvedOnDateTime" id="approvedOnDateTime" class="dateTime form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" value="<?= _escapeRequestValue($cd4QueryInfo['result_approved_datetime']); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
@@ -815,13 +815,13 @@ $rch = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label" for="resultDispatchedOn">Date Results Dispatched </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="Result Dispatched Date" title="<?= _htmlTranslate("Select result dispatched date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($cd4QueryInfo['result_dispatched_datetime']); ?>" />
+                                                                      <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _htmlTranslate("Result Dispatched Date"); ?>" title="<?= _htmlTranslate("Select result dispatched date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($cd4QueryInfo['result_dispatched_datetime']); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label" for="labComments">Lab Tech. Comments </label>
                                                                  <div class="col-lg-7">
-                                                                      <textarea class="form-control" name="labComments" id="labComments" placeholder="Lab comments" <?php echo $labFieldDisabled; ?>><?php echo trim((string) $cd4QueryInfo['lab_tech_comments']); ?></textarea>
+                                                                      <textarea class="form-control" name="labComments" id="labComments" placeholder="<?= _htmlTranslate("Lab comments"); ?>" <?php echo $labFieldDisabled; ?>><?php echo trim((string) $cd4QueryInfo['lab_tech_comments']); ?></textarea>
                                                                  </div>
                                                             </div>
                                                        </div>

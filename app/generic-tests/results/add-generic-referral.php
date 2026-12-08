@@ -190,7 +190,7 @@ if ($general->treatAsLIS()) {
                                 <?php echo _translate("Reason for Referral"); ?> <span
                                     class="mandatory">*</span></label>
                             <textarea type="text" class="form-control isRequired" id="referralReason"
-                                name="referralReason" placeholder="Enter referral reason"
+                                name="referralReason" placeholder="<?= _htmlTranslate("Referral reason"); ?>"
                                 title="<?= _htmlTranslate("Enter the referral reason"); ?>"></textarea>
                         </div>
                     </div>

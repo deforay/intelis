@@ -155,7 +155,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              </label>
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
-                                                       placeholder="<?php echo _translate('Email'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Email'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter email'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['email']); ?>"
                                                        onblur="checkNameValidation('user_details','email',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
@@ -171,7 +171,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control phone-number" id="phoneNo"
                                                        name="phoneNo"
-                                                       placeholder="<?php echo _translate('Phone Number'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Phone Number'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter phone number'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['phone_number']); ?>" />
                                              </div>
@@ -254,7 +254,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <div class="input-group">
                                                        <input type="text" value="<?= _escapeRequestValue($userInfo['api_token']); ?>"
                                                             class="form-control" id="authToken" name="authToken"
-                                                            placeholder="<?php echo _translate('Auth Token'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Auth Token'); ?>"
                                                             title="<?= _htmlTranslate('Generate the auth token'); ?>"
                                                             readonly style="; background-color: #fff;">
                                                        <span class="input-group-btn">
@@ -280,7 +280,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="col-lg-7">
                                                   <input type="text" value="<?= _escapeRequestValue($interfaceUsers); ?>" class="form-control"
                                                        id="interfaceUserName" name="interfaceUserName"
-                                                       placeholder="<?= _translate('Interface User Name'); ?>"
+                                                       placeholder="<?= _htmlTranslate('Interface User Name'); ?>"
                                                        title="<?= _htmlTranslate('Enter interface user name'); ?>" />
                                              </div>
                                         </div>
@@ -365,7 +365,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
-                                                       placeholder="<?php echo _translate('Login ID'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Login ID'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter Login ID'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['login_id']); ?>"
                                                        onblur="checkNameValidation('user_details','login_id',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>',null)" />
@@ -392,7 +392,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <div class="input-group">
                                                        <input type="password" class="form-control ppwd" id="password"
                                                             name="password"
-                                                            placeholder="<?php echo _translate('Password'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Password'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter the password'); ?>" />
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
@@ -417,7 +417,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="col-lg-7">
                                                   <input type="password" class="form-control cpwd confirmPassword"
                                                        id="confirmPassword" name="password"
-                                                       placeholder="<?php echo _translate('Confirm Password'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>"
                                                        title="" />
                                              </div>
                                         </div>

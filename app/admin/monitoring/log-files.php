@@ -540,7 +540,7 @@ require_once APPLICATION_PATH . '/header.php';
 										<td><strong><?php echo _translate("Date"); ?>&nbsp;:</strong></td>
 										<td>
 											<input type="text" id="userDate" name="userDate" class="form-control date"
-												placeholder="<?php echo _translate('Select Date'); ?>" readonly
+												placeholder="<?php echo _htmlTranslate('Select Date'); ?>" readonly
 												value="<?= DateUtility::humanReadableDateFormat($initialLogDate); ?>"
 												style="width:220px;background:#fff;" />
 										</td>
@@ -615,7 +615,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="jump-to-line">
 									<div class="input-group">
 										<input type="number" id="jumpToLineInput" class="form-control"
-											placeholder="<?php echo _translate("Line #"); ?>" min="1"
+											placeholder="<?php echo _htmlTranslate("Line #"); ?>" min="1"
 											aria-label="<?php echo _translate("Jump to line number"); ?>">
 										<span class="input-group-btn">
 											<button id="jumpToLineButton" class="btn btn-default" type="button"

@@ -76,7 +76,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("Sample Test Date Range"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:20% !important;">
-                            <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _translate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
+                            <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
                           </td>
                           <th scope="row" style="width:8%"><strong>
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:
@@ -204,7 +204,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("Sample Test Date Range"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:20% !important;">
-                            <input type="text" id="femaleSampleTestDate" name="femaleSampleTestDate" class="form-control daterange" placeholder="<?php echo _translate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
+                            <input type="text" id="femaleSampleTestDate" name="femaleSampleTestDate" class="form-control daterange" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
                           </td>
                           <th scope="row" style="width:8%"><strong>
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:

@@ -72,7 +72,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control isRequired" id="userName" data-clean="single-line"
                                                        name="userName"
-                                                       placeholder="<?php echo _translate('Full Name'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
                                                        onblur='checkNameValidation("user_details","user_name",this,null,"<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>",null)' />
                                              </div>
@@ -85,7 +85,7 @@ if ($general->isSTSInstance()) {
                                              </label>
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
-                                                       placeholder="<?php echo _translate('Email'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Email'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter email'); ?>"
                                                        onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email address is already in use. Enter a different email address."); ?>",null)' />
                                              </div>
@@ -101,7 +101,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control phone-number" id="phoneNo"
                                                        name="phoneNo"
-                                                       placeholder="<?php echo _translate('Phone Number'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Phone Number'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter phone number'); ?>" />
                                              </div>
                                         </div>
@@ -171,7 +171,7 @@ if ($general->isSTSInstance()) {
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-9">
                                                   <input type="text" class="form-control" id="authToken"
-                                                       name="authToken" placeholder="<?= _translate('Auth Token'); ?>"
+                                                       name="authToken" placeholder="<?= _htmlTranslate('Auth Token'); ?>"
                                                        title="<?= _htmlTranslate('Generate the auth token'); ?>"
                                                        readonly>
                                                   <a style="display:block; margin-top:1em; width:30%;"
@@ -189,7 +189,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control" id="interfaceUserName"
                                                        name="interfaceUserName"
-                                                       placeholder="<?= _translate('Interface User Name'); ?>"
+                                                       placeholder="<?= _htmlTranslate('Interface User Name'); ?>"
                                                        title="<?= _htmlTranslate('Enter interface user name'); ?>" />
                                              </div>
                                         </div>
@@ -254,7 +254,7 @@ if ($general->isSTSInstance()) {
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
-                                                       placeholder="<?php echo _translate('Login ID'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Login ID'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter login id'); ?>"
                                                        onblur='checkNameValidation("user_details","login_id",this,null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
                                                   <small class="form-text text-muted">
@@ -275,7 +275,7 @@ if ($general->isSTSInstance()) {
                                                   <div class="input-group">
                                                        <input type="password" class="form-control ppwd isRequired"
                                                             id="password" name="password"
-                                                            placeholder="<?php echo _translate('Password'); ?>"
+                                                            placeholder="<?php echo _htmlTranslate('Password'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter the password'); ?>" />
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
@@ -302,7 +302,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="password"
                                                        class="form-control cpwd isRequired confirmPassword"
                                                        id="confirmPassword" name="password"
-                                                       placeholder="<?php echo _translate('Confirm Password'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Confirm Password'); ?>"
                                                        title="" />
                                              </div>
                                         </div>

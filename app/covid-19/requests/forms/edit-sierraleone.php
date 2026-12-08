@@ -113,7 +113,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td>
                                                 <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                    placeholder="Sample ID"
+                                                    placeholder="<?= _htmlTranslate("Sample ID"); ?>"
                                                     title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
@@ -146,7 +146,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <input type="text"
                                                 value="<?= _escapeRequestValue($covid19Info['source_of_alert_other']); ?>"
                                                 class="form-control" name="alertPoeOthers" id="alertPoeOthers"
-                                                placeholder="Source of Alert / POE Others"
+                                                placeholder="<?= _htmlTranslate("Source of Alert / POE Others"); ?>"
                                                 title="<?= _htmlTranslate("Select source of Alert / POE"); ?>" style="width:100%;">
                                         </td>
                                     </tr>
@@ -208,7 +208,7 @@ $patientProvince = $patientProvinceInfo[0];
                                 <div class="box-header with-border">
                                     <h3 class="box-title">Patient Information</h3>&nbsp;&nbsp;&nbsp;
                                     <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class=""
-                                        placeholder="Enter Case ID or Patient Name"
+                                        placeholder="<?= _htmlTranslate("Enter Case ID or Patient Name"); ?>"
                                         title="Enter art number or patient name" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm" onclick="showPatientList();"><em
@@ -224,7 +224,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control patientId" id="patientId"
-                                                name="patientId" placeholder="Identification" title="<?= _htmlTranslate("Enter ID"); ?>"
+                                                name="patientId" placeholder="<?= _htmlTranslate("Identification"); ?>" title="<?= _htmlTranslate("Enter ID"); ?>"
                                                 style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label
@@ -232,7 +232,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important"><input type="text" class="form-control"
                                                 id="externalSampleCode" name="externalSampleCode"
-                                                placeholder="DHIS2 Case ID" title="<?= _htmlTranslate("Enter DHIS2 Case ID"); ?>"
+                                                placeholder="<?= _htmlTranslate("DHIS2 Case ID"); ?>" title="<?= _htmlTranslate("Enter DHIS2 Case ID"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['external_sample_code']); ?>" /></td>
                                     </tr>
@@ -241,7 +241,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 <span class="mandatory">*</span> </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control isRequired" id="firstName"
-                                                name="firstName" placeholder="First Name"
+                                                name="firstName" placeholder="<?= _htmlTranslate("First Name"); ?>"
                                                 title="<?= _htmlTranslate("Enter Case first name"); ?>" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                         </td>
@@ -249,7 +249,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             </label></th>
                                         <td style="width:35% !important">
                                             <input type="text" class="form-control " id="lastName" name="lastName"
-                                                placeholder="Last name" title="<?= _htmlTranslate("Enter Case last name"); ?>"
+                                                placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter Case last name"); ?>"
                                                 style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                         </td>
@@ -258,7 +258,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row"><label for="dob">Date of Birth </label></th>
                                         <td>
                                             <input type="text" class="form-control date" id="dob" name="dob"
-                                                placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
+                                                placeholder="<?= _htmlTranslate("Date of Birth"); ?>" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
                                                 style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
                                         </td>
@@ -266,7 +266,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td><input type="number" max="150" maxlength="3"
                                                 oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                                 class="form-control " id="patientAge" name="patientAge"
-                                                placeholder="Age (in years)" title="Age" style="width:100%;"
+                                                placeholder="<?= _htmlTranslate("Age (in years)"); ?>" title="Age" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_age']); ?>" /></td>
                                     </tr>
                                     <tr>
@@ -285,14 +285,14 @@ $patientProvince = $patientProvinceInfo[0];
                                         </td>
                                         <th scope="row">Phone number</th>
                                         <td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
-                                                name="patientPhoneNumber" placeholder="Phone Number"
+                                                name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Phone Number"); ?>"
                                                 title="Phone Number" style="width:100%;"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_phone_number']); ?>" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Case address</th>
                                         <td><textarea class="form-control " id="patientAddress" name="patientAddress"
-                                                placeholder="Address" title="Address" style="width:100%;"
+                                                placeholder="<?= _htmlTranslate("Address"); ?>" title="Address" style="width:100%;"
                                                 onchange=""><?php echo $covid19Info['patient_address']; ?></textarea>
                                         </td>
 
@@ -316,7 +316,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Chiefdom</th>
                                         <td><input class="form-control" id="patientZone"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_zone']); ?>" name="patientZone"
-                                                placeholder="Case Chiefdom" title="<?= _htmlTranslate("Enter the case chiefdom"); ?>"
+                                                placeholder="<?= _htmlTranslate("Case chiefdom"); ?>" title="<?= _htmlTranslate("Enter the case chiefdom"); ?>"
                                                 style="width:100%;"></td>
 
                                     </tr>
@@ -324,7 +324,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <th scope="row">Village</th>
                                         <td><input class="form-control"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_city']); ?>" id="patientCity"
-                                                name="patientCity" placeholder="Case Village"
+                                                name="patientCity" placeholder="<?= _htmlTranslate("Case village"); ?>"
                                                 title="<?= _htmlTranslate("Enter the case village"); ?>" style="width:100%;"></td>
                                         <th scope="row">Nationality</th>
                                         <td>
@@ -340,7 +340,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td><input class="form-control" id="patientPassportNumber"
                                                 name="patientPassportNumber"
                                                 value="<?= _escapeRequestValue($covid19Info['patient_passport_number']); ?>"
-                                                placeholder="Passport Number" title="<?= _htmlTranslate("Enter Passport Number"); ?>"
+                                                placeholder="<?= _htmlTranslate("Passport Number"); ?>" title="<?= _htmlTranslate("Enter Passport Number"); ?>"
                                                 style="width:100%;"></td>
                                         <th scope="row"><label for="vaccinationStatus">Vaccination Status </label></th>
                                         <td>
@@ -378,7 +378,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <input type="text" class="form-control vaccinationTypeOther"
                                                 name="vaccinationTypeOther" id="vaccinationTypeOther"
                                                 value="<?= _escapeRequestValue($covid19Info['vaccination_type_other']); ?>"
-                                                placeholder="Enter Type of Vaccination"
+                                                placeholder="<?= _htmlTranslate("Type of vaccination"); ?>"
                                                 title="<?= _htmlTranslate("Enter the type of vaccination"); ?>"
                                                 style="margin-top:4px;display:none;" />
                                     </tr>
@@ -429,7 +429,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td style="width:35% !important;">
                                             <input class="form-control isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
-                                                placeholder="Sample Collection Date"
+                                                placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
                                                 value="<?= _escapeRequestValue($covid19Info['sample_collection_date']); ?>"
                                                 onchange="checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
@@ -439,7 +439,7 @@ $patientProvince = $patientProvinceInfo[0];
                                         <td style="width:35% !important;">
                                             <input class="form-control dateTime isRequired" type="text"
                                                 name="sampleDispatchedDate" id="sampleDispatchedDate"
-                                                placeholder="Sample Dispatched On"
+                                                placeholder="<?= _htmlTranslate("Sample Dispatched On"); ?>"
                                                 value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['sample_dispatched_datetime'])); ?>" />
                                         </td>
                                     </tr>
@@ -491,7 +491,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td>
                                                 <input type="text" class="form-control" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Enter date"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                     onchange="" style="width:100%;" />
@@ -571,7 +571,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 </select>
                                                 <input type="text" class="form-control newRejectionReason"
                                                     name="newRejectionReason" id="newRejectionReason"
-                                                    placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
+                                                    placeholder="<?= _htmlTranslate("Rejection Reason"); ?>" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
                                                     style="width:100%;display:none;margin-top:2px;">
 
                                             </td>
@@ -594,7 +594,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['rejection_on']); ?>"
                                                     class="form-control date rejection-date" type="text"
                                                     name="rejectionDate" id="rejectionDate"
-                                                    placeholder="Select Rejection Date"
+                                                    placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>"
                                                     title="<?= _htmlTranslate("Select the Rejection Date"); ?>" /></td>
 
                                         </tr>
@@ -654,14 +654,14 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             id="testNameOther<?= ($indexKey + 1); ?>"
                                                                             class="form-control testNameOther<?= ($indexKey + 1); ?>"
                                                                             title="<?= _htmlTranslate("Enter the name of the Testkit (or) Test Method used"); ?>"
-                                                                            placeholder="Enter Test Method used"
+                                                                            placeholder="<?= _htmlTranslate("Enter Test Method used"); ?>"
                                                                             style="display: <?php echo $show; ?>;margin-top: 10px;" />
                                                                     </td>
                                                                     <td><input type="text"
                                                                             value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input date"
-                                                                            placeholder="Tested on"
+                                                                            placeholder="<?= _htmlTranslate("Tested on"); ?>"
                                                                             title="<?= sprintf(_htmlTranslate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td>
@@ -694,14 +694,14 @@ $patientProvince = $patientProvinceInfo[0];
                                                                             value="<?= _escapeRequestValue($rows['kit_lot_no']); ?>"
                                                                             name="lotNo[]" id="lotNo<?= ($indexKey + 1); ?>"
                                                                             class="form-control kit-fields<?= ($indexKey + 1); ?>"
-                                                                            placeholder="Kit lot no"
+                                                                            placeholder="<?= _htmlTranslate("Kit lot no"); ?>"
                                                                             title="<?= _htmlTranslate("Enter the kit lot no. for row 1"); ?>"
                                                                             style="<?php echo $display; ?>" /></td>
                                                                     <td class="kitlabels" style="display: none;"><input type="text"
                                                                             value="<?php echo DateUtility::humanReadableDateFormat($rows['kit_expiry_date']); ?>"
                                                                             name="expDate[]" id="expDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control expDate kit-fields<?= ($indexKey + 1); ?>"
-                                                                            placeholder="Expiry date"
+                                                                            placeholder="<?= _htmlTranslate("Expiry date"); ?>"
                                                                             title="<?= _htmlTranslate("Enter the expiry date for row 1"); ?>"
                                                                             style="<?php echo $display; ?>" /></td>
                                                                     <td><select
@@ -763,7 +763,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td><input type="text"
                                                     value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                     name="reviewedOn" id="reviewedOn"
-                                                    class="dateTime disabled-field form-control" placeholder="Reviewed on"
+                                                    class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>"
                                                     title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
                                         </tr>
                                         <tr>
@@ -778,7 +778,7 @@ $patientProvince = $patientProvinceInfo[0];
                                                 <span class="mandatory">*</span></th>
                                             <td class="change-reason" style="display: none;"><textarea
                                                     name="reasonForChanging" id="reasonForChanging" class="form-control"
-                                                    placeholder="Enter the reason for changing"
+                                                    placeholder="<?= _htmlTranslate("Enter the reason for changing"); ?>"
                                                     title="<?= _htmlTranslate("Enter the reason for changing"); ?>"></textarea></td>
                                         </tr>
                                         <tr>
@@ -808,7 +808,7 @@ $patientProvince = $patientProvinceInfo[0];
                                             <td><input type="text" <?php echo $disabled; ?>
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['authorized_on']); ?>"
                                                     name="authorizedOn" id="authorizedOn"
-                                                    class="disabled-field form-control date" placeholder="Authorized on"
+                                                    class="disabled-field form-control date" placeholder="<?= _htmlTranslate("Authorized on"); ?>"
                                                     title="<?= _htmlTranslate("Select the Authorized On"); ?>" /></td>
                                             <th scope="row"></th>
                                             <td></td>
@@ -1191,12 +1191,12 @@ $patientProvince = $patientProvinceInfo[0];
                     <option value="ELISA">ELISA</option>
                     <option value="other">Others</option>
                 </select>
-                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="<?= _jsTranslate("Test kit or test method used"); ?>" style="display: none;margin-top: 10px;" />
             </td>
-            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="<?= _jsTranslate("Enter the test date for row"); ?> ${testCounter}" /></td>
+            <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate("Tested on"); ?>" title="<?= _jsTranslate("Enter the test date for row"); ?> ${testCounter}" /></td>
             <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="<?= _jsTranslate("Select the testing platform for row"); ?> ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
-            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="Kit lot no" title="<?= _jsTranslate("Enter the kit lot number for row"); ?> ${testCounter}" style="display:none;"/></td>
-            <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="Expiry date" title="<?= _jsTranslate("Enter the expiry date for row"); ?> ${testCounter}" style="display:none;"/></td>
+            <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate("Kit lot no"); ?>" title="<?= _jsTranslate("Enter the kit lot number for row"); ?> ${testCounter}" style="display:none;"/></td>
+            <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate("Expiry date"); ?>" title="<?= _jsTranslate("Enter the expiry date for row"); ?> ${testCounter}" style="display:none;"/></td>
             <td>
                 <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="<?= _jsTranslate("Select the result"); ?>"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Select --')); ?></select>
             </td>

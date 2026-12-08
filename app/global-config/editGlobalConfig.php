@@ -384,14 +384,14 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 					<div class="config-search">
 						<em class="fa-solid fa-magnifying-glass" aria-hidden="true"></em>
 						<input type="search" name="configSearch" id="configSearch" class="form-control"
-							placeholder="<?php echo _translate('Search settings by keyword'); ?>"
+							placeholder="<?php echo _htmlTranslate('Search settings by keyword'); ?>"
 							aria-label="<?php echo _translate('Search settings'); ?>" autocomplete="off" />
 						<button type="button" class="btn btn-link config-clear-search"
 							id="clearConfigSearch"><?php echo _translate("Clear"); ?></button>
 					</div>
 					<div class="config-jump">
 						<select id="configSectionJump" class="form-control"
-							data-placeholder="<?php echo _translate("Jump to a section"); ?>">
+							data-placeholder="<?php echo _htmlTranslate("Jump to a section"); ?>">
 							<option value=""><?php echo _translate("Jump to a section"); ?></option>
 						</select>
 					</div>
@@ -507,7 +507,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control readPage select2 isRequired"
 														id="default_time_zone" name="default_time_zone"
-														placeholder="<?php echo _translate('Timezone'); ?>"
+														placeholder="<?php echo _htmlTranslate('Timezone'); ?>"
 														title="<?php echo _htmlTranslate('Select Timezone'); ?>">
 														<option value=""><?= _translate("-- Select --"); ?></option>
 														<?php
@@ -553,7 +553,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												</label>
 												<div class="col-lg-8">
 													<textarea class="form-control readPage" id="header" name="header"
-														placeholder="<?php echo _translate('Header'); ?>"
+														placeholder="<?php echo _htmlTranslate('Header'); ?>"
 														title="<?php echo _htmlTranslate('Enter header'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['header']; ?></textarea>
 												</div>
@@ -650,7 +650,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														value="<?= _escapeRequestValue($arr['training_mode_text']); ?>"
 														id="training_mode_text" name="training_mode_text"
 														class="form-control readPage"
-														placeholder="Enter the training mode text"
+														placeholder="<?= _htmlTranslate("Enter the training mode text"); ?>"
 														title="<?= _htmlTranslate("Enter the training mode text"); ?>" />
 												</div>
 											</div>
@@ -827,7 +827,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<input type="text" class="form-control readPage"
 														id="default_phone_prefix" name="default_phone_prefix"
-														placeholder="<?php echo _translate('e.g. +232, +91'); ?>"
+														placeholder="<?php echo _htmlTranslate('e.g. +232, +91'); ?>"
 														title="<?php echo _htmlTranslate('Enter manager email'); ?>"
 														value="<?= _escapeRequestValue($arr['default_phone_prefix']); ?>" />
 												</div>
@@ -842,7 +842,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text"
 														class="form-control forceNumeric readPage isNumeric"
 														id="min_phone_length" name="min_phone_length"
-														placeholder="<?php echo _translate('Min'); ?>"
+														placeholder="<?php echo _htmlTranslate('Min'); ?>"
 														title="<?php echo _htmlTranslate('Enter minimun length of phone number'); ?>"
 														value="<?php echo ($arr['min_phone_length'] == '') ? '' : $arr['min_phone_length']; ?>"
 														style="max-width:60px;" />
@@ -860,7 +860,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text"
 														class="form-control forceNumeric readPage isNumeric"
 														id="max_phone_length" name="max_phone_length"
-														placeholder="<?php echo _translate('Max'); ?>"
+														placeholder="<?php echo _htmlTranslate('Max'); ?>"
 														title="<?php echo _htmlTranslate('Enter maximum length of phone number'); ?>"
 														value="<?php echo ($arr['max_phone_length'] == '') ? '' : $arr['max_phone_length']; ?>"
 														style="max-width:60px;" />
@@ -893,7 +893,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input value="<?= _escapeRequestValue($arr['sample_expiry_after_days']); ?>"
 														type="text" id="sample_expiry_after_days"
 														name="sample_expiry_after_days"
-														placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
+														placeholder="<?php echo _htmlTranslate('Enter the sample expiry days'); ?>"
 														class="form-control forceNumeric readPage isRequired"
 														title="<?php echo _htmlTranslate('Enter the sample expiry days'); ?>"
 														onblur="validateLessThanDays('expiry_days_error',90,'<?= _jsTranslate("Expiry days cannot be less than 90 days"); ?>')">
@@ -912,7 +912,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input value="<?= _escapeRequestValue($arr['sample_lock_after_days']); ?>"
 														type="text" id="sample_lock_after_days"
 														name="sample_lock_after_days"
-														placeholder="<?php echo _translate('Enter the sample lock days'); ?>"
+														placeholder="<?php echo _htmlTranslate('Enter the sample lock days'); ?>"
 														class="form-control forceNumeric readPage isRequired"
 														title="<?php echo _htmlTranslate('Enter the sample lock days'); ?>"
 														onblur="validateLessThanDays('lock_days_error',7,'<?= _jsTranslate("Lock days cannot be less than 7 days"); ?>')">
@@ -1038,7 +1038,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																				type="text" class="form-control"
 																				name="reportFormat[header_margin][<?php echo ($n - 1); ?>]"
 																				id="headerMargin<?php echo $n; ?>"
-																				placeholder="<?php echo _translate('Top margin'); ?>"
+																				placeholder="<?php echo _htmlTranslate('Top margin'); ?>"
 																				title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
 																		</td>
 																		<td style="vertical-align:middle;text-align: center;">
@@ -1112,7 +1112,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																		<input type="text" class="readPage form-control"
 																			name="reportFormat[header_margin][]"
 																			id="headerMargin1"
-																			placeholder="<?php echo _translate('Top margin'); ?>"
+																			placeholder="<?php echo _htmlTranslate('Top margin'); ?>"
 																			title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
 																	</td>
 																	<td style="vertical-align:middle;text-align: center;">
@@ -1152,7 +1152,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																class="form-control readPage forceNumeric isNumeric isRequired"
 																id="viral_load_threshold_limit"
 																name="viral_load_threshold_limit"
-																placeholder="<?php echo _translate('Viral Load Threshold Limit'); ?>"
+																placeholder="<?php echo _htmlTranslate('Viral Load Threshold Limit'); ?>"
 																title="<?php echo _htmlTranslate('Enter VL threshold limit'); ?>"
 																value="<?= _escapeRequestValue($arr['viral_load_threshold_limit']); ?>" />
 															<span
@@ -1265,7 +1265,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<div class="col-lg-4">
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="vl_min_patient_id_length" name="vl_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['vl_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -1542,7 +1542,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<div class="col-lg-4">
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="eid_min_patient_id_length" name="eid_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['eid_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -1754,7 +1754,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="covid19_min_patient_id_length"
 															name="covid19_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['covid19_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -1944,7 +1944,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="hepatitis_min_patient_id_length"
 															name="hepatitis_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['hepatitis_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -2107,7 +2107,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<div class="col-lg-4">
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="tb_min_patient_id_length" name="tb_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['tb_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -2315,7 +2315,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<div class="col-lg-4">
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="cd4_min_patient_id_length" name="cd4_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['cd4_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -2484,7 +2484,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="generic_min_patient_id_length"
 															name="generic_min_patient_id_length"
-															placeholder="<?php echo _translate('Min'); ?>"
+															placeholder="<?php echo _htmlTranslate('Min'); ?>"
 															title="<?php echo _htmlTranslate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['generic_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
@@ -2529,7 +2529,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																value="<?= _escapeRequestValue($arr['generic_sample_expiry_after_days']); ?>"
 																type="text" id="generic_sample_expiry_after_days"
 																name="generic_sample_expiry_after_days"
-																placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
+																placeholder="<?php echo _htmlTranslate('Enter the sample expiry days'); ?>"
 																class="form-control readPage"
 																title="<?php echo _htmlTranslate('Enter the sample expiry days'); ?>">
 														</div>
@@ -2576,7 +2576,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-4">
 													<input type="text" class="form-control readPage" id="app_menu_name"
 														name="app_menu_name"
-														placeholder="<?php echo _translate('Name'); ?>"
+														placeholder="<?php echo _htmlTranslate('Name'); ?>"
 														title="<?php echo _htmlTranslate('Enter name'); ?>"
 														value="<?= _escapeRequestValue($arr['app_menu_name']); ?>" />
 												</div>
@@ -2654,7 +2654,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<textarea class="form-control readPage" id="h_vl_msg"
 														name="h_vl_msg"
-														placeholder="<?php echo _translate('High Viral Load message that will appear for results >= the VL threshold limit'); ?>"
+														placeholder="<?php echo _htmlTranslate('High Viral Load message that will appear for results >= the VL threshold limit'); ?>"
 														title="<?php echo _htmlTranslate('Enter high viral load message'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['h_vl_msg']; ?></textarea>
 												</div>
@@ -2669,7 +2669,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<textarea class="form-control readPage" id="l_vl_msg"
 														name="l_vl_msg"
-														placeholder="<?php echo _translate('Low Viral Load message that will appear for results lesser than the VL threshold limit'); ?>"
+														placeholder="<?php echo _htmlTranslate('Low Viral Load message that will appear for results lesser than the VL threshold limit'); ?>"
 														title="<?php echo _htmlTranslate('Enter low viral load message'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['l_vl_msg']; ?></textarea>
 												</div>
@@ -2751,8 +2751,8 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 			$(".hideFooter").css('display', 'none');
 		}
 		$('.search').multiSelect({
-			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _translate("Enter Field Name", true); ?>'>",
-			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _translate("Enter Field Name", true); ?>'>",
+			selectableHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
+			selectionHeader: "<input type='text' class='search-input form-control' autocomplete='off' placeholder='<?php echo _jsTranslate("Enter Field Name"); ?>'>",
 			afterInit: function (ms) {
 				var that = this,
 					$selectableSearch = that.$selectableUl.prev(),
@@ -3059,7 +3059,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 				formatType: barcodeVal
 			},
 				function (data) {
-					$('.contentDiv').html('<label for="contentFormat" class="col-lg-4 control-label"> <?= _translate("Zebra Label Format", true); ?> <span class="mandatory">*</span> </label><div class="col-lg-8"><textarea class="form-control isRequired" placeholder="Enter the Content for Zebra format" id="contentFormat" name="contentFormat" style="width:100%;min-height:80px;max-height:100px;">' + data + '</textarea></div>');
+					$('.contentDiv').html('<label for="contentFormat" class="col-lg-4 control-label"> <?= _translate("Zebra Label Format", true); ?> <span class="mandatory">*</span> </label><div class="col-lg-8"><textarea class="form-control isRequired" placeholder="<?= _jsTranslate("Content for the Zebra format"); ?>" id="contentFormat" name="contentFormat" style="width:100%;min-height:80px;max-height:100px;">' + data + '</textarea></div>');
 				});
 		} else if (barcodeVal == "dymo-labelwriter-450") {
 			$('.barcodeFormat').show();
@@ -3068,7 +3068,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 				formatType: barcodeVal
 			},
 				function (data) {
-					$('.contentDiv').html('<label for="contentFormat" class="col-lg-4 control-label"> <?= _translate("DYMO Label Format", true); ?> <span class="mandatory">*</span> </label><div class="col-lg-8"><textarea class="form-control isRequired" placeholder="Enter the Content for Dymo format" id="contentFormat" name="contentFormat" style="width:100%;min-height:80px;max-height:100px;">' + data + '</textarea></div>');
+					$('.contentDiv').html('<label for="contentFormat" class="col-lg-4 control-label"> <?= _translate("DYMO Label Format", true); ?> <span class="mandatory">*</span> </label><div class="col-lg-8"><textarea class="form-control isRequired" placeholder="<?= _jsTranslate("Content for the Dymo format"); ?>" id="contentFormat" name="contentFormat" style="width:100%;min-height:80px;max-height:100px;">' + data + '</textarea></div>');
 				});
 		} else {
 			$('.barcodeFormat').hide();
@@ -3395,7 +3395,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 			<input type="file" class="readPage form-control" name="reportFormat[report_template][]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _jsTranslate('Upload a PDF file', true); ?>">
 		</td>
 		<td>
-			<input type="text" class="readPage form-control" name="reportFormat[header_margin][]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _translate('Top margin', true); ?>" title="<?php echo _jsTranslate('Enter the header margin', true); ?>">
+			<input type="text" class="readPage form-control" name="reportFormat[header_margin][]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _jsTranslate('Top margin'); ?>" title="<?php echo _jsTranslate('Enter the header margin', true); ?>">
 		</td>
 		<td style="vertical-align:middle;text-align: center;">
 			<a class="btn btn-xs readPage btn-primary" href="javascript:void(0);" onclick="addTestTypeFileRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;

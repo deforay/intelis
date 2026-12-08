@@ -156,7 +156,7 @@ $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientI
                         <input type="text" class="form-control input-sm" id="advPatientIdLabel"
                             name="resultConfig[advancedFormConfig][patientIdLabel]"
                             list="advPatientIdLabelPresets" value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
-                            placeholder="<?= _translate('Default (EPID)'); ?>" autocomplete="off"
+                            placeholder="<?= _htmlTranslate('Default (EPID)'); ?>" autocomplete="off"
                             title="<?= _htmlTranslate('Label for the Patient ID field on the request form. Leave blank for the default. Pick a preset or type your own.'); ?>">
                         <datalist id="advPatientIdLabelPresets">
                             <option value="EPID">EPID</option>

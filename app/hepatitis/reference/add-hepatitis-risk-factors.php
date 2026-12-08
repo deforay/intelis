@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="riskFactorName" class="col-lg-4 control-label"><?php echo _translate("Risk Factor Name"); ?><span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="riskFactorName" name="riskFactorName" placeholder="<?php echo _translate('Risk Factor Name'); ?>" title="<?php echo _htmlTranslate('Enter Risk Factor name'); ?>" onblur='checkNameValidation("r_hepatitis_risk_factors","riskfactor_name",this,null,"<?= _jsTranslate("This risk factor already exists. Enter a different risk factor."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="riskFactorName" name="riskFactorName" placeholder="<?php echo _htmlTranslate('Risk Factor Name'); ?>" title="<?php echo _htmlTranslate('Enter Risk Factor name'); ?>" onblur='checkNameValidation("r_hepatitis_risk_factors","riskfactor_name",this,null,"<?= _jsTranslate("This risk factor already exists. Enter a different risk factor."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<div class="form-group">
 									<label for="riskFactorStatus" class="col-lg-4 control-label"><?php echo _translate("Risk Factor Status"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="riskFactorStatus" name="riskFactorStatus" placeholder="<?php echo _translate('Risk Factor Status'); ?>" title="<?php echo _htmlTranslate('Select Risk Factor Status'); ?>">
+										<select class="form-control isRequired" id="riskFactorStatus" name="riskFactorStatus" placeholder="<?php echo _htmlTranslate('Risk Factor Status'); ?>" title="<?php echo _htmlTranslate('Select Risk Factor Status'); ?>">
 											<option value="active"><?php echo _translate("Active"); ?></option>
 											<option value="inactive"><?php echo _translate("Inactive"); ?></option>
 										</select>

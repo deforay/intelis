@@ -101,7 +101,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 									<?php } else { ?>
 										<th scope="row" class="th-label"><label class="label-control" for="sampleCode"><?= _translate("Sample ID"); ?> </label><span class="mandatory">*</span></th>
 										<td class="td-input">
-											<input value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>" type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" />
+											<input value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>" type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" />
 										</td>
 									<?php } ?>
 									<th class="th-label"><label class="label-control" for="province"><?= _translate("Health Facility/POE State"); ?> </label><span class="mandatory">*</span></th>
@@ -128,7 +128,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 								<tr>
 									<th class="th-label" scope="row"><label for="requestedDate"><?= _translate("Date of request"); ?> <span class="mandatory">*</span></label></th>
 									<td class="td-input">
-										<input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>" class="date-time form-control" id="requestedDate" name="requestedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
+										<input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>" class="date-time form-control" id="requestedDate" name="requestedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
 									</td>
 									<th class="th-label"><label class="label-control" for="referringUnit"><?= _translate("Referring Unit"); ?> </label></th>
 									<td class="td-input">
@@ -145,7 +145,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 										</select>
 									</td>
 									<td class="td-input">
-										<input type="text" class="form-control typeOfReferringUnit" id="typeOfReferringUnit" name="typeOfReferringUnit" placeholder="Enter other of referring unit if others" value="<?= _escapeRequestValue($tbInfo['other_referring_unit']); ?>" title="<?= _htmlTranslate("Enter the other referring unit"); ?>" style="display: none;" />
+										<input type="text" class="form-control typeOfReferringUnit" id="typeOfReferringUnit" name="typeOfReferringUnit" placeholder="<?= _htmlTranslate("Other referring unit"); ?>" value="<?= _escapeRequestValue($tbInfo['other_referring_unit']); ?>" title="<?= _htmlTranslate("Enter the other referring unit"); ?>" style="display: none;" />
 									</td>
 								</tr>
 								<?php if ($_SESSION['accessType'] == 'collection-site') { ?>
@@ -165,7 +165,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 								<h3 class="box-title"><?= _translate("PATIENT INFORMATION"); ?></h3>
 							</div>
 							<div class="box-header with-border">
-								<input type="text" name="artPatientNo" id="artPatientNo" placeholder="Enter Patient ID or Patient Name" title="Enter art number or patient name" />&nbsp;&nbsp;
+								<input type="text" name="artPatientNo" id="artPatientNo" placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>" title="Enter art number or patient name" />&nbsp;&nbsp;
 								<a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em><?= _translate("Search"); ?></a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
 							</div>
 							<table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
@@ -182,26 +182,26 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 								<tr>
 									<th scope="row" class="th-label"><label for="patientId"><?= _translate("Unique ART Number"); ?></label></th>
 									<td class="td-input">
-										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>" class="form-control patientId" id="patientId" name="patientId" placeholder="Patient Identification" title="<?= _htmlTranslate("Enter Patient ID"); ?>" style="width:100%;" />
+										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>" class="form-control patientId" id="patientId" name="patientId" placeholder="<?= _htmlTranslate("Patient ID"); ?>" title="<?= _htmlTranslate("Enter Patient ID"); ?>" style="width:100%;" />
 									</td>
 									<th scope="row" class="th-label"><label for="firstName"><?= _translate("First Name"); ?> <span class="mandatory">*</span> </label></th>
 									<td class="td-input">
-										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>" class="form-control isRequired" id="firstName" name="firstName" placeholder="First Name" title="<?= _htmlTranslate("Enter First name"); ?>" style="width:100%;" />
+										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>" class="form-control isRequired" id="firstName" name="firstName" placeholder="<?= _htmlTranslate("First Name"); ?>" title="<?= _htmlTranslate("Enter First name"); ?>" style="width:100%;" />
 									</td>
 								</tr>
 								<tr>
 									<th scope="row" class="th-label"><label for="lastName"><?= _translate("Surname"); ?> </label></th>
 									<td class="td-input">
-										<input type="text" class="form-control" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>" id="lastName" name="lastName" placeholder="Last name" title="<?= _htmlTranslate("Enter Last name"); ?>" style="width:100%;" />
+										<input type="text" class="form-control" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>" id="lastName" name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter Last name"); ?>" style="width:100%;" />
 									</td>
 									<th scope="row" class="th-label"><label for="dob"><?= _translate("Date of Birth"); ?> </label></th>
 									<td class="td-input">
-										<input type="text" value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>" class="form-control date" id="dob" name="dob" placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
+										<input type="text" value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>" class="form-control date" id="dob" name="dob" placeholder="<?= _htmlTranslate("Date of Birth"); ?>" title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
 									</td>
 								</tr>
 								<tr>
 									<th scope="row" class="th-label"><?= _translate("Age (years)"); ?></th>
-									<td class="td-input"><input type="number" value="<?= _escapeRequestValue($tbInfo['patient_age']); ?>" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="Patient Age (in years)" title="Patient Age" style="width:100%;" /></td>
+									<td class="td-input"><input type="number" value="<?= _escapeRequestValue($tbInfo['patient_age']); ?>" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="<?= _htmlTranslate("Patient age (years)"); ?>" title="Patient Age" style="width:100%;" /></td>
 									<th scope="row" class="th-label"><label for="patientGender"><?= _translate("Sex"); ?> <span class="mandatory">*</span> </label></th>
 									<td class="td-input">
 										<select class="form-control isRequired" name="patientGender" id="patientGender" title="<?= _htmlTranslate("Select sex"); ?>">
@@ -235,7 +235,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 
 								<tr>
 									<th scope="row" class="th-label"><?= _translate("Weight"); ?> <small>(<?= _translate("kg"); ?>)</small></th>
-									<td class="td-input"><input type="number" class="form-control" value="<?= _escapeRequestValue($tbInfo['patient_weight']); ?>" id="patientWeight" name="patientWeight" placeholder="Enter the tatient weight" title="<?= _htmlTranslate("Enter the patient's weight"); ?>" style="width:100%;" /></td>
+									<td class="td-input"><input type="number" class="form-control" value="<?= _escapeRequestValue($tbInfo['patient_weight']); ?>" id="patientWeight" name="patientWeight" placeholder="<?= _htmlTranslate("Patient weight"); ?>" title="<?= _htmlTranslate("Enter the patient's weight"); ?>" style="width:100%;" /></td>
 									<th scope="row" class="th-label"><label for="displacedPopulation"><?= _translate("Displaced Population"); ?></th>
 									<td class="td-input">
 										<select class="form-control" name="displacedPopulation" id="displacedPopulation" title="<?= _htmlTranslate("Select the displaced population"); ?>">
@@ -256,7 +256,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 											<option value='relapse' <?php echo ($typeOfPatient == "relapse") ? "selected='selected'" : ""; ?>> <?= _translate("Relapse"); ?> </option>
 											<option value='other' <?php echo ($typeOfPatient == "other") ? "selected='selected'" : ""; ?>> <?= _translate("Other"); ?> </option>
 										</select>
-										<input type="text" class="form-control typeOfPatientOther" id="typeOfPatientOther" name="typeOfPatientOther" placeholder="Enter type of patient if others" title="<?= _htmlTranslate("Enter type of patient if others"); ?>" style="display: none;" />
+										<input type="text" class="form-control typeOfPatientOther" id="typeOfPatientOther" name="typeOfPatientOther" placeholder="<?= _htmlTranslate("Enter type of patient if others"); ?>" title="<?= _htmlTranslate("Enter type of patient if others"); ?>" style="display: none;" />
 									</td>
 									<th scope="row" class="th-label"><label for="isReferredByCommunityActor"><?= _translate("Referred By Community Actor"); ?></th>
 									<td class="td-input">
@@ -309,7 +309,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 									</td>
 									<td style="float: left;text-align: center;">
 										<div class="follow-up hide-reasons" style="display: <?php echo (isset($reasonForTbTest->reason->followup) && $reasonForTbTest->reason->followup == "yes") ? "block" : "none"; ?>;">
-											<input type="text" value="<?= _escapeRequestValue((isset($followup['value']) && $followup['value'] != "" && trim((string) $followup['value']) !== "") ? $followup['value'] : ""); ?>" class="form-control followup-uncheck reason-checkbox" id="followUp" name="reasonForTbTest[elaboration][followup][value]" placeholder="Enter the follow up" title="<?= _htmlTranslate("Enter the follow-up"); ?>">
+											<input type="text" value="<?= _escapeRequestValue((isset($followup['value']) && $followup['value'] != "" && trim((string) $followup['value']) !== "") ? $followup['value'] : ""); ?>" class="form-control followup-uncheck reason-checkbox" id="followUp" name="reasonForTbTest[elaboration][followup][value]" placeholder="<?= _htmlTranslate("Follow-up"); ?>" title="<?= _htmlTranslate("Enter the follow-up"); ?>">
 										</div>
 									</td>
 								</tr>
@@ -322,7 +322,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 								<tr>
 									<th scope="row" class="th-label"><label class="label-control" for="sampleCollectionDate"><?= _translate("Date Specimen Collected"); ?> <span class="mandatory">*</span></label></th>
 									<td class="td-input">
-										<input class="form-control isRequired" type="text" value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Sample Collection Date" />
+										<input class="form-control isRequired" type="text" value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" />
 									</td>
 									<th scope="row" class="th-label"><label class="label-control" for="specimenType"><?= _translate("Specimen Type"); ?> <span class="mandatory">*</span></label></th>
 									<td class="td-input">
@@ -332,7 +332,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 										</select>
 									</td>
 									<td class="td-input">
-										<input type="text" class="form-control specimenTypeOther" id="specimenTypeOther" value="<?= _escapeRequestValue($tbInfo['other_specimen_type']); ?>" name="specimenTypeOther" placeholder="Enter specimen type of others" title="<?= _htmlTranslate("Enter the other specimen type"); ?>" style="display: none;" />
+										<input type="text" class="form-control specimenTypeOther" id="specimenTypeOther" value="<?= _escapeRequestValue($tbInfo['other_specimen_type']); ?>" name="specimenTypeOther" placeholder="<?= _htmlTranslate("Enter specimen type of others"); ?>" title="<?= _htmlTranslate("Enter the other specimen type"); ?>" style="display: none;" />
 									</td>
 								</tr>
 								<tr>
@@ -385,18 +385,18 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 											</td>
 											<th scope="row" class="th-label"><label class="label-control" for="sampleReceivedDate"><?= _translate("Date of Reception"); ?> </label></th>
 											<td class="td-input">
-												<input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>" class="date-time form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
+												<input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>" class="date-time form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
 											<th scope="row" class="th-label"><label class="label-control" for="sampleTestedDateTime"><?= _translate("Date of Sample Tested"); ?></label></th>
 											<td class="td-input">
-												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_tested_datetime']); ?>" class="date-time form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" />
+												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_tested_datetime']); ?>" class="date-time form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" />
 											</td>
 
 											<th scope="row" class="th-label"><label class="label-control" for="sampleDispatchedDate"><?= _translate("Sample Dispatched On"); ?></label></th>
 											<td class="td-input">
-												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_dispatched_datetime']); ?>" class="date-time form-control" id="sampleDispatchedDate" name="sampleDispatchedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Select the sample dispatch date"); ?>" style="width:100%;" />
+												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_dispatched_datetime']); ?>" class="date-time form-control" id="sampleDispatchedDate" name="sampleDispatchedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Select the sample dispatch date"); ?>" style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
@@ -436,7 +436,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 												</select>
 											</td>
 											<th scope="row" class="th-label"><label class="label-control" for="rejectionDate"><?= _translate("Rejection Date"); ?><span class="mandatory">*</span></label></th>
-											<td class="td-input"><input value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="Select rejection date" title="<?= _htmlTranslate("Select the rejection date"); ?>" /></td>
+											<td class="td-input"><input value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['rejection_on']); ?>" class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Select rejection date"); ?>" title="<?= _htmlTranslate("Select the rejection date"); ?>" /></td>
 										</tr>
 										<tr class="platform microscopy">
 											<td colspan="4">
@@ -466,7 +466,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 																		</select>
 																	</td>
 																	<td>
-																		<input type="text" value="<?= _escapeRequestValue($tbTestInfo[$no - 1]['actual_no']); ?>" class="form-control test-name-table-input" id="actualNo<?php echo $no; ?>" name="actualNo[]" placeholder="Enter the actual number" title="<?= _htmlTranslate("Enter the actual number"); ?>" />
+																		<input type="text" value="<?= _escapeRequestValue($tbTestInfo[$no - 1]['actual_no']); ?>" class="form-control test-name-table-input" id="actualNo<?php echo $no; ?>" name="actualNo[]" placeholder="<?= _htmlTranslate("Enter the actual number"); ?>" title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="<?= (int) $tbTestInfo[$no - 1]['tb_test_id']; ?>" />
 																	</td>
 																</tr>
@@ -480,7 +480,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 																		</select>
 																	</td>
 																	<td>
-																		<input type="text" class="form-control test-name-table-input" id="actualNo<?php echo $no; ?>" name="actualNo[]" placeholder="Enter the actual number" title="<?= _htmlTranslate("Enter the actual number"); ?>" />
+																		<input type="text" class="form-control test-name-table-input" id="actualNo<?php echo $no; ?>" name="actualNo[]" placeholder="<?= _htmlTranslate("Enter the actual number"); ?>" title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="" />
 																	</td>
 																</tr>
@@ -514,7 +514,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 												</select>
 											</td>
 											<th scope="row" class="th-label"><label class="label-control" for="reviewedOn"><?= _translate("Reviewed on"); ?></label></th>
-											<td class="td-input"><input type="text" value="<?= _escapeRequestValue($tbInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
+											<td class="td-input"><input type="text" value="<?= _escapeRequestValue($tbInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>
 										</tr>
 										<tr>
 											<th scope="row" class="th-label"><label class="label-control" for="approvedBy"><?= _translate("Approved By"); ?></label></th>
@@ -524,7 +524,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 												</select>
 											</td>
 											<th scope="row" class="th-label"><label class="label-control" for="approvedOn"><?= _translate("Approved on"); ?></label></th>
-											<td class="td-input"><input type="text" name="approvedOn" value="<?= _escapeRequestValue($tbInfo['result_approved_datetime']); ?>" id="approvedOn" class="dateTime form-control" placeholder="Approved on" title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
+											<td class="td-input"><input type="text" name="approvedOn" value="<?= _escapeRequestValue($tbInfo['result_approved_datetime']); ?>" id="approvedOn" class="dateTime form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
 										</tr>
 
 									</table>

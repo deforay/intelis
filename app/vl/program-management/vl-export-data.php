@@ -87,13 +87,13 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Sample Test Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Sample Test Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Sample Received at Lab Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="sampleReceivedDate" name="sampleReceivedDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Received Date'); ?>" style="width:220px;background:#fff;" />
+								<input type="text" id="sampleReceivedDate" name="sampleReceivedDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Received Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 
 							<td><strong>
@@ -154,7 +154,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Sample Collection Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Viral Load Suppression"); ?> &nbsp;:
@@ -175,13 +175,13 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Last Print Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="printDate" name="printDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Print Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="printDate" name="printDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Request Creation Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="requestCreatedDatetime" name="requestCreatedDatetime" class="form-control daterangefield" placeholder="<?php echo _translate('Select Request Created Datetime'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="requestCreatedDatetime" name="requestCreatedDatetime" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Request Created Datetime'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Status"); ?>&nbsp;:
@@ -255,7 +255,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Batch Code"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _translate('Enter Batch Code'); ?>" style="background:#fff;" />
+								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>" style="background:#fff;" />
 							</td>
 
 						</tr>
@@ -348,7 +348,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Patient ID"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _translate('Enter Patient ID'); ?>" style="background:#fff;" />
+								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Patient ID'); ?>" style="background:#fff;" />
 							</td>
 
 						</tr>
@@ -357,7 +357,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Patient Name"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="patientName" name="patientName" class="form-control" placeholder="<?php echo _translate('Enter Patient Name'); ?>" style="background:#fff;" />
+								<input type="text" id="patientName" name="patientName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Patient Name'); ?>" style="background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Manifest Code"); ?>&nbsp;:

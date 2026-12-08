@@ -42,7 +42,7 @@ require_once APPLICATION_PATH . '/header.php';
 										<?php echo _translate("Result Name"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _translate('Result Name'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_tb_results","result",this,null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _htmlTranslate('Result Name'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_tb_results","result",this,null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -52,7 +52,7 @@ require_once APPLICATION_PATH . '/header.php';
 										<?php echo _translate("Result Type"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="resultType" name="resultType" placeholder="<?php echo _translate('Result Type'); ?>" title="<?php echo _htmlTranslate('Select Result Type'); ?>">
+										<select class="form-control isRequired" id="resultType" name="resultType" placeholder="<?php echo _htmlTranslate('Result Type'); ?>" title="<?php echo _htmlTranslate('Select Result Type'); ?>">
 											<option value="lam">
 												<?php echo _translate("LAM"); ?>
 											</option>
@@ -69,7 +69,7 @@ require_once APPLICATION_PATH . '/header.php';
 										<?php echo _translate("Result Status"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _translate('Result Status'); ?>" title="<?php echo _htmlTranslate('Select Result Status'); ?>">
+										<select class="form-control isRequired" id="resultStatus" name="resultStatus" placeholder="<?php echo _htmlTranslate('Result Status'); ?>" title="<?php echo _htmlTranslate('Select Result Status'); ?>">
 											<option value="active">
 												<?php echo _translate("Active"); ?>
 											</option>

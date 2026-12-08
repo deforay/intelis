@@ -78,13 +78,13 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
                         <div style="margin-bottom: 5px" class="input-group">
                             <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
                             <input id="login-username" type="text" class="form-control isRequired" name="username"
-                                value="" placeholder="<?php echo _translate('User Name'); ?>"
+                                value="" placeholder="<?php echo _htmlTranslate('User Name'); ?>"
                                 title="<?php echo _htmlTranslate('Enter the user name'); ?>">
                         </div>
                         <div style="margin-bottom: 5px" class="input-group">
                             <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>
                             <input id="login-password" type="password" class="form-control isRequired" name="password"
-                                placeholder="<?php echo _translate('Password'); ?>"
+                                placeholder="<?php echo _htmlTranslate('Password'); ?>"
                                 title="<?php echo _htmlTranslate('Enter the password'); ?>">
                         </div>
                         <div style="margin-top:10px" class="form-group">

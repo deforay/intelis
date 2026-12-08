@@ -60,7 +60,7 @@ $rsnInfo = $db->query($rsnQuery);
 										<input type="text" class="form-control isRequired" id="rejectionReasonName"
 											name="rejectionReasonName"
 											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_name']); ?>"
-											placeholder="Rejection Reason Name"
+											placeholder="<?= _htmlTranslate("Rejection Reason Name"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Reason name"); ?>"
 											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_name',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" class="form-control isRequired" id="rejectionReasonId"
@@ -73,7 +73,7 @@ $rsnInfo = $db->query($rsnQuery);
 									<label for="rejectionType" class="col-lg-4 control-label">Rejection Type</label>
 									<div class="col-lg-7">
 										<select class="form-control select2 editableSelect" id="rejectionType"
-											name="rejectionType" placeholder="Rejection Type"
+											name="rejectionType" placeholder="<?= _htmlTranslate("Rejection Type"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Type"); ?>">
 											<?= $general->generateSelectOptions($rejectionReasons, strtolower((string) $rsnInfo[0]['rejection_type']), '-- Select --'); ?>
 										</select>
@@ -90,7 +90,7 @@ $rsnInfo = $db->query($rsnQuery);
 										<input type="text" class="form-control isRequired"
 											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_code']); ?>"
 											id="rejectionReasonCode" name="rejectionReasonCode"
-											placeholder="Rejection Reason Code"
+											placeholder="<?= _htmlTranslate("Rejection Reason Code"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Reason Code"); ?>"
 											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_code',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>',null)" />
 									</div>
@@ -102,7 +102,7 @@ $rsnInfo = $db->query($rsnQuery);
 										Status</label>
 									<div class="col-lg-7">
 										<select class="form-control isRequired" id="rejectionReasonStatus"
-											name="rejectionReasonStatus" placeholder="Rejection Reason Status"
+											name="rejectionReasonStatus" placeholder="<?= _htmlTranslate("Rejection Reason Status"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Reason Status"); ?>">
 											<option value="active" <?php echo ($rsnInfo[0]['rejection_reason_status'] == "active" ? 'selected' : ''); ?>>Active</option>
 											<option value="inactive" <?php echo ($rsnInfo[0]['rejection_reason_status'] == "inactive" ? 'selected' : ''); ?>>Inactive</option>

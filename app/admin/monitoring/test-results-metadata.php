@@ -61,7 +61,7 @@ $activeTests = TestsService::getActiveTests();
                                 </strong>
                             </td>
                             <td>
-                                <select id="testType" name="testType" class="form-control" placeholder="<?php echo _translate('Please select the Test types'); ?>">
+                                <select id="testType" name="testType" class="form-control" placeholder="<?php echo _htmlTranslate('Test types'); ?>">
                                     <?php if ($activeTests !== [] && in_array('vl', $activeTests)) { ?>
                                         <option value="vl">
                                             <?php echo _translate("Viral Load"); ?>
@@ -98,11 +98,11 @@ $activeTests = TestsService::getActiveTests();
                                     <?php echo _translate("Sample Test Date"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _translate('Select Sample Test Date'); ?>" readonly style="background:#fff;" />
+                                <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="background:#fff;" />
                             </td>
                             <td><strong><?php echo _translate("Sample ID/Batch Code"); ?>&nbsp;:</strong></td>
                             <td>
-                                <input type="text" id="sampleBatchCode" name="sampleBatchCode" class="form-control autocomplete" placeholder="<?php echo _translate('Enter Batch Code'); ?>" style="background:#fff;" />
+                                <input type="text" id="sampleBatchCode" name="sampleBatchCode" class="form-control autocomplete" placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>" style="background:#fff;" />
                             </td>
                         </tr>
 

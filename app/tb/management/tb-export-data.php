@@ -82,11 +82,11 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Sample Collection Date"); ?> :</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="filter-input form-control" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="filter-input form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td><strong><?php echo _translate("Sample Received At Lab"); ?> :</strong></td>
 							<td>
-								<input type="text" id="sampleRecievedDate" name="sampleRecievedDate" class="filter-input form-control" placeholder="<?php echo _translate('Select Recieved Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleRecievedDate" name="sampleRecievedDate" class="filter-input form-control" placeholder="<?php echo _htmlTranslate('Select Recieved Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td><strong><?php echo _translate("Province/State"); ?> :</strong></td>
 							<td>
@@ -120,7 +120,7 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Sample Test Date"); ?> :</strong></td>
 							<td>
-								<input type="text" id="sampleTestDate" name="sampleTestDate" class="filter-input form-control" placeholder="<?php echo _translate('Select Sample Test Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleTestDate" name="sampleTestDate" class="filter-input form-control" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 
 							<td><strong><?php echo _translate("Result"); ?> :</strong></td>
@@ -134,7 +134,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Last Print Date"); ?> :</strong></td>
 							<td>
-								<input type="text" id="printDate" name="printDate" class="filter-input form-control" placeholder="<?php echo _translate('Select Print Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="printDate" name="printDate" class="filter-input form-control" placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 
 						</tr>
@@ -152,7 +152,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _translate('Enter Batch Code'); ?>" style="background:#fff;" />
+								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete" placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>" style="background:#fff;" />
 							</td>
 							<td><strong><?php echo _translate("Funding Sources"); ?> :</strong></td>
 							<td>
@@ -188,14 +188,14 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Patient ID"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _translate('Enter Patient ID'); ?>" style="background:#fff;" />
+								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Patient ID'); ?>" style="background:#fff;" />
 							</td>
 
 						</tr>
 						<tr>
 							<td><strong><?php echo _translate("Patient Name"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="patientName" name="patientName" class="form-control" placeholder="<?php echo _translate('Enter Patient Name'); ?>" style="background:#fff;" />
+								<input type="text" id="patientName" name="patientName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Patient Name'); ?>" style="background:#fff;" />
 							</td>
 							 <td><strong>
                                     <?php echo _translate("Manifest Code"); ?>&nbsp;:

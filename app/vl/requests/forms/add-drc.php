@@ -90,7 +90,7 @@ $sFormat = '';
 													class="mandatory">*</span></td>
 											<td>
 												<input type="text" class="form-control isRequired" id="sampleCode"
-													name="sampleCode" readonly placeholder="Échantillon ID"
+													name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>"
 													title="<?= _htmlTranslate("Enter the sample ID"); ?>" style="width:100%;"
 													onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
 											</td>
@@ -99,7 +99,7 @@ $sFormat = '';
 												<?= _translate("Recency ID"); ?>
 											</label></td>
 										<td><input type="text" class="form-control" id="serialNo" name="serialNo"
-												placeholder="<?= _translate("Recency ID"); ?>"
+												placeholder="<?= _htmlTranslate("Recency ID"); ?>"
 												title="<?= _htmlTranslate("Recency ID"); ?>" style="width:100%;" /></td>
 										<td></td>
 										<td></td>
@@ -139,7 +139,7 @@ $sFormat = '';
 										</td>
 										<td>
 											<input type="text" class="form-control isRequired" id="reqClinician"
-												name="reqClinician" placeholder="Demandeur"
+												name="reqClinician" placeholder="<?= _htmlTranslate("Requester"); ?>"
 												title="<?= _htmlTranslate("Enter requesting clinician name"); ?>"
 												style="width:100%;" />
 										</td>
@@ -148,14 +148,14 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control phone-number isRequired"
 												id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber"
-												placeholder="Téléphone"
+												placeholder="<?= _htmlTranslate("Phone number"); ?>"
 												title="<?= _htmlTranslate("Enter phone number"); ?>"
 												style="width:100%;" />
 										</td>
 										<td><label for="implementingPartner">Partnaire d'appui <span
 													class="mandatory">*</span></label></td>
 										<td>
-											<!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
+											<!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="<?= _htmlTranslate("Support partner"); ?>" title="<?= _htmlTranslate("Enter the support partner"); ?>" style="width:100%;"/> -->
 											<select class="form-control select2 isRequired" name="implementingPartner"
 												id="implementingPartner"
 												title="<?= _htmlTranslate("Select implementing partner"); ?>"
@@ -178,7 +178,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control date isRequired" id="dateOfDemand"
 												name="dateOfDemand"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
 										</td>
 										<td><label for="fundingSource">Source de financement<span
@@ -211,7 +211,7 @@ $sFormat = '';
 								<div class="box-header with-border">
 									<h3 class="box-title">Information sur le patient </h3>&nbsp;&nbsp;&nbsp;
 									<input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo"
-										placeholder="Code du patient"
+										placeholder="<?= _htmlTranslate("Patient code"); ?>"
 										title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
@@ -241,7 +241,7 @@ $sFormat = '';
 										</td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control isRequired patientId" id="artNo"
-												name="artNo" placeholder="Code du patient"
+												name="artNo" placeholder="<?= _htmlTranslate("Patient code"); ?>"
 												title="<?= _htmlTranslate("Enter the Patient ID"); ?>"
 												onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
 											<span class="artNoGroup" id="artNoGroup"></span>
@@ -250,7 +250,7 @@ $sFormat = '';
 													class="mandatory">*</span></label></td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control date isRequired" id="dob" name="dob"
-												placeholder="<?= _translate("Enter the Date of Birth"); ?>"
+												placeholder="<?= _htmlTranslate("Enter the Date of Birth"); ?>"
 												title="<?= _htmlTranslate("Enter the Date of Birth"); ?>"
 												onchange="getAge();checkARTInitiationDate();" />
 										</td>
@@ -260,7 +260,7 @@ $sFormat = '';
 													class="mandatory">*</span></label></td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control forceNumeric isRequired"
-												id="ageInYears" name="ageInYears" placeholder="Aannées"
+												id="ageInYears" name="ageInYears" placeholder="<?= _htmlTranslate("Years"); ?>"
 												title="<?= _htmlTranslate("Enter Patient age") ?>"
 												onchange="clearDOB(this.value);" />
 										</td>
@@ -268,7 +268,7 @@ $sFormat = '';
 										</td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control forceNumeric" id="ageInMonths"
-												name="ageInMonths" placeholder="Mois" title="<?= _htmlTranslate("Enter the age in months"); ?>"
+												name="ageInMonths" placeholder="<?= _htmlTranslate("Months"); ?>" title="<?= _htmlTranslate("Enter the age in months"); ?>"
 												onchange="clearDOB(this.value);" />
 										</td>
 									</tr>
@@ -354,13 +354,13 @@ $sFormat = '';
 												<?php } ?>
 											</select>
 											<input type="text" class="form-control newArtRegimen" name="newArtRegimen"
-												id="newArtRegimen" placeholder="Enter Régime ARV"
+												id="newArtRegimen" placeholder="<?= _htmlTranslate("ART regimen"); ?>"
 												title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="margin-top:1vh;display:none;">
 										</td>
 										<td><label for="patientPhoneNumber">Numéro de portable du patient </label></td>
 										<td>
 											<input type="text" class="form-control phone-number" id="patientPhoneNumber"
-												name="patientPhoneNumber" placeholder="Téléphone"
+												name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>"
 												title="Veuillez entrer le téléphone" style="width:100%;" />
 										</td>
 									</tr>
@@ -388,7 +388,7 @@ $sFormat = '';
 										<td class="du" style="display:none; width: 35% !important;">
 											<input type="text" class="form-control date" id="dateOfArtInitiation"
 												name="dateOfArtInitiation"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the ART start date"); ?>"
 												onchange="checkARTInitiationDate();checkLastVLTestDate();" />
 											&nbsp;(Jour/Mois/Année)
@@ -423,7 +423,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control arvChangedElement"
 												id="reasonForArvRegimenChange" name="reasonForArvRegimenChange"
-												placeholder="Motif de changement de régime ARV"
+												placeholder="<?= _htmlTranslate("Reason for ART regimen change"); ?>"
 												title="<?= _htmlTranslate("Enter the reason for the ART regimen change"); ?>"
 												style="display:none;" />
 										</td>
@@ -432,7 +432,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control date arvChangedElement"
 												id="dateOfArvRegimenChange" name="dateOfArvRegimenChange"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the date the ART regimen changed"); ?>" />
 											&nbsp;(Jour/Mois/Année)
 										</td>
@@ -460,7 +460,7 @@ $sFormat = '';
 										</td>
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control isRequired" id="viralLoadNo"
-												name="viralLoadNo" placeholder="Charge virale N"
+												name="viralLoadNo" placeholder="<?= _htmlTranslate("Viral load number"); ?>"
 												title="<?= _htmlTranslate("Enter the viral load number"); ?>" />
 										</td>
 									</tr>
@@ -470,7 +470,7 @@ $sFormat = '';
 										<td style="width:35% !important;">
 											<input type="text" class="form-control date" id="lastViralLoadTestDate"
 												name="lastViralLoadTestDate"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the date of the last viral load"); ?>"
 												onchange="checkLastVLTestDate();" />
 										</td>
@@ -478,7 +478,7 @@ $sFormat = '';
 												dernière charge virale </label></td>
 										<td style="width:35% !important;">
 											<input type="text" class="form-control" id="lastViralLoadResult"
-												name="lastViralLoadResult" placeholder="Résultat dernière charge virale"
+												name="lastViralLoadResult" placeholder="<?= _htmlTranslate("Last viral load result"); ?>"
 												title="<?= _htmlTranslate("Enter the last viral load result"); ?>" />copies/mL
 										</td>
 									</tr>
@@ -489,7 +489,7 @@ $sFormat = '';
 										<td style="width: 35% !important;">
 											<input type="text" class="form-control newreasonForVLTesting"
 												name="newreasonForVLTesting" id="newreasonForVLTesting"
-												placeholder="Virale Demande Raison"
+												placeholder="<?= _htmlTranslate("Reason for the viral load request"); ?>"
 												title="<?= _htmlTranslate("Enter the reason for the viral load request"); ?>"
 												style="width:100%;display:none;">
 										</td>
@@ -510,7 +510,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control dateTime isRequired"
 												id="sampleCollectionDate" name="sampleCollectionDate"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the sample collection date"); ?>"
 												onchange="generateSampleCode(); checkCollectionDate(this.value);"
 												style="width:100%;" />
@@ -545,7 +545,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control forceNumeric"
 												id="conservationTemperature" name="conservationTemperature"
-												placeholder="Température de conservation"
+												placeholder="<?= _htmlTranslate("Storage temperature"); ?>"
 												title="<?= _htmlTranslate("Enter the storage temperature"); ?>"
 												style="width:100%;" />&nbsp;(°C)
 										</td>
@@ -564,7 +564,7 @@ $sFormat = '';
 										<td>
 											<input type="text" class="form-control dateTime isRequired"
 												id="sampleDispatchedDate" name="sampleDispatchedDate"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the date sent to the molecular biology lab"); ?>"
 												style="width:100%;" />
 										</td>
@@ -593,14 +593,14 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control dateTime" id="sampleReceivedDate"
 													name="sampleReceivedDate"
-													placeholder="<?= _translate("Enter date"); ?>"
+													placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Freezer'); ?> <em
 														class="fas fa-edit"></em> :</label></td>
 											<td style="width: 25%;">
 												<select class="form-control select2 editableSelect" id="freezer"
-													name="freezer" placeholder="<?php echo _translate('Enter Freezer'); ?>"
+													name="freezer" placeholder="<?php echo _htmlTranslate('Enter Freezer'); ?>"
 													title="<?php echo _htmlTranslate('Enter Freezer'); ?>">
 												</select>
 											</td>
@@ -610,14 +610,14 @@ $sFormat = '';
 												</label> </td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="rack" name="rack"
-													placeholder="<?php echo _translate('Rack'); ?>"
+													placeholder="<?php echo _htmlTranslate('Rack'); ?>"
 													title="<?php echo _htmlTranslate('Enter rack'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Box'); ?> :</label>
 											</td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="box" name="box"
-													placeholder="<?php echo _translate('Box'); ?>"
+													placeholder="<?php echo _htmlTranslate('Box'); ?>"
 													title="<?php echo _htmlTranslate('Enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
@@ -626,14 +626,14 @@ $sFormat = '';
 													for="position"><?php echo _translate('Position'); ?> : </label> </td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="position" name="position"
-													placeholder="<?php echo _translate('Position'); ?>"
+													placeholder="<?php echo _htmlTranslate('Position'); ?>"
 													title="<?php echo _htmlTranslate('Enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Volume (ml)'); ?>
 													:</label></td>
 											<td style="width: 25%;">
 												<input type="text" class="form-control" id="volume" name="volume"
-													placeholder="<?php echo _translate('Volume'); ?>"
+													placeholder="<?php echo _htmlTranslate('Volume'); ?>"
 													title="<?php echo _htmlTranslate('Enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
@@ -643,7 +643,7 @@ $sFormat = '';
 											<td style="width: 25%;">
 												<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab"
 													name="sampleTestingDateAtLab"
-													placeholder="<?= _translate("Enter date"); ?>"
+													placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Enter the viral load test date"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for="testingPlatform"
@@ -697,7 +697,7 @@ $sFormat = '';
 														class="mandatory">*</span></label></td>
 											<td class="newRejectionReason" style="display:none;"><input type="text"
 													class="form-control newRejectionReason" id="newRejectionReason"
-													name="newRejectionReason" placeholder="Motifs de rejet"
+													name="newRejectionReason" placeholder="<?= _htmlTranslate("Rejection reason"); ?>"
 													title="<?= _htmlTranslate("Enter the rejection reason"); ?>" <?php echo $labFieldDisabled; ?>
 													style="width:100%;display:none;" /></td>
 											<th scope="row" class="rejectionReason" style="display:none;">
@@ -706,7 +706,7 @@ $sFormat = '';
 											<td class="rejectionReason" style="display:none;"><input
 													class="form-control date rejection-date" type="text"
 													name="rejectionDate" id="rejectionDate"
-													placeholder="Select Rejection Date" /></td>
+													placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" /></td>
 										</tr>
 										<tr class="resultSection">
 											<td class="vlResult" style="width: 25%;"><label for="vlResult">Résultat <span class="mandatory test-date-mandatory" style="display:none;">*</span></label>
@@ -714,7 +714,7 @@ $sFormat = '';
 											<td class="resultInputContainer">
 												<input list="possibleVlResults" autocomplete="off"
 													class="form-control labSection" id="vlResult" name="vlResult"
-													placeholder="Select or Type VL Result" title="<?= _htmlTranslate("Enter the result"); ?>"
+													placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>"
 													<?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this);">
 												<datalist id="possibleVlResults">
 												</datalist>
@@ -723,7 +723,7 @@ $sFormat = '';
 											<td>
 												<input type="text"
 													class="vlLog form-control forceNumeric other-failed-results" id="vlLog"
-													name="vlLog" placeholder="Log" title="<?= _htmlTranslate("Enter the log value"); ?>" <?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this)"
+													name="vlLog" placeholder="<?= _htmlTranslate("Log"); ?>" title="<?= _htmlTranslate("Enter the log value"); ?>" <?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this)"
 													style="width:100%;" />
 											</td>
 										</tr>
@@ -745,7 +745,7 @@ $sFormat = '';
 											<td style="width:14%;"><label for="reviewedOn"> Revu le <span class="mandatory review-mandatory" style="display:none;">*</span></label></td>
 											<td style="width:14%;">
 												<input type="text" name="reviewedOn" id="reviewedOn"
-													class="dateTime authorisation form-control" placeholder="Revu le"
+													class="dateTime authorisation form-control" placeholder="<?= _htmlTranslate("Review date"); ?>"
 													title="<?= _htmlTranslate("Enter the review date"); ?>" />
 											</td>
 											<td style="width:14%;"><label for="reviewedBy"> Revu par <span class="mandatory review-mandatory" style="display:none;">*</span></label></td>
@@ -761,7 +761,7 @@ $sFormat = '';
 											<th scope="row">Approuvé le <span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>
 												<input type="text" name="approvedOnDateTime" id="approvedOnDateTime"
-													class="dateTime authorisation form-control" placeholder="Approuvé le"
+													class="dateTime authorisation form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>"
 													title="<?= _htmlTranslate("Enter the approval date"); ?>" />
 											</td>
 											<th scope="row">Approuvé par <span class="mandatory review-mandatory" style="display:none;">*</span></th>

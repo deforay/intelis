@@ -179,7 +179,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 														<!-- The actual field your backend expects (KEEP EXACT NAMES) -->
 														<input type="hidden" class="form-control isRequired"
 															id="dateFormat" name="dateFormat" value=""
-															placeholder="<?php echo _translate("Date format will appear here"); ?>"
+															placeholder="<?php echo _htmlTranslate("Date format will appear here"); ?>"
 															style="margin-top: 8px; border: 1px solid #28a745; background: #f8fff9;"
 															readonly />
 
@@ -187,7 +187,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 														<div id="manualFormatInput"
 															style="display: none; margin-top: 8px;">
 															<input type="text" class="form-control"
-																placeholder="<?php echo _translate("Manual: d/m/Y H:i"); ?>"
+																placeholder="<?php echo _htmlTranslate("Manual: d/m/Y H:i"); ?>"
 																title="<?php echo _htmlTranslate("Enter date format manually"); ?>"
 																style="border: 1px solid #ccc; font-size: 12px;"
 																onchange="document.getElementById('dateFormat').value = this.value;" />

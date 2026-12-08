@@ -1047,7 +1047,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
                         </span>
                     </label>
                     <textarea id="qaNoteText" class="form-control" rows="3"
-                        placeholder="<?= _translate('For example: the extraction kits arrived on the 12th and the run is scheduled for Friday.'); ?>"></textarea>
+                        placeholder="<?= _htmlTranslate('For example: the extraction kits arrived on the 12th and the run is scheduled for Friday.'); ?>"></textarea>
                 </div>
 
                 <div class="form-group">

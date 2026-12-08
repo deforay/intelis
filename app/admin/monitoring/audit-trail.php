@@ -273,7 +273,7 @@ try {
                                     </td>
                                     <td style="width:20%;vertical-align:middle;">&nbsp;<strong><?php echo _translate("Sample ID or Remote Sample ID"); ?><span class="mandatory">*</span>&nbsp;:</strong></td>
                                     <td style="width:30%;vertical-align:middle;">
-                                        <input type="text" value="<?= htmlspecialchars($_POST['sampleCode'] ?? ''); ?>" name="sampleCode" id="sampleCode" class="form-control isRequired" placeholder="<?= _translate("Sample ID or Remote Sample ID") ?>">
+                                        <input type="text" value="<?= htmlspecialchars($_POST['sampleCode'] ?? ''); ?>" name="sampleCode" id="sampleCode" class="form-control isRequired" placeholder="<?= _htmlTranslate("Sample ID or Remote Sample ID") ?>">
                                     </td>
                                 </tr>
                                 <tr>

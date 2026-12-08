@@ -202,7 +202,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 													</td>
 													<td>
 														<input type="text" id="sampleCode" name="sampleCode"
-															class="form-control" placeholder="Please select sample code"
+															class="form-control" placeholder="<?= _htmlTranslate("Select a sample code"); ?>"
 															style="width:220px;" />
 
 													</td>

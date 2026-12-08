@@ -652,7 +652,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 												<div class="col-md-4">
 													<label class="col-lg-5 control-label" for="emailHf">Email for HF </label>
 													<div class="col-lg-7">
-														<input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="Email for HF" title="<?= _htmlTranslate("Enter email for hf"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_emails']); ?>" />
+														<input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="<?= _htmlTranslate("Email for HF"); ?>" title="<?= _htmlTranslate("Enter email for hf"); ?>" value="<?= _escapeRequestValue($facilityResult[0]['facility_emails']); ?>" />
 													</div>
 												</div>
 											</div>--->
@@ -835,7 +835,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
 												<div class="col-md-6">
 													<label class="col-lg-5 control-label" for="approvedOn"><?= _translate("Approved On"); ?><span class="mandatory review-approve-span" style="display: <?php echo ($vlQueryInfo['is_sample_rejected'] != '') ? 'block' : 'none'; ?>;">*</span></label>
 													<div class="col-lg-7">
-														<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="form-control dateTime" id="approvedOn" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" style="width:100%;" />
+														<input type="text" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="form-control dateTime" id="approvedOn" name="approvedOnDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" style="width:100%;" />
 													</div>
 												</div>
 											</div>

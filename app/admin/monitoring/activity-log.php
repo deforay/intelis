@@ -623,7 +623,7 @@ foreach ($actions as $list) {
 						</div>
 						<div class="field">
 							<label for="dateRange"><?php echo _translate("Date Range"); ?></label>
-							<input type="text" id="dateRange" placeholder="<?php echo _translate('Any date'); ?>" readonly style="background:#fff;" />
+							<input type="text" id="dateRange" placeholder="<?php echo _htmlTranslate('Any date'); ?>" readonly style="background:#fff;" />
 						</div>
 						<div class="field">
 							<label for="typeOfAction"><?php echo _translate("Type"); ?></label>
@@ -639,7 +639,7 @@ foreach ($actions as $list) {
 						</div>
 						<div class="field">
 							<label for="sessionHash"><?php echo _translate("Session"); ?></label>
-							<input type="search" id="sessionHash" placeholder="<?php echo _translate('Session hash'); ?>" autocomplete="off" />
+							<input type="search" id="sessionHash" placeholder="<?php echo _htmlTranslate('Session hash'); ?>" autocomplete="off" />
 						</div>
 						<button type="button" class="reset-btn" id="importantBtn" aria-pressed="false" title="<?= _htmlTranslate('Show only changes that can alter results or what a user can access'); ?>">
 							<span class="fa-solid fa-flag"></span> <?= _translate("Important only"); ?>

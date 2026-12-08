@@ -147,7 +147,7 @@ require_once APPLICATION_PATH . '/header.php';
                                         class="mandatory">*</span></label>
 
                                 <input type="text" class="form-control isRequired" id="packageCode" name="packageCode"
-                                    placeholder="Manifest Code" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
+                                    placeholder="<?= _htmlTranslate("Manifest Code"); ?>" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
                                     value="<?php echo htmlspecialchars((string) ($genericResult[0]['referral_manifest_code'] ?? ''), ENT_QUOTES); ?>" />
                                 <input type="hidden" class="form-control isRequired" id="module" name="module"
                                     placeholder="" title="" readonly
@@ -220,7 +220,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <?php echo _translate("Reason for Referral"); ?> <span
                                     class="mandatory">*</span></label>
                             <textarea type="text" class="form-control isRequired" id="referralReason"
-                                name="referralReason" placeholder="Enter referral reason"
+                                name="referralReason" placeholder="<?= _htmlTranslate("Referral reason"); ?>"
                                 title="<?= _htmlTranslate("Enter the referral reason"); ?>"><?php echo htmlspecialchars((string) ($genericResult[0]['reason_for_referral'] ?? ''), ENT_QUOTES); ?></textarea>
                         </div>
                     </div>

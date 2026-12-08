@@ -74,7 +74,7 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Sample Collection Date"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
 							</td>
 							<td>&nbsp;<strong>
 									<?php echo _translate("Batch Code"); ?>&nbsp;:
@@ -113,13 +113,13 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Select Sample Received Date At Lab"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _translate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Sample Tested Date"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly style="background:#fff;" />
 							</td>
 						</tr>
 						<tr>

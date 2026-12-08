@@ -61,7 +61,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Host Name"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbHostName" value="<?= SYSTEM_CONFIG['database']['host']; ?>" type="text" class="form-control" name="dbHostName" placeholder="<?= _translate("Enter database host name"); ?>" title="<?= _htmlTranslate("Enter database host name"); ?>" />
+                        <input id="dbHostName" value="<?= SYSTEM_CONFIG['database']['host']; ?>" type="text" class="form-control" name="dbHostName" placeholder="<?= _htmlTranslate("Enter database host name"); ?>" title="<?= _htmlTranslate("Enter database host name"); ?>" />
                       </div>
                     </div>
                   </div>
@@ -69,7 +69,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Username"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbUserName" value="<?= SYSTEM_CONFIG['database']['username']; ?>" type="text" class="form-control" name="dbUserName" placeholder="<?= _translate("Enter database user name"); ?>" title="<?= _htmlTranslate("Enter database user name"); ?>" />
+                        <input id="dbUserName" value="<?= SYSTEM_CONFIG['database']['username']; ?>" type="text" class="form-control" name="dbUserName" placeholder="<?= _htmlTranslate("Enter database user name"); ?>" title="<?= _htmlTranslate("Enter database user name"); ?>" />
                       </div>
                     </div>
                   </div>
@@ -77,7 +77,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Password"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbPassword" value="<?= SYSTEM_CONFIG['database']['password']; ?>" type="text" class="form-control" name="dbPassword" placeholder="<?= _translate("Enter database password"); ?>" title="<?= _htmlTranslate("Enter database password"); ?>" />
+                        <input id="dbPassword" value="<?= SYSTEM_CONFIG['database']['password']; ?>" type="text" class="form-control" name="dbPassword" placeholder="<?= _htmlTranslate("Enter database password"); ?>" title="<?= _htmlTranslate("Enter database password"); ?>" />
                       </div>
                     </div>
                   </div>
@@ -85,7 +85,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Name"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbName" value="<?= SYSTEM_CONFIG['database']['db']; ?>" type="text" class="form-control" name="dbName" placeholder="<?= _translate("Enter database name"); ?>" title="<?= _htmlTranslate("Enter database name"); ?>" />
+                        <input id="dbName" value="<?= SYSTEM_CONFIG['database']['db']; ?>" type="text" class="form-control" name="dbName" placeholder="<?= _htmlTranslate("Enter database name"); ?>" title="<?= _htmlTranslate("Enter database name"); ?>" />
                       </div>
                     </div>
                   </div>
@@ -93,7 +93,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Database Port"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="dbPort" value="<?= SYSTEM_CONFIG['database']['port']; ?>" type="text" class="form-control" name="dbPort" placeholder="<?= _translate("Enter database port"); ?>" title="<?= _htmlTranslate("Enter database port"); ?>" />
+                        <input id="dbPort" value="<?= SYSTEM_CONFIG['database']['port']; ?>" type="text" class="form-control" name="dbPort" placeholder="<?= _htmlTranslate("Enter database port"); ?>" title="<?= _htmlTranslate("Enter database port"); ?>" />
                       </div>
                     </div>
                   </div>
@@ -110,7 +110,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="sc_user_type" class="col-lg-4 control-label"><?php echo _translate("Instance Type"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <select class="form-control select2" id="sc_user_type" name="sc_user_type" placeholder="<?php echo _translate('Instance Type'); ?>" title="<?php echo _htmlTranslate('Select instance type'); ?>" onchange="enableLab();">
+                        <select class="form-control select2" id="sc_user_type" name="sc_user_type" placeholder="<?php echo _htmlTranslate('Instance Type'); ?>" title="<?php echo _htmlTranslate('Select instance type'); ?>" onchange="enableLab();">
                           <option value=""><?php echo _translate("-- Select --"); ?></option>
                           <option value="standalone" <?php echo $general->isStandaloneInstance() ? "selected='selected'" : "" ?>><?php echo _translate("Standalone"); ?></option>
                           <option value="lismode" <?php echo $general->isLISInstance() ? "selected='selected'" : "" ?>><?php echo _translate("LIS - LAB INFORMATION SYSTEM"); ?></option>
@@ -123,7 +123,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("STS URL"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <input id="remoteURL" type="text" class="form-control lis-input" name="remoteURL" value="<?= $general->getRemoteUrl(); ?>" placeholder="<?= _translate("STS URL"); ?>" title="<?= _htmlTranslate("Enter the STS URL"); ?>" onchange="checkSTSUrl(this.value);" />
+                        <input id="remoteURL" type="text" class="form-control lis-input" name="remoteURL" value="<?= $general->getRemoteUrl(); ?>" placeholder="<?= _htmlTranslate("STS URL"); ?>" title="<?= _htmlTranslate("Enter the STS URL"); ?>" onchange="checkSTSUrl(this.value);" />
                       </div>
                     </div>
                   </div>
@@ -178,7 +178,7 @@ $globalConfig = $general->getGlobalConfig();
                     <div class="form-group">
                       <label for="timezone" class="col-lg-4 control-label"><?php echo _translate("Timezone"); ?> <span class="mandatory">*</span></label>
                       <div class="col-lg-8">
-                        <select class="form-control select2 isRequired" id="default_time_zone" name="default_time_zone" placeholder="<?php echo _translate('Timezone'); ?>" title="<?php echo _htmlTranslate('Select Timezone'); ?>">
+                        <select class="form-control select2 isRequired" id="default_time_zone" name="default_time_zone" placeholder="<?php echo _htmlTranslate('Timezone'); ?>" title="<?php echo _htmlTranslate('Select Timezone'); ?>">
                           <option value=""><?= _translate("-- Select --"); ?></option>
                           <?php
                           $timezone_identifiers = DateTimeZone::listIdentifiers();

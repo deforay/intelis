@@ -187,7 +187,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 								<td>
 									<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 										class="form-control daterangefield"
-										placeholder="<?php echo _translate('Select Collection Date'); ?>"
+										placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>"
 										style="width:220px;background:#fff;" value="<?php if (isset($_POST['sampleCollectionDate']) && $_POST['sampleCollectionDate'] != "") {
 											echo _escapeRequestValue(str_replace('+', ' ', $_POST['sampleCollectionDate']));
 										} ?>" style="width:220px;" />
@@ -200,7 +200,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 								<td>
 									<input type="text" id="sampleReceivedDate" name="sampleReceivedDate"
 										class="form-control daterangefield"
-										placeholder="<?php echo _translate('Select Received Date'); ?>"
+										placeholder="<?php echo _htmlTranslate('Select Received Date'); ?>"
 										style="width:220px;background:#fff;" value="<?php //if(isset($_POST['sampleReceivedDate']) && $_POST['sampleReceivedDate']!="") echo str_replace('+',' ',$_POST['sampleReceivedDate']);
 										?>" />
 								</td>

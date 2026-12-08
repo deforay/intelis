@@ -75,7 +75,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Sample Collection Date"); ?> :
                                 </strong></td>
                             <td>
-                                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="background:#fff;" />
+                                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="background:#fff;" />
                             </td>
                             <td><strong>
                                     <?php echo _translate("Province/State"); ?>&nbsp;:
@@ -146,7 +146,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Child ID"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <input type="text" id="childId" name="childId" class="form-control" placeholder="<?php echo _translate('Enter Child ID'); ?>" style="background:#fff;" />
+                                <input type="text" id="childId" name="childId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child ID'); ?>" style="background:#fff;" />
                             </td>
 
                             <?php if ($formId != COUNTRY\DRC) { ?>
@@ -154,7 +154,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Child Name"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <input type="text" id="childName" name="childName" class="form-control" placeholder="<?php echo _translate('Enter Child Name'); ?>" style="background:#fff;" />
+                                <input type="text" id="childName" name="childName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Child Name'); ?>" style="background:#fff;" />
                             </td>
                             <?php } ?>
                         </tr>
@@ -163,7 +163,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Mother ID"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <input type="text" id="motherId" name="motherId" class="form-control" placeholder="<?php echo _translate('Enter Mother ID'); ?>" style="background:#fff;" />
+                                <input type="text" id="motherId" name="motherId" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Mother ID'); ?>" style="background:#fff;" />
                             </td>
 
                             <?php if ($formId != COUNTRY\DRC) { ?>
@@ -171,7 +171,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <?php echo _translate("Mother Name"); ?>&nbsp;:
                                 </strong></td>
                             <td>
-                                <input type="text" id="motherName" name="motherName" class="form-control" placeholder="<?php echo _translate('Enter Mother Name'); ?>" style="background:#fff;" />
+                                <input type="text" id="motherName" name="motherName" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Mother Name'); ?>" style="background:#fff;" />
                             </td>
                             <?php } ?>
                             <td><strong>

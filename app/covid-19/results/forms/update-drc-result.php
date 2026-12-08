@@ -141,7 +141,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td>
                                             <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                 class="form-control isRequired" id="sampleCode" name="sampleCode"
-                                                placeholder="N°EPID" title="N°EPID" style="width:100%;" onchange="" />
+                                                placeholder="<?= _htmlTranslate("EPID number"); ?>" title="N°EPID" style="width:100%;" onchange="" />
                                         </td>
                                     <?php } ?>
                                     <th scope="row"><label for="testNumber">Prélévement</label></th>
@@ -206,14 +206,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span class="mandatory">*</span></label></th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="lastName" name="lastName"
-                                            placeholder="Nom de famille" title="Nom de famille" style="width:100%;"
+                                            placeholder="<?= _htmlTranslate("Last name"); ?>" title="Nom de famille" style="width:100%;"
                                             value="<?= _escapeRequestValue($covid19Info['patient_surname']); ?>" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label for="firstName">Prénom </label>
                                     </th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control" id="firstName" name="firstName"
-                                            placeholder="Prénom" title="Prénom" style="width:100%;"
+                                            placeholder="<?= _htmlTranslate("First name"); ?>" title="Prénom" style="width:100%;"
                                             value="<?= _escapeRequestValue($covid19Info['patient_name']); ?>" />
                                     </td>
                                 </tr>
@@ -222,14 +222,14 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             <span class="mandatory">*</span> </label></th>
                                     <td style="width:35% !important">
                                         <input type="text" class="form-control isRequired" id="patientId"
-                                            name="patientId" placeholder="N&deg; EPID" title="Code Patient"
+                                            name="patientId" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="Code Patient"
                                             style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_id']); ?>" />
                                     </td>
                                     <th scope="row"><label for="dob">Date de naissance <span class="mandatory">*</span>
                                         </label></th>
                                     <td>
                                         <input type="text" class="form-control isRequired" id="dob" name="dob"
-                                            placeholder="Date de naissance" title="Date de naissance"
+                                            placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance"
                                             style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
                                     </td>
@@ -239,7 +239,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td><input type="number" max="150" maxlength="3"
                                             oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
                                             class="form-control " id="patientAge" name="patientAge"
-                                            placeholder="Age (years)" title="Age (years)" style="width:100%;"
+                                            placeholder="<?= _htmlTranslate("Age (years)"); ?>" title="Age (years)" style="width:100%;"
                                             value="<?= _escapeRequestValue($covid19Info['patient_age']); ?>" /></td>
                                     <th scope="row"><label for="patientGender">Sexe <span class="mandatory">*</span>
                                         </label></th>
@@ -267,25 +267,25 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                 <tr>
                                     <th scope="row">Numéro de téléphone</th>
                                     <td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
-                                            name="patientPhoneNumber" placeholder="Numéro de téléphone"
+                                            name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>"
                                             title="Numéro de téléphone" style="width:100%;"
                                             value="<?= _escapeRequestValue($covid19Info['patient_phone_number']); ?>" /></td>
                                     <th scope="row">Courriel du patient</th>
                                     <td><input type="text" class="form-control " id="patientEmail" name="patientEmail"
-                                            placeholder="Courriel du patient" title="Province du patient"
+                                            placeholder="<?= _htmlTranslate("Patient's email address"); ?>" title="Province du patient"
                                             style="width:100%;" value="<?= _escapeRequestValue($covid19Info['patient_email']); ?>" />
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Adresse du patient</th>
                                     <td><textarea class="form-control" id="patientAddress" name="patientAddress"
-                                            placeholder="Adresse du patient" title="Adresse du patient"
+                                            placeholder="<?= _htmlTranslate("Patient address"); ?>" title="Adresse du patient"
                                             style="width:100%;"
                                             onchange=""><?php echo $covid19Info['patient_address']; ?></textarea></td>
                                     <th scope="row">Province du patient</th>
                                     <td>
                                         <select class="form-control ajax-select2" id="patientProvince"
-                                            name="patientProvince" placeholder="Province du patient"
+                                            name="patientProvince" placeholder="<?= _htmlTranslate("Patient's province"); ?>"
                                             style="width:100%;">
                                             <?= $general->generateSelectOptions($patienProvince, $covid19Info['patient_province'], '-- Sélectionner --'); ?>
                                         </select>
@@ -294,13 +294,13 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                 <tr>
                                     <th scope="row">Commune</th>
                                     <td><select class="form-control ajax-select2" id="patientZone" name="patientZone"
-                                            placeholder="Commune" style="width:100%;">
+                                            placeholder="<?= _htmlTranslate("Commune"); ?>" style="width:100%;">
                                             <?= $general->generateSelectOptions($patienZones, $covid19Info['patient_zone'], '-- Sélectionner --'); ?>
                                         </select>
                                     </td>
                                     <th scope="row">Zone de Santé du Patient</th>
                                     <td><select class="form-control ajax-select2" id="patientDistrict"
-                                            name="patientDistrict" placeholder="Zone de Santé du Patient"
+                                            name="patientDistrict" placeholder="<?= _htmlTranslate("Patient's health zone"); ?>"
                                             style="width:100%;">
                                             <?= $general->generateSelectOptions($pateitnDistrict, $covid19Info['patient_district'], '-- Sélectionner --'); ?>
                                         </select>
@@ -313,7 +313,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             name="patientNationality" title="Commune">
                                             <?= $general->generateSelectOptions($countyData, $covid19Info['patient_nationality'], '-- Sélectionner --'); ?>
                                         </select>
-                                        <!-- <input type="text" class="form-control" value="<?= _escapeRequestValue($covid19Info['patient_nationality']); ?>" id="patientNationality" name="patientNationality" placeholder="Pays de résidence" title="Pays de résidence" style="width:100%;" /> -->
+                                        <!-- <input type="text" class="form-control" value="<?= _escapeRequestValue($covid19Info['patient_nationality']); ?>" id="patientNationality" name="patientNationality" placeholder="<?= _htmlTranslate("Country of residence"); ?>" title="Pays de résidence" style="width:100%;" /> -->
                                     </td>
                                 </tr>
                             </table>
@@ -579,7 +579,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important;">
                                         <input class="form-control isRequired" type="number"
                                             value="<?= _escapeRequestValue($covid19Info['fever_temp']); ?>" name="feverTemp"
-                                            id="feverTemp" placeholder="Fever/Temperature (in &deg;Celcius)" />
+                                            id="feverTemp" placeholder="<?= _htmlTranslate("Fever/temperature (°C)"); ?>" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label
                                             for="temperatureMeasurementMethod">Température</label></th>
@@ -601,7 +601,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input class="form-control" type="number"
                                             value="<?= _escapeRequestValue($covid19Info['respiratory_rate']); ?>"
                                             name="respiratoryRate" id="respiratoryRate"
-                                            placeholder="Fréquence Respiratoire" title="Fréquence Respiratoire" />
+                                            placeholder="<?= _htmlTranslate("Respiratory rate"); ?>" title="Fréquence Respiratoire" />
                                     </td>
                                     <th scope="row" style="width:15% !important"><label for="oxygenSaturation">
                                             Saturation en oxygène</label></th>
@@ -609,7 +609,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input class="form-control" type="number"
                                             value="<?= _escapeRequestValue($covid19Info['oxygen_saturation']); ?>"
                                             name="oxygenSaturation" id="oxygenSaturation"
-                                            placeholder="Saturation en oxygène" title="Saturation en oxygène" />
+                                            placeholder="<?= _htmlTranslate("Oxygen saturation"); ?>" title="Saturation en oxygène" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -628,7 +628,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important;">
                                         <input type="text" value="<?= _escapeRequestValue($covid19Info['number_of_days_sick']); ?>"
                                             class="form-control" id="numberOfDaysSick" name="numberOfDaysSick"
-                                            placeholder="Depuis combien de jours êtes-vous malade?"
+                                            placeholder="<?= _htmlTranslate("Number of days ill"); ?>"
                                             title="Date de Result PCR" />
                                     </td>
                                 </tr>
@@ -636,13 +636,13 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <th scope="row" style="width:15% !important">Date d'apparition des symptômes </th>
                                     <td style="width:35% !important;">
                                         <input class="form-control date" type="text" name="dateOfSymptomOnset"
-                                            id="dateOfSymptomOnset" placeholder="Date d'apparition des symptômes"
+                                            id="dateOfSymptomOnset" placeholder="<?= _htmlTranslate("Date of symptom onset"); ?>"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['date_of_symptom_onset']); ?> " />
                                     </td>
                                     <th scope="row" style="width:15% !important">Date de la consultation initiale</th>
                                     <td style="width:35% !important;">
                                         <input class="form-control date" type="text" name="dateOfInitialConsultation"
-                                            id="dateOfInitialConsultation" placeholder="Date of Initial Consultation"
+                                            id="dateOfInitialConsultation" placeholder="<?= _htmlTranslate("Date of Initial Consultation"); ?>"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['date_of_initial_consultation']); ?> " />
                                     </td>
                                 </tr>
@@ -654,7 +654,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input class="form-control isRequired"
                                             value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['sample_collection_date'])); ?>"
                                             type="text" name="sampleCollectionDate" id="sampleCollectionDate"
-                                            placeholder="Date de prélèvement de l'échantillon"
+                                            placeholder="<?= _htmlTranslate("Sample collection date"); ?>"
                                             title="Date de prélèvement de l'échantillon" />
                                     </td>
                                     <th scope="row" style="width:15% !important">Échantillon expédié le <span
@@ -662,7 +662,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important;">
                                         <input class="form-control dateTime isRequired" type="text"
                                             name="sampleDispatchedDate" id="sampleDispatchedDate"
-                                            placeholder="Échantillon expédié le"
+                                            placeholder="<?= _htmlTranslate("Sample dispatched on"); ?>"
                                             value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['sample_dispatched_datetime'])); ?>" />
                                     </td>
                                 </tr>
@@ -749,7 +749,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                             <input type="text" style="<?php echo $display; ?>"
                                                                 class="form-control reason-checkbox symptoms-checkbox diarrhée-sub"
                                                                 id="" name="symptomDetails[13][]"
-                                                                placeholder="Nombre de selles par /24h"
+                                                                placeholder="<?= _htmlTranslate("Stools per 24 hours"); ?>"
                                                                 title="Nombre de selles par /24h"
                                                                 value="<?= _escapeRequestValue($covid19SelectedSymptoms[$symptomId]['sDetails'][2]); ?>">
 
@@ -881,7 +881,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td style="width:35% !important;">
                                         <input type="text" value="<?= _escapeRequestValue($covid19Info['travel_country_names']); ?>"
                                             class="form-control" id="countryName" name="countryName"
-                                            placeholder="Si oui, dans quels pays ?" title="Si oui, dans quels pays?" />
+                                            placeholder="<?= _htmlTranslate("If yes, which countries?"); ?>" title="Si oui, dans quels pays?" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -891,28 +891,28 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input type="text"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['travel_return_date']); ?>"
                                             class="form-control date" id="returnDate" name="returnDate"
-                                            placeholder="<?= _translate("Enter date"); ?>"
+                                            placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                             title="Date de retour" />
                                     </td>
 
                                     <th scope="row">Compagnie aérienne</th>
                                     <td><input type="text" class="form-control "
                                             value="<?= _escapeRequestValue($covid19Info['flight_airline']); ?>" id="airline"
-                                            name="airline" placeholder="Compagnie aérienne" title="Compagnie aérienne"
+                                            name="airline" placeholder="<?= _htmlTranslate("Airline"); ?>" title="Compagnie aérienne"
                                             style="width:100%;" /></td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Numéro de siège</th>
                                     <td><input type="text" class="form-control "
                                             value="<?= _escapeRequestValue($covid19Info['flight_seat_no']); ?>" id="seatNo"
-                                            name="seatNo" placeholder="Numéro de siège" title="Numéro de siège"
+                                            name="seatNo" placeholder="<?= _htmlTranslate("Seat number"); ?>" title="Numéro de siège"
                                             style="width:100%;" /></td>
 
                                     <th scope="row">Date et heure d'arrivée</th>
                                     <td><input type="text" class="form-control dateTime"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime']); ?>"
                                             id="arrivalDateTime" name="arrivalDateTime"
-                                            placeholder="Date et heure d'arrivée" title="Date et heure d'arrivée"
+                                            placeholder="<?= _htmlTranslate("Arrival date and time"); ?>" title="Date et heure d'arrivée"
                                             style="width:100%;" /></td>
                                 </tr>
                                 <tr>
@@ -920,20 +920,20 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                     <td><input type="text" class="form-control"
                                             value="<?= _escapeRequestValue($covid19Info['flight_airport_of_departure']); ?>"
                                             id="airportOfDeparture" name="airportOfDeparture"
-                                            placeholder="Aeroport DE DEPART" title="Aeroport DE DEPART"
+                                            placeholder="<?= _htmlTranslate("Departure airport"); ?>" title="Aeroport DE DEPART"
                                             style="width:100%;" /></td>
 
                                     <th scope="row">Transit</th>
                                     <td><input type="text" class="form-control"
                                             value="<?= _escapeRequestValue($covid19Info['flight_transit']); ?>" id="transit"
-                                            name="transit" placeholder="Transit" title="Transit" style="width:100%;" />
+                                            name="transit" placeholder="<?= _htmlTranslate("Transit"); ?>" title="Transit" style="width:100%;" />
                                     </td>
                                 </tr>
                                 <tr>
                                     <th scope="row">Raison de la visite (le cas échéant)</th>
                                     <td><input type="text" class="form-control"
                                             value="<?= _escapeRequestValue($covid19Info['reason_of_visit']); ?>" id="reasonOfVisit"
-                                            name="reasonOfVisit" placeholder="Raison de la visite (le cas échéant)"
+                                            name="reasonOfVisit" placeholder="<?= _htmlTranslate("Reason for the visit (if any)"); ?>"
                                             title="Raison de la visite (le cas échéant)" style="width:100%;" /></td>
 
                                     <th scope="row">Occupation du patient</th>
@@ -941,7 +941,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input class="form-control"
                                             value="<?= _escapeRequestValue($covid19Info['patient_occupation']); ?>" type="text"
                                             name="patientOccupation" id="patientOccupation"
-                                            placeholder="Occupation du patient" title="Occupation du patient" />
+                                            placeholder="<?= _htmlTranslate("Patient's occupation"); ?>" title="Occupation du patient" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -978,7 +978,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td>
                                             <input type="text" class="form-control isRequired" id="sampleReceivedDate"
                                                 name="sampleReceivedDate"
-                                                placeholder="<?= _translate("Enter date"); ?>"
+                                                placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                 title="Date de réception de l'échantillon"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                 onchange="" style="width:100%;" />
@@ -1035,7 +1035,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td class="show-rejection" style="display: none;"><input
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['rejection_on']); ?>"
                                                 class="form-control date rejection-date" type="text"
-                                                name="rejectionDate" id="rejectionDate" placeholder="Date de rejet"
+                                                name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Rejection date"); ?>"
                                                 title="Date de rejet" /></td>
                                     </tr>
                                     <tr>
@@ -1095,7 +1095,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
                                                                         name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                         class="form-control test-name-table-input dateTime isRequired"
-                                                                        placeholder="Testé sur"
+                                                                        placeholder="<?= _htmlTranslate("Tested on"); ?>"
                                                                         title="<?= sprintf(_htmlTranslate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                 </td>
                                                                 <td><select
@@ -1141,12 +1141,12 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                 <input type="text" name="testNameOther[]"
                                                                     id="testNameOther1" class="form-control testInputOther1"
                                                                     title="Veuillez saisir le nom du test pour les lignes 1"
-                                                                    placeholder="Entrez le nom du test 1"
+                                                                    placeholder="<?= _htmlTranslate("Test name"); ?>"
                                                                     style="display: none;margin-top: 10px;" />
                                                             </td>
                                                             <td><input type="text" name="testDate[]" id="testDate1"
                                                                     class="form-control test-name-table-input dateTime isRequired"
-                                                                    placeholder="Testé sur"
+                                                                    placeholder="<?= _htmlTranslate("Tested on"); ?>"
                                                                     title="Veuillez saisir le test pour la ligne 1" /></td>
                                                             <td><select
                                                                     class="form-control test-result test-name-table-input isRequired"
@@ -1222,7 +1222,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                             changement<span class="mandatory">*</span></th>
                                         <td class="change-reason" style="display: none;"><textarea
                                                 name="reasonForChanging" id="reasonForChanging" class="form-control"
-                                                placeholder="Raison du changement"
+                                                placeholder="<?= _htmlTranslate("Reason for the change"); ?>"
                                                 title="Raison du changement"></textarea></td>
                                     </tr>
                                     <tr>
@@ -1239,7 +1239,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                 value="<?= _escapeRequestValue($covid19Info['result_reviewed_datetime']); ?>"
                                                 name="reviewedOn" id="reviewedOn"
                                                 class="dateTime disabled-field form-control isRequired"
-                                                placeholder="Date de revu" title="Date de revu" /></td>
+                                                placeholder="<?= _htmlTranslate("Review date"); ?>" title="Date de revu" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Le résultat est-il autorisé?</th>
@@ -1265,7 +1265,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td>
                                             <input type="text" name="approvedOn" id="approvedOn"
                                                 value="<?php echo date('d-M-Y H:i:s', strtotime((string) $covid19Info['result_approved_datetime'])); ?>"
-                                                class="dateTime disabled-field form-control" placeholder="Approuvé le"
+                                                class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>"
                                                 title="<?= _htmlTranslate("Enter the approval date"); ?>" />
                                         </td>
                                         <th scope="row"></th>
@@ -1727,9 +1727,9 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                     <option value="Rapid Antigen Test">Rapid Antigen Test</option>
                     <option value="other">Others</option>
                 </select>
-                <input type="text" name="testNameOther[]" id="testNameOther${tableRowId}" class="form-control testInputOther' + tableRowId + '" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                <input type="text" name="testNameOther[]" id="testNameOther${tableRowId}" class="form-control testInputOther' + tableRowId + '" title="<?= _jsTranslate("Enter the name of the Testkit (or) Test Method used"); ?>" placeholder="<?= _jsTranslate("Test kit or test method used"); ?>" style="display: none;margin-top: 10px;" />
             </td>
-            <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="<?= _jsTranslate("Enter the test date for row"); ?> ${tableRowId}" /></td>
+            <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate("Tested on"); ?>" title="<?= _jsTranslate("Enter the test date for row"); ?> ${tableRowId}" /></td>
             <td>
                 <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="<?= _jsTranslate("Select the result"); ?>"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Sélectionner --')); ?></select>
             </td>

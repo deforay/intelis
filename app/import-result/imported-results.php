@@ -525,7 +525,7 @@ foreach ($rejectionTypeResult as $type) {
 										<?= _translate("Comments") ?>&nbsp;
 									</strong>
 									<textarea style="height: 34px;width: 100%;" class="form-control" id="comments"
-										name="comments" placeholder="Comments"></textarea>
+										name="comments" placeholder="<?= _htmlTranslate("Comments"); ?>"></textarea>
 								</td>
 								<td style=" width: 20%; ">
 									<strong>

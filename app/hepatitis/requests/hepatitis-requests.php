@@ -127,7 +127,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control"
-									placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -135,7 +135,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control"
-									placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -200,7 +200,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete"
-									placeholder="<?php echo _translate('Enter Batch Code'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>"
 									style="background:#fff;" />
 							</td>
 						</tr>
@@ -233,7 +233,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 							<td>
 								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab"
 									class="form-control"
-									placeholder="<?php echo _translate('Select Sample Received Date At Lab'); ?>"
+									placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>"
 									readonly style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -355,7 +355,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="patientId" name="patientId" class="form-control"
-									placeholder="<?php echo _translate('Enter Patient ID'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Patient ID'); ?>"
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -363,7 +363,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 								</strong></td>
 							<td>
 								<input type="text" id="patientName" name="patientName" class="form-control"
-									placeholder="<?php echo _translate('Enter Patient Name'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Patient Name'); ?>"
 									style="background:#fff;" />
 							</td>
 						</tr>

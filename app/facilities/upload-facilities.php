@@ -833,7 +833,7 @@ $tiles = [
 					<div class="fu-toolbar">
 						<div class="fu-search">
 							<em class="fa-solid fa-magnifying-glass"></em>
-							<input type="search" class="form-control" id="reviewSearch" placeholder="<?= _translate("Search name, code, province or district"); ?>" aria-label="<?= _translate("Search rows"); ?>" />
+							<input type="search" class="form-control" id="reviewSearch" placeholder="<?= _htmlTranslate("Search name, code, province or district"); ?>" aria-label="<?= _translate("Search rows"); ?>" />
 						</div>
 						<?php if ($problemsToken !== null) { ?>
 							<a class="btn btn-default" href="/download.php?f=<?= $h($problemsToken); ?>" target="_blank">

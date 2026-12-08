@@ -65,7 +65,7 @@ $_GET = _sanitizeInput($request->getQueryParams());
 								<label for="first_name" class="col-xs-2 control-label">Support</label>
 								<div class="col-xs-9">
 									<textarea rows="6" class="form-control isRequired" name="feedback" id="feedback"
-										title="<?= _htmlTranslate("Enter the feedback"); ?>" placeholder="Enter Feedback"></textarea>
+										title="<?= _htmlTranslate("Enter the feedback"); ?>" placeholder="<?= _htmlTranslate("Feedback"); ?>"></textarea>
 									<input type="hidden" class="form-control isRequired" name="feedbackUrl"
 										id="feedbackUrl" value="<?= _escapeRequestValue($_GET['fUrl'] ?? ''); ?>">
 								</div>

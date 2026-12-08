@@ -157,7 +157,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
-									class="form-control daterangefield" placeholder="<?php echo _translate('Select Collection Date'); ?>"
+									class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>"
 									readonly style="width:220px;background:#fff;" />
 							</td>
 							<td>&nbsp;<strong>
@@ -232,7 +232,7 @@ foreach ($rejectionTypeResult as $type) {
 								</strong></td>
 							<td>
 								<input type="text" id="sampleTestDate" name="sampleTestDate"
-									class="form-control daterangefield" placeholder="<?php echo _translate('Select Test Date'); ?>"
+									class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Test Date'); ?>"
 									readonly style="width:220px;background:#fff;" />
 							</td>
 						</tr>

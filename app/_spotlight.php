@@ -215,7 +215,7 @@ $spotlightData = \App\Utilities\MemoUtility::memo($spotlightCacheKey, fn() => $f
         <div class="spotlight-search-wrapper">
             <i class="fa-solid fa-magnifying-glass spotlight-icon"></i>
             <input type="text" id="spotlightInput" class="spotlight-input"
-                placeholder="<?= _translate('Search menus, actions...'); ?>" autocomplete="off"
+                placeholder="<?= _htmlTranslate('Search menus, actions...'); ?>" autocomplete="off"
                 spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list"
                 aria-controls="spotlightResults"
                 aria-label="<?= _translate('Quick Search'); ?>">

@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="sampleTypeName" class="col-lg-4 control-label"><?php echo _translate("Sample Type Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="sampleTypeName" name="sampleTypeName" placeholder="<?php echo _translate('Sample Type Name'); ?>" title="<?php echo _htmlTranslate('Enter sample type name'); ?>" onblur='checkNameValidation("r_generic_sample_types","sample_type_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="sampleTypeName" name="sampleTypeName" placeholder="<?php echo _htmlTranslate('Sample Type Name'); ?>" title="<?php echo _htmlTranslate('Enter sample type name'); ?>" onblur='checkNameValidation("r_generic_sample_types","sample_type_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="sampleTypeCode" class="col-lg-4 control-label"><?php echo _translate("Sample Type Code"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="sampleTypeCode" name="sampleTypeCode" placeholder="<?php echo _translate('Sample Type Code'); ?>" title="<?php echo _htmlTranslate('Enter sample type code'); ?>" onblur='checkNameValidation("r_generic_sample_types","sample_type_code",this,null,"<?= _jsTranslate("This sample type code already exists. Enter a different code."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="sampleTypeCode" name="sampleTypeCode" placeholder="<?php echo _htmlTranslate('Sample Type Code'); ?>" title="<?php echo _htmlTranslate('Enter sample type code'); ?>" onblur='checkNameValidation("r_generic_sample_types","sample_type_code",this,null,"<?= _jsTranslate("This sample type code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>

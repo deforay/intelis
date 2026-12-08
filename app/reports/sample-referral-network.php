@@ -369,7 +369,7 @@ $activeTests = TestsService::getActiveTests();
                             <div class="col-md-3 col-sm-6 form-group">
                                 <label for="dateRange"><?= _translate('Date Range'); ?></label>
                                 <input type="text" id="dateRange" name="dateRange" class="form-control daterangefield"
-                                    placeholder="<?php echo _translate('Enter date range'); ?>" style="background:#fff;" />
+                                    placeholder="<?php echo _htmlTranslate('Enter date range'); ?>" style="background:#fff;" />
                             </div>
                             <div class="col-md-3 col-sm-6 form-group">
                                 <label for="dateField"><?= _translate('Date Based On'); ?></label>
@@ -412,7 +412,7 @@ $activeTests = TestsService::getActiveTests();
                                 <label for="sampleCode"><?= _translate("Sample Code"); ?></label>
                                 <input type="text" id="sampleCode" name="sampleCode"
                                     class="form-control"
-                                    placeholder="<?php echo _translate('Enter sample code', true); ?>" />
+                                    placeholder="<?php echo _htmlTranslate('Enter sample code'); ?>" />
                             </div>
                         </div>
                         <div class="row">

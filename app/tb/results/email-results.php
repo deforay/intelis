@@ -87,7 +87,7 @@ $batchResult = $db->rawQuery($batchQuery);
 										<?php echo _translate("Subject"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-9">
-										<input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="<?php echo _translate('Subject'); ?>" title="<?php echo _htmlTranslate('Enter subject'); ?>" value="Tuberculosis Test Results" />
+										<input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="<?php echo _htmlTranslate('Subject'); ?>" title="<?php echo _htmlTranslate('Enter subject'); ?>" value="Tuberculosis Test Results" />
 									</div>
 								</div>
 							</div>
@@ -121,7 +121,7 @@ $batchResult = $db->rawQuery($batchQuery);
 										<?php echo _translate("Message"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-9">
-										<textarea id="message" name="message" class="form-control isRequired" rows="6" placeholder="<?php echo _translate('Message'); ?>" title="<?php echo _htmlTranslate('Enter message'); ?>"></textarea>
+										<textarea id="message" name="message" class="form-control isRequired" rows="6" placeholder="<?php echo _htmlTranslate('Message'); ?>" title="<?php echo _htmlTranslate('Enter message'); ?>"></textarea>
 									</div>
 								</div>
 							</div>
@@ -140,7 +140,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Sample Collection Date"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="width:275px;background:#fff;" />
+											<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:275px;background:#fff;" />
 										</td>
 										<td>&nbsp;<strong>
 												<?php echo _translate("Sample Type"); ?>&nbsp;:
@@ -387,8 +387,8 @@ $batchResult = $db->rawQuery($batchQuery);
 		$('#sampleCollectionDate').val("");
 
 		$('.search').multiSelect({
-			selectableHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _translate("Enter Sample ID", true); ?>">',
-			selectionHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _translate("Enter Sample ID", true); ?>">',
+			selectableHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
+			selectionHeader: '<input type="text" class="search-input form-control" autocomplete="off" placeholder="<?php echo _jsTranslate("Enter Sample ID"); ?>">',
 			afterInit: function(ms) {
 				var that = this,
 					$selectableSearch = that.$selectableUl.prev(),

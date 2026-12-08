@@ -242,7 +242,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
 									style="background:#fff;"
 									value="<?= _escapeRequestValue(empty($_GET['daterange']) ? '' : $_GET['daterange']); ?>" />
 							</td>
@@ -252,7 +252,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Sample Received Date At Lab'); ?>"
+									placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>"
 									readonly style="background:#fff;" />
 							</td>
 
@@ -282,7 +282,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="sampleTestedDate" name="sampleTestedDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -303,7 +303,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								</strong></td>
 							<td>
 								<input type="text" id="printDate" name="printDate" class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Print Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" readonly
 									style="width:220px;background:#fff;" />
 							</td>
 						</tr>
@@ -315,7 +315,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="requestCreatedDatetime" name="requestCreatedDatetime"
 									class="form-control daterangefield"
-									placeholder="<?php echo _translate('Select Request Created Datetime'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Request Created Datetime'); ?>" readonly
 									style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
@@ -391,7 +391,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								</strong></td>
 							<td>
 								<input type="text" id="batchCode" name="batchCode" class="form-control autocomplete"
-									placeholder="<?php echo _translate('Enter Batch Code'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Batch Code'); ?>"
 									style="background:#fff;" />
 
 							</td>
@@ -568,7 +568,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								</strong></td>
 							<td>
 								<input type="text" id="patientId" name="patientId" class="form-control"
-									placeholder="<?php echo _translate('Enter Patient ID'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Patient ID'); ?>"
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -576,7 +576,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								</strong></td>
 							<td>
 								<input type="text" id="patientName" name="patientName" class="form-control"
-									placeholder="<?php echo _translate('Enter Patient Name'); ?>"
+									placeholder="<?php echo _htmlTranslate('Enter Patient Name'); ?>"
 									style="background:#fff;" />
 							</td>
 						</tr>

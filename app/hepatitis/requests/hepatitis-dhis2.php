@@ -74,7 +74,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<?php echo _translate("Sample Collection Date"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _translate('Select Collection Date'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Batch Code"); ?> :
@@ -122,13 +122,13 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<?php echo _translate("Province/State"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<input type="text" id="state" name="state" class="form-control" placeholder="<?php echo _translate('Enter Province/State'); ?>" style="background:#fff;" onkeyup="loadVlRequestStateDistrict()" />
+								<input type="text" id="state" name="state" class="form-control" placeholder="<?php echo _htmlTranslate('Enter Province/State'); ?>" style="background:#fff;" onkeyup="loadVlRequestStateDistrict()" />
 							</td>
 							<td><strong>
 									<?php echo _translate("District/County"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="district" name="district" class="form-control" placeholder="<?php echo _translate('Enter District/County'); ?>" onkeyup="loadVlRequestStateDistrict()" />
+								<input type="text" id="district" name="district" class="form-control" placeholder="<?php echo _htmlTranslate('Enter District/County'); ?>" onkeyup="loadVlRequestStateDistrict()" />
 							</td>
 						</tr>
 						<tr>
@@ -221,13 +221,13 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<?php echo _translate("Select Sample Received Date At Lab"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _translate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Sample Tested Date"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _translate('Select Tested Date'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly style="background:#fff;" />
 							</td>
 						</tr>
 						<tr>

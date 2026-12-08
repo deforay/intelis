@@ -129,18 +129,18 @@ $storageInfo = $storageService->getLabStorage();
 										<?php } else { ?>
 											<td><label for="sampleCode">Échantillon ID </label><span class="mandatory">*</span></td>
 											<td>
-												<input type="text" class="form-control isRequired" readonly id="sampleCode" name="sampleCode" placeholder="Échantillon ID" title="<?= _htmlTranslate("Enter the sample ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+												<input type="text" class="form-control isRequired" readonly id="sampleCode" name="sampleCode" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Enter the sample ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
 											</td>
 										<?php } ?>
 
 										<td><label for="serialNo">
 												<?= _translate("Recency ID"); ?>
 											</label></td>
-										<td><input type="text" class="form-control" id="serialNo" name="serialNo" placeholder="<?= _translate("Recency ID"); ?>" title="<?= _htmlTranslate("Recency ID"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['external_sample_code']); ?>" /></td>
+										<td><input type="text" class="form-control" id="serialNo" name="serialNo" placeholder="<?= _htmlTranslate("Recency ID"); ?>" title="<?= _htmlTranslate("Recency ID"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['external_sample_code']); ?>" /></td>
 										<?php if ($general->isSTSInstance()) { ?>
 											<td style=" display:<?php echo ($sCode == '') ? 'none' : ''; ?>"><label for="">Date de réception de l’échantillon <span class="mandatory">*</span></label></td>
 											<td style=" display:<?php echo ($sCode == '') ? 'none' : ''; ?>">
-												<input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?php echo ($vlQueryInfo['sample_received_at_lab_datetime'] != '' && $vlQueryInfo['sample_received_at_lab_datetime'] != null) ? $vlQueryInfo['sample_received_at_lab_datetime'] : date('d-M-Y H:i:s'); ?>" style="width:100%;" />
+												<input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?php echo ($vlQueryInfo['sample_received_at_lab_datetime'] != '' && $vlQueryInfo['sample_received_at_lab_datetime'] != null) ? $vlQueryInfo['sample_received_at_lab_datetime'] : date('d-M-Y H:i:s'); ?>" style="width:100%;" />
 											</td>
 										<?php } else { ?>
 											<td></td>
@@ -179,15 +179,15 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td><label for="reqClinician">Demandeur <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control isRequired" id="reqClinician" name="reqClinician" placeholder="Demandeur" title="Veuillez saisir le demandeur" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" style="width:100%;" />
+											<input type="text" class="form-control isRequired" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requester"); ?>" title="Veuillez saisir le demandeur" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_name']); ?>" style="width:100%;" />
 										</td>
 										<td><label for="reqClinicianPhoneNumber">Téléphone <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="Téléphone" title="Veuillez entrer le téléphone" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" style="width:100%;" />
+											<input type="text" class="form-control phone-number isRequired" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Veuillez entrer le téléphone" value="<?= _escapeRequestValue($vlQueryInfo['request_clinician_phone_number']); ?>" style="width:100%;" />
 										</td>
 										<td><label for="supportPartner">Partenaire d'appui <span class="mandatory">*</span></label></td>
 										<td>
-											<!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="<?= _htmlTranslate("Enter the support partner"); ?>" value="< ?php echo $vlQueryInfo['facility_support_partner']; ?>" style="width:100%;"/> -->
+											<!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="<?= _htmlTranslate("Support partner"); ?>" title="<?= _htmlTranslate("Enter the support partner"); ?>" value="< ?php echo $vlQueryInfo['facility_support_partner']; ?>" style="width:100%;"/> -->
 											<select class="form-control select2 isRequired" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;">
 												<option value=""><?= _translate("-- Select --"); ?> </option>
 												<?php
@@ -201,7 +201,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td><label for="">Date de la demande<span class="mandatory">*</span> </label></td>
 										<td>
-											<input type="text" class="form-control date isRequired" id="dateOfDemand" name="dateOfDemand" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the request date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['date_test_ordered_by_physician']); ?>" style="width:100%;" />
+											<input type="text" class="form-control date isRequired" id="dateOfDemand" name="dateOfDemand" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the request date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['date_test_ordered_by_physician']); ?>" style="width:100%;" />
 										</td>
 										<td><label for="fundingSource">Source de financement <span class="mandatory">*</span></label></td>
 										<td>
@@ -224,7 +224,7 @@ $storageInfo = $storageService->getLabStorage();
 								</table>
 								<div class="box-header with-border">
 									<h3 class="box-title">Information sur le patient </h3>&nbsp;&nbsp;&nbsp;
-									<input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" placeholder="Code du patient" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
+									<input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" placeholder="<?= _htmlTranslate("Patient code"); ?>" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
 											Found</strong></span>
 								</div>
@@ -243,21 +243,21 @@ $storageInfo = $storageService->getLabStorage();
 										<td style="width: 15% !important;"><label for="artNo">Code du patient <span class="mandatory">*</span></label>
 										</td>
 										<td style="width: 35% !important;">
-											<input type="text" class="form-control isRequired patientId" id="artNo" name="artNo" placeholder="Code du patient" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" style="width:100%;" />
+											<input type="text" class="form-control isRequired patientId" id="artNo" name="artNo" placeholder="<?= _htmlTranslate("Patient code"); ?>" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" style="width:100%;" />
 										</td>
 										<td style="width: 15% !important;"><label for="">Date de naissance <span class="mandatory">*</span></label></td>
 										<td style="width: 35% !important;">
-											<input type="text" class="form-control date isRequired" id="dob" name="dob" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Select the date of birth"); ?>" onchange="getAge();checkARTInitiationDate();" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" style="width:100%;" />
+											<input type="text" class="form-control date isRequired" id="dob" name="dob" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Select the date of birth"); ?>" onchange="getAge();checkARTInitiationDate();" value="<?= _escapeRequestValue($vlQueryInfo['patient_dob']); ?>" style="width:100%;" />
 										</td>
 									</tr>
 									<tr>
 										<td style="width: 15% !important;"><label for="ageInYears">Âge en années <span class="mandatory">*</span></label></td>
 										<td style="width: 35% !important;">
-											<input type="text" class="form-control forceNumeric isRequired" id="ageInYears" name="ageInYears" placeholder="Aannées" title="<?= _htmlTranslate("Enter Patient age") ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" onchange="clearDOB(this.value);" style="width:100%;" />
+											<input type="text" class="form-control forceNumeric isRequired" id="ageInYears" name="ageInYears" placeholder="<?= _htmlTranslate("Years"); ?>" title="<?= _htmlTranslate("Enter Patient age") ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_years']); ?>" onchange="clearDOB(this.value);" style="width:100%;" />
 										</td>
 										<td style="width: 15% !important;"><label for="ageInMonths">Âge en mois </label></td>
 										<td style="width: 35% !important;">
-											<input type="text" class="form-control forceNumeric" id="ageInMonths" name="ageInMonths" placeholder="Mois" title="<?= _htmlTranslate("Enter the age in months"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" onchange="clearDOB(this.value);" style="width:100%;" />
+											<input type="text" class="form-control forceNumeric" id="ageInMonths" name="ageInMonths" placeholder="<?= _htmlTranslate("Months"); ?>" title="<?= _htmlTranslate("Enter the age in months"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['patient_age_in_months']); ?>" onchange="clearDOB(this.value);" style="width:100%;" />
 										</td>
 									</tr>
 									<tr>
@@ -316,11 +316,11 @@ $storageInfo = $storageService->getLabStorage();
 													<option value="other">Autre</option>
 												<?php } ?>
 											</select>
-											<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="Enter Régime ARV" title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="width:100%;margin-top:1vh;display:none;">
+											<input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART regimen"); ?>" title="<?= _htmlTranslate("Enter the ART regimen"); ?>" style="width:100%;margin-top:1vh;display:none;">
 										</td>
 										<td><label for="patientPhoneNumber">Numéro de portable du patient </label></td>
 										<td>
-											<input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="Téléphone" title="Veuillez entrer le téléphone" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" style="width:100%;" />
+											<input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Veuillez entrer le téléphone" value="<?= _escapeRequestValue($vlQueryInfo['patient_mobile_number']); ?>" style="width:100%;" />
 										</td>
 
 									</tr>
@@ -338,7 +338,7 @@ $storageInfo = $storageService->getLabStorage();
 										</td>
 										<td style="width: 15% !important;" class="du"><label for="">Date du début des ARV <?php echo $duMandatoryLabel; ?></label></td>
 										<td style="width: 35% !important;" class="du">
-											<input type="text" class="form-control date <?php echo $duRequiredClass; ?>" id="dateOfArtInitiation" name="dateOfArtInitiation" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the ART start date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" onchange="checkARTInitiationDate();checkLastVLTestDate();" style="width:100%;" />&nbsp;(Jour/Mois/Année)
+											<input type="text" class="form-control date <?php echo $duRequiredClass; ?>" id="dateOfArtInitiation" name="dateOfArtInitiation" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the ART start date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['treatment_initiated_date']); ?>" onchange="checkARTInitiationDate();checkLastVLTestDate();" style="width:100%;" />&nbsp;(Jour/Mois/Année)
 										</td>
 									</tr>
 									<tr>
@@ -362,11 +362,11 @@ $storageInfo = $storageService->getLabStorage();
 										<td style="width: 15%;"><label for="reasonForArvRegimenChange" class="arvChangedElement">Motif
 												de changement de régime ARV <?php echo $arvMandatoryLabel; ?></label></td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control arvChangedElement <?php echo $arvRequiredClass; ?>" id="reasonForArvRegimenChange" name="reasonForArvRegimenChange" placeholder="Motif de changement de régime ARV" title="<?= _htmlTranslate("Enter the reason for the ART regimen change"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_regimen_change']); ?>" style="width:100%;" />
+											<input type="text" class="form-control arvChangedElement <?php echo $arvRequiredClass; ?>" id="reasonForArvRegimenChange" name="reasonForArvRegimenChange" placeholder="<?= _htmlTranslate("Reason for ART regimen change"); ?>" title="<?= _htmlTranslate("Enter the reason for the ART regimen change"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_regimen_change']); ?>" style="width:100%;" />
 										</td>
 										<td style="width: 15%;"><label for="" class="arvChangedElement">Date du changement de régime ARV </label></td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control date arvChangedElement <?php echo $arvRequiredClass; ?>" id="dateOfArvRegimenChange" name="dateOfArvRegimenChange" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date the ART regimen changed"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['regimen_change_date']); ?>" style="width:100%;" />&nbsp;(Jour/Mois/Année)
+											<input type="text" class="form-control date arvChangedElement <?php echo $arvRequiredClass; ?>" id="dateOfArvRegimenChange" name="dateOfArvRegimenChange" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date the ART regimen changed"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['regimen_change_date']); ?>" style="width:100%;" />&nbsp;(Jour/Mois/Année)
 										</td>
 									</tr>
 									<tr>
@@ -385,24 +385,24 @@ $storageInfo = $storageService->getLabStorage();
 										<td style="width: 15%;"><label for="viralLoadNo">Charge virale N <span class="mandatory">*</span></label>
 										</td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control isRequired" id="viralLoadNo" name="viralLoadNo" placeholder="Charge virale N" title="<?= _htmlTranslate("Enter the viral load number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['vl_test_number']); ?>" style="width:100%;" />
+											<input type="text" class="form-control isRequired" id="viralLoadNo" name="viralLoadNo" placeholder="<?= _htmlTranslate("Viral load number"); ?>" title="<?= _htmlTranslate("Enter the viral load number"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['vl_test_number']); ?>" style="width:100%;" />
 										</td>
 									</tr>
 									<tr>
 										<td style="width: 15%;"><label for="">Date dernière charge virale (demande) </label></td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control date" id="lastViralLoadTestDate" name="lastViralLoadTestDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date of the last viral load"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_viral_load_date']); ?>" onchange="checkLastVLTestDate();" style="width:100%;" />
+											<input type="text" class="form-control date" id="lastViralLoadTestDate" name="lastViralLoadTestDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date of the last viral load"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_viral_load_date']); ?>" onchange="checkLastVLTestDate();" style="width:100%;" />
 										</td>
 										<td style="width: 15%;"><label for="lastViralLoadResult">Résultat dernière charge virale </label>
 										</td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control" id="lastViralLoadResult" name="lastViralLoadResult" placeholder="Résultat dernière charge virale" title="<?= _htmlTranslate("Enter the last viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_viral_load_result']); ?>" style="width:100%;" />copies/mL
+											<input type="text" class="form-control" id="lastViralLoadResult" name="lastViralLoadResult" placeholder="<?= _htmlTranslate("Last viral load result"); ?>" title="<?= _htmlTranslate("Enter the last viral load result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['last_viral_load_result']); ?>" style="width:100%;" />copies/mL
 										</td>
 									</tr>
 									<tr class="newreasonForVLTesting" style="display:none;">
 										<td style="width: 15%;"><label for="newreasonForVLTesting">Autre, à préciser <span class="mandatory">*</span></label></td>
 										<td style="width: 35%;">
-											<input type="text" class="form-control" name="newreasonForVLTesting" id="newreasonForVLTesting" placeholder="Virale Demande Raison" title="<?= _htmlTranslate("Enter the reason for the viral load request"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other']); ?>">
+											<input type="text" class="form-control" name="newreasonForVLTesting" id="newreasonForVLTesting" placeholder="<?= _htmlTranslate("Reason for the viral load request"); ?>" title="<?= _htmlTranslate("Enter the reason for the viral load request"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo['reason_for_vl_testing_other']); ?>">
 										</td>
 									</tr>
 									<tr>
@@ -418,7 +418,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td style="width:25%;"><label for="">Date du prélèvement <span class="mandatory">*</span></label></td>
 										<td style="width:25%;">
-											<input type="text" class="form-control dateTime isRequired" id="sampleCollectionDate" name="sampleCollectionDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample collection date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" onchange="checkSampleTestingDate(); checkCollectionDate(this.value);" style="width:100%;" />
+											<input type="text" class="form-control dateTime isRequired" id="sampleCollectionDate" name="sampleCollectionDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample collection date"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_collection_date']); ?>" onchange="checkSampleTestingDate(); checkCollectionDate(this.value);" style="width:100%;" />
 											<span class="expiredCollectionDate" style="color:red; display:none;"></span>
 										</td>
 										<td style="width:25%;"></td>
@@ -444,7 +444,7 @@ $storageInfo = $storageService->getLabStorage();
 												plasma,&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Température de conservation
 											</label></td>
 										<td>
-											<input type="text" class="form-control forceNumeric" id="conservationTemperature" name="conservationTemperature" placeholder="Température de conservation" title="<?= _htmlTranslate("Enter the storage temperature"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['plasma_conservation_temperature']); ?>" style="width:100%;" />&nbsp;(°C)
+											<input type="text" class="form-control forceNumeric" id="conservationTemperature" name="conservationTemperature" placeholder="<?= _htmlTranslate("Storage temperature"); ?>" title="<?= _htmlTranslate("Enter the storage temperature"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['plasma_conservation_temperature']); ?>" style="width:100%;" />&nbsp;(°C)
 										</td>
 										<td style="text-align:center;"><label for="durationOfConservation">Durée de
 												conservation </label></td>
@@ -455,7 +455,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td><label for="">Date de départ au Labo biomol <span class="mandatory">*</span></label></td>
 										<td>
-											<input type="text" class="form-control dateTime isRequired" id="sampleDispatchedDate" name="sampleDispatchedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date sent to the molecular biology lab"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_dispatched_datetime']); ?>" style="width:100%;" />
+											<input type="text" class="form-control dateTime isRequired" id="sampleDispatchedDate" name="sampleDispatchedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the date sent to the molecular biology lab"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['sample_dispatched_datetime']); ?>" style="width:100%;" />
 										</td>
 										<td></td>
 										<td></td>
@@ -477,11 +477,11 @@ $storageInfo = $storageService->getLabStorage();
 										<tr style="<?php echo ($sCode != '') ? 'display:none' : ''; ?>">
 											<td><label for="">Date de réception de l'échantillon <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></td>
 											<td>
-												<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" style="width:100%;" />
+												<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the sample received date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($vlQueryInfo['sample_received_at_lab_datetime']); ?>" style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Freezer'); ?> <em class="fas fa-edit"></em> :</label></td>
 											<td style="width: 25%;">
-												<select class="form-control select2 editableSelect" id="freezer" name="freezer" placeholder="<?php echo _translate('Enter Freezer'); ?>" title="<?php echo _htmlTranslate('Enter Freezer'); ?>">
+												<select class="form-control select2 editableSelect" id="freezer" name="freezer" placeholder="<?php echo _htmlTranslate('Enter Freezer'); ?>" title="<?php echo _htmlTranslate('Enter Freezer'); ?>">
 													<?= $general->generateSelectOptions($storageInfo, $storageObj->storageId, '-- Select --') ?>
 												</select>
 											</td>
@@ -489,27 +489,27 @@ $storageInfo = $storageService->getLabStorage();
 										<tr>
 											<td style="width: 25%;"><label for="rack"><?php echo _translate('Rack'); ?> : </label> </td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="rack" name="rack" value="<?= _escapeRequestValue($storageObj->rack); ?>" placeholder="<?php echo _translate('Rack'); ?>" title="<?php echo _htmlTranslate('Enter rack'); ?>" value="<?= _escapeRequestValue($storageObj->rack); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="rack" name="rack" value="<?= _escapeRequestValue($storageObj->rack); ?>" placeholder="<?php echo _htmlTranslate('Rack'); ?>" title="<?php echo _htmlTranslate('Enter rack'); ?>" value="<?= _escapeRequestValue($storageObj->rack); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Box'); ?> :</label></td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="box" name="box" value="<?= _escapeRequestValue($storageObj->box); ?>" placeholder="<?php echo _translate('Box'); ?>" title="<?php echo _htmlTranslate('Enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="box" name="box" value="<?= _escapeRequestValue($storageObj->box); ?>" placeholder="<?php echo _htmlTranslate('Box'); ?>" title="<?php echo _htmlTranslate('Enter box'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
 											<td style="width: 25%;"><label for="position"><?php echo _translate('Position'); ?> : </label> </td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="position" name="position" value="<?= _escapeRequestValue($storageObj->position); ?>" placeholder="<?php echo _translate('Position'); ?>" title="<?php echo _htmlTranslate('Enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="position" name="position" value="<?= _escapeRequestValue($storageObj->position); ?>" placeholder="<?php echo _htmlTranslate('Position'); ?>" title="<?php echo _htmlTranslate('Enter position'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 											<td style="width: 25%;"><label for=""><?php echo _translate('Volume (ml)'); ?> :</label></td>
 											<td style="width: 25%;">
-												<input type="text" class="form-control" id="volume" name="volume" value="<?= _escapeRequestValue($storageObj->volume); ?>" placeholder="<?php echo _translate('Volume'); ?>" title="<?php echo _htmlTranslate('Enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
+												<input type="text" class="form-control" id="volume" name="volume" value="<?= _escapeRequestValue($storageObj->volume); ?>" placeholder="<?php echo _htmlTranslate('Volume'); ?>" title="<?php echo _htmlTranslate('Enter volume'); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
 											<td><label for="">Date de réalisation de la charge virale <span class="mandatory test-date-mandatory" style="display:none;">*</span> </label></td>
 											<td>
-												<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the viral load test date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" style="width:100%;" />
+												<input type="text" class="form-control dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the viral load test date"); ?>" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($vlQueryInfo['sample_tested_datetime']); ?>" style="width:100%;" />
 											</td>
 											<td><label for="testingPlatform">Technique utilisée <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></td>
 											<td>
@@ -542,17 +542,17 @@ $storageInfo = $storageService->getLabStorage();
 													<?php } ?>
 													<option value="other">Autre</option>
 												</select>
-												<input type="text" class="form-control newRejectionReason" id="newRejectionReason" name="newRejectionReason" placeholder="Motifs de rejet" title="<?= _htmlTranslate("Enter the rejection reason"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;display:none;" />
+												<input type="text" class="form-control newRejectionReason" id="newRejectionReason" name="newRejectionReason" placeholder="<?= _htmlTranslate("Rejection reason"); ?>" title="<?= _htmlTranslate("Enter the rejection reason"); ?>" <?php echo $labFieldDisabled; ?> style="width:100%;display:none;" />
 											</td>
 											<th scope="row" class="rejectionReason" style="display:none;">
 												<?php echo _translate("Rejection Date"); ?> <span class="mandatory rejection-mandatory" style="display:none;">*</span>
 											</th>
-											<td class="rejectionReason" style="display:none;"><input class="form-control date rejection-date" type="text" name="rejectionDate" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="rejectionDate" placeholder="Select Rejection Date" /></td>
+											<td class="rejectionReason" style="display:none;"><input class="form-control date rejection-date" type="text" name="rejectionDate" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="rejectionDate" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" /></td>
 										</tr>
 										<tr class="vlResult" style="<?php echo ($vlQueryInfo['is_sample_rejected'] == 'yes') ? 'display: none;' : ''; ?>">
 											<td class="vlResult"><label for="vlResult">Résultat <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></td>
 											<td class="vlResult resultInputContainer">
-												<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="Select or Type VL Result" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
+												<input list="possibleVlResults" class="form-control result-fields labSection" id="vlResult" data-has-saved-result="<?= trim((string) ($vlQueryInfo['result'] ?? '')) !== '' ? 'yes' : 'no'; ?>" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter the result"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result']); ?>" onchange="calculateLogValue(this)">
 												<datalist id="possibleVlResults">
 													<!--<option value="< 20" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == '< 20') ? "selected='selected'" : ""; ?>> &lt; 20 </option>
 													<option value="< 40" < ?php echo (isset($vlQueryInfo['result']) && $vlQueryInfo['result'] == '< 40') ? "selected='selected'" : ""; ?>> &lt; 40 </option>
@@ -563,7 +563,7 @@ $storageInfo = $storageService->getLabStorage();
 											<td class="vlLog" style="text-align:center;"><label for="vlLog">Log </label>
 											</td>
 											<td class="vlLog">
-												<input type="text" class="form-control forceNumeric other-failed-results" id="vlLog" name="vlLog" placeholder="Log" title="<?= _htmlTranslate("Enter the log value"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_value_log']); ?>" <?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this)" style="width:100%;" />&nbsp;(copies/mL)
+												<input type="text" class="form-control forceNumeric other-failed-results" id="vlLog" name="vlLog" placeholder="<?= _htmlTranslate("Log"); ?>" title="<?= _htmlTranslate("Enter the log value"); ?>" value="<?= _escapeRequestValue($vlQueryInfo['result_value_log']); ?>" <?php echo $labFieldDisabled; ?> onchange="calculateLogValue(this)" style="width:100%;" />&nbsp;(copies/mL)
 											</td>
 										</tr>
 										<?php if (count($reasonForFailure) > 0) { ?>
@@ -581,7 +581,7 @@ $storageInfo = $storageService->getLabStorage();
 										<tr>
 											<td style="width:14%;"><label for="reviewedOn"> Revu le <span class="mandatory review-mandatory" style="display:none;">*</span> </label></td>
 											<td style="width:14%;">
-												<input type="text" name="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="reviewedOn" class="dateTime authorisation form-control" placeholder="Revu le" title="<?= _htmlTranslate("Enter the review date"); ?>" />
+												<input type="text" name="reviewedOn" value="<?= _escapeRequestValue($vlQueryInfo['result_reviewed_datetime']); ?>" id="reviewedOn" class="dateTime authorisation form-control" placeholder="<?= _htmlTranslate("Review date"); ?>" title="<?= _htmlTranslate("Enter the review date"); ?>" />
 											</td>
 											<td style="width:14%;"><label for="reviewedBy"> Revu par <span class="mandatory review-mandatory" style="display:none;">*</span> </label></td>
 											<td style="width:14%;">
@@ -593,7 +593,7 @@ $storageInfo = $storageService->getLabStorage();
 										<tr>
 											<th scope="row">Approuvé le <span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>
-												<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="dateTime authorisation form-control" placeholder="Approuvé le" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
+												<input type="text" name="approvedOnDateTime" id="approvedOnDateTime" value="<?= _escapeRequestValue($vlQueryInfo['result_approved_datetime']); ?>" class="dateTime authorisation form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
 											</td>
 											<th scope="row">Approuvé par <span class="mandatory review-mandatory" style="display:none;">*</span></th>
 											<td>
@@ -609,7 +609,7 @@ $storageInfo = $storageService->getLabStorage();
 												</label>
 											</td>
 											<td colspan="7" class="reasonForResultChanges" style="visibility:hidden;">
-												<textarea class="form-control" name="reasonForResultChanges" id="reasonForResultChanges" placeholder="<?= _translate("Enter reason for changing the result"); ?>" title="<?= _htmlTranslate("Enter reason for changing the result"); ?>" style="width:100%;"></textarea>
+												<textarea class="form-control" name="reasonForResultChanges" id="reasonForResultChanges" placeholder="<?= _htmlTranslate("Enter reason for changing the result"); ?>" title="<?= _htmlTranslate("Enter reason for changing the result"); ?>" style="width:100%;"></textarea>
 											</td>
 										</tr>
 									</table>

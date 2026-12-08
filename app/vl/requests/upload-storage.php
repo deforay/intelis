@@ -84,7 +84,7 @@ $filePath = '/files/storage/storage-bulk-upload.xlsx';
 								<div class="col-lg-7">
 									<input type="text" class="form-control isRequired" id="batchOrManifestCode"
 										name="batchOrManifestCode"
-										placeholder="<?php echo _translate('Batch or Manifest Code'); ?>"
+										placeholder="<?php echo _htmlTranslate('Batch or Manifest Code'); ?>"
 										title="<?= _htmlTranslate('Enter Batch or Manifest code'); ?>" />
 								</div>
 							</div>
@@ -106,7 +106,7 @@ $filePath = '/files/storage/storage-bulk-upload.xlsx';
 									</label>
 									<div class="col-lg-7">
 										<input type="file" class="form-control isRequired" id="storageInfo"
-											name="storageInfo" accept=".xlsx" placeholder="<?php echo _translate('Storage Name'); ?>"
+											name="storageInfo" accept=".xlsx" placeholder="<?php echo _htmlTranslate('Storage Name'); ?>"
 											title="<?= _htmlTranslate('Click to upload file'); ?>" />
 										<?= _translate("(Upload xlsx format)"); ?>
 									</div>

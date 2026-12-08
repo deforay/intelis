@@ -46,7 +46,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                                 <div class="form-group">
                                     <label for="testKitName" class="col-lg-4 control-label"><?php echo _translate("Test Kit Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _translate('Test Kit Name'); ?>" title="<?php echo _htmlTranslate('Enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>", null)' />
+                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _htmlTranslate('Test Kit Name'); ?>" title="<?php echo _htmlTranslate('Enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>", null)' />
                                     </div>
                                 </div>
                             </div>
@@ -75,7 +75,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                         <tbody id="qcTestTable">
                             <tr>
                                 <td>
-                                    <input type="text" name="qcTestLable[]" id="qcTestLable1" class="form-control isRequired" placeholder='<?php echo _translate("QC Test Label"); ?>' title='<?php echo _htmlTranslate("Enter QC test label"); ?>' onblur="checkLabelName(this);" />
+                                    <input type="text" name="qcTestLable[]" id="qcTestLable1" class="form-control isRequired" placeholder='<?php echo _htmlTranslate("QC Test Label"); ?>' title='<?php echo _htmlTranslate("Enter QC test label"); ?>' onblur="checkLabelName(this);" />
                                 </td>
                                 <td>
                                     <select id="expectedResult1" name="expectedResult[]" class="isRequired form-control" title="<?= _htmlTranslate("Enter the expected result"); ?>">

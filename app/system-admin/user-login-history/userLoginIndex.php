@@ -31,7 +31,7 @@ $sResult = $db->rawQuery($sQuery);
               <td><strong><?php echo _translate("Date"); ?>&nbsp;:</strong></td>
               <td>
                 <input type="text" id="userDate" name="userDate" class="form-control daterangefield"
-                  placeholder="<?php echo _translate('Select Date'); ?>" readonly
+                  placeholder="<?php echo _htmlTranslate('Select Date'); ?>" readonly
                   style="width:220px;background:#fff;" />
               </td>
 

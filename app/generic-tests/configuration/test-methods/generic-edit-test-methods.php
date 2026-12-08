@@ -49,7 +49,7 @@ $testMethodInfo = $db->query($tQuery);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testMethod"
-                                            name="testMethod" placeholder="<?php echo _translate('Test Methods'); ?>"
+                                            name="testMethod" placeholder="<?php echo _htmlTranslate('Test Methods'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test method'); ?>"
                                             onblur="checkNameValidation('r_generic_test_methods','test_method_name',this,'<?= _jsStringEscape("test_method_id##" . $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method already exists. Enter a different test method."); ?>',null)"
                                             value="<?= _escapeRequestValue($testMethodInfo[0]['test_method_name']); ?>" />

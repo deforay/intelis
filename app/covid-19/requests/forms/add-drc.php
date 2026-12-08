@@ -128,7 +128,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <?php } else { ?>
                                             <td><label for="sampleCode">Échantillon ID </label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="Échantillon ID" title="Échantillon ID" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="Échantillon ID" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                             </td>
                                         <?php } ?>
                                         <th scope="row"><label for="testNumber">Prélévement</label></th>
@@ -179,7 +179,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
 
                                 <div class="box-header with-border sectionHeader">
                                     <h3 class="box-title">INFORMATION PATIENT</h3>&nbsp;&nbsp;&nbsp;
-                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="Code du patient" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
+                                    <input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class="" placeholder="<?= _htmlTranslate("Patient code"); ?>" title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);" class="btn btn-default btn-sm" onclick="showPatientList();"><em class="fa-solid fa-magnifying-glass"></em>Search</a><span id="showEmptyResult" style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient Found</strong></span>
                                 </div>
                                 <table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
@@ -187,26 +187,26 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="lastName">Nom de famille <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control isRequired" id="lastName" name="lastName" placeholder="Nom de famille" title="Nom de famille" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control isRequired" id="lastName" name="lastName" placeholder="<?= _htmlTranslate("Last name"); ?>" title="Nom de famille" style="width:100%;" onchange="" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="firstName">Prénom </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control" id="firstName" name="firstName" placeholder="Prénom" title="Prénom" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control" id="firstName" name="firstName" placeholder="<?= _htmlTranslate("First name"); ?>" title="Prénom" style="width:100%;" onchange="" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="patientId">N&deg; EPID </label></th>
                                         <td style="width:35% !important">
-                                            <input type="text" class="form-control patientId" id="patientId" name="patientId" placeholder="N&deg; EPID" title="N&deg; EPID" style="width:100%;" <?= ($generateAutomatedPatientCode) ? "readonly='readonly'" : "" ?> />
+                                            <input type="text" class="form-control patientId" id="patientId" name="patientId" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="N&deg; EPID" style="width:100%;" <?= ($generateAutomatedPatientCode) ? "readonly='readonly'" : "" ?> />
                                         </td>
                                         <th scope="row"><label for="dob">Date de naissance</label></th>
                                         <td>
-                                            <input type="text" class="dateTime form-control" id="dob" name="dob" placeholder="Date de naissance" title="Date de naissance" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
+                                            <input type="text" class="dateTime form-control" id="dob" name="dob" placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance" style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Age (years)</th>
-                                        <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="Age (years)" title="Age (years)" style="width:100%;" onchange="" /></td>
+                                        <td><input type="number" max="150" maxlength="3" oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))" class="form-control " id="patientAge" name="patientAge" placeholder="<?= _htmlTranslate("Age (years)"); ?>" title="Age (years)" style="width:100%;" onchange="" /></td>
                                         <th scope="row"><label for="patientGender">Sexe <span class="mandatory">*</span> </label></th>
                                         <td>
                                             <select class="form-control isRequired" name="patientGender" id="patientGender">
@@ -230,18 +230,18 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     </tr>
                                     <tr>
                                         <th scope="row">Numéro de téléphone</th>
-                                        <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="Numéro de téléphone" title="Numéro de téléphone" style="width:100%;" onchange="" /></td>
+                                        <td><input type="text" class="form-control phone-number" id="patientPhoneNumber" name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Phone number"); ?>" title="Numéro de téléphone" style="width:100%;" onchange="" /></td>
 
                                         <th scope="row">Courriel du patient</th>
-                                        <td><input type="text" class="form-control " id="patientEmail" name="patientEmail" placeholder="Courriel du patient" title="Courriel du patient" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="patientEmail" name="patientEmail" placeholder="<?= _htmlTranslate("Patient's email address"); ?>" title="Courriel du patient" style="width:100%;" /></td>
                                     </tr>
 
                                     <tr>
                                         <th scope="row">Adresse du patient</th>
-                                        <td><textarea class="form-control " id="patientAddress" name="patientAddress" placeholder="Adresse du patient" title="Adresse du patient" style="width:100%;" onchange=""></textarea></td>
+                                        <td><textarea class="form-control " id="patientAddress" name="patientAddress" placeholder="<?= _htmlTranslate("Patient address"); ?>" title="Adresse du patient" style="width:100%;" onchange=""></textarea></td>
                                         <th scope="row">Province du patient</th>
                                         <td>
-                                            <select class="form-control ajax-select2" id="patientProvince" name="patientProvince" placeholder="Province du patient" style="width:100%;">
+                                            <select class="form-control ajax-select2" id="patientProvince" name="patientProvince" placeholder="<?= _htmlTranslate("Patient's province"); ?>" style="width:100%;">
                                                 <option value=""><?= _translate("-- Select --"); ?> </option>
                                                 <?= $general->generateSelectOptions($patienProvince, null, '-- Sélectionner --'); ?>
                                             </select>
@@ -250,12 +250,12 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
 
                                     <tr>
                                         <th scope="row">Commune</th>
-                                        <td><select class="form-control ajax-select2" id="patientZone" name="patientZone" placeholder="Commune" style="width:100%;">
+                                        <td><select class="form-control ajax-select2" id="patientZone" name="patientZone" placeholder="<?= _htmlTranslate("Commune"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($patienZones, null, '-- Sélectionner --'); ?>
                                             </select>
                                         </td>
                                         <th scope="row">Zone de Santé du Patient</th>
-                                        <td><select class="form-control ajax-select2" id="patientDistrict" name="patientDistrict" placeholder="Zone de Santé du Patient" style="width:100%;">
+                                        <td><select class="form-control ajax-select2" id="patientDistrict" name="patientDistrict" placeholder="<?= _htmlTranslate("Patient's health zone"); ?>" style="width:100%;">
                                                 <?= $general->generateSelectOptions($patienDistrict, null, '-- Sélectionner --'); ?>
                                             </select>
                                         </td>
@@ -266,7 +266,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                             <select class="form-control select2" id="patientNationality" name="patientNationality" title="Nationalité du patient">
                                                 <?= $general->generateSelectOptions($countyData, null, '-- Sélectionner --'); ?>
                                             </select>
-                                            <!-- <input type="text" class="form-control" id="patientNationality" name="patientNationality" placeholder="Pays de résidence" title="Pays de résidence" style="width:100%;" /> -->
+                                            <!-- <input type="text" class="form-control" id="patientNationality" name="patientNationality" placeholder="<?= _htmlTranslate("Country of residence"); ?>" title="Pays de résidence" style="width:100%;" /> -->
                                         </td>
                                     </tr>
                                 </table>
@@ -445,7 +445,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important">Fièvre / température (&deg;C)</th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control" type="number" name="feverTemp" id="feverTemp" placeholder="Fièvre / température (en &deg;Celcius)" title="Fièvre / température (en &deg;Celcius)" />
+                                            <input class="form-control" type="number" name="feverTemp" id="feverTemp" placeholder="<?= _htmlTranslate("Fever/temperature (°C)"); ?>" title="Fièvre / température (en &deg;Celcius)" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="temperatureMeasurementMethod">Température</label></th>
                                         <td style="width:35% !important;">
@@ -461,11 +461,11 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="respiratoryRate"> Fréquence Respiratoire</label></th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control" type="number" name="respiratoryRate" id="respiratoryRate" placeholder="Fréquence Respiratoire" title="Fréquence Respiratoire" />
+                                            <input class="form-control" type="number" name="respiratoryRate" id="respiratoryRate" placeholder="<?= _htmlTranslate("Respiratory rate"); ?>" title="Fréquence Respiratoire" />
                                         </td>
                                         <th scope="row" style="width:15% !important"><label for="oxygenSaturation"> Saturation en oxygène</label></th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control" type="number" name="oxygenSaturation" id="oxygenSaturation" placeholder="Saturation en oxygène" title="Saturation en oxygène" />
+                                            <input class="form-control" type="number" name="oxygenSaturation" id="oxygenSaturation" placeholder="<?= _htmlTranslate("Oxygen saturation"); ?>" title="Saturation en oxygène" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -478,28 +478,28 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         </td>
                                         <th scope="row" style="width: 15% !important;"><label for="numberOfDaysSick">Depuis combien de jours êtes-vous malade?</label></th>
                                         <td style="width:35% !important;">
-                                            <input type="text" class="form-control" id="numberOfDaysSick" name="numberOfDaysSick" placeholder="Depuis combien de jours êtes-vous malade?" title="Date de Result PCR" />
+                                            <input type="text" class="form-control" id="numberOfDaysSick" name="numberOfDaysSick" placeholder="<?= _htmlTranslate("Number of days ill"); ?>" title="Date de Result PCR" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="width:15% !important">Date d'apparition des symptômes<span class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control date symptomSpecificFields" type="text" name="dateOfSymptomOnset" id="dateOfSymptomOnset" placeholder="Date d'apparition des symptômes" title="Date d'apparition des symptômes" />
+                                            <input class="form-control date symptomSpecificFields" type="text" name="dateOfSymptomOnset" id="dateOfSymptomOnset" placeholder="<?= _htmlTranslate("Date of symptom onset"); ?>" title="Date d'apparition des symptômes" />
                                         </td>
                                         <th scope="row" style="width:15% !important">Date de la consultation initiale</th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control date" type="text" name="dateOfInitialConsultation" id="dateOfInitialConsultation" placeholder="Date de la consultation initiale" title="Date de la consultation initiale" />
+                                            <input class="form-control date" type="text" name="dateOfInitialConsultation" id="dateOfInitialConsultation" placeholder="<?= _htmlTranslate("Date of first consultation"); ?>" title="Date de la consultation initiale" />
                                         </td>
                                     </tr>
                                     <tr>
                                         <th scope="row" style="width:15% !important"><label for="sampleCollectionDate">Date de prélèvement de l'échantillon <span class="mandatory">*</span></label></th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="Date de prélèvement de l'échantillon" title="Date de prélèvement de l'échantillon" onchange="generateSampleCode(); checkCollectionDate(this.value);" />
+                                            <input class="form-control isRequired" type="text" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample collection date"); ?>" title="Date de prélèvement de l'échantillon" onchange="generateSampleCode(); checkCollectionDate(this.value);" />
                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                         </td>
                                         <th scope="row" style="width:15% !important">Échantillon expédié le <span class="mandatory">*</span> </th>
                                         <td style="width:35% !important;">
-                                            <input class="form-control dateTime isRequired" type="text" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="Échantillon expédié le" />
+                                            <input class="form-control dateTime isRequired" type="text" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="<?= _htmlTranslate("Sample dispatched on"); ?>" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -563,7 +563,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                                                     <option value='unknown'> Inconnu </option>
                                                                 </select>
                                                                 <label class="diarrhée-sub" for="symptomDetails16" style="margin-left:0;display:none;">Nombre De Selles Par /24h</label>
-                                                                <input type="text" value="" style="display:none;" class="form-control reason-checkbox symptoms-checkbox diarrhée-sub" id="symptomDetails16" name="symptomDetails[13][]" placeholder="Nombre de selles par /24h" title="Nombre de selles par /24h">
+                                                                <input type="text" value="" style="display:none;" class="form-control reason-checkbox symptoms-checkbox diarrhée-sub" id="symptomDetails16" name="symptomDetails[13][]" placeholder="<?= _htmlTranslate("Stools per 24 hours"); ?>" title="Nombre de selles par /24h">
 
                                                             <?php } ?>
                                                         </td>
@@ -669,40 +669,40 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         </td>
                                         <th scope="row" style="width: 15% !important;"><label for="countryName">Si oui, dans quels pays?</label></th>
                                         <td style="width:35% !important;">
-                                            <input type="text" class="form-control" id="countryName" name="countryName" placeholder="Si oui, dans quels pays ?" title="Si oui, dans quels pays?" />
+                                            <input type="text" class="form-control" id="countryName" name="countryName" placeholder="<?= _htmlTranslate("If yes, which countries?"); ?>" title="Si oui, dans quels pays?" />
                                         </td>
                                     </tr>
 
                                     <tr>
                                         <th scope="row" style="width: 15% !important;"><label for="returnDate">Date de retour</label></th>
                                         <td style="width:35% !important;">
-                                            <input type="text" class="form-control date" id="returnDate" name="returnDate" placeholder="<?= _translate("Enter date"); ?>" title="Date de retour" />
+                                            <input type="text" class="form-control date" id="returnDate" name="returnDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Date de retour" />
                                         </td>
 
                                         <th scope="row">Compagnie aérienne</th>
-                                        <td><input type="text" class="form-control " id="airline" name="airline" placeholder="Compagnie aérienne" title="Compagnie aérienne" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="airline" name="airline" placeholder="<?= _htmlTranslate("Airline"); ?>" title="Compagnie aérienne" style="width:100%;" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Numéro de siège</th>
-                                        <td><input type="text" class="form-control " id="seatNo" name="seatNo" placeholder="Numéro de siège" title="Numéro de siège" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="seatNo" name="seatNo" placeholder="<?= _htmlTranslate("Seat number"); ?>" title="Numéro de siège" style="width:100%;" /></td>
 
                                         <th scope="row">Date et heure d'arrivée</th>
-                                        <td><input type="text" class="form-control dateTime" id="arrivalDateTime" name="arrivalDateTime" placeholder="Date et heure d'arrivée" title="Date et heure d'arrivée" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control dateTime" id="arrivalDateTime" name="arrivalDateTime" placeholder="<?= _htmlTranslate("Arrival date and time"); ?>" title="Date et heure d'arrivée" style="width:100%;" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Aeroport DE DEPART</th>
-                                        <td><input type="text" class="form-control " id="airportOfDeparture" name="airportOfDeparture" placeholder="Aeroport DE DEPART" title="Aeroport DE DEPART" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="airportOfDeparture" name="airportOfDeparture" placeholder="<?= _htmlTranslate("Departure airport"); ?>" title="Aeroport DE DEPART" style="width:100%;" /></td>
 
                                         <th scope="row">Transit</th>
-                                        <td><input type="text" class="form-control" id="transit" name="transit" placeholder="Transit" title="Transit" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control" id="transit" name="transit" placeholder="<?= _htmlTranslate("Transit"); ?>" title="Transit" style="width:100%;" /></td>
                                     </tr>
                                     <tr>
                                         <th scope="row">Raison de la visite (le cas échéant)</th>
-                                        <td><input type="text" class="form-control" id="reasonOfVisit" name="reasonOfVisit" placeholder="Raison de la visite (le cas échéant)" title="Raison de la visite (le cas échéant)" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control" id="reasonOfVisit" name="reasonOfVisit" placeholder="<?= _htmlTranslate("Reason for the visit (if any)"); ?>" title="Raison de la visite (le cas échéant)" style="width:100%;" /></td>
 
                                         <th scope="row">Occupation du patient</th>
                                         <td>
-                                            <input class="form-control" type="text" name="patientOccupation" id="patientOccupation" placeholder="Occupation du patient" title="Occupation du patient" />
+                                            <input class="form-control" type="text" name="patientOccupation" id="patientOccupation" placeholder="<?= _htmlTranslate("Patient's occupation"); ?>" title="Occupation du patient" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -731,7 +731,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <tr>
                                             <th scope="row"><label for="">Date de réception de l'échantillon </label></th>
                                             <td>
-                                                <input type="text" class="form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Veuillez saisir la date de réception de l'échantillon" <?php echo (isset($labFieldDisabled) && trim((string) $labFieldDisabled) !== '') ? $labFieldDisabled : ''; ?>onchange="" style="width:100%;" />
+                                                <input type="text" class="form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Veuillez saisir la date de réception de l'échantillon" <?php echo (isset($labFieldDisabled) && trim((string) $labFieldDisabled) !== '') ? $labFieldDisabled : ''; ?>onchange="" style="width:100%;" />
                                             </td>
                                             <th scope="row"><label for="sampleCondition">Condition de l'échantillon</label></th>
                                             <td>
@@ -761,7 +761,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                                 </select>
                                             </td>
                                             <th scope="row">Date de rejet<span class="mandatory">*</span></th>
-                                            <td><input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="Date de rejet" title="Date de rejet" /></td>
+                                            <td><input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Rejection date"); ?>" title="Date de rejet" /></td>
                                         </tr>
                                         <tr>
                                             <td colspan="4">
@@ -786,10 +786,10 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                                                     <option value="Rapid Antigen Test">Rapid Antigen Test</option>
                                                                     <option value="other">Others</option>
                                                                 </select>
-                                                                <input type="text" name="testNameOther[]" id="testNameOther1" class="form-control testInputOther1" title="Veuillez saisir le nom du test pour les lignes 1" placeholder="Entrez le nom du test 1" style="display: none;margin-top: 10px;" />
+                                                                <input type="text" name="testNameOther[]" id="testNameOther1" class="form-control testInputOther1" title="Veuillez saisir le nom du test pour les lignes 1" placeholder="<?= _htmlTranslate("Test name"); ?>" style="display: none;margin-top: 10px;" />
                                                             </td>
                                                             <td>
-                                                                <input type="text" name="testDate[]" id="testDate1" class="form-control test-name-table-input dateTime" placeholder="Testé sur" title="Veuillez saisir le test pour la ligne 1" />
+                                                                <input type="text" name="testDate[]" id="testDate1" class="form-control test-name-table-input dateTime" placeholder="<?= _htmlTranslate("Tested on"); ?>" title="Veuillez saisir le test pour la ligne 1" />
                                                             </td>
                                                             <td><select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult1" title="Veuillez sélectionner le résultat pour la ligne 1">
                                                                     <option value=''><?= _translate("-- Select --"); ?></option>
@@ -843,7 +843,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         </tr>
                                         <tr>
                                             <th scope="row">Revu le</th>
-                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="Revu le" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
+                                            <td><input type="text" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Review date"); ?>" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
                                             <th scope="row">Revu par</th>
                                             <td>
                                                 <select name="reviewedBy" id="reviewedBy" class="select2 form-control" title="<?= _htmlTranslate("Select who reviewed the result"); ?>" style="width: 100%;">
@@ -870,7 +870,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                         <tr>
                                             <th scope="row">Approuvé le</th>
                                             <td>
-                                                <input type="text" name="approvedOn" id="approvedOn" class="dateTime disabled-field form-control" placeholder="Approuvé le" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
+                                                <input type="text" name="approvedOn" id="approvedOn" class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" />
                                             </td>
                                             <th scope="row"></th>
                                             <td></td>
@@ -926,7 +926,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="facilityName" class="col-lg-4 control-label">Facility Name <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="Facility Name" title="<?= _htmlTranslate("Enter facility name"); ?>" onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
+                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?= _htmlTranslate("Facility Name"); ?>" title="<?= _htmlTranslate("Enter facility name"); ?>" onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -934,7 +934,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="facilityCode" class="col-lg-4 control-label">Facility Code</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="Facility Code" title="<?= _htmlTranslate("Enter facility code"); ?>" onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
+                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?= _htmlTranslate("Facility Code"); ?>" title="<?= _htmlTranslate("Enter facility code"); ?>" onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -945,7 +945,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="otherId" class="col-lg-4 control-label">Other ID </label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="otherId" name="otherId" placeholder="Other ID" />
+                                        <input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?= _htmlTranslate("Other ID"); ?>" />
                                         <input type="hidden" class="form-control isRequired" id="facilityType" name="facilityType" value="1" title="<?= _htmlTranslate("Select facility type"); ?>" />
                                     </div>
                                 </div>
@@ -954,7 +954,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="email" class="col-lg-4 control-label">Email(s) </label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="email" name="email" placeholder="e.g. email1@gmail.com, email2@gmail.com" />
+                                        <input type="text" class="form-control" id="email" name="email" placeholder="<?= _htmlTranslate("e.g. email1@example.com, email2@example.com"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -966,7 +966,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="testingPoints" class="col-lg-4 control-label">Testing Point(s)<br> <small>(comma separated)</small> </label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="testingPoints" name="testingPoints" placeholder="eg. VCT, PMTCT" />
+                                        <input type="text" class="form-control" id="testingPoints" name="testingPoints" placeholder="<?= _htmlTranslate("eg. VCT, PMTCT"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -974,7 +974,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="contactPerson" class="col-lg-4 control-label">Contact Person</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="contactPerson" name="contactPerson" placeholder="Contact Person" />
+                                        <input type="text" class="form-control" id="contactPerson" name="contactPerson" placeholder="<?= _htmlTranslate("Contact Person"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -989,7 +989,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                             <?= $general->generateSelectOptions($geoLocationParentArray, null, '-- Select --'); ?>
                                             <option value="other">Other</option>
                                         </select>
-                                        <input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="Enter Province/State" title="<?= _htmlTranslate("Enter province/state"); ?>" style="margin-top:4px;display:none;" />
+                                        <input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="<?= _htmlTranslate("Enter Province/State"); ?>" title="<?= _htmlTranslate("Enter province/state"); ?>" style="margin-top:4px;display:none;" />
                                     </div>
                                 </div>
                             </div>
@@ -997,7 +997,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="phoneNo" class="col-lg-4 control-label">Phone Number</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="Phone Number" onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,null,'<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>',null)" />
+                                        <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?= _htmlTranslate("Phone Number"); ?>" onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,null,'<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -1007,7 +1007,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="hubName" class="col-lg-4 control-label">Linked Hub Name (If Applicable)</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="hubName" name="hubName" placeholder="Hub Name" title="<?= _htmlTranslate("Enter hub name"); ?>" />
+                                        <input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?= _htmlTranslate("Hub Name"); ?>" title="<?= _htmlTranslate("Enter hub name"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1029,7 +1029,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="country" class="col-lg-4 control-label">Country</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="country" name="country" placeholder="Country" />
+                                        <input type="text" class="form-control" id="country" name="country" placeholder="<?= _htmlTranslate("Country"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1037,7 +1037,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="address" class="col-lg-4 control-label">Address</label>
                                     <div class="col-lg-7">
-                                        <textarea class="form-control" name="address" id="address" placeholder="Address"></textarea>
+                                        <textarea class="form-control" name="address" id="address" placeholder="<?= _htmlTranslate("Address"); ?>"></textarea>
                                     </div>
                                 </div>
                             </div>
@@ -1048,7 +1048,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="latitude" class="col-lg-4 control-label">Latitude</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="Latitude" title="<?= _htmlTranslate("Enter latitude"); ?>" />
+                                        <input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="<?= _htmlTranslate("Latitude"); ?>" title="<?= _htmlTranslate("Enter latitude"); ?>" />
                                     </div>
                                 </div>
                             </div>
@@ -1056,7 +1056,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                                 <div class="form-group">
                                     <label for="longitude" class="col-lg-4 control-label">Longitude</label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="Longitude" title="<?= _htmlTranslate("Enter longitude"); ?>" />
+                                        <input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="<?= _htmlTranslate("Longitude"); ?>" title="<?= _htmlTranslate("Enter longitude"); ?>" />
                                         <input type="hidden" name="reqForm" id="reqForm" value="1" />
                                         <input type="hidden" name="headerText" id="headerText" />
                                         <input type="hidden" name="testType[]" id="testType" value="covid19" />
@@ -1541,7 +1541,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
 
         b.innerHTML = tableRowId;
         c.innerHTML = '<select onchange="otherCovidTestName(this.value,' + tableRowId + ')" class="form-control test-name-table-input" id="testName' + tableRowId + '" name="testName[]" title="Veuillez saisir le nom du test pour les lignes ' + tableRowId + '"> <option value=""><?= _jsTranslate("-- Select --"); ?></option> <option value="PCR/RT-PCR">PCR/RT-PCR</option> <option value="RdRp-SARS Cov-2">RdRp-SARS Cov-2</option> <option value="GeneXpert">GeneXpert</option> <option value="Rapid Antigen Test">Rapid Antigen Test</option><option value="other">Others</option> </select> <input type="text" name="testName[]" id="testName' + tableRowId + '" class="form-control testInputOther' + tableRowId + '" placeholder="Entrez le nom du test ' + tableRowId + '" title="Veuillez saisir le nom du test pour les lignes ' + tableRowId + '" style="display: none;margin-top: 10px;"/>';
-        d.innerHTML = '<input type="text" name="testDate[]" id="testDate' + tableRowId + '" class="form-control test-name-table-input dateTime" placeholder="Testé sur"  title="Veuillez sélectionner la Date de l analyse pour la ligne ' + tableRowId + '"/>';
+        d.innerHTML = '<input type="text" name="testDate[]" id="testDate' + tableRowId + '" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate("Tested on"); ?>"  title="Veuillez sélectionner la Date de l analyse pour la ligne ' + tableRowId + '"/>';
         e.innerHTML = '<select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult' + tableRowId + '" title="Veuillez sélectionner le résultat pour la ligne ' + tableRowId + '"><option value=""><?= _jsTranslate("-- Select --"); ?> </option><?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?> <option value="<?= _jsStringEscape(_escapeRequestValue($c19ResultKey)); ?>"> <?php echo _jsStringEscape($c19ResultValue); ?> </option> <?php } ?> </select>';
         f.innerHTML = '<a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;<a class="btn btn-xs btn-default test-name-table" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
         $(a).fadeIn(800);

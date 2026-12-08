@@ -136,7 +136,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td style="width: 18%;">
 												<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>"
 													class="form-control isRequired" id="sampleCode" name="sampleCode"
-													readonly="readonly" placeholder="Sample ID"
+													readonly="readonly" placeholder="<?= _htmlTranslate("Sample ID"); ?>"
 													title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
 													style="width:100%;" />
 											</td>
@@ -188,7 +188,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>"
 												class="date-time form-control" id="requestedDate"
 												name="requestedDate"
-												placeholder="<?= _translate("Enter date"); ?>"
+												placeholder="<?= _htmlTranslate("Enter date"); ?>"
 												title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
 										</td>
 										<th scope="row"><label for="requestingClinician">Clinician Name </label></th>
@@ -196,7 +196,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text" class="form-control"
 												value="<?= _escapeRequestValue($tbInfo['requesting_clinician']); ?>"
 												id="requestingClinician" name="requestingClinician"
-												placeholder="<?= _translate("Enter clinician name"); ?>"
+												placeholder="<?= _htmlTranslate("Enter clinician name"); ?>"
 												title="Enter clinician name" style="width:100%;" />
 										</td>
 										<td><label class="label-control" for="referringUnit">Referring Unit </label>
@@ -222,7 +222,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												style="display: none;" name="typeOfReferringUnit"
 												id="typeOfReferringUnit"
 												value="<?= _escapeRequestValue($tbInfo['other_referring_unit']); ?>"
-												placeholder="Enter other reffering unit"
+												placeholder="<?= _htmlTranslate("Other referring unit"); ?>"
 												title="<?= _htmlTranslate("Enter the other referring unit"); ?>" />
 										</td>
 									</tr>
@@ -243,7 +243,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 								</div>
 								<div class="box-header with-border">
 									<input style="width:30%;" type="text" name="artPatientNo" id="artPatientNo" class=""
-										placeholder="Enter Patient ID or Patient Name"
+										placeholder="<?= _htmlTranslate("Enter Patient ID or Patient Name"); ?>"
 										title="Enter art number or patient name" />&nbsp;&nbsp;
 									<a style="margin-top:-0.35%;" href="javascript:void(0);"
 										class="btn btn-default btn-sm" onclick="showPatientList();"><em
@@ -271,7 +271,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td style="width:35%">
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>"
 												class="form-control isRequired patientId" id="patientId"
-												name="patientId" placeholder="Patient Identification"
+												name="patientId" placeholder="<?= _htmlTranslate("Patient ID"); ?>"
 												title="<?= _htmlTranslate("Enter Patient ID"); ?>" style="width:100%;" onchange="" />
 										</td>
 										<th scope="row" style="width:15%"><label for="firstName">First Name <span
@@ -279,7 +279,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td style="width:35%">
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>"
 												class="form-control isRequired" id="firstName" name="firstName"
-												placeholder="First Name" title="<?= _htmlTranslate("Enter First name"); ?>"
+												placeholder="<?= _htmlTranslate("First Name"); ?>" title="<?= _htmlTranslate("Enter First name"); ?>"
 												style="width:100%;" onchange="" />
 										</td>
 									</tr>
@@ -288,7 +288,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										<td>
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>"
 												class="form-control " id="lastName" name="lastName"
-												placeholder="Last name" title="<?= _htmlTranslate("Enter Last name"); ?>"
+												placeholder="<?= _htmlTranslate("Last name"); ?>" title="<?= _htmlTranslate("Enter Last name"); ?>"
 												style="width:100%;" onchange="" />
 										</td>
 										<th scope="row"><label for="dob">Date of Birth<span class="mandatory">*</span>
@@ -297,7 +297,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text"
 												value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>"
 												class="form-control date" id="dob" name="dob"
-												placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
+												placeholder="<?= _htmlTranslate("Date of Birth"); ?>" title="<?= _htmlTranslate("Enter Date of birth"); ?>"
 												style="width:100%;"
 												onchange="calculateAgeInYears('dob', 'patientAge');" />
 										</td>
@@ -308,7 +308,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												maxlength="3"
 												oninput="this.value=this.value.slice(0,$(this).attr('maxlength'))"
 												class="form-control " id="patientAge" name="patientAge"
-												placeholder="Patient Age (in years)" title="Patient Age"
+												placeholder="<?= _htmlTranslate("Patient age (years)"); ?>" title="Patient Age"
 												style="width:100%;" onchange="" /></td>
 										<th scope="row"><label for="patientGender">Sex <span class="mandatory">*</span>
 											</label></th>
@@ -326,12 +326,12 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 									<tr>
 										<th scope="row">Complete Address<span class="mandatory">*</span></th>
 										<td><input type="text" class="form-control isRequired" id="patientAddress"
-												name="patientAddress" placeholder="Patient Complete Address"
+												name="patientAddress" placeholder="<?= _htmlTranslate("Patient's full address"); ?>"
 												title="Patient Complete Address" style="width:100%;" onchange=""
 												value="<?= _escapeRequestValue($tbInfo['patient_address']); ?>" /></td>
 										<th scope="row">Telephone</th>
 										<td><input type="text" class="form-control phone-number" id="patientPhoneNumber"
-												name="patientPhoneNumber" placeholder="Patient phone number"
+												name="patientPhoneNumber" placeholder="<?= _htmlTranslate("Patient's phone number"); ?>"
 												title="Patient phone number" style="width:100%;" onchange=""
 												value="<?= _escapeRequestValue($tbInfo['patient_phone']); ?>" /></td>
 									</tr>
@@ -357,7 +357,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text" class="form-control typeOfPatientOther"
 												value="<?= _escapeRequestValue($tbInfo['other_patient_type']); ?>"
 												id="typeOfPatientOther" name="typeOfPatientOther"
-												placeholder="Enter type of patient if others"
+												placeholder="<?= _htmlTranslate("Enter type of patient if others"); ?>"
 												title="<?= _htmlTranslate("Enter type of patient if others"); ?>" style="display: none;" />
 										</td>
 									</tr>
@@ -434,7 +434,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														class="form-control followup-uncheck reason-checkbox"
 														id="followUpMonthOfTreatment"
 														name="reasonForTbTest[elaboration][follow-up][month-of-treatment]"
-														placeholder="Enter Month Of Treatment"
+														placeholder="<?= _htmlTranslate("Month of treatment"); ?>"
 														title="<?= _htmlTranslate("Enter the month of treatment"); ?>">
 												</li>
 												<li style="margin-right: 20px;">
@@ -444,7 +444,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														class="form-control followup-uncheck reason-checkbox"
 														id="followUpDistrictTbNo"
 														name="reasonForTbTest[elaboration][follow-up][patient-district-tb-no]"
-														placeholder="Enter Patient's District TB No."
+														placeholder="<?= _htmlTranslate("Patient's district TB number"); ?>"
 														title="<?= _htmlTranslate("Enter the patient's district TB number"); ?>">
 												</li>
 												<li>
@@ -454,7 +454,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 														class="form-control followup-uncheck reason-checkbox"
 														id="followUpMdrNo"
 														name="reasonForTbTest[elaboration][follow-up][patient-mdr-no]"
-														placeholder="Enter Patient's MDR No."
+														placeholder="<?= _htmlTranslate("Patient's MDR number"); ?>"
 														title="<?= _htmlTranslate("Enter the patient's MDR number"); ?>">
 												</li>
 											</ul>
@@ -500,7 +500,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input class="form-control isRequired"
 												value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>" type="text"
 												name="sampleCollectionDate" id="sampleCollectionDate"
-												placeholder="Sample Collection Date"
+												placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
 												onchange="checkCollectionDate(this.value);" />
 											<span class="expiredCollectionDate" style="color:red; display:none;"></span>
 										</td>
@@ -518,7 +518,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input class="form-control specimenTypeOther" type="text"
 												id="specimenTypeOther"
 												value="<?= _escapeRequestValue($tbInfo['other_specimen_type']); ?>"
-												name="specimenTypeOther" placeholder="Enter sample type of others"
+												name="specimenTypeOther" placeholder="<?= _htmlTranslate("Other sample type"); ?>"
 												title="<?= _htmlTranslate("Enter the other sample type"); ?>" style="display: none;" />
 										</td>
 									</tr>
@@ -570,7 +570,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<input type="text" class="form-control isRequired"
 												value="<?= _escapeRequestValue($tbInfo['sample_requestor_name']); ?>"
 												id="sampleRequestorName" name="sampleRequestorName"
-												placeholder="Enter Name" title="<?= _htmlTranslate("Enter the name"); ?>" />
+												placeholder="<?= _htmlTranslate("Name"); ?>" title="<?= _htmlTranslate("Enter the name"); ?>" />
 										</td>
 									</tr>
 								</table>
@@ -593,7 +593,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												<input type="text" class="date-time form-control"
 													value="<?= _escapeRequestValue($tbInfo['sample_received_at_lab_datetime']); ?>"
 													id="sampleReceivedDate" name="sampleReceivedDate"
-													placeholder="<?= _translate("Enter date"); ?>"
+													placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
 											</td>
 												<th scope="row"><label class="label-control" for="sampleTestedDateTime">Date of
@@ -603,7 +603,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													class="date-time form-control"
 													value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>"
 													id="sampleTestedDateTime" name="sampleTestedDateTime"
-													placeholder="<?= _translate("Enter date"); ?>"
+													placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" />
 											</td>
 										</tr>
@@ -616,7 +616,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													value="<?= _escapeRequestValue($tbInfo['sample_dispatched_datetime']); ?>"
 													class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
-													placeholder="<?= _translate("Enter date"); ?>"
+													placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Select the sample dispatch date"); ?>" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="testedBy">Tested By</label>
@@ -635,7 +635,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td>
 												<input type="text" class="date-time form-control"
 													value="<?= _escapeRequestValue($tbInfo['result_date']); ?>" id="resultDate"
-													name="resultDate" placeholder="<?= _translate("Enter date"); ?>"
+													name="resultDate" placeholder="<?= _htmlTranslate("Enter date"); ?>"
 													title="<?= _htmlTranslate("Enter the result date"); ?>" style="width:100%;" />
 											</td>
 										<th scope="row"><label class="label-control" for="isSampleRejected">Is Sample
@@ -681,7 +681,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 												</select>
 												<input type="text" class="form-control newRejectionReason"
 													name="newRejectionReason" id="newRejectionReason"
-													placeholder="Rejection Reason" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
+													placeholder="<?= _htmlTranslate("Rejection Reason"); ?>" title="<?= _htmlTranslate("Enter rejection reason"); ?>"
 													style="width:100%;display:none;margin-top:2px;">
 
 											</td>
@@ -708,7 +708,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 													value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['rejection_on']); ?>"
 													class="form-control date rejection-date" type="text"
 													name="rejectionDate" id="rejectionDate"
-													placeholder="Select rejection date"
+													placeholder="<?= _htmlTranslate("Select rejection date"); ?>"
 													title="<?= _htmlTranslate("Select the rejection date"); ?>" /></td>
 										</tr>
 										<tr class="platform microscopy" <?php echo !in_array("microscopy", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
@@ -751,7 +751,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																			value="<?= _escapeRequestValue($tbTestInfo[$no - 1]['actual_no']); ?>"
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
-																			placeholder="Enter the actual number"
+																			placeholder="<?= _htmlTranslate("Enter the actual number"); ?>"
 																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="<?= (int) $tbTestInfo[$no - 1]['tb_test_id']; ?>" />
 																	</td>
@@ -772,7 +772,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 																		<input type="text"
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
-																			placeholder="Enter the actual number"
+																			placeholder="<?= _htmlTranslate("Enter the actual number"); ?>"
 																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="" />
 																	</td>
@@ -811,7 +811,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 															<td>
 																<input type="text" name="xpertDateOfResult"
 																	id="xpertDateOfResult" class="dateTime form-control"
-																	placeholder="Date Of Result"
+																	placeholder="<?= _htmlTranslate("Result date"); ?>"
 																	title="<?= _htmlTranslate("Enter the result date"); ?>"
 																	value="<?= _escapeRequestValue($tbInfo['xpert_result_date']); ?>" />
 															</td>
@@ -828,7 +828,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 															<td>
 																<input type="text" name="tbLamDateOfResult"
 																	id="tbLamDateOfResult" class="dateTime form-control"
-																	placeholder="Date Of Result"
+																	placeholder="<?= _htmlTranslate("Result date"); ?>"
 																	title="<?= _htmlTranslate("Enter the result date"); ?>"
 																	value="<?= _escapeRequestValue($tbInfo['tblam_result_date']); ?>" />
 															</td>
@@ -845,7 +845,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</td>
 											<td>
 												<input type="text" name="cultureDateOfResult" id="cultureDateOfResult"
-													class="dateTime form-control" placeholder="Date Of Result"
+													class="dateTime form-control" placeholder="<?= _htmlTranslate("Result date"); ?>"
 													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['culture_result_date']); ?>" />
 											</td>
@@ -863,7 +863,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											<td>
 												<input type="text" name="identificationDateOfResult"
 													id="identificationDateOfResult" class="dateTime form-control"
-													placeholder="Date Of Result" title="<?= _htmlTranslate("Enter the result date"); ?>"
+													placeholder="<?= _htmlTranslate("Result date"); ?>" title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['identification_result_date']); ?>" />
 											</td>
 
@@ -879,7 +879,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</td>
 											<td>
 												<input type="text" name="drugMGITDateOfResult" id="drugMGITDateOfResult"
-													class="dateTime form-control" placeholder="Date Of Result"
+													class="dateTime form-control" placeholder="<?= _htmlTranslate("Result date"); ?>"
 													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['drug_mgit_result_date']); ?>" />
 											</td>
@@ -896,7 +896,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 											</td>
 											<td>
 												<input type="text" name="drugLPADateOfResult" id="drugLPADateOfResult"
-													class="dateTime form-control" placeholder="Date Of Result"
+													class="dateTime form-control" placeholder="<?= _htmlTranslate("Result date"); ?>"
 													title="<?= _htmlTranslate("Enter the result date"); ?>"
 													value="<?= _escapeRequestValue($tbInfo['drug_lpa_result_date']); ?>" />
 											</td>
@@ -929,7 +929,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</th>
 										<td>
 											<input type="text" class="form-control" name="finalResult"
-												placeholder="Final Interpretation"
+												placeholder="<?= _htmlTranslate("Final Interpretation"); ?>"
 												title="<?= _htmlTranslate("Enter the final interpretation"); ?>" id="finalResult"
 												value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" />
 										</td>
@@ -950,7 +950,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</th>
 										<td><input type="text" value="<?= _escapeRequestValue($tbInfo['result_reviewed_datetime']); ?>"
 												name="reviewedOn" id="reviewedOn"
-												class="dateTime disabled-field form-control" placeholder="Reviewed on"
+												class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>"
 												title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
 									</tr>
 									<tr>
@@ -966,7 +966,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 										</th>
 										<td><input type="text" value="<?= _escapeRequestValue($tbInfo['result_approved_datetime']); ?>"
 												name="approvedOn" id="approvedOn" class="date-time form-control"
-												placeholder="Approved on" title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
+												placeholder="<?= _htmlTranslate("Approved on"); ?>" title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
 									</tr>
 									<tr>
 										<th scope="row"><label class="label-control" for="labComments">Lab Comments</label>
@@ -974,7 +974,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 
 										<td>
 											<textarea class="form-control labSection" name="labComments" id="labComments"
-												placeholder="Lab comments"><?php echo trim((string) $tbInfo['lab_tech_comments']); ?></textarea>
+												placeholder="<?= _htmlTranslate("Lab comments"); ?>"><?php echo trim((string) $tbInfo['lab_tech_comments']); ?></textarea>
 										</td>
 									</tr>
 

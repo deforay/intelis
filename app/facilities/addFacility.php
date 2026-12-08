@@ -101,7 +101,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<?php echo _translate("Facility Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?php echo _translate('Facility Name'); ?>" title="<?php echo _htmlTranslate('Enter facility name'); ?>" onblur="checkFacilityNameInArea()" />
+										<input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?php echo _htmlTranslate('Facility Name'); ?>" title="<?php echo _htmlTranslate('Enter facility name'); ?>" onblur="checkFacilityNameInArea()" />
 									</div>
 								</div>
 							</div>
@@ -113,7 +113,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										</small>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?php echo _translate('Facility Code'); ?>" title="<?php echo _htmlTranslate('Enter facility code'); ?>" autocomplete="off" />
+										<input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?php echo _htmlTranslate('Facility Code'); ?>" title="<?php echo _htmlTranslate('Enter facility code'); ?>" autocomplete="off" />
 										<small id="facilityCodeMsg" class="form-text text-muted"></small>
 									</div>
 								</div>
@@ -127,7 +127,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<?php echo _translate("Other/External Code"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?php echo _translate('Other/External Code'); ?>" />
+										<input type="text" class="form-control" id="otherId" name="otherId" placeholder="<?php echo _htmlTranslate('Other/External Code'); ?>" />
 									</div>
 								</div>
 							</div>
@@ -161,7 +161,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										</small>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control" id="email" name="email" placeholder="e.g. email1@gmail.com, email2@gmail.com" />
+										<input type="text" class="form-control" id="email" name="email" placeholder="<?= _htmlTranslate("e.g. email1@example.com, email2@example.com"); ?>" />
 									</div>
 								</div>
 							</div>
@@ -186,7 +186,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<div class="form-group">
 						<label for="reportEmail" class="col-lg-4 control-label">Report Email(s) </label>
 						<div class="col-lg-7">
-						<textarea class="form-control" id="reportEmail" name="reportEmail" placeholder="eg-user1@gmail.com,user2@gmail.com" rows="3"></textarea>
+						<textarea class="form-control" id="reportEmail" name="reportEmail" placeholder="<?= _htmlTranslate("e.g. email1@example.com, email2@example.com"); ?>" rows="3"></textarea>
 						</div>
 					</div>
 				  </div>-->
@@ -201,7 +201,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										</small>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control" id="testingPoints" name="testingPoints" placeholder="<?php echo _translate('eg. VCT, PMTCT'); ?>" />
+										<input type="text" class="form-control" id="testingPoints" name="testingPoints" placeholder="<?php echo _htmlTranslate('eg. VCT, PMTCT'); ?>" />
 									</div>
 								</div>
 							</div>
@@ -226,7 +226,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<?php echo _translate("Phone Number"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _translate('Phone Number'); ?>" onblur='checkNameValidation("facility_details","facility_mobile_numbers",this,null,"<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>",null)' />
+										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _htmlTranslate('Phone Number'); ?>" onblur='checkNameValidation("facility_details","facility_mobile_numbers",this,null,"<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -243,10 +243,10 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php echo _translate("Other"); ?>
 												</option>
 											</select>
-											<input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="<?php echo _translate('Enter Province/State'); ?>" title="<?php echo _htmlTranslate('Enter province/state'); ?>" style="margin-top:4px;display:none;" />
+											<input type="text" class="form-control" name="provinceNew" id="provinceNew" placeholder="<?php echo _htmlTranslate('Enter Province/State'); ?>" title="<?php echo _htmlTranslate('Enter province/state'); ?>" style="margin-top:4px;display:none;" />
 											<input type="hidden" name="state" id="state" />
 										<?php } else { ?>
-											<input type="text" class="form-control isRequired" name="provinceNew" id="provinceNew" placeholder="<?php echo _translate('Enter Province/State'); ?>" title="<?php echo _htmlTranslate('Enter province/state'); ?>" style="margin-top:4px;" />
+											<input type="text" class="form-control isRequired" name="provinceNew" id="provinceNew" placeholder="<?php echo _htmlTranslate('Enter Province/State'); ?>" title="<?php echo _htmlTranslate('Enter province/state'); ?>" style="margin-top:4px;" />
 										<?php } ?>
 									</div>
 								</div>
@@ -270,7 +270,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php echo _translate("Other"); ?>
 												</option>
 											</select>
-											<input type="text" class="form-control" name="districtNew" id="districtNew" placeholder="<?php echo _translate('Enter District/County'); ?>" title="<?php echo _htmlTranslate('Enter District/County'); ?>" style="margin-top:4px;display:none;" />
+											<input type="text" class="form-control" name="districtNew" id="districtNew" placeholder="<?php echo _htmlTranslate('Enter District/County'); ?>" title="<?php echo _htmlTranslate('Enter District/County'); ?>" style="margin-top:4px;display:none;" />
 											<input type="hidden" id="district" name="district" />
 										</div>
 									</div>
@@ -281,7 +281,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Linked Hub Name (If applicable)"); ?>
 										</label>
 										<div class="col-lg-7">
-											<input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?php echo _translate('Hub Name'); ?>" title="<?php echo _htmlTranslate('Enter hub name'); ?>" />
+											<input type="text" class="form-control" id="hubName" name="hubName" placeholder="<?php echo _htmlTranslate('Hub Name'); ?>" title="<?php echo _htmlTranslate('Enter hub name'); ?>" />
 										</div>
 									</div>
 								</div>
@@ -294,7 +294,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Address"); ?>
 										</label>
 										<div class="col-lg-7">
-											<textarea class="form-control" name="address" id="address" placeholder="<?php echo _translate('Address'); ?>"></textarea>
+											<textarea class="form-control" name="address" id="address" placeholder="<?php echo _htmlTranslate('Address'); ?>"></textarea>
 										</div>
 									</div>
 								</div>
@@ -304,7 +304,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Country"); ?>
 										</label>
 										<div class="col-lg-7">
-											<input type="text" class="form-control" id="country" name="country" placeholder="<?php echo _translate('Country'); ?>" />
+											<input type="text" class="form-control" id="country" name="country" placeholder="<?php echo _htmlTranslate('Country'); ?>" />
 										</div>
 									</div>
 								</div>
@@ -317,7 +317,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Latitude"); ?>
 										</label>
 										<div class="col-lg-7">
-											<input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="<?php echo _translate('Latitude'); ?>" title="<?php echo _htmlTranslate('Enter latitude'); ?>" />
+											<input type="text" class="form-control forceNumeric" id="latitude" name="latitude" placeholder="<?php echo _htmlTranslate('Latitude'); ?>" title="<?php echo _htmlTranslate('Enter latitude'); ?>" />
 										</div>
 									</div>
 								</div>
@@ -327,7 +327,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Longitude"); ?>
 										</label>
 										<div class="col-lg-7">
-											<input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="<?php echo _translate('Longitude'); ?>" title="<?php echo _htmlTranslate('Enter longitude'); ?>" />
+											<input type="text" class="form-control forceNumeric" id="longitude" name="longitude" placeholder="<?php echo _htmlTranslate('Longitude'); ?>" title="<?php echo _htmlTranslate('Enter longitude'); ?>" />
 										</div>
 									</div>
 								</div>
@@ -588,7 +588,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<?php echo _translate("Header Text"); ?>
 										</label>
 										<div class="col-lg-7">
-											<input type="text" class="form-control " id="headerText" name="headerText" placeholder="<?php echo _translate('Header Text'); ?>" title="<?php echo _htmlTranslate('Enter header text'); ?>" />
+											<input type="text" class="form-control " id="headerText" name="headerText" placeholder="<?php echo _htmlTranslate('Header Text'); ?>" title="<?php echo _htmlTranslate('Enter header text'); ?>" />
 										</div>
 									</div>
 								</div>
@@ -631,7 +631,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 												<?php echo _translate("Report Top Margin"); ?>
 											</label>
 											<div class="col-lg-7">
-												<input type="number" class="form-control" name="reportTopMargin" id="reportTopMargin" placeholder="<?php echo _translate('Report Top Margin'); ?>" title="<?php echo _htmlTranslate('Enter the report top margin'); ?>" value="17">
+												<input type="number" class="form-control" name="reportTopMargin" id="reportTopMargin" placeholder="<?php echo _htmlTranslate('Report Top Margin'); ?>" title="<?php echo _htmlTranslate('Enter the report top margin'); ?>" value="17">
 											</div>
 										</div>
 									</div>
@@ -684,9 +684,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 									</thead>
 									<tbody id="signDetails">
 										<tr>
-											<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName1" placeholder="<?php echo _translate('Name'); ?>" title="<?php echo _htmlTranslate('Enter the name'); ?>"></td>
-											<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation1" placeholder="<?php echo _translate('Designation'); ?>" title="<?php echo _htmlTranslate('Enter the Designation'); ?>"></td>
-											<td style="width:10%;"><input type="file" name="signature[]" id="signature1" placeholder="<?php echo _translate('Signature'); ?>" title="<?php echo _htmlTranslate('Enter the Signature'); ?>"></td>
+											<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName1" placeholder="<?php echo _htmlTranslate('Name'); ?>" title="<?php echo _htmlTranslate('Enter the name'); ?>"></td>
+											<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation1" placeholder="<?php echo _htmlTranslate('Designation'); ?>" title="<?php echo _htmlTranslate('Enter the Designation'); ?>"></td>
+											<td style="width:10%;"><input type="file" name="signature[]" id="signature1" placeholder="<?php echo _htmlTranslate('Signature'); ?>" title="<?php echo _htmlTranslate('Enter the Signature'); ?>"></td>
 											<td style="width:14%;">
 												<select class="select2 .testSignType" id="testSignType1" name="testSignType[1][]" title="<?php echo _htmlTranslate('Choose at least one test type'); ?>" multiple>
 													<?php if (isset(SYSTEM_CONFIG['modules']['vl']) && SYSTEM_CONFIG['modules']['vl'] === true) { ?>
@@ -726,7 +726,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<?php } ?>
 												</select>
 											</td>
-											<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]" id="sortOrder1" placeholder="<?php echo _translate('Display Order'); ?>" title="<?php echo _htmlTranslate('Enter the Display Order'); ?>"></td>
+											<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]" id="sortOrder1" placeholder="<?php echo _htmlTranslate('Display Order'); ?>" title="<?php echo _htmlTranslate('Enter the Display Order'); ?>"></td>
 											<td style="width:14%;">
 												<select class="form-control" id="signStatus1" name="signStatus[]" title="<?php echo _htmlTranslate('Select the status'); ?>">
 													<option value="active">
@@ -786,7 +786,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 													<input type="file" class="form-control" name="reportTemplate[]" id="reportTemplate1" accept=".pdf" title="<?php echo _htmlTranslate('Upload a PDF file'); ?>">
 												</td>
 												<td>
-													<input type="text" class="form-control" name="headerMargin[]" id="headerMargin1" placeholder="<?php echo _translate('Top margin'); ?>" title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
+													<input type="text" class="form-control" name="headerMargin[]" id="headerMargin1" placeholder="<?php echo _htmlTranslate('Top margin'); ?>" title="<?php echo _htmlTranslate('Enter the header margin'); ?>">
 												</td>
 												<td style="vertical-align:middle;text-align: center;">
 													<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="addTestTypeFileRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;
@@ -1093,8 +1093,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		testCounter++;
 		let rowString = `<tr>
 			<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName${testCounter}" placeholder="<?php echo _jsTranslate("Name"); ?>" title="<?php echo _jsTranslate("Enter the name", true); ?>"></td>
-			<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation${testCounter}" placeholder="<?php echo _translate("Designation", true); ?>" title="<?php echo _jsTranslate("Enter the Designation", true); ?>"></td>
-			<td style="width:14%;"><input type="file" name="signature[]" id="signature${testCounter}" placeholder="Signature" title="<?php echo _jsTranslate("Enter the Signature", true); ?>"></td>
+			<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation${testCounter}" placeholder="<?php echo _jsTranslate("Designation"); ?>" title="<?php echo _jsTranslate("Enter the Designation", true); ?>"></td>
+			<td style="width:14%;"><input type="file" name="signature[]" id="signature${testCounter}" placeholder="<?= _jsTranslate("Signature"); ?>" title="<?php echo _jsTranslate("Enter the Signature", true); ?>"></td>
 			<td style="width:14%;">
 				<select class="select2 testSignType" id="testSignType${testCounter}" name="testSignType[${testCounter}][]" title="<?php echo _jsTranslate("Choose at least one test type", true); ?>" multiple>
 					<option value="vl"><?php echo _translate("Viral Load", true); ?></option>
@@ -1106,7 +1106,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<option value='cd4'><?php echo _translate("CD4", true); ?></option>
 				</select>
 			</td>
-			<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]" id="sortOrder${testCounter}" placeholder="<?php echo _translate("Display Order", true); ?>" title="<?php echo _jsTranslate("Enter the Display Order", true); ?>"></td>
+			<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]" id="sortOrder${testCounter}" placeholder="<?php echo _jsTranslate("Display Order"); ?>" title="<?php echo _jsTranslate("Enter the Display Order", true); ?>"></td>
 			<td style="width:14%;">
 				<select class="form-control" id="signStatus${testCounter}" name="signStatus[]" title="<?php echo _jsTranslate("Select the status", true); ?>">
 					<option value="active"><?php echo _jsTranslate("Active"); ?></option>

@@ -48,7 +48,7 @@ $unitInfo = $db->query($tQuery);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="unitName" name="unitName"
-                                            placeholder="<?php echo _translate('Unit Name'); ?>"
+                                            placeholder="<?php echo _htmlTranslate('Unit Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter unit name'); ?>"
                                             onblur="checkNameValidation('r_generic_test_result_units','unit_name',this,'<?= _jsStringEscape("unit_id##" . $unitInfo[0]['unit_id']); ?>','<?php echo _jsTranslate("This unit name already exists. Enter a different name."); ?>',null)"
                                             value="<?= _escapeRequestValue($unitInfo[0]['unit_name']); ?>" />

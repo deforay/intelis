@@ -241,7 +241,7 @@ $accessChoices = $general->isSTSInstance()
         <label for="roleName"><?= _translate('Role Name'); ?> <span class="mandatory">*</span></label>
         <input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName"
             maxlength="<?= RoleNameRule::MAX_LENGTH; ?>"
-            placeholder="<?= _translate('e.g. Lab Technician', true); ?>"
+            placeholder="<?= _htmlTranslate('e.g. Lab Technician'); ?>"
             title="<?= _htmlTranslate('Enter a name for this role'); ?>"
             value="<?= $isEdit ? _escapeRequestValue($roleInfo['role_name']) : ''; ?>"
             <?= $nameCheck; ?> />
@@ -251,7 +251,7 @@ $accessChoices = $general->isSTSInstance()
         <label for="roleCode"><?= _translate('Role Code'); ?> <span class="mandatory">*</span></label>
         <input type="text" class="form-control isRequired" id="roleCode" data-clean="single-line" name="roleCode"
             maxlength="<?= RoleCodeRule::MAX_LENGTH; ?>" autocomplete="off"
-            placeholder="<?= _translate('e.g. LAB-TEC', true); ?>"
+            placeholder="<?= _htmlTranslate('e.g. LAB-TEC'); ?>"
             title="<?= _htmlTranslate('Enter role code'); ?>"
             value="<?= $isEdit ? _escapeRequestValue($roleInfo['role_code']) : ''; ?>"
             <?= $codeCheck; ?> />
