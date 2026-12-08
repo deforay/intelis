@@ -187,16 +187,20 @@ if ($problems !== []) {
     return $json(422, ['error' => 'Nothing was saved.', 'problems' => $problems]);
 }
 
-$dir = dirname($file);
-if (!is_dir($dir)) {
-    mkdir($dir, 0775, true);
+// Written beside the file, then renamed over it, so a failed write never leaves half a file.
+// The new file gets this user's usual permissions (umask), as any file they save does.
+$temp = dirname($file) . '/.parents-' . bin2hex(random_bytes(8)) . '.tmp';
+$text = PrivilegeParents::encode($exceptions);
+$handle = @fopen($temp, 'x');
+// A full disk can write part of the text: only every byte, flushed and closed, counts.
+$written = $handle !== false && fwrite($handle, $text) === strlen($text) && fflush($handle);
+if ($handle !== false) {
+    $written = fclose($handle) && $written;
 }
-$temp = tempnam($dir, '.parents-');
-if ($temp === false || file_put_contents($temp, PrivilegeParents::encode($exceptions)) === false || !rename($temp, $file)) {
-    if (is_string($temp) && is_file($temp)) {
+if (!$written || !rename($temp, $file)) {
+    if (is_file($temp)) {
         unlink($temp);
     }
     return $json(500, ['error' => 'Could not write ' . PrivilegeParents::RELATIVE_FILE . '.']);
 }
-chmod($file, 0644);
 return $json(200, $state($exceptions) + ['saved' => true]);
