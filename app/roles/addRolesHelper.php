@@ -3,6 +3,7 @@
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\CommonService;
+use App\Utilities\RoleNameRule;
 use App\Registries\ContainerRegistry;
 
 /** @var DatabaseService $db */
@@ -17,6 +18,13 @@ _requirePrivilege('/roles/addRole.php');
 $general = ContainerRegistry::get(CommonService::class);
 if (!$general->isSTSInstance()) {
         $_POST['accessType'] = 'testing-lab';
+}
+
+// The form caps the name too, but a request can skip the form.
+if (RoleNameRule::isTooLong($_POST['roleName'] ?? '')) {
+        $_SESSION['alertMsg'] = RoleNameRule::tooLongMessage();
+        header("Location:addRole.php");
+        return;
 }
 
 $tableName1 = "roles";

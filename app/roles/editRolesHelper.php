@@ -6,6 +6,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\DatabaseService;
+use App\Utilities\RoleNameRule;
 use App\Services\CommonService;
 
 $request = AppRegistry::get('request');
@@ -34,6 +35,14 @@ $roleCode = $db->rawQueryOne("SELECT role_code FROM roles WHERE role_id = ?", [$
 if ((int) $roleId === 1 || $roleCode === 'API') {
         $_SESSION['alertMsg'] = _translate("This role cannot be edited");
         header("Location:roles.php");
+        return;
+}
+
+// The form caps the name too, but a request can skip the form. A role saved
+// before the cap must be shortened when it is next edited.
+if (RoleNameRule::isTooLong($_POST['roleName'] ?? '')) {
+        $_SESSION['alertMsg'] = RoleNameRule::tooLongMessage();
+        header("Location:editRole.php?id=" . base64_encode((string) $roleId));
         return;
 }
 

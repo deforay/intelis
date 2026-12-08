@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\AccessTypeUtility;
+use App\Utilities\RoleNameRule;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\SystemService;
@@ -165,11 +166,12 @@ if ($priInfo) {
 						<div class="row">
 							<div class="col-md-6">
 								<div class="form-group">
-									<label for="userName" class="col-lg-4 control-label">
+									<label for="roleName" class="col-lg-4 control-label">
 										<?php echo _translate("Role Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-8">
 										<input type="text" class="form-control isRequired" id="roleName" name="roleName"
+											maxlength="<?= RoleNameRule::MAX_LENGTH; ?>"
 											placeholder="<?php echo _translate('Role Name'); ?>"
 											title="<?php echo _translate('Please enter a name for this role'); ?>"
 											value="<?= _escapeRequestValue($roleInfo['role_name']); ?>"
@@ -177,6 +179,7 @@ if ($priInfo) {
 											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
 										<input type="hidden" name="roleId" id="roleId"
 											value="<?php echo base64_encode((string) $roleInfo['role_id']); ?>" />
+										<p class="help-block"><?= htmlspecialchars(RoleNameRule::hint()); ?></p>
 									</div>
 								</div>
 							</div>
