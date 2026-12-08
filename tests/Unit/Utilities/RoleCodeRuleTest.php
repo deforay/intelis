@@ -23,6 +23,7 @@ final class RoleCodeRuleTest extends TestCase
             'accents dropped' => ['Infirmière chef', 'INF-CHEF'],
             'punctuation collapsed' => ['  Data-entry (TB) / VL  ', 'DATA-ENT-TB-VL'],
             'word with a digit kept' => ['COVID19 Reviewer', 'COVID19-REV'],
+            'long name keeps its last words' => ['Laboratory Monitoring Technicians TB', 'LAB-MON-TEC-TB'],
             'saved entity decoded' => ['Lab &amp; Admin', 'LAB-ADM'],
         ];
     }

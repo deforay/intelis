@@ -447,11 +447,13 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		const $code = $('#roleCode');
 		let typedByUser = false;
 
-		const normalize = function(text) {
-			const code = String(text || '').trim()
+		const words = function(text) {
+			return String(text || '').trim()
 				.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 				.toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-			return code.slice(0, MAX).replace(/-+$/, '');
+		};
+		const normalize = function(text) {
+			return words(text).slice(0, MAX).replace(/-+$/, '');
 		};
 		const unique = function(code) {
 			if (!taken.has(code)) return code;
@@ -464,7 +466,8 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		// Words of up to four letters stay whole, longer ones keep three;
 		// a word with a digit stays whole (RoleCodeRule::fromName).
 		const shorten = function(text) {
-			return normalize(text).split('-').filter(Boolean)
+			// Shortened before the length cap, so a long name keeps its last words.
+			return words(text).split('-').filter(Boolean)
 				.map(function(w) { return (w.length > 4 && /^[A-Z]+$/.test(w)) ? w.slice(0, 3) : w; })
 				.join('-').slice(0, MAX).replace(/-+$/, '');
 		};

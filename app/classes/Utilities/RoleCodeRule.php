@@ -29,7 +29,7 @@ final class RoleCodeRule
     public const RESERVED = ['API', 'AD'];
 
     /** Turns any text into code form: LAB-MANAGER. Can return ''. */
-    public static function normalize(?string $text): string
+    public static function normalize(?string $text, bool $capped = true): string
     {
         $text = html_entity_decode(trim((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         // "Infirmière" -> "Infirmiere": split off the accents, then drop them.
@@ -37,9 +37,15 @@ final class RoleCodeRule
         if ($decomposed !== false) {
             $text = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? $text;
         }
+        $code = self::words($text);
+        return $capped ? trim(substr($code, 0, self::MAX_LENGTH), '-') : $code;
+    }
+
+    /** The text in code form, not yet cut to MAX_LENGTH. */
+    private static function words(string $text): string
+    {
         $code = preg_replace('/[^A-Z0-9]+/', '-', strtoupper($text)) ?? '';
-        $code = trim(substr(trim($code, '-'), 0, self::MAX_LENGTH), '-');
-        return $code;
+        return trim($code, '-');
     }
 
     /**
@@ -51,7 +57,8 @@ final class RoleCodeRule
     {
         $words = array_map(
             static fn(string $w): string => (strlen($w) > 4 && ctype_alpha($w)) ? substr($w, 0, 3) : $w,
-            array_filter(explode('-', self::normalize($name)), 'strlen')
+            // Shortened before the length cap, so a long name keeps its last words.
+            array_filter(explode('-', self::normalize($name, false)), 'strlen')
         );
         return trim(substr(implode('-', $words), 0, self::MAX_LENGTH), '-');
     }
