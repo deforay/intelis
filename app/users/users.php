@@ -27,6 +27,8 @@ $preselectedRole = (int) ($_GET['role'] ?? 0);
 
 // Only an STS has Cloud LIS and STS users.
 $showAccess = $general->isSTSInstance();
+// The Cloud LIS / STS filter only once there is a Cloud LIS role to filter on.
+$showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
 ?>
 
 <!-- Content Wrapper. Contains page content -->
@@ -85,7 +87,7 @@ $showAccess = $general->isSTSInstance();
 
           <!-- /.box-header -->
           <div class="box-body">
-            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccess); ?>
+            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccessFilter); ?>
             <p class="list-chips-hint" id="listChipsHint" style="display: none;"></p>
             <div style="height: 12px;"></div>
             <table aria-describedby="table" id="userListTable" class="table table-bordered table-striped"
