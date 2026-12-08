@@ -61,5 +61,12 @@ DELETE p FROM `privileges` p
 INSERT IGNORE INTO `resources` (`resource_id`, `module`, `display_name`)
 VALUES ('hepatitis-requests', 'hepatitis', 'Hepatitis Request Management');
 
+-- The Dashboard privilege was named just index.php. Pages are also matched by
+-- file name, so it opened every index.php page, not only the dashboard. Name it
+-- by its full path. Every signed-in user may now open the dashboard
+-- (UsersService::ALWAYS_ALLOWED_PAGES).
+UPDATE `privileges` SET `privilege_name` = '/dashboard/index.php'
+ WHERE `resource_id` = 'home' AND `privilege_name` = 'index.php';
+
 UPDATE `system_config` SET `value` = '5.9.8' WHERE `system_config`.`name` = 'sc_version';
 
