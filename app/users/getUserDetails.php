@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
+use App\Utilities\AccessTypeUtility;
 use App\Utilities\DataTableUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
@@ -19,25 +20,45 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$aColumns = $orderColumns = ['ud.user_name', 'ud.login_id', 'ud.email', 'r.role_name', 'ud.status'];
+// Only an STS has Cloud LIS and STS users, so only an STS shows which system a
+// user signs in to and their lab or facilities. The column positions here must
+// match the table headers in users.php.
+$showAccess = $general->isSTSInstance();
+$orderColumns = $showAccess
+    ? ['ud.user_name', 'ud.email', 'r.access_type', 'r.role_name', 'lab_name', 'ud.status', null]
+    : ['ud.user_name', 'ud.email', 'r.role_name', 'ud.status', null];
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
-
-$columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
+// Inactive users always sit below the active ones, whatever column is sorted.
+$sOrder = "(ud.status = 'inactive')";
+$requestedOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder .= ', ' . ($requestedOrder ?? 'ud.user_name ASC');
 
 $sWhere = [];
-if (!empty($columnSearch) && $columnSearch != '') {
-    $sWhere[] = $columnSearch;
+$params = [];
+
+$search = DataTableUtility::buildSearchWhere($_POST, ['ud.user_name', 'ud.login_id', 'ud.email', 'r.role_name']);
+if ($search !== null) {
+    [$searchSql, $searchParams] = $search;
+    $sWhere[] = $searchSql;
+    array_push($params, ...$searchParams);
+}
+
+$accessType = $showAccess ? AccessTypeUtility::requested($_POST['accessType'] ?? null) : null;
+if ($accessType !== null) {
+    $sWhere[] = "r.access_type = ?";
+    $params[] = $accessType;
 }
 
 if (!empty($_POST['role'])) {
-    $sWhere[] = "ud.role_id = " . (int) $_POST['role'];
+    $sWhere[] = "ud.role_id = ?";
+    $params[] = (int) $_POST['role'];
 }
 
 if (!empty($_POST['status'])) {
-    $sWhere[] = "ud.status = '" . $db->escape($_POST['status']) . "'";
+    $sWhere[] = "ud.status = ?";
+    $params[] = (string) $_POST['status'];
 }
 
 // Lab scope (users): LIS = own lab + unassigned; cloud-LIS = strictly own lab
@@ -52,22 +73,24 @@ $sQuery = "SELECT ud.user_id,
             ud.interface_user_name,
             ud.email,
             ud.status,
-            r.role_name
+            r.role_name,
+            r.access_type,
+            lab.facility_name AS lab_name,
+            (SELECT COUNT(*) FROM user_facility_map ufm WHERE ufm.user_id = ud.user_id) AS facility_count
             FROM user_details as ud
-            LEFT JOIN roles as r ON ud.role_id=r.role_id ";
+            LEFT JOIN roles as r ON ud.role_id=r.role_id
+            LEFT JOIN facility_details as lab ON lab.facility_id = ud.testing_lab_id";
 
-$sWhere = empty($sWhere) ? "" : ' WHERE ' . implode(' AND ', $sWhere);
-$sQuery = "$sQuery $sWhere";
-if (!empty($sOrder) && $sOrder !== '') {
-    $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
-    $sQuery = "$sQuery ORDER BY $sOrder";
+if ($sWhere !== []) {
+    $sQuery .= ' WHERE ' . implode(' AND ', $sWhere);
+}
+$sQuery .= " ORDER BY $sOrder";
+
+if (isset($sLimit, $sOffset)) {
+    $sQuery .= " LIMIT $sOffset, $sLimit";
 }
 
-if (isset($sLimit) && isset($sOffset)) {
-    $sQuery = "$sQuery LIMIT $sOffset,$sLimit";
-}
-
-[$rResult, $resultCount] = $db->getDataAndCount($sQuery);
+[$rResult, $resultCount] = $db->getDataAndCount($sQuery, $params);
 
 $output = [
     "sEcho" => (int) $_POST['sEcho'],
@@ -76,20 +99,38 @@ $output = [
     "aaData" => []
 ];
 
+$canEdit = _isAllowed("/users/editUser.php");
 foreach ($rResult as $aRow) {
-
-    if (!empty($aRow['interface_user_name'])) {
-        $interfaceUsers = implode(", ", json_decode((string) $aRow['interface_user_name'], true));
-        $aRow['user_name'] = $aRow['user_name'] . "<br><small>[" . $interfaceUsers . "]</small>";
+    $user = $aRow['user_name'] . '<span class="list-subtext">' . $aRow['login_id'] . '</span>';
+    $interfaceNames = json_decode((string) ($aRow['interface_user_name'] ?? ''), true);
+    if (is_array($interfaceNames) && $interfaceNames !== []) {
+        $user .= '<span class="list-subtext">' . _translate("Instrument name") . ': '
+            . implode(", ", $interfaceNames) . '</span>';
     }
+
     $row = [];
-    $row[] = $aRow['user_name'];
-    $row[] = $aRow['login_id'];
+    $row[] = $user;
     $row[] = $aRow['email'];
+    if ($showAccess) {
+        $row[] = AccessTypeUtility::label($aRow['access_type'] ?? null);
+    }
     $row[] = $aRow['role_name'];
-    $row[] = $aRow['status'];
-    if (_isAllowed("/users/editUser.php")) {
-        $row[] = '<a href="editUser.php?id=' . base64_encode((string) $aRow['user_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
+    if ($showAccess) {
+        // A Cloud LIS user works as one lab; an STS user sees the facilities mapped to them.
+        if (($aRow['access_type'] ?? null) === AccessTypeUtility::TESTING_LAB) {
+            $row[] = $aRow['lab_name'] ?? '<span class="text-muted">' . _translate("No lab yet") . '</span>';
+        } else {
+            $facilities = (int) $aRow['facility_count'];
+            $row[] = $facilities === 0
+                ? '<span class="text-muted">' . _translate("No facilities yet") . '</span>'
+                : ($facilities === 1 ? _translate("1 facility") : sprintf(_translate("%s facilities"), $facilities));
+        }
+    }
+    $row[] = AccessTypeUtility::statusLabel($aRow['status'] ?? null);
+    if ($canEdit) {
+        $row[] = '<a href="editUser.php?id=' . base64_encode((string) $aRow['user_id']) . '"'
+            . ' class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '">'
+            . '<em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</a>';
     }
     $output['aaData'][] = $row;
 }
