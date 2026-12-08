@@ -210,7 +210,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <td>
                                             <select class="form-control" name="implementingPartner"
                                                 id="implementingPartner"
-                                                title="<?= _translate("Please choose implementing partner"); ?>"
+                                                title="<?= _translate("Select implementing partner"); ?>"
                                                 style="width:100%;">
                                                 <option value=""> -- Select -- </option>
                                                 <?php
@@ -681,7 +681,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                 <input type="text" class="form-control"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']); ?>"
                                                     id="sampleReceivedDate" name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Please enter the date of sample was received" <?php echo (isset($labFieldDisabled) && trim((string) $labFieldDisabled) !== '') ? $labFieldDisabled : ''; ?>style="width:100%;" />
                                             </td>
 
@@ -781,13 +781,13 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime"
                                                                             placeholder="Tested on"
-                                                                            title="<?= sprintf(_translate("Please enter the tested on for row %d"), $indexKey + 1); ?>" />
+                                                                            title="<?= sprintf(_translate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td>
                                                                         <select name="testingPlatform[]"
                                                                             id="testingPlatform<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input"
-                                                                            title="<?= sprintf(_translate("Please select the Testing Platform for %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_translate("Select the testing platform for row %d"), $indexKey + 1); ?>">
                                                                             <?= $general->generateSelectOptions($testPlatformList, $rows['testing_platform'] . '##' . $rows['instrument_id'], '-- Select --'); ?>
                                                                         </select>
                                                                     </td>
@@ -796,7 +796,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                             class="form-control test-result test-name-table-input"
                                                                             name="testResult[]"
                                                                             id="testResult<?= ($indexKey + 1); ?>"
-                                                                            title="<?= sprintf(_translate("Please select the result for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_translate("Select the result for row %d"), $indexKey + 1); ?>">
                                                                             <?= $general->generateSelectOptions($covid19Results, $rows['result'], '-- Select --'); ?>
                                                                         </select>
                                                                     </td>

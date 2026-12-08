@@ -90,7 +90,7 @@ $lastUrl2 = '';
 								</strong></td>
 							<td>
 								<select class="form-control" id="batchCode" name="batchCode"
-									title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -107,7 +107,7 @@ $lastUrl2 = '';
 								</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName"
-									title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple"
+									title="<?php echo _translate('Select facility name'); ?>" multiple="multiple"
 									style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
@@ -119,7 +119,7 @@ $lastUrl2 = '';
 								</strong></td>
 							<td>
 								<select class="form-control" id="vlLab" name="vlLab"
-									title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -220,7 +220,7 @@ $lastUrl2 = '';
 					<div class="box-body">
 						<div class="">
 							<select name="status" id="status" class="form-control"
-								title="<?php echo _translate('Please choose result status'); ?>"
+								title="<?php echo _translate('Select result status'); ?>"
 								style="width:220px;margin-top:30px;" onchange="searchVlRequestData();">
 								<option value="">
 									<?php echo _translate("-- Select --"); ?>

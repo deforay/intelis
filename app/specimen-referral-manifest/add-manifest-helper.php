@@ -60,7 +60,7 @@ try {
     )));
 
     if ($manifestCode === '') {
-        $refusal = _translate("Please enter manifest code");
+        $refusal = _translate("Enter manifest code");
     } elseif ($selectedSamples === []) {
         $refusal = _translate("Please select one or more samples", true);
     } elseif ($db->rawQueryOne('SELECT 1 AS found FROM specimen_manifests WHERE manifest_code = ? LIMIT 1', [$manifestCode])) {

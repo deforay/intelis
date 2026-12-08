@@ -81,7 +81,7 @@ $state = $geolocationService->getProvinces("yes");
 
 							<td><strong><?php echo _translate("Sample Type"); ?>&nbsp;:</strong></td>
 							<td>
-								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Please select sample type'); ?>">
+								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
 									<?= $general->generateSelectOptions($sampleTypeResults, null, '-- Select --'); ?>
 								</select>
 							</td>
@@ -89,19 +89,19 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Province/State"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Please select Province/State'); ?>">
+								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
 							</td>
 
 							<td><strong><?php echo _translate("District/County"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Please select Province/State'); ?>" onchange="getByDistrict(this.value		)">
+								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value		)">
 								</select>
 							</td>
 							<td><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
 							<td>
-								<select id="facilityName" name="facilityName" title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple" style="width:220px;">
+								<select id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
 							</td>
@@ -110,7 +110,7 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Testing Lab"); ?> :</strong></td>
 							<td>
-								<select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+								<select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -134,7 +134,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Status"); ?>&nbsp;:</strong></td>
 							<td>
-								<select name="status" id="status" class="form-control" title="<?php echo _translate('Please choose status'); ?>" multiple="multiple" style="width:220px;">
+								<select name="status" id="status" class="form-control" title="<?php echo _translate('Select status'); ?>" multiple="multiple" style="width:220px;">
 									<option value="<?= SAMPLE_STATUS\ACCEPTED; ?>"><?php echo _translate("Accepted"); ?></option>
 									<option value="<?= SAMPLE_STATUS\REJECTED; ?>"><?php echo _translate("Rejected"); ?></option>
 									<option value="<?= SAMPLE_STATUS\PENDING_APPROVAL; ?>"><?php echo _translate("Awaiting Approval"); ?></option>
@@ -147,7 +147,7 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Show only Reordered Samples"); ?>&nbsp;:</strong></td>
 							<td>
-								<select name="showReordSample" id="showReordSample" class="form-control" title="<?php echo _translate('Please choose record sample'); ?>">
+								<select name="showReordSample" id="showReordSample" class="form-control" title="<?php echo _translate('Select whether to show only reordered samples'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<option value="yes"><?php echo _translate("Yes"); ?></option>
 									<option value="no"><?php echo _translate("No"); ?></option>
@@ -157,7 +157,7 @@ $state = $geolocationService->getProvinces("yes");
 								<div class="col-md-12">
 									<div class="col-md-6">
 										<strong><?php echo _translate("Pregnant"); ?>&nbsp;:</strong>
-										<select name="patientPregnant" id="patientPregnant" class="form-control" title="<?php echo _translate('Please choose pregnant option'); ?>">
+										<select name="patientPregnant" id="patientPregnant" class="form-control" title="<?php echo _translate('Select whether the patient is pregnant'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option value="yes"><?php echo _translate("Yes"); ?></option>
 											<option value="no"><?php echo _translate("No"); ?></option>
@@ -165,7 +165,7 @@ $state = $geolocationService->getProvinces("yes");
 									</div>
 									<div class="col-md-6">
 										<strong><?php echo _translate("Breastfeeding"); ?>&nbsp;:</strong>
-										<select name="breastFeeding" id="breastFeeding" class="form-control" title="<?php echo _translate('Please choose pregnant option'); ?>">
+										<select name="breastFeeding" id="breastFeeding" class="form-control" title="<?php echo _translate('Select whether the patient is pregnant'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option value="yes"><?php echo _translate("Yes"); ?></option>
 											<option value="no"><?php echo _translate("No"); ?></option>
@@ -175,7 +175,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($batResult as $code) { ?>
 										<option value="<?= _escapeRequestValue($code['batch_code']); ?>"><?php echo $code['batch_code']; ?></option>
@@ -186,7 +186,7 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Funding Sources"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Please choose funding source'); ?>">
+								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Select funding source'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($fundingSourceList as $fundingSource) { ?>
@@ -196,7 +196,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Implementing Partners"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Please choose implementing partner'); ?>">
+								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Select implementing partner'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($implementingPartnerList as $implementingPartner) { ?>
@@ -205,7 +205,7 @@ $state = $geolocationService->getProvinces("yes");
 								</select>
 							</td>
 							<td><strong><?php echo _translate("Sex"); ?>&nbsp;:</strong></td>
-							<td><select name="gender" id="gender" class="form-control" title="<?php echo _translate('Please select sex'); ?>" style="width:100%;" onchange="hideFemaleDetails(this.value)">
+							<td><select name="gender" id="gender" class="form-control" title="<?php echo _translate('Select sex'); ?>" style="width:100%;" onchange="hideFemaleDetails(this.value)">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<option value="male"><?php echo _translate("Male"); ?></option>
 									<option value="female"><?php echo _translate("Female"); ?></option>
@@ -216,7 +216,7 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("Community Sample"); ?>&nbsp;:</strong></td>
 							<td>
-								<select name="communitySample" id="communitySample" class="form-control" title="<?php echo _translate('Please choose community sample'); ?>" style="width:100%;">
+								<select name="communitySample" id="communitySample" class="form-control" title="<?php echo _translate('Select community sample'); ?>" style="width:100%;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<option value="yes"><?php echo _translate("Yes"); ?></option>
 									<option value="no"><?php echo _translate("No"); ?></option>

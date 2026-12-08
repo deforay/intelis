@@ -891,7 +891,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <input type="text"
                                             value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['travel_return_date']); ?>"
                                             class="form-control date" id="returnDate" name="returnDate"
-                                            placeholder="<?= _translate("Please enter date"); ?>"
+                                            placeholder="<?= _translate("Enter date"); ?>"
                                             title="Date de retour" />
                                     </td>
 
@@ -978,7 +978,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                         <td>
                                             <input type="text" class="form-control isRequired" id="sampleReceivedDate"
                                                 name="sampleReceivedDate"
-                                                placeholder="<?= _translate("Please enter date"); ?>"
+                                                placeholder="<?= _translate("Enter date"); ?>"
                                                 title="Date de réception de l'échantillon"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                 onchange="" style="width:100%;" />
@@ -1065,7 +1065,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         onchange="otherCovidTestName(this.value,<?= (int) ($indexKey + 1); ?>)"
                                                                         class="form-control test-name-table-input isRequired"
                                                                         id="testName<?= ($indexKey + 1); ?>" name="testName[]"
-                                                                        title="<?= sprintf(_translate("Please enter the test name for row %d"), $indexKey + 1); ?>">
+                                                                        title="<?= sprintf(_translate("Enter the test name for row %d"), $indexKey + 1); ?>">
                                                                         <option value="">--Select--</option>
                                                                         <option value="PCR/RT-PCR" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'PCR/RT-PCR') ? "selected='selected'" : ""; ?>>PCR/RT-PCR</option>
                                                                         <option value="RdRp-SARS Cov-2" <?php echo (isset($rows['test_name']) && $rows['test_name'] == 'RdRp-SARS Cov-2') ? "selected='selected'" : ""; ?>>RdRp-SARS Cov-2
@@ -1087,7 +1087,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         name="testNameOther[]"
                                                                         id="testNameOther<?= ($indexKey + 1); ?>"
                                                                         class="form-control  testInputOther<?= ($indexKey + 1); ?>"
-                                                                        title="<?= sprintf(_translate("Please enter the test name for row %d"), $indexKey + 1); ?>"
+                                                                        title="<?= sprintf(_translate("Enter the test name for row %d"), $indexKey + 1); ?>"
                                                                         placeholder="<?= sprintf(_translate("Enter the name of the test %d"), $indexKey + 1); ?>"
                                                                         style="display: <?php echo $show; ?>;margin-top: 10px;" />
                                                                 </td>
@@ -1096,13 +1096,13 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                         class="form-control test-name-table-input dateTime isRequired"
                                                                         placeholder="Testé sur"
-                                                                        title="<?= sprintf(_translate("Please enter the tested on for row %d"), $indexKey + 1); ?>" />
+                                                                        title="<?= sprintf(_translate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                 </td>
                                                                 <td><select
                                                                         class="form-control test-result test-name-table-input result-focus isRequired"
                                                                         name="testResult[]"
                                                                         id="testResult<?= ($indexKey + 1); ?>"
-                                                                        title="<?= sprintf(_translate("Please select the result for row %d"), $indexKey + 1); ?>">
+                                                                        title="<?= sprintf(_translate("Select the result for row %d"), $indexKey + 1); ?>">
                                                                         <option value=''> -- Sélectionner -- </option>
                                                                         <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>
                                                                             <option value="<?= _escapeRequestValue($c19ResultKey); ?>" <?php echo ($rows['result'] == $c19ResultKey) ? "selected='selected'" : ""; ?>>

@@ -101,7 +101,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>"
                                                     class="form-control isRequired" id="sampleCode" name="sampleCode"
                                                     placeholder="Sample ID"
-                                                    title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
+                                                    title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
                                         <?php } ?>
@@ -143,7 +143,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <!-- <input type="text" class="form-control" id="supportPartner" name="supportPartner" placeholder="Partenaire d'appui" title="Please enter Partenaire d'appui" style="width:100%;"/> -->
                                             <select class="form-control" name="implementingPartner"
                                                 id="implementingPartner"
-                                                title="<?= _translate("Please choose implementing partner"); ?>"
+                                                title="<?= _translate("Select implementing partner"); ?>"
                                                 style="width:100%;">
                                                 <option value=""> -- Select -- </option>
                                                 <?php
@@ -645,7 +645,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <input type="text" class="form-control dateTime" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
                                                     value="<?= _escapeRequestValue($eidInfo['sample_received_at_lab_datetime']); ?>"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Please enter date de réception de l\'échantillon" <?php echo $labFieldDisabled; ?> onchange="" style="width:100%;" />
                                             </td>
 
@@ -704,7 +704,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 <input type="text" class="form-control dateTime" id="sampleTestedDateTime"
                                                     name="sampleTestedDateTime"
                                                     value="<?= _escapeRequestValue($eidInfo['sample_tested_datetime']); ?>"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange=""
                                                     style="width:100%;" />
                                             </td>

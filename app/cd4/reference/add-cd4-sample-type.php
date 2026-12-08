@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="sampleName" class="col-lg-4 control-label"><?php echo _translate("Sample Name"); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="sampleName" name="sampleName" placeholder="<?php echo _translate('Sample Name'); ?>" title="<?php echo _translate('Please enter Sample name'); ?>" onblur='checkNameValidation("r_cd4_sample_types","sample_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="sampleName" name="sampleName" placeholder="<?php echo _translate('Sample Name'); ?>" title="<?php echo _translate('Enter Sample name'); ?>" onblur='checkNameValidation("r_cd4_sample_types","sample_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -39,7 +39,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="sampleStatus" class="col-lg-4 control-label"><?php echo _translate("Sample Status"); ?></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" id="sampleStatus" name="sampleStatus" placeholder="<?php echo _translate('Sample Status'); ?>" title="<?php echo _translate('Please enter Sample Status'); ?>">
+                                        <select class="form-control isRequired" id="sampleStatus" name="sampleStatus" placeholder="<?php echo _translate('Sample Status'); ?>" title="<?php echo _translate('Enter Sample Status'); ?>">
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                                         </select>

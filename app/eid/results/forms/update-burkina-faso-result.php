@@ -81,7 +81,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     <?php } else { ?>
                                         <td><label for="sampleCode"><?= _translate('Sample ID'); ?> </label><span class="mandatory">*</span></td>
                                         <td>
-                                            <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _translate('Sample ID'); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="" />
+                                            <input type="text" readonly value="<?= _escapeRequestValue($eidInfo[$sampleCode]); ?>" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _translate('Sample ID'); ?>" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     <?php } ?>
                                     <td class="labels" style="width:15%"><label for="province"><?= _translate("Health Facility/POE State"); ?> </label><span class="mandatory">*</span></td>
@@ -109,7 +109,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                 <tr>
                                     <td class="labels" style="width:15%"><label for="supportPartner"><?= _translate("Implementing Partner"); ?> </label></td>
                                     <td style="width:35%">
-                                        <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _translate("Please choose implementing partner"); ?>" style="width:100%;">
+                                        <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _translate("Select implementing partner"); ?>" style="width:100%;">
                                             <option value=""> -- Select -- </option>
                                             <?php foreach ($implementingPartnerList as $implementingPartner) { ?>
                                                 <option value="<?php echo base64_encode((string) $implementingPartner['i_partner_id']); ?>" <?php echo ($implementingPartner['i_partner_id'] == $eidInfo['implementing_partner']) ? 'selected="selected"' : ''; ?>>
@@ -214,7 +214,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     </td>
                                     <th scope="row" style="width:15%"><label for="mothersName"><?= _translate('Mother name'); ?> </label></th>
                                     <td style="width:35%">
-                                        <input type="text" class="form-control " id="mothersName" name="mothersName" placeholder="<?= _translate('Mother name'); ?>" title="<?= _translate('Please enter Infant Name'); ?>" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['mother_name']); ?>" />
+                                        <input type="text" class="form-control " id="mothersName" name="mothersName" placeholder="<?= _translate('Mother name'); ?>" title="<?= _translate('Enter Infant Name'); ?>" style="width:100%;" value="<?= _escapeRequestValue($eidInfo['mother_name']); ?>" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -277,7 +277,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                             <option value='azt' <?php echo ($eidInfo['child_prophylactic_arv'] == "azt") ? 'selected="selected"' : ''; ?>> <?= _translate('AZT'); ?> </option>
                                             <option value='other' <?php echo ($eidInfo['child_prophylactic_arv'] == "other") ? 'selected="selected"' : ''; ?>> <?= _translate('Other'); ?> </option>
                                         </select>
-                                        <input type="text" name="childProphylacticArvOther" value="<?= _escapeRequestValue($eidInfo['child_prophylactic_arv_other'] ?? null); ?>" id="childProphylacticArvOther" class="form-control" placeholder="<?= _translate('Please specify other prophylactic ARV given'); ?>" title="<?= _translate('Please specify other prophylactic ARV given'); ?>" style="display:none;width:100%;" />
+                                        <input type="text" name="childProphylacticArvOther" value="<?= _escapeRequestValue($eidInfo['child_prophylactic_arv_other'] ?? null); ?>" id="childProphylacticArvOther" class="form-control" placeholder="<?= _translate('Enter the other prophylactic ARV given'); ?>" title="<?= _translate('Enter the other prophylactic ARV given'); ?>" style="display:none;width:100%;" />
                                     </td>
                                 </tr>
                                 <tr>
@@ -351,7 +351,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                     <?php if (_isAllowed('/eid/results/eid-manual-results.php') && $_SESSION['accessType'] != 'collection-site') { ?>
                                         <th scope="row" class="labels"><?= _translate("Sample Received Date (at Testing Lab)"); ?> <span class="mandatory">*</span></th>
                                         <td>
-                                            <input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Please enter date"); ?>" title="Please enter sample received date" <?php echo $labFieldDisabled; ?> style="width:100%;" value="<?= _escapeRequestValue($eidInfo['sample_received_at_lab_datetime']); ?>" />
+                                            <input type="text" class="form-control dateTime isRequired" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample received date" <?php echo $labFieldDisabled; ?> style="width:100%;" value="<?= _escapeRequestValue($eidInfo['sample_received_at_lab_datetime']); ?>" />
                                         </td>
                                     <?php } ?>
                                 </tr>
@@ -391,7 +391,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                             </td>
                                             <th scope="row" style="width:15%;" class="labels"><?= _translate("Sample Test Date"); ?> </th>
                                             <td style="width:35%;">
-                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Please enter date"); ?>" title="Please enter the sample tested date and time" <?php echo $labFieldDisabled; ?> style="width:100%;" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>" />
+                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter the sample tested date and time" <?php echo $labFieldDisabled; ?> style="width:100%;" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>" />
                                             </td>
                                         </tr>
                                         <tr class=" show-rejection rejected" style="display: none">
@@ -451,7 +451,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                                             </td>
                                             <th scope="row" class="labels" style="width:15%;"><?= _translate("Approved On"); ?></th>
                                             <td style="width:35%;">
-                                                <input type="text" value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Please enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="Please select approved on" />
+                                                <input type="text" value="<?= _escapeRequestValue($eidInfo['result_approved_datetime']); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="Please select approved on" />
                                             </td>
                                         </tr>
                                         <tr>
@@ -477,7 +477,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
                         <input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
                     <?php } ?>
                     <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _translate("Save"); ?></a>
-                    <input type="hidden" class="" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Please enter date"); ?>" title="Please enter sample receipt date" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" />
+                    <input type="hidden" class="" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample receipt date" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" />
                     <input type="hidden" name="revised" id="revised" value="no" />
                     <input type="hidden" name="formId" id="formId" value="1" />
                     <input type="hidden" name="eidSampleId" id="eidSampleId" value="<?= _escapeRequestValue($eidInfo['eid_id']); ?>" />

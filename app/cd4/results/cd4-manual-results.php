@@ -100,7 +100,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								</strong></td>
 							<td>
 								<select class="form-control" id="batchCode" name="batchCode"
-									title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -118,7 +118,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								</strong></td>
 							<td>
 								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType"
-									title="<?php echo _translate('Please select sample type'); ?>">
+									title="<?php echo _translate('Select sample type'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -137,7 +137,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName"
-									title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple"
+									title="<?php echo _translate('Select facility name'); ?>" multiple="multiple"
 									style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
@@ -147,7 +147,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 								</strong></td>
 							<td>
 								<select class="form-control" id="vlLab" name="vlLab"
-									title="<?php echo _translate('Please Select Testing Lab'); ?>" style="width:220px;">
+									title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -273,7 +273,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 					<div class="box-body">
 						<div class="">
 							<select name="status" id="status" class="form-control"
-								title="<?php echo _translate('Please choose result status'); ?>"
+								title="<?php echo _translate('Select result status'); ?>"
 								style="width:220px;margin-top:30px;" onchange="searchVlRequestData();">
 								<option value="">
 									<?php echo _translate("-- Select --"); ?>

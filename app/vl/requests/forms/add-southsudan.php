@@ -105,7 +105,7 @@ $sFormat = '';
                                                        <?php } else { ?>
                                                             <td><label for="sampleCode"><?= _translate("Sample ID"); ?> </label><span class="mandatory">*</span></td>
                                                             <td>
-                                                                 <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                                 <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                                             </td>
                                                        <?php } ?>
                                                   </div>
@@ -113,7 +113,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="sampleReordered">
-                                                            <input type="checkbox" class="" id="sampleReordered" name="sampleReordered" value="yes" title="<?= _htmlTranslate("Please indicate if this is a reordered sample"); ?>"> <?= _translate("Sample Reordered"); ?>
+                                                            <input type="checkbox" class="" id="sampleReordered" name="sampleReordered" value="yes" title="<?= _htmlTranslate("Select whether this is a reordered sample"); ?>"> <?= _translate("Sample Reordered"); ?>
                                                        </label>
                                                   </div>
                                              </div>
@@ -121,7 +121,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="communitySample"><?= _translate("Community Sample"); ?></label>
-                                                       <select class="form-control" name="communitySample" id="communitySample" onclick="updateLocationOfSample();" title="<?= _htmlTranslate("Please choose if this is a community sample"); ?>" style="width:100%;">
+                                                       <select class="form-control" name="communitySample" id="communitySample" onclick="updateLocationOfSample();" title="<?= _htmlTranslate("Select whether this is a community sample"); ?>" style="width:100%;">
                                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                             <option value="yes"><?= _translate("Yes"); ?></option>
                                                             <option value="no"><?= _translate("No"); ?></option>
@@ -143,7 +143,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="province"><?= _translate("State/Province"); ?> <span class="mandatory">*</span></label>
-                                                       <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Please choose state"); ?>" style="width:100%;" onchange="getProvinceDistricts(this);">
+                                                       <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select state"); ?>" style="width:100%;" onchange="getProvinceDistricts(this);">
                                                             <?php echo $province; ?>
                                                        </select>
                                                   </div>
@@ -151,7 +151,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="district"><?= _translate("District/County"); ?> <span class="mandatory">*</span></label>
-                                                       <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Please choose county"); ?>" style="width:100%;" onchange="getFacilities(this);">
+                                                       <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select county"); ?>" style="width:100%;" onchange="getFacilities(this);">
                                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                        </select>
                                                   </div>
@@ -159,7 +159,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="facilityId"><?= _translate("Clinic/Health Center"); ?> <span class="mandatory">*</span></label>
-                                                       <select class="form-control isRequired select2" id="facilityId" name="facilityId" title="<?= _htmlTranslate("Please select clinic/health center name"); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this);fillFacilityDetails();setSampleDispatchDate();">
+                                                       <select class="form-control isRequired select2" id="facilityId" name="facilityId" title="<?= _htmlTranslate("Select clinic/health center name"); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this);fillFacilityDetails();setSampleDispatchDate();">
                                                             <?php echo $facility; ?>
                                                        </select>
                                                   </div>
@@ -167,7 +167,7 @@ $sFormat = '';
                                              <div class="col-xs-3 col-md-3" style="display:none;">
                                                   <div class="form-group">
                                                        <label for="facilityCode"><?= _translate("Clinic/Health Center Code"); ?> </label>
-                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _htmlTranslate("Clinic/Health Center Code"); ?>" title="<?= _htmlTranslate("Please enter clinic/health center code"); ?>">
+                                                       <input type="text" class="form-control" style="width:100%;" name="facilityCode" id="facilityCode" placeholder="<?= _htmlTranslate("Clinic/Health Center Code"); ?>" title="<?= _htmlTranslate("Enter clinic/health center code"); ?>">
                                                   </div>
                                              </div>
                                         </div>
@@ -183,7 +183,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="implementingPartner"><?= _translate("Implementing Partner"); ?></label>
-                                                       <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Please choose implementing partner"); ?>" style="width:100%;">
+                                                       <select class="form-control" name="implementingPartner" id="implementingPartner" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;">
                                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                             <?php
                                                             foreach ($implementingPartnerList as $implementingPartner) {
@@ -196,7 +196,7 @@ $sFormat = '';
                                              <div class="col-xs-4 col-md-4">
                                                   <div class="form-group">
                                                        <label for="fundingSource"><?= _translate("Funding Source"); ?></label>
-                                                       <select class="form-control" name="fundingSource" id="fundingSource" title="<?= _htmlTranslate("Please choose implementing partner"); ?>" style="width:100%;">
+                                                       <select class="form-control" name="fundingSource" id="fundingSource" title="<?= _htmlTranslate("Select implementing partner"); ?>" style="width:100%;">
                                                             <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                             <?php
                                                             foreach ($fundingSourceList as $fundingSource) {
@@ -209,7 +209,7 @@ $sFormat = '';
 
                                              <div class="col-md-4 col-md-4">
                                                   <label for="labId"><?= _translate("Testing Lab"); ?> <span class="mandatory">*</span></label>
-                                                  <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Please choose lab"); ?>" onchange="autoFillFocalDetails();setSampleDispatchDate();" style="width:100%;">
+                                                  <select name="labId" id="labId" class="select2 form-control isRequired" title="<?= _htmlTranslate("Select lab"); ?>" onchange="autoFillFocalDetails();setSampleDispatchDate();" style="width:100%;">
                                                        <option value=""><?= _translate("-- Select --"); ?></option>
                                                        <?php foreach ($lResult as $labName) { ?>
                                                             <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= $labName['facility_name']; ?></option>
@@ -274,13 +274,13 @@ $sFormat = '';
                                                   <div class="form-group">
                                                        <label for="gender"><?= _translate("Sex"); ?> <span class="mandatory">*</span></label><br>
                                                        <label class="radio-inline" style="margin-left:0px;">
-                                                            <input type="radio" class="isRequired" id="genderMale" name="gender" value="male" title="<?= _htmlTranslate("Please choose sex"); ?>"><?= _translate("Male"); ?>
+                                                            <input type="radio" class="isRequired" id="genderMale" name="gender" value="male" title="<?= _htmlTranslate("Select sex"); ?>"><?= _translate("Male"); ?>
                                                        </label>
                                                        <label class="radio-inline" style="margin-left:0px;">
-                                                            <input type="radio" class="" id="genderFemale" name="gender" value="female" title="<?= _htmlTranslate("Please choose sex"); ?>"><?= _translate("Female"); ?>
+                                                            <input type="radio" class="" id="genderFemale" name="gender" value="female" title="<?= _htmlTranslate("Select sex"); ?>"><?= _translate("Female"); ?>
                                                        </label>
                                                        <label class="radio-inline" style="margin-left:0px;">
-                                                            <input type="radio" class="" id="genderUnreported" name="gender" value="unreported" title="<?= _htmlTranslate("Please choose sex"); ?>"><?= _translate("Unreported"); ?>
+                                                            <input type="radio" class="" id="genderUnreported" name="gender" value="unreported" title="<?= _htmlTranslate("Select sex"); ?>"><?= _translate("Unreported"); ?>
                                                        </label>
                                                   </div>
                                              </div>
@@ -337,20 +337,20 @@ $sFormat = '';
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for=""><?= _translate("Date of Sample Collection"); ?> <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" title="<?= _htmlTranslate("Please select sample collection date"); ?>" onchange="checkSampleTestingDate();generateSampleCode();setSampleDispatchDate(); checkCollectionDate(this.value);">
+                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleCollectionDate" id="sampleCollectionDate" placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>" title="<?= _htmlTranslate("Select sample collection date"); ?>" onchange="checkSampleTestingDate();generateSampleCode();setSampleDispatchDate(); checkCollectionDate(this.value);">
                                                             <span class="expiredCollectionDate" style="color:red; display:none;"></span>
                                                        </div>
                                                   </div>
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for=""><?= _translate("Sample Dispatched On"); ?> <span class="mandatory">*</span></label>
-                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="<?= _htmlTranslate("Sample Dispatched On"); ?>" title="<?= _htmlTranslate("Please select sample dispatched on"); ?>">
+                                                            <input type="text" class="form-control isRequired dateTime" style="width:100%;" name="sampleDispatchedDate" id="sampleDispatchedDate" placeholder="<?= _htmlTranslate("Sample Dispatched On"); ?>" title="<?= _htmlTranslate("Select sample dispatched on"); ?>">
                                                        </div>
                                                   </div>
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="specimenType"><?= _translate("Sample Type"); ?> <span class="mandatory">*</span></label>
-                                                            <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Please choose sample type"); ?>">
+                                                            <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select sample type"); ?>">
                                                                  <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                  <?php foreach ($sResult as $name) { ?>
                                                                       <option value="<?= _escapeRequestValue($name['sample_id']); ?>"><?= $name['sample_name']; ?></option>
@@ -361,7 +361,7 @@ $sFormat = '';
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="locationOfSampleCollection"><?= _translate("Location Of Sample Collection"); ?></label>
-                                                            <select name="locationOfSampleCollection" id="locationOfSampleCollection" onclick="updateLocationOfSample();" class="form-control" title="<?= _htmlTranslate("Please choose location of sample collection"); ?>">
+                                                            <select name="locationOfSampleCollection" id="locationOfSampleCollection" onclick="updateLocationOfSample();" class="form-control" title="<?= _htmlTranslate("Select location of sample collection"); ?>">
                                                                  <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                  <option value="facility"><?= _translate("Facility"); ?></option>
                                                                  <option value="community"><?= _translate("Community"); ?></option>
@@ -373,14 +373,14 @@ $sFormat = '';
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="sampleReceivedAtHubOn"><?= _translate("Date Sample Received at Hub (PHL)"); ?><?= $labReceiptMark; ?></label>
-                                                            <input type="text" class="form-control dateTime<?= $labReceiptClass; ?>" id="sampleReceivedAtHubOn" name="sampleReceivedAtHubOn" placeholder="<?= _htmlTranslate("Sample Received at HUB Date"); ?>" title="<?= _htmlTranslate("Please select sample received at Hub date"); ?>" />
+                                                            <input type="text" class="form-control dateTime<?= $labReceiptClass; ?>" id="sampleReceivedAtHubOn" name="sampleReceivedAtHubOn" placeholder="<?= _htmlTranslate("Sample Received at HUB Date"); ?>" title="<?= _htmlTranslate("Select sample received at Hub date"); ?>" />
                                                        </div>
                                                   </div>
 
                                                   <div class="col-xs-3 col-md-3">
                                                        <div class="form-group">
                                                             <label for="sampleReceivedDate"><?= _translate("Date Sample Received at Testing Lab"); ?><?= $labReceiptMark; ?></label>
-                                                            <input type="text" class="form-control dateTime<?= $labReceiptClass; ?>" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Sample Received at LAB Date"); ?>" title="<?= _htmlTranslate("Please select sample received at Lab date"); ?>" />
+                                                            <input type="text" class="form-control dateTime<?= $labReceiptClass; ?>" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Sample Received at LAB Date"); ?>" title="<?= _htmlTranslate("Select sample received at Lab date"); ?>" />
                                                        </div>
                                                   </div>
                                              </div>
@@ -401,7 +401,7 @@ $sFormat = '';
                                                        <div class="col-xs-3 col-md-3">
                                                             <div class="form-group">
                                                                  <label for="artRegimen"><?= _translate("Current Regimen"); ?></label>
-                                                                 <select class="form-control" id="artRegimen" name="artRegimen" title="<?= _htmlTranslate("Please choose ART Regimen"); ?>" style="width:100%;" onchange="checkARTRegimenValue();">
+                                                                 <select class="form-control" id="artRegimen" name="artRegimen" title="<?= _htmlTranslate("Select ART Regimen"); ?>" style="width:100%;" onchange="checkARTRegimenValue();">
                                                                       <option value=""><?= _translate("-- Select --"); ?></option>
                                                                       <?php foreach ($artRegimenResult as $heading) { ?>
                                                                            <optgroup label="<?= $heading['headings']; ?>">
@@ -419,19 +419,19 @@ $sFormat = '';
                                                                       <option value="other"><?= _translate("Other"); ?></option>
 
                                                                  </select>
-                                                                 <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Please enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
+                                                                 <input type="text" class="form-control newArtRegimen" name="newArtRegimen" id="newArtRegimen" placeholder="<?= _htmlTranslate("ART Regimen"); ?>" title="<?= _htmlTranslate("Enter art regimen"); ?>" style="width:100%;display:none;margin-top:2px;">
                                                             </div>
                                                        </div>
                                                        <div class="col-xs-3 col-md-3">
                                                             <div class="form-group">
                                                                  <label for=""><?= _translate("Date of Initiation of Current Regimen"); ?> </label>
-                                                                 <input type="text" class="form-control date" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="<?= _htmlTranslate("Current Regimen Initiated On"); ?>" title="<?= _htmlTranslate("Please enter current regimen initiated on"); ?>">
+                                                                 <input type="text" class="form-control date" style="width:100%;" name="regimenInitiatedOn" id="regimenInitiatedOn" placeholder="<?= _htmlTranslate("Current Regimen Initiated On"); ?>" title="<?= _htmlTranslate("Enter current regimen initiated on"); ?>">
                                                             </div>
                                                        </div>
                                                        <div class="col-xs-3 col-md-3">
                                                             <div class="form-group">
                                                                  <label for="arvAdherence"><?= _translate("ARV Adherence"); ?> </label>
-                                                                 <select name="arvAdherence" id="arvAdherence" class="form-control" title="<?= _htmlTranslate("Please choose adherence"); ?>">
+                                                                 <select name="arvAdherence" id="arvAdherence" class="form-control" title="<?= _htmlTranslate("Select adherence"); ?>">
                                                                       <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                                       <option value="good"><?= _translate("Good >= 95%"); ?></option>
                                                                       <option value="fair"><?= _translate("Fair (85-94%)"); ?></option>
@@ -444,7 +444,7 @@ $sFormat = '';
                                                        <div class="col-xs-3 col-md-3" style="display:none;">
                                                             <div class="form-group">
                                                                  <label for=""><?= _translate("How long has this patient been on treatment ?"); ?> </label>
-                                                                 <input type="text" class="form-control" id="treatPeriod" name="treatPeriod" placeholder="<?= _htmlTranslate("Enter Treatment Period"); ?>" title="<?= _htmlTranslate("Please enter how long has this patient been on treatment"); ?>" />
+                                                                 <input type="text" class="form-control" id="treatPeriod" name="treatPeriod" placeholder="<?= _htmlTranslate("Enter Treatment Period"); ?>" title="<?= _htmlTranslate("Enter how long has this patient been on treatment"); ?>" />
                                                             </div>
                                                        </div>
                                                   </div>
@@ -459,7 +459,7 @@ $sFormat = '';
                                                                  <div class="form-group">
                                                                       <div class="col-lg-12">
                                                                            <label class="radio-inline">
-                                                                                <input type="radio" class="isRequired" id="rmTesting" name="reasonForVLTesting" value="routine" title="<?= _htmlTranslate("Please select indication/reason for testing"); ?>" onclick="showTesting('rmTesting');">
+                                                                                <input type="radio" class="isRequired" id="rmTesting" name="reasonForVLTesting" value="routine" title="<?= _htmlTranslate("Select indication/reason for testing"); ?>" onclick="showTesting('rmTesting');">
                                                                                 <strong><?= _translate("Routine Monitoring"); ?></strong>
                                                                            </label>
                                                                       </div>
@@ -470,13 +470,13 @@ $sFormat = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label"><?= _translate("Date of Last VL Test"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control date viralTestData" id="rmTestingLastVLDate" name="rmTestingLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Please select Last VL Date"); ?>" />
+                                                                      <input type="text" class="form-control date viralTestData" id="rmTestingLastVLDate" name="rmTestingLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Select Last VL Date"); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                  <label for="rmTestingVlValue" class="col-lg-3 control-label"><?= _translate("VL Result"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Please enter VL Result"); ?>" />
+                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="rmTestingVlValue" name="rmTestingVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Enter VL Result"); ?>" />
                                                                       (<?= _translate("copies/mL"); ?>)
                                                                  </div>
                                                             </div>
@@ -497,13 +497,13 @@ $sFormat = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label"><?= _translate("Date of Last VL Test"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control date viralTestData" id="repeatTestingLastVLDate" name="repeatTestingLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Please select Last VL Date"); ?>" />
+                                                                      <input type="text" class="form-control date viralTestData" id="repeatTestingLastVLDate" name="repeatTestingLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Select Last VL Date"); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                  <label for="repeatTestingVlValue" class="col-lg-3 control-label"><?= _translate("VL Result"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Please enter VL Result"); ?>" />
+                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="repeatTestingVlValue" name="repeatTestingVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Enter VL Result"); ?>" />
                                                                       (<?= _translate("copies/mL"); ?>)
                                                                  </div>
                                                             </div>
@@ -524,13 +524,13 @@ $sFormat = '';
                                                             <div class="col-md-6">
                                                                  <label class="col-lg-5 control-label"><?= _translate("Date of Last VL Test"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control date viralTestData" id="suspendTreatmentLastVLDate" name="suspendTreatmentLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Please select Last VL Date"); ?>" />
+                                                                      <input type="text" class="form-control date viralTestData" id="suspendTreatmentLastVLDate" name="suspendTreatmentLastVLDate" placeholder="<?= _htmlTranslate("Select Last VL Date"); ?>" title="<?= _htmlTranslate("Select Last VL Date"); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                  <label for="suspendTreatmentVlValue" class="col-lg-3 control-label"><?= _translate("VL Result"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Please enter VL Result"); ?>" />
+                                                                      <input type="text" class="form-control forceNumeric viralTestData" id="suspendTreatmentVlValue" name="suspendTreatmentVlValue" placeholder="<?= _htmlTranslate("Enter VL Result"); ?>" title="<?= _htmlTranslate("Enter VL Result"); ?>" />
                                                                       (<?= _translate("copies/mL"); ?>)
                                                                  </div>
                                                             </div>
@@ -540,19 +540,19 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label for="reqClinician" class="col-lg-5 control-label"><?= _translate("Requesting Clinician"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <select class="form-control ajax-select2" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requesting Clinician"); ?>" title="<?= _htmlTranslate("Please enter request clinician"); ?>"></select>
+                                                                      <select class="form-control ajax-select2" id="reqClinician" name="reqClinician" placeholder="<?= _htmlTranslate("Requesting Clinician"); ?>" title="<?= _htmlTranslate("Enter request clinician"); ?>"></select>
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
                                                                  <label for="reqClinicianPhoneNumber" class="col-lg-5 control-label"><?= _translate("Phone Number"); ?></label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Please enter request clinician phone number"); ?>" />
+                                                                      <input type="text" class="form-control phone-number" id="reqClinicianPhoneNumber" name="reqClinicianPhoneNumber" maxlength="15" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Enter request clinician phone number"); ?>" />
                                                                  </div>
                                                             </div>
                                                             <div class="col-md-4">
                                                                  <label class="col-lg-5 control-label" for="requestDate"><?= _translate("Request Date"); ?> </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control date" id="requestDate" name="requestDate" placeholder="<?= _htmlTranslate("Request Date"); ?>" title="<?= _htmlTranslate("Please select request date"); ?>" />
+                                                                      <input type="text" class="form-control date" id="requestDate" name="requestDate" placeholder="<?= _htmlTranslate("Request Date"); ?>" title="<?= _htmlTranslate("Select request date"); ?>" />
                                                                  </div>
                                                             </div>
                                                        </div>
@@ -560,7 +560,7 @@ $sFormat = '';
                                                             <div class="col-md-4">
                                                                  <label class="col-lg-5 control-label" for="emailHf"><?= _translate("Email for HF"); ?> </label>
                                                                  <div class="col-lg-7">
-                                                                      <input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="<?= _htmlTranslate("Email for HF"); ?>" title="<?= _htmlTranslate("Please enter email for hf"); ?>" />
+                                                                      <input type="text" class="form-control isEmail" id="emailHf" name="emailHf" placeholder="<?= _htmlTranslate("Email for HF"); ?>" title="<?= _htmlTranslate("Enter email for hf"); ?>" />
                                                                  </div>
                                                             </div>
                                                        </div>
@@ -587,13 +587,13 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label for="vlFocalPerson" class="col-lg-5 control-label labels"><?= _translate("VL Focal Person"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select class="form-control ajax-select2" id="vlFocalPerson" name="vlFocalPerson" placeholder="<?= _htmlTranslate("VL Focal Person"); ?>" title="<?= _htmlTranslate("Please enter focal person name"); ?>"></select>
+                                                                           <select class="form-control ajax-select2" id="vlFocalPerson" name="vlFocalPerson" placeholder="<?= _htmlTranslate("VL Focal Person"); ?>" title="<?= _htmlTranslate("Enter focal person name"); ?>"></select>
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
                                                                       <label for="vlFocalPersonPhoneNumber" class="col-lg-5 control-label labels"><?= _translate("VL Focal Person Phone Number"); ?></label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control phone-number" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Please enter focal person phone number"); ?>" />
+                                                                           <input type="text" class="form-control phone-number" id="vlFocalPersonPhoneNumber" name="vlFocalPersonPhoneNumber" maxlength="15" placeholder="<?= _htmlTranslate("Phone Number"); ?>" title="<?= _htmlTranslate("Enter focal person phone number"); ?>" />
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -602,7 +602,7 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label for="testingPlatform" class="col-lg-5 control-label labels"><?= _translate("VL Testing Platform"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="testingPlatform" id="testingPlatform" class="form-control result-optional" title="<?= _htmlTranslate("Please choose VL Testing Platform"); ?>" onchange="hivDetectionChange();">
+                                                                           <select name="testingPlatform" id="testingPlatform" class="form-control result-optional" title="<?= _htmlTranslate("Select VL Testing Platform"); ?>" onchange="hivDetectionChange();">
                                                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                                                 <?php foreach ($importResult as $mName) { ?>
                                                                                      <option value="<?= _escapeRequestValue($mName['machine_name'] . '##' . $mName['lower_limit'] . '##' . $mName['higher_limit'] . '##' . $mName['instrument_id']); ?>"><?php echo $mName['machine_name']; ?></option>
@@ -613,7 +613,7 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="isSampleRejected"><?= _translate("Is Sample Rejected?"); ?></label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="isSampleRejected" id="isSampleRejected" class="form-control" title="<?= _htmlTranslate("Please check if sample is rejected or not"); ?>">
+                                                                           <select name="isSampleRejected" id="isSampleRejected" class="form-control" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
                                                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                                                 <option value="yes"><?= _translate("Yes"); ?></option>
                                                                                 <option value="no"><?= _translate("No"); ?></option>
@@ -625,7 +625,7 @@ $sFormat = '';
                                                                  <div class="col-md-6 rejectionReason" style="display:none;">
                                                                       <label class="col-lg-5 control-label labels" for="rejectionReason"><?= _translate("Rejection Reason"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="rejectionReason" id="rejectionReason" class="form-control" title="<?= _htmlTranslate("Please choose reason"); ?>" onchange="checkRejectionReason();">
+                                                                           <select name="rejectionReason" id="rejectionReason" class="form-control" title="<?= _htmlTranslate("Select reason"); ?>" onchange="checkRejectionReason();">
                                                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                                                 <?php foreach ($rejectionTypeResult as $type) { ?>
                                                                                      <optgroup label="<?php echo strtoupper((string) $type['rejection_type']); ?>">
@@ -640,13 +640,13 @@ $sFormat = '';
                                                                                 <option value="other"><?= _translate("Other (Please Specify)"); ?> </option>
 
                                                                            </select>
-                                                                           <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="<?= _htmlTranslate("Rejection Reason"); ?>" title="<?= _htmlTranslate("Please enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
+                                                                           <input type="text" class="form-control newRejectionReason" name="newRejectionReason" id="newRejectionReason" placeholder="<?= _htmlTranslate("Rejection Reason"); ?>" title="<?= _htmlTranslate("Enter rejection reason"); ?>" style="width:100%;display:none;margin-top:2px;">
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6 rejectionReason" style="display:none;">
                                                                       <label class="col-lg-5 control-label labels" for="rejectionDate"><?= _translate("Rejection Date"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" title="<?= _htmlTranslate("Please select rejection date"); ?>" />
+                                                                           <input class="form-control date rejection-date" type="text" name="rejectionDate" id="rejectionDate" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" title="<?= _htmlTranslate("Select rejection date"); ?>" />
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -654,13 +654,13 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="sampleTestingDateAtLab"><?= _translate("Sample Testing Date"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control result-fields dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Sample Testing Date"); ?>" title="<?= _htmlTranslate("Please select sample testing date"); ?>" onchange="checkSampleTestingDate();" disabled />
+                                                                           <input type="text" class="form-control result-fields dateTime" id="sampleTestingDateAtLab" name="sampleTestingDateAtLab" placeholder="<?= _htmlTranslate("Sample Testing Date"); ?>" title="<?= _htmlTranslate("Select sample testing date"); ?>" onchange="checkSampleTestingDate();" disabled />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6 vlResult">
                                                                       <label class="col-lg-5 control-label  labels" for="vlResult"><?= _translate("Viral Load Result (copies/mL)"); ?> </label>
                                                                       <div class="col-lg-7 resultInputContainer">
-                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Please enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
+                                                                           <input list="possibleVlResults" autocomplete="off" class="form-control result-fields labSection" id="vlResult" name="vlResult" placeholder="<?= _htmlTranslate("Select or Type VL Result"); ?>" title="<?= _htmlTranslate("Enter viral load result"); ?>" onchange="calculateLogValue(this)" disabled>
                                                                            <datalist id="possibleVlResults">
 
                                                                            </datalist>
@@ -672,13 +672,13 @@ $sFormat = '';
                                                                  <div class="vlLog col-md-6">
                                                                       <label class="col-lg-5 control-label  labels" for="vlLog"><?= _translate("Viral Load (Log)"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control" id="vlLog" name="vlLog" placeholder="<?= _htmlTranslate("Viral Load (Log)"); ?>" title="<?= _htmlTranslate("Please enter viral load result in Log"); ?>" style="width:100%;" onchange="calculateLogValue(this);" />
+                                                                           <input type="text" class="form-control" id="vlLog" name="vlLog" placeholder="<?= _htmlTranslate("Viral Load (Log)"); ?>" title="<?= _htmlTranslate("Enter viral load result in Log"); ?>" style="width:100%;" onchange="calculateLogValue(this);" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label" for="reviewedBy"><?= _translate("Reviewed By"); ?> <span class="mandatory review-approve-span" style="display: none;">*</span> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="reviewedBy" id="reviewedBy" class="select2 form-control labels" title="<?= _htmlTranslate("Please choose reviewed by"); ?>" style="width: 100%;">
+                                                                           <select name="reviewedBy" id="reviewedBy" class="select2 form-control labels" title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
                                                                                 <?= $general->generateSelectOptions($userInfo, null, _translate("-- Select --")); ?>
                                                                            </select>
                                                                       </div>
@@ -688,7 +688,7 @@ $sFormat = '';
                                                                  <div class="col-md-6 hivDetection" style="display: none;">
                                                                       <label for="hivDetection" class="col-lg-5 control-label labels"><?= _translate("HIV Detection"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="hivDetection" id="hivDetection" class="form-control hivDetection" title="<?= _htmlTranslate("Please choose HIV detection"); ?>">
+                                                                           <select name="hivDetection" id="hivDetection" class="form-control hivDetection" title="<?= _htmlTranslate("Select HIV detection"); ?>">
                                                                                 <option value=""><?= _translate("-- Select --"); ?></option>
                                                                                 <option value="HIV-1 Detected"><?= _translate("HIV-1 Detected"); ?></option>
                                                                                 <option value="HIV-1 Not Detected"><?= _translate("HIV-1 Not Detected"); ?></option>
@@ -699,7 +699,7 @@ $sFormat = '';
                                                                       <div class="col-md-6 reasonForFailure" style="display: none;">
                                                                            <label class="col-lg-5 control-label" for="reasonForFailure"><?= _translate("Reason for Failure"); ?> <span class="mandatory">*</span> </label>
                                                                            <div class="col-lg-7">
-                                                                                <select name="reasonForFailure" id="reasonForFailure" class="form-control" title="<?= _htmlTranslate("Please choose reason for failure"); ?>" style="width: 100%;">
+                                                                                <select name="reasonForFailure" id="reasonForFailure" class="form-control" title="<?= _htmlTranslate("Select reason for failure"); ?>" style="width: 100%;">
                                                                                      <?= $general->generateSelectOptions($reasonForFailure, null, _translate("-- Select --")); ?>
                                                                                 </select>
                                                                            </div>
@@ -712,13 +712,13 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="reviewedOn"><?= _translate("Reviewed On"); ?> <span class="mandatory review-approve-span" style="display: none;">*</span> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Please enter the Reviewed on"); ?>" />
+                                                                           <input type="text" name="reviewedOn" id="reviewedOn" class="dateTime form-control" placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="testedBy"><?= _translate("Tested By"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="testedBy" id="testedBy" class="select2 form-control" title="<?= _htmlTranslate("Please choose approved by"); ?>">
+                                                                           <select name="testedBy" id="testedBy" class="select2 form-control" title="<?= _htmlTranslate("Select approved by"); ?>">
                                                                                 <?= $general->generateSelectOptions($userInfo, null, _translate("-- Select --")); ?>
                                                                            </select>
                                                                       </div>
@@ -729,7 +729,7 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="approvedBy"><?= _translate("Approved By"); ?> <span class="mandatory review-approve-span" style="display: none;">*</span> </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="approvedBy" id="approvedBy" class="select2 form-control" title="<?= _htmlTranslate("Please choose approved by"); ?>">
+                                                                           <select name="approvedBy" id="approvedBy" class="select2 form-control" title="<?= _htmlTranslate("Select approved by"); ?>">
                                                                                 <?= $general->generateSelectOptions($userInfo, null, _translate("-- Select --")); ?>
                                                                            </select>
                                                                       </div>
@@ -737,7 +737,7 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="approvedOn"><?= _translate("Approved On"); ?> <span class="mandatory review-approve-span" style="display: none;">*</span> </label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" value="" class="form-control dateTime" id="approvedOnDateTime" title="<?= _htmlTranslate("Please choose Approved On"); ?>" name="approvedOnDateTime" placeholder="<?= _translate("Please enter date"); ?>" style="width:100%;" />
+                                                                           <input type="text" value="" class="form-control dateTime" id="approvedOnDateTime" title="<?= _htmlTranslate("Select Approved On"); ?>" name="approvedOnDateTime" placeholder="<?= _translate("Enter date"); ?>" style="width:100%;" />
                                                                       </div>
                                                                  </div>
                                                             </div>
@@ -746,13 +746,13 @@ $sFormat = '';
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="resultDispatchedOn"><?= _translate("Date Results Dispatched"); ?></label>
                                                                       <div class="col-lg-7">
-                                                                           <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _htmlTranslate("Result Dispatch Date"); ?>" title="<?= _htmlTranslate("Please select result dispatched date"); ?>" />
+                                                                           <input type="text" class="form-control dateTime" id="resultDispatchedOn" name="resultDispatchedOn" placeholder="<?= _htmlTranslate("Result Dispatch Date"); ?>" title="<?= _htmlTranslate("Select result dispatched date"); ?>" />
                                                                       </div>
                                                                  </div>
                                                                  <div class="col-md-6">
                                                                       <label class="col-lg-5 control-label labels" for="labComments"><?= _translate("Lab Tech. Comments"); ?> </label>
                                                                       <div class="col-lg-7">
-                                                                           <textarea class="form-control" name="labComments" id="labComments" placeholder="<?= _htmlTranslate("Lab comments"); ?>" title="<?= _htmlTranslate("Please enter LabComments"); ?>"></textarea>
+                                                                           <textarea class="form-control" name="labComments" id="labComments" placeholder="<?= _htmlTranslate("Lab comments"); ?>" title="<?= _htmlTranslate("Enter LabComments"); ?>"></textarea>
                                                                       </div>
                                                                  </div>
                                                             </div>

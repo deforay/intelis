@@ -93,7 +93,7 @@ try {
             [$reasonId]
         ));
         if (!$reasonExists) {
-            return _translate("Please choose the rejection reason");
+            return _translate("Select the rejection reason");
         }
 
         $rejectedOn = DateUtility::isoDateFormat($_POST['rejectionDate'] ?? '');

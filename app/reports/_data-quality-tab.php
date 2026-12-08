@@ -110,7 +110,7 @@ $dqConfig = [
             <div class="col-md-4 col-sm-6">
                 <div class="form-group">
                     <label class="control-label" for="dqState"><?= _translate('Province/State'); ?></label>
-                    <select class="form-control dqReportFilter" id="dqState" name="dqState" onchange="getByProvince('dqDistrict','dqFacilityName',this.value)" title="<?= _htmlTranslate('Please select Province/State'); ?>">
+                    <select class="form-control dqReportFilter" id="dqState" name="dqState" onchange="getByProvince('dqDistrict','dqFacilityName',this.value)" title="<?= _htmlTranslate('Select Province/State'); ?>">
                         <?= $general->generateSelectOptions($state ?? [], null, _translate('-- Select --')); ?>
                     </select>
                 </div>
@@ -118,14 +118,14 @@ $dqConfig = [
             <div class="col-md-4 col-sm-6">
                 <div class="form-group">
                     <label class="control-label" for="dqDistrict"><?= _translate('District/County'); ?></label>
-                    <select class="form-control dqReportFilter" id="dqDistrict" name="dqDistrict" onchange="getByDistrict('dqFacilityName',this.value)" title="<?= _htmlTranslate('Please select District/County'); ?>">
+                    <select class="form-control dqReportFilter" id="dqDistrict" name="dqDistrict" onchange="getByDistrict('dqFacilityName',this.value)" title="<?= _htmlTranslate('Select District/County'); ?>">
                     </select>
                 </div>
             </div>
             <div class="col-md-4 col-sm-6">
                 <div class="form-group">
                     <label class="control-label" for="dqFacilityName"><?= _translate('Facility Name'); ?></label>
-                    <select class="form-control dqReportFilter" id="dqFacilityName" name="dqFacilityName" multiple="multiple" title="<?= _htmlTranslate('Please select facility name'); ?>">
+                    <select class="form-control dqReportFilter" id="dqFacilityName" name="dqFacilityName" multiple="multiple" title="<?= _htmlTranslate('Select facility name'); ?>">
                         <?= $dqFacilityOptions; ?>
                     </select>
                 </div>
@@ -134,7 +134,7 @@ $dqConfig = [
                 <div class="col-md-4 col-sm-6">
                     <div class="form-group">
                         <label class="control-label" for="dqImplementingPartner"><?= _translate('Implementing Partner'); ?></label>
-                        <select class="form-control dqReportFilter" id="dqImplementingPartner" name="dqImplementingPartner" title="<?= _htmlTranslate('Please choose implementing partner'); ?>">
+                        <select class="form-control dqReportFilter" id="dqImplementingPartner" name="dqImplementingPartner" title="<?= _htmlTranslate('Select implementing partner'); ?>">
                             <option value=""><?= _translate('-- Select --'); ?></option>
                             <?php foreach ($implementingPartnerList as $dqPartner) { ?>
                                 <option value="<?= base64_encode((string) $dqPartner['i_partner_id']); ?>"><?= htmlspecialchars((string) $dqPartner['i_partner_name'], ENT_QUOTES); ?></option>

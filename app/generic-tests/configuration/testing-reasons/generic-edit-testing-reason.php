@@ -49,7 +49,7 @@ $testingReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testReason"
                                             name="testReason" placeholder="<?php echo _translate('Testing Reason'); ?>"
-                                            title="<?php echo _translate('Please enter test reason'); ?>"
+                                            title="<?php echo _translate('Enter test reason'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason already exists. Enter a different test reason."); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason']); ?>" />
                                         <input type="hidden" name="testReasonId" id="testReasonId"
@@ -66,7 +66,7 @@ $testingReasonInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testReasonCode"
                                             name="testReasonCode"
                                             placeholder="<?php echo _translate('Test Reason Code'); ?>"
-                                            title="<?php echo _translate('Please enter test reason code'); ?>"
+                                            title="<?php echo _translate('Enter test reason code'); ?>"
                                             onblur="checkNameValidation('r_generic_test_reasons','test_reason_code',this,'<?= _jsStringEscape("test_reason_id##" . $testingReasonInfo[0]['test_reason_id']); ?>','<?= _jsTranslate("This test reason code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($testingReasonInfo[0]['test_reason_code']); ?>" />
                                     </div>
@@ -80,7 +80,7 @@ $testingReasonInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="testReasonStatus"
                                             name="testReasonStatus"
-                                            title="<?php echo _translate('Please select status'); ?>">
+                                            title="<?php echo _translate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($testingReasonInfo[0]['test_reason_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>

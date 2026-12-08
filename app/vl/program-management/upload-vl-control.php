@@ -87,7 +87,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 									</label>
 									<div class="col-lg-5">
 										<select class="form-control isRequired" id="labName" name="labName"
-											title="<?php echo _translate('Please select lab name'); ?>">
+											title="<?php echo _translate('Select lab name'); ?>">
 											<?= $testingLabsDropdown; ?>
 										</select>
 									</div>
@@ -98,7 +98,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 									</label>
 									<div class="col-lg-5">
 										<select name="machineName" id="machineName" class="form-control isRequired"
-											title="<?php echo _translate('Please choose machine'); ?>">
+											title="<?php echo _translate('Select machine'); ?>">
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>

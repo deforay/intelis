@@ -55,7 +55,7 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="stState"><?php echo _translate("Province/State"); ?></label>
-															<select class="form-control stReportFilter select2 select2-element" id="stState" onchange="getByProvince('stDistrict','stfacilityName',this.value)" name="stState" title="<?php echo _htmlTranslate('Please select Province/State'); ?>">
+															<select class="form-control stReportFilter select2 select2-element" id="stState" onchange="getByProvince('stDistrict','stfacilityName',this.value)" name="stState" title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 															<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 															</select>
 														</div>
@@ -63,14 +63,14 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="stDistrict"><?php echo _translate("District/County"); ?></label>
-															<select class="form-control stReportFilter select2 select2-element" id="stDistrict" name="stDistrict" title="<?php echo _htmlTranslate('Please select District/County'); ?>" onchange="getByDistrict('stfacilityName',this.value)">
+															<select class="form-control stReportFilter select2 select2-element" id="stDistrict" name="stDistrict" title="<?php echo _htmlTranslate('Select District/County'); ?>" onchange="getByDistrict('stfacilityName',this.value)">
 															</select>
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="stfacilityName"><?php echo _translate("Facility"); ?></label>
-															<select class="stReportFilter" id="stfacilityName" name="stfacilityName" title="<?php echo _htmlTranslate('Please select facility name'); ?>" multiple="multiple">
+															<select class="stReportFilter" id="stfacilityName" name="stfacilityName" title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple">
 															<?= $facilitiesDropdown; ?>
 															</select>
 														</div>

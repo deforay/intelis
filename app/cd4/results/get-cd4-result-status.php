@@ -171,7 +171,7 @@ foreach ($rResult as $aRow) {
 
      $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
 
-     $status = '<select class="form-control"  name="status[]" id="' . $aRow['cd4_id'] . '" title="' . _translate("Please select status") . '" onchange="updateStatus(this,' . $aRow['status_id'] . ')">
+     $status = '<select class="form-control"  name="status[]" id="' . $aRow['cd4_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . $aRow['status_id'] . ')">
                <option value="">' . _translate("-- Select --") . '</option>
                <option value="' . ACCEPTED . '" ' . ($aRow['status_id'] == ACCEPTED ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
                <option value="' . REJECTED . '" ' . ($aRow['status_id'] == REJECTED  ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>

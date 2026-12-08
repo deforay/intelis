@@ -36,7 +36,7 @@ foreach ($testInfo as $test) {
 								<div class="form-group">
 									<label for="testReasonName" class="col-lg-4 control-label"><?php echo _translate("Test Reason Name"); ?><span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="testReasonName" name="testReasonName" placeholder="<?php echo _translate('Test Reason Name'); ?>" title="<?php echo _translate('Please enter Test Reason name'); ?>" onblur='checkNameValidation("r_eid_test_reasons","test_reason_name",this,null,"<?= _jsTranslate("This test reason already exists. Enter a different test reason."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="testReasonName" name="testReasonName" placeholder="<?php echo _translate('Test Reason Name'); ?>" title="<?php echo _translate('Enter Test Reason name'); ?>" onblur='checkNameValidation("r_eid_test_reasons","test_reason_name",this,null,"<?= _jsTranslate("This test reason already exists. Enter a different test reason."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -44,7 +44,7 @@ foreach ($testInfo as $test) {
 								<div class="form-group">
 									<label for="parentReason" class="col-lg-4 control-label"><?php echo _translate("Parent Reason"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control select2" id="parentReason" name="parentReason" placeholder="<?php echo _translate('Parent Reason'); ?>" title="<?php echo _translate('Please enter Parent Reason'); ?>">
+										<select class="form-control select2" id="parentReason" name="parentReason" placeholder="<?php echo _translate('Parent Reason'); ?>" title="<?php echo _translate('Enter Parent Reason'); ?>">
 											<?= $general->generateSelectOptions($testParent, null, _translate("-- Select --")); ?>
 										</select>
 									</div>
@@ -54,7 +54,7 @@ foreach ($testInfo as $test) {
 								<div class="form-group">
 									<label for="testReasonStatus" class="col-lg-4 control-label"><?php echo _translate("Test Reason Status"); ?></label>
 									<div class="col-lg-7">
-										<select class="form-control isRequired" id="testReasonStatus" name="testReasonStatus" placeholder="<?php echo _translate('Test Reason Status'); ?>" title="<?php echo _translate('Please select Test Reason Status'); ?>">
+										<select class="form-control isRequired" id="testReasonStatus" name="testReasonStatus" placeholder="<?php echo _translate('Test Reason Status'); ?>" title="<?php echo _translate('Select Test Reason Status'); ?>">
 											<option value="active"><?php echo _translate("Active"); ?></option>
 											<option value="inactive"><?php echo _translate("Inactive"); ?></option>
 										</select>

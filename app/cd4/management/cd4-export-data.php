@@ -86,7 +86,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Province/State"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Please select Province/State'); ?>">
+								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
 							</td>
@@ -96,18 +96,18 @@ $state = $geolocationService->getProvinces("yes");
 						<tr>
 							<td><strong><?php echo _translate("District/County"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Please select Province/State'); ?>" onchange="getByDistrict(this.value        )">
+								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value        )">
 								</select>
 							</td>
 							<th scope="row"><?php echo _translate("Facility Name"); ?></th>
 							<td>
-								<select class="filter-input form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple" style="width:220px;">
+								<select class="filter-input form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
 							</td>
 							<th scope="row"><?php echo _translate("Testing Lab"); ?></th>
 							<td>
-								<select class="filter-input form-control" id="testingLab" name="testingLab" title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+								<select class="filter-input form-control" id="testingLab" name="testingLab" title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -126,7 +126,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<th scope="row"><?php echo _translate("Status"); ?></th>
 							<td>
-								<select name="status" id="status" class="form-control" title="<?php echo _translate('Please choose status'); ?>" multiple="multiple" style="width:220px;">
+								<select name="status" id="status" class="form-control" title="<?php echo _translate('Select status'); ?>" multiple="multiple" style="width:220px;">
 									<option value="<?= SAMPLE_STATUS\ACCEPTED; ?>"><?php echo _translate("Accepted"); ?></option>
 									<option value="<?= SAMPLE_STATUS\REJECTED; ?>"><?php echo _translate("Rejected"); ?></option>
 									<option value="<?= SAMPLE_STATUS\PENDING_APPROVAL; ?>"><?php echo _translate("Awaiting Approval"); ?></option>
@@ -144,7 +144,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<th scope="row"><?php echo _translate("Funding Sources"); ?></th>
 							<td>
-								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Please choose funding source'); ?>">
+								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Select funding source'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($fundingSourceList as $fundingSource) { ?>
@@ -154,7 +154,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<th scope="row"><?php echo _translate("Implementing Partners"); ?></th>
 							<td>
-								<select class="filter-input form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Please choose implementing partner'); ?>">
+								<select class="filter-input form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Select implementing partner'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($implementingPartnerList as $implementingPartner) { ?>
@@ -176,7 +176,7 @@ $state = $geolocationService->getProvinces("yes");
 							</td>
 							<td><strong><?php echo _translate("Patient ID"); ?></strong></td>
 							<td>
-								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _translate('Patient ID'); ?>" title="<?php echo _translate('Please enter the patient ID to search'); ?>" />
+								<input type="text" id="patientId" name="patientId" class="form-control" placeholder="<?php echo _translate('Patient ID'); ?>" title="<?php echo _translate('Enter the patient ID to search'); ?>" />
 							</td>
 							<td><strong><?php echo _translate("Patient Name"); ?>&nbsp;:</strong></td>
 							<td>

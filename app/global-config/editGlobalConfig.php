@@ -437,7 +437,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control isRequired readPage"
 														name="gui_date_format" id="gui_date_format"
-														title="<?php echo _translate('Please select the date format'); ?>">
+														title="<?php echo _translate('Select the date format'); ?>">
 														<option value="d-M-Y" <?php echo ('d-M-Y' == $arr['gui_date_format']) ? "selected='selected'" : "" ?>><?php echo date('d-M-Y') . " - DD-MMM-YYYY"; ?>
 														</option>
 														<option value="d-m-Y" <?php echo ('d-m-Y' == $arr['gui_date_format']) ? "selected='selected'" : "" ?>><?php echo date('d-m-Y') . " - DD-MM-YYYY"; ?>
@@ -455,7 +455,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<select class="form-control isRequired readPage"
 														name="display_encrypt_pii_option"
 														id="display_encrypt_pii_option"
-														title="<?php echo _translate('Please select the date format'); ?>">
+														title="<?php echo _translate('Select the date format'); ?>">
 														<option value="yes" <?php echo ('yes' == $arr['display_encrypt_pii_option']) ? "selected='selected'" : "" ?>>
 															<?php echo _translate('Yes'); ?>
 														</option>
@@ -483,7 +483,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control isRequired readPage select2"
 														name="vl_form" id="vl_form"
-														title="<?php echo _translate('Please select the country of installation'); ?>"
+														title="<?php echo _translate('Select the country of installation'); ?>"
 														onchange="showExportFormat();">
 														<?php
 														foreach ($formResult as $val) {
@@ -508,7 +508,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<select class="form-control readPage select2 isRequired"
 														id="default_time_zone" name="default_time_zone"
 														placeholder="<?php echo _translate('Timezone'); ?>"
-														title="<?php echo _translate('Please choose Timezone'); ?>">
+														title="<?php echo _translate('Select Timezone'); ?>">
 														<option value=""><?= _translate("-- Select --"); ?></option>
 														<?php
 														$timezone_identifiers = DateTimeZone::listIdentifiers();
@@ -537,7 +537,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control isRequired readPage" name="app_locale"
 														id="app_locale"
-														title="<?php echo _translate('Please select the System Locale'); ?>">
+														title="<?php echo _translate('Select the System Locale'); ?>">
 														<?php foreach ($localeLists as $locale => $localeName) { ?>
 															<option value="<?= _escapeRequestValue($locale); ?>" <?php echo (isset($arr['app_locale']) && $arr['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?></option>
 														<?php } ?>
@@ -554,7 +554,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<textarea class="form-control readPage" id="header" name="header"
 														placeholder="<?php echo _translate('Header'); ?>"
-														title="<?php echo _translate('Please enter header'); ?>"
+														title="<?php echo _translate('Enter header'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['header']; ?></textarea>
 												</div>
 											</div>
@@ -586,7 +586,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																	class="fileinput-exists"><?php echo _translate("Change"); ?></span>
 																<input type="file" class="readPage" id="logo"
 																	name="logo"
-																	title="<?php echo _translate('Please select logo image'); ?>"
+																	title="<?php echo _translate('Select logo image'); ?>"
 																	onchange="getNewImage('<?= _jsStringEscape($arr['logo']); ?>');">
 															</span>
 															<?php
@@ -663,7 +663,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control isRequired readPage"
 														name="barcode_format" id="barcode_format"
-														title="<?php echo _translate('Please select the Barcode type'); ?>">
+														title="<?php echo _translate('Select the Barcode type'); ?>">
 														<option value="C39" <?php echo ('C39' == $arr['barcode_format']) ? "selected='selected'" : "" ?>>
 															<?php echo _translate("C39"); ?>
 														</option>
@@ -705,7 +705,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<select class="form-control isRequired readPage"
 														name="bar_code_printing" id="bar_code_printing"
-														title="<?php echo _translate('Please select the barcode printing'); ?>"
+														title="<?php echo _translate('Select the barcode printing'); ?>"
 														onchange="showBarcodeFormatMessage(this.value);">
 														<option value="off" <?php echo ('off' == $arr['bar_code_printing']) ? "selected='selected'" : "" ?>><?php echo _translate("Off"); ?></option>
 														<option value="zebra-printer" <?php echo ('zebra-printer' == $arr['bar_code_printing']) ? "selected='selected'" : "" ?>>
@@ -753,7 +753,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control readPage" id="support_email"
 														name="support_email"
 														placeholder="'e.g. manager1@example.com, manager2@example.com"
-														title="<?php echo _translate('Please enter manager email'); ?>"
+														title="<?php echo _translate('Enter manager email'); ?>"
 														value="<?= _escapeRequestValue($arr['support_email']); ?>" />
 												</div>
 											</div>
@@ -779,7 +779,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control readPage" id="min_app_version"
 														name="min_app_version"
 														placeholder="<?php echo _htmlTranslate("e.g. 1.5.0"); ?>"
-														title="<?php echo _htmlTranslate('Please enter the minimum mobile app version'); ?>"
+														title="<?php echo _htmlTranslate('Enter the minimum mobile app version'); ?>"
 														value="<?php echo htmlspecialchars((string) ($arr['min_app_version'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>" />
 												</div>
 											</div>
@@ -800,7 +800,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<input type="text" class="form-control" id="default_csv_delimiter"
 														name="default_csv_delimiter" style="max-width:60px;"
-														title="<?php echo _translate('Please enter CSV delimiter'); ?>"
+														title="<?php echo _translate('Enter CSV delimiter'); ?>"
 														value="<?= _escapeRequestValue($arr['default_csv_delimiter']); ?>" />
 												</div>
 											</div>
@@ -812,7 +812,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 												<div class="col-lg-8">
 													<input type="text" class="form-control" id="default_csv_enclosure"
 														name="default_csv_enclosure" style="max-width:60px;"
-														title="<?php echo _translate('Please enter CSV enclosure'); ?>"
+														title="<?php echo _translate('Enter CSV enclosure'); ?>"
 														value='<?= _escapeRequestValue($arr['default_csv_enclosure']); ?>' />
 												</div>
 											</div>
@@ -828,7 +828,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control readPage"
 														id="default_phone_prefix" name="default_phone_prefix"
 														placeholder="<?php echo _translate('e.g. +232, +91'); ?>"
-														title="<?php echo _translate('Please enter manager email'); ?>"
+														title="<?php echo _translate('Enter manager email'); ?>"
 														value="<?= _escapeRequestValue($arr['default_phone_prefix']); ?>" />
 												</div>
 											</div>
@@ -843,7 +843,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														class="form-control forceNumeric readPage isNumeric"
 														id="min_phone_length" name="min_phone_length"
 														placeholder="<?php echo _translate('Min'); ?>"
-														title="<?php echo _translate('Please enter minimun length of phone number'); ?>"
+														title="<?php echo _translate('Enter minimun length of phone number'); ?>"
 														value="<?php echo ($arr['min_phone_length'] == '') ? '' : $arr['min_phone_length']; ?>"
 														style="max-width:60px;" />
 												</div>
@@ -861,7 +861,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														class="form-control forceNumeric readPage isNumeric"
 														id="max_phone_length" name="max_phone_length"
 														placeholder="<?php echo _translate('Max'); ?>"
-														title="<?php echo _translate('Please enter maximum length of phone number'); ?>"
+														title="<?php echo _translate('Enter maximum length of phone number'); ?>"
 														value="<?php echo ($arr['max_phone_length'] == '') ? '' : $arr['max_phone_length']; ?>"
 														style="max-width:60px;" />
 												</div>
@@ -895,7 +895,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														name="sample_expiry_after_days"
 														placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
 														class="form-control forceNumeric readPage isRequired"
-														title="<?php echo _translate('Please enter the sample expiry days'); ?>"
+														title="<?php echo _translate('Enter the sample expiry days'); ?>"
 														onblur="validateLessThanDays('expiry_days_error',90,'<?= _jsTranslate("Expiry days cannot be less than 90 days"); ?>')">
 												</div>
 												<div class="col-lg-4">
@@ -914,7 +914,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														name="sample_lock_after_days"
 														placeholder="<?php echo _translate('Enter the sample lock days'); ?>"
 														class="form-control forceNumeric readPage isRequired"
-														title="<?php echo _translate('Please enter the sample lock days'); ?>"
+														title="<?php echo _translate('Enter the sample lock days'); ?>"
 														onblur="validateLessThanDays('lock_days_error',7,'<?= _jsTranslate("Lock days cannot be less than 7 days"); ?>')">
 												</div>
 												<div class="col-lg-4">
@@ -1031,7 +1031,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																				name="reportFormat[report_template][<?php echo ($n - 1); ?>]"
 																				id="reportTemplate<?php echo $n; ?>"
 																				accept=".pdf"
-																				title="<?php echo _translate('Please upload PDF file'); ?>">
+																				title="<?php echo _translate('Upload a PDF file'); ?>">
 																		</td>
 																		<td>
 																			<input value="<?= _escapeRequestValue($file->mtop); ?>"
@@ -1039,7 +1039,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																				name="reportFormat[header_margin][<?php echo ($n - 1); ?>]"
 																				id="headerMargin<?php echo $n; ?>"
 																				placeholder="<?php echo _translate('Top margin'); ?>"
-																				title="<?php echo _translate('Please enter the header margin'); ?>">
+																				title="<?php echo _translate('Enter the header margin'); ?>">
 																		</td>
 																		<td style="vertical-align:middle;text-align: center;">
 																			<a class="btn btn-xs readPage btn-primary"
@@ -1106,14 +1106,14 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																		<input type="file" class="readPage form-control"
 																			name="reportFormat[report_template][]"
 																			id="reportTemplate1" accept=".pdf"
-																			title="<?php echo _translate('Please upload PDF file'); ?>">
+																			title="<?php echo _translate('Upload a PDF file'); ?>">
 																	</td>
 																	<td>
 																		<input type="text" class="readPage form-control"
 																			name="reportFormat[header_margin][]"
 																			id="headerMargin1"
 																			placeholder="<?php echo _translate('Top margin'); ?>"
-																			title="<?php echo _translate('Please enter the header margin'); ?>">
+																			title="<?php echo _translate('Enter the header margin'); ?>">
 																	</td>
 																	<td style="vertical-align:middle;text-align: center;">
 																		<a class="btn btn-xs readPage btn-primary"
@@ -1153,7 +1153,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																id="viral_load_threshold_limit"
 																name="viral_load_threshold_limit"
 																placeholder="<?php echo _translate('Viral Load Threshold Limit'); ?>"
-																title="<?php echo _translate('Please enter VL threshold limit'); ?>"
+																title="<?php echo _translate('Enter VL threshold limit'); ?>"
 																value="<?= _escapeRequestValue($arr['viral_load_threshold_limit']); ?>" />
 															<span
 																class="input-group-addon"><?php echo _translate("cp/mL"); ?></span>
@@ -1185,7 +1185,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="auto_generate_yy"
 															name="sample_code" value="YY" <?php echo ($arr['sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
@@ -1196,7 +1196,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="auto_generate_mmyy"
 															name="sample_code" value="MMYY" <?php echo ($arr['sample_code'] == 'MMYY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
@@ -1207,13 +1207,13 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="auto_generate"
 															name="sample_code" value="auto" <?php echo ($arr['sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="auto_generate2"
 															name="sample_code" value="auto2" <?php echo ($arr['sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
@@ -1222,12 +1222,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="numeric" name="sample_code"
 															value="numeric" <?php echo ($arr['sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio"
-															title="<?php echo _translate('Please select the Viral Load Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Viral Load Sample ID Format'); ?>"
 															class="isRequired readPage" id="alpha_numeric"
 															name="sample_code" value="alphanumeric" <?php echo ($arr['sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Alpha Numeric"); ?>
@@ -1266,7 +1266,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="vl_min_patient_id_length" name="vl_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['vl_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -1283,7 +1283,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="vl_copy_request_save_and_next"
 																name="vl_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['vl_copy_request_save_and_next']) && $arr['vl_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1310,7 +1310,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<div class="col-lg-4">
 															<select id="vl_suppression_target" name="vl_suppression_target"
 																type="text" class="form-control readPage"
-																title="<?php echo _translate('Please select lock approved sample'); ?>">
+																title="<?php echo _translate('Select whether to lock approved samples'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['vl_suppression_target']) && $arr['vl_suppression_target'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1331,7 +1331,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<div class="col-lg-4">
 															<select id="vl_monthly_target" name="vl_monthly_target" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select lock approved sample'); ?>">
+																title="<?php echo _translate('Select whether to lock approved samples'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['vl_monthly_target']) && $arr['vl_monthly_target'] == 'yes') ? "selected='selected'" : ''; ?>><?php echo _translate("Enable"); ?></option>
@@ -1353,7 +1353,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="vl_auto_approve_api_results"
 															name="vl_auto_approve_api_results" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select VL Auto Approve API Results'); ?>">
+															title="<?php echo _translate('Select VL Auto Approve API Results'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['vl_auto_approve_api_results']) && $arr['vl_auto_approve_api_results'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1374,7 +1374,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="vl_show_participant_name_in_manifest"
 															name="vl_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Participant Name in VL Manifest'); ?>">
+															title="<?php echo _translate('Select Participant Name in VL Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['vl_show_participant_name_in_manifest']) && $arr['vl_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1398,7 +1398,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="vl_interpret_and_convert_results"
 															name="vl_interpret_and_convert_results" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Interpret and Convert VL Results'); ?>">
+															title="<?php echo _translate('Select Interpret and Convert VL Results'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['vl_interpret_and_convert_results']) && $arr['vl_interpret_and_convert_results'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1419,7 +1419,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<div class="col-lg-4">
 															<select id="vl_excel_export_format" name="vl_excel_export_format"
 																type="text" class="form-control readPage"
-																title="<?php echo _translate('Please select Interpret and Convert VL Results'); ?>">
+																title="<?php echo _translate('Select Interpret and Convert VL Results'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="default" <?php echo (isset($arr['vl_excel_export_format']) && $arr['vl_excel_export_format'] == 'default') ? "selected='selected'" : ''; ?>>
@@ -1465,7 +1465,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate_yy" name="eid_sample_code" value="YY"
 															<?php echo ($arr['eid_sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
@@ -1476,7 +1476,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate_mmyy" name="eid_sample_code" value="MMYY"
 															<?php echo ($arr['eid_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
@@ -1486,12 +1486,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate" name="eid_sample_code" value="auto" <?php echo ($arr['eid_sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="eid_auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_auto_generate2" name="eid_sample_code" value="auto2"
 															<?php echo ($arr['eid_sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
@@ -1500,11 +1500,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_numeric" name="eid_sample_code" value="numeric" <?php echo ($arr['eid_sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the EID Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the EID Sample ID Format'); ?>"
 															id="eid_alpha_numeric" name="eid_sample_code"
 															value="alphanumeric" <?php echo ($arr['eid_sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Alpha Numeric"); ?>
@@ -1543,7 +1543,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="eid_min_patient_id_length" name="eid_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['eid_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -1559,7 +1559,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="eid_copy_request_save_and_next"
 																name="eid_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['eid_copy_request_save_and_next']) && $arr['eid_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1584,7 +1584,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="eid_auto_approve_api_results"
 															name="eid_auto_approve_api_results" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select EID Auto Approve API Results'); ?>">
+															title="<?php echo _translate('Select EID Auto Approve API Results'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['eid_auto_approve_api_results']) && $arr['eid_auto_approve_api_results'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1605,7 +1605,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="eid_show_participant_name_in_manifest"
 															name="eid_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Show Participant Name in EID Manifest'); ?>">
+															title="<?php echo _translate('Select Show Participant Name in EID Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['eid_show_participant_name_in_manifest']) && $arr['eid_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1640,7 +1640,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select name="covid19PositiveConfirmatoryTestsRequiredByCentralLab"
 																id="covid19PositiveConfirmatoryTestsRequiredByCentralLab"
 																class="form-control readPage isRequired"
-																title="<?php echo _translate('Please select covid19 report type'); ?>">
+																title="<?php echo _translate('Select covid19 report type'); ?>">
 																<option value=""><?php echo _translate("-- Select --"); ?>
 																</option>
 																<option value='yes' <?php echo ($arr['covid19_positive_confirmatory_tests_required_by_central_lab'] == 'yes') ? "selected='selected'" : ""; ?>>
@@ -1755,7 +1755,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															id="covid19_min_patient_id_length"
 															name="covid19_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['covid19_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -1772,7 +1772,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="covid19_copy_request_save_and_next"
 																name="covid19_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['covid19_copy_request_save_and_next']) && $arr['covid19_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1797,7 +1797,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="covid19_auto_approve_api_results"
 															name="covid19_auto_approve_api_results" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select COVID-19 Auto Approve API Results'); ?>">
+															title="<?php echo _translate('Select COVID-19 Auto Approve API Results'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['covid19_auto_approve_api_results']) && $arr['covid19_auto_approve_api_results'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1818,7 +1818,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="covid19_show_participant_name_in_manifest"
 															name="covid19_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Show Participant Name in COVID-19 Manifest'); ?>">
+															title="<?php echo _translate('Select Show Participant Name in COVID-19 Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['covid19_show_participant_name_in_manifest']) && $arr['covid19_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1863,7 +1863,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate_yy" name="hepatitis_sample_code"
 															value="YY" <?php echo ($arr['hepatitis_sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
@@ -1874,7 +1874,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate_mmyy" name="hepatitis_sample_code"
 															value="MMYY" <?php echo ($arr['hepatitis_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
@@ -1885,13 +1885,13 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate" name="hepatitis_sample_code"
 															value="auto" <?php echo ($arr['hepatitis_sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="hepatitis_auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_auto_generate2" name="hepatitis_sample_code"
 															value="auto2" <?php echo ($arr['hepatitis_sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
@@ -1900,12 +1900,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_numeric" name="hepatitis_sample_code"
 															value="numeric" <?php echo ($arr['hepatitis_sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Hepatitis Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Hepatitis Sample ID Format'); ?>"
 															id="hepatitis_alpha_numeric" name="hepatitis_sample_code"
 															value="alphanumeric" <?php echo ($arr['hepatitis_sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>> <?php echo _translate("Alpha Numeric"); ?>
 													</div>
@@ -1945,7 +1945,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															id="hepatitis_min_patient_id_length"
 															name="hepatitis_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['hepatitis_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -1961,7 +1961,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="hepatitis_copy_request_save_and_next"
 																name="hepatitis_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['hepatitis_copy_request_save_and_next']) && $arr['hepatitis_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -1987,7 +1987,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="hepatitis_show_participant_name_in_manifest"
 															name="hepatitis_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Participant Name in Hepatitis Manifest'); ?>">
+															title="<?php echo _translate('Select Participant Name in Hepatitis Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['hepatitis_show_participant_name_in_manifest']) && $arr['hepatitis_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2031,7 +2031,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate_yy" name="tb_sample_code" value="YY" <?php echo ($arr['tb_sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
 															<?php echo $sPrefixYYDisplay; ?> type="text"
@@ -2041,7 +2041,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate_mmyy" name="tb_sample_code" value="MMYY"
 															<?php echo ($arr['tb_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
@@ -2052,12 +2052,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate" name="tb_sample_code" value="auto" <?php echo ($arr['tb_sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="tb_auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_auto_generate2" name="tb_sample_code" value="auto2" <?php echo ($arr['tb_sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
 															id="tb_auto2"
@@ -2065,11 +2065,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_numeric" name="tb_sample_code" value="numeric" <?php echo ($arr['tb_sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the TB Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the TB Sample ID Format'); ?>"
 															id="tb_alpha_numeric" name="tb_sample_code" value="alphanumeric"
 															<?php echo ($arr['tb_sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>> <?php echo _translate("Alpha Numeric"); ?>
 													</div>
@@ -2108,7 +2108,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="tb_min_patient_id_length" name="tb_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['tb_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -2124,7 +2124,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="tb_copy_request_save_and_next"
 																name="tb_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['tb_copy_request_save_and_next']) && $arr['tb_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2149,7 +2149,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="tb_auto_approve_api_results"
 															name="tb_auto_approve_api_results" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select TB Auto Approve API Results'); ?>">
+															title="<?php echo _translate('Select TB Auto Approve API Results'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['tb_auto_approve_api_results']) && $arr['tb_auto_approve_api_results'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2170,7 +2170,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="tb_show_participant_name_in_manifest"
 															name="tb_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Participant Name in TB Manifest'); ?>">
+															title="<?php echo _translate('Select Participant Name in TB Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['tb_show_participant_name_in_manifest']) && $arr['tb_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2194,7 +2194,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="tb_interface_release_negative_pools"
 															name="tb_interface_release_negative_pools" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please choose whether a negative GeneXpert pool is recorded on every sample in it'); ?>">
+															title="<?php echo _translate('Select whether a negative GeneXpert pool is recorded on every sample in it'); ?>">
 															<option value="no" <?php echo (($arr['tb_interface_release_negative_pools'] ?? 'no') !== 'yes') ? "selected='selected'" : ''; ?>>
 																<?php echo _translate("No"); ?>
 															</option>
@@ -2238,7 +2238,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate_yy" name="cd4_sample_code" value="YY"
 															<?php echo ($arr['cd4_sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
@@ -2249,7 +2249,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate_mmyy" name="cd4_sample_code" value="MMYY"
 															<?php echo ($arr['cd4_sample_code'] == 'MMYY') ? 'checked' : ''; ?> onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
 															<?php echo $sPrefixMMYYDisplay; ?> type="text"
@@ -2259,12 +2259,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate" name="cd4_sample_code" value="auto" <?php echo ($arr['cd4_sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="cd4_auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_auto_generate2" name="cd4_sample_code" value="auto2"
 															<?php echo ($arr['cd4_sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
@@ -2273,11 +2273,11 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_numeric" name="cd4_sample_code" value="numeric" <?php echo ($arr['cd4_sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the CD4 Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the CD4 Sample ID Format'); ?>"
 															id="cd4_alpha_numeric" name="cd4_sample_code"
 															value="alphanumeric" <?php echo ($arr['cd4_sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Alpha Numeric"); ?>
@@ -2316,7 +2316,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<input type="text" class="form-control forceNumeric isNumeric"
 															id="cd4_min_patient_id_length" name="cd4_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['cd4_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -2333,7 +2333,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="cd4_copy_request_save_and_next"
 																name="cd4_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['cd4_copy_request_save_and_next']) && $arr['cd4_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2359,7 +2359,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="cd4_show_participant_name_in_manifest"
 															name="cd4_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Participant Name in CD4 Manifest'); ?>">
+															title="<?php echo _translate('Select Participant Name in CD4 Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['cd4_show_participant_name_in_manifest']) && $arr['cd4_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2403,7 +2403,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														}
 														?>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate_yy" name="generic_sample_code"
 															value="YY" <?php echo ($arr['generic_sample_code'] == 'YY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixMMYY','prefixYY')">&nbsp;<input
@@ -2414,7 +2414,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixYY); ?>" />
 														<?php echo _translate("YY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate_mmyy" name="generic_sample_code"
 															value="MMYY" <?php echo ($arr['generic_sample_code'] == 'MMYY') ? 'checked' : ''; ?>
 															onclick="makeReadonly('prefixYY','prefixMMYY')">&nbsp;<input
@@ -2425,13 +2425,13 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															value="<?= _escapeRequestValue($sPrefixMMYY); ?>" />
 														<?php echo _translate("MMYY"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate" name="generic_sample_code"
 															value="auto" <?php echo ($arr['generic_sample_code'] == 'auto') ? 'checked' : ''; ?>><span
 															id="generic_auto1"><?php echo ($arr['vl_form'] == COUNTRY\PNG) ? ' Auto 1' : ' Auto'; ?>
 														</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_auto_generate2" name="generic_sample_code"
 															value="auto2" <?php echo ($arr['generic_sample_code'] == 'auto2' && $arr['vl_form'] == COUNTRY\PNG) ? 'checked' : ''; ?>
 															style="display:<?php echo ($arr['vl_form'] == COUNTRY\PNG) ? '' : 'none'; ?>"><span
@@ -2440,12 +2440,12 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<?php echo _translate("Auto"); ?> 2
 															&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_numeric" name="generic_sample_code" value="numeric"
 															<?php echo ($arr['generic_sample_code'] == 'numeric') ? 'checked' : ''; ?>>
 														<?php echo _translate("Numeric"); ?>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 														<input type="radio" class="isRequired readPage"
-															title="<?php echo _translate('Please select the Generic Test Sample ID Format'); ?>"
+															title="<?php echo _translate('Select the Generic Test Sample ID Format'); ?>"
 															id="generic_alpha_numeric" name="generic_sample_code"
 															value="alphanumeric" <?php echo ($arr['generic_sample_code'] == 'alphanumeric') ? 'checked' : ''; ?>> <?php echo _translate("Alpha Numeric"); ?>
 													</div>
@@ -2485,7 +2485,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															id="generic_min_patient_id_length"
 															name="generic_min_patient_id_length"
 															placeholder="<?php echo _translate('Min'); ?>"
-															title="<?php echo _translate('Please enter minimum length for Patient ID'); ?>"
+															title="<?php echo _translate('Enter minimum length for Patient ID'); ?>"
 															value="<?= $arr['generic_min_patient_id_length'] ?? 3 ?>"
 															style="max-width:60px;" />
 													</div>
@@ -2501,7 +2501,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 															<select id="generic_copy_request_save_and_next"
 																name="generic_copy_request_save_and_next" type="text"
 																class="form-control readPage"
-																title="<?php echo _translate('Please select copy request on save and next form'); ?>">
+																title="<?php echo _translate('Select whether Save and Next copies the request into the next form'); ?>">
 																<option value=""><?php echo _translate("--Select--"); ?>
 																</option>
 																<option value="yes" <?php echo (isset($arr['generic_copy_request_save_and_next']) && $arr['generic_copy_request_save_and_next'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2531,7 +2531,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 																name="generic_sample_expiry_after_days"
 																placeholder="<?php echo _translate('Enter the sample expiry days'); ?>"
 																class="form-control readPage"
-																title="<?php echo _translate('Please enter the sample expiry days'); ?>">
+																title="<?php echo _translate('Enter the sample expiry days'); ?>">
 														</div>
 													</div>
 												</div>
@@ -2545,7 +2545,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 														<select id="generic_show_participant_name_in_manifest"
 															name="generic_show_participant_name_in_manifest" type="text"
 															class="form-control readPage"
-															title="<?php echo _translate('Please select Participant Name in Custom Lab Tests Manifest'); ?>">
+															title="<?php echo _translate('Select Participant Name in Custom Lab Tests Manifest'); ?>">
 															<option value=""><?php echo _translate("--Select--"); ?>
 															</option>
 															<option value="yes" <?php echo (isset($arr['generic_show_participant_name_in_manifest']) && $arr['generic_show_participant_name_in_manifest'] == 'yes') ? "selected='selected'" : ''; ?>>
@@ -2577,7 +2577,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control readPage" id="app_menu_name"
 														name="app_menu_name"
 														placeholder="<?php echo _translate('Name'); ?>"
-														title="<?php echo _translate('Please enter name'); ?>"
+														title="<?php echo _translate('Enter name'); ?>"
 														value="<?= _escapeRequestValue($arr['app_menu_name']); ?>" />
 												</div>
 											</div>
@@ -2599,7 +2599,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<input type="text" class="form-control readPage"
 														id="vldashboard_url" name="vldashboard_url"
 														placeholder="https://dashboard.example.org"
-														title="<?php echo _translate('Please enter the National Dashboard URL'); ?>"
+														title="<?php echo _translate('Enter the National Dashboard URL'); ?>"
 														value="<?= _escapeRequestValue($arr['vldashboard_url']); ?>" />
 												</div>
 											</div>
@@ -2655,7 +2655,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<textarea class="form-control readPage" id="h_vl_msg"
 														name="h_vl_msg"
 														placeholder="<?php echo _translate('High Viral Load message that will appear for results >= the VL threshold limit'); ?>"
-														title="<?php echo _translate('Please enter high viral load message'); ?>"
+														title="<?php echo _translate('Enter high viral load message'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['h_vl_msg']; ?></textarea>
 												</div>
 											</div>
@@ -2670,7 +2670,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 													<textarea class="form-control readPage" id="l_vl_msg"
 														name="l_vl_msg"
 														placeholder="<?php echo _translate('Low Viral Load message that will appear for results lesser than the VL threshold limit'); ?>"
-														title="<?php echo _translate('Please enter low viral load message'); ?>"
+														title="<?php echo _translate('Enter low viral load message'); ?>"
 														style="width:100%;min-height:80px;max-height:100px;"><?php echo $arr['l_vl_msg']; ?></textarea>
 												</div>
 											</div>
@@ -3392,10 +3392,10 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 			</select>
 		</td>
 		<td>
-			<input type="file" class="readPage form-control" name="reportFormat[report_template][]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _translate('Please upload PDF file', true); ?>">
+			<input type="file" class="readPage form-control" name="reportFormat[report_template][]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _translate('Upload a PDF file', true); ?>">
 		</td>
 		<td>
-			<input type="text" class="readPage form-control" name="reportFormat[header_margin][]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _translate('Top margin', true); ?>" title="<?php echo _translate('Please enter the header margin', true); ?>">
+			<input type="text" class="readPage form-control" name="reportFormat[header_margin][]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _translate('Top margin', true); ?>" title="<?php echo _translate('Enter the header margin', true); ?>">
 		</td>
 		<td style="vertical-align:middle;text-align: center;">
 			<a class="btn btn-xs readPage btn-primary" href="javascript:void(0);" onclick="addTestTypeFileRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;

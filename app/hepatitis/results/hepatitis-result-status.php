@@ -97,7 +97,7 @@ foreach ($rejectionTypeResult as $type) {
 		<div class="arrow-right"></div>
 		<input type="hidden" name="statusDropDownId" id="statusDropDownId" />
 		<h3 style="color:red;"><?php echo _translate("Choose Rejection Reason"); ?></h3>
-		<select name="rejectionReason" id="rejectionReason" class="form-control" title="<?php echo _translate('Please choose reason'); ?>" onchange="updateRejectionReasonStatus(this);">
+		<select name="rejectionReason" id="rejectionReason" class="form-control" title="<?php echo _translate('Select reason'); ?>" onchange="updateRejectionReasonStatus(this);">
 			<option value=''> <?php echo _translate("-- Select --"); ?> </option>
 			<?php echo $rejectionReason; ?>
 		</select>
@@ -116,7 +116,7 @@ foreach ($rejectionTypeResult as $type) {
 							</td>
 							<td>&nbsp;<strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($batResult as $code) { ?>
@@ -130,14 +130,14 @@ foreach ($rejectionTypeResult as $type) {
 
 							<td>&nbsp;<strong><?php echo _translate("Facility"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple" style="width:220px;">
+								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?=  $facilitiesDropdown; ?> ?>
 								</select>
 							</td>
 							<td>&nbsp;<strong><?php echo _translate("Show Samples that are"); ?> &nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="statusFilter" name="statusFilter" title="<?php echo _translate('Please choose a status'); ?>" style="width:220px;">
+								<select class="form-control" id="statusFilter" name="statusFilter" title="<?php echo _translate('Select a status'); ?>" style="width:220px;">
 									<option value="notApprovedOrRejected"> <?php echo _translate("Not Approved/Rejected"); ?> </option>
 									<option value="approvedOrRejected"> <?php echo _translate("Already Approved/Rejected"); ?> </option>
 									<option value="cancellable"> <?php echo _translate("Available for Cancellation"); ?> </option>
@@ -583,7 +583,7 @@ foreach ($rejectionTypeResult as $type) {
 			if (!hasBulkChanges) {
 				alert("<?= _translate("Please select at least one field to update", true); ?>");
 			} else if (stValue == '4' && $("#bulkRejectionReason").val() == '') {
-				alert("<?= _translate("Please select rejection reason", true); ?>");
+				alert("<?= _translate("Select rejection reason", true); ?>");
 			} else if (!confirmDuplicateBulkRoles(approver, tester, reviewer)) {
 				return;
 			} else {

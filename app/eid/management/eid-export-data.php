@@ -97,7 +97,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						<tr>
 							<td><strong><?php echo _translate("Sample Type"); ?>&nbsp;:</strong></td>
 							<td>
-								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Please select sample type'); ?>">
+								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($sResult as $type) { ?>
 										<option value="<?= _escapeRequestValue($type['sample_id']); ?>"><?= $type['sample_name']; ?></option>
@@ -106,14 +106,14 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							</td>
 							<td><strong><?php echo _translate("Province/State"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Please select Province/State'); ?>">
+								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
 							</td>
 
 							<td><strong><?php echo _translate("District/County"); ?> :</strong></td>
 							<td>
-								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Please select Province/State'); ?>" onchange="getByDistrict(this.value		)">
+								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value		)">
 								</select>
 							</td>
 
@@ -121,13 +121,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						<tr>
 							<td><strong><?= _htmlTranslate("Facility Name"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Please select facility name'); ?>" multiple="multiple" style="width:220px;">
+								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
 							</td>
 							<td><strong><?= _htmlTranslate("Testing Lab"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="testingLab" name="testingLab" title="<?php echo _translate('Please select Testing Lab'); ?>" style="width:220px;">
+								<select class="form-control" id="testingLab" name="testingLab" title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -139,7 +139,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						<tr>
 							<td><strong><?= _htmlTranslate("Result"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" id="result" name="result" title="<?php echo _translate('Please select batch code'); ?>" style="width:220px;">
+								<select class="form-control" id="result" name="result" title="<?php echo _translate('Select batch code'); ?>" style="width:220px;">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php foreach ($eidResults as $eidResultKey => $eidResultValue) { ?>
 										<option value="<?= _escapeRequestValue($eidResultKey); ?>"> <?php echo $eidResultValue; ?> </option>
@@ -153,7 +153,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							</td>
 							<td><strong><?= _htmlTranslate("Status"); ?>&nbsp;:</strong></td>
 							<td>
-								<select name="status" id="status" class="form-control" title="<?php echo _translate('Please choose status'); ?>" multiple="multiple" style="width:220px;">
+								<select name="status" id="status" class="form-control" title="<?php echo _translate('Select status'); ?>" multiple="multiple" style="width:220px;">
 									<option value="<?= SAMPLE_STATUS\ACCEPTED; ?>"><?php echo _translate("Accepted"); ?></option>
 									<option value="<?= SAMPLE_STATUS\REJECTED; ?>"><?php echo _translate("Rejected"); ?></option>
 									<option value="<?= SAMPLE_STATUS\PENDING_APPROVAL; ?>"><?php echo _translate("Awaiting Approval"); ?></option>
@@ -171,7 +171,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							</td>
 							<td><strong><?= _htmlTranslate("Funding Sources"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Please choose funding source'); ?>">
+								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Select funding source'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($fundingSourceList as $fundingSource) { ?>
@@ -181,7 +181,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							</td>
 							<td><strong><?= _htmlTranslate("Implementing Partners"); ?>&nbsp;:</strong></td>
 							<td>
-								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Please choose implementing partner'); ?>">
+								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Select implementing partner'); ?>">
 									<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 									<?php
 									foreach ($implementingPartnerList as $implementingPartner) { ?>

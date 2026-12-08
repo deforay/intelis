@@ -104,7 +104,7 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 					<input type="hidden" name="id" id="rejectSampleId" />
 					<div class="form-group">
 						<label for="rejectRejectionReason"><?= _translate("Rejection Reason"); ?> <span class="mandatory">*</span></label>
-						<select name="rejectionReason" id="rejectRejectionReason" class="form-control" title="<?= _htmlTranslate("Please choose the rejection reason"); ?>">
+						<select name="rejectionReason" id="rejectRejectionReason" class="form-control" title="<?= _htmlTranslate("Select the rejection reason"); ?>">
 							<option value=""><?= _translate("Search or choose a reason"); ?></option>
 							<?php foreach ($rejectionReasonsByType as $type => $reasons) { ?>
 								<optgroup label="<?= htmlspecialchars(ucwords($type)); ?>">
@@ -118,17 +118,17 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 					<div class="row">
 						<div class="col-sm-4 form-group">
 							<label for="rejectRejectionDate"><?= _translate("Rejected On"); ?> <span class="mandatory">*</span></label>
-							<input type="text" name="rejectionDate" id="rejectRejectionDate" class="form-control date" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" title="<?= _htmlTranslate("Please select Sample Rejection Date"); ?>" />
+							<input type="text" name="rejectionDate" id="rejectRejectionDate" class="form-control date" placeholder="<?= _htmlTranslate("Select Rejection Date"); ?>" title="<?= _htmlTranslate("Select Sample Rejection Date"); ?>" />
 						</div>
 						<div class="col-sm-4 form-group">
 							<label for="rejectApprovedBy"><?= _translate("Rejection Approved By"); ?> <span class="mandatory">*</span></label>
-							<select name="approvedBy" id="rejectApprovedBy" class="form-control" title="<?= _htmlTranslate("Please choose approved by"); ?>">
+							<select name="approvedBy" id="rejectApprovedBy" class="form-control" title="<?= _htmlTranslate("Select approved by"); ?>">
 								<?= $rejectApproverOptions; ?>
 							</select>
 						</div>
 						<div class="col-sm-4 form-group">
 							<label for="rejectApprovedOn"><?= _translate("Rejection Approved On"); ?> <span class="mandatory">*</span></label>
-							<input type="text" name="approvedOnDateTime" id="rejectApprovedOn" class="form-control dateTime" placeholder="<?= _htmlTranslate("Approved On"); ?>" title="<?= _htmlTranslate("Please enter approved on"); ?>" />
+							<input type="text" name="approvedOnDateTime" id="rejectApprovedOn" class="form-control dateTime" placeholder="<?= _htmlTranslate("Approved On"); ?>" title="<?= _htmlTranslate("Enter approved on"); ?>" />
 						</div>
 					</div>
 					<div class="form-group" style="margin-bottom:0;">

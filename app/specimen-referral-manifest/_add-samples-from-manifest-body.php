@@ -91,7 +91,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 							<td style="width:70%;vertical-align:middle;">
 								<input type="text" id="manifestCode" name="manifestCode" class="form-control"
 									placeholder="<?php echo _translate('Sample Manifest Code'); ?>"
-									title="<?php echo _translate('Please enter the sample manifest code'); ?>"
+									title="<?php echo _translate('Enter the sample manifest code'); ?>"
 									style="background:#fff;"
 									data-module-label="<?= htmlspecialchars($moduleLabel); ?>" />
 								<input type="hidden" id="sampleId" name="sampleId" />

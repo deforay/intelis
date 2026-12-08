@@ -124,7 +124,7 @@ $targets = ($aliasMap === [] && !$canEdit)
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
 
 foreach ($rResult as $aRow) {
-    $status = '<select class="form-control" name="status[]" id="' . $aRow['art_id'] . '" title="' . _translate("Please select status") . '" onchange="updateStatus(this,\'' . $aRow['art_status'] . '\')">
+    $status = '<select class="form-control" name="status[]" id="' . $aRow['art_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,\'' . $aRow['art_status'] . '\')">
                <option value="active" ' . ($aRow['art_status'] == "active" ? "selected=selected" : "") . '>' . _translate("Active") . '</option>
                <option value="inactive" ' . ($aRow['art_status'] == "inactive" ? "selected=selected" : "") . '>' . _translate("Inactive") . '</option>
                </select>';

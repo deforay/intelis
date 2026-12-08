@@ -58,7 +58,7 @@ foreach ($geoParentInfo as $type) {
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="geoName" name="geoName"
                                             placeholder="<?php echo _translate('Geographical Division Name'); ?>"
-                                            title="<?php echo _translate('Please enter Geographical Division name'); ?>"
+                                            title="<?php echo _translate('Enter Geographical Division name'); ?>"
                                             onblur='checkNameValidation("geographical_divisions","geo_name",this,null,"<?= _jsTranslate("This geographical division name already exists. Enter a different name."); ?>",null)' />
                                     </div>
                                 </div>
@@ -71,7 +71,7 @@ foreach ($geoParentInfo as $type) {
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="geoCode" name="geoCode"
                                             placeholder="<?php echo _translate('Geographical Division code'); ?>"
-                                            title="<?php echo _translate('Please enter Geographical Division code'); ?>"
+                                            title="<?php echo _translate('Enter Geographical Division code'); ?>"
                                             onblur='checkNameValidation("geographical_divisions","geo_code",this,null,"<?= _jsTranslate("This geographical division code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
@@ -85,7 +85,7 @@ foreach ($geoParentInfo as $type) {
                                     <div class="col-lg-7">
                                         <select class="form-control select2-element" id="geoParent" name="geoParent"
                                             placeholder="<?php echo _translate('Parent Division'); ?>"
-                                            title="<?php echo _translate('Please select Parent Division'); ?>">
+                                            title="<?php echo _translate('Select Parent Division'); ?>">
                                             <?= $general->generateSelectOptions($geoArray, null, _translate("-- Select --")); ?>
                                         </select>
                                     </div>
@@ -98,7 +98,7 @@ foreach ($geoParentInfo as $type) {
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="geoStatus" name="geoStatus"
-                                            title="<?php echo _translate('Please select status'); ?>">
+                                            title="<?php echo _translate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>

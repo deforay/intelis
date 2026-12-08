@@ -156,7 +156,7 @@ $stages = [
                                         <div class="form-group">
                                             <label class="control-label" for="originalSourceOfRequest"><?= _htmlTranslate("Source of Request"); ?></label>
                                             <select class="form-control" id="originalSourceOfRequest" name="originalSourceOfRequest"
-                                                title="<?= _htmlTranslate('Please select source of request'); ?>"></select>
+                                                title="<?= _htmlTranslate('Select source of request'); ?>"></select>
                                         </div>
                                     </div>
                                     <div class="col-md-3 col-sm-6">

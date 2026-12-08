@@ -71,7 +71,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <?php } else { ?>
                                             <td style="width:15%"><label for="sampleCode">Sample ID </label><span class="mandatory">*</span></td>
                                             <td style="width:35%">
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" readonly />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" readonly />
                                             </td>
                                         <?php } ?>
                                         <div class="col-md-12 encryptPIIContainer">
@@ -276,7 +276,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row"><label for="">Sample Received Date </label></th>
                                             <td style="width:35%">
-                                                <input type="text" class="labSecInput form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Please enter date"); ?>" title="Please enter sample receipt date" style="width:100%;" />
+                                                <input type="text" class="labSecInput form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample receipt date" style="width:100%;" />
                                             </td>
                                             <td style="width:15%"><label for="labId">Lab Name <span class="mandatory">*</span></label> </td>
                                             <td style="width:35%">
@@ -288,7 +288,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row"><label for="sampleTestedDateTime">VL Testing Date</label></th>
                                             <td>
-                                                <input type="text" class="labSecInput form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Please enter date"); ?>" title="Please enter testing date" style="width:100%;" />
+                                                <input type="text" class="labSecInput form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter testing date" style="width:100%;" />
                                             </td style="width:35%">
                                             <th style="width:15%" scope="row"><label for="vlTestingSite">VL Testing Site</label></th>
                                             <td style="width:35%">

@@ -54,7 +54,7 @@ if (!empty($_GET['testType'])) {
                                         <input type="text" class="form-control isRequired" id="correctiveAction"
                                             name="correctiveAction"
                                             placeholder="<?php echo _translate('Recommended Corrective Action Name'); ?>"
-                                            title="<?php echo _translate('Please enter Recommended Corrective Action'); ?>"
+                                            title="<?php echo _translate('Enter Recommended Corrective Action'); ?>"
                                             onblur='checkNameValidation("r_recommended_corrective_actions","recommended_corrective_action_name",this,<?= _jsAttributeEscape("test_type##" . $testType); ?>,"<?= _jsTranslate("This corrective action already exists. Enter a different corrective action."); ?>",null)' />
                                     </div>
                                 </div>
@@ -67,7 +67,7 @@ if (!empty($_GET['testType'])) {
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="correctiveActionStatus"
                                             name="correctiveActionStatus"
-                                            title="<?php echo _translate('Please select corrective Action Status'); ?>">
+                                            title="<?php echo _translate('Select corrective Action Status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active"><?php echo _translate("Active"); ?></option>
                                             <option value="inactive"><?php echo _translate("Inactive"); ?></option>

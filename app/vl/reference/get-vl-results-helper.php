@@ -66,7 +66,7 @@ $output = [
 ];
 foreach ($rResult as $aRow) {
     $machines = "";
-    $status = '<select class="form-control" name="status[]" id="' . $aRow['result_id'] . '" title="' . _translate("Please select status") . '" onchange="updateStatus(this,\'' . $aRow['status'] . '\')">
+    $status = '<select class="form-control" name="status[]" id="' . $aRow['result_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,\'' . $aRow['status'] . '\')">
                 <option value="active" ' . ($aRow['status'] == "active" ? "selected=selected" : "") . '>' . _translate("Active") . '</option>
                 <option value="inactive" ' . ($aRow['status'] == "inactive" ? "selected=selected" : "") . '>' . _translate("Inactive") . '</option>
                 </select><br><br>';

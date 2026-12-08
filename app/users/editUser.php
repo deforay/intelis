@@ -156,7 +156,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="col-lg-7">
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
-                                                       title="<?php echo _translate('Please enter email'); ?>"
+                                                       title="<?php echo _translate('Enter email'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['email']); ?>"
                                                        onblur="checkNameValidation('user_details','email',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
                                              </div>
@@ -172,7 +172,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <input type="text" class="form-control phone-number" id="phoneNo"
                                                        name="phoneNo"
                                                        placeholder="<?php echo _translate('Phone Number'); ?>"
-                                                       title="<?php echo _translate('Please enter phone number'); ?>"
+                                                       title="<?php echo _translate('Enter phone number'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['phone_number']); ?>" />
                                              </div>
                                         </div>
@@ -185,7 +185,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        class="mandatory">*</span></label>
                                              <div class="col-lg-7">
                                                   <select class="form-control isRequired" name='role' id='role'
-                                                       title="<?= _translate("Please select this user's role"); ?>">
+                                                       title="<?= _translate("Select this user's role"); ?>">
                                                        <option value=""><?= _translate("--Select--"); ?></option>
                                                        <?php
                                                        // On an STS, group the roles by what they give: Cloud LIS or STS access.
@@ -255,7 +255,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        <input type="text" value="<?= _escapeRequestValue($userInfo['api_token']); ?>"
                                                             class="form-control" id="authToken" name="authToken"
                                                             placeholder="<?php echo _translate('Auth Token'); ?>"
-                                                            title="<?= _translate('Please generate the auth token'); ?>"
+                                                            title="<?= _translate('Generate the auth token'); ?>"
                                                             readonly style="; background-color: #fff;">
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
@@ -281,7 +281,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <input type="text" value="<?= _escapeRequestValue($interfaceUsers); ?>" class="form-control"
                                                        id="interfaceUserName" name="interfaceUserName"
                                                        placeholder="<?= _translate('Interface User Name'); ?>"
-                                                       title="<?= _translate('Please enter interface user name'); ?>" />
+                                                       title="<?= _translate('Enter interface user name'); ?>" />
                                              </div>
                                         </div>
                                    </div>
@@ -334,7 +334,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                                  <input type="file" id="userSignature"
                                                                       name="userSignature"
                                                                       accept="image/png,image/gpg,image/jpeg"
-                                                                      title="<?php echo _translate('Please select user signature'); ?>"
+                                                                      title="<?php echo _translate('Select user signature'); ?>"
                                                                       onchange="getNewSignatureImage('<?= _jsStringEscape($userInfo['user_signature']); ?>');">
                                                             </span>
                                                             <?php
@@ -366,7 +366,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <input type="text" class="form-control isRequired" id="loginId" data-clean="single-line"
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
-                                                       title="<?php echo _translate('Please enter Login ID'); ?>"
+                                                       title="<?php echo _translate('Enter Login ID'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['login_id']); ?>"
                                                        onblur="checkNameValidation('user_details','login_id',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>',null)" />
                                                   <input type="hidden" id="originalLoginId"
@@ -393,7 +393,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        <input type="password" class="form-control ppwd" id="password"
                                                             name="password"
                                                             placeholder="<?php echo _translate('Password'); ?>"
-                                                            title="<?php echo _translate('Please enter the password'); ?>" />
+                                                            title="<?php echo _translate('Enter the password'); ?>" />
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
                                                                  id="generatePassword" onclick="passwordType();"
@@ -433,7 +433,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <span class="mandatory">*</span></label>
                                              <div class="col-lg-7">
                                                   <select class="form-control isRequired" name='status' id='status'
-                                                       title="<?php echo _translate('Please select the status'); ?>">
+                                                       title="<?php echo _translate('Select the status'); ?>">
                                                        <option value=""> <?php echo _translate("-- Select --"); ?>
                                                        </option>
                                                        <option value="active" <?php echo ($userInfo['status'] == 'active') ? "selected='selected'" : "" ?>>
@@ -465,7 +465,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <td>
                                                        <?php if (count($geoLocationParentArray) > 0) { ?>
                                                             <select name="stateId" id="stateId" class="form-control"
-                                                                 title="<?php echo _translate('Please choose province/state'); ?>">
+                                                                 title="<?php echo _translate('Select province/state'); ?>">
                                                                  <?= $general->generateSelectOptions($geoLocationParentArray, null, _translate("-- Select --")); ?>
                                                             </select>
                                                        <?php } ?>
@@ -475,7 +475,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        </strong></td>
                                                   <td>
                                                        <select name="districtId" id="districtId" class="form-control"
-                                                            title="<?php echo _translate('Please choose District/County'); ?>">
+                                                            title="<?php echo _translate('Select District/County'); ?>">
                                                             <option value="">
                                                                  <?php echo _translate("-- Select --"); ?>
                                                             </option>

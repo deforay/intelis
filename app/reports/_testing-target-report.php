@@ -57,7 +57,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
               </td>
               <td><strong><?= _htmlTranslate("Testing Lab"); ?>&nbsp;:</strong></td>
               <td style="width: 30%;">
-                <select id="labIds" name="labIds" multiple title="<?= _htmlTranslate('Please select lab name'); ?>">
+                <select id="labIds" name="labIds" multiple title="<?= _htmlTranslate('Select lab name'); ?>">
                   <?= $testingLabsDropdown; ?>
                 </select>
               </td>
@@ -66,7 +66,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
               <td><strong><?= _htmlTranslate("Target Type"); ?>&nbsp;:</strong></td>
               <td>
                 <select class="form-control" id="targetType" name="targetType"
-                  title="<?= _htmlTranslate('Please select Target Type'); ?>">
+                  title="<?= _htmlTranslate('Select Target Type'); ?>">
                   <option value="1"><?= _htmlTranslate("Monthly Targets not met"); ?></option>
                   <option value="2"><?= _htmlTranslate("Monthly Targets met"); ?></option>
                   <option value="3"><?= _htmlTranslate("Show all"); ?></option>

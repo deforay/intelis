@@ -132,7 +132,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                 <input type="text" readonly value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>"
                                                     class="form-control" id="sampleCode" name="sampleCode"
                                                     placeholder="Sample ID"
-                                                    title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>"
+                                                    title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
                                                     style="width:100%;" onchange="" />
                                             </td>
                                         <?php } ?>
@@ -387,7 +387,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                             <td>
                                                 <input type="text" class="form-control isRequired" id="sampleReceivedDate"
                                                     name="sampleReceivedDate"
-                                                    placeholder="<?= _translate("Please enter date"); ?>"
+                                                    placeholder="<?= _translate("Enter date"); ?>"
                                                     title="Please enter sample receipt date"
                                                     value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_received_at_lab_datetime']) ?>"
                                                     onchange="" style="width:100%;" />
@@ -542,13 +542,13 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime isRequired"
                                                                             placeholder="Tested on"
-                                                                            title="<?= sprintf(_translate("Please enter the tested on for row %d"), $indexKey + 1); ?>" />
+                                                                            title="<?= sprintf(_translate("Enter the test date for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td>
                                                                         <select name="testingPlatform[]"
                                                                             id="testingPlatform<?= ($indexKey + 1); ?>"
                                                                             class="form-control result-optional test-name-table-input isRequired"
-                                                                            title="<?= sprintf(_translate("Please select the Testing Platform for %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_translate("Select the testing platform for row %d"), $indexKey + 1); ?>">
                                                                             <?php $display = "display:none;";
                                                                             if ((str_contains((string) $rows['test_name'], 'RDT'))) {
                                                                                 $display = "";
@@ -593,7 +593,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                             class="form-control test-result test-name-table-input result-focus isRequired"
                                                                             name="testResult[]"
                                                                             id="testResult<?= ($indexKey + 1); ?>"
-                                                                            title="<?= sprintf(_translate("Please select the result for row %d"), $indexKey + 1); ?>">
+                                                                            title="<?= sprintf(_translate("Select the result for row %d"), $indexKey + 1); ?>">
                                                                             <option value=''> -- Select -- </option>
 
                                                                             <?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?>

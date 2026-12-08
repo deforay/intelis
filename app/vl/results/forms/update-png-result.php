@@ -170,7 +170,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="sampleCode" class="labels">Laboratory ID </label>
-										<input type="text" class="form-control sampleCode" id="sampleCode" name="sampleCode" <?php echo $disable; ?> placeholder="Enter Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" onblur="checkNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This laboratory ID already exists. Enter a different laboratory ID."); ?>',null)" />
+										<input type="text" class="form-control sampleCode" id="sampleCode" name="sampleCode" <?php echo $disable; ?> placeholder="Enter Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" onblur="checkNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This laboratory ID already exists. Enter a different laboratory ID."); ?>',null)" />
 									</div>
 								</div>
 							</div>

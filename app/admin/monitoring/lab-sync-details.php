@@ -111,7 +111,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                             <td>
                                 <select name="province" id="province" onchange="getDistrictByProvince(this.value)"
                                     class="form-control"
-                                    title="<?php echo _translate('Please choose Province/State/Region'); ?>"
+                                    title="<?php echo _translate('Select Province/State/Region'); ?>"
                                     onkeyup="searchVlRequestData()">
                                     <?= $general->generateSelectOptions($stateNameList, null, _translate("-- Select --")); ?>
                                 </select>
@@ -121,7 +121,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                                 </strong></td>
                             <td>
                                 <select class="form-control" id="district" name="district"
-                                    title="<?php echo _translate('Please select Province/State'); ?>">
+                                    title="<?php echo _translate('Select Province/State'); ?>">
                                 </select>
                             </td>
                         </tr>
@@ -131,7 +131,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                                 </strong></td>
                             <td>
                                 <select class="form-control select2" id="facilityName" name="facilityName"
-                                    title="<?php echo _translate('Please select the Lab name'); ?>">
+                                    title="<?php echo _translate('Select the Lab name'); ?>">
                                     <?php echo $general->generateSelectOptions($facilityNameList, null, _translate('-- Select --')); ?>
                                 </select>
                             </td>
@@ -188,7 +188,7 @@ $labInfo = $db->rawQueryOne($sQuery, [$facilityId]);
                             <td>
                                 <input type="text" id="dateRange" name="dateRange" class="form-control" readonly
                                     style="background:#fff;"
-                                    title="<?php echo _translate('Please select the sample collection date range'); ?>">
+                                    title="<?php echo _translate('Select the sample collection date range'); ?>">
                             </td>
                             <td colspan="2"></td>
                         </tr>

@@ -87,7 +87,7 @@ $batchResult = $db->rawQuery($batchQuery);
 										<?php echo _translate("Subject"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-9">
-										<input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="<?php echo _translate('Subject'); ?>" title="<?php echo _translate('Please enter subject'); ?>" value="Covid-19 Test Results" />
+										<input type="text" id="subject" name="subject" class="form-control isRequired" placeholder="<?php echo _translate('Subject'); ?>" title="<?php echo _translate('Enter subject'); ?>" value="Covid-19 Test Results" />
 									</div>
 								</div>
 							</div>
@@ -99,7 +99,7 @@ $batchResult = $db->rawQuery($batchQuery);
 										<?php echo _translate("Facility Name (To)"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-9">
-										<select class="form-control isRequired" id="facility" name="facility" title="<?php echo _translate('Please select facility name'); ?>">
+										<select class="form-control isRequired" id="facility" name="facility" title="<?php echo _translate('Select facility name'); ?>">
 											<option></option>
 											<?php
 											foreach ($facilityResult as $facility) { ?>
@@ -121,7 +121,7 @@ $batchResult = $db->rawQuery($batchQuery);
 										<?php echo _translate("Message"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-9">
-										<textarea id="message" name="message" class="form-control isRequired" rows="6" placeholder="<?php echo _translate('Message'); ?>" title="<?php echo _translate('Please enter message'); ?>"></textarea>
+										<textarea id="message" name="message" class="form-control isRequired" rows="6" placeholder="<?php echo _translate('Message'); ?>" title="<?php echo _translate('Enter message'); ?>"></textarea>
 									</div>
 								</div>
 							</div>
@@ -146,7 +146,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Sample Type"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Please select sample type'); ?>">
+											<select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
 												<option value="">
 													<?php echo _translate("-- Select --"); ?>
 												</option>
@@ -165,7 +165,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Facility Name"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select style="width: 275px;" class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Please select facility name'); ?>">
+											<select style="width: 275px;" class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>">
 												<?= $facilitiesDropdown; ?>
 											</select>
 										</td>
@@ -192,8 +192,8 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Pregnant"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<input type="radio" name="pregnant" title="<?php echo _translate('Please choose type'); ?>" class="pregnant showPregnant" id="prgYes" value="yes" disabled="disabled" />&nbsp;&nbsp;<?php echo _translate("Yes"); ?>
-											<input type="radio" name="pregnant" title="<?php echo _translate('Please choose type'); ?>" class="pregnant showPregnant" id="prgNo" value="no" disabled="disabled" />&nbsp;&nbsp;<?php echo _translate("No"); ?>
+											<input type="radio" name="pregnant" title="<?php echo _translate('Select type'); ?>" class="pregnant showPregnant" id="prgYes" value="yes" disabled="disabled" />&nbsp;&nbsp;<?php echo _translate("Yes"); ?>
+											<input type="radio" name="pregnant" title="<?php echo _translate('Select type'); ?>" class="pregnant showPregnant" id="prgNo" value="no" disabled="disabled" />&nbsp;&nbsp;<?php echo _translate("No"); ?>
 										</td>
 									</tr>
 									<tr>
@@ -201,7 +201,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Province/State"); ?> &nbsp;:
 											</strong></td>
 										<td>
-											<select name="state" id="state" class="form-control" title="<?php echo _translate('Please choose province/state'); ?>" onchange="getProvinceDistricts();" style="width:275px;">
+											<select name="state" id="state" class="form-control" title="<?php echo _translate('Select province/state'); ?>" onchange="getProvinceDistricts();" style="width:275px;">
 												<option value="">
 													<?php echo _translate("-- Select --"); ?>
 												</option>
@@ -216,7 +216,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("District/County"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select name="district" id="district" class="form-control" title="<?php echo _translate('Please choose district/county'); ?>">
+											<select name="district" id="district" class="form-control" title="<?php echo _translate('Select district/county'); ?>">
 												<option value="">
 													<?php echo _translate("-- Select --"); ?>
 												</option>
@@ -228,7 +228,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Batch"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select name="batch" id="batch" class="form-control" title="<?php echo _translate('Please choose batch'); ?>" style="width:275px;" multiple="multiple">
+											<select name="batch" id="batch" class="form-control" title="<?php echo _translate('Select batch'); ?>" style="width:275px;" multiple="multiple">
 												<option value="">
 													<?php echo _translate("-- Select --"); ?>
 												</option>
@@ -243,7 +243,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Sample Status"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select name="sampleStatus" id="sampleStatus" class="form-control" title="<?php echo _translate('Please choose sample status'); ?>">
+											<select name="sampleStatus" id="sampleStatus" class="form-control" title="<?php echo _translate('Select sample status'); ?>">
 												<option value="">
 													<?php echo _translate("-- Select --"); ?>
 												</option>
@@ -261,7 +261,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Mail Sent Status"); ?>&nbsp;:
 											</strong></td>
 										<td>
-											<select name="sampleMailSentStatus" id="sampleMailSentStatus" class="form-control" title="<?php echo _translate('Please choose sample mail sent status'); ?>" style="width:275px;">
+											<select name="sampleMailSentStatus" id="sampleMailSentStatus" class="form-control" title="<?php echo _translate('Select sample mail sent status'); ?>" style="width:275px;">
 												<option value="no">
 													<?php echo _translate("Samples Not yet Mailed"); ?>
 												</option>
@@ -304,7 +304,7 @@ $batchResult = $db->rawQuery($batchQuery);
 												<?php echo _translate("Deselect All"); ?>
 											</a>
 										</div><br /><br />
-										<select id="sample" name="sample[]" multiple="multiple" class="search isRequired" title="<?php echo _translate('Please select sample(s)'); ?>"></select>
+										<select id="sample" name="sample[]" multiple="multiple" class="search isRequired" title="<?php echo _translate('Select sample(s)'); ?>"></select>
 									</div>
 								</div>
 							</div>

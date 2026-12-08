@@ -60,7 +60,7 @@ $labNameList = $facilitiesService->getTestingLabs(alwaysIncludeLabId: $sInfo['la
                                 <div class="form-group">
                                     <label for="storageCode" class="col-lg-4 control-label"><?php echo _translate("Freezer/Storage Code"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="storageCode" name="storageCode" value="<?= _sanitizeOutput($sInfo['storage_code']); ?>" placeholder="<?php echo _translate('Storage Code'); ?>" title="<?php echo _translate('Please enter Storage Code'); ?>" onblur='checkNameValidation("lab_storage","storage_code",this,null,"<?= _jsTranslate("This storage code already exists. Enter a different code."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="storageCode" name="storageCode" value="<?= _sanitizeOutput($sInfo['storage_code']); ?>" placeholder="<?php echo _translate('Storage Code'); ?>" title="<?php echo _translate('Enter Storage Code'); ?>" onblur='checkNameValidation("lab_storage","storage_code",this,null,"<?= _jsTranslate("This storage code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -79,7 +79,7 @@ $labNameList = $facilitiesService->getTestingLabs(alwaysIncludeLabId: $sInfo['la
                                 <div class="form-group">
                                     <label for="storageStatus" class="col-lg-4 control-label"><?php echo _translate("Freezer/Storage Status"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" id="storageStatus" name="storageStatus" title="<?php echo _translate('Please select status'); ?>">
+                                        <select class="form-control isRequired" id="storageStatus" name="storageStatus" title="<?php echo _translate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($sInfo['storage_status'] == 'active') ? 'selected="selected"' : ''; ?>><?php echo _translate("Active"); ?></option>
                                             <option value="inactive" <?php echo ($sInfo['storage_status'] == 'inactive') ? 'selected="selected"' : ''; ?>><?php echo _translate("Inactive"); ?></option>

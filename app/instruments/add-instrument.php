@@ -102,7 +102,7 @@ sort($fileList);
 										<?php echo _translate("Instrument Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _translate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Please enter instrument name"); ?>' onblur="checkNameValidation('instruments','machine_name',this,null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
+										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _translate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Enter instrument name"); ?>' onblur="checkNameValidation('instruments','machine_name',this,null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
 								</div>
 							</div>
@@ -114,7 +114,7 @@ sort($fileList);
 										<?php echo _translate("Make"); ?>
 									</label>
 									<div class="col-lg-7">
-										<select class="form-control" id="instrumentMake" name="instrumentMake" title="<?php echo _htmlTranslate('Please select the instrument make'); ?>">
+										<select class="form-control" id="instrumentMake" name="instrumentMake" title="<?php echo _htmlTranslate('Select the instrument make'); ?>">
 											<option value="">--<?php echo _translate("Select"); ?>--</option>
 											<?php foreach (array_keys(LabPerformanceIndicatorsService::INSTRUMENT_MAKES) as $make) { ?>
 												<option value="<?= htmlspecialchars($make); ?>"><?= htmlspecialchars($make); ?></option>
@@ -186,7 +186,7 @@ sort($fileList);
 										<?php echo _translate("Lower Limit"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control forceNumeric" id="lowerLimit" name="lowerLimit" placeholder='<?php echo _translate("eg. 20"); ?>' title='<?php echo _translate("Please enter lower limit"); ?>' />
+										<input type="text" class="form-control forceNumeric" id="lowerLimit" name="lowerLimit" placeholder='<?php echo _translate("eg. 20"); ?>' title='<?php echo _translate("Enter lower limit"); ?>' />
 									</div>
 								</div>
 							</div>
@@ -198,7 +198,7 @@ sort($fileList);
 										<?php echo _translate("Higher Limit"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control forceNumeric" id="higherLimit" name="higherLimit" placeholder='<?php echo _translate("eg. 10000000"); ?>' title='<?php echo _translate("Please enter lower limit"); ?>' />
+										<input type="text" class="form-control forceNumeric" id="higherLimit" name="higherLimit" placeholder='<?php echo _translate("eg. 10000000"); ?>' title='<?php echo _translate("Enter lower limit"); ?>' />
 									</div>
 								</div>
 							</div>
@@ -210,7 +210,7 @@ sort($fileList);
 										<?php echo _translate("Maximum No. of Samples In a Batch"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control forceNumeric isRequired" id="maxNOfSamplesInBatch" name="maxNOfSamplesInBatch" placeholder='<?php echo _htmlTranslate("Max. no of samples"); ?>' title='<?php echo _htmlTranslate("Please enter max no of samples in a row"); ?>' />
+										<input type="text" class="form-control forceNumeric isRequired" id="maxNOfSamplesInBatch" name="maxNOfSamplesInBatch" placeholder='<?php echo _htmlTranslate("Max. no of samples"); ?>' title='<?php echo _htmlTranslate("Enter max no of samples in a row"); ?>' />
 									</div>
 								</div>
 							</div>
@@ -267,12 +267,12 @@ sort($fileList);
 													<?php echo _translate("VL"); ?><input type="hidden" name="userTestType[]" id="userTestTypeVl" value="vl" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByVl" class="form-control select2" title='<?php echo _translate("Please enter Reviewed By for VL Test"); ?>' onchange="changeDefaultReviewer(this.value,'vl');">
+													<select name="reviewedBy[]" id="reviewedByVl" class="form-control select2" title='<?php echo _translate("Enter Reviewed By for VL Test"); ?>' onchange="changeDefaultReviewer(this.value,'vl');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByVl" class="form-control select2" title='<?php echo _translate("Please enter Approved By for VL Test"); ?>' onchange="changeDefaultApprover(this.value,'vl');">
+													<select name="approvedBy[]" id="approvedByVl" class="form-control select2" title='<?php echo _translate("Enter Approved By for VL Test"); ?>' onchange="changeDefaultApprover(this.value,'vl');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -284,12 +284,12 @@ sort($fileList);
 													<?php echo _translate("EID"); ?><input type="hidden" name="userTestType[]" id="userTestTypeEid" value="eid" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByEid" class="form-control select2" title='<?php echo _translate("Please enter Reviewed By for EID Test"); ?>' onchange="changeDefaultReviewer(this.value,'eid');">
+													<select name="reviewedBy[]" id="reviewedByEid" class="form-control select2" title='<?php echo _translate("Enter Reviewed By for EID Test"); ?>' onchange="changeDefaultReviewer(this.value,'eid');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByEid" class="form-control select2" title='<?php echo _translate("Please enter Approved By for EID Test"); ?>' onchange="changeDefaultApprover(this.value,'eid');">
+													<select name="approvedBy[]" id="approvedByEid" class="form-control select2" title='<?php echo _translate("Enter Approved By for EID Test"); ?>' onchange="changeDefaultApprover(this.value,'eid');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -301,12 +301,12 @@ sort($fileList);
 													<?php echo _translate("Covid-19"); ?><input type="hidden" name="userTestType[]" id="userTestTypeCovid19" value="covid19" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByCovid19" class="form-control select2" title='<?php echo _translate("Please enter Reviewed By for Covid19 Test"); ?>' onchange="changeDefaultReviewer(this.value,'covid19');">
+													<select name="reviewedBy[]" id="reviewedByCovid19" class="form-control select2" title='<?php echo _translate("Enter Reviewed By for Covid19 Test"); ?>' onchange="changeDefaultReviewer(this.value,'covid19');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByCovid19" class="form-control select2" title='<?php echo _translate("Please enter Approved By for Covid19 Test"); ?>' onchange="changeDefaultApprover(this.value,'covid19');">
+													<select name="approvedBy[]" id="approvedByCovid19" class="form-control select2" title='<?php echo _translate("Enter Approved By for Covid19 Test"); ?>' onchange="changeDefaultApprover(this.value,'covid19');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -318,12 +318,12 @@ sort($fileList);
 													<?php echo _translate("Hepatitis"); ?><input type="hidden" name="userTestType[]" id="userTestTypeHepatitis" value="hepatitis" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByHepatitis" class="form-control select2" title='<?php echo _htmlTranslate("Please enter Reviewed By for Hepatitis Test"); ?>' onchange="changeDefaultReviewer(this.value,'hepatitis');">
+													<select name="reviewedBy[]" id="reviewedByHepatitis" class="form-control select2" title='<?php echo _htmlTranslate("Enter Reviewed By for Hepatitis Test"); ?>' onchange="changeDefaultReviewer(this.value,'hepatitis');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByHepatitis" class="form-control select2" title='<?php echo _htmlTranslate("Please enter Approved By for Hepatitis Test"); ?>' onchange="changeDefaultApprover(this.value,'hepatitis');">
+													<select name="approvedBy[]" id="approvedByHepatitis" class="form-control select2" title='<?php echo _htmlTranslate("Enter Approved By for Hepatitis Test"); ?>' onchange="changeDefaultApprover(this.value,'hepatitis');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -335,12 +335,12 @@ sort($fileList);
 													<?php echo _translate("TB"); ?><input type="hidden" name="userTestType[]" id="userTestTypeTb" value="tb" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByTb" class="form-control select2" title='<?php echo _translate("Please enter Reviewed By for TB Test"); ?>' onchange="changeDefaultReviewer(this.value,'tb');">
+													<select name="reviewedBy[]" id="reviewedByTb" class="form-control select2" title='<?php echo _translate("Enter Reviewed By for TB Test"); ?>' onchange="changeDefaultReviewer(this.value,'tb');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByTb" class="form-control select2" title='<?php echo _translate("Please select Approved By for TB Test"); ?>' onchange="changeDefaultApprover(this.value,'tb');">
+													<select name="approvedBy[]" id="approvedByTb" class="form-control select2" title='<?php echo _translate("Select Approved By for TB Test"); ?>' onchange="changeDefaultApprover(this.value,'tb');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -352,12 +352,12 @@ sort($fileList);
 													<?php echo _translate("CD4"); ?><input type="hidden" name="userTestType[]" id="userTestTypeCd4" value="cd4" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByCd4" class="form-control select2" title='<?php echo _translate("Please enter Reviewed By for CD4 Test"); ?>' onchange="changeDefaultReviewer(this.value,'cd4');">
+													<select name="reviewedBy[]" id="reviewedByCd4" class="form-control select2" title='<?php echo _translate("Enter Reviewed By for CD4 Test"); ?>' onchange="changeDefaultReviewer(this.value,'cd4');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByTb" class="form-control select2" title='<?php echo _translate("Please select Approved By for TB Test"); ?>' onchange="changeDefaultApprover(this.value,'cd4');">
+													<select name="approvedBy[]" id="approvedByTb" class="form-control select2" title='<?php echo _translate("Select Approved By for TB Test"); ?>' onchange="changeDefaultApprover(this.value,'cd4');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -369,12 +369,12 @@ sort($fileList);
 													<?php echo _translate("Other Lab Tests"); ?><input type="hidden" name="userTestType[]" id="testType1" value="generic-tests" />
 												</td>
 												<td>
-													<select name="reviewedBy[]" id="reviewedByGeneric" class="form-control user-generic select2" title='<?php echo _translate("Please enter Reviewed By for Other Lab Test"); ?>' onchange="changeDefaultReviewer(this.value,'generic-tests');">
+													<select name="reviewedBy[]" id="reviewedByGeneric" class="form-control user-generic select2" title='<?php echo _translate("Enter Reviewed By for Other Lab Test"); ?>' onchange="changeDefaultReviewer(this.value,'generic-tests');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
 												<td>
-													<select name="approvedBy[]" id="approvedByGeneric" class="form-control user-generic select2" title='<?php echo _translate("Please enter Approved By for Other Lab Test"); ?>' onchange="changeDefaultApprover(this.value,'generic-tests');">
+													<select name="approvedBy[]" id="approvedByGeneric" class="form-control user-generic select2" title='<?php echo _translate("Enter Approved By for Other Lab Test"); ?>' onchange="changeDefaultApprover(this.value,'generic-tests');">
 														<?php echo $general->generateSelectOptions($userList, null, '--Select--'); ?>
 													</select>
 												</td>
@@ -407,11 +407,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("VL"); ?><input type="hidden" name="testType[]" id="testType1" value="vl" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in vl"); ?>' title='<?php echo _translate("Please enter No of In-House Controls in vl"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in vl"); ?>' title='<?php echo _translate("Enter No of In-House Controls in vl"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in vl"); ?>' title='<?php echo _translate("Please enter No of Manufacturer Controls in vl"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in vl"); ?>' title='<?php echo _translate("Enter No of Manufacturer Controls in vl"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in vl"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in vl"); ?>' /></td>
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in vl"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in vl"); ?>' /></td>
 											</tr>
 										<?php }
 										if (SYSTEM_CONFIG['modules']['eid']) { ?>
@@ -419,11 +419,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("EID"); ?><input type="hidden" name="testType[]" id="testType1" value="eid" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in EID"); ?>' title='<?php echo _htmlTranslate("Please enter No of In-House Controls in EID"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in EID"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in EID"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in EID"); ?>' title='<?php echo _htmlTranslate("Please enter No of Manufacturer Controls in EID"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in EID"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in EID"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in EID"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in EID"); ?>' />
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in EID"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in EID"); ?>' />
 												</td>
 											</tr>
 										<?php }
@@ -432,11 +432,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("Covid-19"); ?><input type="hidden" name="testType[]" id="testType1" value="covid19" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in covid-19"); ?>' title='<?php echo _translate("Please enter No of In-House Controls in covid-19"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in covid-19"); ?>' title='<?php echo _translate("Enter No of In-House Controls in covid-19"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in covid-19"); ?>' title='<?php echo _translate("Please enter No of Manufacturer Controls in covid-19"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in covid-19"); ?>' title='<?php echo _translate("Enter No of Manufacturer Controls in covid-19"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Calibrators in covid-19"); ?>' title='<?php echo _translate("Please enter No of Calibrators in covid-19"); ?>' />
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Calibrators in covid-19"); ?>' title='<?php echo _translate("Enter No of Calibrators in covid-19"); ?>' />
 												</td>
 											</tr>
 										<?php }
@@ -445,11 +445,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("Hepatitis"); ?><input type="hidden" name="testType[]" id="testType1" value="hepatitis" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Please enter No of In-House Controls in Hepatitis"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in Hepatitis"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Please enter No of Manufacturer Controls in Hepatitis"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in Hepatitis"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in Hepatitis"); ?>' />
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in Hepatitis"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in Hepatitis"); ?>' />
 												</td>
 											</tr>
 										<?php }
@@ -458,11 +458,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("TB"); ?><input type="hidden" name="testType[]" id="testType1" value="tb" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in TB"); ?>' title='<?php echo _translate("Please enter No of In-House Controls in TB"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in TB"); ?>' title='<?php echo _translate("Enter No of In-House Controls in TB"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in TB"); ?>' title='<?php echo _translate("Please enter No of Manufacturer Controls in TB"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in TB"); ?>' title='<?php echo _translate("Enter No of Manufacturer Controls in TB"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in TB"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in TB"); ?>' /></td>
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in TB"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in TB"); ?>' /></td>
 											</tr>
 										<?php }
 										if (SYSTEM_CONFIG['modules']['cd4']) { ?>
@@ -470,11 +470,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("CD4"); ?><input type="hidden" name="testType[]" id="testType1" value="cd4" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in CD4"); ?>' title='<?php echo _translate("Please enter No of In-House Controls in CD4"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of In-House Controls in CD4"); ?>' title='<?php echo _translate("Enter No of In-House Controls in CD4"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in CD4"); ?>' title='<?php echo _translate("Please enter No of Manufacturer Controls in CD4"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _translate("No of Manufacturer Controls in CD4"); ?>' title='<?php echo _translate("Enter No of Manufacturer Controls in CD4"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in CD4"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in CD4"); ?>' /></td>
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in CD4"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in CD4"); ?>' /></td>
 											</tr>
 										<?php }
 										if (SYSTEM_CONFIG['modules']['generic-tests']) { ?>
@@ -482,11 +482,11 @@ sort($fileList);
 												<td align="left" style="text-align:center;">
 													<?php echo _translate("Other Lab Tests"); ?><input type="hidden" name="testType[]" id="testType1" value="generic-tests" />
 												</td>
-												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Please enter No of In-House Controls in Other Lab Tests"); ?>' />
+												<td><input type="text" name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of In-House Controls in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Enter No of In-House Controls in Other Lab Tests"); ?>' />
 												</td>
-												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Please enter No of Manufacturer Controls in Other Lab Tests"); ?>' />
+												<td><input type="text" name="noManufacturerCtrl[]" id="noManufacturerCtrl1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Manufacturer Controls in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Enter No of Manufacturer Controls in Other Lab Tests"); ?>' />
 												</td>
-												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Please enter No of Calibrators in Other Lab Tests"); ?>' />
+												<td><input type="text" name="noCalibrators[]" id="noCalibrators1" class="form-control forceNumeric" placeholder='<?php echo _htmlTranslate("No of Calibrators in Other Lab Tests"); ?>' title='<?php echo _htmlTranslate("Enter No of Calibrators in Other Lab Tests"); ?>' />
 												</td>
 											</tr>
 										<?php } ?>
@@ -530,7 +530,7 @@ sort($fileList);
 										if (!isset($configMachineInfo) || empty($configMachineInfo)) { ?>
 											<tr>
 												<td>
-													<input type="text" name="configMachineName[]" id="configMachineName1" class="form-control configMachineName isRequired" placeholder='<?php echo _translate("Machine Name"); ?>' title='<?php echo _translate("Please enter machine name"); ?>' onblur="checkDuplication(this, 'configMachineName');" />
+													<input type="text" name="configMachineName[]" id="configMachineName1" class="form-control configMachineName isRequired" placeholder='<?php echo _translate("Machine Name"); ?>' title='<?php echo _translate("Enter machine name"); ?>' onblur="checkDuplication(this, 'configMachineName');" />
 												</td>
 												<td class="smart-date-cell">
 													<!-- Smart Date Format Detection Interface -->
@@ -606,7 +606,7 @@ sort($fileList);
 												<tr>
 													<td>
 														<input type="hidden" name="configMachineId[]" value="<?= _escapeRequestValue($machine['config_machine_id']); ?>" />
-														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _translate('Please enter machine name'); ?>" value="<?= _escapeRequestValue($machine['config_machine_name']); ?>" onblur="checkDuplication(this, 'configMachineName');" />
+														<input type="text" name="configMachineName[]" id="configMachineName<?php echo $i; ?>" class="form-control configMachineName isRequired" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _translate('Enter machine name'); ?>" value="<?= _escapeRequestValue($machine['config_machine_name']); ?>" onblur="checkDuplication(this, 'configMachineName');" />
 													</td>
 													<td class="smart-date-cell">
 														<!-- Smart Date Format Detection Interface for Edit -->
@@ -1105,7 +1105,7 @@ require_once APPLICATION_PATH . '/footer.php';
 		f.setAttribute("align", "center");
 		f.setAttribute("style", "vertical-align:middle");
 
-		b.innerHTML = `<input type="text" name="configMachineName[]" id="configMachineName${tableRowId}" class="isRequired configMachineName form-control" placeholder="<?php echo _jsTranslate('Machine Name'); ?>" title="<?php echo _jsTranslate('Please enter machine name'); ?>" onblur="checkDuplication(this, 'configMachineName');" />`;
+		b.innerHTML = `<input type="text" name="configMachineName[]" id="configMachineName${tableRowId}" class="isRequired configMachineName form-control" placeholder="<?php echo _jsTranslate('Machine Name'); ?>" title="<?php echo _jsTranslate('Enter machine name'); ?>" onblur="checkDuplication(this, 'configMachineName');" />`;
 
 		// Simple date format cell - no complex initialization needed!
 		c.innerHTML = `

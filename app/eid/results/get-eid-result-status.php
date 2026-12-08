@@ -162,7 +162,7 @@ foreach ($rResult as $aRow) {
     $childName = ($general->crypto('doNothing', $aRow['child_name'], $aRow['child_id']));
 
 
-    $status = '<select class="form-control"  name="status[]" id="' . $aRow['eid_id'] . '" title="' . _translate("Please select status") . '" onchange="updateStatus(this,' . (int) $aRow['result_status'] . ')">
+    $status = '<select class="form-control"  name="status[]" id="' . $aRow['eid_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . (int) $aRow['result_status'] . ')">
                <option value="">' . _translate("-- Select --") . '</option>
                <option value="7" ' . ($aRow['result_status'] == "7" ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
                <option value="4" ' . ($aRow['result_status'] == "4"  ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>

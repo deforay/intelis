@@ -61,7 +61,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 
               <td>&nbsp;<strong><?php echo _translate("Clinic Name"); ?> &nbsp;:</strong></td>
               <td>
-                <select class="form-control" id="clinicName" name="clinicName" title="<?php echo _translate('Please select clinic name'); ?>" multiple="multiple" style="width:220px;">
+                <select class="form-control" id="clinicName" name="clinicName" title="<?php echo _translate('Select clinic name'); ?>" multiple="multiple" style="width:220px;">
                   <?= $facilitiesDropdown; ?>
                 </select>
               </td>

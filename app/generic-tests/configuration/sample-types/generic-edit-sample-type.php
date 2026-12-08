@@ -51,7 +51,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="sampleTypeName"
                                             name="sampleTypeName"
                                             placeholder="<?php echo _translate('Sample Type Name'); ?>"
-                                            title="<?php echo _translate('Please enter sample type name'); ?>"
+                                            title="<?php echo _translate('Enter sample type name'); ?>"
                                             onblur="checkNameValidation('r_generic_sample_types','sample_type_name',this,'<?= _jsStringEscape("sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type already exists. Enter a different sample type."); ?>',null)"
                                             value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_name']); ?>" />
                                         <input type="hidden" name="sampleTypeId" id="sampleTypeId"
@@ -68,7 +68,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="sampleTypeCode"
                                             name="sampleTypeCode"
                                             placeholder="<?php echo _translate('Sample Type Code'); ?>"
-                                            title="<?php echo _translate('Please enter sample type code'); ?>"
+                                            title="<?php echo _translate('Enter sample type code'); ?>"
                                             onblur="checkNameValidation('r_generic_sample_types','sample_type_code',this,'<?= _jsStringEscape("sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_code']); ?>" />
                                     </div>
@@ -82,7 +82,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="sampleTypeStatus"
                                             name="sampleTypeStatus"
-                                            title="<?php echo _translate('Please select sample type status'); ?>">
+                                            title="<?php echo _translate('Select sample type status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($sampleTypeInfo[0]['sample_type_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>
