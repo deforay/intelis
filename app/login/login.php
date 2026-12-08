@@ -293,7 +293,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 							<span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
 							<input id="username" type="text" class="form-control isRequired" name="username" value=""
 								placeholder="<?= _htmlTranslate('Login ID'); ?>"
-								title="<?= _htmlTranslate('Please enter the login id'); ?>" onblur="checkLoginAttempts()">
+								title="<?= _htmlTranslate('Please enter the login id'); ?>">
 						</div>
 
 						<div style="margin-bottom: 5px" class="input-group">
@@ -359,12 +359,23 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 		const hasInitialAlert = <?= $initialAlert !== '' && $initialAlert !== '0' ? 'true' : 'false'; ?>;
 		let captchaflag = false;
+		let captchaLoaded = false;
+		let loginInProgress = false;
 
 		function getCaptcha(captchaDivId) {
+			captchaLoaded = true;
 			$("#" + captchaDivId).attr("src", '/includes/captcha.php?x=' + Math.random());
-			$("#" + captchaDivId).load(function () {
-				$.blockUI();
-			});
+		}
+
+		// Show the captcha block. The image is fetched only once, so a repeated
+		// "captcha required" response does not replace the image the user is reading.
+		function showCaptcha() {
+			captchaflag = true;
+			$('#captcha').show();
+			$("#challengeResponse").addClass("isRequired");
+			if (!captchaLoaded) {
+				getCaptcha('capChaw');
+			}
 		}
 
 		function triggerShake() {
@@ -378,37 +389,58 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 		}
 
 		function validateNow() {
-			flag = deforayValidator.init({
+			if (loginInProgress) {
+				return false;
+			}
+
+			const flag = deforayValidator.init({
 				formId: 'loginForm'
 			});
 
-			if (flag) {
-				challenge_field = document.getElementById("challengeResponse").value;
+			if (!flag) {
+				return false;
+			}
+
+			loginInProgress = true;
+
+			// WAIT for the server to tell us whether a captcha is needed
+			// before deciding whether to submit the form.
+			checkLoginAttempts().always(function () {
+				const challengeField = $.trim($("#challengeResponse").val());
+
 				if (captchaflag === true) {
-					if (challenge_field !== "") {
-						$.post('/login/check-captcha.php', {
-							challenge_field: challenge_field,
-							format: "html"
-						},
-							function (data) {
-								if (data == 'fail') {
-									alert("<?= _translate("Text you entered from the image is incorrect. Please try again", true); ?>");
-									getCaptcha('capChaw');
-									document.getElementById("challengeResponse").value = "";
-									return false;
-								} else {
-									$.blockUI();
-									document.getElementById('loginForm').submit();
-								}
-							});
-					} else {
+					if (challengeField === "") {
+						loginInProgress = false;
 						alert("<?= _translate("Please enter the text from the image to proceed.", true); ?>");
-						return false;
+						$("#challengeResponse").focus();
+						return;
 					}
+
+					$.post('/login/check-captcha.php', {
+						challenge_field: challengeField,
+						format: "html"
+					})
+						.done(function (data) {
+							if (data == 'fail') {
+								loginInProgress = false;
+								alert("<?= _translate("Text you entered from the image is incorrect. Please try again", true); ?>");
+								getCaptcha('capChaw');
+								$("#challengeResponse").val("");
+							} else {
+								$.blockUI();
+								document.getElementById('loginForm').submit();
+							}
+						})
+						.fail(function () {
+							loginInProgress = false;
+						});
 				} else {
+					$.blockUI();
 					document.getElementById('loginForm').submit();
 				}
-			}
+			});
+
+			return false;
 		}
 
 		$(document).ready(function () {
@@ -434,6 +466,11 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 			} ?>
 
 			checkLoginAttempts();
+				// Check as soon as the user finishes typing the login id, so the captcha
+				// shows up BEFORE they press Login.
+				$("#username").on('blur change', function () {
+					checkLoginAttempts();
+				});
 			if (hasInitialAlert) {
 				triggerShake();
 			}
@@ -442,48 +479,41 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 
 		function checkLoginAttempts() {
-			captchaflag = false;
-			//$('#captcha').hide();
-			$("#challengeResponse").removeClass("isRequired");
-
-			if ($.trim($("#username").val()) != '') {
-				$.post("/login/check-login-attempts.php", {
-					loginId: $("#username").val(),
-					format: "html"
-				})
-					.done(function (data) {
-						// jQuery auto-parses JSON when the response header is JSON,
-						// so support both string and object responses.
-						let response = data;
-						if (typeof data === "string") {
-							try {
-								response = JSON.parse(data);
-							} catch (e) {
-								console.error("Invalid JSON response:", data);
-								return;
-							}
-						}
-
-						if (response.captchaRequired) {
-							captchaflag = true;
-							$('#captcha').show();
-							getCaptcha('capChaw');
-							$("#challengeResponse").addClass("isRequired");
-						} else {
-							//$('#captcha').hide(); // Hide CAPTCHA if not required
-							$("#challengeResponse").removeClass("isRequired");
-						}
-
-						// Handle any error message in the response
-						if (response.error) {
-							alert(response.error); // Show an error message if any
-						}
-					})
-					.fail(function (jqXHR, textStatus, errorThrown) {
-						// Handle AJAX errors
-						console.error("Error details:", errorThrown);
-					});
+			const loginId = $.trim($("#username").val());
+			if (loginId === '') {
+				return $.Deferred().resolve().promise();
 			}
+
+			// Returns the jqXHR so callers can wait for the result (.always / .done)
+			return $.post("/login/check-login-attempts.php", {
+				loginId: loginId,
+				format: "html"
+			})
+				.done(function (data) {
+					let response = data;
+					if (typeof data === "string") {
+						try {
+							response = JSON.parse(data);
+						} catch (e) {
+							console.error("Invalid JSON response:", data);
+							return;
+						}
+					}
+
+					if (response.captchaRequired) {
+						showCaptcha();
+					} else {
+						captchaflag = false;
+						$("#challengeResponse").removeClass("isRequired");
+					}
+
+					if (response.error) {
+						alert(response.error);
+					}
+				})
+				.fail(function (jqXHR, textStatus, errorThrown) {
+					console.error("Error details:", errorThrown);
+				});
 		}
 	</script>
 </body>
