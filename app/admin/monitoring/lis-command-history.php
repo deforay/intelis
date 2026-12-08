@@ -15,7 +15,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 if (!$general->isSTSInstance()) {
-    echo '<div class="content-wrapper"><section class="content"><div class="alert alert-warning">'
+    echo '<div class="content-wrapper"><section class="content-header"><div class="alert alert-warning">'
        . _translate('Lab Command History is only available on STS instances.')
        . '</div></section></div>';
     require_once APPLICATION_PATH . '/footer.php';

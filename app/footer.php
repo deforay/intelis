@@ -36,40 +36,6 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 				&nbsp;&nbsp;<?= "v" . VERSION; ?><?php if ($commitShaShort): ?> <span class="text-muted" style="font-weight:normal;">(<?= htmlspecialchars($commitShaShort, ENT_QUOTES, 'UTF-8'); ?>)</span><?php endif; ?>
 			</small>
 			<?php
-			// Flag a half-applied upgrade next to the version it disagrees with. A
-			// migration that stops on an error leaves sc_version behind the code and
-			// says so only in the migration log, which nobody reads until something
-			// breaks. Logged-in users only, so it never shows on the login screen.
-			$schemaMismatch = isset($_SESSION['userName']) ? $general->getSchemaVersionMismatch() : null;
-			if (!empty($schemaMismatch)) {
-				$mismatchNote = $schemaMismatch['pending']
-					? _translate("database not fully migrated")
-					: _translate("code older than database");
-			?>
-				<small class="pull-right" style="color:#b94a48;font-weight:bold;"
-					title="<?= _translate("App version"); ?>: <?= htmlspecialchars($schemaMismatch['appVersion'], ENT_QUOTES, 'UTF-8'); ?> &middot; <?= _translate("DB version"); ?>: <?= htmlspecialchars($schemaMismatch['dbVersion'], ENT_QUOTES, 'UTF-8'); ?>">
-					&#9888; <?= _translate("DB ver."); ?> <?= htmlspecialchars($schemaMismatch['dbVersion'], ENT_QUOTES, 'UTF-8'); ?> (<?= htmlspecialchars($mismatchNote, ENT_QUOTES, 'UTF-8'); ?>)&nbsp;&nbsp;
-				</small>
-			<?php } ?>
-			<?php
-			// A stopped scheduler stops sync, sample codes, backups and the health
-			// checks, and the health check cannot report it because it is one of the
-			// stopped tasks. So the page itself looks, for admins only. On a machine
-			// that never runs the scheduler (a developer's) this would be noise.
-			$schedulerStale = (APPLICATION_ENV === 'production' && (int) ($_SESSION['roleId'] ?? 0) === 1)
-				? \App\Utilities\SchedulerHeartbeat::staleMinutes(VAR_PATH)
-				: null;
-			if ($schedulerStale !== null) {
-				$schedulerNote = $schedulerStale === -1
-					? _translate("Scheduled tasks have never run on this server")
-					: sprintf(_translate("Scheduled tasks stopped %d minutes ago"), $schedulerStale);
-			?>
-				<small class="pull-right" style="color:#b94a48;font-weight:bold;"
-					title="<?= htmlspecialchars(_translate("Sync, sample codes, backups and health checks wait until they run again. Ask your system administrator to run: sudo intelis doctor"), ENT_QUOTES, 'UTF-8'); ?>">
-					&#9888; <?= htmlspecialchars($schedulerNote, ENT_QUOTES, 'UTF-8'); ?>&nbsp;&nbsp;
-				</small>
-			<?php } ?>
-			<?php
 
 			if (!empty($remoteURL) && isset($_SESSION['userName']) && $general->isLISInstance()) { ?>
 
@@ -83,10 +49,10 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 			}
 			?>
 			<br>
-			<span class="syncHistoryDiv" style="float:right;font-size:x-small;" class="pull-right">
+			<span class="syncHistoryDiv pull-right" style="font-size:x-small;">
 				<span class="text-muted"><?= $general->getInstanceName() ?></span>
 				<span class="text-muted" style="<?= $syncHistoryDisplay ?>">
-					| <?= _translate("Last synced at") . ' ' . $syncLatestTime; ?>
+					| <?= _translate("Last synced at"); ?> <span class="lastSyncDateTime"><?= htmlspecialchars((string) $syncLatestTime, ENT_QUOTES, 'UTF-8'); ?></span>
 				</span>
 
 			</span>
@@ -103,7 +69,7 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 <?php require_once WEB_ROOT . '/assets/js/main.js.php'; ?>
 <?php require_once WEB_ROOT . '/assets/js/dates.js.php'; ?>
 <?php require_once APPLICATION_PATH . '/_spotlight.php'; ?>
-<?php require_once APPLICATION_PATH . '/includes/_no-lab-notice.php'; ?>
+<?php require_once APPLICATION_PATH . '/includes/_page-notices.php'; ?>
 
 <?php // Background exports keep their progress tray, and still download, on whatever page the user moves to. ?>
 <?php if (!empty($_SESSION['userId'])) { ?>

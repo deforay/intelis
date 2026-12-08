@@ -67,10 +67,15 @@ final class SessionMessageEscapingTest extends TestCase
         self::assertSame([], $escaped, 'Store alertMsg as plain _translate() text.');
     }
 
-    public function testTrainingModeTextIsEscaped(): void
+    /** The page notices print it as JSON; nothing prints it as HTML. */
+    public function testTrainingModeTextIsNeverPrintedRaw(): void
     {
-        $header = (string) file_get_contents(self::appPath() . '/header.php');
-        self::assertDoesNotMatchRegularExpression('/<\?=\s*\$arr\[\'training_mode_text\'\]\s*;?\s*\?>/', $header);
-        self::assertStringContainsString("htmlspecialchars((string) (\$arr['training_mode_text']", $header);
+        $raw = [];
+        foreach (self::sources() as $path => $source) {
+            if (preg_match('/<\?=\s*\$arr\[\'training_mode_text\'\]\s*;?\s*\?>/', $source)) {
+                $raw[] = $path;
+            }
+        }
+        self::assertSame([], $raw);
     }
 }

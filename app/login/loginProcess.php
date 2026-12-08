@@ -184,7 +184,6 @@ try {
 
         if (!empty($_SESSION['forcePasswordReset']) && $_SESSION['forcePasswordReset'] == 1) {
             $redirect = "/users/edit-profile.php";
-            $_SESSION['alertMsg'] = _translate("Please change your password to proceed.");
         } elseif (isset($_SESSION['requestedURI'])) {
             if (_isAllowed($_SESSION['requestedURI'])) {
                 $redirect = $_SESSION['requestedURI'];

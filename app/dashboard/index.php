@@ -93,6 +93,20 @@ $userModules = $_SESSION['modules'] ?? [];
 	@keyframes dashboard-lazy-spin {
 		to { transform: rotate(360deg); }
 	}
+
+	/* Labs below their monthly target: the page-notice colours, readable text. */
+	.target-alert {
+		background: #fdecea;
+		border: 1px solid #f3c1bd;
+		border-left: 4px solid #d9534f;
+		color: #6e1c19;
+	}
+
+	.target-alert a {
+		color: #a12622;
+		font-weight: 600;
+		text-decoration: underline;
+	}
 </style>
 
 <!-- Content Wrapper. Contains page content -->
@@ -1294,9 +1308,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + dataObj.labsBelowTarget + ' <?= _translate("EID testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/eid/management/eidTestingTargetReport.php" target="_blank"> <?= _translate("more"); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("EID testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/eid/management/eidTestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contEid").html(div);
 				}
@@ -1323,9 +1337,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + dataObj.labsBelowTarget + ' <?= _translate("VL testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/vl/program-management/vlTestingTargetReport.php" target="_blank"> <?= _translate("more"); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/vl/program-management/vlTestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#cont").html(div);
 				}
@@ -1352,9 +1366,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + dataObj.labsBelowTarget + ' <?= _translate("VL testing lab(s) did not meet suppression targets", true); ?>. </span><a href="/vl/program-management/vlSuppressedTargetReport.php" target="_blank"> <?= _translate("more"); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet suppression targets", true); ?>. </span><a href="/vl/program-management/vlSuppressedTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contVlSuppression").html(div);
 				}
@@ -1381,9 +1395,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span >' + dataObj.labsBelowTarget + ' <?= _translate("Covid-19 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/covid-19/management/covid19TestingTargetReport.php" target="_blank"> <?= _translate("more"); ?> </a>\
+							<span >' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("Covid-19 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/covid-19/management/covid19TestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contCovid").html(div);
 				}
@@ -1410,9 +1424,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 				<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-				<span >' + dataObj.labsBelowTarget + ' <?= _translate("Hepatitis testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/hepatitis/management/hepatitis-testing-target-report.php" target="_blank"> <?= _translate("more"); ?> </a>\
+				<span >' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("Hepatitis testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/hepatitis/management/hepatitis-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 				</div>';
 					$("#contHepatitis").html(div);
 				}
@@ -1439,9 +1453,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + dataObj.labsBelowTarget + ' <?= _translate("TB testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/tb/management/tb-testing-target-report.php" target="_blank"> <?= _translate("more"); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("TB testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/tb/management/tb-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contTb").html(div);
 				}
@@ -1468,9 +1482,9 @@ $userModules = $_SESSION['modules'] ?? [];
 			success: function(data) {
 				var dataObj = JSON.parse(data);
 				if (dataObj.labsBelowTarget > 0) {
-					var div = '<div class="alert alert-danger alert-dismissible" role="alert" style="background-color: #ff909f !important">\
+					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 				<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-				<span >' + dataObj.labsBelowTarget + ' <?= _translate("CD4 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/cd4/management/cd4-testing-target-report.php" target="_blank"> <?= _translate("more"); ?> </a>\
+				<span >' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("CD4 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/cd4/management/cd4-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 				</div>';
 					$("#contCd4").html(div);
 				}
