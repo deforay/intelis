@@ -73,7 +73,7 @@ if ($landingPage !== '' && !isset($landingPages[$landingPage])) {
 }
 
 $accessChoices = $general->isSTSInstance()
-    ? [AccessTypeUtility::TESTING_LAB, AccessTypeUtility::COLLECTION_SITE]
+    ? [AccessTypeUtility::COLLECTION_SITE, AccessTypeUtility::TESTING_LAB]
     : [];
 ?>
 <style>
