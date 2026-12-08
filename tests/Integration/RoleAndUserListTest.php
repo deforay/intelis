@@ -163,6 +163,24 @@ final class RoleAndUserListTest extends TestCase
         self::assertStringContainsString('data-group="status"', $markup);
     }
 
+    /**
+     * Both list pages pass the check above to the filter, not the plain STS
+     * flag: the Access column still follows that flag, the filter does not.
+     * Rendering a whole page needs the framework, so this reads their source.
+     */
+    public function testBothListPagesShowTheFilterOnlyWithCloudLisRoles(): void
+    {
+        foreach (['roles/roles.php', 'users/users.php'] as $page) {
+            $source = (string) file_get_contents(ROOT_PATH . '/app/' . $page);
+            self::assertStringContainsString(
+                '$showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);',
+                $source,
+                $page
+            );
+            self::assertStringContainsString("filterChipsMarkup('listChips', \$showAccessFilter)", $source, $page);
+        }
+    }
+
     #[RunInSeparateProcess]
     public function testRolesListPutsInactiveRolesLastAndHidesTheApiRole(): void
     {
