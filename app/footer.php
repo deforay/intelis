@@ -51,6 +51,15 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 			<br>
 			<span class="syncHistoryDiv pull-right" style="font-size:x-small;">
 				<span class="text-muted"><?= $general->getInstanceName() ?></span>
+				<?php
+				// On an STS, say whether this user works in the Cloud LIS or the STS,
+				// so a screenshot of the footer shows it when troubleshooting.
+				$footerAccess = $general->isSTSInstance()
+					? \App\Utilities\AccessTypeUtility::accessName($_SESSION['accessType'] ?? null)
+					: '';
+				if ($footerAccess !== '') { ?>
+					<span class="text-muted">| <?= htmlspecialchars($footerAccess, ENT_QUOTES, 'UTF-8'); ?></span>
+				<?php } ?>
 				<span class="text-muted" style="<?= $syncHistoryDisplay ?>">
 					| <?= _translate("Last synced at"); ?> <span class="lastSyncDateTime"><?= htmlspecialchars((string) $syncLatestTime, ENT_QUOTES, 'UTF-8'); ?></span>
 				</span>
