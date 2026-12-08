@@ -4867,7 +4867,6 @@ return [
     ],
     '/vl/requests/export-vl-requests.php' => [
         '/vl/requests/vl-requests.php',
-        '/vl/results/vl-failed-results.php',
     ],
     '/vl/requests/forms/add-burkina-faso.php' => [
         '/vl/requests/addVlRequest.php',

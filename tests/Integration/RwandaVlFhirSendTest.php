@@ -192,4 +192,19 @@ final class RwandaVlFhirSendTest extends TestCase
             $this->assertSame('sent', self::sentState($db, $code), "$code is sent");
         }
     }
+
+    #[RunInSeparateProcess]
+    public function testAStatusFourSampleIsSentWithoutTheRejectedFlag(): void
+    {
+        $db = $this->boot();
+        $id = self::request($db, 'S4', null);
+        $db->where('vl_sample_id', $id);
+        $db->update('form_vl', ['is_sample_rejected' => 'no', 'result_status' => 4]);
+
+        $this->runSend();
+
+        $this->assertSame('sent', self::sentState($db, 'S4'), 'status 4 alone marks the sample rejected');
+        $this->assertCount(1, $this->posted);
+        $this->assertStringContainsString('EXT-S4', $this->posted[0]);
+    }
 }
