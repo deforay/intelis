@@ -38372,3 +38372,9 @@ msgstr "Tous les échantillons"
 
 msgid "A Sample ID is looked up at any date."
 msgstr "Un ID d'échantillon est recherché à toutes les dates."
+
+msgid "No testing lab is assigned to you"
+msgstr "Aucun laboratoire d'analyse ne vous est affecté"
+
+msgid "You can't see or save samples until an administrator assigns you to a lab."
+msgstr "Vous ne pouvez ni voir ni enregistrer d'échantillons tant qu'un administrateur ne vous a pas affecté à un laboratoire."
