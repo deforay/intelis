@@ -206,7 +206,7 @@ try {
      foreach ($rResult as $aRow) {
           $row = [];
           $print = '<a href="'.$sampleAccess->url('/covid-19/results/covid-19-update-result.php',(int) $aRow['covid19_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-          if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/covid-19/requests/edit-locked-covid19-samples")) {
+          if (!SampleAccessService::mayEditIfLocked('covid19', $aRow)) {
                $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title=' . _translate("Locked") . ' disabled><em class="fa-solid fa-lock"></em> ' . _translate("Locked") . '</a>';
           }
 

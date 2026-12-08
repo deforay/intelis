@@ -203,7 +203,7 @@ $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "i
 foreach ($rResult as $aRow) {
     $row = [];
     $print = '<a href="'.$sampleAccess->url('/tb/results/tb-update-result.php',(int) $aRow['tb_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-    if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/tb/requests/edit-locked-tb-samples")) {
+    if (!SampleAccessService::mayEditIfLocked('tb', $aRow)) {
         $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em> ' . _translate("Locked") . '</a>';
     }
 
