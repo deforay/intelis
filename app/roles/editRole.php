@@ -1,7 +1,5 @@
 <?php
 
-use App\Utilities\AccessTypeUtility;
-use App\Utilities\RoleNameRule;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\SystemService;
@@ -95,134 +93,19 @@ if ($priInfo) {
 	<!-- Main content -->
 	<section class="content">
 		<div class="box box-default">
-			<div class="box-header with-border">
-				<div class="pull-right" style="font-size:15px;"><span class="mandatory">*</span>
-					<?php echo _translate("indicates required fields"); ?> &nbsp;
-				</div>
-			</div>
-			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-horizontal" method='post' name='roleEditForm' id='roleEditForm' autocomplete="off"
+				<form method='post' name='roleEditForm' id='roleEditForm' autocomplete="off"
 					action="editRolesHelper.php">
 					<div class="box-body">
-						<div class="row">
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="roleName" class="col-lg-4 control-label">
-										<?php echo _translate("Role Name"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName"
-											maxlength="<?= RoleNameRule::MAX_LENGTH; ?>"
-											placeholder="<?php echo _translate('Role Name'); ?>"
-											title="<?php echo _translate('Please enter a name for this role'); ?>"
-											value="<?= _escapeRequestValue($roleInfo['role_name']); ?>"
-											onblur="checkNameValidation('roles','role_name',this,'<?= _jsStringEscape("role_id##" . $roleInfo['role_id']); ?>','<?= _jsTranslate("This role name that you entered already exists.Try another role name"); ?>',null)"
-											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
-										<input type="hidden" name="roleId" id="roleId"
-											value="<?php echo base64_encode((string) $roleInfo['role_id']); ?>" />
-										<p class="help-block"><?= htmlspecialchars(RoleNameRule::hint()); ?></p>
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="email" class="col-lg-4 control-label">
-										<?php echo _translate("Role Code"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleCode" data-clean="single-line" name="roleCode"
-											placeholder="<?php echo _translate('Role Code'); ?>"
-											title="<?php echo _translate('Please enter role code'); ?>"
-											value="<?= _escapeRequestValue($roleInfo['role_code']); ?>"
-											onblur="checkNameValidation('roles','role_code',this,'<?= _jsStringEscape("role_id##" . $roleInfo['role_id']); ?>','<?= _jsTranslate("This role code that you entered already exists.Try another role code"); ?>',null)"
-											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?> />
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="landingPage" class="col-lg-4 control-label">
-										<?php echo _translate("Landing Page"); ?>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control " name='landingPage' id='landingPage'
-											title="<?php echo _translate('Please select landing page'); ?>"
-											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?>>
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="/dashboard/index.php" <?php echo ($roleInfo['landing_page'] == '/dashboard/index.php') ? "selected='selected'" : "" ?>><?php echo _translate("Dashboard"); ?>
-											</option>
-											<option value="/vl/requests/addVlRequest.php" <?php echo ($roleInfo['landing_page'] == '/vl/requests/addVlRequest.php') ? "selected='selected'" : "" ?>>
-												<?php echo _translate("Add New VL Request"); ?>
-											</option>
-											<option value="/import-result/import-file.php?t=vl" <?php echo ($roleInfo['landing_page'] == 'import-result/import-file.php?t=vl') ? "selected='selected'" : "" ?>>
-												<?php echo _translate("Import VL Result"); ?>
-											</option>
-										</select>
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="status" class="col-lg-4 control-label">
-										<?php echo _translate("Status"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control isRequired" name='status' id='status'
-											title="<?php echo _translate('Please select the status'); ?>"
-											<?= ($isSuperAdmin) ? 'readonly="readonly"' : ''; ?>>
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="active" <?php echo ($roleInfo['status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
-											</option>
-											<option value="inactive" <?php echo ($roleInfo['status'] == 'inactive') ? "selected='selected'" : "" ?>><?php echo _translate("Inactive"); ?>
-											</option>
-										</select>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-6">
-								<?php if ($general->isSTSInstance()): ?>
-								<div class="form-group">
-									<label for="accessType" class="col-lg-4 control-label">
-										<?php echo _translate("Access Type"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control isRequired" name='accessType' id='accessType'
-											title="<?php echo _translate('Please select access type'); ?>">
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="testing-lab" <?php echo ($roleInfo['access_type'] == 'testing-lab') ? "selected='selected'" : "" ?>><?php echo _translate("Testing Lab (Cloud LIS access)"); ?></option>
-											<option value="collection-site" <?php echo ($roleInfo['access_type'] == 'collection-site') ? "selected='selected'" : "" ?>><?php echo _translate("Collection Site (STS access)"); ?></option>
-										</select>
-										<p class="help-block" style="margin-bottom: 4px;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB)); ?></p>
-										<p class="help-block" style="margin-top: 0;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE)); ?></p>
-									</div>
-								</div>
-								<?php else: ?>
-								<input type="hidden" name="accessType" id="accessType" value="testing-lab">
-								<?php endif; ?>
-							</div>
-						</div>
-						<fieldset>
-							<hr style="margin: 18px 0 14px;">
-							<h4 style="font-weight: bold; margin: 0 0 6px;"><?php echo _translate("Privileges"); ?></h4>
-							<p class="text-muted" style="margin: 0 0 14px;">
-								<?php echo _translate('Unless you choose the access privilege, the people belonging to this role will not be able to access other privileges like add, edit etc.'); ?>.
-							</p>
+						<?php require APPLICATION_PATH . '/roles/_role-details.php'; ?>
+						<div class="role-section">
+							<h4 class="role-section-title"><?php echo _translate("Privileges"); ?></h4>
+							<p class="role-section-lead"><?php echo _translate("Tick what people in this role can do. Ticking a privilege also ticks the privileges it needs, such as its list page."); ?></p>
 							<div class="bs bs-tabs">
 								<?php require APPLICATION_PATH . '/roles/_privilege-matrix.php'; ?>
-
 							</div>
+						</div>
 
 					</div>
 					<!-- /.box-body -->
@@ -251,6 +134,9 @@ if ($priInfo) {
 		flag = deforayValidator.init({
 			formId: 'roleEditForm'
 		});
+		if (flag && typeof window.roleAccessTypeChosen === 'function') {
+			flag = window.roleAccessTypeChosen();
+		}
 
 		if (flag) {
 			$.blockUI();

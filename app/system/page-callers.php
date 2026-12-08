@@ -1298,7 +1298,7 @@ return [
     '/covid-19/requests/covid-19-add-request.php' => [
         '/covid-19/requests/covid-19-dhis2.php',
         '/covid-19/requests/covid-19-requests.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/covid-19/requests/covid-19-bulk-import-request-helper.php' => [
         '/covid-19/requests/covid-19-bulk-import-request.php',
@@ -1334,7 +1334,7 @@ return [
         '/covid-19/requests/forms/edit-southsudan.php',
         '/covid-19/requests/forms/quick-add-southsudan.php',
         '/covid-19/results/forms/update-png-result.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/covid-19/requests/export-covid19-requests.php' => [
         '/covid-19/requests/covid-19-requests.php',
@@ -1620,8 +1620,7 @@ return [
         '/includes/_page-notices.php',
         '/login/login.php',
         '/login/loginProcess.php',
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/_role-details.php',
         '/tb/results/tb-manual-results.php',
         '/users/change-password.php',
         '/users/edit-profile.php',
@@ -1820,7 +1819,7 @@ return [
     '/eid/requests/eid-add-request.php' => [
         '/eid/requests/eid-add-request-helper.php',
         '/eid/requests/eid-requests.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/eid/requests/eid-bulk-import-request-helper.php' => [
         '/eid/requests/eid-bulk-import-request.php',
@@ -1856,7 +1855,7 @@ return [
         '/eid/requests/forms/edit-sierraleone.php',
         '/eid/requests/forms/edit-southsudan.php',
         '/eid/results/forms/update-drc-result.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/eid/requests/export-eid-requests.php' => [
         '/eid/requests/eid-requests.php',
@@ -3257,7 +3256,7 @@ return [
     '/hepatitis/requests/hepatitis-add-request.php' => [
         '/hepatitis/requests/hepatitis-dhis2.php',
         '/hepatitis/requests/hepatitis-requests.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/hepatitis/requests/hepatitis-edit-request.php' => [
         '/hepatitis/requests/get-request-list.php',
@@ -3269,7 +3268,7 @@ return [
         '/admin/monitoring/get-sync-status-details.php',
         '/hepatitis/requests/forms/add-rwanda.php',
         '/hepatitis/requests/forms/edit-rwanda.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
     ],
     '/hepatitis/requests/insert-sample.php' => [
         '/hepatitis/requests/hepatitis-add-request.php',
@@ -3347,7 +3346,7 @@ return [
     ],
     '/import-result/import-file.php' => [
         '/import-result/import-file-helper.php',
-        '/roles/editRole.php',
+        '/roles/_role-details.php',
     ],
     '/import-result/import-stats-covid-19.php' => [
         '/import-result/importedStatistics.php',
@@ -3966,6 +3965,10 @@ return [
         '/roles/addRole.php',
         '/roles/editRole.php',
     ],
+    '/roles/_role-details.php' => [
+        '/roles/addRole.php',
+        '/roles/editRole.php',
+    ],
     '/roles/addRole.php' => [
         '/roles/addRolesHelper.php',
         '/roles/roles.php',
@@ -4400,6 +4403,7 @@ return [
         '/tb/results/tb-update-result.php',
     ],
     '/tb/requests/tb-add-request.php' => [
+        '/roles/_role-details.php',
         '/tb/requests/tb-requests.php',
     ],
     '/tb/requests/tb-edit-request.php' => [
@@ -4410,7 +4414,7 @@ return [
     ],
     '/tb/requests/tb-requests.php' => [
         '/admin/monitoring/get-sync-status-details.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
         '/tb/requests/forms/add-burkina-faso.php',
         '/tb/requests/forms/add-rwanda.php',
         '/tb/requests/forms/add-sierraleone.php',
@@ -4844,8 +4848,7 @@ return [
         '/vl/requests/facilitiesModal.php',
     ],
     '/vl/requests/addVlRequest.php' => [
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/_role-details.php',
         '/vl/requests/addVlRequestHelper.php',
         '/vl/requests/vl-requests.php',
     ],
@@ -4974,7 +4977,7 @@ return [
     ],
     '/vl/requests/vl-requests.php' => [
         '/admin/monitoring/get-sync-status-details.php',
-        '/roles/addRole.php',
+        '/roles/_role-details.php',
         '/vl/program-management/getRejectionResult.php',
         '/vl/requests/addVlRequestHelper.php',
         '/vl/requests/editVlRequestHelper.php',

@@ -642,9 +642,9 @@ $privilegeTexts = [
                                         $showMode = (string) ($privilege['show_mode'] ?? 'always');
                                         ?>
                                         <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-page="<?= htmlspecialchars((string) $privilege['privilege_name'], ENT_QUOTES); ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
-                                            <?php foreach (array_slice($privilege['guides'], 0, 2) as $level => $carriesOn) { ?>
-                                                <?php if ($carriesOn) { ?><span class="priv-guide l<?= (int) $level; ?>"></span><?php } ?>
-                                            <?php } ?>
+                                            <?php foreach (array_slice($privilege['guides'], 0, 2) as $level => $carriesOn) {
+                                                echo $carriesOn ? '<span class="priv-guide l' . (int) $level . '"></span>' : '';
+                                            } ?>
                                             <span class="priv-guide elbow l<?= min(2, (int) $privilege['depth']); ?><?= $privilege['is_last'] ? ' last' : ''; ?>"></span>
                                             <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $isSuperAdmin ? 'allow' : 'deny'; ?>">
                                             <label>
@@ -914,8 +914,8 @@ $privilegeTexts = [
 
             var summary = document.getElementById('privSummary');
             if (summary) {
-                var line = format(texts.granted, grantedTotal, availableTotal);
-                if (compareSet) {
+                var line = availableTotal ? format(texts.granted, grantedTotal, availableTotal) : '';
+                if (compareSet && availableTotal) {
                     line += ' · ' + format(texts.comparedWith, compareName) + ': +' + plusTotal + ' / −' + minusTotal;
                 }
                 summary.textContent = line;

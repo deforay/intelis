@@ -1,8 +1,6 @@
 <?php
 
-use App\Utilities\AccessTypeUtility;
 use App\Utilities\RoleCodeRule;
-use App\Utilities\RoleNameRule;
 use App\Services\CommonService;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
@@ -76,155 +74,18 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 	<!-- Main content -->
 	<section class="content">
 		<div class="box box-default">
-			<div class="box-header with-border">
-				<div class="pull-right" style="font-size:15px;"><span class="mandatory">*</span>
-					<?php echo _translate("indicates required fields"); ?> &nbsp;
-				</div>
-			</div>
-			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-horizontal" method='post' name='roleAddForm' id='roleAddForm' autocomplete="off" action="addRolesHelper.php">
+				<form method='post' name='roleAddForm' id='roleAddForm' autocomplete="off" action="addRolesHelper.php">
 					<div class="box-body">
-						<div class="row">
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="roleName" class="col-lg-4 control-label">
-										<?php echo _translate("Role Name"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName" maxlength="<?= RoleNameRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Name'); ?>" title="<?php echo _translate('Please enter a name for this role'); ?>" onblur='checkNameValidation("roles","role_name",this,null,"<?= _jsTranslate("This role name that you entered already exists.Try another role name"); ?>",null)' />
-										<p class="help-block"><?= htmlspecialchars(RoleNameRule::hint()); ?></p>
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="roleCode" class="col-lg-4 control-label">
-										<?php echo _translate("Role Code"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleCode" data-clean="single-line" name="roleCode" maxlength="<?= RoleCodeRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Code'); ?>" title="<?php echo _translate('Please enter role code'); ?>" autocomplete="off" />
-										<p class="help-block"><?= htmlspecialchars(_translate('Filled in from the role name. You can change it. Use letters, numbers and hyphens.')); ?></p>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="landingPage" class="col-lg-4 control-label">
-										<?php echo _translate("Landing Page"); ?>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control " name='landingPage' id='landingPage' title="<?php echo _translate('Please select landing page'); ?>">
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="/dashboard/index.php">
-												<?php echo _translate("Dashboard"); ?>
-											</option>
-											<?php if ($activeModules !== [] && in_array('vl', $activeModules)) { ?>
-												<option value="/vl/requests/addVlRequest.php">
-													<?php echo _translate("Add New VL Request"); ?>
-												</option>
-												<option value="/vl/requests/vl-requests.php">
-													<?php echo _translate("VL View Test Requests"); ?>
-												</option>
-											<?php }
-											if ($activeModules !== [] && in_array('eid', $activeModules)) { ?>
-												<option value="/eid/requests/eid-add-request.php">
-													<?php echo _translate("Add New EID Request"); ?>
-												</option>
-												<option value="/eid/requests/eid-requests.php">
-													<?php echo _translate("EID View Test Requests"); ?>
-												</option>
-											<?php }
-											if ($activeModules !== [] && in_array('covid19', $activeModules)) { ?>
-												<option value="/covid-19/requests/covid-19-add-request.php">
-													<?php echo _translate("Add New Covid-19 Request"); ?>
-												</option>
-												<option value="/covid-19/requests/covid-19-requests.php">
-													<?php echo _translate("Covid-19 View Test Requests"); ?>
-												</option>
-											<?php }
-											if ($activeModules !== [] && in_array('hepatitis', $activeModules)) { ?>
-												<option value="/hepatitis/requests/hepatitis-add-request.php">
-													<?php echo _translate("Add New Hepatitis Request"); ?>
-												</option>
-												<option value='/hepatitis/requests/hepatitis-requests.php'>
-													<?php echo _translate("Hepatitis View Test Requests"); ?>
-												</option>
-											<?php }
-											if ($activeModules !== [] && in_array('tb', $activeModules)) { ?>
-												<option value=><?php echo _translate("Add New TB Request"); ?></option>
-												<option value='/tb/requests/tb-requests.php'>
-													<?php echo _translate("TB View Test Requests"); ?>
-												</option>
-											<?php } ?>
-										</select>
-									</div>
-								</div>
-							</div>
-							<div class="col-md-6">
-								<div class="form-group">
-									<label for="status" class="col-lg-4 control-label">
-										<?php echo _translate("Status"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control isRequired" name='status' id='status' title="<?php echo _translate('Please select the status'); ?>">
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="active">
-												<?php echo _translate("Active"); ?>
-											</option>
-											<option value="inactive">
-												<?php echo _translate("Inactive"); ?>
-											</option>
-										</select>
-									</div>
-								</div>
-							</div>
-						</div>
-						<div class="row">
-							<div class="col-md-6">
-								<?php if ($general->isSTSInstance()): ?>
-								<div class="form-group">
-									<label for="accessType" class="col-lg-4 control-label">
-										<?php echo _translate("Access Type"); ?> <span class="mandatory">*</span>
-									</label>
-									<div class="col-lg-8">
-										<select class="form-control isRequired" name='accessType' id='accessType' title="<?php echo _translate('Please select access type'); ?>">
-											<option value="">
-												<?php echo _translate("-- Select --"); ?>
-											</option>
-											<option value="testing-lab">
-												<?php echo _translate("Testing Lab (Cloud LIS access)"); ?>
-											</option>
-											<option value="collection-site">
-												<?php echo _translate("Collection Site (STS access)"); ?>
-											</option>
-										</select>
-										<p class="help-block" style="margin-bottom: 4px;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB)); ?></p>
-										<p class="help-block" style="margin-top: 0;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE)); ?></p>
-									</div>
-								</div>
-								<?php else: ?>
-								<input type="hidden" name="accessType" id="accessType" value="testing-lab">
-								<?php endif; ?>
-							</div>
-						</div>
-						<fieldset>
-							<hr style="margin: 18px 0 14px;">
-							<h4 style="font-weight: bold; margin: 0 0 6px;"><?php echo _translate("Privileges"); ?></h4>
-							<p class="text-muted" style="margin: 0 0 14px;">
-								<?php echo _translate('Unless you choose the access privilege, the people belonging to this role will not be able to access other privileges like add, edit etc.'); ?>.
-							</p>
+						<?php require APPLICATION_PATH . '/roles/_role-details.php'; ?>
+						<div class="role-section">
+							<h4 class="role-section-title"><?php echo _translate("Privileges"); ?></h4>
+							<p class="role-section-lead"><?php echo _translate("Tick what people in this role can do. Ticking a privilege also ticks the privileges it needs, such as its list page."); ?></p>
 							<div class="bs bs-tabs">
 								<?php require APPLICATION_PATH . '/roles/_privilege-matrix.php'; ?>
-
 							</div>
+						</div>
 					</div>
 					<!-- /.box-body -->
 					<div class="box-footer role-sticky-footer">
@@ -253,6 +114,9 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		flag = deforayValidator.init({
 			formId: 'roleAddForm'
 		});
+		if (flag && typeof window.roleAccessTypeChosen === 'function') {
+			flag = window.roleAccessTypeChosen();
+		}
 
 		if (flag) {
 			$.blockUI();
