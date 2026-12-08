@@ -28,9 +28,7 @@ final class ExportCountKeysTest extends TestCase
      * export runs whichever listing was opened last. Remove a key once its module
      * is fixed; testKnownSharedKeysAreStillShared fails until you do.
      */
-    private const KNOWN_SHARED = [
-        'covid19RequestSearchResultQuery',
-    ];
+    private const KNOWN_SHARED = [];
 
     /** @var array<string, string>|null app-relative path => source */
     private static ?array $sources = null;
@@ -189,23 +187,15 @@ final class ExportCountKeysTest extends TestCase
         }
     }
 
-    /** @return array<string, array{string}> */
-    public static function knownSharedKeys(): array
+    public function testKnownSharedKeysAreStillShared(): void
     {
-        $cases = [];
         foreach (self::KNOWN_SHARED as $key) {
-            $cases[$key] = [$key];
+            $this->assertGreaterThan(
+                1,
+                count(self::writersOf($key)),
+                "Only one file writes \$_SESSION['$key'] now: remove it from KNOWN_SHARED"
+            );
         }
-        return $cases;
-    }
-
-    #[DataProvider('knownSharedKeys')]
-    public function testKnownSharedKeysAreStillShared(string $key): void
-    {
-        $this->assertGreaterThan(
-            1,
-            count(self::writersOf($key)),
-            "Only one file writes \$_SESSION['$key'] now: remove it from KNOWN_SHARED"
-        );
+        $this->addToAssertionCount(1);
     }
 }
