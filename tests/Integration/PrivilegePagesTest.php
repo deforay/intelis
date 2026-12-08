@@ -17,7 +17,8 @@ use Tests\Support\TestRun;
  * A privilege left behind by a renamed page keeps its grants but opens
  * nothing, and the role editor shows it next to the right one under the same
  * name. A misspelt name in _isAllowed() is true for the superadmin only, so
- * the button or link it guards disappears for everyone else.
+ * the button or link it guards disappears for everyone else. A shared page
+ * whose owner is not a privilege opens for the superadmin only too.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -27,6 +28,13 @@ final class PrivilegePagesTest extends TestCase
 
     /** Checked in code to unlock locked samples. They are not pages. */
     private const LOCKED_SAMPLES_FLAG = '#^/[a-z0-9-]+/requests/edit-locked-[a-z0-9-]+-samples$#';
+
+    /**
+     * Checked by name, but no role holds them, by design.
+     * download.php has no privilege. It accepts a signed grant or the page that
+     * linked to it (DownloadTokenUtility, AclMiddleware::refererAccessAllowed).
+     */
+    private const NOT_PRIVILEGES = ['/download.php'];
 
     /** @var list<array<string, mixed>> */
     private array $privileges = [];
@@ -90,12 +98,12 @@ final class PrivilegePagesTest extends TestCase
 
         $unknown = [];
         foreach (self::isAllowedCalls() as [$where, $name]) {
-            if (isset($names[$name])) {
+            if (isset($names[$name]) || in_array($name, self::NOT_PRIVILEGES, true)) {
                 continue;
             }
             if (str_starts_with($name, '/')) {
-                // A page shared with a privilege (bin/setup/update-privileges.php) is a page that exists.
-                if (is_file(self::app() . strtok($name, '?'))) {
+                // A full name must be a privilege, or a page shared with one.
+                if (isset(self::sharedPages()[$name])) {
                     continue;
                 }
             } elseif (isset($baseNames[$name]) || self::someFileIsNamed($name)) {
@@ -105,6 +113,30 @@ final class PrivilegePagesTest extends TestCase
             $unknown[] = "$where: $name";
         }
         self::assertSame([], $unknown, 'No privilege or page has these names, so only the superadmin passes.');
+    }
+
+    public function testEverySharedPageExistsAndOpensForAPrivilege(): void
+    {
+        $names = array_flip(array_map(fn($p) => (string) $p['privilege_name'], $this->privileges));
+        $wrong = [];
+        foreach (self::sharedPages() as $page => $owners) {
+            if (!is_file(self::app() . strtok($page, '?'))) {
+                $wrong[] = "$page: no such page";
+            }
+            foreach ((array) $owners as $owner) {
+                if (!isset($names[$owner])) {
+                    $wrong[] = "$page: $owner is not a privilege";
+                }
+            }
+        }
+        self::assertSame([], $wrong, 'Fix these in sys/privileges/shared-pages.php.');
+    }
+
+    /** @return array<string, string|list<string>> page => the privilege, or privileges, that open it */
+    private static function sharedPages(): array
+    {
+        static $pages = null;
+        return $pages ??= (static fn() => require dirname(__DIR__, 2) . '/sys/privileges/shared-pages.php')();
     }
 
     /** @return list<array{0: string, 1: string}> "file:line" and the literal name, for every _isAllowed() call */
