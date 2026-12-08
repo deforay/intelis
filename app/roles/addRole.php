@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\AccessTypeUtility;
+use App\Utilities\RoleCodeRule;
 use App\Utilities\RoleNameRule;
 use App\Services\CommonService;
 use App\Services\SystemService;
@@ -23,6 +24,15 @@ $resourcesQuery = "SELECT module,
 			ORDER BY resources.display_name SEPARATOR '##' ) as 'module_resources'
 			FROM `resources` WHERE `module` IN ('" . implode("','", $activeModules) . "') GROUP BY `module` ORDER BY `module` ASC";
 $rInfo = $db->query($resourcesQuery);
+
+// The page fills in the Role Code from the name, and keeps it clear of these.
+$takenRoleCodes = array_values(array_unique(array_merge(
+	array_map(
+		static fn($code) => strtoupper(trim((string) $code)),
+		array_column($db->rawQuery("SELECT role_code FROM roles WHERE role_code IS NOT NULL"), 'role_code')
+	),
+	RoleCodeRule::RESERVED
+)));
 ?>
 <style>
 	.labelName {
@@ -147,11 +157,12 @@ $rInfo = $db->query($resourcesQuery);
 							</div>
 							<div class="col-md-6">
 								<div class="form-group">
-									<label for="email" class="col-lg-4 control-label">
+									<label for="roleCode" class="col-lg-4 control-label">
 										<?php echo _translate("Role Code"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleCode" name="roleCode" placeholder="<?php echo _translate('Role Code'); ?>" title="<?php echo _translate('Please enter role code'); ?>" onblur='checkNameValidation("roles","role_code",this,null,"<?php echo _translate("This role code that you entered already exists.Try another role code"); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="roleCode" name="roleCode" maxlength="<?= RoleCodeRule::MAX_LENGTH; ?>" placeholder="<?php echo _translate('Role Code'); ?>" title="<?php echo _translate('Please enter role code'); ?>" autocomplete="off" />
+										<p class="help-block"><?= htmlspecialchars(_translate('Filled in from the role name. You can change it. Use letters, numbers and underscores.')); ?></p>
 									</div>
 								</div>
 							</div>
@@ -425,6 +436,51 @@ $rInfo = $db->query($resourcesQuery);
 	}
 
 	// searchPermissions() now lives in _privilege-matrix.php (accordion-aware).
+
+	// Role Code: made from the role name as it is typed ("Lab Manager" ->
+	// LAB_MANAGER), until the user types a code of their own. Same rule as
+	// RoleCodeRule on the server, which applies it again on save.
+	(function() {
+		const MAX = <?= (int) RoleCodeRule::MAX_LENGTH; ?>;
+		const taken = new Set(<?= json_encode($takenRoleCodes, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>);
+		const $name = $('#roleName');
+		const $code = $('#roleCode');
+		let typedByUser = false;
+
+		const normalize = function(text) {
+			const code = String(text || '').trim()
+				.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+				.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+			return code.slice(0, MAX).replace(/_+$/, '');
+		};
+		const unique = function(code) {
+			if (!taken.has(code)) return code;
+			for (let n = 2;; n++) {
+				const suffix = '_' + n;
+				const candidate = code.slice(0, MAX - suffix.length).replace(/_+$/, '') + suffix;
+				if (!taken.has(candidate)) return candidate;
+			}
+		};
+		const fromName = function() {
+			const code = normalize($name.val());
+			return /[A-Z]/.test(code) ? unique(code) : '';
+		};
+
+		$name.on('input', function() {
+			if (!typedByUser) $code.val(fromName());
+		});
+		$code.on('input', function() {
+			// Emptying the field hands it back to the name.
+			typedByUser = $code.val().trim() !== '';
+			if (!typedByUser) $code.val(fromName());
+		}).on('blur', function() {
+			if (!typedByUser) return;
+			const code = normalize($code.val());
+			// A code with no letter, such as 123, is replaced by one from the name.
+			$code.val(/[A-Z]/.test(code) ? unique(code) : fromName());
+			typedByUser = $code.val() !== '';
+		});
+	})();
 </script>
 
 <?php

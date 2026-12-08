@@ -3,6 +3,7 @@
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\CommonService;
+use App\Utilities\RoleCodeRule;
 use App\Utilities\RoleNameRule;
 use App\Registries\ContainerRegistry;
 
@@ -31,7 +32,14 @@ $tableName1 = "roles";
 $tableName2 = "roles_privileges_map";
 try {
         if (isset($_POST['roleName']) && trim((string) $_POST['roleName']) !== "") {
-                $data = ['role_name' => $_POST['roleName'], 'role_code' => $_POST['roleCode'], 'status' => $_POST['status'], 'access_type' => $_POST['accessType'], 'landing_page' => $_POST['landingPage']];
+                // The code is made from the name when the one typed has no letter
+                // (people typed "123"), and made unique among the saved codes.
+                $takenCodes = array_column(
+                        $db->rawQuery("SELECT role_code FROM roles WHERE role_code IS NOT NULL"),
+                        'role_code'
+                );
+                $roleCode = RoleCodeRule::forNewRole($_POST['roleCode'] ?? '', $_POST['roleName'], $takenCodes);
+                $data = ['role_name' => $_POST['roleName'], 'role_code' => $roleCode, 'status' => $_POST['status'], 'access_type' => $_POST['accessType'], 'landing_page' => $_POST['landingPage']];
                 $db->insert($tableName1, $data);
                 $lastId = $db->getInsertId();
                 if ($lastId != 0 && $lastId != '') {
