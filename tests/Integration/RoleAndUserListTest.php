@@ -74,6 +74,32 @@ final class RoleAndUserListTest extends TestCase
         }
     }
 
+    /**
+     * Adds a Lab Technician at another lab and one with no lab, both active. A
+     * Cloud LIS operator at LAB_ID must not see or count either of them.
+     */
+    private function seedOtherLabUsers(): void
+    {
+        LegacyAppHarness::db()->rawQuery("INSERT INTO facility_details
+            (facility_id, facility_name, facility_type, status) VALUES (22, 'Eastern Lab', 2, 'active')");
+        LegacyAppHarness::db()->rawQuery("INSERT INTO user_details
+            (user_id, user_name, login_id, email, role_id, status, testing_lab_id) VALUES
+            ('u5', 'Eve Elsewhere', 'eve', 'eve@example.org', 3, 'active', 22),
+            ('u6', 'Finn Nolab', 'finn', 'finn@example.org', 3, 'active', NULL)");
+    }
+
+    /** Signs in as a Lab Technician on an STS, working as $labId (null: no lab assigned). */
+    private function signInAsCloudLisOperator(?int $labId): void
+    {
+        LegacyAppHarness::withSession([
+            'roleId' => 3,
+            'roleCode' => 'LAB',
+            'accessType' => 'testing-lab',
+            'labId' => $labId,
+            'instance' => ['type' => 'remoteuser'],
+        ]);
+    }
+
     /** Signs in as the superadmin of an STS, or of a LIS. */
     private function signIn(bool $sts): void
     {
@@ -191,5 +217,76 @@ final class RoleAndUserListTest extends TestCase
             ['Bola Techbola', 'Chen Techchen', 'Aardvark Gonegone'],
             self::firstCells($this->rows(self::USERS, ['role' => 3]))
         );
+    }
+
+    /** @param list<list<string>> $rows */
+    private static function usersCell(array $rows, string $role): string
+    {
+        foreach ($rows as $row) {
+            if ($row[0] === $role) {
+                return $row[3];
+            }
+        }
+        self::fail("$role is not listed");
+    }
+
+    #[RunInSeparateProcess]
+    public function testRolesListCountsEveryLabsUsersForTheSuperadmin(): void
+    {
+        $this->seedOtherLabUsers();
+        $this->signIn(true);
+        self::assertSame('4 users', self::usersCell($this->rows(self::ROLES), 'Lab TechniciansLAB'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testRolesListCountsOnlyTheCloudLisOperatorsOwnLabUsers(): void
+    {
+        $this->seedOtherLabUsers();
+        $this->signInAsCloudLisOperator(self::LAB_ID);
+        self::assertSame('2 users', self::usersCell($this->rows(self::ROLES), 'Lab TechniciansLAB'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testRolesListCountsNoUsersForACloudLisOperatorWithNoLab(): void
+    {
+        $this->seedOtherLabUsers();
+        $this->signInAsCloudLisOperator(null);
+        self::assertSame('No users', self::usersCell($this->rows(self::ROLES), 'Lab TechniciansLAB'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testUsersListShowsACloudLisOperatorOnlyTheirOwnLab(): void
+    {
+        $this->seedOtherLabUsers();
+        $this->signInAsCloudLisOperator(self::LAB_ID);
+        self::assertSame(
+            ['Bola Techbola', 'Chen Techchen', 'Aardvark Gonegone'],
+            self::firstCells($this->rows(self::USERS))
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testUsersListShowsNobodyToACloudLisOperatorWithNoLab(): void
+    {
+        $this->seedOtherLabUsers();
+        $this->signInAsCloudLisOperator(null);
+        self::assertSame([], $this->rows(self::USERS));
+    }
+
+    #[RunInSeparateProcess]
+    public function testUsersListEscapesALabNameThatHoldsMarkup(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE facility_details SET facility_name = '<img src=x onerror=alert(1)>'"
+            . " WHERE facility_id = " . self::LAB_ID
+        );
+        $this->signIn(true);
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
+        ], self::USERS);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $json = json_decode((string) $handler->handle($request)->getBody(), true);
+
+        self::assertSame('&lt;img src=x onerror=alert(1)&gt;', $json['aaData'][0][4]);
     }
 }

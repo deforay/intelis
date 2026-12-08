@@ -25,7 +25,8 @@ $_POST = _sanitizeInput($request->getParsedBody());
 // match the table headers in users.php.
 $showAccess = $general->isSTSInstance();
 $orderColumns = $showAccess
-    ? ['ud.user_name', 'ud.email', 'r.access_type', 'r.role_name', 'lab_name', 'ud.status', null]
+    // Lab or facilities is not sortable: it holds a lab name or a facility count.
+    ? ['ud.user_name', 'ud.email', 'r.access_type', 'r.role_name', null, 'ud.status', null]
     : ['ud.user_name', 'ud.email', 'r.role_name', 'ud.status', null];
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
@@ -101,24 +102,27 @@ $output = [
 
 $canEdit = _isAllowed("/users/editUser.php");
 foreach ($rResult as $aRow) {
-    $user = $aRow['user_name'] . '<span class="list-subtext">' . $aRow['login_id'] . '</span>';
+    $user = _escapeRequestValue($aRow['user_name'])
+        . '<span class="list-subtext">' . _escapeRequestValue($aRow['login_id']) . '</span>';
     $interfaceNames = json_decode((string) ($aRow['interface_user_name'] ?? ''), true);
     if (is_array($interfaceNames) && $interfaceNames !== []) {
         $user .= '<span class="list-subtext">' . _translate("Instrument name") . ': '
-            . implode(", ", $interfaceNames) . '</span>';
+            . _escapeRequestValue(implode(", ", $interfaceNames)) . '</span>';
     }
 
     $row = [];
     $row[] = $user;
-    $row[] = $aRow['email'];
+    $row[] = _escapeRequestValue($aRow['email'] ?? '');
     if ($showAccess) {
         $row[] = AccessTypeUtility::label($aRow['access_type'] ?? null);
     }
-    $row[] = $aRow['role_name'];
+    $row[] = _escapeRequestValue($aRow['role_name'] ?? '');
     if ($showAccess) {
         // A Cloud LIS user works as one lab; an STS user sees the facilities mapped to them.
         if (($aRow['access_type'] ?? null) === AccessTypeUtility::TESTING_LAB) {
-            $row[] = $aRow['lab_name'] ?? '<span class="text-muted">' . _translate("No lab yet") . '</span>';
+            $row[] = isset($aRow['lab_name'])
+                ? _escapeRequestValue($aRow['lab_name'])
+                : '<span class="text-muted">' . _translate("No lab yet") . '</span>';
         } else {
             $facilities = (int) $aRow['facility_count'];
             $row[] = $facilities === 0
