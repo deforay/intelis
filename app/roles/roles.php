@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\CommonService;
+use App\Utilities\AccessTypeUtility;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -16,6 +17,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 $activeModules = SystemService::getActiveModules();
+
+// Only an STS has two kinds of role: Cloud LIS (testing lab) and STS (collection site).
+$showAccess = $general->isSTSInstance();
 
 $mode = " AND (p.show_mode like 'always')";
 if ($general->isSTSInstance()) {
@@ -55,28 +59,6 @@ if ($activeModules !== []) {
           <div id="advanceFilter" class="collapse" style="margin-left:1%;margin-top:20px;width:98%;">
             <table class="table" aria-describedby="table" aria-hidden="true">
               <tbody>
-                <tr>
-                  <?php if ($general->isSTSInstance()): ?>
-                  <td><strong><?= _translate("Access Type"); ?>&nbsp;:</strong></td>
-                  <td>
-                    <select class="form-control select2-element" id="accessType" name="accessType"
-                      title="<?php echo _translate('Please select Access Type'); ?>">
-                      <option value=""><?php echo _translate("-- Select --"); ?></option>
-                      <option value="testing-lab"><?php echo _translate("Testing Lab (Cloud LIS access)"); ?></option>
-                      <option value="collection-site"><?php echo _translate("Collection Site (STS access)"); ?></option>
-                    </select>
-                  </td>
-                  <?php endif; ?>
-                  <td><strong><?= _translate("Status"); ?>&nbsp;:</strong></td>
-                  <td>
-                    <select class="form-control select2-element" id="status" name="status"
-                      title="<?php echo _translate('Please select Status'); ?>">
-                      <option value=""><?php echo _translate("-- Select --"); ?></option>
-                      <option value="active"><?php echo _translate("Active"); ?></option>
-                      <option value="inactive"><?php echo _translate("Inactive"); ?></option>
-                    </select>
-                  </td>
-                </tr>
                 <tr>
                   <td><strong><?= _translate("Permission"); ?>&nbsp;:</strong></td>
                   <td colspan="3">
@@ -118,13 +100,19 @@ if ($activeModules !== []) {
           </div>
           <!-- /.box-header -->
           <div class="box-body">
+            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccess); ?>
+            <p class="list-chips-hint" id="listChipsHint" style="display: none;"></p>
+            <div style="height: 12px;"></div>
             <table aria-describedby="table" id="roleDataTable" class="table table-bordered table-striped"
               aria-hidden="true">
               <thead>
                 <tr>
-                  <th><?php echo _translate("Role Name"); ?></th>
-                  <th><?php echo _translate("Role Code"); ?></th>
+                  <th><?php echo _translate("Role"); ?></th>
+                  <?php if ($showAccess): ?>
+                    <th><?php echo _translate("Access"); ?></th>
+                  <?php endif; ?>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
+                  <th><?php echo _translate("Users"); ?></th>
                   <?php if (_isAllowed("/roles/editRole.php")) { ?>
                     <th><?php echo _translate("Action"); ?></th>
                   <?php } ?>
@@ -148,10 +136,22 @@ if ($activeModules !== []) {
   </section>
   <!-- /.content -->
 </div>
+<script src="<?= _asset('/assets/js/list-chips.js'); ?>"></script>
 <script>
   var oTable = null;
+  var accessHints = {
+    '': '',
+    'testing-lab': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB) . ': ' . AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB), JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+    'collection-site': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE) . ': ' . AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE), JSON_HEX_TAG | JSON_HEX_AMP); ?>
+  };
 
   $(document).ready(function () {
+
+    var chips = ListChips('#listChips', function () {
+      var hint = accessHints[chips.access()] || '';
+      $('#listChipsHint').text(hint).toggle(hint !== '');
+      oTable.fnDraw();
+    });
 
     var $btn = $('[data-target="#advanceFilter"]');
     $('#advanceFilter').on('shown.bs.collapse', function () {
@@ -161,12 +161,6 @@ if ($activeModules !== []) {
         $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
-    $("#accessType").select2({
-      placeholder: "<?php echo _jsTranslate("Select Access Type"); ?>"
-    });
-    $("#status").select2({
-      placeholder: "<?php echo _jsTranslate("Select Status"); ?>"
-    });
     $("#permission").select2({
       placeholder: "<?php echo _jsTranslate("Select Permission"); ?>",
       allowClear: true
@@ -182,6 +176,10 @@ if ($activeModules !== []) {
       "aoColumns": [{
         "sClass": "center"
       },
+      <?php if ($showAccess): ?> {
+          "sClass": "center"
+        },
+      <?php endif; ?>
       {
         "sClass": "center"
       },
@@ -203,11 +201,11 @@ if ($activeModules !== []) {
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
           "name": "accessType",
-          "value": $("#accessType").val()
+          "value": chips.access()
         });
         aoData.push({
           "name": "status",
-          "value": $("#status").val()
+          "value": chips.status()
         });
         aoData.push({
           "name": "permission",

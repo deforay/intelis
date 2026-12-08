@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\DatabaseService;
+use App\Utilities\AccessTypeUtility;
 use App\Registries\ContainerRegistry;
 
 $title = _translate("Users");
@@ -16,7 +17,16 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $roleScope = $general->isCloudLisNonAdmin()
      ? " AND access_type='testing-lab' AND role_id != 1 AND (role_code IS NULL OR role_code != 'API') "
      : "";
-$roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='active' $roleScope GROUP BY role_code ORDER BY role_name ASC");
+// Every role is listed, inactive ones last, so the Users link on the roles list can
+// preselect any role. Grouping by role_code used to drop roles that share a code,
+// or have none.
+$roles = $db->rawQuery("SELECT role_id, role_name, status FROM roles WHERE 1=1 $roleScope ORDER BY (status = 'inactive'), role_name ASC");
+
+// The roles list links here with ?role=<id> to show that role's users.
+$preselectedRole = (int) ($_GET['role'] ?? 0);
+
+// Only an STS has Cloud LIS and STS users.
+$showAccess = $general->isSTSInstance();
 ?>
 
 <!-- Content Wrapper. Contains page content -->
@@ -45,17 +55,8 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
                       title="<?php echo _translate('Please select Role'); ?>">
                       <option value=""><?php echo _translate("-- Select --"); ?></option>
                       <?php foreach ($roles as $role) { ?>
-                        <option value="<?= _escapeRequestValue($role['role_id']); ?>"><?php echo $role['role_name']; ?></option>
+                        <option value="<?= _escapeRequestValue($role['role_id']); ?>" <?= (int) $role['role_id'] === $preselectedRole ? 'selected' : ''; ?>><?php echo $role['role_name'] . ($role['status'] === 'active' ? '' : ' (' . _translate("Inactive") . ')'); ?></option>
                       <?php } ?>
-                    </select>
-                  </td>
-                  <td><strong><?= _translate("Status"); ?>&nbsp;:</strong></td>
-                  <td>
-                    <select class="form-control select2-element" id="status" name="status"
-                      title="<?php echo _translate('Please select Status'); ?>">
-                      <option value=""><?php echo _translate("-- Select --"); ?></option>
-                      <option value="active"><?php echo _translate("Active"); ?></option>
-                      <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                     </select>
                   </td>
                 </tr>
@@ -76,32 +77,6 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
 
         <div class="box">
 
-          <span
-            style="display: none;position:absolute;z-index: 9999 !important;color:#000;padding:5px;margin-left: 450px;"
-            id="showhide" class="">
-            <div class="row" style="background:#e0e0e0;padding: 15px;">
-              <div class="col-md-12">
-                <div class="col-md-4">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="0" id="iCol0"
-                    data-showhide="user_name" class="showhideCheckBox" /> <label
-                    for="iCol0"><?php echo _translate("User Name"); ?></label>
-                </div>
-                <div class="col-md-3">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="1" id="iCol1" data-showhide="email"
-                    class="showhideCheckBox" /> <label for="iCol1"><?php echo _translate("Email"); ?></label>
-                </div>
-                <div class="col-md-3">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="2" id="iCol2"
-                    data-showhide="role_name" class="showhideCheckBox" /> <label
-                    for="iCol2"><?php echo _translate("Role"); ?></label>
-                </div>
-                <div class="col-md-3">
-                  <input type="checkbox" onclick="fnShowHide(this.value);" value="3" id="iCol3" data-showhide="status"
-                    class="showhideCheckBox" /> <label for="iCol3"><?php echo _translate("Status"); ?></label> <br>
-                </div>
-              </div>
-            </div>
-          </span>
           <div class="box-header with-border">
 
             <?php if (_isAllowed("/users/addUser.php")) { ?>
@@ -112,19 +87,26 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
               aria-expanded="false" aria-controls="advanceFilter">
               <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>
             </button>
-            <!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span>Manage Columns</span></button>-->
           </div>
 
           <!-- /.box-header -->
           <div class="box-body">
-            <table aria-describedby="table" id="userDataTable" class="table table-bordered table-striped"
+            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccess); ?>
+            <p class="list-chips-hint" id="listChipsHint" style="display: none;"></p>
+            <div style="height: 12px;"></div>
+            <table aria-describedby="table" id="userListTable" class="table table-bordered table-striped"
               aria-hidden="true">
               <thead>
                 <tr>
-                  <th><?php echo _translate("User Name"); ?></th>
-                  <th><?php echo _translate("Login ID"); ?></th>
+                  <th><?php echo _translate("User"); ?></th>
                   <th><?php echo _translate("Email"); ?></th>
+                  <?php if ($showAccess): ?>
+                    <th><?php echo _translate("Access"); ?></th>
+                  <?php endif; ?>
                   <th><?php echo _translate("Role"); ?></th>
+                  <?php if ($showAccess): ?>
+                    <th><?php echo _translate("Lab or facilities"); ?></th>
+                  <?php endif; ?>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
                   <?php if (_isAllowed("/users/editUser.php")) { ?>
                     <th><?php echo _translate("Action"); ?></th>
@@ -133,7 +115,7 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
               </thead>
               <tbody>
                 <tr>
-                  <td colspan="6" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+                  <td colspan="8" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
                 </tr>
               </tbody>
 
@@ -149,13 +131,25 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
   </section>
   <!-- /.content -->
 </div>
+<script src="<?= _asset('/assets/js/list-chips.js'); ?>"></script>
 <script>
   var oTable = null;
-  $(function () {
-
-  });
+  var accessHints = {
+    '': '',
+    'testing-lab': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB) . ': ' . AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB), JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+    'collection-site': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE) . ': ' . AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE), JSON_HEX_TAG | JSON_HEX_AMP); ?>
+  };
 
   $(document).ready(function () {
+
+    var chips = ListChips('#listChips', function () {
+      var hint = accessHints[chips.access()] || '';
+      $('#listChipsHint').text(hint).toggle(hint !== '');
+      oTable.fnDraw();
+    });
+    <?php if ($preselectedRole > 0): ?>
+      $('#advanceFilter').addClass('in');
+    <?php endif; ?>
 
     var $btn = $('[data-target="#advanceFilter"]');
     $('#advanceFilter').on('shown.bs.collapse', function () {
@@ -168,11 +162,8 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
     $("#role").select2({
       placeholder: "<?php echo _jsTranslate("Select Role"); ?>"
     });
-    $("#status").select2({
-      placeholder: "<?php echo _jsTranslate("Select Status"); ?>"
-    });
 
-    oTable = $('#userDataTable').dataTable({
+    oTable = $('#userListTable').dataTable({
       "bJQueryUI": false,
       "bAutoWidth": false,
       "bInfo": true,
@@ -185,12 +176,17 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
       {
         "sClass": "center"
       },
+      <?php if ($showAccess): ?> {
+          "sClass": "center"
+        },
+      <?php endif; ?>
       {
         "sClass": "center"
       },
-      {
-        "sClass": "center"
-      },
+      <?php if ($showAccess): ?> {
+          "sClass": "center"
+        },
+      <?php endif; ?>
       {
         "sClass": "center"
       },
@@ -201,7 +197,6 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
         <?php } ?>
       ],
       "aaSorting": [
-        [4, "asc"],
         [0, "asc"]
       ],
       "bProcessing": true,
@@ -209,12 +204,16 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
       "sAjaxSource": "/users/getUserDetails.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
+          "name": "accessType",
+          "value": chips.access()
+        });
+        aoData.push({
           "name": "role",
           "value": $("#role").val()
         });
         aoData.push({
           "name": "status",
-          "value": $("#status").val()
+          "value": chips.status()
         });
         $.ajax({
           "dataType": 'json',

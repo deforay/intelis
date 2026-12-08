@@ -389,6 +389,10 @@ return [
     '/assets/js/jszip.min.js' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/list-chips.js' => [
+        '/roles/roles.php',
+        '/users/users.php',
+    ],
     '/assets/js/main.js.php' => [
         '/footer.php',
         '/setup/index.php',
@@ -4566,6 +4570,7 @@ return [
         '/users/users.php',
     ],
     '/users/users.php' => [
+        '/roles/getRoleDetails.php',
         '/users/addUser.php',
         '/users/editUser.php',
     ],

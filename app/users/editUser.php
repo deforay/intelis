@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\AccessTypeUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\DatabaseService;
@@ -41,7 +42,7 @@ if (!empty($userInfo['interface_user_name'])) {
 $roleScope = $general->isCloudLisNonAdmin()
      ? " AND access_type='testing-lab' AND role_id != 1 AND (role_code IS NULL OR role_code != 'API') "
      : "";
-$query = "SELECT * FROM roles WHERE status='active' $roleScope";
+$query = "SELECT * FROM roles WHERE status='active' $roleScope ORDER BY role_name";
 $result = $db->rawQuery($query);
 
 /** @var FacilitiesService $facilitiesService */
@@ -184,15 +185,33 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                   <select class="form-control isRequired" name='role' id='role'
                                                        title="<?= _translate("Please select this user's role"); ?>">
                                                        <option value=""><?= _translate("--Select--"); ?></option>
-                                                       <?php foreach ($result as $row) {
-                                                            ?>
+                                                       <?php
+                                                       // On an STS, group the roles by what they give: Cloud LIS or STS access.
+                                                       $roleGroups = [];
+                                                       foreach ($result as $row) {
+                                                            $groupName = $general->isSTSInstance() ? AccessTypeUtility::accessName($row['access_type'] ?? null) : '';
+                                                            $roleGroups[$groupName][] = $row;
+                                                       }
+                                                       ksort($roleGroups);
+                                                       foreach ($roleGroups as $groupName => $groupRoles) {
+                                                            if ($groupName !== '') { ?>
+                                                                 <optgroup label="<?= htmlspecialchars($groupName); ?>">
+                                                            <?php }
+                                                            foreach ($groupRoles as $row) { ?>
                                                             <option value="<?= _escapeRequestValue($row['role_id']); ?>"
                                                                  data-code="<?= $row['role_code']; ?>"
                                                                  data-access-type="<?= $row['access_type'] ?? ''; ?>" <?php echo (isset($userInfo['role_id']) && $userInfo['role_id'] == $row['role_id']) ? "selected='selected'" : ""; ?>>
                                                                  <?= $row['role_name']; ?>
                                                             </option>
-                                                       <?php } ?>
+                                                       <?php }
+                                                            if ($groupName !== '') { ?>
+                                                                 </optgroup>
+                                                       <?php }
+                                                       } ?>
                                                   </select>
+                                                  <?php if ($general->isSTSInstance()): ?>
+                                                       <p class="help-block" id="roleAccessNote" style="display: none;"></p>
+                                                  <?php endif; ?>
                                              </div>
                                         </div>
                                    </div>
@@ -631,6 +650,40 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                     $('#testingLabId').removeClass('isRequired').val('').trigger('change');
                }
           });
+
+          // What the chosen role gives the user. Edit form: also say when a save
+          // moves the user between Cloud LIS access and STS access.
+          var roleAccessNames = {
+               'testing-lab': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB), JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+               'collection-site': <?= json_encode(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE), JSON_HEX_TAG | JSON_HEX_AMP); ?>
+          };
+          var roleAccessDescriptions = {
+               'testing-lab': <?= json_encode(AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB), JSON_HEX_TAG | JSON_HEX_AMP); ?>,
+               'collection-site': <?= json_encode(AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE), JSON_HEX_TAG | JSON_HEX_AMP); ?>
+          };
+          var savedAccessType = <?= json_encode((string) ($userInfo['access_type'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+          function updateRoleAccessNote() {
+               var $note = $('#roleAccessNote');
+               if (!$note.length) {
+                    return;
+               }
+               var accessType = $('#role').find('option:selected').attr('data-access-type') || '';
+               if (!roleAccessNames[accessType]) {
+                    $note.hide().empty();
+                    return;
+               }
+               $note.empty()
+                    .append($('<strong>').text(roleAccessNames[accessType] + ': '))
+                    .append(document.createTextNode(roleAccessDescriptions[accessType]));
+               if (savedAccessType && roleAccessNames[savedAccessType] && savedAccessType !== accessType) {
+                    var moveText = <?= json_encode(_translate('Saving moves this user from %1$s to %2$s.'), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+                    $note.append($('<span class="text-warning" style="display: block; margin-top: 4px;">')
+                         .text(moveText.replace('%1$s', roleAccessNames[savedAccessType]).replace('%2$s', roleAccessNames[accessType])));
+               }
+               $note.show();
+          }
+          $('#role').on('change', updateRoleAccessNote);
+          updateRoleAccessNote();
 
           $('#userSignature').change(function (e) {
                const file = this.files[0];

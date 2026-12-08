@@ -1,5 +1,6 @@
 <?php
 
+use App\Utilities\AccessTypeUtility;
 use App\Services\CommonService;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
@@ -249,7 +250,8 @@ $rInfo = $db->query($resourcesQuery);
 												<?php echo _translate("Collection Site (STS access)"); ?>
 											</option>
 										</select>
-										<p class="help-block"><?php echo _translate("Testing Lab roles work in the Cloud LIS. Collection Site roles work in the STS."); ?></p>
+										<p class="help-block" style="margin-bottom: 4px;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::TESTING_LAB)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::TESTING_LAB)); ?></p>
+										<p class="help-block" style="margin-top: 0;"><strong><?= htmlspecialchars(AccessTypeUtility::accessName(AccessTypeUtility::COLLECTION_SITE)); ?>:</strong> <?= htmlspecialchars(AccessTypeUtility::description(AccessTypeUtility::COLLECTION_SITE)); ?></p>
 									</div>
 								</div>
 								<?php else: ?>
