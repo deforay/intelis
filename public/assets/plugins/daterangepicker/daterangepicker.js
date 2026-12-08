@@ -1630,7 +1630,10 @@
     }
 
     // When any daterangepicker is shown, wire up the observer for that instance
+    // jQuery also runs this for a plain 'show' event (e.g. one from bootstrap-datepicker),
+    // which carries no picker: skip those instead of throwing and breaking that plugin.
     $(document).on('show.daterangepicker', function (e, picker) {
+        if (!picker || !picker.container) return;
         attachChangePulse(picker);
     });
 })(jQuery);
