@@ -161,7 +161,9 @@ final class CommonService
     /** The git commit of the running code (see CommitShaUtility). Null if unknown. */
     public function getCommitSha(): ?string
     {
-        return $this->fileCache->get('commitSha', static fn(): ?string => CommitShaUtility::current());
+        // Not cached: a cached SHA outlives a git pull or a branch switch, and
+        // CommitShaUtility already reads it once per request.
+        return CommitShaUtility::current();
     }
 
     /** Short form of getCommitSha() suitable for UI display. Null if unknown. */
