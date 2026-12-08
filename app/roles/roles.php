@@ -56,15 +56,17 @@ if ($activeModules !== []) {
             <table class="table" aria-describedby="table" aria-hidden="true">
               <tbody>
                 <tr>
+                  <?php if ($general->isSTSInstance()): ?>
                   <td><strong><?= _translate("Access Type"); ?>&nbsp;:</strong></td>
                   <td>
                     <select class="form-control select2-element" id="accessType" name="accessType"
                       title="<?php echo _translate('Please select Access Type'); ?>">
                       <option value=""><?php echo _translate("-- Select --"); ?></option>
-                      <option value="testing-lab"><?php echo _translate("Testing Lab"); ?></option>
-                      <option value="collection-site"><?php echo _translate("Collection Site"); ?></option>
+                      <option value="testing-lab"><?php echo _translate("Testing Lab (Cloud LIS access)"); ?></option>
+                      <option value="collection-site"><?php echo _translate("Collection Site (STS access)"); ?></option>
                     </select>
                   </td>
+                  <?php endif; ?>
                   <td><strong><?= _translate("Status"); ?>&nbsp;:</strong></td>
                   <td>
                     <select class="form-control select2-element" id="status" name="status"

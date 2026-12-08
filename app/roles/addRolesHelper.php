@@ -2,6 +2,7 @@
 
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 
 /** @var DatabaseService $db */
@@ -9,6 +10,14 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 // Only a user who can add roles may reach this helper.
 _requirePrivilege('/roles/addRole.php');
+
+// Only an STS offers a choice of Access Type. Every other install is a lab,
+// so its roles are always Testing Lab roles, whatever the POST says.
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+if (!$general->isSTSInstance()) {
+        $_POST['accessType'] = 'testing-lab';
+}
 
 $tableName1 = "roles";
 $tableName2 = "roles_privileges_map";
