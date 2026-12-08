@@ -7,7 +7,7 @@ use App\Services\CommonService;
 use App\Services\GeoLocationsService;
 use App\Services\UsersService;
 
-$title = _translate("Covid19 | View All Requests");
+$title = _translate("COVID-19 | View All Requests");
 
 
 require_once APPLICATION_PATH . '/header.php';

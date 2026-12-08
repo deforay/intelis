@@ -46,11 +46,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> RWANDA HEPATITIS LABORATORY TEST REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
             <?php if (isset($hepatitisInfo['result']) && $hepatitisInfo['result'] != "") { ?>
-                <li class="active">View Request</li>
+                <li class="active"><?= _htmlTranslate("View Request"); ?></li>
             <?php } else { ?>
-                <li class="active">Update Request</li>
+                <li class="active"><?= _htmlTranslate("Update Request"); ?></li>
             <?php } ?>
         </ol>
     </section>
@@ -525,7 +525,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                 value="<?php echo (isset($sKey) && $sKey != '') ? $sKey : ''; ?>" />
                         <?php } ?>
                         <a class="btn btn-primary" href="javascript:void(0);"
-                            onclick="validateNow();return false;">Save</a>
+                            onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <input type="hidden" name="revised" id="revised" value="no" />
                         <input type="hidden" name="formId" id="formId" value="7" />
                         <input type="hidden" name="deletedRow" id="deletedRow" value="" />
@@ -537,7 +537,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                             value="<?= _escapeRequestValue($hepatitisInfo['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />
                         <input type="hidden" name="provinceId" id="provinceId" />
-                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"> Cancel</a>
+                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

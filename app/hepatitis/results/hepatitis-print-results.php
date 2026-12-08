@@ -619,7 +619,7 @@ $state = $geolocationService->getProvinces("yes");
                                                 &nbsp;<button class="btn btn-primary btn-sm"
                                                     onclick="convertSearchResultToPdf('','printData');"><em
                                                         class="fa-solid fa-print"></em><span>
-                                                        <?php echo _translate("Print selected Results PDF"); ?>
+                                                        <?php echo _translate("Print Selected Results PDF"); ?>
                                                     </span></button></div>
                                             <table aria-describedby="table" id="alreadyPrintedTable"
                                                 class="table table-bordered table-striped" aria-hidden="true">

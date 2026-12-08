@@ -230,7 +230,7 @@ $state = $geolocationService->getProvinces("yes");
 									</span></button>
 
 								&nbsp;<button class="btn btn-info" type="button" onclick="exportInexcel()">
-									<?php echo _translate("Export to excel"); ?>
+									<?php echo _translate("Export to Excel"); ?>
 								</button>
 							</td>
 						</tr>

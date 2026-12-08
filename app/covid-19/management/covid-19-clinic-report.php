@@ -171,7 +171,7 @@ $state = $geolocationService->getProvinces("yes");
 												<div class="box-footer filter-actions">
 													&nbsp;<input type="button" onclick="searchVlRequestData();" value="<?php echo _htmlTranslate("Search"); ?>" class="filter-search btn btn-success btn-sm">
 													&nbsp;<button type="button" class="btn btn-default btn-sm" onclick="document.location.href = document.location"><span><?= _translate('Reset'); ?></span></button>
-													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportHighViralLoadInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to excel"); ?></button>
+													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportHighViralLoadInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 												</div>
 											</div>
 
@@ -287,7 +287,7 @@ $state = $geolocationService->getProvinces("yes");
 												<div class="box-footer filter-actions">
 													&nbsp;<input type="button" onclick="searchVlRequestData();" value="<?php echo _htmlTranslate("Search"); ?>" class="filter-search btn btn-success btn-sm">
 													&nbsp;<button type="button" class="btn btn-default btn-sm" onclick="document.location.href = document.location"><span><?= _translate('Reset'); ?></span></button>
-													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportRejectedResultInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to excel"); ?></button>
+													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportRejectedResultInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 												</div>
 											</div>
 											<table aria-describedby="table" id="sampleRjtReportTable" class="table table-bordered table-striped" aria-hidden="true">
@@ -392,7 +392,7 @@ $state = $geolocationService->getProvinces("yes");
 												<div class="box-footer filter-actions">
 													&nbsp;<input type="button" onclick="searchVlRequestData();" value="<?php echo _htmlTranslate("Search"); ?>" class="filter-search btn btn-success btn-sm">
 													&nbsp;<button type="button" class="btn btn-default btn-sm" onclick="document.location.href = document.location"><span><?= _translate('Reset'); ?></span></button>
-													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportNotAvailableResultInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to excel"); ?></button>
+													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportNotAvailableResultInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 												</div>
 											</div>
 											<!-- The request list counts every request without a result, so say what this one leaves out. -->
@@ -468,7 +468,7 @@ $state = $geolocationService->getProvinces("yes");
 													&nbsp;<input type="button" onclick="sampleTestingReport();" value="<?= _htmlTranslate('Search'); ?>" class="filter-search searchBtn btn btn-success btn-sm">
 													&nbsp;<button type="button" class="btn btn-default btn-sm" onclick="document.location.href = document.location"><span><?= _translate('Reset'); ?></span></button>
 													<button class="filter-export btn btn-success btn-sm" type="button" onclick="sampleTestingInexcel();"><em class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>

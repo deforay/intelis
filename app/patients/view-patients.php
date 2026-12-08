@@ -22,7 +22,7 @@ require_once APPLICATION_PATH . '/header.php';
 				<div class="box">
 					<div class="box-header with-border">
 						<?php if (_isAllowed("geographical-divisions-details.php") && $general->isLISInstance() === false) { ?>
-							<a href="add-patient.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Patients"); ?></a>
+							<a href="add-patient.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Patient"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

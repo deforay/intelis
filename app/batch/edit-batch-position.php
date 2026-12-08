@@ -155,18 +155,18 @@ $content = $batchService->generateContent($samplesResult, $batchInfo, $batchCont
 					<div class="col-lg-7">
 						<div class="col-lg-4">
 							<button type="button" class="btn btn-primary pull-right form-control"
-								onclick="changeSampleOrder();return false;">Change Sample Order</button>
+								onclick="changeSampleOrder();return false;"><?= _htmlTranslate("Change Sample Order"); ?></button>
 						</div>
 						<div class="col-lg-3">
 							<button type="button" class="btn btn-danger pull-right form-control"
-								onclick="sortBatch();return false;">Reset to Default</button>
+								onclick="sortBatch();return false;"><?= _htmlTranslate("Reset to Default"); ?></button>
 						</div>
 
 					</div>
 				</div>
 
 				<button type="button" id="updateSerialNumbersButton" class="btn btn-primary pull-right"
-					onclick="updateSerialNumbers();return false;">Update Serial Numbers
+					onclick="updateSerialNumbers();return false;"><?= _htmlTranslate("Update Serial Numbers"); ?>
 				</button>
 
 			</div>
@@ -199,8 +199,8 @@ $content = $batchService->generateContent($samplesResult, $batchInfo, $batchCont
 							value="<?= _sanitizeOutput(implode(",", $content['displayOrder'])); ?>" />
 						<input type="hidden" name="batchId" id="batchId" value="<?php echo htmlspecialchars($id); ?>" />
 						<a class="btn btn-primary" href="javascript:void(0);"
-							onclick="validateNow();return false;">Submit</a>
-						<a href="batches.php?type=<?php echo _sanitizeOutput($type); ?>" class="btn btn-default"> Cancel</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+						<a href="batches.php?type=<?php echo _sanitizeOutput($type); ?>" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 				</form>
 			</div>

@@ -219,7 +219,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 													class="btn btn-default btn-sm"
 													onclick="showPatientListByMother($('#matherNo').val(), 0);"
 												>
-													<em class="fa-solid fa-magnifying-glass"></em><?= _translate('Search By Mother');?>
+													<em class="fa-solid fa-magnifying-glass"></em><?= _translate('Search by Mother');?>
 												</a>
 												<span
 													id="showEmptyResultMother"
@@ -291,7 +291,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 													class="btn btn-default btn-sm"
 													onclick="showPatientList($('#artPatientNo').val(), 0);"
 												>
-													<em class="fa-solid fa-magnifying-glass"></em><?= _translate('Search By Child');?>
+													<em class="fa-solid fa-magnifying-glass"></em><?= _translate('Search by Child');?>
 												</a>
 												<span
 													id="showEmptyResult"
@@ -857,13 +857,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="" />
 						<?php } ?>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-							onclick="validateNow();return false;">Save</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="3" />
 						<input type="hidden" name="eidSampleId" id="eidSampleId" value="" />
 						<input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
 							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
 						<input type="hidden" name="provinceId" id="provinceId" />
-						<a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
+						<a href="/eid/requests/eid-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

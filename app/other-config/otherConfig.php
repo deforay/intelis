@@ -6,10 +6,10 @@ require_once APPLICATION_PATH . '/header.php';
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h1><em class="fa-solid fa-gears"></em> Email/SMS Configuration</h1>
+    <h1><em class="fa-solid fa-gears"></em> <?= _htmlTranslate("Email/SMS Configuration"); ?></h1>
     <ol class="breadcrumb">
-      <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-      <li class="active">Email/SMS Configuration</li>
+      <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+      <li class="active"><?= _htmlTranslate("Email/SMS Configuration"); ?></li>
     </ol>
   </section>
 
@@ -19,9 +19,9 @@ require_once APPLICATION_PATH . '/header.php';
       <div class="col-xs-12">
         <div class="box">
           <div class="box-header with-border">
-            <a href="editOtherConfig.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-pen-to-square"></em></em> Edit Other Config</a>
-            <a href="editResultEmailConfig.php" class="btn btn-warning pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> Edit Result Email Config</a>
-            <a href="editRequestEmailConfig.php" class="btn btn-default pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> Edit Request Email Config</a>
+            <a href="editOtherConfig.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Other Configuration"); ?></a>
+            <a href="editResultEmailConfig.php" class="btn btn-warning pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Result Email Configuration"); ?></a>
+            <a href="editRequestEmailConfig.php" class="btn btn-default pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Request Email Configuration"); ?></a>
           </div>
           <!-- /.box-header -->
           <div class="box-body">

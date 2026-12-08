@@ -133,8 +133,8 @@ if ($module == 'generic-tests') {
 			<?= _translate("Create Specimen Referral Manifest"); ?><?= TestsService::moduleHeadingTag($module); ?>
 		</h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li><a href="/specimen-referral-manifest/view-manifests.php"> Manage Specimen Referral Manifest</a></li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li><a href="/specimen-referral-manifest/view-manifests.php"> <?= _htmlTranslate("Manage Specimen Referral Manifests"); ?></a></li>
 			<li class="active">
 				<?= _translate("Create Specimen Referral Manifest"); ?>
 			</li>

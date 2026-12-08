@@ -6,17 +6,17 @@ use App\Registries\ContainerRegistry;
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 $keyFromGlobalConfig = $general->getGlobalConfig('key');
-$title = _translate("Covid-19 Sample Rejection Reasons");
+$title = _translate("COVID-19 Sample Rejection Reasons");
 require_once APPLICATION_PATH . '/header.php';
 ?>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("Covid-19 Sample Rejection Reasons"); ?></h1>
+		<h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("COVID-19 Sample Rejection Reasons"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Covid-19 Sample Rejection Reasons"); ?></li>
+			<li class="active"><?php echo _translate("COVID-19 Sample Rejection Reasons"); ?></li>
 		</ol>
 	</section>
 
@@ -30,9 +30,9 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_covid19_sample_rejection_reasons', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
-							<a href="add-covid19-sample-rejection-reason.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Covid-19 Sample Rejection Reasons"); ?></a>
+							<a href="add-covid19-sample-rejection-reason.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 Sample Rejection Reason"); ?></a>
 						<?php } ?>
-						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span>Manage Columns</span></button>-->
+						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">

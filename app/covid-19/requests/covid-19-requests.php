@@ -8,7 +8,7 @@ use App\Services\CommonService;
 use App\Services\GeoLocationsService;
 use App\Services\UsersService;
 
-$title = _translate("Covid-19 | View All Requests");
+$title = _translate("COVID-19 | View All Requests");
 
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
@@ -111,7 +111,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 		<!-- Content Header (Page header) -->
 		<section class="content-header">
 			<h1><em class="fa-solid fa-pen-to-square"></em>
-				<?php echo _translate("Covid-19 Test Requests"); ?>
+				<?php echo _translate("COVID-19 Test Requests"); ?>
 			</h1>
 			<ol class="breadcrumb">
 				<li><a href="/"><em class="fa-solid fa-chart-pie"></em>
@@ -406,15 +406,15 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						<?php if (_isAllowed("/covid-19/requests/covid-19-add-request.php") && !$hidesrcofreq) { ?>
 							<?php if ($formId == COUNTRY\SOUTH_SUDAN && !$general->isSTSInstance()) { ?>
 								<a href="/covid-19/requests/covid-19-quick-add.php" class="filter-keep btn btn-primary btn-sm pull-right">
-									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Quick Add Covid-19 Request"); ?>
+									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Quick Add COVID-19 Request"); ?>
 								</a>
 							<?php } ?>
 							<a href="/covid-19/requests/covid-19-add-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add new Covid-19 Request"); ?>
+								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add COVID-19 Request"); ?>
 							</a>
 							<?php if ($global['vl_form'] == 1 && !$general->isSTSInstance()) { ?>
 								<a href="/covid-19/requests/covid-19-bulk-import-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Bulk Import Covid-19 Requests"); ?>
+									<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Bulk Import COVID-19 Requests"); ?>
 								</a>
 							<?php } ?>
 						<?php } ?>

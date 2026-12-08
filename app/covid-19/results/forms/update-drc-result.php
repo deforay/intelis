@@ -99,8 +99,8 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> COVID-19 VIRUS LABORATORY TEST DRC REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Accueil</a></li>
-            <li class="active">Ajouter une nouvelle demande</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->

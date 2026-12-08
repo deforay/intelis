@@ -21,10 +21,10 @@ $fileName = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR . 'ei
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h1><em class="fa-solid fa-pen-to-square"></em> <?php echo _translate("Import Test Requests In Bulk"); ?></h1>
+    <h1><em class="fa-solid fa-pen-to-square"></em> <?php echo _translate("Import Test Requests in Bulk"); ?></h1>
     <ol class="breadcrumb">
       <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-      <li class="active"><?php echo _translate("Import Test Requests In Bulk"); ?></li>
+      <li class="active"><?php echo _translate("Import Test Requests in Bulk"); ?></li>
     </ol>
   </section>
 
@@ -71,8 +71,8 @@ $fileName = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR . 'ei
                   <div class="col-md-12" id="stepTwoForm">
                     <div class="row form-group">
                       <div class="box-footer">
-                        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Submit</a>
-                        <a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
+                        <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+                        <a href="/eid/requests/eid-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
                       </div>
                     </div>
                   </div>

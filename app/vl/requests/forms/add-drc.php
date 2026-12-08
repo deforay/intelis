@@ -47,10 +47,10 @@ $sFormat = '';
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> VIRAL LOAD LABORATORY REQUEST FORM</h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("VIRAL LOAD LABORATORY REQUEST FORM"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Add VL Request</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Add VL Request"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->
@@ -790,7 +790,7 @@ $sFormat = '';
 							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
 						<?php } ?>
 						<a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-							onclick="validateNow();return false;">Save</a>
+							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="3" />
 						<input type="hidden" name="vlSampleId" id="vlSampleId" value="" />
 						<input type="hidden" name="provinceId" id="provinceId" />
@@ -798,7 +798,7 @@ $sFormat = '';
 							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
 						<input type="hidden" name="countryFormId" id="countryFormId"
 							value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
-						<a href="/vl/requests/vl-requests.php" class="btn btn-default"> Cancel</a>
+						<a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

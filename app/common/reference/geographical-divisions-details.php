@@ -104,7 +104,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<div class="pull-right" style="display:flex; gap:8px; flex-wrap:wrap;">
 								<a href="add-geographical-divisions.php" class="btn btn-primary"> <em
 										class="fa-solid fa-plus"></em>
-									<?php echo _translate("Add New Geographical Divisions"); ?></a>
+									<?php echo _translate("Add Geographical Division"); ?></a>
 								<a href="merge-geographical-divisions.php" class="btn btn-warning">
 									<em class="fa-solid fa-layer-group"></em>
 									<?php echo _translate("Merge Geographical Divisions"); ?>

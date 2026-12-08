@@ -84,10 +84,10 @@ $disable = "disabled = 'disabled'";
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> CD4 LABORATORY REQUEST FORM </h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("CD4 LABORATORY REQUEST FORM"); ?> </h1>
 		<ol class="breadcrumb">
-			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Enter CD4 Request</li>
+			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Add CD4 Request"); ?></li>
 		</ol>
 	</section>
 
@@ -764,7 +764,7 @@ $disable = "disabled = 'disabled'";
 									</div> <!-- /printer_data_loading -->
 									<div id="printer_details" style="display:none">
 										<span id="selected_printer">No printer selected!</span>
-										<button type="button" class="btn btn-success" onclick="changePrinter()">Change/Retry</button>
+										<button type="button" class="btn btn-success" onclick="changePrinter()"><?= _htmlTranslate("Change/Retry"); ?></button>
 									</div><br /> <!-- /printer_details -->
 									<div id="printer_select" style="display:none">
 										Zebra Printer Options<br />
@@ -772,7 +772,7 @@ $disable = "disabled = 'disabled'";
 									</div> <!-- /printer_select -->
 								<?php } ?>
 								<!-- BARCODESTUFF END -->
-								<a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
+								<a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 								<input type="hidden" name="saveNext" id="saveNext" />
 								<?php if ($arr['sample_code'] == 'auto' || $arr['sample_code'] == 'YY' || $arr['sample_code'] == 'MMYY') { ?>
 									<input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat" value="<?= _escapeRequestValue($sFormat); ?>" />
@@ -780,8 +780,8 @@ $disable = "disabled = 'disabled'";
 								<?php } ?>
 								<input type="hidden" name="cd4SampleId" id="cd4SampleId" value="<?= _escapeRequestValue($cd4QueryInfo['cd4_id']); ?>" />
 								<input type="hidden" name="provinceId" id="provinceId" />
-								<a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateSaveNow();return false;">Save and Next</a>
-								<a href="/cd4/requests/cd4-requests.php" class="btn btn-default"> Cancel</a>
+								<a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateSaveNow();return false;"><?= _htmlTranslate("Save and Next"); ?></a>
+								<a href="/cd4/requests/cd4-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 							</div>
 							<input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
 							<input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />

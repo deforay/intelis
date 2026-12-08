@@ -23,7 +23,7 @@ require_once APPLICATION_PATH . '/header.php';
 					<div class="box-header with-border">
 						<?php if (_isAllowed("/common/reference/add-funding-sources.php") && $general->isLISInstance() === false) { ?>
 							<a href="/common/reference/add-funding-sources.php" class="btn btn-primary pull-right"> <em
-									class="fa-solid fa-plus"></em> <?php echo _translate("Add Funding Sources"); ?></a>
+									class="fa-solid fa-plus"></em> <?php echo _translate("Add Funding Source"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

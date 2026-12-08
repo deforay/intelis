@@ -38,10 +38,10 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-pen-to-square"></em> EARLY INFANT DIAGNOSIS (EID) LABORATORY REQUEST FORM</h1>
+        <h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("EARLY INFANT DIAGNOSIS (EID) LABORATORY REQUEST FORM"); ?></h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-            <li class="active">Add EID Request</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add EID Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -185,7 +185,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientList($('#artPatientNo').val(),0);"><em
-                                            class="fa-solid fa-magnifying-glass"></em>Search</a><span
+                                            class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span
                                         id="showEmptyResult"
                                         style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
                                             Found</strong></span>
@@ -275,7 +275,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm"
                                         onclick="showPatientListByMother($('#matherNo').val(), 0);"><em
-                                            class="fa-solid fa-magnifying-glass"></em>Search By Mother</a>
+                                            class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search by Mother"); ?></a>
                                             <span id="showEmptyResultMother"
                                         style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;<?= _translate('No Patient Found'); ?></strong></span>
                                 </div>
@@ -637,14 +637,14 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                             <!-- <input type="hidden" name="pageURL" id="pageURL" value="<?php echo htmlspecialchars((string) $_SERVER['PHP_SELF']); ?>" /> -->
                         <?php } ?>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-                            onclick="validateNow();return false;">Save</a>
+                            onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);"
-                            onclick="validateNow();$('#saveNext').val('next');return false;">Save and Next</a>
+                            onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
                         <input type="hidden" name="formId" id="formId" value="1" />
                         <input type="hidden" name="eidSampleId" id="eidSampleId" value="" />
                         <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
                             value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
-                        <a href="/eid/requests/eid-requests.php" class="btn btn-default"> Cancel</a>
+                        <a href="/eid/requests/eid-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

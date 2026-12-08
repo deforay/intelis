@@ -34,10 +34,10 @@ $batResult = $db->rawQuery($batQuery);
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> Covid-19 Test Requests - DHIS2</h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("COVID-19 Test Requests - DHIS2"); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Test Request</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Test Request"); ?></li>
 		</ol>
 	</section>
 
@@ -55,7 +55,7 @@ $batResult = $db->rawQuery($batQuery);
 								if (_isAllowed("/covid-19/requests/covid-19-add-request.php")) { ?>
 									<?php if (!$general->isSTSInstance()) { ?>
 										<a style=" margin: 0px 5px; " href="javascript:receiveDhis2Data();" class="btn btn-success btn-sm pull-right"> <em class="fa-solid fa-download"></em>
-											Receive Test Requests from DHIS2</a>
+											<?= _htmlTranslate("Receive Test Requests from DHIS2"); ?></a>
 										<a style=" margin: 0px 5px; " href="javascript:sendDhis2Data();" class="btn btn-warning btn-sm pull-right"> <em class="fa-solid fa-upload"></em> Send
 											Results to DHIS2</a>
 								<?php }
@@ -119,7 +119,7 @@ $batResult = $db->rawQuery($batQuery);
 							</div> <!-- /printer_data_loading -->
 							<div id="printer_details" style="display:none">
 								<span id="selected_printer">No printer selected!</span>
-								<button type="button" class="btn btn-success" onclick="changePrinter()">Change/Retry</button>
+								<button type="button" class="btn btn-success" onclick="changePrinter()"><?= _htmlTranslate("Change/Retry"); ?></button>
 							</div><br /> <!-- /printer_details -->
 							<div id="printer_select" style="display:none">
 								Zebra Printer Options<br />

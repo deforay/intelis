@@ -45,7 +45,7 @@ $batResult = $db->rawQuery($batQuery);
 	<section class="content-header">
 		<h1><em class="fa-solid fa-book"></em> <?php echo _translate("CD4 Sample Status Report"); ?></h1>
 		<ol class="breadcrumb">
-			<!-- <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li> -->
+			<!-- <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li> -->
 			<li><em class="fa-solid fa-book"></em> <?php echo _translate("CD4"); ?></li>
 			<li><?php echo _translate("Management"); ?></li>
 			<li class="active"><?php echo _translate("CD4 Sample Status"); ?></li>
@@ -109,7 +109,7 @@ $batResult = $db->rawQuery($batQuery);
 			<div class="col-xs-12">
 				<div class="box">
 					<div class="box-body">
-						<button class="btn btn-success pull-right" type="button" onclick="cd4ExportTAT()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to excel"); ?></button>
+						<button class="btn btn-success pull-right" type="button" onclick="cd4ExportTAT()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 						<table aria-describedby="table" id="cd4RequestDataTable" class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>

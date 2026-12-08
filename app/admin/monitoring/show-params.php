@@ -580,9 +580,9 @@ $jsResponse = JsonUtility::encodeUtf8Json($res['decoded']);
             <div class="toolbar">
                 <div class="toolbar-group">
                     <button class="toolbar-btn active" onclick="setViewMode('tree')" id="btn-tree"><i
-                            class="fa fa-sitemap"></i> Tree</button>
+                            class="fa fa-sitemap"></i> <?= _htmlTranslate("Tree"); ?></button>
                     <button class="toolbar-btn" onclick="setViewMode('raw')" id="btn-raw"><i class="fa fa-code"></i>
-                        Raw</button>
+                        <?= _htmlTranslate("Raw"); ?></button>
                     <?php if (!$isParamsOnly && $req['decoded'] !== null && $res['decoded'] !== null): ?>
                         <button class="toolbar-btn" onclick="toggleLayout()" id="btn-layout"><i class="fa fa-columns"></i> Split
                             View</button>
@@ -591,10 +591,10 @@ $jsResponse = JsonUtility::encodeUtf8Json($res['decoded']);
                 <div class="toolbar-group">
                     <input type="text" class="search-box" placeholder="<?= _htmlTranslate("Search…"); ?>" id="search-input"
                         oninput="searchJSON(this.value)">
-                    <button class="toolbar-btn" onclick="expandAll()"><i class="fa fa-plus-square-o"></i> Expand</button>
+                    <button class="toolbar-btn" onclick="expandAll()"><i class="fa fa-plus-square-o"></i> <?= _htmlTranslate("Expand"); ?></button>
                     <button class="toolbar-btn" onclick="collapseAll()"><i class="fa fa-minus-square-o"></i>
-                        Collapse</button>
-                    <button class="toolbar-btn" onclick="beautify()"><i class="fa fa-magic"></i> Beautify</button>
+                        <?= _htmlTranslate("Collapse"); ?></button>
+                    <button class="toolbar-btn" onclick="beautify()"><i class="fa fa-magic"></i> <?= _htmlTranslate("Beautify"); ?></button>
                 </div>
             </div>
 

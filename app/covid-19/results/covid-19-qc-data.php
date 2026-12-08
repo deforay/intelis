@@ -1,6 +1,6 @@
 <?php
 
-$title = _translate("Enter Covid-19 Result");
+$title = _translate("Enter COVID-19 Result");
 
 require_once APPLICATION_PATH . '/header.php';
 ?>
@@ -56,10 +56,10 @@ require_once APPLICATION_PATH . '/header.php';
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-        <h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("Covid-19 QC Data"); ?></h1>
+        <h1><em class="fa-solid fa-virus-covid"></em> <?php echo _translate("COVID-19 QC Data"); ?></h1>
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-            <li class="active"><?php echo _translate("Covid-19 QC Data"); ?></li>
+            <li class="active"><?php echo _translate("COVID-19 QC Data"); ?></li>
         </ol>
     </section>
 
@@ -70,7 +70,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="box">
                     <div class="box-header with-border">
                         <?php if (_isAllowed("add-covid-19-qc-data.php")) { ?>
-                            <a href="add-covid-19-qc-data.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add New Covid-19 QC Data"); ?></a>
+                            <a href="add-covid-19-qc-data.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 QC Data"); ?></a>
                         <?php } ?>
                     </div>
                     <!-- /.box-header -->

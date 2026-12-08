@@ -33,7 +33,7 @@ require_once APPLICATION_PATH . '/header.php';
 							<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_generic_test_categories', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
 						<?php }
 						if (_isAllowed("/generic-tests/configuration/test-categories/generic-add-test-categories.php") && $general->isSTSInstance()) { ?>
-							<a href="/generic-tests/configuration/test-categories/generic-add-test-categories.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Test Categories"); ?></a>
+							<a href="/generic-tests/configuration/test-categories/generic-add-test-categories.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add Test Category"); ?></a>
 						<?php } ?>
 					</div>
 					<!-- /.box-header -->

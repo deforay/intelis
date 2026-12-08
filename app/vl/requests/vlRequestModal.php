@@ -94,7 +94,7 @@ $batResult = $db->rawQuery($batQuery);
             </tr>
             <tr>
               <td colspan="3">&nbsp;<input type="button" onclick="searchVlRequestData();" value="Search" class="btn btn-success btn-sm">
-                &nbsp;<button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span>Reset</span></button>
+                &nbsp;<button class="btn btn-danger btn-sm" onclick="document.location.href = document.location"><span><?= _htmlTranslate("Reset"); ?></span></button>
 
               </td>
             </tr>

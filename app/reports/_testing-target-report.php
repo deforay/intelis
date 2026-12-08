@@ -81,7 +81,7 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
                   <span><?= _htmlTranslate('Reset'); ?></span>
                 </button>
                 &nbsp;<button class="btn btn-info btn-sm" type="button" onclick="exportTargets()">
-                  <?= _htmlTranslate("Export to excel"); ?>
+                  <?= _htmlTranslate("Export to Excel"); ?>
                 </button>
               </td>
             </tr>

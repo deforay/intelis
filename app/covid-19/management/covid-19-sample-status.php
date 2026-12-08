@@ -6,7 +6,7 @@ use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 
 
-$title = _translate("Covid-19 | Sample Status Report");
+$title = _translate("COVID-19 | Sample Status Report");
 
 require_once APPLICATION_PATH . '/header.php';
 
@@ -40,10 +40,10 @@ $batResult = $db->rawQuery($batQuery);
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-book"></em> <?php echo _translate("Covid-19 Sample Status Report"); ?></h1>
+		<h1><em class="fa-solid fa-book"></em> <?php echo _translate("COVID-19 Sample Status Report"); ?></h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
-			<li class="active"><?php echo _translate("Covid-19 Sample Status"); ?></li>
+			<li class="active"><?php echo _translate("COVID-19 Sample Status"); ?></li>
 		</ol>
 	</section>
 
@@ -104,7 +104,7 @@ $batResult = $db->rawQuery($batQuery);
 			<div class="col-xs-12">
 				<div class="box">
 					<div class="box-body">
-						<button class="btn btn-success pull-right" type="button" onclick="covid19ExportTAT()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to excel"); ?></button>
+						<button class="btn btn-success pull-right" type="button" onclick="covid19ExportTAT()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 						<table aria-describedby="table" id="covid19RequestDataTable" class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>

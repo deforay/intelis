@@ -78,8 +78,8 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> COVID-19 VIRUS LABORATORY TEST PNG REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> HOME</a></li>
-            <li class="active">Add New Request</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->

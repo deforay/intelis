@@ -153,7 +153,7 @@ $state = $geolocationService->getProvinces("yes");
                   <td colspan="4">&nbsp;<input type="button" onclick="searchResultData(),searchVlTATData();"
                       value="Search" class="btn btn-success btn-sm">
                     <button class="btn btn-danger btn-sm"
-                      onclick="document.location.href = document.location"><span>Reset</span></button>
+                      onclick="document.location.href = document.location"><span><?= _htmlTranslate("Reset"); ?></span></button>
                     <button class="btn btn-ghost btn-sm btn-icon" data-toggle="collapse" data-target="#advanceFilter"
                       aria-expanded="false" aria-controls="advanceFilter">
                       <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>

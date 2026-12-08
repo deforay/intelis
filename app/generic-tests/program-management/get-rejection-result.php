@@ -94,7 +94,7 @@ if (isset($tableResult) && count($tableResult) > 0) { ?>
     <div class="pull-right">
         <button class="btn btn-success" type="button" onclick="exportInexcel()"><em
                 class="fa-solid fa-cloud-arrow-down"></em>
-            <?php echo _translate("Export Excel"); ?>
+            <?php echo _translate("Export to Excel"); ?>
         </button>
     </div>
 <?php } ?>

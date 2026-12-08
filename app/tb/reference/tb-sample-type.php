@@ -50,7 +50,7 @@ require_once APPLICATION_PATH . '/header.php';
 						if (_isAllowed("tb-sample-type.php") && $general->isLISInstance() === false) { ?>
 							<a href="add-tb-sample-type.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add TB Sample Type"); ?></a>
 						<?php } ?>
-						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span>Manage Columns</span></button>-->
+						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
 					</div>
 					<!-- /.box-header -->
 					<div class="box-body">

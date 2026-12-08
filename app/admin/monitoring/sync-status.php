@@ -477,7 +477,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                 <i class="fa fa-refresh"></i> <?= _translate('Reset'); ?>
                             </button>
                             <button type="button" class="btn btn-success" onclick="exportSyncStatus();">
-                                <i class="fa-solid fa-file-excel"></i> <?= _translate("Export Excel"); ?>
+                                <i class="fa-solid fa-file-excel"></i> <?= _translate("Export to Excel"); ?>
                             </button>
                             <?php if ($canViewHistory) { ?>
                                 <a href="/admin/monitoring/lis-command-history.php" target="_blank"

@@ -45,8 +45,8 @@ $facilityResult = $db->rawQuery($facilityQuery);
     <h1><em class="fa-solid fa-calendar-check"></em>
       <?php echo _translate("VL Lab Weekly Report"); ?>
       <!--<ol class="breadcrumb">-->
-      <!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>-->
-      <!--  <li class="active">Export Result</li>-->
+      <!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>-->
+      <!--  <li class="active"><?= _htmlTranslate("Export Results"); ?></li>-->
       <!--</ol>-->
     </h1>
   </section>
@@ -103,7 +103,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                                 <?= _translate('Reset'); ?>
                               </span></button>
                             &nbsp;<button class="btn btn-info btn-sm" type="button" onclick="exportVLWeeklyReport()">
-                              <?php echo _translate("Excel Export"); ?>
+                              <?php echo _translate("Export to Excel"); ?>
                             </button>
                           </td>
                         </tr>
@@ -231,7 +231,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                                 <?= _translate('Reset'); ?>
                               </span></button>
                             &nbsp;<button class="btn btn-info btn-sm" type="button" onclick="exportFemaleVLWeeklyReport()">
-                              <?php echo _translate("Excel Export"); ?>
+                              <?php echo _translate("Export to Excel"); ?>
                             </button>
                           </td>
                         </tr>

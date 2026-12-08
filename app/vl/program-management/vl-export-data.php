@@ -69,8 +69,8 @@ if ($formId == COUNTRY\CAMEROON) {
 		<h1><em class="fa-solid fa-book"></em>
 			<?php echo _translate("Export Result"); ?>
 			<!--<ol class="breadcrumb">-->
-			<!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>-->
-			<!--  <li class="active">Export Result</li>-->
+			<!--  <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>-->
+			<!--  <li class="active"><?= _htmlTranslate("Export Results"); ?></li>-->
 			<!--</ol>-->
 
 		</h1>

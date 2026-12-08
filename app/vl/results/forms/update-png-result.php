@@ -145,10 +145,10 @@ $disable = "disabled = 'disabled'";
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
 	<section class="content-header">
-		<h1><em class="fa-solid fa-pen-to-square"></em> VIRAL LOAD LABORATORY REQUEST FORM </h1>
+		<h1><em class="fa-solid fa-pen-to-square"></em> <?= _htmlTranslate("VIRAL LOAD LABORATORY REQUEST FORM"); ?> </h1>
 		<ol class="breadcrumb">
-			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Add Vl Request</li>
+			<li><a href="/dashboard/index.php"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Add VL Request"); ?></li>
 		</ol>
 	</section>
 
@@ -660,11 +660,11 @@ $disable = "disabled = 'disabled'";
 				<!-- /.box-body -->
 				<div class="box-footer">
 					<input type="hidden" name="revised" id="revised" value="no" />
-					<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Save</a>
+					<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 					<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
 					<input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" />
 					<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
-					<a href="vlTestResult.php" class="btn btn-default"> Cancel</a>
+					<a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 				</div>
 				<!-- /.box-footer -->
 				</form>

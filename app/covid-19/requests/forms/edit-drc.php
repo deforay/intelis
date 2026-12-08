@@ -129,8 +129,8 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
     <section class="content-header">
         <h1><em class="fa-solid fa-pen-to-square"></em> COVID-19 VIRUS LABORATORY TEST DRC REQUEST FORM</h1>
         <ol class="breadcrumb">
-            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> Accueil</a></li>
-            <li class="active">Ajouter une nouvelle demande</li>
+            <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+            <li class="active"><?= _htmlTranslate("Add New Request"); ?></li>
         </ol>
     </section>
     <!-- Main content -->
@@ -218,7 +218,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                             </select>
                                         </td>
                                         <td>
-                                            <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility">Add Facility</button> -->
+                                            <!-- <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addFacility"><?= _htmlTranslate("Add Facility"); ?></button> -->
                                         </td>
                                     </tr>
                                     <tr>
@@ -239,7 +239,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         title="<?= _htmlTranslate("Enter the Patient ID"); ?>" />&nbsp;&nbsp;
                                     <a style="margin-top:-0.35%;" href="javascript:void(0);"
                                         class="btn btn-default btn-sm" onclick="showPatientList();"><em
-                                            class="fa-solid fa-magnifying-glass"></em>Search</a><span
+                                            class="fa-solid fa-magnifying-glass"></em><?= _htmlTranslate("Search"); ?></a><span
                                         id="showEmptyResult"
                                         style="display:none;color: #ff0000;font-size: 15px;"><strong>&nbsp;No Patient
                                             Found</strong></span>
@@ -1386,7 +1386,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
 
             <!-- Modal Header -->
             <div class="modal-header">
-                <h4 class="modal-title">Add Facility</h4>
+                <h4 class="modal-title"><?= _htmlTranslate("Add Facility"); ?></h4>
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
             </div>
 

@@ -573,7 +573,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 												<span class="btn btn-default btn-file"><span class="fileinput-new">Select image</span><span class="fileinput-exists">Change</span>
 													<input type="file" id="stampLogo" name="stampLogo" title="<?= _htmlTranslate("Select the stamp image"); ?>">
 												</span>
-												<a href="#" class="btn btn-default fileinput-exists" data-dismiss="fileinput">Remove</a>
+												<a href="#" class="btn btn-default fileinput-exists" data-dismiss="fileinput"><?= _htmlTranslate("Remove"); ?></a>
 											</div>
 										</div>
 										<div class="box-body">

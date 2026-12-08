@@ -37,8 +37,8 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 	<section class="content-header">
 		<h1><em class="fa-solid fa-gears"></em> <?= _translate("Specimen Referral Manifest"); ?><?= TestsService::moduleHeadingTag($_GET['t'] ?? null); ?></h1>
 		<ol class="breadcrumb">
-			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> Home</a></li>
-			<li class="active">Manage Specimen Referral Manifest</li>
+			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
+			<li class="active"><?= _htmlTranslate("Manage Specimen Referral Manifests"); ?></li>
 		</ol>
 	</section>
 	<!-- Main content -->

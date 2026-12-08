@@ -350,7 +350,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 													<button class="filter-export btn btn-success btn-sm" type="button"
 													onclick="exportHighViralLoadInexcel()"><em
 													class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>
@@ -813,7 +813,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 													<button class="filter-export btn btn-success btn-sm" type="button"
 													onclick="exportRejectedResultInexcel()"><em
 													class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>
@@ -1086,7 +1086,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 													<button class="filter-export btn btn-success btn-sm" type="button"
 													onclick="exportNotAvailableResultInexcel()"><em
 													class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>
@@ -1233,7 +1233,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 													<button class="filter-export btn btn-success btn-sm" type="button"
 													onclick="sampleTestingInexcel();"><em
 													class="fa-solid fa-cloud-arrow-down"></em>
-													<?php echo _translate("Export to excel"); ?>
+													<?php echo _translate("Export to Excel"); ?>
 													</button>
 												</div>
 											</div>

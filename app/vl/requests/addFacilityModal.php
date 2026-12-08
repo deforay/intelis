@@ -56,7 +56,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h3>Add Facility</h3>
+    <h3><?= _htmlTranslate("Add Facility"); ?></h3>
   </section>
 
   <!-- Main content -->
@@ -226,8 +226,8 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
           </div>
           <!-- /.box-body -->
           <div class="box-footer">
-            <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">Submit</a>
-            <a href="javascript:void(0);" class="btn btn-default" onclick="goBack();"> Cancel</a>
+            <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+            <a href="javascript:void(0);" class="btn btn-default" onclick="goBack();"> <?= _htmlTranslate("Cancel"); ?></a>
           </div>
           <!-- /.box-footer -->
         </form>

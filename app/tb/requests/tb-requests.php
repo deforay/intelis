@@ -326,7 +326,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
                         </button>
                         <?php if (_isAllowed("/tb/requests/tb-add-request.php") && !$hidesrcofreq) { ?>
                             <a href="/tb/requests/tb-add-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
-                                <em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add new TB Request"); ?>
+                                <em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add TB Request"); ?>
                             </a>
                         <?php } ?>
                         <?php if (_isAllowed("/tb/requests/export-tb-requests.php")) { ?>
