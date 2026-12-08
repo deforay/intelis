@@ -13,7 +13,8 @@ use App\Services\DatabaseService;
  * page is no use, since the list is how people reach the edit page. The
  * parent of each privilege is stored in privileges.parent_privilege (by
  * privilege_name). bin/setup/update-privileges.php fills it with
- * parentsByName() on every update, then applies its own exceptions.
+ * parentsByName() on every update, then applies the exceptions in
+ * sys/privileges/parents.json (see PrivilegeParents).
  *
  * The rules, within one resource:
  * - The list page, named "Access" or "View", is the root. Every other

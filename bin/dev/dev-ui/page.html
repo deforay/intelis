@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="devui-csrf" content="{{CSRF}}">
+<title>Dev UI: privilege parents</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">Dev UI · this computer only</p>
+    <h1>Privilege parents</h1>
+    <p class="lede">A role that has a privilege also gets its parent, the privilege it needs first, such as the list page before Edit.
+      Parents come from the privilege names. Change one here to set it by hand, and give the reason.
+      Saving writes <code id="file">sys/privileges/parents.json</code>. Commit that file to share the change, and run
+      <code>php bin/setup/update-privileges.php</code> to use it in your database.</p>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Find a privilege, resource or page" aria-label="Find a privilege, resource or page">
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" class="chip" data-f="" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="hand" aria-pressed="false">Set by hand</button>
+        <button type="button" class="chip" data-f="changed" aria-pressed="false">Changed</button>
+      </div>
+      <span class="count" id="count" aria-live="polite"></span>
+      <button type="button" class="btn" id="save" disabled>Save</button>
+      <button type="button" class="btn ghost" id="discard" disabled>Discard</button>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+  </div>
+</header>
+<main class="wrap" id="out"><p class="empty">Loading the privileges…</p></main>
+</body>
+</html>
