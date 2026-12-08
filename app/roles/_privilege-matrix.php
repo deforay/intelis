@@ -733,6 +733,8 @@ $privilegeTexts = [
                         var tag = item.querySelector('.priv-tag');
                         tag.className = 'priv-tag';
                         tag.textContent = '';
+                        if (mine && !theirs) { mPlus++; }
+                        if (!mine && theirs) { mMinus++; }
                         var parent = parentOf(item);
                         if (mine && parent && !checkOf(parent).checked && !parent.classList.contains('mode-hidden')) {
                             tag.className = 'priv-tag needs';
@@ -741,11 +743,9 @@ $privilegeTexts = [
                         } else if (mine && !theirs) {
                             tag.className = 'priv-tag plus';
                             tag.textContent = '+ ' + texts.onlyThisRole;
-                            mPlus++;
                         } else if (!mine && theirs) {
                             tag.className = 'priv-tag minus';
                             tag.textContent = '− ' + format(texts.theyHaveIt, compareName);
-                            mMinus++;
                         }
 
                         rAvailable++;
