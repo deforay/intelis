@@ -1229,7 +1229,7 @@ foreach ($rejectionTypeResult as $type) {
 						$("#comments").val('');
 					}).fail(function (xhr) {
 						$.unblockUI();
-						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
+						alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 					});
 
 			} else {
@@ -1265,7 +1265,7 @@ foreach ($rejectionTypeResult as $type) {
 						$(".countChecksPending").html(0);
 					}).fail(function (xhr) {
 						$.unblockUI();
-						alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
+						alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 					});
 				$.unblockUI();
 			} else {
@@ -1432,7 +1432,7 @@ foreach ($rejectionTypeResult as $type) {
 					}
 				}).fail(function (xhr) {
 					$.unblockUI();
-					alert(xhr.responseText || "<?= _jsTranslate('The change could not be saved.'); ?>");
+					alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 				});
 
 		} else {

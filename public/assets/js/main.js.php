@@ -682,6 +682,14 @@ $remoteURL = $general->getRemoteURL();
         removeDeforayModal('dDiv');
     }
 
+    // The readable message of a failed AJAX call. The server answers an error as
+    // {"error":{"message":...}} (ErrorResponseGenerator); the raw body is never shown.
+    function ajaxErrorMessage(xhr, fallback) {
+        var json = xhr && xhr.responseJSON;
+        var message = json && json.error ? json.error.message : null;
+        return typeof message === 'string' && message.trim() !== '' ? message : fallback;
+    }
+
     function editableSelect(id, _fieldName, table, _placeholder) {
         $("#" + id).select2({
             placeholder: _placeholder,
