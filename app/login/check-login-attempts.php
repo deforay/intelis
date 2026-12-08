@@ -31,7 +31,7 @@ try {
 		'trace' => $e->getTraceAsString()
 	]);
 	http_response_code(500); // set an error response code
-	echo json_encode(['captchaRequired' => false, 'error' => 'An unexpected error occurred.']);
+	$response = ['captchaRequired' => false, 'error' => 'An unexpected error occurred.'];
 }
 
 echo json_encode($response);
