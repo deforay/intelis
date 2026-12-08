@@ -81,7 +81,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $file = PrivilegeParents::defaultFile();
 $rows = $db->rawQuery("SELECT privilege_id, resource_id, privilege_name, display_name, show_mode FROM privileges
                         ORDER BY display_order IS NULL, display_order, privilege_id") ?: [];
-$hashOf = static fn(): string => is_file($file) ? sha1((string) file_get_contents($file)) : '';
+$hashOf = static fn(): string => is_file($file) ? hash('sha256', (string) file_get_contents($file)) : '';
 
 $state = static function (array $exceptions, string $fileError = '') use ($db, $rows, $hashOf): array {
     $resources = $db->rawQuery("SELECT resource_id, module, display_name FROM resources ORDER BY module, display_name") ?: [];
@@ -198,5 +198,5 @@ if ($temp === false || file_put_contents($temp, PrivilegeParents::encode($except
     }
     return $json(500, ['error' => 'Could not write ' . PrivilegeParents::RELATIVE_FILE . '.']);
 }
-chmod($file, 0664);
+chmod($file, 0644);
 return $json(200, $state($exceptions) + ['saved' => true]);
