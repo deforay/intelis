@@ -101,7 +101,7 @@ $result = $db->rawQuery($query, [$id]);
                       class="mandatory">*</span></label>
                   <div class="col-lg-7" style="margin-left:3%;">
                     <input type="text" class="form-control isRequired" id="manifestCode" name="manifestCode"
-                      placeholder="Manifest Code" title="Please enter manifest code" readonly
+                      placeholder="Manifest Code" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
                       value="<?php echo strtoupper((string) $pResult['manifest_code']); ?>" />
                   </div>
                 </div>
@@ -112,7 +112,7 @@ $result = $db->rawQuery($query, [$id]);
                       class="mandatory">*</span></label>
                   <div class="col-lg-7" style="margin-left:3%;">
                     <select class="form-control isRequired" name="manifestStatus" id="manifestStatus"
-                      title="Please select manifest status">
+                      title="<?= _htmlTranslate("Select manifest status"); ?>">
                       <option value="">-- Select --</option>
                       <option value="pending" <?php echo ($pResult['manifest_status'] == 'pending') ? "selected='selected'" : ''; ?>>Pending</option>
                       <option value="dispatch" <?php echo ($pResult['manifest_status'] == 'dispatch') ? "selected='selected'" : ''; ?>>Dispatch</option>

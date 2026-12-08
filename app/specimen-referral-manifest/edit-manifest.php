@@ -157,7 +157,7 @@ if ($module == 'generic-tests') {
 									</label>
 									<div class="col-lg-7" style="margin-left:3%;">
 										<select disabled="disabled" class="form-control select2" name="testType"
-											id="testType" title="Please choose test type" style="width:100%;"
+											id="testType" title="<?= _htmlTranslate("Select test type"); ?>" style="width:100%;"
 											onchange="getManifestCodeForm(this.value)">
 											<option value=""> -- Select -- </option>
 											<?php foreach ($testTypeResult as $testTypeInfo) { ?>

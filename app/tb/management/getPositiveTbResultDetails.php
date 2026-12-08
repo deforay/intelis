@@ -186,7 +186,7 @@ try {
         $row[] = $aRow['labName'];
         $row[] = $aRow['lamResult'];
         $row[] = '';
-        /* $row[] = '<select class="form-control" name="status" id=' . $aRow['tb_id'] . ' title="Please select status" onchange="updateStatus(this.id,this.value)">
+        /* $row[] = '<select class="form-control" name="status" id=' . $aRow['tb_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
                             <option value=""> -- Select -- </option>
                             <option value="yes" ' . ($aRow['contact_complete_status'] == "yes" ? "selected=selected" : "") . '>Yes</option>
                             <option value="no" ' . ($aRow['contact_complete_status'] == "no" ? "selected=selected" : "") . '>No</option>

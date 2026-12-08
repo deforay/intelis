@@ -277,7 +277,7 @@ $state = $geolocationService->getProvinces("yes");
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="sampleRejectionReason"><?php echo _translate("Rejection Reason"); ?></label>
-															<select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="Please select the reason for rejection">
+															<select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="<?= _htmlTranslate("Select the reason for rejection"); ?>">
 															<option value=''> -- Select -- </option>
 															<?php echo $rejectionReason; ?>
 															</select>

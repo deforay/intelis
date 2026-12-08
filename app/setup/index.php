@@ -310,28 +310,28 @@ $testName = TestsService::getTestTypes();
                     <span class="input-group-addon"><em class="fa-solid fa-server"></em></span>
                     <input id="dbHostName" type="text" class="form-control" name="dbHostName"
                       placeholder="<?= _translate("Enter database host name"); ?>"
-                      title="<?= _translate("Enter database host name"); ?>"
+                      title="<?= _htmlTranslate("Enter database host name"); ?>"
                       value="<?= SYSTEM_CONFIG['database']['host'] ?? ''; ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
                     <input id="dbUserName" type="text" class="form-control" name="dbUserName"
                       placeholder="<?= _translate("Enter database user name"); ?>"
-                      title="<?= _translate("Enter database user name"); ?>"
+                      title="<?= _htmlTranslate("Enter database user name"); ?>"
                       value="<?= SYSTEM_CONFIG['database']['username'] ?? ''; ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
                     <input id="dbPassword" type="text" class="form-control" name="dbPassword"
                       placeholder="<?= _translate("Enter database password"); ?>"
-                      title="<?= _translate("Enter database password"); ?>"
+                      title="<?= _htmlTranslate("Enter database password"); ?>"
                       value="<?= SYSTEM_CONFIG['database']['password'] ?? ''; ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-database"></em></span>
                     <input id="dbName" type="text" class="form-control" name="dbName"
                       placeholder="<?= _translate("Enter database name"); ?>"
-                      title="<?= _translate("Enter database name"); ?>"
+                      title="<?= _htmlTranslate("Enter database name"); ?>"
                       value="<?= SYSTEM_CONFIG['database']['db'] ?? ''; ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
@@ -339,7 +339,7 @@ $testName = TestsService::getTestTypes();
                         style="font-size:12px;"></em></span>
                     <input id="dbPort" type="text" class="form-control" name="dbPort"
                       placeholder="<?= _translate("Enter database port"); ?>"
-                      title="<?= _translate("Enter database port"); ?>"
+                      title="<?= _htmlTranslate("Enter database port"); ?>"
                       value="<?= SYSTEM_CONFIG['database']['port'] ?? ''; ?>">
                   </div>
                   <button class="btn btn-primary nextBtn pull-right" type="button"><?= _translate("Next"); ?></button>
@@ -353,7 +353,7 @@ $testName = TestsService::getTestTypes();
                 <div class="panel-body">
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-circle-nodes"></em></span>
-                    <select name="instanceType" id="instanceType" title="Please select the user type"
+                    <select name="instanceType" id="instanceType" title="<?= _htmlTranslate("Select the user type"); ?>"
                       class="form-control" onchange="changeLabType(this.value);" style=" background: aliceblue; ">
                       <option value=""><?= _translate("-- Select Instance Type --"); ?></option>
                       <option value="lismode" selected="selected"><?= _translate("LIS with Remote Ordering Enabled"); ?>
@@ -367,7 +367,7 @@ $testName = TestsService::getTestTypes();
                     <div class="input-group">
                       <input id="remoteURL" type="text" class="form-control lis-input" name="remoteURL"
                         value="<?= $general->getRemoteUrl(); ?>" placeholder="<?= _translate("STS URL"); ?>"
-                        title="<?= _translate("Enter the STS URL"); ?>" onchange="checkSTSUrl(this.value);"
+                        title="<?= _htmlTranslate("Enter the STS URL"); ?>" onchange="checkSTSUrl(this.value);"
                         value="<?= $general->getRemoteURL() ?? ''; ?>">
                       <span class="input-group-btn">
                         <button class="btn btn-default" type="button" onclick="getTestingLabs();return false;"><i
@@ -378,14 +378,14 @@ $testName = TestsService::getTestTypes();
                   <div style="margin-bottom: 5px" class="input-group lis">
                     <span class="input-group-addon"><em class="fa-solid fa-flask-vial"></em></span>
                     <select class="form-control select2" id="testingLab" name="testingLab"
-                      title="<?php echo _translate('Select Testing Lab'); ?>">
+                      title="<?php echo _htmlTranslate('Select Testing Lab'); ?>">
                       <?= $testingLabsDropdown; ?>
                     </select>
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-flask"></em></span>
                     <select class="" name="enabledModules[]" id="enabledModules"
-                      title="<?php echo _translate('Select the tests'); ?>" multiple="multiple">
+                      title="<?php echo _htmlTranslate('Select the tests'); ?>" multiple="multiple">
                       <option value=""><?= _translate("-- Choose Modules to Enable --"); ?></option>
                       <?php foreach ($testName as $key => $val) {
                         ?>
@@ -397,7 +397,7 @@ $testName = TestsService::getTestTypes();
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-flag"></em></span>
                     <select class="form-control isRequired readPage select2" name="vl_form" id="vl_form"
-                      title="<?php echo _translate('Select the country of installation'); ?>">
+                      title="<?php echo _htmlTranslate('Select the country of installation'); ?>">
                       <option value=""></option>
                       <?php
                       foreach ($formResult as $val) {
@@ -414,7 +414,7 @@ $testName = TestsService::getTestTypes();
                     <span class="input-group-addon"><em class="fa-solid fa-clock"></em></span>
                     <select class="form-control readPage select2 isRequired" id="default_time_zone"
                       name="default_time_zone" placeholder="<?php echo _translate('Timezone'); ?>"
-                      title="<?php echo _translate('Select Timezone'); ?>">
+                      title="<?php echo _htmlTranslate('Select Timezone'); ?>">
                       <option value=""></option>
                       <?php
 
@@ -433,7 +433,7 @@ $testName = TestsService::getTestTypes();
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-language"></em></span>
                     <select class="form-control isRequired readPage" name="app_locale" id="app_locale"
-                      title="<?php echo _translate('Select the System Locale'); ?>">
+                      title="<?php echo _htmlTranslate('Select the System Locale'); ?>">
                       <option value=""><?= _translate("-- Choose System Language --"); ?></option>
                       <?php foreach ($localeLists as $locale => $localeName) { ?>
                         <option value="<?= _escapeRequestValue($locale); ?>" <?php echo (isset($globalConfig['app_locale']) && $globalConfig['app_locale'] == $locale) ? 'selected="selected"' : ''; ?>><?= $localeName; ?>
@@ -453,22 +453,22 @@ $testName = TestsService::getTestTypes();
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-envelope"></em></span>
                     <input id="login-email" type="text" class="form-control isRequired" name="email" value=""
-                      placeholder="<?= _translate("Email ID"); ?>" title="Please enter your email id">
+                      placeholder="<?= _translate("Email ID"); ?>" title="<?= _htmlTranslate("Enter your email address"); ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
                     <input id="login-username" type="text" class="form-control isRequired" name="userName" value=""
-                      placeholder="<?= _translate("Full Name"); ?>" title="Please enter your name">
+                      placeholder="<?= _translate("Full Name"); ?>" title="<?= _htmlTranslate("Enter your name"); ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-right-to-bracket"></em></span>
                     <input id="login-id" type="text" class="form-control isRequired" name="loginId" value=""
-                      placeholder="<?= _translate("Login ID"); ?>" title="Please enter your login id">
+                      placeholder="<?= _translate("Login ID"); ?>" title="<?= _htmlTranslate("Enter your login ID"); ?>">
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>
                     <input type="password" class="form-control ppwd isRequired" id="password" name="password"
-                      placeholder="<?= _translate("Password"); ?>" title="Please enter your password" />
+                      placeholder="<?= _translate("Password"); ?>" title="<?= _htmlTranslate("Enter your password"); ?>" />
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-lock"></em></span>

@@ -447,7 +447,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                 <label for="province"><?php echo _translate("Province/State"); ?></label>
                                 <select name="province" id="province" onchange="getDistrictByProvince(this.value)"
                                     class="form-control"
-                                    title="<?= _translate('Select Province/State/Region'); ?>">
+                                    title="<?= _htmlTranslate('Select Province/State/Region'); ?>">
                                     <?= $general->generateSelectOptions($stateNameList, null, _translate("-- Select --")); ?>
                                 </select>
                             </div>
@@ -455,7 +455,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                             <div class="filter-group">
                                 <label for="district"><?= _translate("District/County"); ?></label>
                                 <select class="form-control" id="district" name="district"
-                                    title="<?= _translate('Select Province/State'); ?>">
+                                    title="<?= _htmlTranslate('Select Province/State'); ?>">
                                     <option value=""><?= _translate("-- Select Province First --"); ?></option>
                                 </select>
                             </div>
@@ -463,7 +463,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                             <div class="filter-group">
                                 <label for="labName"><?= _translate("Lab Name"); ?></label>
                                 <select class="form-control select2" id="labName" name="labName"
-                                    title="<?= _translate('Select the Lab name'); ?>">
+                                    title="<?= _htmlTranslate('Select the Lab name'); ?>">
                                     <?= $general->generateSelectOptions($labNameList, null, _translate('-- Select --')); ?>
                                 </select>
                             </div>
@@ -509,19 +509,19 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                                  mattered when. The hints name what each one measures and
                                                  which direction the data moved, so a reader can tell a lab
                                                  that has stopped sending from one that has stopped asking. -->
-                                            <th class="center" title="<?= _translate('The most recent activity of any kind for this lab. Drives the colour of the row.'); ?>">
+                                            <th class="center" title="<?= _htmlTranslate('The most recent activity of any kind for this lab. Drives the colour of the row.'); ?>">
                                                 <?= _translate("Last Synced on"); ?>
                                                 <em class="fa-regular fa-circle-question text-muted"></em>
                                             </th>
-                                            <th class="center" title="<?= _translate('When this lab last sent test results up to the STS. A gap here means results are sitting on the lab machine.'); ?>">
+                                            <th class="center" title="<?= _htmlTranslate('When this lab last sent test results up to the STS. A gap here means results are sitting on the lab machine.'); ?>">
                                                 <?= _translate("Last Results Sync from Lab"); ?>
                                                 <em class="fa-regular fa-circle-question text-muted"></em>
                                             </th>
-                                            <th class="center" title="<?= _translate('When this lab last pulled test requests down from the STS. A gap here means the lab is not seeing new requests.'); ?>">
+                                            <th class="center" title="<?= _htmlTranslate('When this lab last pulled test requests down from the STS. A gap here means the lab is not seeing new requests.'); ?>">
                                                 <?= _translate("Last Requests Sync from STS"); ?>
                                                 <em class="fa-regular fa-circle-question text-muted"></em>
                                             </th>
-                                            <th class="center" title="<?= _translate('The InteLIS release the lab reported, and the exact build it came from.'); ?>">
+                                            <th class="center" title="<?= _htmlTranslate('The InteLIS release the lab reported, and the exact build it came from.'); ?>">
                                                 <?= _translate("Version"); ?>
                                                 <em class="fa-regular fa-circle-question text-muted"></em>
                                             </th>
@@ -532,7 +532,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                                                 </th>
                                             <?php } ?>
                                             <?php if ($showActions) { ?>
-                                                <th class="center" title="<?= _translate('The two background loops that carry remote commands: the courier talks to the STS, the runner executes what needs root. Both must be recent for a queued command to run.'); ?>">
+                                                <th class="center" title="<?= _htmlTranslate('The two background loops that carry remote commands: the courier talks to the STS, the runner executes what needs root. Both must be recent for a queued command to run.'); ?>">
                                                     <?= _translate("Command plane"); ?>
                                                     <em class="fa-regular fa-circle-question text-muted"></em>
                                                 </th>

@@ -50,7 +50,7 @@ $testCategoryInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testCategory"
                                             name="testCategory"
                                             placeholder="<?php echo _translate('Test Categories'); ?>"
-                                            title="<?php echo _translate('Enter test category'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter test category'); ?>"
                                             onblur="checkNameValidation('r_generic_test_categories','test_category_name',this,'<?= _jsStringEscape("test_category_id##" . $testCategoryInfo[0]['test_category_id']); ?>','<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>',null)"
                                             value="<?= _escapeRequestValue($testCategoryInfo[0]['test_category_name']); ?>" />
                                         <input type="hidden" name="testCategoryId" id="testCategoryId"
@@ -67,7 +67,7 @@ $testCategoryInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="testCategoryStatus"
                                             name="testCategoryStatus"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($testCategoryInfo[0]['test_category_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>

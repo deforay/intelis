@@ -87,7 +87,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							<td>&nbsp;<strong>Batch Code&nbsp;:</strong></td>
 							<td>
 								<select class="form-control" id="batchCode" name="batchCode"
-									title="Please select batch code" style="width:220px;">
+									title="<?= _htmlTranslate("Select batch code"); ?>" style="width:220px;">
 									<option value=""> -- Select -- </option>
 									<?php
 									foreach ($batResult as $code) { ?>
@@ -102,7 +102,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							<td><strong>Facility Name :</strong></td>
 							<td>
 								<select class="form-control" id="facilityName" name="facilityName"
-									title="Please select facility name" multiple="multiple" style="width:220px;">
+									title="<?= _htmlTranslate("Select facility name"); ?>" multiple="multiple" style="width:220px;">
 									<option value=""> -- Select -- </option>
 									<?php
 									echo $facilitiesDropdown; ?>
@@ -193,7 +193,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 					<!-- /.box-header -->
 					<div class="box-body">
 						<div>
-							<select name="status" id="status" class="form-control" title="Please choose result status"
+							<select name="status" id="status" class="form-control" title="<?= _htmlTranslate("Select result status"); ?>"
 								style="width:220px;margin-top:30px;" onchange="searchVlRequestData();">
 								<option value=""> -- Select -- </option>
 								<option value="no_result" <?php echo ($status == 'no_result') ? "selected='selected'" : "" ?>>Results Not Recorded</option>

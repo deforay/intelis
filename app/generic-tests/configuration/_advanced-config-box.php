@@ -99,7 +99,7 @@ $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientI
         </h3>
         <div class="box-tools pull-right">
             <button type="button" class="btn btn-box-tool" data-widget="collapse"
-                title="<?= _translate('Expand / collapse'); ?>">
+                title="<?= _htmlTranslate('Expand / collapse'); ?>">
                 <i class="fa-solid fa-plus"></i>
             </button>
         </div>
@@ -157,7 +157,7 @@ $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientI
                             name="resultConfig[advancedFormConfig][patientIdLabel]"
                             list="advPatientIdLabelPresets" value="<?= htmlspecialchars($advLabel, ENT_QUOTES, 'UTF-8') ?>"
                             placeholder="<?= _translate('Default (EPID)'); ?>" autocomplete="off"
-                            title="<?= _translate('Label for the Patient ID field on the request form. Leave blank for the default. Pick a preset or type your own.'); ?>">
+                            title="<?= _htmlTranslate('Label for the Patient ID field on the request form. Leave blank for the default. Pick a preset or type your own.'); ?>">
                         <datalist id="advPatientIdLabelPresets">
                             <option value="EPID">EPID</option>
                             <option value="Patient ID">Patient ID</option>

@@ -152,7 +152,7 @@ if (!$isProvince) {
                                         <input type="text" class="form-control isRequired"
                                             value="<?php echo _sanitizeOutput($geoInfo['geo_name']); ?>" id="geoName" name="geoName"
                                             placeholder="<?php echo _translate('Geo Division Name'); ?>"
-                                            title="<?php echo _translate('Enter Geographical Division name'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter Geographical Division name'); ?>"
                                             onblur="checkNameValidation('geographical_divisions','geo_name',this,<?= _jsAttributeEscape("geo_id##" . $id); ?>,'<?= _jsTranslate("This geographical division name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
@@ -166,7 +166,7 @@ if (!$isProvince) {
                                         <input type="text" class="form-control isRequired"
                                             value="<?php echo _sanitizeOutput($geoInfo['geo_code']); ?>" id="geoCode" name="geoCode"
                                             placeholder="<?php echo _translate('Geographical Divisions code'); ?>"
-                                            title="<?php echo _translate('Enter Geographical Division code'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter Geographical Division code'); ?>"
                                             onblur="checkNameValidation('geographical_divisions','geo_code',this,<?= _jsAttributeEscape("geo_id##" . $id); ?>,'<?= _jsTranslate("This geographical division code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
@@ -180,7 +180,7 @@ if (!$isProvince) {
                                     <div class="col-lg-7">
                                         <select class="form-control select2-element" id="geoParent" name="geoParent"
                                             placeholder="<?php echo _translate('Parent Division'); ?>"
-                                            title="<?php echo _translate('Select Parent division'); ?>">
+                                            title="<?php echo _htmlTranslate('Select Parent division'); ?>">
                                             <?= $general->generateSelectOptions($geoArray, $geoInfo['geo_parent'], _translate("-- Select --")); ?>
                                         </select>
                                     </div>
@@ -193,7 +193,7 @@ if (!$isProvince) {
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="geoStatus" name="geoStatus"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($geoInfo['geo_status'] == "active" ? 'selected' : ''); ?>><?php echo _translate("Active"); ?></option>
                                             <option value="inactive" <?php echo ($geoInfo['geo_status'] == "inactive" ? 'selected' : ''); ?>><?php echo _translate("Inactive"); ?></option>
@@ -211,7 +211,7 @@ if (!$isProvince) {
                                         <div class="col-lg-7">
                                             <select class="form-control select2-element" id="moveToProvince"
                                                 name="moveToProvince"
-                                                title="<?php echo _translate('Select a province to move active records'); ?>">
+                                                title="<?php echo _htmlTranslate('Select a province to move active records'); ?>">
                                                 <?= $general->generateSelectOptions($provinceMoveOptions, null, _translate("-- Select --")); ?>
                                             </select>
                                             <p class="help-block">
@@ -230,7 +230,7 @@ if (!$isProvince) {
                                         <div class="col-lg-7">
                                             <select class="form-control select2-element" id="moveToDistrict"
                                                 name="moveToDistrict"
-                                                title="<?php echo _translate('Select a district to move active facilities'); ?>">
+                                                title="<?php echo _htmlTranslate('Select a district to move active facilities'); ?>">
                                                 <?php echo $districtMoveOptionsHtml; ?>
                                             </select>
                                             <p class="help-block">

@@ -70,7 +70,7 @@ $correctiveInfo = $db->rawQuery($query, [$id]);
                                             name="correctiveAction"
                                             placeholder="<?php echo _translate('Recommended Corrective Action Name'); ?>"
                                             value="<?php echo _sanitizeOutput($correctiveInfo[0]['recommended_corrective_action_name']); ?>"
-                                            title="<?php echo _translate('Enter Recommended Corrective Action'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter Recommended Corrective Action'); ?>"
                                             onblur='checkNameValidation("r_recommended_corrective_actions","recommended_corrective_action_name",this,<?= _jsAttributeEscape("test_type##" . $testType); ?>,"<?= _jsTranslate("This corrective action already exists. Enter a different corrective action."); ?>",null)' />
                                     </div>
                                 </div>
@@ -83,7 +83,7 @@ $correctiveInfo = $db->rawQuery($query, [$id]);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="correctiveActionStatus"
                                             name="correctiveActionStatus"
-                                            title="<?php echo _translate('Select corrective Action Status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select corrective Action Status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($correctiveInfo[0]['status'] == 'active') ? 'selected="selected"' : ''; ?>><?php echo _translate("Active"); ?>
                                             </option>

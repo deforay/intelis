@@ -126,13 +126,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Province/State"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>" style="width:100%;">
+                                                        <select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _htmlTranslate('Select Province/State'); ?>" style="width:100%;">
                                                             <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                                         </select>
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("District/County"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value)" style="width:100%;">
+                                                        <select class="form-control select2-element" id="district" name="district" title="<?php echo _htmlTranslate('Select Province/State'); ?>" onchange="getByDistrict(this.value)" style="width:100%;">
                                                         </select>
                                                     </td>
                                                 </tr>
@@ -149,7 +149,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control" id="facility" name="facility" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:100%;">
+                                                        <select class="form-control" id="facility" name="facility" title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple" style="width:100%;">
                                                             <?= $facilitiesDropdown; ?>
                                                         </select>
                                                     </td>
@@ -158,7 +158,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Testing Labs"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control" id="labId" name="labId" title="<?php echo _translate('Select testing labs'); ?>" multiple="multiple" style="width:100%;">
+                                                        <select class="form-control" id="labId" name="labId" title="<?php echo _htmlTranslate('Select testing labs'); ?>" multiple="multiple" style="width:100%;">
                                                             <?= $labsDropdown; ?>
                                                         </select>
                                                     </td>
@@ -317,14 +317,14 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Province/State"); ?>&nbsp;:</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control select2-element" id="printState" onchange="getByPrintProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>" style="width:100%;">
+                                                        <select class="form-control select2-element" id="printState" onchange="getByPrintProvince(this.value)" name="state" title="<?php echo _htmlTranslate('Select Province/State'); ?>" style="width:100%;">
                                                             <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                                         </select>
                                                     </td>
 
                                                     <td style="width:10%;"><strong><?php echo _translate("District/County"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control select2-element" id="printDistrict" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByPrintDistrict(this.value)" style="width:100%;"></select>
+                                                        <select class="form-control select2-element" id="printDistrict" name="district" title="<?php echo _htmlTranslate('Select Province/State'); ?>" onchange="getByPrintDistrict(this.value)" style="width:100%;"></select>
                                                     </td>
 
                                                 </tr>
@@ -341,7 +341,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                     </td>
                                                     <td style="width:10%;"><strong><?php echo _translate("Facility Name"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control" id="printFacility" name="facility" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:100%;">
+                                                        <select class="form-control" id="printFacility" name="facility" title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple" style="width:100%;">
                                                             <?= $facilitiesDropdown; ?>
                                                         </select>
                                                     </td>
@@ -349,7 +349,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <tr>
                                                     <td style="width:10%;"><strong><?php echo _translate("Testing Labs"); ?> :</strong></td>
                                                     <td style="width:20%;">
-                                                        <select class="form-control" id="printLabId" name="printLabId" title="<?php echo _translate('Select testing labs'); ?>" multiple="multiple" style="width:100%;">
+                                                        <select class="form-control" id="printLabId" name="printLabId" title="<?php echo _htmlTranslate('Select testing labs'); ?>" multiple="multiple" style="width:100%;">
                                                             <?= $labsDropdown; ?>
                                                         </select>
                                                     </td>

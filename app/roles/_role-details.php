@@ -242,7 +242,7 @@ $accessChoices = $general->isSTSInstance()
         <input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName"
             maxlength="<?= RoleNameRule::MAX_LENGTH; ?>"
             placeholder="<?= _translate('e.g. Lab Technician', true); ?>"
-            title="<?= _translate('Enter a name for this role', true); ?>"
+            title="<?= _htmlTranslate('Enter a name for this role', true); ?>"
             value="<?= $isEdit ? _escapeRequestValue($roleInfo['role_name']) : ''; ?>"
             <?= $nameCheck; ?> />
         <p class="help-block"><?= htmlspecialchars(RoleNameRule::hint()); ?></p>
@@ -252,7 +252,7 @@ $accessChoices = $general->isSTSInstance()
         <input type="text" class="form-control isRequired" id="roleCode" data-clean="single-line" name="roleCode"
             maxlength="<?= RoleCodeRule::MAX_LENGTH; ?>" autocomplete="off"
             placeholder="<?= _translate('e.g. LAB-TEC', true); ?>"
-            title="<?= _translate('Enter role code', true); ?>"
+            title="<?= _htmlTranslate('Enter role code', true); ?>"
             value="<?= $isEdit ? _escapeRequestValue($roleInfo['role_code']) : ''; ?>"
             <?= $codeCheck; ?> />
         <p class="help-block"><?= htmlspecialchars($codeHint); ?></p>
@@ -260,7 +260,7 @@ $accessChoices = $general->isSTSInstance()
     <div class="rd-field">
         <label for="status"><?= _translate('Status'); ?> <span class="mandatory">*</span></label>
         <select class="form-control isRequired" name="status" id="status"
-            title="<?= _translate('Select the status', true); ?>">
+            title="<?= _htmlTranslate('Select the status', true); ?>">
             <option value="active" <?= $status === 'active' ? 'selected' : ''; ?>><?= _translate('Active'); ?></option>
             <option value="inactive" <?= $status === 'inactive' ? 'selected' : ''; ?>>
                 <?= _translate('Inactive'); ?>
@@ -270,7 +270,7 @@ $accessChoices = $general->isSTSInstance()
     <div class="rd-field rd-wide">
         <label for="landingPage"><?= _translate('Landing Page'); ?></label>
         <select class="form-control" name="landingPage" id="landingPage"
-            title="<?= _translate('Select landing page', true); ?>">
+            title="<?= _htmlTranslate('Select landing page', true); ?>">
             <option value=""><?= _translate('-- Select --'); ?></option>
             <?php foreach ($landingPages as $path => $label) { ?>
                 <option value="<?= htmlspecialchars($path, ENT_QUOTES); ?>"

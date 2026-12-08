@@ -292,21 +292,21 @@ if (!empty($testResultsAttribute)) {
                         $resultSection .= '<tr>
                                 <td class="text-center">' . $i . '</td>
                                 <td>
-                                        <select class="form-control test-name-table-input" id="testName' . $key . $i . '" name="testName[' . $subTest . '][]" title="Please enter the name of the Testkit (or) Test Method used">';
+                                        <select class="form-control test-name-table-input" id="testName' . $key . $i . '" name="testName[' . $subTest . '][]" title="Enter the name of the Testkit (or) Test Method used">';
                         $resultSection .= $general->generateSelectOptions($testMethods, $row['test_name'], '-- Select --');
                         $resultSection .= '</select>
-                                        <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $i . '" class="form-control testNameOther1" title="Please enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                                        <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $i . '" class="form-control testNameOther1" title="Enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
                                         <input type="hidden" name="testRowId[' . $subTest . '][]" value="' . (int) $row['test_id'] . '" />
                                 </td>
-                                <td><input type="text" value="' . DateUtility::humanReadableDateFormat($row['sample_tested_datetime'], true) . '" name="testDate[' . $subTest . '][]" id="testDate' . $key . $i . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ' . $i . '" /></td>
+                                <td><input type="text" value="' . DateUtility::humanReadableDateFormat($row['sample_tested_datetime'], true) . '" name="testDate[' . $subTest . '][]" id="testDate' . $key . $i . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title=\"' . _htmlTranslate('Enter the test date for row') . ' ' . $i . '" /></td>
                                 <td>
-                                        <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $i . '" class="form-control  result-optional test-name-table-input" title="Please select the Testing Platform for ' . $i . '">';
+                                        <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $i . '" class="form-control  result-optional test-name-table-input" title=\"' . _htmlTranslate('Select the testing platform for row') . ' ' . $i . '">';
                         $resultSection .= $general->generateSelectOptions($testPlatformList, $row['testing_platform'], '-- Select --');
                         $resultSection .= '</select>
                                 </td>
                                 <td>';
                         if ($resultType == 'qualitative') {
-                            $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Please enter final results"><option value="">-- Select --</option>';
+                            $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Enter the final result"><option value="">-- Select --</option>';
                             if (!empty($testResultsAttribute[$resultType])) {
                                 foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
                                     $selected = isset($row['result']) && $row['result'] == trim((string) $r) ? "selected='selected'" : "";
@@ -315,7 +315,7 @@ if (!empty($testResultsAttribute)) {
                             }
                             $resultSection .= '</select>';
                         } else {
-                            $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Please enter final results">';
+                            $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Enter the final result">';
                         }
 
                         $resultSection .= '</td>';
@@ -342,21 +342,21 @@ if (!empty($testResultsAttribute)) {
                 $resultSection .= '<tr>
                         <td class="text-center">' . $n . '</td>
                         <td>
-                                <select class="form-control test-name-table-input" id="testName' . $key . $n . '" name="testName[' . $subTest . '][]" title="Please enter the name of the Testkit (or) Test Method used">';
+                                <select class="form-control test-name-table-input" id="testName' . $key . $n . '" name="testName[' . $subTest . '][]" title="Enter the name of the Testkit (or) Test Method used">';
                 $resultSection .= $general->generateSelectOptions($testMethods, $row['test_name'], '-- Select --');
                 $resultSection .= '</select>
-                                <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $n . '" class="form-control testNameOther1" title="Please enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
+                                <input type="text" name="testNameOther[' . $subTest . '][]" id="testNameOther' . $key . $n . '" class="form-control testNameOther1" title="Enter the name of the Testkit (or) Test Method used" placeholder="Please enter the name of the Testkit (or) Test Method used" style="display: none;margin-top: 10px;" />
                                 <input type="hidden" name="testRowId[' . $subTest . '][]" value="" />
                         </td>
-                        <td><input type="text" name="testDate[' . $subTest . '][]" id="testDate' . $key . $n . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ' . $n . '" /></td>
+                        <td><input type="text" name="testDate[' . $subTest . '][]" id="testDate' . $key . $n . '" class="form-control test-name-table-input dateTime" placeholder="Tested on" title=\"' . _htmlTranslate('Enter the test date for row') . ' ' . $n . '" /></td>
                         <td>
-                                <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $n . '" class="form-control  result-optional test-name-table-input" title="Please select the Testing Platform for ' . $n . '">';
+                                <select name="testingPlatform[' . $subTest . '][]" id="testingPlatform' . $key . $n . '" class="form-control  result-optional test-name-table-input" title=\"' . _htmlTranslate('Select the testing platform for row') . ' ' . $n . '">';
                 $resultSection .= $general->generateSelectOptions($testPlatformList, null, '-- Select --');
                 $resultSection .= '</select>
                         </td>
                         <td>';
                 if ($resultType == 'qualitative') {
-                    $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Please enter final results"><option value="">-- Select --</option>';
+                    $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Enter the final result"><option value="">-- Select --</option>';
                     if (!empty($testResultsAttribute[$resultType])) {
                         foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
                             $resultSection .= '<option value="' . trim((string) $r) . '">' . $r . '</option>';
@@ -364,7 +364,7 @@ if (!empty($testResultsAttribute)) {
                     }
                     $resultSection .= '</select>';
                 } else {
-                    $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Please enter final results">';
+                    $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Enter the final result">';
                 }
 
                 $resultSection .= '</td>';
@@ -397,7 +397,7 @@ if (!empty($testResultsAttribute)) {
                 $cs = 4;
                 $subTestResultSection .= '<tr><th scope="row" colspan="4" class="text-right final-result-row">Final Result</th>';
                 // $subTestResultSection .= '<td><select class="form-control result-select dynamicSelect2 editableSelect" name="finalResult[' . $subTest . ']" id="finalResult' . $key . '" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');" >';
-                $subTestResultSection .= '<td class="resultInputContainer"><input list="resultListQl' . $key . '" autocomplete="off" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control" placeholder="Enter final result" title="Please enter final results" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
+                $subTestResultSection .= '<td class="resultInputContainer"><input list="resultListQl' . $key . '" autocomplete="off" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control" placeholder="Enter final result" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
                 $subTestResultSection .= '<datalist id="resultListQl' . $key . '">';
                 if (!empty($testResultsAttribute[$resultType])) {
                     foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
@@ -412,7 +412,7 @@ if (!empty($testResultsAttribute)) {
             } else {
                 $cs = 5;
                 $subTestResultSection .= '<tr><th scope="row" colspan="4" class="text-right final-result-row">Final Result</th>';
-                $subTestResultSection .= '<td class="resultInputContainer"><input type="text" autocomplete="off" list="resultList' . $key . '" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control result-text" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" placeholder="Enter final result" title="Please enter final results" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
+                $subTestResultSection .= '<td class="resultInputContainer"><input type="text" autocomplete="off" list="resultList' . $key . '" id="finalResult' . $key . '" name="finalResult[' . $subTest . ']" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" class="form-control result-text" value="' . $finalTestResults[strtolower($subTest)]['final_result'] . '" placeholder="Enter final result" title="Enter the final result" onchange="updateInterpretationResult(this, \'' . strtolower($subTest) . '\');">';
                 if (!empty($testResultsAttribute['quantitative_result'])) {
                     $subTestResultSection .= '<datalist id="resultList' . $key . '">';
                     if (!empty($testResultsAttribute['quantitative_result'])) {
@@ -427,7 +427,7 @@ if (!empty($testResultsAttribute)) {
                 }
                 $subTestResultSection .= '<tr class="testResultUnit"><th scope="row" colspan="5" class="text-right final-result-row">Test Result Unit</th>';
                 $subTestResultSection .= '<td>
-                <select class="form-control testResultUnit resultUnit" id="finalTestResultUnit' . $key . '" name="finalTestResultUnit[' . $subTest . ']" placeholder="Please Enter test result unit" title="Please Enter test result unit"><option value="">--Select--</option>';
+                <select class="form-control testResultUnit resultUnit" id="finalTestResultUnit' . $key . '" name="finalTestResultUnit[' . $subTest . ']" placeholder="Please Enter test result unit" title="Enter test result unit"><option value="">--Select--</option>';
                 foreach ($testResultUnits as $unit) {
                     $selected = isset($finalTestResults[strtolower($subTest)]['final_result_unit']) && $finalTestResults[strtolower($subTest)]['final_result_unit'] == $unit['unit_id'] ? "selected='selected'" : "";
                     $subTestResultSection .= '<option value="' . $unit['unit_id'] . '" ' . $selected . '>' . $unit['unit_name'] . '</option>';
@@ -440,7 +440,7 @@ if (!empty($testResultsAttribute)) {
             $resultSection .= '</select></td></tr>';
             if ($finalTestResults[strtolower($subTest)]['final_result_interpretation'] != "") {
                 $resultSection .= '<tr><th scope="row" colspan="5" class="text-right final-result-row">Result Interpretation</th>';
-                $resultSection .= '<td><input type="text" placeholder="Interpretation result" title="Please enter the result interpretation" class="form-control" id="resultInterpretation' . $key . '" value="' . $finalTestResults[strtolower($subTest)]['final_result_interpretation'] . '" name="resultInterpretation[' . $subTest . ']"></input>';
+                $resultSection .= '<td><input type="text" placeholder="Interpretation result" title="Enter the result interpretation" class="form-control" id="resultInterpretation' . $key . '" value="' . $finalTestResults[strtolower($subTest)]['final_result_interpretation'] . '" name="resultInterpretation[' . $subTest . ']"></input>';
             }
             $resultSection .= '<input type="hidden" id="resultType" name="resultType[' . $subTest . ']" class="form-control result-text" value="' . $resultType . '">';
             $resultSection .= '</td></tr>';

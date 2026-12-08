@@ -359,7 +359,7 @@ $activeTests = TestsService::getActiveTests();
                             <em class="fa-solid fa-filter"></em>&nbsp;<?= _translate("Filters"); ?>
                         </button>
                         <button id="refreshData" class="btn btn-default btn-sm pull-right" style="margin-right:6px;"
-                            title="<?= _translate('This data is cached for faster loading. Click to fetch the latest.', true); ?>">
+                            title="<?= _htmlTranslate('This data is cached for faster loading. Click to fetch the latest.', true); ?>">
                             <em class="fa-solid fa-rotate"></em>&nbsp;<?= _translate("Refresh"); ?>
                         </button>
                     </div>
@@ -374,7 +374,7 @@ $activeTests = TestsService::getActiveTests();
                             <div class="col-md-3 col-sm-6 form-group">
                                 <label for="dateField"><?= _translate('Date Based On'); ?></label>
                                 <select class="form-control" id="dateField" name="dateField"
-                                    title="<?= _translate('Which date the range above is measured against. A lab counting samples it tested in a month will not see the same total as one counting samples registered in that month.', true); ?>">
+                                    title="<?= _htmlTranslate('Which date the range above is measured against. A lab counting samples it tested in a month will not see the same total as one counting samples registered in that month.', true); ?>">
                                     <option value="collection"><?= _translate("Sample Collection Date"); ?></option>
                                     <option value="registration"><?= _translate("Sample Registration Date"); ?></option>
                                     <option value="tested"><?= _translate("Sample Tested Date"); ?></option>
@@ -760,7 +760,7 @@ $activeTests = TestsService::getActiveTests();
 
             fsBtn = L.DomUtil.create('a', 'referral-ctrl-btn', div);
             fsBtn.href = '#';
-            fsBtn.title = '<?= _translate("Toggle expanded view", true); ?>';
+            fsBtn.title = '<?= _jsTranslate("Toggle expanded view", true); ?>';
             fsBtn.innerHTML = '<em class="fa-solid fa-expand"></em>';
             L.DomEvent.on(fsBtn, 'click', function(e) {
                 L.DomEvent.stop(e);
@@ -769,7 +769,7 @@ $activeTests = TestsService::getActiveTests();
 
             snapBtn = L.DomUtil.create('a', 'referral-ctrl-btn', div);
             snapBtn.href = '#';
-            snapBtn.title = '<?= _translate("Download map as image", true); ?>';
+            snapBtn.title = '<?= _jsTranslate("Download map as image", true); ?>';
             snapBtn.innerHTML = '<em class="fa-solid fa-camera"></em>';
             L.DomEvent.on(snapBtn, 'click', function(e) {
                 L.DomEvent.stop(e);

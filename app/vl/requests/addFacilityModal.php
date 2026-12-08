@@ -80,7 +80,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                       class="mandatory">*</span></label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control isRequired" id="facilityName" name="facilityName"
-                      placeholder="Facility Name" title="Please enter facility name" />
+                      placeholder="Facility Name" title="<?= _htmlTranslate("Enter facility name"); ?>" />
                   </div>
                 </div>
               </div>
@@ -89,7 +89,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="facilityCode" class="col-lg-4 control-label">Facility Code</label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control" id="facilityCode" name="facilityCode"
-                      placeholder="Facility Code" title="Please enter facility code"
+                      placeholder="Facility Code" title="<?= _htmlTranslate("Enter facility code"); ?>"
                       onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                   </div>
                 </div>
@@ -112,7 +112,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <div class="col-lg-7">
                     <?php if ($type == 'all') { ?>
                       <select class="form-control isRequired" id="facilityType" name="facilityType"
-                        title="Please select clinic type">
+                        title="<?= _htmlTranslate("Select the clinic type"); ?>">
                         <option value=""> -- Select -- </option>
                         <?php
                         foreach ($fResult as $type) {
@@ -170,7 +170,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="state" class="col-lg-4 control-label">State/Province</label>
                   <div class="col-lg-7">
                     <select name="state" id="state" class="form-control isRequired"
-                      title="Please choose state/province">
+                      title="<?= _htmlTranslate("Select the state or province"); ?>">
                       <option value=""> -- Select -- </option>
                       <?php
                       foreach ($pResult as $province) {
@@ -199,7 +199,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
                   <label for="hubName" class="col-lg-4 control-label">Linked Hub Name (If Applicable)</label>
                   <div class="col-lg-7">
                     <input type="text" class="form-control" id="hubName" name="hubName" placeholder="Hub Name"
-                      title="Please enter hub name" />
+                      title="<?= _htmlTranslate("Enter hub name"); ?>" />
                   </div>
                 </div>
               </div>

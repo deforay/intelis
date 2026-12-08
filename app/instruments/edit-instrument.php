@@ -181,7 +181,7 @@ $activeTests = TestsService::getActiveTests();
 										<input type="text" class="form-control isRequired" id="configurationName"
 											name="configurationName"
 											placeholder="<?php echo _translate('eg. Roche or Abbott'); ?>"
-											title="<?php echo _translate('Enter instrument name'); ?>"
+											title="<?php echo _htmlTranslate('Enter instrument name'); ?>"
 											value="<?= _escapeRequestValue($sInfo['machine_name']); ?>"
 											onblur="checkNameValidation('instruments','machine_name',this,'<?= _jsStringEscape("instrument_id##" . $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
@@ -218,7 +218,7 @@ $activeTests = TestsService::getActiveTests();
 										</label>
 										<div class="col-lg-7">
 											<select class="form-control select2" id="testingLab" name="testingLab"
-												title="Please select the testing lab">
+												title="<?= _htmlTranslate("Select the testing lab"); ?>">
 												<?php echo $general->generateSelectOptions($labNameList, $sInfo['lab_id'], '--Select--'); ?>
 											</select>
 										</div>
@@ -270,7 +270,7 @@ $activeTests = TestsService::getActiveTests();
 										<?= _translate("Instrument File Name"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<!--<input type="text" class="form-control isRequired" id="configurationFile" name="configurationFile" placeholder="<?php echo _translate('eg. roche.php or abbott.php'); ?>" title="<?php echo _translate('Enter file name'); ?>" value="<?= _escapeRequestValue($sInfo['import_machine_file_name']); ?>" />-->
+										<!--<input type="text" class="form-control isRequired" id="configurationFile" name="configurationFile" placeholder="<?php echo _translate('eg. roche.php or abbott.php'); ?>" title="<?php echo _htmlTranslate('Enter file name'); ?>" value="<?= _escapeRequestValue($sInfo['import_machine_file_name']); ?>" />-->
 										<select name="configurationFile" id="configurationFile"
 											class="form-control select2">
 											<option value=""><?php echo _translate('Select File'); ?></option>
@@ -302,7 +302,7 @@ $activeTests = TestsService::getActiveTests();
 									<div class="col-lg-7">
 										<input type="text" class="form-control forceNumeric" id="lowerLimit"
 											name="lowerLimit" placeholder="<?php echo _translate('eg. 20'); ?>"
-											title="<?php echo _translate('Enter lower limit'); ?>"
+											title="<?php echo _htmlTranslate('Enter lower limit'); ?>"
 											value="<?= _escapeRequestValue($sInfo['lower_limit']); ?>" />
 									</div>
 								</div>
@@ -317,7 +317,7 @@ $activeTests = TestsService::getActiveTests();
 									<div class="col-lg-7">
 										<input type="text" class="form-control forceNumeric" id="higherLimit"
 											name="higherLimit" placeholder="<?php echo _translate('eg. 10000000'); ?>"
-											title="<?php echo _translate('Enter lower limit'); ?>"
+											title="<?php echo _htmlTranslate('Enter lower limit'); ?>"
 											value="<?= _escapeRequestValue($sInfo['higher_limit']); ?>" />
 									</div>
 								</div>
@@ -334,7 +334,7 @@ $activeTests = TestsService::getActiveTests();
 										<input type="text" class="form-control forceNumeric isRequired"
 											id="maxNOfSamplesInBatch" name="maxNOfSamplesInBatch"
 											placeholder="<?php echo _translate('Max. no of samples'); ?>"
-											title="<?php echo _translate('Enter max no of samples in a row'); ?>"
+											title="<?php echo _htmlTranslate('Enter max no of samples in a row'); ?>"
 											value="<?= _escapeRequestValue($sInfo['max_no_of_samples_in_a_batch']); ?>" />
 									</div>
 								</div>
@@ -350,7 +350,7 @@ $activeTests = TestsService::getActiveTests();
 										<div class="col-lg-7">
 											<textarea class="form-control" id="lowVlResultText" name="lowVlResultText"
 												placeholder="<?php echo _translate('Comma separated Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40'); ?>"
-												title="<?php echo _translate('Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40'); ?>"><?php echo $sInfo['low_vl_result_text']; ?></textarea>
+												title="<?php echo _htmlTranslate('Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40'); ?>"><?php echo $sInfo['low_vl_result_text']; ?></textarea>
 										</div>
 									</div>
 								</div>
@@ -366,7 +366,7 @@ $activeTests = TestsService::getActiveTests();
 										<textarea class="form-control richtextarea" id="additionalText"
 											name="additionalText"
 											placeholder='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>'
-											title='<?php echo _translate("Enter Description or Comment to be added in Test Result"); ?>'><?php echo htmlspecialchars((string) ($sInfo['additional_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
+											title='<?php echo _htmlTranslate("Enter Description or Comment to be added in Test Result"); ?>'><?php echo htmlspecialchars((string) ($sInfo['additional_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></textarea>
 									</div>
 								</div>
 							</div>
@@ -379,7 +379,7 @@ $activeTests = TestsService::getActiveTests();
 									</label>
 									<div class="col-lg-7">
 										<select class="form-control" id="status" name="status"
-											title="<?php echo _translate('Select instrument status'); ?>">
+											title="<?php echo _htmlTranslate('Select instrument status'); ?>">
 											<option value="active" <?php echo ($sInfo['status'] == 'active') ? 'selected="selected"' : ''; ?>><?php echo _translate("Active"); ?>
 											</option>
 											<option value="inactive" <?php echo ($sInfo['status'] == 'inactive') ? 'selected="selected"' : ''; ?>><?php echo _translate("Inactive"); ?>
@@ -422,7 +422,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByVl"
 														class="form-control user-vl select2"
-														title='<?php echo _translate("Enter Reviewed By for VL Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for VL Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'vl');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['vl'], '--Select--'); ?>
 													</select>
@@ -430,7 +430,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByVl"
 														class="form-control user-vl select2"
-														title='<?php echo _translate("Enter Approved By for VL Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Approved By for VL Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'vl');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['vl'], '--Select--'); ?>
 													</select>
@@ -447,7 +447,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByEid"
 														class="form-control user-eid select2"
-														title='<?php echo _translate("Enter Reviewed By for EID Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for EID Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'eid');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['eid'], '--Select--'); ?>
 													</select>
@@ -455,7 +455,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByEid"
 														class="form-control user-eid select2"
-														title='<?php echo _translate("Enter Approved By for EID Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Approved By for EID Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'eid');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['eid'], '--Select--'); ?>
 													</select>
@@ -472,7 +472,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByCovid19"
 														class="form-control user-covid19 select2"
-														title='<?php echo _translate("Enter Reviewed By for Covid19 Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for Covid19 Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'covid19');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['covid19'], '--Select--'); ?>
 													</select>
@@ -480,7 +480,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByCovid19"
 														class="form-control user-covid19 select2"
-														title='<?php echo _translate("Enter Approved By for Covid19 Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Approved By for Covid19 Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'covid19');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['covid19'], '--Select--'); ?>
 													</select>
@@ -522,7 +522,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByTb"
 														class="form-control user-tb select2"
-														title='<?php echo _translate("Enter Reviewed By for TB Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for TB Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'tb');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['tb'], '--Select--'); ?>
 													</select>
@@ -530,7 +530,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByTb"
 														class="form-control user-tb select2"
-														title='<?php echo _translate("Select Approved By for TB Test"); ?>'
+														title='<?php echo _htmlTranslate("Select Approved By for TB Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'tb');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['tb'], '--Select--'); ?>
 													</select>
@@ -547,7 +547,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByCd4"
 														class="form-control user-cd4 select2"
-														title='<?php echo _translate("Enter Reviewed By for CD4 Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for CD4 Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'cd4');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['cd4'], '--Select--'); ?>
 													</select>
@@ -555,7 +555,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByCd4"
 														class="form-control user-cd4 select2"
-														title='<?php echo _translate("Enter Approved By for CD4 Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Approved By for CD4 Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'cd4');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['cd4'], '--Select--'); ?>
 													</select>
@@ -572,7 +572,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="reviewedBy[]" id="reviewedByGeneric"
 														class="form-control user-generic select2"
-														title='<?php echo _translate("Enter Reviewed By for Other Lab Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Reviewed By for Other Lab Test"); ?>'
 														onchange="changeDefaultReviewer(this.value,'generic-tests');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['reviewed_by']['generic-tests'], '--Select--'); ?>
 													</select>
@@ -580,7 +580,7 @@ $activeTests = TestsService::getActiveTests();
 												<td>
 													<select name="approvedBy[]" id="approvedByGeneric"
 														class="form-control user-generic select2"
-														title='<?php echo _translate("Enter Approved By for Other Lab Test"); ?>'
+														title='<?php echo _htmlTranslate("Enter Approved By for Other Lab Test"); ?>'
 														onchange="changeDefaultApprover(this.value,'generic-tests');">
 														<?php echo $general->generateSelectOptions($userList, $sInfo['approved_by']['generic-tests'], '--Select--'); ?>
 													</select>
@@ -621,21 +621,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['vl']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in vl'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in vl'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in vl'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['vl']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in vl'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in vl'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in vl'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['vl']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in vl'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in vl'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in vl'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -649,21 +649,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['eid']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in eid'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in eid'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in eid'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['eid']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in eid'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in eid'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in eid'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['eid']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in eid'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in eid'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in eid'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -677,21 +677,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['covid-19']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in covid-19'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in covid-19'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['covid-19']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in covid-19'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in covid-19'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['covid-19']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in covid-19'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in covid-19'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in covid-19'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -705,21 +705,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['hepatitis']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in hepatitis'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in hepatitis'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in hepatitis'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['hepatitis']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in hepatitis'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in hepatitis'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in hepatitis'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['hepatitis']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in hepatitis'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in hepatitis'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in hepatitis'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -733,21 +733,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['tb']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in TB'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in TB'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in TB'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['tb']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in TB'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in TB'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in TB'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['tb']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in TB'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in TB'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in TB'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -761,21 +761,21 @@ $activeTests = TestsService::getActiveTests();
 														value="<?= _escapeRequestValue($configControl['cd4']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of In-House Controls in CD4'); ?>"
-														title="<?php echo _translate('Enter No of In-House Controls in CD4'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of In-House Controls in CD4'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['cd4']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Manufacturer Controls in CD4'); ?>"
-														title="<?php echo _translate('Enter No of Manufacturer Controls in CD4'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in CD4'); ?>" />
 												</td>
 												<td><input type="text"
 														value="<?= _escapeRequestValue($configControl['cd4']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _translate('No of Calibrators in CD4'); ?>"
-														title="<?php echo _translate('Enter No of Calibrators in CD4'); ?>" />
+														title="<?php echo _htmlTranslate('Enter No of Calibrators in CD4'); ?>" />
 												</td>
 											</tr>
 										<?php }
@@ -859,7 +859,7 @@ $activeTests = TestsService::getActiveTests();
 														id="configMachineName<?php echo $i; ?>"
 														class="form-control configMachineName isRequired"
 														placeholder="<?= _translate('Machine Name'); ?>"
-														title="<?= _translate('Enter machine name'); ?>"
+														title="<?= _htmlTranslate('Enter machine name'); ?>"
 														value="<?= _escapeRequestValue($machine['config_machine_name']); ?>"
 														onblur="checkDuplication(this, 'configMachineName');" ; />
 												</td>
@@ -869,7 +869,7 @@ $activeTests = TestsService::getActiveTests();
 														<input type="text" name="sampleDateInput[]"
 															id="sampleDateInput<?php echo $i; ?>" class="form-control"
 															placeholder="📅 <?= _translate("Enter sample date (e.g., 06.19.2025 11:19 AM)"); ?>"
-															title="<?= _translate("Enter a sample date from your instrument files"); ?>"
+															title="<?= _htmlTranslate("Enter a sample date from your instrument files"); ?>"
 															style="border: 2px solid #007bff; font-size: 13px;"
 															data-smart-date-format
 															data-suggestions-container="formatSuggestions<?php echo $i; ?>"
@@ -894,7 +894,7 @@ $activeTests = TestsService::getActiveTests();
 														style="display: none; margin-top: 8px;">
 														<input type="text" class="form-control"
 															placeholder="<?= _translate("Manual: d/m/Y H:i"); ?>"
-															title="<?= _translate("Enter date format manually"); ?>"
+															title="<?= _htmlTranslate("Enter date format manually"); ?>"
 															style="border: 1px solid #ccc; font-size: 12px;"
 															onchange="document.getElementById('dateFormat<?= _jsStringEscape($i); ?>').value = this.value;" />
 													</div>
@@ -928,7 +928,7 @@ $activeTests = TestsService::getActiveTests();
 																class="form-control "
 																placeholder="<?= _translate('Latitude'); ?>"
 																data-placement="bottom"
-																title="<?= _translate('Latitude'); ?>" />
+																title="<?= _htmlTranslate('Latitude'); ?>" />
 														</div>
 														<div class="col-md-4">
 															<input type="text" name="longitude[]"
@@ -937,7 +937,7 @@ $activeTests = TestsService::getActiveTests();
 																class="form-control "
 																placeholder="<?= _translate('Longitude'); ?>"
 																data-placement="bottom"
-																title="<?= _translate('Longitude'); ?>" />
+																title="<?= _htmlTranslate('Longitude'); ?>" />
 														</div>
 													</div>
 												</td>
@@ -956,7 +956,7 @@ $activeTests = TestsService::getActiveTests();
 												<input type="text" name="configMachineName[]" id="configMachineName0"
 													class="form-control configMachineName isRequired"
 													placeholder="<?= _translate('Machine Name'); ?>"
-													title="<?= _translate('Enter machine name'); ?>"
+													title="<?= _htmlTranslate('Enter machine name'); ?>"
 													onblur="checkDuplication(this, 'configMachineName');" />
 											</td>
 											<td class="smart-date-cell">
@@ -965,7 +965,7 @@ $activeTests = TestsService::getActiveTests();
 													<input type="text" name="sampleDateInput[]" id="sampleDateInput0"
 														class="form-control"
 														placeholder="📅 <?= _translate("Enter sample date (e.g., 06.19.2025 11:19 AM)"); ?>"
-														title="<?= _translate("Enter a sample date from your instrument files"); ?>"
+														title="<?= _htmlTranslate("Enter a sample date from your instrument files"); ?>"
 														style="border: 2px solid #007bff; font-size: 13px;"
 														data-smart-date-format
 														data-suggestions-container="formatSuggestions0"
@@ -987,7 +987,7 @@ $activeTests = TestsService::getActiveTests();
 												<div id="manualFormatInput0" style="display: none; margin-top: 8px;">
 													<input type="text" class="form-control"
 														placeholder="<?= _translate("Manual: d/m/Y H:i"); ?>"
-														title="<?= _translate("Enter date format manually"); ?>"
+														title="<?= _htmlTranslate("Enter date format manually"); ?>"
 														style="border: 1px solid #ccc; font-size: 12px;"
 														onchange="document.getElementById('dateFormat0').value = this.value;" />
 												</div>
@@ -1016,14 +1016,14 @@ $activeTests = TestsService::getActiveTests();
 															class="form-control "
 															placeholder="<?= _translate('Latitude'); ?>"
 															data-placement="bottom"
-															title="<?= _translate('Latitude'); ?>" />
+															title="<?= _htmlTranslate('Latitude'); ?>" />
 													</div>
 													<div class="col-md-4">
 														<input type="text" name="longitude[]" id="longitude0"
 															class="form-control "
 															placeholder="<?= _translate('Longitude'); ?>"
 															data-placement="bottom"
-															title="<?= _translate('Longitude'); ?>" />
+															title="<?= _htmlTranslate('Longitude'); ?>" />
 													</div>
 												</div>
 											</td>

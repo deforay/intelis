@@ -133,7 +133,7 @@ require_once APPLICATION_PATH . '/header.php';
                                             <span class="mandatory">*</span></label>
                                         <select name="referralLabId" id="referralLabId"
                                             class="form-control select2 isRequired"
-                                            title="<?php echo _translate("Select sending lab"); ?>" required>
+                                            title="<?php echo _htmlTranslate("Select sending lab"); ?>" required>
                                             <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                         </select>
                                     </div>
@@ -147,7 +147,7 @@ require_once APPLICATION_PATH . '/header.php';
                                         class="mandatory">*</span></label>
 
                                 <input type="text" class="form-control isRequired" id="packageCode" name="packageCode"
-                                    placeholder="Manifest Code" title="Please enter manifest code" readonly
+                                    placeholder="Manifest Code" title="<?= _htmlTranslate("Enter manifest code"); ?>" readonly
                                     value="<?php echo htmlspecialchars((string) ($genericResult[0]['referral_manifest_code'] ?? ''), ENT_QUOTES); ?>" />
                                 <input type="hidden" class="form-control isRequired" id="module" name="module"
                                     placeholder="" title="" readonly
@@ -210,7 +210,7 @@ require_once APPLICATION_PATH . '/header.php';
                                     <?php echo _translate("Receiving Lab"); ?> <span class="mandatory">*</span></label>
                                 <select name="referralToLabId" id="referralToLabId"
                                     class="form-control select2 isRequired"
-                                    title="<?php echo _translate("Select receiving lab"); ?>" required>
+                                    title="<?php echo _htmlTranslate("Select receiving lab"); ?>" required>
                                     <?= $general->generateSelectOptions($receivingLabs, $genericResult[0]['referred_to_lab_id'], '-- Select --'); ?>
                                 </select>
                             </div>
@@ -221,7 +221,7 @@ require_once APPLICATION_PATH . '/header.php';
                                     class="mandatory">*</span></label>
                             <textarea type="text" class="form-control isRequired" id="referralReason"
                                 name="referralReason" placeholder="Enter referral reason"
-                                title="Please enter reerral reason"><?php echo htmlspecialchars((string) ($genericResult[0]['reason_for_referral'] ?? ''), ENT_QUOTES); ?></textarea>
+                                title="<?= _htmlTranslate("Enter the referral reason"); ?>"><?php echo htmlspecialchars((string) ($genericResult[0]['reason_for_referral'] ?? ''), ENT_QUOTES); ?></textarea>
                         </div>
                     </div>
                     <div class="box-footer sampleSelectionArea" style="margin-top: 20px;">

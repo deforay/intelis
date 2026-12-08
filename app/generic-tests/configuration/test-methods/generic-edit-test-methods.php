@@ -50,7 +50,7 @@ $testMethodInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="testMethod"
                                             name="testMethod" placeholder="<?php echo _translate('Test Methods'); ?>"
-                                            title="<?php echo _translate('Enter test method'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter test method'); ?>"
                                             onblur="checkNameValidation('r_generic_test_methods','test_method_name',this,'<?= _jsStringEscape("test_method_id##" . $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method already exists. Enter a different test method."); ?>',null)"
                                             value="<?= _escapeRequestValue($testMethodInfo[0]['test_method_name']); ?>" />
                                         <input type="hidden" name="testMethodId" id="testMethodId"
@@ -67,7 +67,7 @@ $testMethodInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="testMethodStatus"
                                             name="testMethodStatus"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($testMethodInfo[0]['test_method_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>

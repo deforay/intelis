@@ -42,7 +42,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                 <div class="form-group">
                                     <label class="col-lg-5 control-label" for="encryptPII"><?= _translate('Patient is from Defence Forces (Patient Name and Patient ID will not be synced between LIS and STS)'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-6">
-                                        <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _translate('Encrypt Patient Identifying Information'); ?>">
+                                        <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _htmlTranslate('Encrypt Patient Identifying Information'); ?>">
                                             <option value=""><?= _translate('--Select--'); ?></option>
                                             <option value="no" selected='selected'><?= _translate('No'); ?></option>
                                             <option value="yes"><?= _translate('Yes'); ?></option>
@@ -56,7 +56,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                 <div class="form-group">
                                     <label for="ageInYears" class="col-lg-4 control-label"><?= _translate('Province'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" name="province" id="province" title="<?= _translate('Select a province'); ?>" style="width:100%;" onchange="getfacilityDetails(this);">
+                                        <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate('Select a province'); ?>" style="width:100%;" onchange="getfacilityDetails(this);">
                                             <?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
                                         </select>
                                     </div>
@@ -66,7 +66,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                 <div class="form-group">
                                     <label for="ageInYears" class="col-lg-4 control-label"><?= _translate('District'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <select class="form-control isRequired" name="district" id="district" title="<?= _translate('Select a district'); ?>" style="width:100%;">
+                                        <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate('Select a district'); ?>" style="width:100%;">
                                             <option value=""> <?= _translate('-- Select --'); ?> </option>
                                         </select>
                                     </div>
@@ -77,7 +77,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientCodePrefix" class="col-lg-4 control-label"><?php echo _translate("Patient Code Prefix"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _translate('Enter Patient Code Prefix'); ?>" onblur='checkNameValidation("patients","patient_code_prefix",this,null,"<?= _jsTranslate("This patient code prefix already exists. Enter a different prefix."); ?>",null)' />
+                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _translate('Patient Code Prefix'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code Prefix'); ?>" onblur='checkNameValidation("patients","patient_code_prefix",this,null,"<?= _jsTranslate("This patient code prefix already exists. Enter a different prefix."); ?>",null)' />
                                         </div>
                                     </div>
                                 </div>
@@ -85,7 +85,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientCodeKey" class="col-lg-4 control-label"><?php echo _translate("Patient Code Key"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientCodeKey" name="patientCodeKey" placeholder="<?php echo _translate('Patient Code Key'); ?>" title="<?php echo _translate('Enter Patient Code Key'); ?>" />
+                                            <input type="text" class="form-control isRequired" id="patientCodeKey" name="patientCodeKey" placeholder="<?php echo _translate('Patient Code Key'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code Key'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -95,7 +95,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientCode" class="col-lg-4 control-label"><?php echo _translate("Patient Code"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientCode" name="patientCode" placeholder="<?php echo _translate('Patient Code'); ?>" title="<?php echo _translate('Enter Patient Code'); ?>" />
+                                            <input type="text" class="form-control isRequired" id="patientCode" name="patientCode" placeholder="<?php echo _translate('Patient Code'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -103,7 +103,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientFirstName" class="col-lg-4 control-label"><?php echo _translate("Patient First Name"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientFirstName" name="patientFirstName" placeholder="<?php echo _translate('Patient First Name'); ?>" title="<?php echo _translate('Enter Patient First Name'); ?>" />
+                                            <input type="text" class="form-control isRequired" id="patientFirstName" name="patientFirstName" placeholder="<?php echo _translate('Patient First Name'); ?>" title="<?php echo _htmlTranslate('Enter Patient First Name'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -113,7 +113,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientMiddleName" class="col-lg-4 control-label"><?php echo _translate("Patient Middle Name"); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="patientMiddleName" name="patientMiddleName" placeholder="<?php echo _translate('Patient Middle Name'); ?>" title="<?php echo _translate('Enter Patient Code'); ?>" />
+                                            <input type="text" class="form-control" id="patientMiddleName" name="patientMiddleName" placeholder="<?php echo _translate('Patient Middle Name'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -121,7 +121,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientLastName" class="col-lg-4 control-label"><?php echo _translate("Patient Last Name"); ?></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control" id="patientLastName" name="patientLastName" placeholder="<?php echo _translate('Patient Last Name'); ?>" title="<?php echo _translate('Enter Patient Last Name'); ?>" />
+                                            <input type="text" class="form-control" id="patientLastName" name="patientLastName" placeholder="<?php echo _translate('Patient Last Name'); ?>" title="<?php echo _htmlTranslate('Enter Patient Last Name'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -132,13 +132,13 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                         <label for="gender" class="col-lg-4 control-label"><?= _translate('Sex'); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
                                             <label class="radio-inline control-label" style="margin-left:0px;">
-                                                <input type="radio" class="isRequired" id="genderMale" name="gender" value="male" title="Please choose sex">Male
+                                                <input type="radio" class="isRequired" id="genderMale" name="gender" value="male" title="<?= _htmlTranslate("Select sex"); ?>">Male
                                             </label>
                                             <label class="radio-inline control-label" style="margin-left:0px;">
-                                                <input type="radio" class="isRequired" id="genderFemale" name="gender" value="female" title="Please choose sex">Female
+                                                <input type="radio" class="isRequired" id="genderFemale" name="gender" value="female" title="<?= _htmlTranslate("Select sex"); ?>">Female
                                             </label>
                                             <label class="radio-inline control-label" style="margin-left:0px;">
-                                                <input type="radio" class="isRequired" id="genderUnreported" name="gender" value="unreported" title="Please choose sex">Unreported
+                                                <input type="radio" class="isRequired" id="genderUnreported" name="gender" value="unreported" title="<?= _htmlTranslate("Select sex"); ?>">Unreported
                                             </label>
                                         </div>
                                     </div>
@@ -158,7 +158,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="ageInYears" class="col-lg-4 control-label"><?= _translate('If DOB unknown, Age in Year(s)'); ?> </label>
                                         <div class="col-lg-7">
-                                            <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year(s)'); ?>" title="<?= _translate('Enter age in years'); ?>" />
+                                            <input type="text" name="ageInYears" id="ageInYears" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Year(s)'); ?>" title="<?= _htmlTranslate('Enter age in years'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -166,7 +166,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="ageInMonths" class="col-lg-4 control-label"><?= _translate('If Age < 1, Age in Month(s)'); ?> </label>
                                         <div class="col-lg-7">
-                                            <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month(s)'); ?>" title="<?= _translate('Enter age in months'); ?>" />
+                                            <input type="text" name="ageInMonths" id="ageInMonths" class="form-control forceNumeric" maxlength="2" placeholder="<?= _translate('Age in Month(s)'); ?>" title="<?= _htmlTranslate('Enter age in months'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -177,7 +177,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientPregnant" class="col-lg-4 control-label"><?= _translate('Is Patient Pregnant?'); ?> <span class="mandatory">*</span></label>
                                         <label class="radio-inline">
-                                            <input type="radio" class="" id="pregYes" name="patientPregnant" value="yes" title="<?= _translate('Select whether the patient is pregnant'); ?>"> <?= _translate('Yes'); ?>
+                                            <input type="radio" class="" id="pregYes" name="patientPregnant" value="yes" title="<?= _htmlTranslate('Select whether the patient is pregnant'); ?>"> <?= _translate('Yes'); ?>
                                         </label>
                                         <label class="radio-inline">
                                             <input type="radio" class="" id="pregNo" name="patientPregnant" value="no"> <?= _translate('No'); ?>
@@ -188,7 +188,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="breastfeeding" class="col-lg-4 control-label"><?= _translate('Is Patient Breastfeeding?'); ?> <span class="mandatory">*</span></label>
                                         <label class="radio-inline">
-                                            <input type="radio" class="" id="breastfeedingYes" name="breastfeeding" value="yes" title="<?= _translate('Select whether the patient is breastfeeding'); ?>"> <?= _translate('Yes'); ?>
+                                            <input type="radio" class="" id="breastfeedingYes" name="breastfeeding" value="yes" title="<?= _htmlTranslate('Select whether the patient is breastfeeding'); ?>"> <?= _translate('Yes'); ?>
                                         </label>
                                         <label class="radio-inline">
                                             <input type="radio" class="" id="breastfeedingNo" name="breastfeeding" value="no"> <?= _translate('No'); ?>
@@ -202,7 +202,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientPhoneNumber" class="col-lg-4 control-label"><?= _translate('Phone Number'); ?> </label>
                                         <div class="col-lg-7">
-                                            <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" placeholder="<?= _translate('Enter Phone Number'); ?>" maxlength="<?= $maxPhoneLength; ?>" title="<?= _translate('Enter phone number'); ?>" />
+                                            <input type="text" name="patientPhoneNumber" id="patientPhoneNumber" class="form-control phone-number" placeholder="<?= _translate('Enter Phone Number'); ?>" maxlength="<?= $maxPhoneLength; ?>" title="<?= _htmlTranslate('Enter phone number'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -210,7 +210,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientAddress" class="col-lg-4 control-label"><?= _translate('Address'); ?> </label>
                                         <div class="col-lg-7">
-                                            <textarea class="form-control " id="patientAddress" name="patientAddress" placeholder="<?= _translate('Address'); ?>" title="<?= _translate('Case Address'); ?>" style="width:100%;" onchange=""></textarea>
+                                            <textarea class="form-control " id="patientAddress" name="patientAddress" placeholder="<?= _translate('Address'); ?>" title="<?= _htmlTranslate('Case Address'); ?>" style="width:100%;" onchange=""></textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -220,7 +220,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                         <div class="form-group">
                                             <label for="patientStatus" class="col-lg-4 control-label"><?= _translate('Status'); ?> <span class="mandatory">*</span></label>
                                             <div class="col-lg-7">
-                                                <select class="form-control isRequired" id="patientStatus" name="patientStatus" title="<?php echo _translate('Select patient status'); ?>">
+                                                <select class="form-control isRequired" id="patientStatus" name="patientStatus" title="<?php echo _htmlTranslate('Select patient status'); ?>">
                                                     <option value=""><?php echo _translate("--Select--"); ?></option>
                                                     <option value="active"><?php echo _translate("Active"); ?></option>
                                                     <option value="inactive"><?php echo _translate("Inactive"); ?></option>

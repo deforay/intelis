@@ -119,7 +119,7 @@ $tableResult = $db->rawQuery($sQuery);
                     <?php echo _translate("Collection Point"); ?>&nbsp;:
                 </strong>
                 <select id="facilityId<?php echo $testType; ?>" name="facilityId" class="form-control" multiple
-                    title="<?php echo _translate('Select facility name to filter'); ?>"
+                    title="<?php echo _htmlTranslate('Select facility name to filter'); ?>"
                     style="width:220px;background:#fff;">
                     <?php foreach ($facilityInfo as $facility) { ?>
                         <option vlaue="<?php echo $facility['facility_id']; ?>"><?php echo $facility['facility_name']; ?>

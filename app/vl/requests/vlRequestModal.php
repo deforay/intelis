@@ -51,7 +51,7 @@ $batResult = $db->rawQuery($batQuery);
               </td>
               <td>&nbsp;<strong>Batch Code&nbsp;:</strong></td>
               <td>
-                <select class="form-control" id="batchCode" name="batchCode" title="Please select batch code">
+                <select class="form-control" id="batchCode" name="batchCode" title="<?= _htmlTranslate("Select batch code"); ?>">
                   <option value=""> -- Select -- </option>
                   <?php
                   foreach ($batResult as $code) {
@@ -66,7 +66,7 @@ $batResult = $db->rawQuery($batQuery);
             <tr>
               <td>&nbsp;<strong>Sample Type&nbsp;:</strong></td>
               <td>
-                <select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="Please select sample type">
+                <select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?= _htmlTranslate("Select sample type"); ?>">
                   <option value=""> -- Select -- </option>
                   <?php
                   foreach ($sResult as $type) {
@@ -80,7 +80,7 @@ $batResult = $db->rawQuery($batQuery);
 
               <td>&nbsp;<strong>Facility&nbsp;:</strong></td>
               <td>
-                <select class="form-control" id="facilityName" name="facilityName" title="Please select facility name">
+                <select class="form-control" id="facilityName" name="facilityName" title="<?= _htmlTranslate("Select facility name"); ?>">
                   <option value=""> -- Select -- </option>
                   <?php
                   foreach ($fResult as $name) {

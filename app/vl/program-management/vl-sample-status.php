@@ -77,7 +77,7 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Batch Code"); ?>&nbsp;:
 								</strong></th>
 							<td style="width:35%;">
-								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _translate('Select batch code'); ?>">
+								<select class="form-control" id="batchCode" name="batchCode" title="<?php echo _htmlTranslate('Select batch code'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -92,7 +92,7 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Sample Type"); ?>&nbsp;:
 								</strong></th>
 							<td>
-								<select class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
+								<select class="form-control" id="sampleType" name="sampleType" title="<?php echo _htmlTranslate('Select sample type'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -106,7 +106,7 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Testing Lab"); ?> &nbsp;:
 								</strong></th>
 							<td>
-								<select class="form-control" id="labName" name="labName" title="<?php echo _translate('Select facility name'); ?>">
+								<select class="form-control" id="labName" name="labName" title="<?php echo _htmlTranslate('Select facility name'); ?>">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>

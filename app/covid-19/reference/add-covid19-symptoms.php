@@ -33,7 +33,7 @@ $rejInfo = $db->query($rejQuery);
                 <div class="form-group">
                   <label for="symptomsName" class="col-lg-4 control-label"><?php echo _translate("Symptom Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="symptomsName" name="symptomsName" placeholder="<?php echo _translate('Symptom Name'); ?>" title="<?php echo _translate('Enter Symptom name'); ?>" onblur='checkNameValidation("r_covid19_symptoms","symptom_name",this,null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="symptomsName" name="symptomsName" placeholder="<?php echo _translate('Symptom Name'); ?>" title="<?php echo _htmlTranslate('Enter Symptom name'); ?>" onblur='checkNameValidation("r_covid19_symptoms","symptom_name",this,null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -41,7 +41,7 @@ $rejInfo = $db->query($rejQuery);
                 <div class="form-group">
                   <label for="parentSymptom" class="col-lg-4 control-label"><?php echo _translate("Parent Symptom"); ?></label>
                   <div class="col-lg-7">
-                    <select class="form-control" id="parentSymptom" name="parentSymptom" placeholder="<?php echo _translate('Parent Symptom'); ?>" title="<?php echo _translate('Enter Parent Symptom'); ?>">
+                    <select class="form-control" id="parentSymptom" name="parentSymptom" placeholder="<?php echo _translate('Parent Symptom'); ?>" title="<?php echo _htmlTranslate('Enter Parent Symptom'); ?>">
                       <option value="0"> <?php echo _translate("-- Select --"); ?> </option>
                       <?php
                       foreach ($rejInfo as $type) {
@@ -58,7 +58,7 @@ $rejInfo = $db->query($rejQuery);
                 <div class="form-group">
                   <label for="symptomsStatus" class="col-lg-4 control-label"><?php echo _translate("Symptom Status"); ?></label>
                   <div class="col-lg-7">
-                    <select class="form-control isRequired" id="symptomsStatus" name="symptomsStatus" placeholder="<?php echo _translate('Symptom Status'); ?>" title="<?php echo _translate('Enter Symptom Status'); ?>">
+                    <select class="form-control isRequired" id="symptomsStatus" name="symptomsStatus" placeholder="<?php echo _translate('Symptom Status'); ?>" title="<?php echo _htmlTranslate('Enter Symptom Status'); ?>">
                       <option value="active"><?php echo _translate("Active"); ?></option>
                       <option value="inactive"><?php echo _translate("Inactive"); ?></option>
                     </select>

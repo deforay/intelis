@@ -105,7 +105,7 @@ $sFormat = '';
                                                        <?php } else { ?>
                                                             <td><label for="sampleCode"><?= _translate("Sample ID"); ?> </label><span class="mandatory">*</span></td>
                                                             <td>
-                                                                 <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+                                                                 <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                                             </td>
                                                        <?php } ?>
                                                   </div>
@@ -231,7 +231,7 @@ $sFormat = '';
                                              <div class="col-md-12 encryptPIIContainer">
                                                   <label class="col-lg-2 control-label" for="encryptPII"><?= _translate('Encrypt PII'); ?> </label>
                                                   <div class="col-lg-3">
-                                                       <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _translate('Encrypt Patient Identifying Information'); ?>">
+                                                       <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _htmlTranslate('Encrypt Patient Identifying Information'); ?>">
                                                             <option value=""><?= _translate('--Select--'); ?></option>
                                                             <option value="no" selected='selected'><?= _translate('No'); ?></option>
                                                             <option value="yes"><?= _translate('Yes'); ?></option>
@@ -576,7 +576,7 @@ $sFormat = '';
                                                                  <!-- <div class="col-md-4">
                                                                       <label for="labId" class="col-lg-5 control-label labels">Lab Name </label>
                                                                       <div class="col-lg-7">
-                                                                           <select name="labId" id="labId" class="select2 form-control" title="Please choose the testing lab" onchange="autoFillFocalDetails();">
+                                                                           <select name="labId" id="labId" class="select2 form-control" title="<?= _htmlTranslate("Select the testing lab"); ?>" onchange="autoFillFocalDetails();">
                                                                                 <option value="">-- Select --</option>
                                                                                 <?php foreach ($lResult as $labName) { ?>
                                                                                      <option data-focalperson="<?php echo $labName['contact_person']; ?>" data-focalphone="<?php echo $labName['facility_mobile_numbers']; ?>" value="<?= _escapeRequestValue($labName['facility_id']); ?>"><?= $labName['facility_name']; ?></option>

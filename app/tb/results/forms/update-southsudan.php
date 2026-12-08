@@ -119,7 +119,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<input type="text" value="<?= _escapeRequestValue($tbInfo['sample_code']); ?>"
 												class="form-control" id="sampleCode" name="sampleCode" readonly="readonly"
 												placeholder="Sample ID"
-												title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>"
+												title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>"
 												style="width:100%;" />
 										</td>
 									<?php } ?>
@@ -138,7 +138,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									</td>
 									<td>
 										<select class="form-control select2" name="province" id="province"
-											title="Please choose State" onchange="getfacilityDetails(this);"
+											title="<?= _htmlTranslate("Select State"); ?>" onchange="getfacilityDetails(this);"
 											style="width:100%;">
 											<?php echo $province; ?>
 										</select>
@@ -147,7 +147,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									</td>
 									<td>
 										<select class="form-control select2" name="district" id="district"
-											title="Please choose County" style="width:100%;"
+											title="<?= _htmlTranslate("Select County"); ?>" style="width:100%;"
 											onchange="getfacilityDistrictwise(this);">
 											<option value=""> -- Select -- </option>
 										</select>
@@ -155,7 +155,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									<td><label class="label-control" for="facilityId">Health Facility/POE </label></td>
 									<td>
 										<select class="form-control " name="facilityId" id="facilityId"
-											title="Please choose facility" style="width:100%;"
+											title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;"
 											onchange="getfacilityProvinceDetails(this);">
 											<?php echo $facility; ?>
 										</select>
@@ -167,12 +167,12 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										<input type="text" value="<?= _escapeRequestValue($tbInfo['request_created_datetime']); ?>"
 											class="date-time form-control" id="requestedDate" name="requestedDate"
 											placeholder="<?= _translate("Enter date"); ?>"
-											title="Please enter date of request date" style="width:100%;" />
+											title="<?= _htmlTranslate("Enter the request date"); ?>" style="width:100%;" />
 									</td>
 									<td><label class="label-control" for="referringUnit">Referring Unit </label></td>
 									<td>
 										<select class="form-control " name="referringUnit" id="referringUnit"
-											title="Please choose referring unit" style="width:100%;">
+											title="<?= _htmlTranslate("Select the referring unit"); ?>" style="width:100%;">
 											<option value="">-- Select --</option>
 											<option value="art" <?php echo (isset($tbInfo['referring_unit']) && $tbInfo['referring_unit'] == 'art') ? "selected='selected'" : ""; ?>>ART
 											</option>
@@ -191,13 +191,13 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										</select>
 										<input type="text" style="display: none;" name="otherReferringUnit"
 											id="otherReferringUnit" placeholder="Enter other reffering unit"
-											title="Please enter the other referring unit" />
+											title="<?= _htmlTranslate("Enter the other referring unit"); ?>" />
 									</td>
 									<?php if ($_SESSION['accessType'] == 'collection-site') { ?>
 										<td><label class="label-control" for="labId">Testing Laboratory </label> </td>
 										<td>
 											<select name="labId" id="labId" class="form-control select2"
-												title="Please select Testing Testing Laboratory" style="width:100%;">
+												title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
 												<?= $general->generateSelectOptions($testingLabs, $tbInfo['lab_id'], '-- Select --'); ?>
 											</select>
 										</td>
@@ -225,14 +225,14 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									<td>
 										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_id']); ?>"
 											class="form-control" id="patientId" name="patientId"
-											placeholder="Patient Identification" title="Please enter Patient ID"
+											placeholder="Patient Identification" title="<?= _htmlTranslate("Enter Patient ID"); ?>"
 											style="width:100%;" onchange="" />
 									</td>
 									<th scope="row"><label for="firstName">First Name </label></th>
 									<td>
 										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_name']); ?>"
 											class="form-control" id="firstName" name="firstName"
-											placeholder="First Name" title="Please enter First name" style="width:100%;"
+											placeholder="First Name" title="<?= _htmlTranslate("Enter First name"); ?>" style="width:100%;"
 											onchange="" />
 									</td>
 								</tr>
@@ -241,14 +241,14 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									<td>
 										<input type="text" value="<?= _escapeRequestValue($tbInfo['patient_surname']); ?>"
 											class="form-control " id="lastName" name="lastName" placeholder="Last name"
-											title="Please enter Last name" style="width:100%;" onchange="" />
+											title="<?= _htmlTranslate("Enter Last name"); ?>" style="width:100%;" onchange="" />
 									</td>
 									<th scope="row"><label for="dob">Date of Birth </label></th>
 									<td>
 										<input type="text"
 											value="<?php echo DateUtility::humanReadableDateFormat($tbInfo['patient_dob']); ?>"
 											class="form-control" id="dob" name="dob" placeholder="Date of Birth"
-											title="Please enter Date of birth" style="width:100%;"
+											title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;"
 											onchange="calculateAgeInYears('dob', 'patientAge');" />
 									</td>
 								</tr>
@@ -263,7 +263,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									<th scope="row"><label for="patientGender">Sex </label></th>
 									<td>
 										<select class="form-control" name="patientGender" id="patientGender"
-											title="Please choose sex">
+											title="<?= _htmlTranslate("Select sex"); ?>">
 											<option value=''> -- Select -- </option>
 											<option value='male' <?php echo (isset($tbInfo['patient_gender']) && $tbInfo['patient_gender'] == 'male') ? "selected='selected'" : ""; ?>>
 												Male </option>
@@ -278,7 +278,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									<th scope="row"><label for="typeOfPatient">Type of patient </label></th>
 									<td>
 										<select class="select2 form-control" name="typeOfPatient" id="typeOfPatient"
-											title="Please select the type of patient">
+											title="<?= _htmlTranslate("Select the patient type"); ?>">
 											<option value=''> -- Select -- </option>
 											<option value='new' <?php echo ($typeOfPatient == 'new') ? "selected='selected'" : ""; ?>> New </option>
 											<option value='loss-to-follow-up' <?php echo ($typeOfPatient == 'loss-to-follow-up') ? "selected='selected'" : ""; ?>> Loss to Follow Up </option>
@@ -289,7 +289,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										</select>
 										<input type="text" class="form-control" id="typeOfPatientOther"
 											name="typeOfPatientOther" placeholder="Enter type of patient if others"
-											title="Please enter type of patient if others" style="display: none;" />
+											title="<?= _htmlTranslate("Enter type of patient if others"); ?>" style="display: none;" />
 									</td>
 								</tr>
 								<tr style=" border: 1px solid #8080804f; ">
@@ -357,7 +357,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												value="<?= _escapeRequestValue((isset($followup['value']) && $followup['value'] != "" && trim((string) $followup['value']) !== "") ? $followup['value'] : ""); ?>"
 												class="form-control followup-uncheck reason-checkbox" id="followUp"
 												name="reasonForTbTest[elaboration][followup][value]"
-												placeholder="Enter the follow up" title="Please enter the follow up">
+												placeholder="Enter the follow up" title="<?= _htmlTranslate("Enter the follow-up"); ?>">
 										</div>
 									</td>
 								</tr>
@@ -383,7 +383,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											value="<?= _escapeRequestValue($tbInfo['sample_received_at_lab_datetime']); ?>"
 											id="sampleReceivedDate" name="sampleReceivedDate"
 											placeholder="<?= _translate("Enter date"); ?>"
-											title="Please enter sample receipt date" style="width:100%;" />
+											title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
 									</td>
 								</tr>
 								<tr>
@@ -391,13 +391,13 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 										</label></th>
 									<td>
 										<select name="specimenType" id="specimenType" class="form-control"
-											title="Please choose specimen type" style="width:100%">
+											title="<?= _htmlTranslate("Select specimen type"); ?>" style="width:100%">
 											<?php echo $general->generateSelectOptions($specimenTypeResult, $tbInfo['specimen_type'], '-- Select --'); ?>
 											<option value='other'> Other </option>
 										</select>
 										<input type="text" id="sampleTypeOther" name="sampleTypeOther"
 											placeholder="Enter sample type of others"
-											title="Please enter the sample type if others" style="display: none;" />
+											title="<?= _htmlTranslate("Enter the other sample type"); ?>" style="display: none;" />
 									</td>
 									<th scope="row">
 										<label class="label-control" for="testNumber">Specimen Number</label>
@@ -419,7 +419,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 									</th>
 									<td>
 										<select name="testTypeRequested[]" id="testTypeRequested"
-											class="select2 form-control" title="Please choose type of test request"
+											class="select2 form-control" title="<?= _htmlTranslate("Select type of test request"); ?>"
 											style="width:100%" multiple>
 											<optgroup label="Microscopy">
 												<option value="ZN" <?php echo (isset($testTypeRequested) && in_array("ZN", $testTypeRequested)) ? "selected='selecetd'" : ""; ?>>ZN</option>
@@ -451,7 +451,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 														class="mandatory">*</span></label> </td>
 											<td>
 												<select name="labId" id="labId" class="form-control select2 isRequired"
-													title="Please select Testing Testing Laboratory" style="width:100%;">
+													title="<?= _htmlTranslate("Select the testing laboratory"); ?>" style="width:100%;">
 													<?= $general->generateSelectOptions($testingLabs, $tbInfo['lab_id'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -463,7 +463,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													value="<?= _escapeRequestValue($tbInfo['sample_collection_date']); ?>"
 													id="sampleTestedDateTime" name="sampleTestedDateTime"
 													placeholder="<?= _translate("Enter date"); ?>"
-													title="Please enter sample tested" style="width:100%;" />
+													title="<?= _htmlTranslate("Enter the sample test date"); ?>" style="width:100%;" />
 											</td>
 										</tr>
 										<tr>
@@ -475,13 +475,13 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													class="date-time form-control" id="sampleDispatchedDate"
 													name="sampleDispatchedDate"
 													placeholder="<?= _translate("Enter date"); ?>"
-													title="Please choose sample dispatched date" style="width:100%;" />
+													title="<?= _htmlTranslate("Select the sample dispatch date"); ?>" style="width:100%;" />
 											</td>
 											<th scope="row"><label class="label-control" for="isSampleRejected">Is Sample
 													Rejected? <span class="mandatory">*</span></label></th>
 											<td>
 												<select class="form-control isRequired" name="isSampleRejected"
-													id="isSampleRejected" title="Please select the Is sample rejected?">
+													id="isSampleRejected" title="<?= _htmlTranslate("Select whether the sample is rejected"); ?>">
 													<option value=''> -- Select -- </option>
 													<option value="yes" <?php echo (isset($tbInfo['is_sample_rejected']) && $tbInfo['is_sample_rejected'] == "yes") ? "selected='selecetd'" : ""; ?>> Yes </option>
 													<option value="no" <?php echo (isset($tbInfo['is_sample_rejected']) && $tbInfo['is_sample_rejected'] == "no") ? "selected='selecetd'" : ""; ?>> No </option>
@@ -496,7 +496,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<td class="show-rejection" style="display:none;">
 												<select class="form-control" name="sampleRejectionReason"
 													id="sampleRejectionReason"
-													title="Please select the reason for rejection">
+													title="<?= _htmlTranslate("Select the reason for rejection"); ?>">
 													<option value="">-- Select --</option>
 													<?php foreach ($rejectionTypeResult as $type) { ?>
 														<optgroup
@@ -523,7 +523,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													class="form-control date rejection-date" type="text"
 													name="rejectionDate" id="rejectionDate"
 													placeholder="Select rejection date"
-													title="Please select the rejection date" /></td>
+													title="<?= _htmlTranslate("Select the rejection date"); ?>" /></td>
 										</tr>
 										<tr class="platform microscopy" <?php echo !in_array("microscopy", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 											<td colspan="4">
@@ -556,7 +556,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 																		<select
 																			class="form-control test-result test-name-table-input"
 																			name="testResult[]" id="testResult<?php echo $no; ?>"
-																			title="Please select the result for row <?php echo $no; ?>">
+																			title="<?= _htmlTranslate("Select the result for row"); ?> <?php echo $no; ?>">
 																			<?= $general->generateSelectOptions(\App\Services\TbTestsService::microscopyOptions($microscope, $tbTestInfo[$no - 1]['test_result']), $tbTestInfo[$no - 1]['test_result'], '-- Select --'); ?>
 																		</select>
 																	</td>
@@ -566,7 +566,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
 																			placeholder="Enter the actual number"
-																			title="Please enter the actual number" />
+																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="<?= (int) $tbTestInfo[$no - 1]['tb_test_id']; ?>" />
 																	</td>
 																</tr>
@@ -578,7 +578,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 																		<select
 																			class="form-control test-result test-name-table-input"
 																			name="testResult[]" id="testResult<?php echo $no; ?>"
-																			title="Please select the result for row <?php echo $no; ?>">
+																			title="<?= _htmlTranslate("Select the result for row"); ?> <?php echo $no; ?>">
 																			<?= $general->generateSelectOptions($microscope, null, '-- Select --'); ?>
 																		</select>
 																	</td>
@@ -587,7 +587,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 																			class="form-control test-name-table-input"
 																			id="actualNo<?php echo $no; ?>" name="actualNo[]"
 																			placeholder="Enter the actual number"
-																			title="Please enter the actual number" />
+																			title="<?= _htmlTranslate("Enter the actual number"); ?>" />
 																		<input type="hidden" name="microscopyTestId[]" value="" />
 																	</td>
 																</tr>
@@ -604,7 +604,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<td class="platform xpert" <?php echo !in_array("xpert", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 												<select class="form-control test-result test-name-table-input platform-required <?= in_array("xpert", $labPlatforms, true) ? 'isRequired' : ''; ?>"
 													name="xPertMTMResult" id="xPertMTMResult"
-													title="Please select the Xpert MTM Result">
+													title="<?= _htmlTranslate("Select the Xpert MTB result"); ?>">
 													<?= $general->generateSelectOptions($tbXPertResults, $tbInfo['xpert_mtb_result'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -616,7 +616,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<td
 												class="platform lam" <?php echo !in_array("lam", $labPlatforms, true) ? 'style="display:none;"' : ''; ?>>
 												<select class="form-control platform-required <?= in_array("lam", $labPlatforms, true) ? 'isRequired' : ''; ?>" name="tbLamResult" id="tbLamResult"
-													title="Please select the TB LAM result">
+													title="<?= _htmlTranslate("Select the TB LAM result"); ?>">
 													<?= $general->generateSelectOptions($tbLamResults, $tbInfo['tb_lam_result'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -627,7 +627,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<td>
 												<select name="reviewedBy" id="reviewedBy"
 													class="select2 form-control isRequired"
-													title="Please choose reviewed by" style="width: 100%;">
+													title="<?= _htmlTranslate("Select reviewed by"); ?>" style="width: 100%;">
 													<?= $general->generateSelectOptions($userInfo, $tbInfo['result_reviewed_by'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -637,7 +637,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													value="<?= _escapeRequestValue($tbInfo['result_reviewed_datetime']); ?>"
 													name="reviewedOn" id="reviewedOn"
 													class="date-time disabled-field form-control isRequired"
-													placeholder="Reviewed on" title="Please enter the reviewed on" /></td>
+													placeholder="Reviewed on" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
 										</tr>
 										<tr>
 											<th scope="row"><label class="label-control" for="approvedBy">Approved By <span
@@ -645,7 +645,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 											<td>
 												<select name="approvedBy" id="approvedBy"
 													class="select2 form-control isRequired"
-													title="Please choose approved by" style="width: 100%;">
+													title="<?= _htmlTranslate("Select approved by"); ?>" style="width: 100%;">
 													<?= $general->generateSelectOptions($userInfo, $tbInfo['result_approved_by'], '-- Select --'); ?>
 												</select>
 											</td>
@@ -655,7 +655,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 													value="<?= _escapeRequestValue($tbInfo['result_approved_datetime']); ?>"
 													name="approvedOn" id="approvedOn"
 													class="date-time form-control isRequired" placeholder="Approved on"
-													title="Please enter the approved on date" /></td>
+													title="<?= _htmlTranslate("Enter the approval date"); ?>" /></td>
 										</tr>
 										<tr>
 											<th scope="row"><label class="label-control" for="testedBy">Tested By <span

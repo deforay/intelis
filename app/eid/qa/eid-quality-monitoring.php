@@ -995,7 +995,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
                                             <th>
                                                 <?php if ($key === 'select') { ?>
                                                     <input type="checkbox" class="qa-check-all"
-                                                        title="<?= _translate('Select every sample on this page'); ?>" />
+                                                        title="<?= _htmlTranslate('Select every sample on this page'); ?>" />
                                                 <?php } else { ?>
                                                     <?= htmlspecialchars((string) $column['label'], ENT_QUOTES); ?>
                                                 <?php } ?>

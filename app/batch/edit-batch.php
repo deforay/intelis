@@ -197,14 +197,14 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<th style="width: 20%;" scope="col"><?php echo _translate("Facility"); ?></th>
 					<td style="width: 30%;">
 						<select style="width: 100%;" class="" id="facilityName" name="facilityName"
-							title="<?php echo _translate('Select facility name'); ?>" multiple="multiple">
+							title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple">
 							<?= $facilitiesDropdown; ?>
 						</select>
 					</td>
 					<td><label for="fundingSource"><?= _translate("Samples Entered By"); ?></label></td>
 					<td>
 						<select class="form-control" name="userId" id="userId"
-							title="Please choose source de financement" style="width:100%;">
+							title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
 							<?php echo $general->generateSelectOptions($userNameList, null, '--Select--'); ?>
 						</select>
 					</td>
@@ -229,7 +229,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<th scope="col"><?php echo _translate("Sample Type"); ?></th>
 					<td>
 						<select class="form-control" id="sampleType" name="sampleType"
-							title="<?php echo _translate('Select sample type'); ?>">
+							title="<?php echo _htmlTranslate('Select sample type'); ?>">
 							<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 							<?php
 							foreach ($sResult as $type) {
@@ -244,7 +244,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<th style="width: 20%;" scope="col"><?php echo _translate("Positions"); ?></th>
 					<td style="width: 30%;">
 						<select id="positions-type" class="form-control"
-							title="<?php echo _translate('Select the position'); ?>">
+							title="<?php echo _htmlTranslate('Select the position'); ?>">
 							<option value="numeric" <?php echo ($batchInfo[0]['position_type'] == "numeric") ? 'selected="selected"' : ''; ?>><?php echo _translate("Numeric"); ?></option>
 							<option value="alpha-numeric" <?php echo ($batchInfo[0]['position_type'] == "alpha-numeric") ? 'selected="selected"' : ''; ?>><?php echo _translate("Alpha Numeric"); ?></option>
 						</select>
@@ -254,7 +254,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 					<td><label for="fundingSource">Funding Partner</label></td>
 					<td>
 						<select class="form-control" name="fundingSource" id="fundingSource"
-							title="Please choose source de financement" style="width:100%;">
+							title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
 							<option value=""> -- Select -- </option>
 							<?php
 							foreach ($fundingSourceList as $fundingSource) {
@@ -316,7 +316,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<input type="text" class="form-control isRequired" id="batchCode"
 											name="batchCode" readonly="readonly"
 											placeholder="<?php echo _translate('Batch Code'); ?>"
-											title="<?php echo _translate('Enter batch code'); ?>"
+											title="<?php echo _htmlTranslate('Enter batch code'); ?>"
 											value="<?php echo _sanitizeOutput($batchInfo[0]['batch_code']); ?>"
 											onblur="checkNameValidation('batch_details','batch_code',this,<?= _jsAttributeEscape("batch_id##" . $id); ?>,'<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>',null)" />
 									</div>
@@ -331,7 +331,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<span class="mandatory">*</span></label>
 									<div class="col-lg-7" style="margin-left:3%;">
 										<select name="machine" id="machine" class="form-control isRequired"
-											title="<?php echo _translate('Select machine'); ?>">
+											title="<?php echo _htmlTranslate('Select machine'); ?>">
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<?php foreach ($testPlatformResult as $machine) { ?>
 												<option value="<?= _sanitizeOutput($machine['instrument_id']) ?>"

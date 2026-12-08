@@ -143,7 +143,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                         <div class="col-xs-6 col-md-6">
                             <div class="form-group" style="margin-left:30px; margin-top:30px;">
                                 <label for="testType">Test Type</label>
-                                <select class="form-control" name="testType" id="testType" title="Please choose test type"
+                                <select class="form-control" name="testType" id="testType" title="<?= _htmlTranslate("Select test type"); ?>"
                                     style="width:100%;" onchange="getBatchForm(this)">
                                     <option value=""> -- Select -- </option>
                                     <?php foreach ($testTypeResult as $testType) { ?>
@@ -179,7 +179,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     </th>
                     <td style="width: 30%;">
                         <select name="machine" id="machine" class="form-control isRequired"
-                            title="<?php echo _translate('Select machine'); ?>">
+                            title="<?php echo _htmlTranslate('Select machine'); ?>">
                             <option value="">
                                 <?php echo _translate("-- Select --"); ?>
                             </option>
@@ -213,14 +213,14 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     </th>
                     <td style="width: 30%;">
                         <select style="width: 100%;" class="" id="facilityName" name="facilityName"
-                            title="<?php echo _translate('Select facility name'); ?>" multiple="multiple">
+                            title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple">
                             <?= $facilitiesDropdown; ?>
                         </select>
                     </td>
                     <td><label for="fundingSource"><?= _translate("Samples Entered or Modified By"); ?></label></td>
                     <td>
                         <select class="form-control select2" name="userId" id="userId"
-                            title="Please choose source de financement" style="width:100%;">
+                            title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
                             <?php echo $general->generateSelectOptions($userNameList, null, '--Select--'); ?>
                         </select>
                     </td>
@@ -259,7 +259,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     </th>
                     <td style="width: 30%;">
                         <select id="positions-type" class="form-control"
-                            title="<?php echo _translate('Select the position'); ?>">
+                            title="<?php echo _htmlTranslate('Select the position'); ?>">
                             <option value="numeric">
                                 <?php echo _translate("Numeric"); ?>
                             </option>
@@ -273,7 +273,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     <th scope="col"><?php echo _translate("Sample Type"); ?></th>
                     <td>
                         <select class="form-control" id="sampleType" name="sampleType"
-                            title="<?php echo _translate('Select sample type'); ?>">
+                            title="<?php echo _htmlTranslate('Select sample type'); ?>">
                             <option value=""> <?php echo _translate("-- Select --"); ?> </option>
                             <?php
                             foreach ($sResult as $type) {
@@ -288,7 +288,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                     <th><label for="fundingSource"><?= _translate("Funding Source"); ?></label></th>
                     <td>
                         <select class="form-control" name="fundingSource" id="fundingSource"
-                            title="Please choose source de financement" style="width:100%;">
+                            title="<?= _htmlTranslate("Select the funding source"); ?>" style="width:100%;">
                             <option value=""> -- Select -- </option>
                             <?php
                             foreach ($fundingSourceList as $fundingSource) {
@@ -351,7 +351,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                         <input type="text" readonly="readonly" class="form-control isRequired"
                                             id="batchCode" name="batchCode"
                                             placeholder="<?php echo _translate('Batch Code'); ?>"
-                                            title="<?php echo _translate('Enter batch code'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter batch code'); ?>"
                                             value="<?= _sanitizeOutput($batchCode); ?>"
                                             onblur='checkNameValidation("batch_details","batch_code",this,null,"<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>",null)' />
                                         <input type="hidden" name="batchCodeKey" id="batchCodeKey"

@@ -100,7 +100,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Sample Type"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _translate('Select sample type'); ?>">
+								<select style="width:220px;" class="form-control" id="sampleType" name="sampleType" title="<?php echo _htmlTranslate('Select sample type'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -118,7 +118,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Province/State"); ?> :
 								</strong></td>
 							<td>
-								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _translate('Select Province/State'); ?>">
+								<select class="form-control select2-element" id="state" onchange="getByProvince(this.value)" name="state" title="<?php echo _htmlTranslate('Select Province/State'); ?>">
 									<?= $general->generateSelectOptions($state, null, _translate("-- Select --")); ?>
 								</select>
 							</td>
@@ -127,14 +127,14 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("District/County"); ?> :
 								</strong></td>
 							<td>
-								<select class="form-control select2-element" id="district" name="district" title="<?php echo _translate('Select Province/State'); ?>" onchange="getByDistrict(this.value		)">
+								<select class="form-control select2-element" id="district" name="district" title="<?php echo _htmlTranslate('Select Province/State'); ?>" onchange="getByDistrict(this.value		)">
 								</select>
 							</td>
 							<td><strong>
 									<?php echo _translate("Facility Name"); ?> :
 								</strong></td>
 							<td>
-								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _translate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
+								<select class="form-control" id="facilityName" name="facilityName" title="<?php echo _htmlTranslate('Select facility name'); ?>" multiple="multiple" style="width:220px;">
 									<?= $facilitiesDropdown; ?>
 								</select>
 							</td>
@@ -145,7 +145,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Testing Lab"); ?> :
 								</strong></td>
 							<td>
-								<select class="form-control" id="vlLab" name="vlLab" title="<?php echo _translate('Select Testing Lab'); ?>" style="width:220px;">
+								<select class="form-control" id="vlLab" name="vlLab" title="<?php echo _htmlTranslate('Select Testing Lab'); ?>" style="width:220px;">
 									<?= $testingLabsDropdown; ?>
 								</select>
 							</td>
@@ -160,7 +160,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Viral Load Suppression"); ?> &nbsp;:
 								</strong></td>
 							<td>
-								<select class="form-control" id="vLoad" name="vLoad" title="Please select Viral Load Suppression" style="width:220px;">
+								<select class="form-control" id="vLoad" name="vLoad" title="<?= _htmlTranslate("Select the VL suppression status"); ?>" style="width:220px;">
 									<option value="">
 										<?= _translate("-- Select --"); ?>
 									</option>
@@ -187,7 +187,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Status"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select name="status" id="status" class="form-control" title="<?php echo _translate('Select status'); ?>" multiple="multiple" style="width:220px;">
+								<select name="status" id="status" class="form-control" title="<?php echo _htmlTranslate('Select status'); ?>" multiple="multiple" style="width:220px;">
 									<option value="<?= SAMPLE_STATUS\ACCEPTED; ?>"><?php echo _translate("Accepted"); ?></option>
 									<option value="<?= SAMPLE_STATUS\REJECTED; ?>"><?php echo _translate("Rejected"); ?></option>
 									<option value="<?= SAMPLE_STATUS\PENDING_APPROVAL; ?>"><?php echo _translate("Awaiting Approval"); ?></option>
@@ -203,7 +203,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Show only Reordered Samples"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select name="showReordSample" id="showReordSample" class="form-control" title="<?php echo _translate('Select whether to show only reordered samples'); ?>">
+								<select name="showReordSample" id="showReordSample" class="form-control" title="<?php echo _htmlTranslate('Select whether to show only reordered samples'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -221,7 +221,7 @@ if ($formId == COUNTRY\CAMEROON) {
 										<strong>
 											<?php echo _translate("Pregnant"); ?>&nbsp;:
 										</strong>
-										<select name="patientPregnant" id="patientPregnant" class="form-control" title="<?php echo _translate('Select whether the patient is pregnant'); ?>">
+										<select name="patientPregnant" id="patientPregnant" class="form-control" title="<?php echo _htmlTranslate('Select whether the patient is pregnant'); ?>">
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>
@@ -237,7 +237,7 @@ if ($formId == COUNTRY\CAMEROON) {
 										<strong>
 											<?php echo _translate("Breastfeeding"); ?>&nbsp;:
 										</strong>
-										<select name="breastFeeding" id="breastFeeding" class="form-control" title="<?php echo _translate('Select whether the patient is pregnant'); ?>">
+										<select name="breastFeeding" id="breastFeeding" class="form-control" title="<?php echo _htmlTranslate('Select whether the patient is pregnant'); ?>">
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>
@@ -264,7 +264,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Funding Sources"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _translate('Select funding source'); ?>">
+								<select class="form-control" name="fundingSource" id="fundingSource" title="<?php echo _htmlTranslate('Select funding source'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -279,7 +279,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Implementing Partners"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _translate('Select implementing partner'); ?>">
+								<select class="form-control" name="implementingPartner" id="implementingPartner" title="<?php echo _htmlTranslate('Select implementing partner'); ?>">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -293,7 +293,7 @@ if ($formId == COUNTRY\CAMEROON) {
 							<td><strong>
 									<?php echo _translate("Sex"); ?>&nbsp;:
 								</strong></td>
-							<td><select name="gender" id="gender" class="form-control" title="<?php echo _translate('Select sex'); ?>" style="width:100%;" onchange="hideFemaleDetails(this.value)">
+							<td><select name="gender" id="gender" class="form-control" title="<?php echo _htmlTranslate('Select sex'); ?>" style="width:100%;" onchange="hideFemaleDetails(this.value)">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>
@@ -315,7 +315,7 @@ if ($formId == COUNTRY\CAMEROON) {
 									<?php echo _translate("Community Sample"); ?>&nbsp;:
 								</strong></td>
 							<td>
-								<select name="communitySample" id="communitySample" class="form-control" title="<?php echo _translate('Select community sample'); ?>" style="width:100%;">
+								<select name="communitySample" id="communitySample" class="form-control" title="<?php echo _htmlTranslate('Select community sample'); ?>" style="width:100%;">
 									<option value="">
 										<?php echo _translate("-- Select --"); ?>
 									</option>

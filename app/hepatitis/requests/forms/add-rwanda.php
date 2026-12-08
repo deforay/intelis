@@ -71,13 +71,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <?php } else { ?>
                                             <td style="width:15%"><label for="sampleCode">Sample ID </label><span class="mandatory">*</span></td>
                                             <td style="width:35%">
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _translate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" readonly />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" placeholder="Sample ID" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" readonly />
                                             </td>
                                         <?php } ?>
                                         <div class="col-md-12 encryptPIIContainer">
                                             <label class="col-lg-2 control-label" for="encryptPII"><?= _translate('Encrypt PII'); ?> </label>
                                             <div class="col-lg-3">
-                                                <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _translate('Encrypt Patient Identifying Information'); ?>">
+                                                <select name="encryptPII" id="encryptPII" class="form-control" title="<?= _htmlTranslate('Encrypt Patient Identifying Information'); ?>">
                                                     <option value=""><?= _translate('--Select--'); ?></option>
                                                     <option value="no" selected='selected'><?= _translate('No'); ?></option>
                                                     <option value="yes"><?= _translate('Yes'); ?></option>
@@ -86,14 +86,14 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         </div>
                                         <th style="width:15%" scope="row"><label for="patientId">Patient Code <span class="mandatory">*</span> </label></th>
                                         <td style="width:35%">
-                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="Patient Code" title="Please enter Patient Code" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control isRequired patientId" id="patientId" name="patientId" placeholder="Patient Code" title="<?= _htmlTranslate("Enter Patient Code"); ?>" style="width:100%;" onchange="" />
                                             <span class="artNoGroup"></span>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="width:15%"><label for="hepatitisTestType">Hepatitis Test Type </label><span class="mandatory">*</span></td>
                                         <td style="width:35%">
-                                            <select class="form-control isRequired" name="hepatitisTestType" id="hepatitisTestType" title="Please choose type hepatitis test" style="width:100%;" onchange="hepatitisTestTypeFn(this.value);">
+                                            <select class="form-control isRequired" name="hepatitisTestType" id="hepatitisTestType" title="<?= _htmlTranslate("Select the hepatitis test type"); ?>" style="width:100%;" onchange="hepatitisTestTypeFn(this.value);">
                                                 <option value="">--Select--</option>
                                                 <option value="HBV">HBV</option>
                                                 <option value="HCV">HCV</option>
@@ -101,7 +101,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         </td>
                                         <td style="width:15%"><label for="province">Province </label><span class="mandatory">*</span></td>
                                         <td style="width:35%">
-                                            <select class="form-control isRequired" name="province" id="province" title="Please choose province" onchange="getfacilityDetails(this);" style="width:100%;">
+                                            <select class="form-control isRequired" name="province" id="province" title="<?= _htmlTranslate("Select province"); ?>" onchange="getfacilityDetails(this);" style="width:100%;">
                                                 <?php echo $province; ?>
                                             </select>
                                         </td>
@@ -109,13 +109,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <td style="width:15%"><label for="district">District </label><span class="mandatory">*</span></td>
                                         <td style="width:35%">
-                                            <select class="form-control isRequired" name="district" id="district" title="Please choose district" style="width:100%;" onchange="getfacilityDistrictwise(this);">
+                                            <select class="form-control isRequired" name="district" id="district" title="<?= _htmlTranslate("Select the district"); ?>" style="width:100%;" onchange="getfacilityDistrictwise(this);">
                                                 <option value=""> -- Select -- </option>
                                             </select>
                                         </td>
                                         <td style="width:15%"><label for="facilityId">Health Facility </label><span class="mandatory">*</span></td>
                                         <td style="width:35%">
-                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="Please choose facility" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
+                                            <select class="form-control isRequired " name="facilityId" id="facilityId" title="<?= _htmlTranslate("Select facility"); ?>" style="width:100%;" onchange="getfacilityProvinceDetails(this);">
                                                 <?= $general->generateSelectOptions($healthFacilities, null, '-- Select --'); ?>
                                             </select>
                                         </td>
@@ -124,7 +124,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <?php if ($general->isSTSInstance()  && $_SESSION['accessType'] == 'collection-site') { ?>
                                             <td style="width:15%"><label for="labId">Lab Name <span class="mandatory">*</span></label> </td>
                                             <td style="width:35%">
-                                                <select name="labId" id="labId" class="form-control isRequired" title="Please select Testing Lab name" style="width:100%;">
+                                                <select name="labId" id="labId" class="form-control isRequired" title="<?= _htmlTranslate("Select Testing Lab name"); ?>" style="width:100%;">
                                                     <option value=""> -- Select -- </option>
                                                     <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                                 </select>
@@ -153,11 +153,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row" style="width:15%"><label for="firstName">First Name <span class="mandatory">*</span> </label></th>
                                         <td style="width:35%">
-                                            <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="First Name" title="Please enter patient first name" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control isRequired" id="firstName" name="firstName" placeholder="First Name" title="<?= _htmlTranslate("Enter the patient's first name"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                         <th scope="row" style="width:15%"><label for="lastName">Last name </label></th>
                                         <td style="width:35%">
-                                            <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Last name" title="Please enter patient last name" style="width:100%;" onchange="" />
+                                            <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Last name" title="<?= _htmlTranslate("Enter patient last name"); ?>" style="width:100%;" onchange="" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -166,7 +166,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
                                         <th scope="row"><label for="patientDob">Date of Birth <span class="mandatory">*</span> </label></th>
                                         <td>
-                                            <input type="text" class="form-control date isRequired" id="patientDob" name="dob" placeholder="Date of Birth" title="Please enter Date of birth" style="width:100%;" onchange="calculateAgeInYears();" />
+                                            <input type="text" class="form-control date isRequired" id="patientDob" name="dob" placeholder="Date of Birth" title="<?= _htmlTranslate("Enter Date of birth"); ?>" style="width:100%;" onchange="calculateAgeInYears();" />
                                         </td>
                                     </tr>
                                     <tr>
@@ -185,17 +185,17 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     </tr>
                                     <tr>
                                         <th scope="row"><label for="patientProvince">Province</label></th>
-                                        <td><input type="text" class="form-control " id="patientProvince" name="patientProvince" placeholder="Patient Province" title="Please enter the patient province" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="patientProvince" name="patientProvince" placeholder="Patient Province" title="<?= _htmlTranslate("Enter the patient's province"); ?>" style="width:100%;" /></td>
 
                                         <th scope="row"><label for="patientDistrict">District</label></th>
-                                        <td><input class="form-control" id="patientDistrict" name="patientDistrict" placeholder="Patient District" title="Please enter the patient district" style="width:100%;"></td>
+                                        <td><input class="form-control" id="patientDistrict" name="patientDistrict" placeholder="Patient District" title="<?= _htmlTranslate("Enter the patient's district"); ?>" style="width:100%;"></td>
                                     </tr>
                                     <tr>
                                         <th scope="row"><label for="patientCity">Village</label></th>
-                                        <td><input type="text" class="form-control " id="patientCity" name="patientCity" placeholder="Patient Village" title="Please enter the patient village" style="width:100%;" /></td>
+                                        <td><input type="text" class="form-control " id="patientCity" name="patientCity" placeholder="Patient Village" title="<?= _htmlTranslate("Enter the patient's village"); ?>" style="width:100%;" /></td>
                                         <th scope="row"><label for="socialCategory">Social Category</label></th>
                                         <td>
-                                            <select class="form-control" name="socialCategory" id="socialCategory" title="Please select the social category">
+                                            <select class="form-control" name="socialCategory" id="socialCategory" title="<?= _htmlTranslate("Select the social category"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <option value='A'> A </option>
                                                 <option value='B'> B </option>
@@ -209,7 +209,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     <tr>
                                         <th scope="row"><label for="patientGender">Insurance</label></th>
                                         <td>
-                                            <select class="form-control" name="insurance" id="insurance" title="Please select the insurance">
+                                            <select class="form-control" name="insurance" id="insurance" title="<?= _htmlTranslate("Select the insurance"); ?>">
                                                 <option value=''> -- Select -- </option>
                                                 <option value='mutuelle'> Mutuelle </option>
                                                 <option value='RAMA'> RAMA </option>
@@ -233,13 +233,13 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                 <tr>
                                     <th style="width:15%">Specimen Type <span class="mandatory">*</span></th>
                                     <td style="width:35%">
-                                        <select name="specimenType" id="specimenType" class="form-control isRequired" title="Please choose specimen type" style="width:100%">
+                                        <select name="specimenType" id="specimenType" class="form-control isRequired" title="<?= _htmlTranslate("Select specimen type"); ?>" style="width:100%">
                                             <?= $general->generateSelectOptions($specimenResult, null, '-- Select --'); ?>
                                         </select>
                                     </td>
                                     <th style="width:15%" scope="row" class="hbvFields"><label for="HBsAg">HBsAg Result</label></th>
                                     <td class="hbvFields" style="width:35%">
-                                        <select class="hbvFields form-control" name="HBsAg" id="HBsAg" title="Please choose HBsAg result">
+                                        <select class="hbvFields form-control" name="HBsAg" id="HBsAg" title="<?= _htmlTranslate("Select the HBsAg result"); ?>">
                                             <option value=''> -- Select -- </option>
                                             <option value='positive'>Positive</option>
                                             <option value='negative'>Negative</option>
@@ -250,7 +250,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                 <tr>
                                     <td style="width:15%" class="hcvFields"><label for="antiHcv">Anti-HCV Result</label></td>
                                     <td class="hcvFields" style="width:35%">
-                                        <select class="hcvFields form-control" name="antiHcv" id="antiHcv" title="Please choose Anti-HCV result">
+                                        <select class="hcvFields form-control" name="antiHcv" id="antiHcv" title="<?= _htmlTranslate("Select the anti-HCV result"); ?>">
                                             <option value=''> -- Select -- </option>
                                             <option value='positive'>Positive</option>
                                             <option value='negative'>Negative</option>
@@ -259,7 +259,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                     </td>
                                     <td style="width:15%"><label for="labTechnician">Lab Technician (screening test)</label></td>
                                     <td style="width:35%">
-                                        <select name="labTechnician" id="labTechnician" class="form-control" title="Please select a Lab Technician" style="width:100%;">
+                                        <select name="labTechnician" id="labTechnician" class="form-control" title="<?= _htmlTranslate("Select a Lab Technician"); ?>" style="width:100%;">
                                             <?= $general->generateSelectOptions($labTechniciansResults, $_SESSION['userId'], '-- Select --'); ?>
                                         </select>
                                     </td>
@@ -276,11 +276,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row"><label for="">Sample Received Date </label></th>
                                             <td style="width:35%">
-                                                <input type="text" class="labSecInput form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="Please enter sample receipt date" style="width:100%;" />
+                                                <input type="text" class="labSecInput form-control" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>" style="width:100%;" />
                                             </td>
                                             <td style="width:15%"><label for="labId">Lab Name <span class="mandatory">*</span></label> </td>
                                             <td style="width:35%">
-                                                <select name="labId" id="labId" class="form-control" title="Please select Testing Lab name" style="width:100%;">
+                                                <select name="labId" id="labId" class="form-control" title="<?= _htmlTranslate("Select Testing Lab name"); ?>" style="width:100%;">
                                                     <?= $general->generateSelectOptions($testingLabs, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
@@ -288,11 +288,11 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row"><label for="sampleTestedDateTime">VL Testing Date</label></th>
                                             <td>
-                                                <input type="text" class="labSecInput form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="Please enter testing date" style="width:100%;" />
+                                                <input type="text" class="labSecInput form-control" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _translate("Enter date"); ?>" title="<?= _htmlTranslate("Enter the test date"); ?>" style="width:100%;" />
                                             </td style="width:35%">
                                             <th style="width:15%" scope="row"><label for="vlTestingSite">VL Testing Site</label></th>
                                             <td style="width:35%">
-                                                <select class="labSecInput form-control" id="vlTestingSite" name="vlTestingSite" title="Please select testing site" style="width:100%;">
+                                                <select class="labSecInput form-control" id="vlTestingSite" name="vlTestingSite" title="<?= _htmlTranslate("Select the testing site"); ?>" style="width:100%;">
                                                     <?= $testingLabsDropdown; ?>
                                                 </select>
                                             </td>
@@ -300,7 +300,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row"><label for="reasonVlTest">VL test purpose</label></th>
                                             <td style="width:35%">
-                                                <select class="labSecInput form-control" name="reasonVlTest" id="reasonVlTest" title="Please choose VL test purpose">
+                                                <select class="labSecInput form-control" name="reasonVlTest" id="reasonVlTest" title="<?= _htmlTranslate("Select the VL test purpose"); ?>">
                                                     <option value=''> -- Select -- </option>
                                                     <option value='Initial HCV VL'>Initial HCV VL</option>
                                                     <option value='SVR12 HCV VL'>SVR12 HCV VL</option>
@@ -321,7 +321,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr class="show-rejection" style="display:none;">
                                             <th scope="row" class="show-rejection" style="width:15%;display:none;">Reason for Rejection<span class="mandatory">*</span></th>
                                             <td class="show-rejection" style="width:35%;display:none;">
-                                                <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="Please choose reason for rejection">
+                                                <select class="form-control" name="sampleRejectionReason" id="sampleRejectionReason" title="<?= _htmlTranslate("Select reason for rejection"); ?>">
                                                     <option value=''> -- Select -- </option>
                                                     <?php echo $rejectionReason; ?>
                                                 </select>
@@ -346,22 +346,22 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <tr>
                                             <th style="width:15%" scope="row" class="hcvFields"><label for="hcvCount">HCV VL Count</label></th>
                                             <td style="width:35%" class="hcvFields">
-                                                <input type="text" class="hcvFields labSecInput form-control rejected-input" placeholder="Enter HCV Count" title="Please enter HCV Count" name="hcvCount" id="hcvCount">
+                                                <input type="text" class="hcvFields labSecInput form-control rejected-input" placeholder="Enter HCV Count" title="<?= _htmlTranslate("Enter the HCV count"); ?>" name="hcvCount" id="hcvCount">
                                             </td>
                                             <th scope="row" class="hbvFields"><label for="hbvCount">HBV VL Count</label></th>
                                             <td style="width:35%" class="hbvFields">
-                                                <input type="text" class="hbvFields labSecInput form-control rejected-input" placeholder="Enter HBV Count" title="Please enter HBV Count" name="hbvCount" id="hbvCount">
+                                                <input type="text" class="hbvFields labSecInput form-control rejected-input" placeholder="Enter HBV Count" title="<?= _htmlTranslate("Enter the HBV count"); ?>" name="hbvCount" id="hbvCount">
                                             </td>
                                         </tr>
                                         <tr>
                                             <td style="width:15%"><label for="">Testing Platform </label></td>
-                                            <td style="width:35%"><select name="hepatitisPlatform" id="hepatitisPlatform" class="labSecInput form-control rejected-input" title="Please select the testing platform">
+                                            <td style="width:35%"><select name="hepatitisPlatform" id="hepatitisPlatform" class="labSecInput form-control rejected-input" title="<?= _htmlTranslate("Select the testing platform"); ?>">
                                                     <?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
                                             <td style="width:15%"><label for="">Machine used to test </label></td>
                                             <td style="width:35%">
-                                                <select name="machineName" id="machineName" class="labSecInput form-control rejected-input" title="Please select the machine name">
+                                                <select name="machineName" id="machineName" class="labSecInput form-control rejected-input" title="<?= _htmlTranslate("Select the instrument"); ?>">
                                                     <option value="">-- Select --</option>
                                                 </select>
                                             </td>
@@ -377,17 +377,17 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             </td>
                                             <th style="width:15%;">Authorized By</th>
                                             <td style="width:35%">
-                                                <select name="authorizedBy" id="authorizedBy" class="disabled-field form-control" title="Please choose authorized by" style="width: 100%;">
+                                                <select name="authorizedBy" id="authorizedBy" class="disabled-field form-control" title="<?= _htmlTranslate("Select authorized by"); ?>" style="width: 100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, null, '-- Select --'); ?>
                                                 </select>
                                             </td>
                                         </tr>
                                         <tr>
                                             <th style="width:15%">Authorized on</th>
-                                            <td style="width:35%"><input type="text" name="authorizedOn" id="authorizedOn" class="labSecInput disabled-field form-control date rejected-input" placeholder="Authorized on" title="Please select the authorized on" /></td>
+                                            <td style="width:35%"><input type="text" name="authorizedOn" id="authorizedOn" class="labSecInput disabled-field form-control date rejected-input" placeholder="Authorized on" title="<?= _htmlTranslate("Select the authorization date"); ?>" /></td>
                                             <th style="width:15%">Lab Technician (VL Testing)</th>
                                             <td style="width:35%">
-                                                <select name="tested_by" id="tested_by" class="form-control" title="Please select a Lab Technician (VL Testing)" style="width:100%;">
+                                                <select name="tested_by" id="tested_by" class="form-control" title="<?= _htmlTranslate("Select the lab technician who did the VL test"); ?>" style="width:100%;">
                                                     <?= $general->generateSelectOptions($labTechniciansResults, $_SESSION['userId'], '-- Select --'); ?>
                                                 </select>
                                             </td>

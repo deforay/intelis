@@ -49,7 +49,7 @@ $unitInfo = $db->query($tQuery);
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control isRequired" id="unitName" name="unitName"
                                             placeholder="<?php echo _translate('Unit Name'); ?>"
-                                            title="<?php echo _translate('Enter unit name'); ?>"
+                                            title="<?php echo _htmlTranslate('Enter unit name'); ?>"
                                             onblur="checkNameValidation('r_generic_test_result_units','unit_name',this,'<?= _jsStringEscape("unit_id##" . $unitInfo[0]['unit_id']); ?>','<?php echo _jsTranslate("This unit name already exists. Enter a different name."); ?>',null)"
                                             value="<?= _escapeRequestValue($unitInfo[0]['unit_name']); ?>" />
                                         <input type="hidden" name="unitId" id="unitId"
@@ -65,7 +65,7 @@ $unitInfo = $db->query($tQuery);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <select class="form-control isRequired" id="status" name="status"
-                                            title="<?php echo _translate('Select status'); ?>">
+                                            title="<?php echo _htmlTranslate('Select status'); ?>">
                                             <option value=""><?php echo _translate("--Select--"); ?></option>
                                             <option value="active" <?php echo ($unitInfo[0]['unit_status'] == 'active') ? "selected='selected'" : "" ?>><?php echo _translate("Active"); ?>
                                             </option>

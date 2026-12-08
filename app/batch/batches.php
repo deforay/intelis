@@ -67,7 +67,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 									<div class="form-group" style="margin-left:30px; margin-top:30px;">
 										<label for="testType">Test Type</label>
 										<select class="form-control" name="testType" id="testType"
-											title="Please choose test type" style="width:100%;"
+											title="<?= _htmlTranslate("Select test type"); ?>" style="width:100%;"
 											onchange="getBatchForm(this)">
 											<option value=""> -- Select -- </option>
 											<?php foreach ($testTypeResult as $testType) { ?>

@@ -82,7 +82,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:28%;">
-                            <select id="lab" name="lab" class="form-control" title="<?php echo _translate('Select lab'); ?>" multiple>
+                            <select id="lab" name="lab" class="form-control" title="<?php echo _htmlTranslate('Select lab'); ?>" multiple>
                               <option value="">
                                 <?php echo _translate("-- Select --"); ?>
                               </option>
@@ -210,7 +210,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:28%;">
-                            <select id="femaleLab" name="femaleLab" class="form-control" title="<?php echo _translate('Select lab'); ?>" multiple>
+                            <select id="femaleLab" name="femaleLab" class="form-control" title="<?php echo _htmlTranslate('Select lab'); ?>" multiple>
                               <option value="">
                                 <?php echo _translate("-- Select --"); ?>
                               </option>

@@ -60,7 +60,7 @@ $sResult = $db->rawQuery($sQuery);
                   <?php echo _translate("Control Type"); ?>&nbsp;
                 </strong><span class="mandatory">*</span></td>
               <td>
-                <select id="cType" name="cType" class="form-control" title="<?php echo _translate('Choose control type'); ?>">
+                <select id="cType" name="cType" class="form-control" title="<?php echo _htmlTranslate('Choose control type'); ?>">
                   <option value="">
                     <?php echo _translate("-- Select --"); ?>
                   </option>
