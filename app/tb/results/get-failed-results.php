@@ -167,7 +167,7 @@ try {
 
     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
     $editRequest = false;
-    if ((_isAllowed("tb-edit-request.php"))) {
+    if ((_isAllowed("/tb/requests/tb-edit-request.php"))) {
         $editRequest = true;
     }
 

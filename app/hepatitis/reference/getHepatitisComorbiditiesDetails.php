@@ -95,7 +95,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['comorbidity_name']);
-    if (_isAllowed("hepatitis-sample-type.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/hepatitis/reference/hepatitis-sample-type.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = ($aRow['comorbidity_status']);

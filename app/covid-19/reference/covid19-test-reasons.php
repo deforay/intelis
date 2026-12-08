@@ -20,7 +20,7 @@ require_once APPLICATION_PATH . '/header.php';
 			<div class="col-xs-12">
 				<div class="box">
 					<div class="box-header with-border">
-						<?php if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
+						<?php if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
 							<a href="add-covid19-test-reasons.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 Test Reason"); ?></a>
 						<?php } ?>
 						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<tr>
 									<th scope="row"><?php echo _translate("Test Reason"); ?></th>
 									<th scope="row"><?php echo _translate("Test Reason Status"); ?></th>
-									<?php if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
+									<?php if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
 										<!-- <th scope="row">Action</th> -->
 									<?php } ?>
 								</tr>

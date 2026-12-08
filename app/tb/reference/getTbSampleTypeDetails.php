@@ -74,7 +74,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = htmlspecialchars((string) ($aRow['sample_name'] ?? ''), ENT_QUOTES, 'UTF-8');
-    $row[] = _isAllowed("tb-sample-type.php") && $general->isLISInstance() === false ? $status : htmlspecialchars((string) ($aRow['status'] ?? ''), ENT_QUOTES, 'UTF-8');
+    $row[] = _isAllowed("/tb/reference/tb-sample-type.php") && $general->isLISInstance() === false ? $status : htmlspecialchars((string) ($aRow['status'] ?? ''), ENT_QUOTES, 'UTF-8');
     $output['aaData'][] = $row;
 }
 

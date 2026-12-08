@@ -193,19 +193,12 @@ final class UsersService
                 }
             }
             $privileges = array_merge($this->getSkippedPrivileges(), $privileges, $sharedPages);
-            // Create an array with both full paths and basenames
-            $fullPathsAndBasenames = [];
-            foreach ($privileges as $privilege) {
-                $fullPathsAndBasenames[$privilege] = $privilege; // Full path as key and value
-                $basename = basename((string) $privilege);
-                if ($basename === 'index.php') {
-                    continue;
-                }
-                $fullPathsAndBasenames[$basename] = $basename; // Basename as key and value
-            }
-
+            // Keyed by name as stored. A full path opens that page only: several
+            // modules have pages with the same file name (email-results.php), so
+            // adding the file name too granted the page in every module. A name
+            // stored without a folder still matches a request by its file name.
             $modules = array_combine($modules, $modules);
-            $privileges = array_combine($fullPathsAndBasenames, $fullPathsAndBasenames);
+            $privileges = array_combine($privileges, $privileges);
         }
         return [$modules, $privileges];
     }

@@ -84,7 +84,7 @@ foreach ($rResult as $aRow) {
     $row[] = htmlspecialchars((string) ($aRow['rejection_reason_name'] ?? ''), ENT_QUOTES, 'UTF-8');
     $row[] = htmlspecialchars((string) ($aRow['rejection_type'] ?? ''), ENT_QUOTES, 'UTF-8');
     $row[] = htmlspecialchars((string) ($aRow['rejection_reason_code'] ?? ''), ENT_QUOTES, 'UTF-8');
-    if (_isAllowed("vl-art-code-details.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/vl/reference/vl-art-code-details.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = htmlspecialchars((string) ($aRow['rejection_reason_status'] ?? ''), ENT_QUOTES, 'UTF-8');

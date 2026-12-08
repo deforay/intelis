@@ -96,7 +96,7 @@ foreach ($rResult as $aRow) {
     $row = [];
     $row[] = ($aRow['result']);
     $row[] = ($aRow['result_type']);
-    $row[] = _isAllowed("tb-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
+    $row[] = _isAllowed("/tb/reference/tb-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
     $output['aaData'][] = $row;
 }
 

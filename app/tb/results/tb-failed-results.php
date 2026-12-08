@@ -221,7 +221,7 @@ $sResult = $db->rawQuery($sQuery);
                                     <th scope="row">
                                         <?php echo _translate("Status"); ?>
                                     </th>
-                                    <?php if ((_isAllowed("tb-edit-request.php"))) { ?>
+                                    <?php if ((_isAllowed("/tb/requests/tb-edit-request.php"))) { ?>
                                         <th>
                                             <?php echo _translate("Action"); ?>
                                         </th>
@@ -412,7 +412,7 @@ $sResult = $db->rawQuery($sQuery);
                 }, {
                     "sClass": "center"
                 },
-                <?php if ((_isAllowed("tb-edit-request.php"))) { ?> {
+                <?php if ((_isAllowed("/tb/requests/tb-edit-request.php"))) { ?> {
                         "sClass": "center",
                         "bSortable": false
                     },

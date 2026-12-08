@@ -102,7 +102,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['result']);
-    $row[] = _isAllowed("hepatitis-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
+    $row[] = _isAllowed("/hepatitis/reference/hepatitis-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
     $output['aaData'][] = $row;
 }
 

@@ -30,7 +30,7 @@ use App\Services\CommonService;
 						style="margin-left:1%;margin-top:20px;width: 98%;margin-bottom: 0px;">
 						<tr>
 							<td>
-								<?php if (_isAllowed("covid-19-add-confirmation-manifest.php")) { ?>
+								<?php if (_isAllowed("/covid-19/results/covid-19-add-confirmation-manifest.php")) { ?>
 									<a href="/covid-19/results/covid-19-add-confirmation-manifest.php"
 										class="btn btn-primary btn-sm pull-right"> <em class="fa-solid fa-plus"></em> Add
 										new Covid-19 Confirmation Manifest</a>
@@ -48,7 +48,7 @@ use App\Services\CommonService;
 									<th>Type of Test</th>
 									<th>Number of samples</th>
 									<th>Added On</th>
-									<?php if (_isAllowed("generate-confirmation-manifest.php")) { ?>
+									<?php if (_isAllowed("/covid-19/results/generate-confirmation-manifest.php")) { ?>
 										<th>Action</th>
 									<?php } ?>
 								</tr>

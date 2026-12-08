@@ -77,7 +77,7 @@ foreach ($rResult as $aRow) {
     $row[] = htmlspecialchars((string) ($aRow['rejection_reason_name'] ?? ''), ENT_QUOTES, 'UTF-8');
     $row[] = htmlspecialchars((string) ($aRow['rejection_type'] ?? ''), ENT_QUOTES, 'UTF-8');
     $row[] = htmlspecialchars((string) ($aRow['rejection_reason_code'] ?? ''), ENT_QUOTES, 'UTF-8');
-    if (_isAllowed("eid-sample-type.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/eid/reference/eid-sample-type.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = htmlspecialchars((string) ($aRow['rejection_reason_status'] ?? ''), ENT_QUOTES, 'UTF-8');

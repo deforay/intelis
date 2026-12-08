@@ -166,7 +166,7 @@ try {
     if ((_isAllowed("/tb/requests/tb-edit-request.php"))) {
         $vlRequest = true;
     }
-    if ((_isAllowed("tb-requests.php"))) {
+    if ((_isAllowed("/tb/requests/tb-requests.php"))) {
         $vlView = true;
     }
 

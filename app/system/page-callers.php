@@ -1023,6 +1023,7 @@ return [
         '/common/reference/add-geographical-divisions.php',
         '/common/reference/edit-geographical-divisions.php',
         '/common/reference/merge-geographical-divisions.php',
+        '/patients/view-patients.php',
     ],
     '/common/reference/get-corrective-actions-helper.php' => [
         '/common/reference/recommended-corrective-actions.php',
@@ -1334,6 +1335,7 @@ return [
         '/covid-19/requests/forms/edit-southsudan.php',
         '/covid-19/requests/forms/quick-add-southsudan.php',
         '/covid-19/results/forms/update-png-result.php',
+        '/covid-19/results/get-covid-19-result-status.php',
         '/roles/_role-details.php',
     ],
     '/covid-19/requests/export-covid19-requests.php' => [
@@ -2662,6 +2664,7 @@ return [
         '/admin/monitoring/get-sync-status-details.php',
         '/generic-tests/program-management/get-rejection-result.php',
         '/generic-tests/requests/_request-form-body.php',
+        '/generic-tests/results/get-generic-results-for-approval.php',
     ],
     '/generic-tests/results/add-generic-referral.php' => [
         '/generic-tests/results/generic-referral-list.php',
@@ -3269,6 +3272,7 @@ return [
         '/admin/monitoring/get-sync-status-details.php',
         '/hepatitis/requests/forms/add-rwanda.php',
         '/hepatitis/requests/forms/edit-rwanda.php',
+        '/hepatitis/results/get-hepatitis-result-status.php',
         '/roles/_role-details.php',
     ],
     '/hepatitis/requests/insert-sample.php' => [
@@ -4410,7 +4414,9 @@ return [
     '/tb/requests/tb-edit-request.php' => [
         '/tb/requests/get-request-list.php',
         '/tb/requests/tb-requests.php',
+        '/tb/results/get-failed-results.php',
         '/tb/results/get-tb-result-status.php',
+        '/tb/results/tb-failed-results.php',
         '/tb/results/tb-result-status.php',
     ],
     '/tb/requests/tb-requests.php' => [
@@ -4425,6 +4431,7 @@ return [
         '/tb/requests/forms/edit-sierraleone.php',
         '/tb/requests/forms/edit-southsudan.php',
         '/tb/results/forms/update-rwanda.php',
+        '/tb/results/get-tb-result-status.php',
     ],
     '/tb/results/add-tb-referral.php' => [
         '/tb/results/tb-referral-list.php',

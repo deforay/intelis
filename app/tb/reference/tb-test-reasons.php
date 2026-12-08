@@ -27,7 +27,7 @@ require_once APPLICATION_PATH . '/header.php';
 				<div class="box">
 					<div class="box-header with-border">
 						<a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_tb_test_reasons', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
-						<?php if (_isAllowed("tb-sample-type.php") && $general->isLISInstance() === false) { ?>
+						<?php if (_isAllowed("/tb/reference/tb-sample-type.php") && $general->isLISInstance() === false) { ?>
 							<a href="add-tb-test-reasons.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add TB Test Reason"); ?></a>
 						<?php } ?>
 						<!--<button class="btn btn-primary pull-right" style="margin-right: 1%;" onclick="$('#showhide').fadeToggle();return false;"><span><?= _htmlTranslate("Manage Columns"); ?></span></button>-->
@@ -39,7 +39,7 @@ require_once APPLICATION_PATH . '/header.php';
 								<tr>
 									<th scope="row"><?php echo _translate("Test Reason"); ?></th>
 									<th scope="row"><?php echo _translate("Test Reason Status"); ?></th>
-									<?php if (_isAllowed("tb-sample-type.php") && $general->isLISInstance() === false) { ?>
+									<?php if (_isAllowed("/tb/reference/tb-sample-type.php") && $general->isLISInstance() === false) { ?>
 										<!-- <th scope="row">Action</th> -->
 									<?php } ?>
 								</tr>

@@ -96,7 +96,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['result']);
-    $row[] = _isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
+    $row[] = _isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
     $output['aaData'][] = $row;
 }
 

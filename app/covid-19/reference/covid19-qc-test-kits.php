@@ -29,7 +29,7 @@ require_once APPLICATION_PATH . '/header.php';
                         <?php if ($general->isSTSInstance()) { ?>
                             <a href="javascript:void(0);" onclick="forceMetadataSync('<?php echo $general->encrypt('r_covid19_qc_testkits', base64_decode((string) $keyFromGlobalConfig)); ?>')" class="btn btn-success pull-right" style="margin-left: 10px;"> <em class="fa-solid fa-refresh"></em></a>
                         <?php }
-                        if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
+                        if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
                             <a href="add-covid19-qc-test-kit.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 QC Test Kit"); ?></a>
                         <?php } ?>
                     </div>
@@ -41,7 +41,7 @@ require_once APPLICATION_PATH . '/header.php';
                                     <th scope="row"><?php echo _translate("QC Test Kit Name"); ?></th>
                                     <th scope="row"><?php echo _translate("Created On"); ?></th>
                                     <th scope="row"><?php echo _translate("Status"); ?></th>
-                                    <?php if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
+                                    <?php if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?>
                                         <th scope="row">Action</th>
                                     <?php } ?>
                                 </tr>
@@ -86,7 +86,7 @@ require_once APPLICATION_PATH . '/header.php';
                     "sClass": "center",
                     "bSortable": false
                 },
-                <?php if (_isAllowed("covid19-sample-type.php") && $general->isLISInstance() === false) { ?> {
+                <?php if (_isAllowed("/covid-19/reference/covid19-sample-type.php") && $general->isLISInstance() === false) { ?> {
                         "sClass": "center action",
                         "bSortable": false
                     }
