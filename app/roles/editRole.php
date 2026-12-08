@@ -44,6 +44,7 @@ $resourcesQuery = "SELECT module,
 					GROUP BY `module` ORDER BY `module` ASC";
 $rInfo = $db->query($resourcesQuery);
 
+$currentRoleId = (int) $roleInfo['role_id'];
 $priQuery = "SELECT * from roles_privileges_map where role_id=" . (int) $id;
 $priInfo = $db->query($priQuery);
 $priId = [];
@@ -58,64 +59,6 @@ if ($priInfo) {
 		font-size: 13px;
 	}
 
-	.privilege-switch {
-		display: flex;
-		overflow: hidden;
-	}
-
-	.privilege-switch input {
-		position: absolute !important;
-		clip: rect(0, 0, 0, 0);
-		height: 1px;
-		width: 1px;
-		border: 0;
-		overflow: hidden;
-	}
-
-	.privilege-switch label {
-		background-color: #e4e4e4;
-		color: rgba(0, 0, 0, 0.6);
-		font-size: 14px;
-		line-height: 1;
-		text-align: center;
-		padding: 8px 16px;
-		margin-right: -1px;
-		border: 1px solid rgba(0, 0, 0, 0.2);
-		box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px rgba(255, 255, 255, 0.1);
-		transition: all 0.1s ease-in-out;
-	}
-
-	.privilege-switch label:hover {
-		cursor: pointer;
-	}
-
-	.privilege-switch input:checked+label {
-		/*background-color: #87CEFA;*/
-		box-shadow: none;
-	}
-
-	.privilege-switch label:first-of-type {
-		border-radius: 4px 0 0 4px;
-	}
-
-	.privilege-switch label:last-of-type {
-		border-radius: 0 4px 4px 0;
-	}
-
-	.deny-label {
-		background-color: #d9534f !important;
-		color: white !important;
-	}
-
-	.allow-label {
-		background-color: #398439 !important;
-		color: white !important;
-	}
-
-	.normal-label {
-		background-color: #e4e4e4 !important;
-		color: black !important;
-	}
 
 	/* This is just for CodePen. */
 	.form {
@@ -276,19 +219,6 @@ if ($priInfo) {
 							<p class="text-muted" style="margin: 0 0 14px;">
 								<?php echo _translate('Unless you choose the access privilege, the people belonging to this role will not be able to access other privileges like add, edit etc.'); ?>.
 							</p>
-							<div class="row" style="margin-bottom: 12px;">
-								<div class="col-sm-5">
-									<div class="privilege-switch super-switch">
-										<input type="radio" id="allowAllPrivileges" name="allPrivilegesRadio" value="yes" />
-										<label for="allowAllPrivileges"><?php echo _translate("Select All"); ?></label>
-										<input type="radio" name="allPrivilegesRadio" id="denyAllPrivileges" value="no" <?= ($isSuperAdmin) ? 'disabled' : ''; ?> />
-										<label for="denyAllPrivileges"><?php echo _translate("Unselect All"); ?></label>
-									</div>
-								</div>
-								<div class="col-sm-7">
-									<input type="text" class="form-control" id="searchInput" placeholder="<?php echo _translate('Search permissions...'); ?>" onkeyup="searchPermissions()">
-								</div>
-							</div>
 							<div class="bs bs-tabs">
 								<?php require APPLICATION_PATH . '/roles/_privilege-matrix.php'; ?>
 
@@ -303,6 +233,7 @@ if ($priInfo) {
 						<a href="roles.php" class="btn btn-default">
 							<?php echo _translate("Cancel"); ?>
 						</a>
+						<span class=\"priv-summary\" id=\"privSummary\" aria-live=\"polite\"></span>
 					</div>
 					<!-- /.box-footer -->
 				</form>
@@ -327,86 +258,6 @@ if ($priInfo) {
 		}
 	}
 
-	$("#allowAllPrivileges").click(function () {
-		$('.unselectPrivilege').prop('checked', false);
-		$('.selectPrivilege').prop('checked', true);
-		$('.unselectPrivilege').next('label').addClass('normal-label');
-		$('.selectPrivilege').next('label').addClass('allow-label');
-		$(this).next('label').addClass('allow-label');
-		$("#denyAllPrivileges").next('label').addClass('normal-label');
-
-		$('.unselectPrivilege').next('label').removeClass('deny-label');
-		$('.selectPrivilege').next('label').removeClass('normal-label');
-		$(this).next('label').removeClass('deny-label');
-		$("#allowAllPrivileges").next('label').removeClass('normal-label');
-	});
-
-	$("#denyAllPrivileges").click(function () {
-		$('.selectPrivilege').prop('checked', false);
-		$('.unselectPrivilege').prop('checked', true);
-		$('.unselectPrivilege').next('label').addClass('deny-label');
-		$('.selectPrivilege').next('label').addClass('normal-label');
-		$(this).next('label').addClass('deny-label');
-		$("#allowAllPrivileges").next('label').addClass('normal-label');
-
-		$('.unselectPrivilege').next('label').removeClass('normal-label');
-		$('.selectPrivilege').next('label').removeClass('allow-label');
-		$(this).next('label').removeClass('allow-label');
-		$("#denyAllPrivileges").next('label').removeClass('normal-label');
-
-	});
-
-
-	$('.privilege-switch input').click(function () {
-		val = $(this).val();
-		if (val == "deny") {
-			$(this).closest('.privilege-switch').find('.unselectPrivilege').next('label').addClass('deny-label');
-			$(this).closest('.privilege-switch').find('.selectPrivilege').next('label').addClass('normal-label');
-			$(this).closest('.privilege-switch').find('.unselectPrivilege').next('label').removeClass('normal-label');
-			$(this).closest('.privilege-switch').find('.selectPrivilege').next('label').removeClass('allow-label');
-			//$(this).closest('.privilege-switch').find('.unselectPrivilege').next('label').css('background-color', '#d9534f');
-			//$(this).closest('.privilege-switch').find('.selectPrivilege').next('label').css('background-color', '#e4e4e4');
-		} else if (val == "allow") {
-			$(this).closest('.privilege-switch').find('.unselectPrivilege').next('label').addClass('normal-label');
-			$(this).closest('.privilege-switch').find('.selectPrivilege').next('label').addClass('allow-label');
-			$(this).closest('.privilege-switch').find('.unselectPrivilege').next('label').removeClass('deny-label');
-			$(this).closest('.privilege-switch').find('.selectPrivilege').next('label').removeClass('normal-label');
-		}
-	});
-
-
-
-
-	function togglePrivilegesForThisResource(obj, checked) {
-		if (checked == true) {
-			$("#" + obj).find('.selectPrivilege').prop('checked', true);
-			$("#" + obj).find('.unselectPrivilege').prop('checked', false);
-			$("#" + obj).find('.unselectPrivilege').next('label').addClass('normal-label');
-			$("#" + obj).find('.selectPrivilege').next('label').addClass('allow-label');
-			$("#all" + obj).next('label').addClass('allow-label');
-			$("#none" + obj).next('label').addClass('normal-label');
-
-			$("#" + obj).find('.unselectPrivilege').next('label').removeClass('deny-label');
-			$("#" + obj).find('.selectPrivilege').next('label').removeClass('normal-label');
-			$("#all" + obj).next('label').removeClass('normal-label');
-			$("#none" + obj).next('label').removeClass('deny-label');
-
-		} else if (checked == false) {
-			$("#" + obj).find('.selectPrivilege').prop('checked', false);
-			$("#" + obj).find('.unselectPrivilege').prop('checked', true);
-			$("#" + obj).find('.unselectPrivilege').next('label').addClass('deny-label');
-			$("#" + obj).find('.selectPrivilege').next('label').addClass('normal-label');
-			$("#all" + obj).next('label').addClass('normal-label');
-			$("#none" + obj).next('label').addClass('deny-label');
-
-			$("#" + obj).find('.unselectPrivilege').next('label').removeClass('normal-label');
-			$("#" + obj).find('.selectPrivilege').next('label').removeClass('allow-label');
-			$("#all" + obj).next('label').removeClass('allow-label');
-			$("#none" + obj).next('label').removeClass('normal-label');
-
-		}
-	}
-
 	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
 		var removeDots = obj.value.replace(/\./g, "");
 		removeDots = removeDots.replace(/\,/g, "");
@@ -427,9 +278,6 @@ if ($priInfo) {
 				}
 			});
 	}
-
-
-	// searchPermissions() now lives in _privilege-matrix.php (accordion-aware).
 </script>
 
 <?php
