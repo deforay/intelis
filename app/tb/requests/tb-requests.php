@@ -362,7 +362,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
                                     <th><?php echo _translate("Result"); ?></th>
                                     <th><?php echo _translate("Last Modified On"); ?></th>
                                     <th scope="row"><?php echo _translate("Status"); ?></th>
-                                    <?php if ((_isAllowed("/tb/requests/tb-edit-request.php")) || (_isAllowed("tb-view-request.php")) && !$hidesrcofreq) { ?>
+                                    <?php if (_isAllowed("/tb/requests/tb-edit-request.php") && !$hidesrcofreq) { ?>
                                         <th><?php echo _translate("Action"); ?></th>
                                     <?php } ?>
                                 </tr>
@@ -559,7 +559,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
                 }, {
                     "sClass": "center"
                 },
-                <?php if ((_isAllowed("/tb/requests/tb-edit-request.php")) || (_isAllowed("tb-view-request.php")) && !$hidesrcofreq) { ?> {
+                <?php if (_isAllowed("/tb/requests/tb-edit-request.php") && !$hidesrcofreq) { ?> {
                         "sClass": "center action",
                         "bSortable": false
                     },

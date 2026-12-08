@@ -199,7 +199,7 @@ foreach ($rResult as $aRow) {
           $edit = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Print") . '" onclick="generateResultPDF(' . $aRow['sample_id'] . ')"><em class="fa-solid fa-print"></em> ' . _translate("Print") . '</a>';
      } else {
           $edit = '<a href="' . $sampleAccess->url('/generic-tests/results/update-generic-test-result.php', (int) $aRow['sample_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-          if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/generic-tests/requests/edit-locked-generic-samples")) {
+          if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/generic-tests/requests/edit-locked-generic-tests-samples")) {
                $edit = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em>' . _translate("Locked") . '</a>';
           }
      }

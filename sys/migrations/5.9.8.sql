@@ -70,3 +70,15 @@ UPDATE `privileges` SET `privilege_name` = '/dashboard/index.php'
 
 UPDATE `system_config` SET `value` = '5.9.8' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

@@ -95,7 +95,7 @@ $batResult = $db->rawQuery($batQuery);
 									</th>
 									<th>Last Modified On</th>
 									<th>Status</th>
-									<?php if ((_isAllowed("/covid-19/requests/covid-19-edit-request.php")) || (_isAllowed("covid-19-view-request.php"))) { ?>
+									<?php if (_isAllowed("/covid-19/requests/covid-19-edit-request.php")) { ?>
 										<th>Action</th>
 									<?php } ?>
 								</tr>
@@ -333,7 +333,7 @@ $batResult = $db->rawQuery($batQuery);
 				}, {
 					"sClass": "center"
 				},
-				<?php if ((_isAllowed("/covid-19/requests/covid-19-edit-request.php")) || (_isAllowed("covid-19-view-request.php"))) { ?> {
+				<?php if (_isAllowed("/covid-19/requests/covid-19-edit-request.php")) { ?> {
 						"sClass": "center",
 						"bSortable": false
 					},

@@ -571,7 +571,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 									<th scope="row">
 										<?php echo _translate("Status"); ?>
 									</th>
-									<?php if (_isAllowed("/eid/requests/eid-edit-request.php") || _isAllowed("eid-view-request.php") && !$hidesrcofreq) { ?>
+									<?php if (_isAllowed("/eid/requests/eid-edit-request.php") && !$hidesrcofreq) { ?>
 										<th>
 											<?php echo _translate("Action"); ?>
 										</th>
@@ -836,7 +836,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 			{
 				"sClass": "center"
 			},
-				<?php if (_isAllowed("/eid/requests/eid-edit-request.php") || _isAllowed("eid-view-request.php") && !$hidesrcofreq) { ?> {
+				<?php if (_isAllowed("/eid/requests/eid-edit-request.php") && !$hidesrcofreq) { ?> {
 					"sClass": "center",
 					"bSortable": false
 				},
