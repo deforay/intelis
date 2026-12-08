@@ -152,8 +152,8 @@ $result = $db->rawQuery($query, [$id]);
             <input type="hidden" class="form-control isRequired" id="module" name="module" placeholder="" title=""
               readonly value="<?= htmlspecialchars($module); ?>" />
             <a id="manifestSubmit" class="btn btn-primary" href="javascript:void(0);"
-              onclick="validateNow();return false;">Submit</a>
-            <a href="/covid-19/results/covid-19-confirmation-manifest.php" class="btn btn-default"> Cancel</a>
+              onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
+            <a href="/covid-19/results/covid-19-confirmation-manifest.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
           </div>
           <!-- /.box-footer -->
         </form>

@@ -788,7 +788,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                 value="<?php echo (isset($sKey) && $sKey != '') ? $sKey : ''; ?>" />
                         <?php } ?>
                         <a class="btn btn-primary" href="javascript:void(0);"
-                            onclick="validateNow();return false;">Save</a>
+                            onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <input type="hidden" id="sampleCode" name="sampleCode"
                             value="<?= _escapeRequestValue($covid19Info[$sampleCode]); ?>" />
                         <input type="hidden" name="patientId" id="patientId"
@@ -804,7 +804,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                             value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />
                         <input type="hidden" name="provinceId" id="provinceId" />
-                        <a href="/covid-19/results/covid-19-manual-results.php" class="btn btn-default"> Cancel</a>
+                        <a href="/covid-19/results/covid-19-manual-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

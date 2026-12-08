@@ -689,7 +689,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                     <input type="hidden" name="oldStatus" id="oldStatus" value="<?= _escapeRequestValue($covid19Info['result_status']); ?>" />
                     <input type="hidden" name="provinceCode" id="provinceCode" />
                     <input type="hidden" name="provinceId" id="provinceId" />
-                    <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"> Cancel</a>
+                    <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                 </div>
                 <!-- /.box-footer -->
                 </form>
