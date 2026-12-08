@@ -8,9 +8,11 @@ use Normalizer;
  * The code a new role is saved with.
  *
  * People typed numbers such as "123" as role codes. A code is now made from
- * the role name: "Lab Manager" becomes LAB_MANAGER. It holds only A-Z, 0-9
- * and underscores, and has at least one letter. A code another role has
- * already taken gets _2, _3 and so on.
+ * the role name, with long words shortened: "TB Monitoring" becomes TB-MON.
+ * It holds only A-Z, 0-9
+ * and hyphens, and has at least one letter. A code another role has
+ * already taken gets -2, -3 and so on. Roles saved before this rule keep their
+ * codes, underscores included.
  *
  * API and AD are always treated as taken. The app gives a role whose code is
  * API the rules of an API user, so a role named "Api" must not get that code.
@@ -26,7 +28,7 @@ final class RoleCodeRule
     /** Codes the app gives a meaning to. A new role never gets one of these. */
     public const RESERVED = ['API', 'AD'];
 
-    /** Turns any text into code form: LAB_MANAGER. Can return ''. */
+    /** Turns any text into code form: LAB-MANAGER. Can return ''. */
     public static function normalize(?string $text): string
     {
         $text = html_entity_decode(trim((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
@@ -35,9 +37,23 @@ final class RoleCodeRule
         if ($decomposed !== false) {
             $text = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? $text;
         }
-        $code = preg_replace('/[^A-Z0-9]+/', '_', strtoupper($text)) ?? '';
-        $code = trim(substr(trim($code, '_'), 0, self::MAX_LENGTH), '_');
+        $code = preg_replace('/[^A-Z0-9]+/', '-', strtoupper($text)) ?? '';
+        $code = trim(substr(trim($code, '-'), 0, self::MAX_LENGTH), '-');
         return $code;
+    }
+
+    /**
+     * The code made from a role name: words of up to four letters stay whole,
+     * longer words keep their first three. "TB Monitoring" -> TB-MON,
+     * "Lab Manager" -> LAB-MAN. A word with a digit (COVID19) stays whole.
+     */
+    public static function fromName(?string $name): string
+    {
+        $words = array_map(
+            static fn(string $w): string => (strlen($w) > 4 && ctype_alpha($w)) ? substr($w, 0, 3) : $w,
+            array_filter(explode('-', self::normalize($name)), 'strlen')
+        );
+        return trim(substr(implode('-', $words), 0, self::MAX_LENGTH), '-');
     }
 
     /** Whether a code is usable as it is: it has at least one letter. */
@@ -49,8 +65,8 @@ final class RoleCodeRule
     /**
      * The code to save for a new role.
      *
-     * Uses the typed code when it has a letter, otherwise one made from the
-     * name, otherwise ROLE. Then makes it unique.
+     * Uses the typed code when it has a letter (in code form, not shortened),
+     * otherwise one made from the name, otherwise ROLE. Then makes it unique.
      *
      * @param string[] $taken codes other roles already have
      */
@@ -58,7 +74,7 @@ final class RoleCodeRule
     {
         $code = self::normalize($typedCode);
         if (!self::hasLetter($code)) {
-            $code = self::normalize($roleName);
+            $code = self::fromName($roleName);
         }
         if (!self::hasLetter($code)) {
             $code = 'ROLE';
@@ -67,7 +83,7 @@ final class RoleCodeRule
     }
 
     /**
-     * Adds _2, _3... until the code is not taken. Case is ignored.
+     * Adds -2, -3... until the code is not taken. Case is ignored.
      *
      * @param string[] $taken
      */
@@ -81,8 +97,8 @@ final class RoleCodeRule
             return $code;
         }
         for ($n = 2;; $n++) {
-            $suffix = '_' . $n;
-            $candidate = rtrim(substr($code, 0, self::MAX_LENGTH - strlen($suffix)), '_') . $suffix;
+            $suffix = '-' . $n;
+            $candidate = rtrim(substr($code, 0, self::MAX_LENGTH - strlen($suffix)), '-') . $suffix;
             if (!isset($used[$candidate])) {
                 return $candidate;
             }
