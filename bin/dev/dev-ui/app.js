@@ -171,8 +171,9 @@
       load(body);
       say(`Saved ${n} ${n === 1 ? 'change' : 'changes'} to ${body.file}. Commit that file to share it. `
         + 'To use it in your database: php bin/setup/update-privileges.php');
-    } catch (e) {
-      say('Could not reach the dev UI. Is composer dev-ui still running?', true);
+    } catch {
+      // The server is gone, or it answered with an error page instead of JSON.
+      say('Could not save. Check the terminal running composer dev-ui.', true);
       sync();
     } finally {
       out.inert = false;
