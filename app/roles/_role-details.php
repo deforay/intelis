@@ -234,6 +234,9 @@ $accessChoices = $general->isSTSInstance()
 </div>
 
 <div class="role-details">
+    <?php if ($isEdit) { ?>
+        <input type="hidden" name="roleId" id="roleId" value="<?= base64_encode($roleId); ?>" />
+    <?php } ?>
     <div class="rd-field">
         <label for="roleName"><?= _translate('Role Name'); ?> <span class="mandatory">*</span></label>
         <input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName"
