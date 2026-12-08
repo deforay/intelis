@@ -373,7 +373,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 							<?php echo _translate("Use search or the jump menu to move directly to any configuration section."); ?>
 						</p>
 					</div>
-					<?php if (_isAllowed("editGlobalConfig.php") && !isset($_GET['e'])) { ?>
+					<?php if (_isAllowed("/global-config/editGlobalConfig.php") && !isset($_GET['e'])) { ?>
 						<a href="editGlobalConfig.php?e=1" class="btn btn-primary">
 							<em class="fa-solid fa-pen-to-square"></em>
 							<?= _htmlTranslate("Edit General Configuration"); ?>

@@ -207,7 +207,7 @@ $state = $geolocationService->getProvinces("yes");
               <button class="btn btn-ghost btn-sm btn-icon" data-toggle="collapse" data-target="#advanceFilter">
                 <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>
               </button>
-              <?php if (_isAllowed("addFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
+              <?php if (_isAllowed("/facilities/addFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
                 <!-- secondary actions stay visible, low-contrast, and will wrap -->
                 <a href="mapTestType.php?type=health-facilities" class="btn btn-ghost btn-sm btn-icon">
                   <em class="fa fa-hospital"></em><span class="text"><?= _translate("Health Facilities") ?></span>
@@ -242,7 +242,7 @@ $state = $geolocationService->getProvinces("yes");
                   <th><?php echo _translate("Province"); ?></th>
                   <th><?php echo _translate("District"); ?></th>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
-                  <?php if (_isAllowed("editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
+                  <?php if (_isAllowed("/facilities/editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
                     <th><?php echo _translate("Action"); ?></th>
                   <?php } ?>
                 </tr>
@@ -323,7 +323,7 @@ $state = $geolocationService->getProvinces("yes");
       {
         "sClass": "center"
       },
-        <?php if (_isAllowed("editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?> {
+        <?php if (_isAllowed("/facilities/editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?> {
           "sClass": "center",
           "bSortable": false
         },

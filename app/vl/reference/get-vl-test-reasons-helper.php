@@ -79,7 +79,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['test_reason_name']);
-    if (_isAllowed("vl-art-code-details.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/vl/reference/vl-art-code-details.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = ($aRow['test_reason_status']);

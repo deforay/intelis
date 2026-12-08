@@ -103,7 +103,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['test_reason_name']);
-    if (_isAllowed("cd4-sample-type.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/cd4/reference/cd4-sample-type.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = ($aRow['test_reason_status']);

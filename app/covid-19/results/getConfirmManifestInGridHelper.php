@@ -84,8 +84,8 @@ $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "i
 $package = false;
 $edit = false;
 
-$package = _isAllowed("generate-confirmation-manifest.php");
-$edit = _isAllowed("covid-19-edit-confirmation-manifest.php");
+$package = _isAllowed("/covid-19/results/generate-confirmation-manifest.php");
+$edit = _isAllowed("/covid-19/results/covid-19-edit-confirmation-manifest.php");
 
 foreach ($rResult as $aRow) {
 

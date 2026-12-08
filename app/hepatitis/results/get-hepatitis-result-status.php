@@ -139,7 +139,7 @@ try {
     if ((_isAllowed("/hepatitis/requests/hepatitis-edit-request.php"))) {
         $vlRequest = true;
     }
-    if ((_isAllowed("hepatitis-requests.php"))) {
+    if ((_isAllowed("/hepatitis/requests/hepatitis-requests.php"))) {
         $vlView = true;
     }
 

@@ -100,7 +100,7 @@ require_once APPLICATION_PATH . '/header.php';
 				<div class="box">
 					<div class="box-header">
 
-						<?php if (_isAllowed("add-geographical-divisions.php") && $general->isSTSInstance()) { ?>
+						<?php if (_isAllowed("/common/reference/add-geographical-divisions.php") && $general->isSTSInstance()) { ?>
 							<div class="pull-right" style="display:flex; gap:8px; flex-wrap:wrap;">
 								<a href="add-geographical-divisions.php" class="btn btn-primary"> <em
 										class="fa-solid fa-plus"></em>
@@ -361,7 +361,7 @@ require_once APPLICATION_PATH . '/header.php';
 			{
 				"sClass": "center"
 			},
-				<?php if (_isAllowed("geographical-divisions-details.php") && $general->isLISInstance() === false) { ?> {
+				<?php if (_isAllowed("/common/reference/geographical-divisions-details.php") && $general->isLISInstance() === false) { ?> {
 					"sClass": "center",
 					"bSortable": false
 				},

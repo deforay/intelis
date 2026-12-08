@@ -167,7 +167,7 @@ $vlView = false;
 if ((_isAllowed("/covid-19/requests/covid-19-edit-request.php"))) {
     $vlRequest = true;
 }
-if ((_isAllowed("covid-19-requests.php"))) {
+if ((_isAllowed("/covid-19/requests/covid-19-requests.php"))) {
     $vlView = true;
 }
 

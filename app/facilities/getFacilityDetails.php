@@ -147,7 +147,7 @@ foreach ($rResult as $aRow) {
     $row[] = $provinceName;
     $row[] = $districtName;
     $row[] = ($aRow['status']);
-    if (_isAllowed("editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) {
+    if (_isAllowed("/facilities/editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) {
         $row[] = '<a href="editFacility.php?id=' . base64_encode((string) $aRow['facility_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
     }
     if ($isOrphan) {

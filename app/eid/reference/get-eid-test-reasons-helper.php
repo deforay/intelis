@@ -97,7 +97,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['test_reason_name']);
-    if (_isAllowed("eid-sample-type.php") && $general->isLISInstance() === false) {
+    if (_isAllowed("/eid/reference/eid-sample-type.php") && $general->isLISInstance() === false) {
         $row[] = $status;
     } else {
         $row[] = ($aRow['test_reason_status']);

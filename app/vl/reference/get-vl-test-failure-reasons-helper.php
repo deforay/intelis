@@ -94,7 +94,7 @@ foreach ($rResult as $aRow) {
                </select><br><br>';
     $row = [];
     $row[] = ($aRow['failure_reason']);
-    $row[] = _isAllowed("vl-art-code-details.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
+    $row[] = _isAllowed("/vl/reference/vl-art-code-details.php") && $general->isLISInstance() === false ? $status : $aRow['status'];
     $row[] = '<a href="edit-vl-test-failure-reason.php?id=' . base64_encode((string) $aRow['failure_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
     $output['aaData'][] = $row;
 }

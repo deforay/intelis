@@ -91,28 +91,20 @@ final class PrivilegePagesTest extends TestCase
     public function testEveryNameTheCodeChecksIsOneARoleCanHold(): void
     {
         $names = array_flip(array_map(fn($p) => (string) $p['privilege_name'], $this->privileges));
-        $baseNames = [];
-        foreach (array_keys($names) as $name) {
-            $baseNames[basename((string) $name)] = true;
-        }
 
+        // A name must be a privilege, or a page shared with one, by its full path.
+        // A file name alone opens nothing: several modules share file names.
         $unknown = [];
         foreach (self::isAllowedCalls() as [$where, $name]) {
-            if (isset($names[$name]) || in_array($name, self::NOT_PRIVILEGES, true)) {
-                continue;
-            }
-            if (str_starts_with($name, '/')) {
-                // A full name must be a privilege, or a page shared with one.
-                if (isset(self::sharedPages()[$name])) {
-                    continue;
-                }
-            } elseif (isset($baseNames[$name]) || self::someFileIsNamed($name)) {
-                // Pages are also matched by file name, so a bare name works while a page has it.
+            if (
+                isset($names[$name]) || isset(self::sharedPages()[$name])
+                || in_array($name, self::NOT_PRIVILEGES, true)
+            ) {
                 continue;
             }
             $unknown[] = "$where: $name";
         }
-        self::assertSame([], $unknown, 'No privilege or page has these names, so only the superadmin passes.');
+        self::assertSame([], $unknown, 'No role can hold these names, so only the superadmin passes.');
     }
 
     public function testEverySharedPageExistsAndOpensForAPrivilege(): void
@@ -162,18 +154,6 @@ final class PrivilegePagesTest extends TestCase
             }
         }
         return $calls;
-    }
-
-    private static function someFileIsNamed(string $name): bool
-    {
-        static $found = null;
-        if ($found === null) {
-            $found = [];
-            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::app())) as $file) {
-                $found[$file->getFilename()] = true;
-            }
-        }
-        return isset($found[$name]);
     }
 
     private static function app(): string

@@ -69,7 +69,7 @@ require_once APPLICATION_PATH . '/header.php';
             <div class="col-xs-12">
                 <div class="box">
                     <div class="box-header with-border">
-                        <?php if (_isAllowed("add-covid-19-qc-data.php")) { ?>
+                        <?php if (_isAllowed("/covid-19/results/add-covid-19-qc-data.php")) { ?>
                             <a href="add-covid-19-qc-data.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em> <?php echo _translate("Add COVID-19 QC Data"); ?></a>
                         <?php } ?>
                     </div>
@@ -86,7 +86,7 @@ require_once APPLICATION_PATH . '/header.php';
                                     <th><?php echo _translate("Tester Name"); ?></th>
                                     <th><?php echo _translate("Tested On"); ?></th>
                                     <th><?php echo _translate("Last Modified On"); ?></th>
-                                    <?php if (_isAllowed("edit-covid-19-qc-data.php")) { ?>
+                                    <?php if (_isAllowed("/covid-19/results/edit-covid-19-qc-data.php")) { ?>
                                         <th><?php echo _translate("Action"); ?></th>
                                     <?php } ?>
                                 </tr>
