@@ -1006,8 +1006,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -1060,8 +1060,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1118,7 +1118,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
     }
 
     $(document).ready(function () {
-        checkCollectionDate('<?php echo $eidInfo['sample_collection_date']; ?>');
+        checkCollectionDate('<?php echo _jsStringEscape($eidInfo['sample_collection_date']); ?>');
 
         $('#facilityId').select2({
             placeholder: "Select Clinic/Health Center"
@@ -1149,19 +1149,19 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
 
 
 
-        $('#sampleCollectionDate, #sampleReceivedDate').mask('<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?> 99:99');
+        $('#sampleCollectionDate, #sampleReceivedDate').mask('<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?> 99:99');
 
         $('#sampleCollectionDate, #sampleReceivedDate').datetimepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             onChangeMonthYear: function (year, month, widget) {
                 setTimeout(function () {
                     $('.ui-datepicker-calendar').show();
                 });
             },
-            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });

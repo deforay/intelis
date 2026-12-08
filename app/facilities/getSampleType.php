@@ -92,8 +92,8 @@ if (!empty($sampleType)) { ?>
 <script type="text/javascript">
     $(document).ready(function () {
         <?php foreach ($_POST['testType'] as $test) { ?>
-            $("#sampleType<?= htmlspecialchars((string) $test); ?>").multipleSelect({
-                placeholder: 'Select <?= strtoupper(htmlspecialchars((string) $test)); ?> Sample Type',
+            $("#sampleType<?= _jsStringEscape(htmlspecialchars((string) $test)); ?>").multipleSelect({
+                placeholder: 'Select <?= _jsStringEscape(strtoupper(htmlspecialchars((string) $test))); ?> Sample Type',
                 width: '100%'
             });
         <?php } ?>

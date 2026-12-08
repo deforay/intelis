@@ -357,7 +357,7 @@ $batchResult = $db->rawQuery($batchQuery);
 	var endDate = "";
 	let samplesData = null;
 	$(document).ready(function() {
-		document.getElementById('message').value = "<?php echo _translate("Hello") . ","; ?> \n<?php echo _jsTranslate("Please find the test results attached with this email"); ?>. \n\n<?php echo _jsTranslate("Thanks"); ?>";
+		document.getElementById('message').value = "<?php echo _jsStringEscape(_translate("Hello") . ","); ?> \n<?php echo _jsTranslate("Please find the test results attached with this email"); ?>. \n\n<?php echo _jsTranslate("Thanks"); ?>";
 		$('#facility').select2({
 			placeholder: "<?php echo _jsTranslate("Select Facility"); ?>"
 		});

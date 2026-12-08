@@ -767,7 +767,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.post("getFacilitiesHelper.php", {
                provinceId: $('#stateId').val(),
                districtId: $('#districtId').val(),
-               selectedFacility: '<?php echo $facilityMap; ?>'
+               selectedFacility: '<?php echo _jsStringEscape($facilityMap); ?>'
           },
                function (toAppend) {
                     if (toAppend != "" && toAppend != null && toAppend != undefined) {

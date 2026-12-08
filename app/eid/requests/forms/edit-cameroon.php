@@ -1039,8 +1039,8 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -1093,8 +1093,8 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1242,7 +1242,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
     }
 
     $(document).ready(function () {
-        checkCollectionDate('<?php echo $eidInfo['sample_collection_date']; ?>');
+        checkCollectionDate('<?php echo _jsStringEscape($eidInfo['sample_collection_date']); ?>');
 
         editableSelectClinician('clinicianName', 'clinician_name', 'form_eid', 'Requesting Clinician');
 
@@ -1317,7 +1317,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                 return bond._id;
             },
             ajax: {
-                placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+                placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
                 url: "/includes/get-data-list-for-generic.php",
                 dataType: 'json',
                 delay: 250,

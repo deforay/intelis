@@ -705,8 +705,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''><?= _jsTranslate("-- Select --"); ?></option>");
         }
@@ -759,8 +759,8 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }

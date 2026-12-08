@@ -343,7 +343,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                 });
         } else if (pName == '') {
             provinceName = true;
-            $("#province").html("<?php echo $province; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -353,7 +353,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
         $("#district").html('');
         $.post("/common/get-by-province-id.php", {
                 provinceId: provinceId,
-                districts: '<?php echo $patientQueryInfo['patient_district']; ?>',
+                districts: '<?php echo _jsStringEscape($patientQueryInfo['patient_district']); ?>',
             },
             function(data) {
                 Obj = $.parseJSON(data);

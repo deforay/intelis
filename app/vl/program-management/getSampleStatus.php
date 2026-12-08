@@ -123,12 +123,12 @@ $tat = $vlService->getTurnaroundTimeSeries(
                 $total += $tRow['total']; ?> {
                     name: <?= json_encode(_translate((string) $tRow['status_name']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
                     y: <?= (int) $tRow['total']; ?>,
-                    color: '<?= SampleStatusUtility::chartColor((int) $tRow['status_id']); ?>',
+                    color: '<?= _jsStringEscape(SampleStatusUtility::chartColor((int) $tRow['status_id'])); ?>',
                     url: <?= json_encode(SampleStatusDetailsService::pageUrl($testType, (int) $tRow['status_id'], $_POST), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
                 },
             <?php } ?>
         ];
-        $('#<?php echo $sampleStatusOverviewContainer; ?>').highcharts({
+        $('#<?php echo _jsStringEscape($sampleStatusOverviewContainer); ?>').highcharts({
             chart: {
                 plotBackgroundColor: null,
                 plotBorderWidth: null,
@@ -189,7 +189,7 @@ $tat = $vlService->getTurnaroundTimeSeries(
         Highcharts.setOptions({
             colors: ['#FF0000', '#50B432']
         });
-        $('#<?php echo $samplesVlOverview; ?>').highcharts({
+        $('#<?php echo _jsStringEscape($samplesVlOverview); ?>').highcharts({
             chart: {
                 plotBackgroundColor: null,
                 plotBorderWidth: null,
@@ -225,11 +225,11 @@ $tat = $vlService->getTurnaroundTimeSeries(
             series: [{
                 colorByPoint: true,
                 data: [{
-                    name: '<?php echo $highVL; ?>',
+                    name: '<?php echo _jsStringEscape($highVL); ?>',
                     y: <?php echo (isset($vlSuppressionResult['highVL']) && $vlSuppressionResult['highVL'] > 0) > 0 ? $vlSuppressionResult['highVL'] : 0; ?>
                 },
                 {
-                    name: '<?php echo $lowVL; ?>',
+                    name: '<?php echo _jsStringEscape($lowVL); ?>',
                     y: <?php echo (isset($vlSuppressionResult['lowVL']) && $vlSuppressionResult['lowVL'] > 0) > 0 ? $vlSuppressionResult['lowVL'] : 0; ?>
                 },
                 ]
@@ -238,11 +238,11 @@ $tat = $vlService->getTurnaroundTimeSeries(
         <?php
     }
     ?>
-    $('#<?php echo $samplesResultview; ?>').hide();
+    $('#<?php echo _jsStringEscape($samplesResultview); ?>').hide();
     <?php
     if (!empty($tat['months'])) {
         ?>
-        $('#<?php echo $labAverageTat; ?>').highcharts({
+        $('#<?php echo _jsStringEscape($labAverageTat); ?>').highcharts({
             chart: {
                 type: 'line'
             },
@@ -314,9 +314,9 @@ $tat = $vlService->getTurnaroundTimeSeries(
                 <?php foreach (TurnaroundTimeUtility::chartSeries($tat) as $tatSeries) { ?> {
                     connectNulls: false,
                     showInLegend: true,
-                    name: "<?php echo $tatSeries['name']; ?>",
+                    name: "<?php echo _jsStringEscape($tatSeries['name']); ?>",
                     data: [<?php echo $tatSeries['data']; ?>],
-                    color: '<?php echo $tatSeries['color']; ?>',
+                    color: '<?php echo _jsStringEscape($tatSeries['color']); ?>',
                 },
                 <?php } ?>
             ],

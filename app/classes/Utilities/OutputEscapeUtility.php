@@ -84,6 +84,25 @@ final class OutputEscapeUtility
     }
 
     /**
+     * The inside of a JS string, without quotes, for text printed into one that
+     * the page already opened: alert("<?= ... ?>"), '<option>' + "<?= ... ?>".
+     *
+     * Safe in '...', "..." and `...` strings, and inside <script>: quotes,
+     * backslashes, line breaks, < > & and a template literal's ` and $ are all
+     * escaped, so the string the browser builds is exactly the value.
+     */
+    public static function jsString(mixed $value): string
+    {
+        $text = is_scalar($value) || $value instanceof \Stringable ? (string) $value : '';
+        $json = json_encode(
+            $text,
+            JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE
+        ) ?: '""';
+        // Written as '\\' . 'u0060' so no editor turns the escape back into the character.
+        return str_replace(['`', '$'], ['\\' . 'u0060', '\\' . 'u0024'], substr($json, 1, -1));
+    }
+
+    /**
      * A complete, quoted JS literal for an inline handler: onclick="fn(<?= ... ?>)".
      *
      * The browser decodes the attribute before running the handler, so the literal

@@ -1263,16 +1263,16 @@ $i = 1;
 								<td colspan="3" style="width:80%;"><div class="gtMethodPicker" data-group="' + sampleCounter + '"></div></td>\
 							</tr>\
 							<tr>\
-							<td style="width:20%;"><lable for="resultSubGroup' + sampleCounter + '" class="form-label-control"><?php echo _translate("Result name"); ?></lable></td>\
+							<td style="width:20%;"><lable for="resultSubGroup' + sampleCounter + '" class="form-label-control"><?php echo _jsTranslate("Result name"); ?></lable></td>\
 							<td style="width:30%;">\
 								<input type="text" name="resultConfig[sub_test_name][' + sampleCounter + ']"id="resultSubGroup' + sampleCounter + '" class="form-control isRequired input-sm" placeholder="<?php echo _jsTranslate("Result / assay name, e.g. RT-PCR"); ?>" title="Please ener the sub test name for ' + sampleCounter + ' row"/>\
 							</td>\
 							<td style="width:20%;"><lable for="testType' + sampleCounter + '" class="form-label-control">Select result type</lable></td>\
 							<td style="width:30%;">\
 								<select type="text" name="resultConfig[result_type][' + sampleCounter + ']"id="testType' + sampleCounter + '" class="form-control isRequired input-sm" title="Please select the type of result" onchange="setResultType(this.value, ' + sampleCounter + ')">\
-									<option value=""> <?= _translate("-- Select --"); ?> </option>\
-									<option value="qualitative"><?= _translate("Qualitative"); ?></option>\
-									<option value="quantitative"><?= _translate("Quantitative"); ?></option>\
+									<option value=""> <?= _jsTranslate("-- Select --"); ?> </option>\
+									<option value="qualitative"><?= _jsTranslate("Qualitative"); ?></option>\
+									<option value="quantitative"><?= _jsTranslate("Quantitative"); ?></option>\
 								</select>\
 							</td>\
 						</tr>\

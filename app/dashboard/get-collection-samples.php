@@ -62,7 +62,7 @@ if (count($collectionResult) > 0) {
 <script>
     $('.facilityCounterup').html('0');
     <?php if ($collectionTotal > 0) { ?>
-        $('.facilityCounterup').html('<?= htmlspecialchars($collectionTotal); ?>')
+        $('.facilityCounterup').html('<?= _jsStringEscape(htmlspecialchars($collectionTotal)); ?>')
         $('#collection').highcharts({
             chart: {
                 type: 'column',

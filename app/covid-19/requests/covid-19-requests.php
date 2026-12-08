@@ -797,7 +797,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 				});
 				aoData.push({
 					"name": "hidesrcofreq",
-					"value": '<?php echo $hidesrcofreq; ?>'
+					"value": '<?php echo _jsStringEscape($hidesrcofreq); ?>'
 				});
 				aoData.push({
 					"name": "manifestCode",
@@ -858,7 +858,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 
 
 	<?php if ($general->isLISInstance()) { ?>
-		let remoteURL = '<?= $general->getRemoteURL(); ?>';
+		let remoteURL = '<?= _jsStringEscape($general->getRemoteURL()); ?>';
 
 		function forceResultSync(sampleCode) {
 			$.blockUI({

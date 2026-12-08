@@ -640,7 +640,7 @@ $storageInfo = $storageService->getLabStorage();
 		storageEditableSelect('freezer', 'storage_code', 'storage_id', 'lab_storage', 'Freezer Code');
 
 		getVlResults($("#testingPlatform").val());
-		showFemaleSection('<?php echo $femaleSectionDisplay; ?>');
+		showFemaleSection('<?php echo _jsStringEscape($femaleSectionDisplay); ?>');
 
 		checkTestStatus();
 		checkRejectionReason();
@@ -817,7 +817,7 @@ $storageInfo = $storageService->getLabStorage();
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+				placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
 				url: "/includes/get-data-list-for-generic.php",
 				dataType: 'json',
 				delay: 250,

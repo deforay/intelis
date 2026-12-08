@@ -909,7 +909,7 @@ try {
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
                 link.setAttribute('href', url);
-                link.setAttribute('download', 'Snapshot_Rev' + revision + '_<?= htmlspecialchars($sampleCode ?? "") ?>.csv');
+                link.setAttribute('download', 'Snapshot_Rev' + revision + '_<?= _jsStringEscape(htmlspecialchars($sampleCode ?? "")) ?>.csv');
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

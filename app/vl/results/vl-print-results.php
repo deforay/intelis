@@ -908,7 +908,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	let selectedPrintedRowsId = [];
 	let unprintedTable = null;
 	let printedTable = null;
-	let i = '<?php echo $i; ?>';
+	let i = '<?php echo _jsStringEscape($i); ?>';
 
 	$(document).ready(function () {
 
@@ -1080,9 +1080,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function unprintedResults() {
 
 		<?php if ($formId == COUNTRY\CAMEROON) { ?>
-			sort = '<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 13 : 12 ?>';
+			sort = '<?php echo _jsStringEscape(($general->isSTSInstance() || $general->isLISInstance()) ? 13 : 12) ?>';
 		<?php } else { ?>
-			sort = '<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>';
+			sort = '<?php echo _jsStringEscape(($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11) ?>';
 		<?php } ?>
 		unprintedTable = null;
 		unprintedTable = $('#unprintedDataTable').dataTable({
@@ -1250,9 +1250,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function printedResults() {
 
 		<?php if ($formId == COUNTRY\CAMEROON) { ?>
-			sort = '<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 13 : 12 ?>';
+			sort = '<?php echo _jsStringEscape(($general->isSTSInstance() || $general->isLISInstance()) ? 13 : 12) ?>';
 		<?php } else { ?>
-			sort = '<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>';
+			sort = '<?php echo _jsStringEscape(($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11) ?>';
 		<?php } ?>
 		printedTable = null;
 		printedTable = $('#printedDataTable').dataTable({
@@ -1436,7 +1436,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		$path = '';
 		$path = '/vl/results/generate-result-pdf.php';
 		?>
-		$.post("<?php echo $path; ?>", {
+		$.post("<?php echo _jsStringEscape($path); ?>", {
 			source: 'print',
 			id: id,
 			newData: newData
@@ -1487,7 +1487,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		} else {
 			id = checkedRow;
 		}
-		$.post("<?php echo $path; ?>", {
+		$.post("<?php echo _jsStringEscape($path); ?>", {
 			source: 'print',
 			id: id,
 			newData: newData

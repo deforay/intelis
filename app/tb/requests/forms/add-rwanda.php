@@ -885,9 +885,9 @@ if ($isLisInstance) {
                 onSelect: function() {
                     $(this).change();
                 },
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 maxDate: "Today",
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function() {
                 $('.ui-datepicker-calendar').show();
             });
@@ -898,7 +898,7 @@ if ($isLisInstance) {
             $(this).datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function(year, month, widget) {
@@ -906,7 +906,7 @@ if ($isLisInstance) {
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function() {
                 $('.ui-datepicker-calendar').show();
             });
@@ -1196,8 +1196,8 @@ if ($isLisInstance) {
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -1251,8 +1251,8 @@ if ($isLisInstance) {
         } else if (cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }

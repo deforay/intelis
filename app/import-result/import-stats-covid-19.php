@@ -143,7 +143,7 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
         $path = '';
         $path = '/covid-19/results/generate-result-pdf.php';
         ?>
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: ''
             },

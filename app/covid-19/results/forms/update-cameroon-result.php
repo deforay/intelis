@@ -588,7 +588,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
 
     function getTestingPoints() {
         var labId = $("#labId").val();
-        var selectedTestingPoint = '<?php echo $covid19Info['covid19_id']; ?>';
+        var selectedTestingPoint = '<?php echo _jsStringEscape($covid19Info['covid19_id']); ?>';
         if (labId) {
             $.post("/includes/getTestingPoints.php", {
                     labId: labId,
@@ -630,8 +630,8 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -661,7 +661,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             $.post("/includes/siteInformationDropdownOptions.php", {
                     pName: pName,
                     requestType: 'patient',
-                    dName: '<?php echo $covid19Info['patient_district']; ?>',
+                    dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
                     testType: 'covid19'
 
                 },
@@ -672,7 +672,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                     }
                 });
         } else if (pName == '') {
-            $("#patientDistrict").html("<?php echo $province; ?>");
+            $("#patientDistrict").html("<?php echo _jsStringEscape($province); ?>");
             $("#patientDistrict").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
         }
         $.unblockUI();
@@ -743,10 +743,10 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             onSelect: function() {
                 $(this).change();
             },
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             // minDate: "Today",
-            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         }).click(function() {
             $('.ui-datepicker-calendar').show();
         });
@@ -783,7 +783,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         if ($('#result').val() != "") {
             $('#isResultAuthorized').val('yes');
         }
-        getPatientDistrictDetails('<?php echo (isset($covid19Info['patient_province']) && $covid19Info['patient_province'] != ""); ?>');
+        getPatientDistrictDetails('<?php echo _jsStringEscape((isset($covid19Info['patient_province']) && $covid19Info['patient_province'] != "")); ?>');
         <?php if ($kitShow) { ?>
             $('.kitlabels').show();
         <?php } ?>
@@ -807,11 +807,11 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                 <input type="text" name="testNameOther[]" id="testNameOther${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" placeholder="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
             </td>
             <td><input type="text" name="testDate[]" id="testDate${testCounter}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ${testCounter}" /></td>
-            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
+            <td><select name="testingPlatform[]" id="testingPlatform${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
             <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[]" id="lotNo${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate('Kit lot no'); ?>" title="<?= _jsTranslate('Please enter the kit lot no. for row'); ?> ${testCounter}" style="display: none;"/></td>
             <td class="kitlabels" style="display: none;"><input type="text" name="expDate[]" id="expDate${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate('Expiry date'); ?>" title="<?= _jsTranslate('Please enter the expiry date for row'); ?> ${testCounter}" style="display: none;"/></td>
             <td>
-                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="Please select the result"><?= $general->generateSelectOptions($covid19Results, null, '-- Select --'); ?></select>
+                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${testCounter}" title="Please select the result"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Select --')); ?></select>
             </td>
             <td style="vertical-align:middle;text-align: center;width:100px;">
                 <a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="addTestRow(this);"><em class="fa-solid fa-plus"></em></a>&nbsp;
@@ -831,10 +831,10 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             onSelect: function() {
                 $(this).change();
             },
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             // minDate: "Today",
-            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         }).click(function() {
             $('.ui-datepicker-calendar').show();
         });
@@ -910,7 +910,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             $('.kit-label').text('Test Platform');
             $('#expDate' + id + ', #lotNo' + id).val('');
             $('#expDate' + id + ', #lotNo' + id).hide();
-            $("#testingPlatform" + id).html("<?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?>");
+            $("#testingPlatform" + id).html("<?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?>");
         }
         if (val == 'other') {
             $('.testNameOther' + id).show();

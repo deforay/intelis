@@ -201,7 +201,7 @@ $spotlightData = \App\Utilities\MemoUtility::memo($spotlightCacheKey, fn() => $f
 
 <script>
     window.spotlightData = <?= \App\Utilities\JsonUtility::encodeUtf8Json($spotlightData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-    window.spotlightUserId = '<?= $_SESSION['userId'] ?? 'default'; ?>';
+    window.spotlightUserId = '<?= _jsStringEscape($_SESSION['userId'] ?? 'default'); ?>';
     window.spotlightTranslations = {
         recent: '<?= _jsTranslate('Recent'); ?>',
         noResults: '<?= _jsTranslate('No results found'); ?>'

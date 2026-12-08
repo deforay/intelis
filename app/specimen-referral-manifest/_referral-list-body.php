@@ -177,7 +177,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
             ],
             "bProcessing": true,
             "bServerSide": true,
-            "sAjaxSource": "<?php echo htmlspecialchars($ajaxSource); ?>",
+            "sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($ajaxSource)); ?>",
             "fnServerData": function(sSource, aoData, fnCallback) {
                 $.ajax({
                     "dataType": 'json',
@@ -254,8 +254,8 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
 
         $.blockUI();
 
-        $.post("<?php echo htmlspecialchars($updateUrl); ?>", {
-            type: '<?php echo htmlspecialchars($testType); ?>',
+        $.post("<?php echo _jsStringEscape(htmlspecialchars($updateUrl)); ?>", {
+            type: '<?php echo _jsStringEscape(htmlspecialchars($testType)); ?>',
             newReferralLabId: newReferralLabId,
             reasonForReferralLabChange: reasonForReferralLabChange,
             sampleIds: selectedSamples
@@ -277,7 +277,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
 
     function generateManifestPDF(pId) {
 
-        $.post('<?php echo htmlspecialchars($pdfUrl); ?>', {
+        $.post('<?php echo _jsStringEscape(htmlspecialchars($pdfUrl)); ?>', {
                 id: pId
             },
             function(data) {

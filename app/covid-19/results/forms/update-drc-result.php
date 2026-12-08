@@ -1343,8 +1343,8 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
@@ -1397,8 +1397,8 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1432,7 +1432,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         $("#sampleCollectionDate").datetimepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             maxDate: "Today",
             onSelect: function (date) {
@@ -1449,7 +1449,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         $('#sampleDispatchedDate').datetimepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             yearRange: "-100:+100",
         });
@@ -1530,7 +1530,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         if (!empty($covid19Symptoms)) {
             foreach ($covid19Symptoms as $symptomId => $symptomName) {
                 if ($covid19SelectedSymptoms[$symptomId] == "yes") { ?>
-                    checkSubSymptoms($('#symptom<?php echo $symptomId; ?>').val(), <?php echo $symptomId; ?>, <?php echo $index; ?>);
+                    checkSubSymptoms($('#symptom<?php echo _jsStringEscape($symptomId); ?>').val(), <?php echo $symptomId; ?>, <?php echo $index; ?>);
                 <?php }
                 $index++;
             }
@@ -1539,7 +1539,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
         <?php $index = 0;
         if (!empty($covid19ReasonsForTesting)) {
             foreach ($covid19ReasonsForTesting as $reasonId => $responseName) { ?>
-                checkSubResponse($('#symptomDetected<?php echo $reasonId; ?>').val(), <?php echo $reasonId; ?>, <?php echo $index; ?>);
+                checkSubResponse($('#symptomDetected<?php echo _jsStringEscape($reasonId); ?>').val(), <?php echo $reasonId; ?>, <?php echo $index; ?>);
                 <?php $index++;
             }
         } ?>
@@ -1731,7 +1731,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
             </td>
             <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ${tableRowId}" /></td>
             <td>
-                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="Please select the result"><?= $general->generateSelectOptions($covid19Results, null, '-- Sélectionner --'); ?></select>
+                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="Please select the result"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Sélectionner --')); ?></select>
             </td>
             <td style="vertical-align:middle;text-align: center;">
                 <a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="addTestRow(this);"><em class="fa-solid fa-plus"></em></a>&nbsp;

@@ -119,7 +119,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
             $(this).datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function(year, month, widget) {
@@ -127,7 +127,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y'); ?>"
+                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')); ?>"
             }).click(function() {
                 $('.ui-datepicker-calendar').show();
             });
@@ -185,7 +185,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
     }
 
     function calculateAgeInYears() {
-        var dateOfBirth = moment($("#patientDob").val(), '<?= $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'; ?>');
+        var dateOfBirth = moment($("#patientDob").val(), '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>');
         $("#patientAge").val(moment().diff(dateOfBirth, 'years'));
     }
 

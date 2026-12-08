@@ -873,7 +873,7 @@ $rch = '';
 
      $(document).ready(function() {
 
-          checkCollectionDate('<?php echo $cd4QueryInfo['sample_collection_date']; ?>');
+          checkCollectionDate('<?php echo _jsStringEscape($cd4QueryInfo['sample_collection_date']); ?>');
           Utilities.autoSelectSingleOption('facilityId');
           Utilities.autoSelectSingleOption('specimenType');
           fillFacilityDetails();
@@ -973,8 +973,8 @@ $rch = '';
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1029,9 +1029,9 @@ $rch = '';
           } else if (pName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> -- Select -- </option>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
                $("#facilityId").select2("val", "");
           }
           $.unblockUI();
@@ -1088,8 +1088,8 @@ $rch = '';
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
           $("#facilityCode").val($('#facilityId').find(':selected').data('code'));

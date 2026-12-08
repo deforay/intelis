@@ -845,8 +845,8 @@ $sFormat = '';
 		} else if (pName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 			$("#facilityId").select2("val", "");
 			$("#district").html("<option value=''> -- Sélectionner -- </option>");
 		}
@@ -900,8 +900,8 @@ $sFormat = '';
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}
@@ -1332,7 +1332,7 @@ $sFormat = '';
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+				placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
 				url: "/includes/get-data-list-for-generic.php",
 				dataType: 'json',
 				delay: 250,

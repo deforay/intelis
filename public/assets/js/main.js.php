@@ -47,8 +47,8 @@ $remoteURL = $general->getRemoteURL();
 ?>
 
 <script type="text/javascript">
-    let stsURL = '<?= $remoteURL; ?>';
-    window.csrf_token = '<?= $_SESSION['csrf_token']; ?>';
+    let stsURL = '<?= _jsStringEscape($remoteURL); ?>';
+    window.csrf_token = '<?= _jsStringEscape($_SESSION['csrf_token']); ?>';
 
     // A select2 escapeMarkup that shows an option's text as text.
     // select2 writes option text into the page as HTML through escapeMarkup.
@@ -430,8 +430,8 @@ $remoteURL = $general->getRemoteURL();
     }
 
     let remoteSync = false;
-    let globalDayjsDateFormat = '<?= $systemService->getDateFormat('dayjs'); ?>';
-    let systemTimezone = '<?= $_SESSION['APP_TIMEZONE'] ?? 'UTC'; ?>';
+    let globalDayjsDateFormat = '<?= _jsStringEscape($systemService->getDateFormat('dayjs')); ?>';
+    let systemTimezone = '<?= _jsStringEscape($_SESSION['APP_TIMEZONE'] ?? 'UTC'); ?>';
 
     <?php if (!empty($remoteURL) && $general->isLISInstance()) { ?>
         remoteSync = true;
@@ -658,7 +658,7 @@ $remoteURL = $general->getRemoteURL();
 
 
     function calculateAgeInYears(calcFrom, calcTo) {
-        var dateOfBirth = IntelisDate($("#" + calcFrom).val(), '<?= $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'; ?>');
+        var dateOfBirth = IntelisDate($("#" + calcFrom).val(), '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>');
         $("#" + calcTo).val(IntelisDate().diff(dateOfBirth, 'year'));
     }
 
@@ -909,8 +909,8 @@ $remoteURL = $general->getRemoteURL();
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?= (isset($province) && !is_array($province)) ? $province : ''; ?>");
-            $("#facilityId").html("<?= (isset($facility) && !is_array($facility)) ? $facility : ''; ?>");
+            $("#province").html("<?= _jsStringEscape((isset($province) && !is_array($province)) ? $province : ''); ?>");
+            $("#facilityId").html("<?= _jsStringEscape((isset($facility) && !is_array($facility)) ? $facility : ''); ?>");
         }
         $.unblockUI();
     }
@@ -1569,7 +1569,7 @@ $remoteURL = $general->getRemoteURL();
         })();
 
         // Phone number validation
-        const countryCode = "<?= $countryCode ?? ''; ?>";
+        const countryCode = "<?= _jsStringEscape($countryCode ?? ''); ?>";
         $('.phone-number').on('input', Utilities.debounce(function() {
             let inputElement = $(this);
             let phoneNumber = inputElement.val().trim();
@@ -1627,7 +1627,7 @@ $remoteURL = $general->getRemoteURL();
             }
 
 
-            var minLength = '<?= $minPatientIdLength ?? 0; ?>';
+            var minLength = '<?= _jsStringEscape($minPatientIdLength ?? 0); ?>';
 
             if (patientId.length < minLength) {
                 $(".lengthErr").remove();

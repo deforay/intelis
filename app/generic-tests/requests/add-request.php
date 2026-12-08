@@ -479,8 +479,8 @@ $multiTestResults = $general->treatAsLIS();
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -504,7 +504,7 @@ $multiTestResults = $general->treatAsLIS();
                          $("#sampleCodeInText").html(sCodeKey.sampleCode);
                          $("#sampleCodeFormat").val(sCodeKey.sampleCodeFormat);
                          $("#sampleCodeKey").val(sCodeKey.maxId);
-                         checkSampleNameValidation('form_generic', '<?php echo $sampleCode; ?>', 'sampleCode', null, 'This sample number already exists.Try another number', null)
+                         checkSampleNameValidation('form_generic', '<?php echo _jsStringEscape($sampleCode); ?>', 'sampleCode', null, 'This sample number already exists.Try another number', null)
                     });
           }
      }
@@ -667,9 +667,9 @@ $multiTestResults = $general->treatAsLIS();
      }
 
      function validateNow() {
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;
@@ -695,9 +695,9 @@ $multiTestResults = $general->treatAsLIS();
      }
 
      function validateSaveNow(option = 'next') {
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;
@@ -924,8 +924,8 @@ $multiTestResults = $general->treatAsLIS();
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province ?? ""; ?>");
-               $("#facilityId").html("<?php echo $facility ?? ""; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province ?? ""); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility ?? ""); ?>");
           }
           $.unblockUI();
      }
@@ -1184,7 +1184,7 @@ $multiTestResults = $general->treatAsLIS();
                     <select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Please enter test result unit"); ?>'>
                          <option value="">--Select--</option>
                          <?php foreach ($testResultUnits as $key => $unit) { ?>
-                                   <option value="<?= _escapeRequestValue($key); ?>"><?php echo $unit; ?></option>
+                                   <option value="<?= _jsStringEscape(_escapeRequestValue($key)); ?>"><?php echo _jsStringEscape($unit); ?></option>
                          <?php } ?>
                     </select>
                     </td>`;
@@ -1196,7 +1196,7 @@ $multiTestResults = $general->treatAsLIS();
                          <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?php echo _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
                     </td>
                     <td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?php echo _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
-                    <td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
+                    <td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
                     <td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?php echo _jsTranslate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
                     <td class="kitlabels" style="display: none;"><input type="text" name="expDate[${subTest}][]" id="expDate${row}${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?php echo _jsTranslate('Expiry date'); ?>" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
                     <td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="Enter result">${options}</select></td>
@@ -1214,10 +1214,10 @@ $multiTestResults = $general->treatAsLIS();
                onSelect: function () {
                     $(this).change();
                },
-               dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+               dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                timeFormat: "HH:mm",
                maxDate: "Today",
-               yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+               yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
           }).click(function () {
                $('.ui-datepicker-calendar').show();
           });
@@ -1228,10 +1228,10 @@ $multiTestResults = $general->treatAsLIS();
                onSelect: function () {
                     $(this).change();
                },
-               dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+               dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                timeFormat: "HH:mm",
                // minDate: "Today",
-               yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+               yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
           }).click(function () {
                $('.ui-datepicker-calendar').show();
           });

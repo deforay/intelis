@@ -584,7 +584,7 @@ $sampleStatusData = $general->getSampleStatus();
 	}
 
 	<?php if ($general->isLISInstance()) { ?>
-		let remoteURL = '<?php echo $general->getRemoteURL(); ?>';
+		let remoteURL = '<?php echo _jsStringEscape($general->getRemoteURL()); ?>';
 
 		function forceResultSync(sampleCode) {
 			$.blockUI({

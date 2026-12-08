@@ -325,7 +325,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                 });
         } else if (pName == '') {
             provinceName = true;
-            $("#province").html("<?php echo $province; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();

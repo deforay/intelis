@@ -350,7 +350,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 		}
 		window.additionalXHRParams = {
 			layout: 0,
-			'X-CSRF-Token': '<?= $_SESSION['csrf_token'] ??= MiscUtility::generateRandomString(); ?>'
+			'X-CSRF-Token': '<?= _jsStringEscape($_SESSION['csrf_token'] ??= MiscUtility::generateRandomString()); ?>'
 		};
 
 		$.ajaxSetup({
@@ -455,7 +455,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 				if (sessionStorage.getItem("crosslogin") == "true") {
 					<?php $_SESSION['logged'] = false; ?>
 					sessionStorage.setItem("crosslogin", "false");
-					$('<iframe src="<?= rtrim((string) SYSTEM_CONFIG['recency']['url'], "/") . '/logout'; ?>" frameborder="0" scrolling="no" id="myFrame" style="display:none;"></iframe>').appendTo('body');
+					$('<iframe src="<?= _jsStringEscape(rtrim((string) SYSTEM_CONFIG['recency']['url'], "/") . '/logout'); ?>" frameborder="0" scrolling="no" id="myFrame" style="display:none;"></iframe>').appendTo('body');
 				}
 			<?php }
 			if (isset($_SESSION['alertMsg']) && trim((string) $_SESSION['alertMsg']) !== "") { ?>

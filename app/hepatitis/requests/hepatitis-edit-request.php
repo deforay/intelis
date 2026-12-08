@@ -239,7 +239,7 @@ require_once WEB_ROOT . "/assets/js/test-specific/hepatitis.js.php";
     }
 
     function calculateAgeInYears() {
-        var dateOfBirth = moment($("#patientDob").val(), '<?= $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'; ?>');
+        var dateOfBirth = moment($("#patientDob").val(), '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>');
         $("#patientAge").val(moment().diff(dateOfBirth, 'years'));
     }
 

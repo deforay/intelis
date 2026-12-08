@@ -1074,8 +1074,8 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 		} else if (pName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 			$("#facilityId").select2("val", "");
 			$("#district").html("<option value=''> -- Select -- </option>");
 		}
@@ -1098,7 +1098,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 					}
 				});
 		} else if (pName == '') {
-			$(obj).html("<?php echo $province; ?>");
+			$(obj).html("<?php echo _jsStringEscape($province); ?>");
 			$("#patientDistrict").html("<option value=''> -- Select -- </option>");
 		}
 		$.unblockUI();
@@ -1161,8 +1161,8 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}
@@ -1190,9 +1190,9 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 		$("#firstSputumSamplesCollectionDate").datepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			maxDate: "Today",
-			yearRange: <?php echo (date('Y') - 120); ?> + ":" + "<?= date('Y') ?>",
+			yearRange: <?php echo (date('Y') - 120); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>",
 			onSelect: function(dateText, inst) {
 				//$("#sampleCollectionDate").datetimepicker("option", "minDate", $("#dob").datepicker("getDate"));
 				$(this).change();
@@ -1213,7 +1213,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 				$.post("/includes/get-sample-type.php", {
 						facilityId: $('#labId').val(),
 						testType: 'tb',
-						sampleId: '<?php echo $tbInfo['specimen_type']; ?>'
+						sampleId: '<?php echo _jsStringEscape($tbInfo['specimen_type']); ?>'
 					},
 					function(data) {
 						if (data != "") {

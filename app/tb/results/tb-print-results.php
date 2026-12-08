@@ -469,7 +469,7 @@ $state = $geolocationService->getProvinces("yes");
         });
 
 
-        var i = '<?php echo $i; ?>';
+        var i = '<?php echo _jsStringEscape($i); ?>';
         $(".printedData").click(function() {
             loadPrintedVlRequestData();
 
@@ -866,7 +866,7 @@ $state = $geolocationService->getProvinces("yes");
         $path = '';
         $path = '/tb/results/generate-result-pdf.php';
         ?>
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
                 newData: newData
@@ -915,7 +915,7 @@ $state = $geolocationService->getProvinces("yes");
         } else {
             id = checkedRow;
         }
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
                 newData: newData

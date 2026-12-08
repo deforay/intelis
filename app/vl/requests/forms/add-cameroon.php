@@ -818,7 +818,7 @@ foreach ($testReasonsResultDetails as $row) {
                     return bond._id;
                },
                ajax: {
-                    placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+                    placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
                     url: "/includes/get-data-list-for-generic.php",
                     dataType: 'json',
                     delay: 250,
@@ -929,8 +929,8 @@ foreach ($testReasonsResultDetails as $row) {
           } else if (pName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?= $province; ?>");
-               $("#facilityId").html("<?= $facility; ?>");
+               $("#province").html("<?= _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?= _jsStringEscape($facility); ?>");
                $("#facilityId").select2("val", "");
                $("#district").html("<option value=''> -- Select -- </option>");
           }
@@ -989,8 +989,8 @@ foreach ($testReasonsResultDetails as $row) {
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo ((string) $facility); ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape(((string) $facility)); ?>");
           }
           $.unblockUI();
           $("#facilityCode").val($('#facilityId').find(':selected').data('code'));
@@ -1159,10 +1159,10 @@ foreach ($testReasonsResultDetails as $row) {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
           $("#provinceId").val($("#province").find(":selected").attr("data-province-id"));
-          let format = '<?php echo $arr['sample_code']; ?>';
+          let format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           let sCodeLentgh = $("#sampleCode").val();
           let ARTlength = $("#artNo").val();
-          let minLength = '<?php echo $arr['min_length']; ?>';
+          let minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;

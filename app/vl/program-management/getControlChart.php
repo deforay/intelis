@@ -82,7 +82,7 @@ try {
                 text: "<?php echo _translate("Control Result", true); ?>"
             },
             subtitle: {
-                text: "<?php echo _translate("Mean", true); ?>:<?= round($mean, 2); ?>   <?= _translate("SD", true); ?>:<?php echo round($sd, 2); ?>"
+                text: "<?php echo _translate("Mean", true); ?>:<?= _jsStringEscape(round($mean, 2)); ?>   <?= _translate("SD", true); ?>:<?php echo _jsStringEscape(round($sd, 2)); ?>"
             },
             xAxis: {
                 categories: [<?php
@@ -126,7 +126,7 @@ try {
                         text: <?php echo round($mean + ($sd), 2); ?>
                     }
                 }, {
-                    value: '<?= round($mean); ?>',
+                    value: '<?= _jsStringEscape(round($mean)); ?>',
                     color: 'yellow',
                     dashStyle: 'shortdash',
                     width: 2,
@@ -134,7 +134,7 @@ try {
                         text: <?= round($mean); ?>
                     }
                 }, {
-                    value: '<?= round($mean - ($sd), 2); ?>',
+                    value: '<?= _jsStringEscape(round($mean - ($sd), 2)); ?>',
                     color: 'red',
                     dashStyle: 'shortdash',
                     width: 2,
@@ -142,7 +142,7 @@ try {
                         text: <?= round($mean - ($sd), 2); ?>
                     }
                 }, {
-                    value: '<?= round($mean - ($sd * 2), 2); ?>',
+                    value: '<?= _jsStringEscape(round($mean - ($sd * 2), 2)); ?>',
                     color: 'orange',
                     dashStyle: 'shortdash',
                     width: 2,
@@ -150,7 +150,7 @@ try {
                         text: <?= round($mean - ($sd * 2), 2); ?>
                     }
                 }, {
-                    value: '<?= round($mean - ($sd * 3), 2); ?>',
+                    value: '<?= _jsStringEscape(round($mean - ($sd * 3), 2)); ?>',
                     color: 'green',
                     dashStyle: 'shortdash',
                     width: 2,

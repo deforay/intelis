@@ -651,7 +651,7 @@ $storageInfo = $storageService->getLabStorage();
 
 
 	$(document).ready(function() {
-		checkCollectionDate('<?php echo $vlQueryInfo['sample_collection_date']; ?>');
+		checkCollectionDate('<?php echo _jsStringEscape($vlQueryInfo['sample_collection_date']); ?>');
 
 		$(".select2").select2();
 		$(".select2").select2({
@@ -660,9 +660,9 @@ $storageInfo = $storageService->getLabStorage();
 
 		storageEditableSelect('freezer', 'storage_code', 'storage_id', 'lab_storage', 'Freezer Code');
 
-		showFemale('<?php echo $femaleSectionDisplay; ?>');
+		showFemale('<?php echo _jsStringEscape($femaleSectionDisplay); ?>');
 
-		showTrimesterSection('<?php echo $trimsterDisplay; ?>');
+		showTrimesterSection('<?php echo _jsStringEscape($trimsterDisplay); ?>');
 
 		$("#gender").trigger('change');
 		$('#serialNo').trigger('change');
@@ -1005,7 +1005,7 @@ $storageInfo = $storageService->getLabStorage();
 	});
 
 	$('#serialNo').on('change', function() {
-		artDateVisibility = '<?php echo $duVisibility; ?>';
+		artDateVisibility = '<?php echo _jsStringEscape($duVisibility); ?>';
 		if ($(this).val() != "") {
 			$("#reasonForVLTesting").removeClass("isRequired");
 			$("#artRegimen").removeClass("isRequired");
@@ -1123,7 +1123,7 @@ $storageInfo = $storageService->getLabStorage();
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+				placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
 				url: "/includes/get-data-list-for-generic.php",
 				dataType: 'json',
 				delay: 250,

@@ -695,27 +695,27 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		$('.date').datepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});
-		let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+		let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
 		$('.date').mask(dateFormatMask);
-		$('#sampleCollectionDate,#sampleReceivedDate,#sampleTestingDateAtLab,#failedTestDate').mask('<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?> 99:99');
+		$('#sampleCollectionDate,#sampleReceivedDate,#sampleTestingDateAtLab,#failedTestDate').mask('<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?> 99:99');
 
 		$('#sampleCollectionDate,#sampleReceivedDate,#sampleTestingDateAtLab,#failedTestDate').datetimepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			onChangeMonthYear: function(year, month, widget) {
 				setTimeout(function() {
 					$('.ui-datepicker-calendar').show();
 				});
 			},
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});
@@ -726,7 +726,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 			changeMonth: true,
 			changeYear: true,
 			timeFormat: "HH:mm",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').hide();
 		});
@@ -859,8 +859,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}

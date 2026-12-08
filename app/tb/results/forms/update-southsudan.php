@@ -762,8 +762,8 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 		} else if (pName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 			$("#facilityId").select2("val", "");
 			$("#district").html("<option value=''> -- Select -- </option>");
 		}
@@ -786,7 +786,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 					}
 				});
 		} else if (pName == '') {
-			$(obj).html("<?php echo $province; ?>");
+			$(obj).html("<?php echo _jsStringEscape($province); ?>");
 			$("#patientDistrict").html("<option value=''> -- Select -- </option>");
 		}
 		$.unblockUI();
@@ -858,8 +858,8 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}

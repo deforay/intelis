@@ -543,7 +543,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             }
         });
 
-        var i = '<?php echo $i; ?>';
+        var i = '<?php echo _jsStringEscape($i); ?>';
         $(".printedData").click(function() {
             loadPrintedVlRequestData();
 
@@ -686,9 +686,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     function loadVlRequestData() {
         $.blockUI();
         <?php if ($formId == COUNTRY\CAMEROON) { ?>
-            sort = '<?= ($general->isStandaloneInstance()) ? 13 : 14; ?>';
+            sort = '<?= _jsStringEscape(($general->isStandaloneInstance()) ? 13 : 14); ?>';
         <?php } else { ?>
-            sort = '<?= (($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0); ?>';
+            sort = '<?= _jsStringEscape((($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0)); ?>';
         <?php } ?>
         oTable = $('#vlRequestDataTables').dataTable({
             "bJQueryUI": false,
@@ -848,9 +848,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     function loadPrintedVlRequestData() {
         $.blockUI();
         <?php if ($formId == COUNTRY\CAMEROON) { ?>
-            sort = '<?= ($general->isStandaloneInstance()) ? 13 : 14; ?>';
+            sort = '<?= _jsStringEscape(($general->isStandaloneInstance()) ? 13 : 14); ?>';
         <?php } else { ?>
-            sort = '<?= (($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0); ?>';
+            sort = '<?= _jsStringEscape((($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0)); ?>';
         <?php } ?>
         opTable = $('#printedVlRequestDataTable').dataTable({
             "bJQueryUI": false,
@@ -1029,7 +1029,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         $path = '';
         $path = '/eid/results/generate-result-pdf.php';
         ?>
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
                 newData: newData
@@ -1077,7 +1077,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         } else {
             id = checkedRow;
         }
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: id,
                 newData: newData

@@ -249,30 +249,30 @@ $tableResult = $db->rawQuery($sQuery);
     function fetchByFacility() {
         $.blockUI();
         $.post("/dashboard/get-collection-samples.php", {
-            table: '<?php echo $table; ?>',
-            facilityId: $('#facilityId<?php echo $testType; ?>').val(),
-            sampleCollectionDate: '<?php echo htmlspecialchars((string) $_POST['sampleCollectionDate']); ?>',
+            table: '<?php echo _jsStringEscape($table); ?>',
+            facilityId: $('#facilityId<?php echo _jsStringEscape($testType); ?>').val(),
+            sampleCollectionDate: '<?php echo _jsStringEscape(htmlspecialchars((string) $_POST['sampleCollectionDate'])); ?>',
         },
             function (data) {
-                $("#collectionSite<?php echo $testType; ?>").html(data);
+                $("#collectionSite<?php echo _jsStringEscape($testType); ?>").html(data);
             });
         $.unblockUI();
     }
     $(document).ready(function () {
-        $('#facilityId<?php echo $testType; ?>').select2({
+        $('#facilityId<?php echo _jsStringEscape($testType); ?>').select2({
             width: '100%',
             placeholder: "<?= _jsTranslate("Select Collection Point(s)"); ?>"
         });
     });
     $(function () {
-        var table = $("#<?php echo $requestCountDataTable; ?>").DataTable({
+        var table = $("#<?php echo _jsStringEscape($requestCountDataTable); ?>").DataTable({
             "initComplete": function (settings, json) {
                 let api = this.api();
                 calculateTableSummary(this, 'all');
             },
             "sorting": [1, "desc"],
             "footerCallback": function (row, data, start, end, display) {
-                let filter = $("#<?php echo $requestCountDataTable; ?>_filter .input-sm").val();
+                let filter = $("#<?php echo _jsStringEscape($requestCountDataTable); ?>_filter .input-sm").val();
                 let page = 'all';
                 if (filter != '') {
                     page = 'current';
@@ -320,7 +320,7 @@ $tableResult = $db->rawQuery($sQuery);
     }
     <?php
     if (!empty($tableResult)) { ?>
-        $('#<?php echo $samplesCollectionChart; ?>').highcharts({
+        $('#<?php echo _jsStringEscape($samplesCollectionChart); ?>').highcharts({
             chart: {
                 type: 'column',
                 height: 400

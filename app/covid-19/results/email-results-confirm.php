@@ -124,7 +124,7 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
       $path = '';
       $path = '/covid-19/results/generate-result-pdf.php';
       ?>
-      $.post("<?php echo $path; ?>", {
+      $.post("<?php echo _jsStringEscape($path); ?>", {
          source: 'print',
          id: id,
          newData: newData

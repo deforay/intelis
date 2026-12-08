@@ -1064,7 +1064,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				$.post("/includes/get-sample-type.php", {
 						facilityId: $('#labId').val(),
 						testType: 'vl',
-						sampleId: '<?php echo $vlQueryInfo['specimen_type']; ?>'
+						sampleId: '<?php echo _jsStringEscape($vlQueryInfo['specimen_type']); ?>'
 					},
 					function(data) {
 						if (data != "") {
@@ -1139,7 +1139,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 
 		}, 500);
 
-		checkPatientReceivesms('<?php echo $vlQueryInfo['consent_to_receive_sms']; ?>');
+		checkPatientReceivesms('<?php echo _jsStringEscape($vlQueryInfo['consent_to_receive_sms']); ?>');
 
 		$("#reqClinician").select2({
 			placeholder: "Enter Requesting Clinician Name",
@@ -1309,7 +1309,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
 			$("#facilityId").html("<option data-code='' data-emails='' data-mobile-nos='' data-contact-person='' value=''> -- Select -- </option>");
 		}
 		$.unblockUI();
@@ -1364,8 +1364,8 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}

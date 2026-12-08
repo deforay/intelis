@@ -521,7 +521,7 @@ if ($module == 'generic-tests') {
 	function getManifestCodeForm(value) {
 		if (value != "") {
 			shortCode = $("#testType").find(":selected").attr("data-short");
-			var code = shortCode.toUpperCase() + '<?php echo strtoupper(date('ymd') . MiscUtility::generateRandomString(6)); ?>';
+			var code = shortCode.toUpperCase() + '<?php echo _jsStringEscape(strtoupper(date('ymd') . MiscUtility::generateRandomString(6))); ?>';
 			$('#packageCode').val(code);
 			$("#addManifestForm").removeClass("hide");
 		}
