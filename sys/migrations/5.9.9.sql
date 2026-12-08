@@ -24,6 +24,21 @@ SELECT 'hepatitis-requests', p.`privilege_name`, p.`display_name`, p.`display_or
 --    without granting anything twice, and the copy goes. Otherwise the
 --    privilege takes the right name and keeps its grants. The monthly
 --    threshold reports became the testing target reports in 2020.
+--    The test type list now opens add, edit, clone, export and import too.
+--    The old list privilege (testType.php) opened nothing, so only a role
+--    that could add or edit test types keeps it.
+DELETE m FROM `roles_privileges_map` m
+  JOIN `privileges` p ON p.`privilege_id` = m.`privilege_id`
+ WHERE p.`privilege_name` = 'testType.php'
+   AND NOT EXISTS (SELECT 1 FROM (SELECT x.`role_id`
+                                    FROM `roles_privileges_map` x
+                                    JOIN `privileges` xp ON xp.`privilege_id` = x.`privilege_id`
+                                   WHERE xp.`privilege_name` IN ('add-test-type.php', 'edit-test-type.php',
+                                         '/generic-tests/configuration/add-test-type.php',
+                                         '/generic-tests/configuration/edit-test-type.php',
+                                         '/generic-tests/configuration/test-type.php')) w
+                    WHERE w.`role_id` = m.`role_id`);
+
 INSERT INTO `roles_privileges_map` (`role_id`, `privilege_id`)
 SELECT DISTINCT m.`role_id`, good.`privilege_id`
   FROM `roles_privileges_map` m
