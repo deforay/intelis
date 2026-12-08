@@ -623,7 +623,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 			$("#province").html("<?php echo $province; ?>");
 			$("#facilityId").html("<?php echo $facility; ?>");
 			$("#facilityId").select2("val", "");
-			$("#district").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+			$("#district").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
 		}
 		$.unblockUI();
 	}
@@ -645,7 +645,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 				});
 		} else if (pName == '') {
 			$(obj).html("<?php echo $province; ?>");
-			$("#patientDistrict").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+			$("#patientDistrict").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
 		}
 		$.unblockUI();
 	}
@@ -677,7 +677,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
 					}
 				});
 		} else {
-			$("#facilityId").html("<option value=''> -- <?= _translate("Select"); ?> -- </option>");
+			$("#facilityId").html("<option value=''> -- <?= _jsTranslate("Select"); ?> -- </option>");
 		}
 		$.unblockUI();
 	}

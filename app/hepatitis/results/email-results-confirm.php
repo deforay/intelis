@@ -132,7 +132,7 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
          function (data) {
             if (data == "" || data == null || data == undefined) {
                $.unblockUI();
-               alert("<?php echo _translate("Unable to generate download"); ?>");
+               alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
             } else {
                $.unblockUI();
                const link = document.createElement('a');

@@ -1092,7 +1092,7 @@ $activeTests = TestsService::getActiveTests();
 
 		$(".select2").select2({
 			width: '100%',
-			placeholder: '<?php echo _translate("-- Select --"); ?>'
+			placeholder: '<?php echo _jsTranslate("-- Select --"); ?>'
 		});
 
 		$("#supportedTests").selectize({
@@ -1202,7 +1202,7 @@ require_once APPLICATION_PATH . '/footer.php';
 
 		$(".select2").select2({
 			width: '100%',
-			placeholder: '<?php echo _translate("-- Select --"); ?>'
+			placeholder: '<?php echo _jsTranslate("-- Select --"); ?>'
 		});
 
 		$("#supportedTests").selectize({
@@ -1530,7 +1530,7 @@ require_once APPLICATION_PATH . '/footer.php';
 		f.setAttribute("align", "center");
 		f.setAttribute("style", "vertical-align:middle");
 
-		b.innerHTML = `<input type="text" name="configMachineName[]" id="configMachineName${tableRowId}" class="isRequired configMachineName form-control" placeholder="<?php echo _translate('Machine Name'); ?>" title="<?php echo _translate('Please enter machine name'); ?>" onblur="checkDuplication(this, 'configMachineName');" />`;
+		b.innerHTML = `<input type="text" name="configMachineName[]" id="configMachineName${tableRowId}" class="isRequired configMachineName form-control" placeholder="<?php echo _jsTranslate('Machine Name'); ?>" title="<?php echo _jsTranslate('Please enter machine name'); ?>" onblur="checkDuplication(this, 'configMachineName');" />`;
 
 		c.innerHTML = `
 		<div class="smart-date-cell">
@@ -1549,8 +1549,8 @@ require_once APPLICATION_PATH . '/footer.php';
 		</div>
 	`;
 
-		d.innerHTML = `<select name="fileName[]" id="fileName${tableRowId}" class="form-control select2 instrumentFile"><option value=""><?php echo _translate('Select File'); ?></option><?= $fileOptions; ?></select>`;
-		e.innerHTML = `<div class="col-md-3"><input type="checkbox" id="pocdevice${tableRowId}" name="pocdevice[]" value="" onclick="getLatiLongi(${tableRowId});"></div><div class="latLong${tableRowId}" style="display:none"><div class="col-md-4"><input type="text" name="latitude[]" id="latitude${tableRowId}" class="form-control" placeholder="<?php echo _translate('Latitude'); ?>" /></div><div class="col-md-4"><input type="text" name="longitude[]" id="longitude${tableRowId}" class="form-control" placeholder="<?php echo _translate('Longitude'); ?>" /></div></div>`;
+		d.innerHTML = `<select name="fileName[]" id="fileName${tableRowId}" class="form-control select2 instrumentFile"><option value=""><?php echo _jsTranslate('Select File'); ?></option><?= $fileOptions; ?></select>`;
+		e.innerHTML = `<div class="col-md-3"><input type="checkbox" id="pocdevice${tableRowId}" name="pocdevice[]" value="" onclick="getLatiLongi(${tableRowId});"></div><div class="latLong${tableRowId}" style="display:none"><div class="col-md-4"><input type="text" name="latitude[]" id="latitude${tableRowId}" class="form-control" placeholder="<?php echo _jsTranslate('Latitude'); ?>" /></div><div class="col-md-4"><input type="text" name="longitude[]" id="longitude${tableRowId}" class="form-control" placeholder="<?php echo _jsTranslate('Longitude'); ?>" /></div></div>`;
 		f.innerHTML = `<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>`;
 
 		$(a).fadeIn(800);
@@ -1599,7 +1599,7 @@ require_once APPLICATION_PATH . '/footer.php';
 				testType: testType,
 			},
 				function (data) {
-					alert("<?php echo _translate("Updated successfully"); ?>.");
+					alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 				});
 		}
 	}
@@ -1612,7 +1612,7 @@ require_once APPLICATION_PATH . '/footer.php';
 				testType: testType,
 			},
 				function (data) {
-					alert("<?php echo _translate("Updated successfully"); ?>.");
+					alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 				});
 		}
 	}

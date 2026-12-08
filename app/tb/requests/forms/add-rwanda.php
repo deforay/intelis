@@ -1392,17 +1392,17 @@ if ($isLisInstance) {
         }
         // Initialize Select2 for main form elements
         $("#facilityId, #province, #district").select2({
-            placeholder: "<?php echo _translate('Select'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select'); ?>",
             width: '100%'
         });
 
         $('#typeOfPatient').select2({
-            placeholder: "<?php echo _translate('Select case type'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select case type'); ?>",
             width: '100%'
         });
 
         $('#riskFactors').select2({
-            placeholder: "<?php echo _translate('Select risk factor'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select risk factor'); ?>",
             width: '100%'
         });
 
@@ -1412,7 +1412,7 @@ if ($isLisInstance) {
         });
 
         $('#affiliatedLabId').select2({
-            placeholder: "<?php echo _translate('Select affiliated TB testing site'); ?>",
+            placeholder: "<?php echo _jsTranslate('Select affiliated TB testing site'); ?>",
             width: '100%'
         });
 

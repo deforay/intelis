@@ -2933,9 +2933,9 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 		const $feedback = $('#configSearchFeedback');
 		const $noResults = $('#configSearchNoResults');
 		const strings = {
-			showing: "<?php echo _translate('Showing'); ?>",
-			settings: "<?php echo _translate('matching settings'); ?>",
-			noMatches: "<?php echo _translate('No settings match your search.'); ?>"
+			showing: "<?php echo _jsTranslate('Showing'); ?>",
+			settings: "<?php echo _jsTranslate('matching settings'); ?>",
+			noMatches: "<?php echo _jsTranslate('No settings match your search.'); ?>"
 		};
 
 		function debounce(func, wait) {

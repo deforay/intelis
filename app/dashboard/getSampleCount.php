@@ -261,7 +261,7 @@ $tableResult = $db->rawQuery($sQuery);
     $(document).ready(function () {
         $('#facilityId<?php echo $testType; ?>').select2({
             width: '100%',
-            placeholder: "<?= _translate("Select Collection Point(s)"); ?>"
+            placeholder: "<?= _jsTranslate("Select Collection Point(s)"); ?>"
         });
     });
     $(function () {

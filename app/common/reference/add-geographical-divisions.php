@@ -134,7 +134,7 @@ foreach ($geoParentInfo as $type) {
         $('#geoParent').select2({
             width: '100%',
             allowClear: true,
-            placeholder: "<?php echo _translate('-- Select --'); ?>"
+            placeholder: "<?php echo _jsTranslate('-- Select --'); ?>"
         });
     });
 

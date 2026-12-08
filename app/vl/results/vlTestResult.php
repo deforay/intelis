@@ -355,7 +355,7 @@ if (str_contains((string) $httpReferer, "updateVlTestResult.php") || str_contain
 	var oTable = null;
 	$(document).ready(function () {
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"

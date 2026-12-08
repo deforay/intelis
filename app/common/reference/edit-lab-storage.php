@@ -112,7 +112,7 @@ $labNameList = $facilitiesService->getTestingLabs(alwaysIncludeLabId: $sInfo['la
 
         $(".select2").select2({
             width: '100%',
-            placeholder: '<?php echo _translate("Select the options"); ?>'
+            placeholder: '<?php echo _jsTranslate("Select the options"); ?>'
         });
     });
 

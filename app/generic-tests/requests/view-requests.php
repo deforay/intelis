@@ -326,21 +326,21 @@ $sampleStatusData = $general->getSampleStatus();
 		?>
 		$("#testType").select2({
 			width: '100%',
-			placeholder: "<?php echo _translate("Select Test Type"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Test Type"); ?>"
 		});
 		$("#statusFilter").select2({
 			width: '100%',
-			placeholder: "<?php echo _translate("Select Status"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 		loadRequestData();
 		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').daterangepicker({
@@ -558,7 +558,7 @@ $sampleStatusData = $general->getSampleStatus();
 							$("#status").val('');
 							$("#status").prop('disabled', true);
 							oTable.fnDraw();
-							alert("<?php echo _translate("Updated successfully."); ?>");
+							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();
@@ -566,7 +566,7 @@ $sampleStatusData = $general->getSampleStatus();
 					});
 			}
 		} else {
-			alert("<?php echo _translate("Please checked atleast one checkbox."); ?>");
+			alert("<?php echo _jsTranslate("Please checked atleast one checkbox."); ?>");
 		}
 	}
 
@@ -588,7 +588,7 @@ $sampleStatusData = $general->getSampleStatus();
 
 		function forceResultSync(sampleCode) {
 			$.blockUI({
-				message: "<h3><?php echo _translate("Trying to sync"); ?> " + sampleCode + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
+				message: "<h3><?php echo _jsTranslate("Trying to sync"); ?> " + sampleCode + "<br><?php echo _translate("Please wait", true); ?>...</h3>"
 			});
 
 			if (remoteSync && remoteURL != null && remoteURL != '') {

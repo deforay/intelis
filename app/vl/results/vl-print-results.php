@@ -950,15 +950,15 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		});
 
 		$("#state, #printState").select2({
-			placeholder: "<?php echo _translate("Select Province"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Province"); ?>",
 			width: '100%',
 		});
 		$("#district, #printDistrict").select2({
-			placeholder: "<?php echo _translate("Select District"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select District"); ?>",
 			width: '100%',
 		});
 		$("#facility,#printFacility, #labId, #printLabId").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>",
 			width: '100%',
 		});
 		$('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').daterangepicker({

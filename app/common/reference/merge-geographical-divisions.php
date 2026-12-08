@@ -164,7 +164,7 @@ $districtOptions = $db->rawQuery(
     function updatePrimaryOptions(sourceSelector, targetSelector) {
         var selectedValues = $(sourceSelector).val() || [];
         var target = $(targetSelector);
-        var options = ['<option value=""><?php echo _translate("-- Select --"); ?></option>'];
+        var options = ['<option value=""><?php echo _jsTranslate("-- Select --"); ?></option>'];
         selectedValues.forEach(function (value) {
             var text = $(sourceSelector + ' option[value="' + value + '"]').text();
             options.push('<option value="' + value + '">' + text + '</option>');
@@ -190,21 +190,21 @@ $districtOptions = $db->rawQuery(
         var primaryValue = type === 'province' ? $('#primaryProvince').val() : $('#primaryDistrict').val();
 
         if (!selectedList || selectedList.length < 2) {
-            alert("<?php echo _translate('Please select at least two divisions to merge.'); ?>");
+            alert("<?php echo _jsTranslate('Please select at least two divisions to merge.'); ?>");
             return;
         }
 
         if (!primaryValue) {
-            alert("<?php echo _translate('Please choose the division that will remain active.'); ?>");
+            alert("<?php echo _jsTranslate('Please choose the division that will remain active.'); ?>");
             return;
         }
 
         if (selectedList.indexOf(primaryValue) === -1) {
-            alert("<?php echo _translate('Primary division must be part of the selected list.'); ?>");
+            alert("<?php echo _jsTranslate('Primary division must be part of the selected list.'); ?>");
             return;
         }
 
-        if (confirm("<?php echo _translate('Are you sure you want to merge the selected divisions? This action cannot be undone.'); ?>")) {
+        if (confirm("<?php echo _jsTranslate('Are you sure you want to merge the selected divisions? This action cannot be undone.'); ?>")) {
             $('#mergeGeographicalDivisions').submit();
         }
     }

@@ -456,7 +456,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	var gtMultiTest = <?php echo !empty($multiTestResults) ? 'true' : 'false'; ?>;
 	$(document).ready(function() {
 		$("#subTestResult").multipleSelect({
-			placeholder: '<?php echo _translate("Select Sub Tests"); ?>',
+			placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
 			width: '100%'
 		});
 		var testType = $("#testType").val();
@@ -580,7 +580,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		checkPatientReceivesms('<?php echo $genericResultInfo['consent_to_receive_sms']; ?>');
 
 		$("#reqClinician").select2({
-			placeholder: "<?= _translate('Enter Requesting Clinician Name'); ?>",
+			placeholder: "<?= _jsTranslate('Enter Requesting Clinician Name'); ?>",
 			minimumInputLength: 0,
 			width: '100%',
 			allowClear: true,
@@ -588,7 +588,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate('Type one or more character to search'); ?>",
+				placeholder: "<?= _jsTranslate('Type one or more character to search'); ?>",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -637,7 +637,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		});
 
 		$("#vlFocalPerson").select2({
-			placeholder: "<?= _translate('Enter Request Focal name'); ?>",
+			placeholder: "<?= _jsTranslate('Enter Request Focal name'); ?>",
 			minimumInputLength: 0,
 			width: '100%',
 			allowClear: true,
@@ -645,7 +645,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate('Type one or more character to search'); ?>",
+				placeholder: "<?= _jsTranslate('Type one or more character to search'); ?>",
 				url: "/includes/get-data-list.php",
 				dataType: 'json',
 				delay: 250,
@@ -1071,11 +1071,11 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 					$(".dynamicFacilitySelect2").select2({
 						width: '100%',
-						placeholder: "<?php echo _translate("-- Select --"); ?>"
+						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 					$(".dynamicSelect2").select2({
 						width: '100%',
-						placeholder: "<?php echo _translate("-- Select --"); ?>"
+						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 
 
@@ -1162,11 +1162,11 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 					$(".dynamicFacilitySelect2").select2({
 						width: '100%',
-						placeholder: "<?php echo _translate("-- Select --"); ?>"
+						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 					$(".dynamicSelect2").select2({
 						width: '100%',
-						placeholder: "<?php echo _translate("-- Select --"); ?>"
+						placeholder: "<?php echo _jsTranslate("-- Select --"); ?>"
 					});
 
 					// Attach date pickers to any date fields just injected.
@@ -1191,7 +1191,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 				if (data != "") {
 					$("#subTestResult").append(data);
 					$("#subTestResult").multipleSelect({
-						placeholder: '<?php echo _translate("Select Sub Tests"); ?>',
+						placeholder: '<?php echo _jsTranslate("Select Sub Tests"); ?>',
 						width: '100%'
 					});
 					var length = $('#mySelectList > option').length;
@@ -1225,15 +1225,15 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		let rowString = `<tr>
 					<td class="text-center">${(subrow + 1)}</td>
 					<td>
-						 <select class="form-control test-name-table-input" id="testName${row}${testCounter}" name="testName[${subTest}][]" title="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>">${testMethodOptions}</select>
-						 <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>" placeholder="<?= _translate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
+						 <select class="form-control test-name-table-input" id="testName${row}${testCounter}" name="testName[${subTest}][]" title="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>">${testMethodOptions}</select>
+						 <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" placeholder="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
 						 <input type="hidden" name="testRowId[${subTest}][]" value="" />
 					</td>
-					<td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _translate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
+					<td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
 					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
-					<td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _translate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
+					<td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
 					<td class="kitlabels" style="display: none;"><input type="text" name="expDate[${subTest}][]" id="expDate${row}${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate('Expiry date'); ?>" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
-					<td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="<?= _translate('Enter result'); ?>">${options}</select></td>
+					<td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="<?= _jsTranslate('Enter result'); ?>">${options}</select></td>
 					${unitTest}
 					<td style="vertical-align:middle;text-align: center;width:100px;">
 						 <a class="btn btn-xs btn-primary ins-row-${row}${testCounter} test-name-table" href="javascript:void(0);" onclick="addTestRow(${row}, \'${subTest}\');"><em class="fa-solid fa-plus"></em></a>&nbsp;

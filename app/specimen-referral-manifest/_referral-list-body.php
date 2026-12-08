@@ -141,7 +141,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
         // Initialize select2
         $("#bulkReferralLabId").select2({
             width: '100%',
-            placeholder: "<?php echo _translate("Select Referral Lab"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Referral Lab"); ?>"
         });
 
         // Initialize DataTable
@@ -217,7 +217,7 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
 
         if (selectedSamples.length > 0) {
             $('#bulkActionSection').show();
-            $('#selectedCountLabel').text('<?php echo _translate("Selected"); ?>: ' + selectedSamples.length);
+            $('#selectedCountLabel').text('<?php echo _jsTranslate("Selected"); ?>: ' + selectedSamples.length);
         } else {
             $('#bulkActionSection').hide();
             $('#selectedCountLabel').text('');
@@ -235,18 +235,18 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
         var reasonForReferralLabChange = $('#reasonForBulkReferralLab').val();
 
         if (!newReferralLabId) {
-            alert("<?php echo _translate("Please select a referral lab"); ?>");
+            alert("<?php echo _jsTranslate("Please select a referral lab"); ?>");
             return;
         }
 
         if (selectedSamples.length === 0) {
-            alert("<?php echo _translate("Please select at least one sample"); ?>");
+            alert("<?php echo _jsTranslate("Please select at least one sample"); ?>");
             return;
         }
 
-        var confirmMsg = "<?php echo _translate("Are you sure you want to reassign"); ?> " +
+        var confirmMsg = "<?php echo _jsTranslate("Are you sure you want to reassign"); ?> " +
             selectedSamples.length +
-            " <?php echo _translate("sample(s) to the selected lab?"); ?>";
+            " <?php echo _jsTranslate("sample(s) to the selected lab?"); ?>";
 
         if (!confirm(confirmMsg)) {
             return;
@@ -267,11 +267,11 @@ $testingLabs = $facilitiesService->getTestingLabs($testType);
                 clearSelection();
                 oTable.fnDraw();
             } else {
-                alert(response.message || "<?php echo _translate("An error occurred"); ?>");
+                alert(response.message || "<?php echo _jsTranslate("An error occurred"); ?>");
             }
         }, 'json').fail(function() {
             $.unblockUI();
-            alert("<?php echo _translate("An error occurred. Please try again."); ?>");
+            alert("<?php echo _jsTranslate("An error occurred. Please try again."); ?>");
         });
     }
 

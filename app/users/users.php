@@ -159,17 +159,17 @@ $roles = $db->rawQuery("SELECT role_id, role_name FROM roles WHERE status='activ
 
     var $btn = $('[data-target="#advanceFilter"]');
     $('#advanceFilter').on('shown.bs.collapse', function () {
-      $btn.find('.text').text('<?= _translate("Hide Filters") ?>');
+      $btn.find('.text').text('<?= _jsTranslate("Hide Filters") ?>');
     })
       .on('hidden.bs.collapse', function () {
-        $btn.find('.text').text('<?= _translate("Advanced Search") ?>');
+        $btn.find('.text').text('<?= _jsTranslate("Advanced Search") ?>');
       });
 
     $("#role").select2({
-      placeholder: "<?php echo _translate("Select Role"); ?>"
+      placeholder: "<?php echo _jsTranslate("Select Role"); ?>"
     });
     $("#status").select2({
-      placeholder: "<?php echo _translate("Select Status"); ?>"
+      placeholder: "<?php echo _jsTranslate("Select Status"); ?>"
     });
 
     oTable = $('#userDataTable').dataTable({

@@ -1251,10 +1251,10 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             placeholder: "Select Clinic/Health Center"
         });
         $('#province').select2({
-            placeholder: "<?= _translate('Select Province'); ?>"
+            placeholder: "<?= _jsTranslate('Select Province'); ?>"
         });
         $('#district').select2({
-            placeholder: "<?= _translate('Select District'); ?>"
+            placeholder: "<?= _jsTranslate('Select District'); ?>"
         });
         $('#labId').select2({
             placeholder: "Select Lab Name"

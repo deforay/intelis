@@ -209,12 +209,12 @@ if ($general->treatAsLIS()) {
          <?php if (empty($fromLabId)) { ?>
             $("#referralLabId").select2({
                 width: '100%',
-                placeholder: "<?php echo _translate("Select Referral Lab"); ?>"
+                placeholder: "<?php echo _jsTranslate("Select Referral Lab"); ?>"
             });
         <?php } ?>
         $("#referralToLabId").select2({
             width: '100%',
-            placeholder: "<?php echo _translate("Select Receiving Lab"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Receiving Lab"); ?>"
         });
         // The receiving lab may be any lab EXCEPT the one sending the samples.
         // Re-run on every change of the sending lab, which is a picker whenever the
@@ -277,8 +277,8 @@ if ($general->treatAsLIS()) {
     function initializeMultiselect() {
         $('#search').deforayDualBox({
             search: {
-                left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _translate("Search"); ?>..." />',
-                right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _translate("Search"); ?>..." />',
+                left: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
+                right: '<input type="text" name="q" class="form-control" placeholder="<?php echo _jsTranslate("Search"); ?>..." />',
             },
             fireSearch: function(value) {
                 return value.length > 2;
@@ -303,12 +303,12 @@ if ($general->treatAsLIS()) {
         const selectedSamples = $("#search_to option").length;
 
         if (!referralLabId) {
-            alert("<?php echo _translate("Please select a referral lab"); ?>");
+            alert("<?php echo _jsTranslate("Please select a referral lab"); ?>");
             return false;
         }
 
         if (selectedSamples === 0) {
-            alert("<?php echo _translate("Please select at least one sample"); ?>");
+            alert("<?php echo _jsTranslate("Please select at least one sample"); ?>");
             return false;
         }
 

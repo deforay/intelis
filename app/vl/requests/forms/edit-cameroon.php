@@ -803,10 +803,10 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                $('#vlResult').addClass('isRequired');
           }
           $('#province').select2({
-               placeholder: "<?= _translate('Select Province'); ?>"
+               placeholder: "<?= _jsTranslate('Select Province'); ?>"
           });
           $('#district').select2({
-               placeholder: "<?= _translate('Select District'); ?>"
+               placeholder: "<?= _jsTranslate('Select District'); ?>"
           });
           $('#facilityId').select2({
                placeholder: "Select Clinic/Health Center"
@@ -822,10 +822,10 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           });
 
           $('#testedBy').select2({
-               placeholder: "<?= _translate('Select Tested By'); ?>"
+               placeholder: "<?= _jsTranslate('Select Tested By'); ?>"
           });
           $('#artRegimen').select2({
-               placeholder: "<?= _translate('Select Current ARV Protocol'); ?>"
+               placeholder: "<?= _jsTranslate('Select Current ARV Protocol'); ?>"
           });
 
           getfacilityProvinceDetails($("#facilityId").val());
@@ -973,7 +973,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                          if (data != "") {
                               details = data.split("###");
                               $("#district").html(details[1]);
-                              $("#facilityId").html("<option data-code='' data-emails='' data-mobile-nos='' data-contact-person='' value=''> <?= _translate('-- Select --'); ?> </option>");
+                              $("#facilityId").html("<option data-code='' data-emails='' data-mobile-nos='' data-contact-person='' value=''> <?= _jsTranslate('-- Select --'); ?> </option>");
                               $(".facilityDetails").hide();
                               $(".facilityEmails").html('');
                               $(".facilityMobileNumbers").html('');
@@ -986,7 +986,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                provinceName = true;
                facilityName = true;
                $("#province").html("<?= $province; ?>");
-               $("#district").html("<option value=''> <?= _translate('-- Select --'); ?> </option>");
+               $("#district").html("<option value=''> <?= _jsTranslate('-- Select --'); ?> </option>");
                $("#facilityId").html("<?= $facility; ?>");
                $("#facilityId").select2("val", "");
           }

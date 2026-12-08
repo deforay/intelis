@@ -341,15 +341,15 @@ $batchResult = $db->rawQuery($batchQuery);
 	var endDate = "";
 	let samplesData = null;
 	$(document).ready(function() {
-		document.getElementById('message').value = "<?php echo _translate("Hello") . ","; ?> \n<?php echo _translate("Please find the test results attached with this email"); ?>. \n\n<?php echo _translate("Thanks"); ?>";
+		document.getElementById('message').value = "<?php echo _translate("Hello") . ","; ?> \n<?php echo _jsTranslate("Please find the test results attached with this email"); ?>. \n\n<?php echo _jsTranslate("Thanks"); ?>";
 		$('#facility').select2({
-			placeholder: "<?php echo _translate("Select Facility"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facility"); ?>"
 		});
 		$('#facilityName').select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$('#batch').select2({
-			placeholder: "<?php echo _translate("Select Batches"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Batches"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({
 				locale: {
@@ -406,7 +406,7 @@ $batchResult = $db->rawQuery($batchQuery);
 			afterSelect: function() {
 				//button disabled
 				if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-					$("#errorMsg").html("<strong><?php echo _translate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _translate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _translate("samples"); ?></strong>");
+					$("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
 					$("#requestSubmit").attr("disabled", true);
 					$("#requestSubmit").css("pointer-events", "none");
 				}
@@ -415,7 +415,7 @@ $batchResult = $db->rawQuery($batchQuery);
 			},
 			afterDeselect: function() {
 				if (this.qs2.cache().matchedResultsCount > noOfAllowedSamples) {
-					$("#errorMsg").html("<strong><?php echo _translate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _translate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _translate("samples"); ?></strong>");
+					$("#errorMsg").html("<strong><?php echo _jsTranslate("You have selected"); ?> " + this.qs2.cache().matchedResultsCount + " <?php echo _jsTranslate("Samples out of the maximum allowed"); ?> " + noOfAllowedSamples + " <?php echo _jsTranslate("samples"); ?></strong>");
 					$("#requestSubmit").attr("disabled", true);
 					$("#requestSubmit").css("pointer-events", "none");
 				} else if (this.qs2.cache().matchedResultsCount <= noOfAllowedSamples) {
@@ -491,7 +491,7 @@ $batchResult = $db->rawQuery($batchQuery);
 			function(data) {
 				if (data === "" || data === null || data === undefined) {
 					$.unblockUI();
-					alert("<?php echo _translate("Cannot generate Result PDF for samples without result."); ?>");
+					alert("<?php echo _jsTranslate("Cannot generate Result PDF for samples without result."); ?>");
 				} else {
 					$.blockUI();
 					$("#pdfFile").val(data);
@@ -542,11 +542,11 @@ $batchResult = $db->rawQuery($batchQuery);
 						details = data.split("###");
 						$("#district").html(details[1]);
 					} else {
-						$("#district").html("<option value=''> <?php echo _translate("-- Select --"); ?> </option>");
+						$("#district").html("<option value=''> <?php echo _jsTranslate("-- Select --"); ?> </option>");
 					}
 				});
 		} else {
-			$("#district").html("<option value=''> <?php echo _translate("-- Select --"); ?> </option>");
+			$("#district").html("<option value=''> <?php echo _jsTranslate("-- Select --"); ?> </option>");
 		}
 	}
 

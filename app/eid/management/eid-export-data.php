@@ -377,17 +377,17 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			}
 		});
 		$("#state").select2({
-			placeholder: "<?php echo _translate("Select Province"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
 		$("#district").select2({
-			placeholder: "<?php echo _translate("Select District"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
 		$("#status").select2({
-			placeholder: "<?php echo _translate("Select Status"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#testingLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
@@ -680,7 +680,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			},
 			function(data) {
 				if (data == "" || data == null || data == undefined) {
-					alert("<?php echo _translate("Unable to generate download"); ?>");
+					alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
 				} else {
 					window.open('/download.php?f=' + data, '_blank');
 				}

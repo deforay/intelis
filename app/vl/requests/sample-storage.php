@@ -481,19 +481,19 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 		<?php } ?>
 
 		$("#state").select2({
-			placeholder: "<?php echo _translate("Select Province"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
 		$("#district").select2({
-			placeholder: "<?php echo _translate("Select District"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$(".freezerSelect").select2({
-			placeholder: "<?php echo _translate("Select Freezer"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Freezer"); ?>"
 		});
 		$("#labId").select2({
-			placeholder: "<?php echo _translate("Select Lab"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Lab"); ?>"
 		});
 
 		var currentLabId = $('#labId').val();

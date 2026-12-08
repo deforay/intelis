@@ -123,7 +123,7 @@ $sampleTypeDetails = $genericService->getGenericSampleTypes();
 			plugins: ["restore_on_backspace", "remove_button", "clear_button"],
 		});
 		$("#labName").select2({
-			placeholder: "<?php echo _translate("Select Labs"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
 		});
 		$('#sampleCollectionDate').daterangepicker({
 				locale: {

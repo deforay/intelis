@@ -349,24 +349,24 @@ foreach ($rejectionTypeResult as $type) {
 	var selectedTestsId = [];
 	$(document).ready(function() {
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#bulkRejectionReason").select2({
-			placeholder: "<?php echo _translate("Select Rejection Reason"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Rejection Reason"); ?>",
 			width: '100%'
 		});
 		$("#approver").select2({
-			placeholder: "<?php echo _translate("Select approver"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select approver"); ?>"
 		});
 		$("#tester").select2({
-			placeholder: "<?php echo _translate("Select tester"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select tester"); ?>"
 		});
 		$("#reviewer").select2({
-			placeholder: "<?php echo _translate("Select reviewer"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select reviewer"); ?>"
 		});
 		$('#sampleTestDate').daterangepicker({
 				locale: {
@@ -681,7 +681,7 @@ foreach ($rejectionTypeResult as $type) {
 				}
 			}
 		} else {
-			alert("<?= _translate("Please select at least one checkbox"); ?>");
+			alert("<?= _jsTranslate("Please select at least one checkbox"); ?>");
 		}
 		$.unblockUI();
 
@@ -690,7 +690,7 @@ foreach ($rejectionTypeResult as $type) {
 
 	function updateRejectionReasonStatus(obj) {
 		if (obj.value != '') {
-			conf = confirm("<?php echo _translate("Do you wish to change the status ?"); ?>");
+			conf = confirm("<?php echo _jsTranslate("Do you wish to change the status ?"); ?>");
 			if (conf) {
 				$.post("/covid-19/results/update-status.php", {
 						status: '4',

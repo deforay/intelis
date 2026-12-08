@@ -1212,7 +1212,7 @@ if ($showInterfaceConnections) {
 						if (data != "") {
 							details = data.split("###");
 							$("#districtId").html(details[1]);
-							$("#districtId").append('<option value="other"><?php echo _translate("Other"); ?></option>');
+							$("#districtId").append('<option value="other"><?php echo _jsTranslate("Other"); ?></option>');
 						}
 					});
 			}
@@ -1394,7 +1394,7 @@ if ($showInterfaceConnections) {
 			}
 
 			if (facility && (testType.length > 0) && facility == '2') {
-				var div = '<table aria-describedby="table" class="table table-bordered table-striped" aria-hidden="true" ><thead><th> <?php echo _translate("Test Type"); ?></th> <th> <?php echo _translate("Monthly Target"); ?> <span class="mandatory">*</span></th><th><?php echo _translate("Suppressed Monthly Target"); ?> <span class="mandatory">*</span></th> </thead><tbody>';
+				var div = '<table aria-describedby="table" class="table table-bordered table-striped" aria-hidden="true" ><thead><th> <?php echo _jsTranslate("Test Type"); ?></th> <th> <?php echo _jsTranslate("Monthly Target"); ?> <span class="mandatory">*</span></th><th><?php echo _jsTranslate("Suppressed Monthly Target"); ?> <span class="mandatory">*</span></th> </thead><tbody>';
 				for (var i = 0; i < testType.length; i++) {
 					var testOrg = '';
 					if ($('#monTar' + i).val())
@@ -1552,7 +1552,7 @@ if ($showInterfaceConnections) {
 				<input type="file" class="form-control" name="reportTemplate[]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _translate('Please upload PDF file', true); ?>">
 			</td>
 			<td>
-				<input type="text" class="form-control" name="headerMargin[]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _translate('Top margin'); ?>" title="<?php echo _jsTranslate('Please enter the header margin'); ?>">
+				<input type="text" class="form-control" name="headerMargin[]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _jsTranslate('Top margin'); ?>" title="<?php echo _jsTranslate('Please enter the header margin'); ?>">
 			</td>
 			<td style="vertical-align:middle;text-align: center;">
 				<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="addTestTypeFileRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;

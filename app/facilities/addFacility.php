@@ -884,7 +884,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 						if (data != "") {
 							details = data.split("###");
 							$("#districtId").html(details[1]);
-							$("#districtId").append('<option value="other"><?php echo _translate("Other"); ?></option>');
+							$("#districtId").append('<option value="other"><?php echo _jsTranslate("Other"); ?></option>');
 						}
 					});
 			}
@@ -1092,7 +1092,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 	function addNewRow() {
 		testCounter++;
 		let rowString = `<tr>
-			<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName${testCounter}" placeholder="<?php echo _translate("Name"); ?>" title="<?php echo _translate("Please enter the name", true); ?>"></td>
+			<td style="width:14%;"><input type="text" class="form-control" name="signName[]" id="signName${testCounter}" placeholder="<?php echo _jsTranslate("Name"); ?>" title="<?php echo _translate("Please enter the name", true); ?>"></td>
 			<td style="width:14%;"><input type="text" class="form-control" name="designation[]" id="designation${testCounter}" placeholder="<?php echo _translate("Designation", true); ?>" title="<?php echo _translate("Please enter the Designation", true); ?>"></td>
 			<td style="width:14%;"><input type="file" name="signature[]" id="signature${testCounter}" placeholder="Signature" title="<?php echo _translate("Please enter the Signature", true); ?>"></td>
 			<td style="width:14%;">
@@ -1172,7 +1172,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                 <input type="file" class="form-control" name="reportTemplate[]" id="reportTemplate${testTypeFileCounter}" accept=".pdf" title="<?php echo _translate('Please upload PDF file', true); ?>">
             </td>
 			<td>
-				<input type="text" class="form-control" name="headerMargin[]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _translate('Top margin'); ?>" title="<?php echo _jsTranslate('Please enter the header margin'); ?>">
+				<input type="text" class="form-control" name="headerMargin[]" id="headerMargin${testTypeFileCounter}" placeholder="<?php echo _jsTranslate('Top margin'); ?>" title="<?php echo _jsTranslate('Please enter the header margin'); ?>">
 			</td>
             <td style="vertical-align:middle;text-align: center;">
                 <a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="addTestTypeFileRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;

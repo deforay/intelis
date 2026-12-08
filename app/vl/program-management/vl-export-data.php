@@ -565,17 +565,17 @@ if ($formId == COUNTRY\CAMEROON) {
 			}
 		});
 		$("#state").select2({
-			placeholder: "<?php echo _translate("Select Province"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
 		});
 		$("#district").select2({
-			placeholder: "<?php echo _translate("Select District"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select District"); ?>"
 		});
 		$("#status").select2({
-			placeholder: "<?php echo _translate("Select Status"); ?>",
+			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"

@@ -360,7 +360,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 	var oTable = null;
 	$(document).ready(function () {
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"

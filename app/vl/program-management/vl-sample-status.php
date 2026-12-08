@@ -216,7 +216,7 @@ $batResult = $db->rawQuery($batQuery);
 		});
 
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 
 		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate').daterangepicker({
@@ -325,7 +325,7 @@ $batResult = $db->rawQuery($batQuery);
 				// Only re-enable button if table is also done loading
 				if (!isTableLoading) {
 					$searchBtn.prop('disabled', false)
-						.val('<?= _translate("Search"); ?>');
+						.val('<?= _jsTranslate("Search"); ?>');
 				}
 				currentRequest = null;
 			});
@@ -360,7 +360,7 @@ $batResult = $db->rawQuery($batQuery);
 
 		// Re-enable the search button
 		$('#searchBtn').prop('disabled', false)
-			.val('<?= _translate("Search"); ?>');
+			.val('<?= _jsTranslate("Search"); ?>');
 	}
 
 	function reloadTATData() {
@@ -455,7 +455,7 @@ $batResult = $db->rawQuery($batQuery);
 						// Re-enable button if chart is also done
 						if (!currentRequest) {
 							$('#searchBtn').prop('disabled', false)
-								.val('<?= _translate("Search"); ?>');
+								.val('<?= _jsTranslate("Search"); ?>');
 						}
 					},
 					"error": function(xhr, error, thrown) {
@@ -475,7 +475,7 @@ $batResult = $db->rawQuery($batQuery);
 						// Re-enable button
 						if (!currentRequest) {
 							$('#searchBtn').prop('disabled', false)
-								.val('<?= _translate("Search"); ?>');
+								.val('<?= _jsTranslate("Search"); ?>');
 						}
 					}
 				});

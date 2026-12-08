@@ -322,16 +322,16 @@ $sResult = $db->rawQuery($sQuery);
             plugins: ["restore_on_backspace", "remove_button", "clear_button"],
         });
         $("#state").select2({
-            placeholder: "<?php echo _translate("Select Province"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Province"); ?>"
         });
         $("#district").select2({
-            placeholder: "<?php echo _translate("Select District"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select District"); ?>"
         });
         $("#vlLab").select2({
-            placeholder: "<?php echo _translate("Select Labs"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Labs"); ?>"
         });
         $("#facilityName").select2({
-            placeholder: "<?php echo _translate("Select Facilities"); ?>"
+            placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
         });
         <?php
         if (isset($_GET['barcode']) && $_GET['barcode'] == 'true') {
@@ -609,7 +609,7 @@ $sResult = $db->rawQuery($sQuery);
                 function(data) {
                     $.unblockUI();
                     if (data > 0) {
-                        alert("<?php echo _translate("Retest has been submitted"); ?>.");
+                        alert("<?php echo _jsTranslate("Retest has been submitted"); ?>.");
                         oTable.fnDraw();
                         // Clear selectedTests and selectedTestsId arrays
                         selectedTests = [];

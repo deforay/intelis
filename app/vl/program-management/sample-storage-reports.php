@@ -320,7 +320,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 	$(document).ready(function () {
 
 		$(".freezerSelect").select2({
-			placeholder: "<?php echo _translate("Select Freezer"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Freezer"); ?>"
 		});
 
 		$("#vlLab, #testingLab").select2({

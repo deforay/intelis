@@ -274,7 +274,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 	var oTable = null;
 	$(document).ready(function () {
 		$("#facilityName").select2({
-			placeholder: "<?php echo _translate("Select Facilities"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
 		$("#vlLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"

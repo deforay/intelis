@@ -128,8 +128,8 @@ require_once APPLICATION_PATH . '/header.php';
 		var artCode = $(obj).data('art-code');
 		var targetLabel = obj.options[obj.selectedIndex].text;
 		var msg = (obj.value === '') ?
-			"<?php echo _translate("Remove the reporting mapping for"); ?> \"" + artCode + "\"?" :
-			"<?php echo _translate("Group"); ?> \"" + artCode + "\" <?php echo _translate("with"); ?> \"" + targetLabel + "\" <?php echo _translate("when reporting"); ?>?";
+			"<?php echo _jsTranslate("Remove the reporting mapping for"); ?> \"" + artCode + "\"?" :
+			"<?php echo _jsTranslate("Group"); ?> \"" + artCode + "\" <?php echo _jsTranslate("with"); ?> \"" + targetLabel + "\" <?php echo _jsTranslate("when reporting"); ?>?";
 
 		if (!confirm(msg)) {
 			oTable.fnDraw();
@@ -143,20 +143,20 @@ require_once APPLICATION_PATH . '/header.php';
 			function(data) {
 				if (data !== "") {
 					oTable.fnDraw();
-					alert("<?php echo _translate("Updated successfully"); ?>.");
+					alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 				} else {
-					alert("<?php echo _translate("Unable to update the mapping. Please try again."); ?>");
+					alert("<?php echo _jsTranslate("Unable to update the mapping. Please try again."); ?>");
 					oTable.fnDraw();
 				}
 			}).fail(function() {
-			alert("<?php echo _translate("Unable to update the mapping. Please try again."); ?>");
+			alert("<?php echo _jsTranslate("Unable to update the mapping. Please try again."); ?>");
 			oTable.fnDraw();
 		});
 	}
 
 	function updateStatus(obj, optVal) {
 		if (obj.value != '') {
-			conf = confirm("<?php echo _translate("Are you sure you want to change the status?"); ?>");
+			conf = confirm("<?php echo _jsTranslate("Are you sure you want to change the status?"); ?>");
 			if (conf) {
 				$.post("/vl/reference/update-vl-art-code-status.php", {
 						status: obj.value,
@@ -165,7 +165,7 @@ require_once APPLICATION_PATH . '/header.php';
 					function(data) {
 						if (data != "") {
 							oTable.fnDraw();
-							alert("<?php echo _translate("Updated successfully"); ?>.");
+							alert("<?php echo _jsTranslate("Updated successfully"); ?>.");
 						}
 					});
 			} else {

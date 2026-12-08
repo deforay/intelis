@@ -150,7 +150,7 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
             function(data) {
                 if (data == "" || data == null || data == undefined) {
                     $.unblockUI();
-                    alert("<?= _translate("Unable to generate download"); ?>");
+                    alert("<?= _jsTranslate("Unable to generate download"); ?>");
                 } else {
                     $.unblockUI();
                     window.open('/download.php?f=' + data, '_blank');

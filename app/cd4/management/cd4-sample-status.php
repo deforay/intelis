@@ -148,7 +148,7 @@ $batResult = $db->rawQuery($batQuery);
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
 		$("#batchCode").select2({
-			placeholder: "<?php echo _translate("Select Batch Code"); ?>"
+			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate').daterangepicker({
 				locale: {
