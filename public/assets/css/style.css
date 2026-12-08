@@ -1054,45 +1054,52 @@ div.dataTables_processing>div:last-child {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 24px;
+    gap: 8px 32px;
 }
 
 .list-chips-label {
-    font-size: 14px;
+    font-size: 13px;
     color: #555;
+    margin-right: -20px;
 }
 
+/* Each group is a segmented control: a grey track, the chosen option raised. */
 .list-chip-group {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 8px;
-}
-
-/* A thin divider keeps the access chips apart from the status chips. */
-.list-chip-group + .list-chip-group {
-    padding-left: 24px;
-    border-left: 1px solid #d5dae0;
+    gap: 2px;
+    padding: 3px;
+    background: #eef1f4;
+    border-radius: 17px;
 }
 
 .list-chip {
-    font-size: 14px;
-    min-height: 36px;
-    padding: 0 16px;
-    border: 1px solid #ccc;
-    border-radius: 18px;
-    background: #fff;
-    color: #333;
+    font-size: 13px;
+    line-height: 1;
+    min-height: 28px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #555;
     cursor: pointer;
+    transition: background-color .15s, color .15s, box-shadow .15s;
 }
 
 .list-chip:hover {
-    border-color: #3c8dbc;
+    color: #1d5073;
+}
+
+.list-chip:focus-visible {
+    outline: 2px solid #3c8dbc;
+    outline-offset: 1px;
 }
 
 .list-chip[aria-pressed="true"] {
-    background: #3c8dbc;
-    border-color: #3c8dbc;
-    color: #fff;
+    background: #fff;
+    color: #1d5073;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .14);
 }
 
 .list-chips-hint {
