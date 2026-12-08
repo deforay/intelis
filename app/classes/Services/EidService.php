@@ -357,7 +357,7 @@ final class EidService extends AbstractTestService
 
         $labId = $sheetLabId;
         if ($existingId !== null) {
-            ContainerRegistry::get(SampleAccessService::class)->assertCanChange('eid', $existingId);
+            ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('eid', $existingId);
             // A blank lab column leaves the sample's lab as it is.
             if (((int) $postedLabId) <= 0) {
                 $postedLabId = $existing['lab_id'];

@@ -26,7 +26,7 @@ try {
 	// facilities and, in cloud-LIS, the user's lab, as when the page opened it.
 	// Read as a number, as the check reads it: anything else matches no sample.
 	$sampleId = is_scalar($_POST['covid19SampleId'] ?? null) ? (int) $_POST['covid19SampleId'] : 0;
-	ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', $sampleId);
+	ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('covid19', $sampleId);
 	// Acting as a LIS, the testing lab is this install's own lab, as in the other result saves.
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
 

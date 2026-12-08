@@ -11,6 +11,10 @@ namespace App\Services;
  * been given yet (lab_id is set only once a lab takes the sample on). When the code
  * still points at more than one sample, none of them is chosen: writing the result to
  * one of them by guess, or to all of them, is worse than asking the user.
+ *
+ * A locked sample is found but not chosen, unless the user holds the test type's
+ * "Edit Locked Samples" privilege: an import must not replace a result the edit
+ * pages would refuse to change.
  */
 final class ImportedSampleMatcher
 {
@@ -18,6 +22,7 @@ final class ImportedSampleMatcher
     public const NONE = 'none';
     public const AMBIGUOUS = 'ambiguous';
     public const OTHER_LAB = 'other-lab';
+    public const LOCKED = 'locked';
 
     // Stored in temp_sample_import.sample_details and shown on the review screen.
     public const DETAILS_NEW = 'New Sample';
@@ -25,6 +30,7 @@ final class ImportedSampleMatcher
     public const DETAILS_HAS_RESULT = 'Result already exists';
     public const DETAILS_OTHER_LAB = 'Sample belongs to another lab';
     public const DETAILS_AMBIGUOUS = 'Sample ID matches more than one sample';
+    public const DETAILS_LOCKED = 'Sample is locked';
 
     public function __construct(private readonly DatabaseService $db)
     {
@@ -70,6 +76,10 @@ final class ImportedSampleMatcher
             return ['status' => self::AMBIGUOUS, 'id' => null, 'row' => null];
         }
 
+        if (!SampleAccessService::mayEditIfLocked($testType, $candidates[0])) {
+            return ['status' => self::LOCKED, 'id' => null, 'row' => $candidates[0]];
+        }
+
         return ['status' => self::MATCHED, 'id' => (int) $candidates[0][$primaryKey], 'row' => $candidates[0]];
     }
 
@@ -99,6 +109,7 @@ final class ImportedSampleMatcher
             self::MATCHED => self::hasResult($match['row']) ? self::DETAILS_HAS_RESULT : self::DETAILS_EXISTING,
             self::OTHER_LAB => self::DETAILS_OTHER_LAB,
             self::AMBIGUOUS => self::DETAILS_AMBIGUOUS,
+            self::LOCKED => self::DETAILS_LOCKED,
             default => self::DETAILS_NEW,
         };
     }

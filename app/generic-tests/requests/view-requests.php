@@ -550,7 +550,7 @@ $sampleStatusData = $general->getSampleStatus();
 					format: "html"
 				},
 					function (data) {
-						if (data != "") {
+						if (data && data.status === 'ok') {
 							$("#checkedTests").val('');
 							selectedTests = [];
 							selectedTestsId = [];
@@ -558,7 +558,10 @@ $sampleStatusData = $general->getSampleStatus();
 							$("#status").val('');
 							$("#status").prop('disabled', true);
 							oTable.fnDraw();
-							alert("<?php echo _jsTranslate("Updated successfully."); ?>");
+							alert(data.message);
+						} else {
+							$.unblockUI();
+							alert((data && data.message) || "<?= _jsTranslate('The change could not be saved.'); ?>");
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();

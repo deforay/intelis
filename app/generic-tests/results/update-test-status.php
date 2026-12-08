@@ -10,6 +10,8 @@ use App\Services\CommonService;
 use App\Services\BulkResultStatusService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
+use App\Utilities\LoggerUtility;
+use App\Utilities\SampleStatusUtility;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -31,16 +33,31 @@ try {
     $id = explode(",", (string) $_POST['id']);
 
     // The ids are posted. The user must be allowed to change each sample: the
-    // user's facilities and, in cloud-LIS, the user's lab. All are checked
-    // before any is changed.
-    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('generic-tests', $id);
+    // user's facilities and, in cloud-LIS, the user's lab. A locked sample also
+    // needs "Edit Locked Samples". All are checked before any is changed.
+    ContainerRegistry::get(SampleAccessService::class)->assertCanEditAll('generic-tests', $id);
     $counter = count($id);
+    $skippedSampleCodes = [];
+    $statusUpdated = 0;
+
     for ($i = 0; $i < $counter; $i++) {
         $db->where('sample_id', $id[$i]);
-        $currentRow = $db->getOne($tableName, ['result_approved_by', 'tested_by', 'result_reviewed_by']);
+        $currentRow = $db->getOne($tableName, ['result_approved_by', 'tested_by', 'result_reviewed_by', 'sample_code', 'remote_sample_code', 'result']);
 
         $status = [];
-        if (!empty($_POST['status'])) {
+        // A status that says the test is finished cannot go onto a sample
+        // with no result: the printing, dispatch and reporting queries all
+        // read Accepted as "there is a result here". The rest of the selection
+        // still goes through, and the reply names the samples left out.
+        $cannotAccept = SampleStatusUtility::assertsAResult($_POST['status'] ?? null)
+            && !SampleStatusUtility::rowHasResult('generic-tests', $currentRow ?? []);
+        if ($cannotAccept) {
+            $skippedSampleCodes[] = ($currentRow['sample_code'] ?? '')
+                ?: ($currentRow['remote_sample_code'] ?? '')
+                ?: $id[$i];
+        }
+
+        if (!empty($_POST['status']) && !$cannotAccept) {
             $status = [
                 'result_status' => $_POST['status'],
                 'result_approved_datetime' => DateUtility::getCurrentDateTime(),
@@ -58,10 +75,10 @@ try {
 
             $db->where('sample_id', $id[$i]);
             $db->update($tableName, $status);
+            $statusUpdated++;
         }
-        $result = $id[$i];
 
-        $userData = $bulkResultStatusService->getBulkUserData($currentRow, $_POST);
+        $userData = $bulkResultStatusService->getBulkUserData($currentRow ?? [], $_POST);
         if ($userData !== []) {
             $userData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
             $userData['data_sync'] = 0;
@@ -73,15 +90,27 @@ try {
 
         //Add event log
         $eventType = 'update-sample-status';
-        $action = $_SESSION['userName'] . ' updated VL samples status';
+        $action = $_SESSION['userName'] . ' updated Custom Tests samples status';
         $resource = 'generic-results';
         $general->activityLog($eventType, $action, $resource);
     }
-} catch (Exception $exc) {
+
+    $bulkCompleted = true;
+} catch (Throwable $e) {
     // A refusal, such as a sample of another lab, is answered as one, not as a failure.
-    if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
-        throw $exc;
+    if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
+        throw $e;
     }
-    error_log($exc->getMessage());
+    LoggerUtility::logError($e->getMessage(), [
+        'file' => $e->getFile(),
+        'line' => $e->getLine(),
+        'last_db_error' => $db->getLastError(),
+        'trace' => $e->getTraceAsString(),
+    ]);
 }
-echo _escapeRequestValue($result);
+header('Content-Type: application/json');
+echo json_encode(
+    empty($bulkCompleted)
+        ? $bulkResultStatusService->failureResponse()
+        : $bulkResultStatusService->buildResponse($statusUpdated, $skippedSampleCodes)
+);

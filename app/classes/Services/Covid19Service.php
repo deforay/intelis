@@ -541,7 +541,7 @@ final class Covid19Service extends AbstractTestService
 
         $labId = $sheetLabId;
         if ($existingId !== null) {
-            ContainerRegistry::get(SampleAccessService::class)->assertCanChange('covid19', $existingId);
+            ContainerRegistry::get(SampleAccessService::class)->assertCanEdit('covid19', $existingId);
             // A blank lab column leaves the sample's lab as it is.
             if (((int) $postedLabId) <= 0) {
                 $postedLabId = $existing['lab_id'];

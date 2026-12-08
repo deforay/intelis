@@ -34,7 +34,7 @@ try {
     // The ids are posted. The user must be allowed to change each sample: the
     // user's facilities and, in cloud-LIS, the user's lab. All are checked
     // before any is changed.
-    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('covid19', $id);
+    ContainerRegistry::get(SampleAccessService::class)->assertCanEditAll('covid19', $id);
     $counter = count($id);
 
     $skippedSampleCodes = [];

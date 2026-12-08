@@ -176,24 +176,76 @@ final class SampleAccessService
      */
     public function assertCanEdit(string $testType, int $sampleId): void
     {
-        $this->assertCanChange($testType, $sampleId);
-        if ($sampleId <= 0) {
+        $this->assertCanEditAll($testType, [$sampleId]);
+    }
+
+    /**
+     * Stops when the user may not edit any one of these samples: the rule of
+     * assertCanChangeAll(), and a locked sample also needs the test type's
+     * "Edit Locked Samples" privilege. For bulk actions that change a sample's
+     * status or result. Every id is checked before any sample is changed, and
+     * the refusal names the locked samples so the user can leave them out.
+     *
+     * @param array<mixed> $sampleIds
+     * @throws SystemException 403
+     */
+    public function assertCanEditAll(string $testType, array $sampleIds): void
+    {
+        $this->assertCanChangeAll($testType, $sampleIds);
+        if (self::mayEditLocked($testType)) {
             return;
+        }
+        $ids = [];
+        foreach ($sampleIds as $sampleId) {
+            $id = is_scalar($sampleId) ? (int) $sampleId : 0;
+            if ($id > 0) {
+                $ids[$id] = $id;
+            }
         }
         $table = TestsService::getTestTableName($testType);
         $primaryKey = TestsService::getPrimaryColumn($testType);
-        $sample = $this->db->rawQueryOne("SELECT locked FROM $table WHERE $primaryKey = ?", [$sampleId]);
-        if (!empty($sample) && !self::mayEditIfLocked($testType, $sample)) {
+        $locked = [];
+        foreach (array_chunk(array_values($ids), 500) as $chunk) {
+            $placeholders = implode(',', array_fill(0, count($chunk), '?'));
+            $rows = $this->db->rawQuery(
+                "SELECT $primaryKey, sample_code, remote_sample_code FROM $table
+                    WHERE $primaryKey IN ($placeholders) AND locked = 'yes'",
+                $chunk
+            ) ?: [];
+            foreach ($rows as $row) {
+                $locked[] = ($row['sample_code'] ?? '') ?: (($row['remote_sample_code'] ?? '') ?: $row[$primaryKey]);
+            }
+        }
+        if ($locked === []) {
+            return;
+        }
+        if (count($ids) === 1) {
             throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
         }
+        $listed = implode(', ', array_slice($locked, 0, 15));
+        if (count($locked) > 15) {
+            $listed .= ' ' . sprintf(_translate('and %s more'), count($locked) - 15);
+        }
+        throw new SystemException(
+            sprintf(_translate('Nothing was changed. These samples are locked: %s'), $listed),
+            403
+        );
     }
 
-    /** @param array<string, mixed> $sample */
-    private static function mayEditIfLocked(string $testType, array $sample): bool
+    /**
+     * Whether the user may change this sample's result, given its lock. A
+     * sample that is not locked passes.
+     *
+     * @param array<string, mixed> $sample the sample's row, with its locked column
+     */
+    public static function mayEditIfLocked(string $testType, array $sample): bool
     {
-        if (($sample['locked'] ?? '') !== 'yes') {
-            return true;
-        }
+        return ($sample['locked'] ?? '') !== 'yes' || self::mayEditLocked($testType);
+    }
+
+    /** Whether the user holds the test type's "Edit Locked Samples" privilege. */
+    private static function mayEditLocked(string $testType): bool
+    {
         $privilege = self::EDIT_LOCKED[$testType] ?? null;
         return $privilege !== null && _isAllowed($privilege);
     }
