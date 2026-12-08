@@ -55,7 +55,8 @@ final class AdminListingSortTest extends TestCase
 
         $db->rawQuery("INSERT INTO r_sample_status (status_id, status_name) VALUES (7, 'Accepted')");
         $db->rawQuery(
-            "INSERT INTO form_vl (vlsm_instance_id, unique_id, sample_code, result, result_status, sample_tested_datetime)
+            "INSERT INTO form_vl
+                (vlsm_instance_id, unique_id, sample_code, result, result_status, sample_tested_datetime)
              VALUES ('test', '" . bin2hex(random_bytes(8)) . "', 'VLSORT01', '40', 7, NOW())"
         );
     }
