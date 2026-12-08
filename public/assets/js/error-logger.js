@@ -9,20 +9,29 @@
     var endpoint = '/system/log-client-error.php';
     var recentErrors = [];
     var maxRecentErrors = 10;
+    // The server refuses more than 10 a minute; stop before sending, so a page
+    // stuck in an error loop does not send a request for every error.
+    var maxPerMinute = 10;
+    var sentTimes = [];
+
+    function errorKeyOf(errorData) {
+        return errorData.message + '|' + errorData.source + '|' + errorData.line;
+    }
+
+    /** Was this error among the last ones sent? (deduplication) */
+    function wasRecentlySent(errorKey) {
+        return recentErrors.indexOf(errorKey) !== -1;
+    }
 
     /**
-     * Check if this error was recently reported (deduplication)
+     * Remember an error only once it is sent: an error dropped by the
+     * per-minute limit must still be reported when it happens again later.
      */
-    function isDuplicateError(message, source, line) {
-        var errorKey = message + '|' + source + '|' + line;
-        if (recentErrors.indexOf(errorKey) !== -1) {
-            return true;
-        }
+    function rememberSent(errorKey) {
         recentErrors.push(errorKey);
         if (recentErrors.length > maxRecentErrors) {
             recentErrors.shift();
         }
-        return false;
     }
 
     /**
@@ -55,22 +64,84 @@
         return { source: '', line: 0, column: 0 };
     }
 
-    /**
-     * Send error data to the server.
-     * Internal function — use reportError() for the public API.
-     */
-    function sendError(errorData) {
-        if (isDuplicateError(errorData.message, errorData.source, errorData.line)) {
-            return;
-        }
+    // The lengths log-client-error.php keeps. Cutting here as well keeps every
+    // report far below the 64 KB that sendBeacon and keepalive fetch accept.
+    var fieldLimits = { message: 1000, source: 500, stack: 5000, url: 500, userAgent: 500, type: 50 };
 
+    function trimFields(errorData) {
+        var trimmed = {};
+        for (var key in errorData) {
+            if (Object.prototype.hasOwnProperty.call(errorData, key)) {
+                var value = errorData[key];
+                trimmed[key] = (typeof value === 'string' && fieldLimits[key]) ? value.slice(0, fieldLimits[key]) : value;
+            }
+        }
+        return trimmed;
+    }
+
+    function sendByXhr(body) {
         try {
             var xhr = new XMLHttpRequest();
             xhr.open('POST', endpoint, true);
             xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.send(JSON.stringify(errorData));
+            xhr.send(body);
         } catch (e) {
             // Fail silently - don't cause more errors
+        }
+    }
+
+    function overMinuteLimit() {
+        var now = Date.now();
+        sentTimes = sentTimes.filter(function (t) { return now - t < 60000; });
+        if (sentTimes.length >= maxPerMinute) {
+            return true;
+        }
+        sentTimes.push(now);
+        return false;
+    }
+
+    /**
+     * Send error data to the server.
+     * Internal function — use reportError() for the public API.
+     *
+     * sendBeacon first: unlike a plain XHR, it still arrives when the error
+     * happens just before the user leaves the page. Older browsers refuse a
+     * JSON beacon, so it falls back to fetch with keepalive, then to XHR.
+     */
+    function sendError(errorData) {
+        var errorKey = errorKeyOf(errorData);
+        if (wasRecentlySent(errorKey)) {
+            return;
+        }
+        if (overMinuteLimit()) {
+            return;
+        }
+        rememberSent(errorKey);
+
+        var body = JSON.stringify(trimFields(errorData));
+        try {
+            if (navigator.sendBeacon && navigator.sendBeacon(endpoint, new Blob([body], { type: 'application/json' }))) {
+                return;
+            }
+        } catch (e) {
+            // Fall through to the next way of sending.
+        }
+        if (!window.fetch) {
+            sendByXhr(body);
+            return;
+        }
+        try {
+            window.fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: body,
+                credentials: 'same-origin',
+                keepalive: true
+            }).catch(function () {
+                sendByXhr(body);
+            });
+        } catch (e) {
+            sendByXhr(body);
         }
     }
 
@@ -157,28 +228,52 @@
     }
 
     /**
-     * Global error handler for runtime errors
+     * Runtime errors, and scripts or stylesheets that fail to load.
+     *
+     * A failed load does not reach window.onerror; it is seen only by a
+     * listener in the capture phase. A missing script is often the real cause
+     * behind later errors such as "$ is not defined". Images are left out:
+     * a missing logo or photo does not break a page.
+     *
+     * addEventListener, not window.onerror, so another script that sets
+     * window.onerror cannot switch this off.
      */
-    window.onerror = function (message, source, lineno, colno, error) {
+    window.addEventListener('error', function (event) {
+        var target = event.target;
+        if (target && target !== window) {
+            var tag = (target.tagName || '').toLowerCase();
+            var file = target.src || target.href || '';
+            if ((tag === 'script' || tag === 'link') && file) {
+                sendError({
+                    message: 'Failed to load ' + tag + ': ' + file,
+                    source: file,
+                    line: 0,
+                    column: 0,
+                    stack: '',
+                    url: window.location.href,
+                    userAgent: navigator.userAgent,
+                    type: 'resource'
+                });
+            }
+            return;
+        }
+        var error = event.error;
         sendError({
-            message: message || 'Unknown error',
-            source: source || '',
-            line: lineno || 0,
-            column: colno || 0,
+            message: event.message || (error && error.message) || 'Unknown error',
+            source: event.filename || '',
+            line: event.lineno || 0,
+            column: event.colno || 0,
             stack: error && error.stack ? error.stack : '',
             url: window.location.href,
             userAgent: navigator.userAgent,
             type: 'error'
         });
-
-        // Return false to allow default browser error handling
-        return false;
-    };
+    }, true);
 
     /**
      * Handler for unhandled promise rejections
      */
-    window.onunhandledrejection = function (event) {
+    window.addEventListener('unhandledrejection', function (event) {
         var reason = event.reason || {};
         var message = reason.message || String(reason) || 'Unhandled promise rejection';
         var stack = reason.stack || '';
@@ -193,7 +288,7 @@
             userAgent: navigator.userAgent,
             type: 'unhandledrejection'
         });
-    };
+    });
 
     // Expose reportError globally for explicit error logging from application code
     window.reportError = reportError;

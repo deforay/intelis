@@ -106,6 +106,8 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<link rel="icon" type="image/png" sizes="16x16" href="<?= _asset('/assets/' . $iconType . '-icons/favicon-16x16.png') ?>">
 	<link rel="manifest" href="<?= _asset('/assets/' . $iconType . '-icons/site.webmanifest') ?>">
 
+	<!-- First, so it also sees a stylesheet or script below that fails to load. -->
+	<script type="text/javascript" src="<?= _asset('/assets/js/error-logger.js') ?>"></script>
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
 	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui-timepicker-addon.css') ?>" />
@@ -134,8 +136,6 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.fastconfirm.js') ?>"></script>
 	<script type="text/javascript"
 		src="<?= _asset('/assets/js/utils.js') ?>"></script>
-	<script type="text/javascript"
-		src="<?= _asset('/assets/js/error-logger.js') ?>"></script>
 	<script type="text/javascript">
 		// Prefix for anything a page keeps in localStorage that belongs to the
 		// signed-in user (dismissals, saved filters), so the next user on a shared
