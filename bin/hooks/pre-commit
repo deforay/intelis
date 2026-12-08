@@ -103,10 +103,12 @@ if command -v php >/dev/null 2>&1 && [ -f vendor/autoload.php ] && [ "${changed_
     trap 'rm -rf "$staged_tree"' EXIT
     # --ignore-skip-worktree-bits: a sparse checkout must still export every page.
     # Git before 2.37 lacks the option and already exports skip-worktree entries.
+    # -h exits 129 and newer git prints the option as --[no-]ignore-skip-worktree-bits,
+    # so read the help text whole and look for the name alone.
     skip_bits=""
-    if git checkout-index -h 2>&1 | grep -q -- '--ignore-skip-worktree-bits'; then
-        skip_bits="--ignore-skip-worktree-bits"
-    fi
+    case "$(git checkout-index -h 2>&1 || true)" in
+        *ignore-skip-worktree-bits*) skip_bits="--ignore-skip-worktree-bits" ;;
+    esac
     # shellcheck disable=SC2086
     if ! git ls-files -z -- app public/assets/js |
         xargs -0 git checkout-index $skip_bits --prefix="$staged_tree/" --; then
