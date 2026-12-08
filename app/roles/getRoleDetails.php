@@ -76,8 +76,10 @@ $output = [
 $canEdit = _isAllowed("/roles/editRole.php");
 foreach ($rResult as $aRow) {
     $row = [];
-    $row[] = $aRow['role_name']
-        . (empty($aRow['role_code']) ? '' : '<span class="list-subtext">' . $aRow['role_code'] . '</span>');
+    $row[] = _escapeRequestValue($aRow['role_name'])
+        . (empty($aRow['role_code'])
+            ? ''
+            : '<span class="list-subtext">' . _escapeRequestValue($aRow['role_code']) . '</span>');
     if ($showAccess) {
         $row[] = AccessTypeUtility::label($aRow['access_type'] ?? null);
     }

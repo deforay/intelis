@@ -178,7 +178,8 @@ $showAccess = $general->isSTSInstance();
         "sClass": "center"
       },
       <?php if ($showAccess): ?> {
-          "sClass": "center"
+          "sClass": "center",
+          "bSortable": false
         },
       <?php endif; ?>
       {
