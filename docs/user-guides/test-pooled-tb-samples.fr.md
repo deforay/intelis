@@ -115,6 +115,6 @@ L'outil d'interface envoie chaque résultat à InteLIS, qui l'applique à chaque
 
 - Chaque échantillon d'un pool négatif a **MTB not detected**.
 - Chaque échantillon d'un pool non négatif affiche **Cet échantillon faisait
-  partie du pool GeneXpert …, qui n'était pas négatif** sur sa page de
-  résultat.
+  partie du pool GeneXpert …, qui n'était pas négatif. Tester cet échantillon
+  seul.** sur sa page de résultat.
 - Chaque cartouche de la feuille de travail a un résultat.
