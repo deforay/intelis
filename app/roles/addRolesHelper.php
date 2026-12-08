@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\LoggerUtility;
+use App\Utilities\SingleLineText;
 use App\Services\DatabaseService;
 use App\Services\CommonService;
 use App\Utilities\RoleCodeRule;
@@ -19,6 +20,13 @@ _requirePrivilege('/roles/addRole.php');
 $general = ContainerRegistry::get(CommonService::class);
 if (!$general->isSTSInstance()) {
         $_POST['accessType'] = 'testing-lab';
+}
+
+// Pasted names can carry line breaks and characters nobody sees; see SingleLineText.
+foreach (['roleName', 'roleCode'] as $field) {
+        if (isset($_POST[$field])) {
+                $_POST[$field] = SingleLineText::clean((string) $_POST[$field]);
+        }
 }
 
 // The form caps the name too, but a request can skip the form.

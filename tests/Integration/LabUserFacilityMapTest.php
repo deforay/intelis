@@ -192,16 +192,21 @@ final class LabUserFacilityMapTest extends TestCase
     }
 
     /** Saves a user from the edit page, mapped to clinic 22, as an admin. */
-    private static function saveUser(string $userId, int $roleId, string $appAccess = 'no'): void
-    {
+    private static function saveUser(
+        string $userId,
+        int $roleId,
+        string $appAccess = 'no',
+        string $userName = 'Saved User',
+        ?string $loginId = null
+    ): void {
         if (!defined('UPLOAD_PATH')) {
             define('UPLOAD_PATH', VAR_PATH . DIRECTORY_SEPARATOR . 'uploads-' . getmypid());
         }
         self::signIn('admin');
         $request = LegacyAppHarness::withPost([
             'userId' => base64_encode($userId),
-            'userName' => 'Saved User',
-            'loginId' => substr($userId, 2),
+            'userName' => $userName,
+            'loginId' => $loginId ?? substr($userId, 2),
             'role' => (string) $roleId,
             'status' => 'active',
             'email' => '',
@@ -236,6 +241,22 @@ final class LabUserFacilityMapTest extends TestCase
             [$userId]
         );
         return array_map(static fn(array $row): int => (int) $row['facility_id'], $rows);
+    }
+
+    /**
+     * A name pasted with a tab, a line break and a zero-width space is saved
+     * on one line, as typed; so is a login ID pasted with a trailing tab.
+     */
+    #[RunInSeparateProcess]
+    public function testAPastedNameAndLoginIdAreSavedOnOneLine(): void
+    {
+        self::saveUser('u-lab', 3, 'no', "Saved\t \u{200B}User\r\nOne", "lab\t");
+
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT user_name, login_id FROM user_details WHERE user_id = 'u-lab'"
+        );
+        self::assertSame('Saved User One', $row['user_name'], (string) ($_SESSION['alertMsg'] ?? ''));
+        self::assertSame('lab', $row['login_id']);
     }
 
     #[RunInSeparateProcess]

@@ -31,7 +31,9 @@ final class RoleCodeRule
     /** Turns any text into code form: LAB-MANAGER. Can return ''. */
     public static function normalize(?string $text, bool $capped = true): string
     {
-        $text = html_entity_decode(trim((string) $text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // Invisible characters go first, so a zero-width space inside a word
+        // does not split it in two.
+        $text = SingleLineText::clean(html_entity_decode((string) $text, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
         // "Infirmière" -> "Infirmiere": split off the accents, then drop them.
         $decomposed = Normalizer::normalize($text, Normalizer::FORM_D);
         if ($decomposed !== false) {

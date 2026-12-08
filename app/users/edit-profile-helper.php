@@ -3,6 +3,7 @@
 use Psr\Http\Message\ServerRequestInterface;
 use GuzzleHttp\Client;
 use App\Services\UsersService;
+use App\Utilities\SingleLineText;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
@@ -41,6 +42,13 @@ if (empty($userId)) {
 
 // Compared after the save, so the activity log lists what changed.
 $activityBefore = $usersService->activitySnapshot((string) $userId);
+
+// Pasted names can carry line breaks and characters nobody sees; see SingleLineText.
+foreach (['userName', 'email'] as $field) {
+    if (isset($_POST[$field])) {
+        $_POST[$field] = SingleLineText::clean((string) $_POST[$field]);
+    }
+}
 
 try {
 

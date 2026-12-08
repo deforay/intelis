@@ -117,6 +117,13 @@ final class RoleNameLimitTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testAPastedRoleNameIsSavedOnOneLine(): void
+    {
+        $this->drive('/roles/addRolesHelper.php', ['roleCode' => ''] + $this->form("Lab\tData \u{200B}\r\nManager"));
+        self::assertSame('LAB-DATA-MAN', $this->savedCode('Lab Data Manager'));
+    }
+
+    #[RunInSeparateProcess]
     public function testEditingARoleToANameOverTheLimitKeepsTheOldName(): void
     {
         $this->drive('/roles/editRolesHelper.php', $this->form(str_repeat('a', 41)) + ['roleId' => base64_encode('3')]);

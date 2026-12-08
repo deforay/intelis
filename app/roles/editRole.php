@@ -170,7 +170,7 @@ if ($priInfo) {
 										<?php echo _translate("Role Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleName" name="roleName"
+										<input type="text" class="form-control isRequired" id="roleName" data-clean="single-line" name="roleName"
 											maxlength="<?= RoleNameRule::MAX_LENGTH; ?>"
 											placeholder="<?php echo _translate('Role Name'); ?>"
 											title="<?php echo _translate('Please enter a name for this role'); ?>"
@@ -189,7 +189,7 @@ if ($priInfo) {
 										<?php echo _translate("Role Code"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-8">
-										<input type="text" class="form-control isRequired" id="roleCode" name="roleCode"
+										<input type="text" class="form-control isRequired" id="roleCode" data-clean="single-line" name="roleCode"
 											placeholder="<?php echo _translate('Role Code'); ?>"
 											title="<?php echo _translate('Please enter role code'); ?>"
 											value="<?= _escapeRequestValue($roleInfo['role_code']); ?>"

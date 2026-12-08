@@ -2,6 +2,7 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\ApiService;
+use App\Utilities\SingleLineText;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
@@ -42,6 +43,13 @@ $sanitizedUserSignature = ($uploadedSignature instanceof UploadedFile && $upload
     : null;
 
 $signatureImage = null;
+
+// Pasted names can carry line breaks and characters nobody sees; see SingleLineText.
+foreach (['userName', 'loginId', 'email'] as $field) {
+    if (isset($_POST[$field])) {
+        $_POST[$field] = SingleLineText::clean((string) $_POST[$field]);
+    }
+}
 
 try {
     if (trim((string) $_POST['userName']) !== '' && trim((string) $_POST['loginId']) !== '' && ($_POST['role']) != '' && ($_POST['password']) != '') {
