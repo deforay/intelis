@@ -411,7 +411,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 				if (captchaflag === true) {
 					if (challengeField === "") {
 						loginInProgress = false;
-						alert("<?= _translate("Please enter the text from the image to proceed.", true); ?>");
+						alert("<?= _translate("Please enter the code shown in the image.", true); ?>");
 						$("#challengeResponse").focus();
 						return;
 					}
@@ -433,6 +433,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 						})
 						.fail(function () {
 							loginInProgress = false;
+							alert("<?= _translate("Could not check the code. Please try again.", true); ?>");
 						});
 				} else {
 					$.blockUI();
@@ -466,11 +467,12 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 			} ?>
 
 			checkLoginAttempts();
-				// Check as soon as the user finishes typing the login id, so the captcha
-				// shows up BEFORE they press Login.
-				$("#username").on('blur change', function () {
-					checkLoginAttempts();
-				});
+			// Check as soon as the user finishes typing the login id, so the captcha
+			// shows up BEFORE they press Login. Only "change": leaving the field after
+			// typing also fires "blur", which would send a second check.
+			$("#username").on('change', function () {
+				checkLoginAttempts();
+			});
 			if (hasInitialAlert) {
 				triggerShake();
 			}
