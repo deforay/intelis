@@ -1,0 +1,34 @@
+{
+    "/generic-tests/results/add-generic-referral.php": {
+        "parent": "/generic-tests/results/generic-referral-list.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    },
+    "/generic-tests/results/edit-generic-referral.php": {
+        "parent": "/generic-tests/results/generic-referral-list.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    },
+    "/generic-tests/results/email-results.php": {
+        "parent": null,
+        "why": "Approving and emailing results are jobs of their own, not part of entering them."
+    },
+    "/generic-tests/results/generic-result-approval.php": {
+        "parent": null,
+        "why": "Approving and emailing results are jobs of their own, not part of entering them."
+    },
+    "/tb/results/add-tb-referral.php": {
+        "parent": "/tb/results/tb-referral-list.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    },
+    "/tb/results/edit-tb-referral.php": {
+        "parent": "/tb/results/tb-referral-list.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    },
+    "/vl/reference/add-vl-results.php": {
+        "parent": "/vl/reference/vl-results.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    },
+    "/vl/reference/edit-vl-results.php": {
+        "parent": "/vl/reference/vl-results.php",
+        "why": "Adding and editing need the list page, which the name rules do not find."
+    }
+}

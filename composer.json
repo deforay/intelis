@@ -95,6 +95,10 @@
         ],
         "test": "@php vendor/bin/paratest",
         "check-di": "@php bin/build/check-di.php",
+        "dev-ui": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php bin/dev/dev-ui/serve.php"
+        ],
         "check-vendor": "@php bin/build/check-vendor.php",
         "setup-tests": "@php bin/build/setup-tests.php",
         "check-counts": "@php bin/build/check-count-invariants.php",

@@ -5,7 +5,7 @@
 // control layer to grant module privileges via parent / sibling URLs.
 
 use App\Services\DatabaseService;
-use App\Utilities\PrivilegeTree;
+use App\Utilities\PrivilegeParents;
 use App\Registries\ContainerRegistry;
 
 require __DIR__ . '/../lib/help.php';
@@ -343,49 +343,29 @@ foreach ($privilegesToUpdate as $privilegeName => $sharedPrivileges) {
 
 // PARENTS: the privilege each privilege needs first (Edit needs the list page).
 // A role saved with a privilege also gets its parents. Every parent is set by the
-// rules in PrivilegeTree::parentsByName(), then by the exceptions below.
-//
-// Exceptions: child privilege_name => parent privilege_name, or null for none.
-$parentExceptions = [
-    '/vl/reference/add-vl-results.php' => '/vl/reference/vl-results.php',
-    '/vl/reference/edit-vl-results.php' => '/vl/reference/vl-results.php',
-    '/generic-tests/results/add-generic-referral.php' => '/generic-tests/results/generic-referral-list.php',
-    '/generic-tests/results/edit-generic-referral.php' => '/generic-tests/results/generic-referral-list.php',
-    '/tb/results/add-tb-referral.php' => '/tb/results/tb-referral-list.php',
-    '/tb/results/edit-tb-referral.php' => '/tb/results/tb-referral-list.php',
-    // Approving and emailing results are jobs of their own, not part of entering them.
-    '/generic-tests/results/generic-result-approval.php' => null,
-    '/generic-tests/results/email-results.php' => null,
-];
-
+// rules in PrivilegeTree::parentsByName(), then by the exceptions in
+// sys/privileges/parents.json (edit it with composer dev-ui).
 $hasParentColumn = !empty($db->rawQuery("SHOW COLUMNS FROM `privileges` LIKE 'parent_privilege'"));
 if ($hasParentColumn) {
-    $byResource = [];
-    $nameOf = [];
+    try {
+        $parentExceptions = PrivilegeParents::load(PrivilegeParents::defaultFile());
+    } catch (InvalidArgumentException $e) {
+        // A broken file must not stop an upgrade: the rules alone still give every parent.
+        fwrite(STDERR, "Privilege parents: " . $e->getMessage() . " Using the name rules only." . PHP_EOL);
+        $parentExceptions = [];
+    }
     $rows = $db->rawQuery("SELECT privilege_id, resource_id, privilege_name, display_name FROM `privileges`
                            ORDER BY display_order IS NULL, display_order, privilege_id") ?: [];
-    foreach ($rows as $row) {
-        $byResource[$row['resource_id']][] = $row;
-        $nameOf[(int) $row['privilege_id']] = $row['privilege_name'];
+    foreach (PrivilegeParents::problems($rows, $parentExceptions) as $problem) {
+        fwrite(STDERR, "Privilege parents: $problem" . PHP_EOL);
     }
-
-    $parentNames = [];
-    foreach ($byResource as $rows) {
-        foreach (PrivilegeTree::parentsByName($rows) as $id => $parentId) {
-            $parentNames[$id] = $parentId === null ? null : $nameOf[$parentId];
-        }
-    }
-    foreach ($parentExceptions as $child => $parent) {
-        foreach (array_keys($nameOf, $child, true) as $id) {
-            $parentNames[$id] = $parent;
-        }
-    }
+    $nameOf = array_column($rows, 'privilege_name', 'privilege_id');
 
     $db->beginTransaction();
     $db->rawQuery("UPDATE `privileges` SET `parent_privilege` = NULL");
-    foreach ($parentNames as $id => $parent) {
-        if ($parent !== null) {
-            $db->rawQuery("UPDATE `privileges` SET `parent_privilege` = ? WHERE privilege_id = ?", [$parent, $id]);
+    foreach (PrivilegeParents::resolve($rows, $parentExceptions) as $id => $parentId) {
+        if ($parentId !== null) {
+            $db->rawQuery("UPDATE `privileges` SET `parent_privilege` = ? WHERE privilege_id = ?", [$nameOf[$parentId], $id]);
         }
     }
     $db->commitTransaction();

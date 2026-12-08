@@ -1,0 +1,3 @@
+# Kept out of the source tarball that setup.sh and upgrade.sh download from GitHub:
+# developer tools never reach a lab server.
+/bin/dev export-ignore
