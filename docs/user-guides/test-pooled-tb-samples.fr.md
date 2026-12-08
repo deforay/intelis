@@ -20,10 +20,12 @@ Sinon, chaque échantillon est testé à nouveau sur sa propre cartouche.
   et non rejetés
 - La permission de gérer les lots
 - **Enregistrer un pool GeneXpert négatif sur chacun de ses échantillons**
-  réglé sur **Oui** sur le STS. Ce paramètre se trouve dans **ADMIN →
-  Paramètres → Configuration générale**, panneau **Réglages TB**. S'il est sur
-  **Non**, un pool négatif ne donne aucun résultat et il faut saisir **MTB not
-  detected** à la main sur chaque échantillon.
+  réglé sur **Oui** sur le STS, dans le panneau **Réglages TB** de **ADMIN →
+  Paramètres → Configuration générale**. L'administrateur du STS le règle, et
+  seulement si le programme national accepte les tests en pool pour la
+  validation des résultats. Tant qu'il est sur **Non**, un pool négatif ne
+  donne aucun résultat et il faut saisir **MTB not detected** à la main sur
+  chaque échantillon.
 
 Suivre les directives nationales sur les échantillons qui peuvent être groupés
 et sur la préparation d'une cartouche groupée.
@@ -43,7 +45,8 @@ et sur la préparation d'une cartouche groupée.
 9. Dans la liste **Gérer le lot**, sélectionner **PDF du lot** pour le lot.
 10. Imprimer la feuille de travail.
 
-Une fois la feuille imprimée, les pools ne peuvent plus changer. Le lot ne peut
+Une fois la feuille imprimée, ou dès qu'un pool a un résultat, les pools ne
+peuvent plus changer. Le lot ne peut
 plus non plus être renommé ni supprimé. Mettre tout autre échantillon dans un
 nouveau lot.
 
@@ -62,6 +65,9 @@ La feuille de travail a une ligne par cartouche. Pour chaque ligne :
 3. À la demande de l'ID d'échantillon sur le GeneXpert, scanner le code-barres
    de la ligne.
 
+Une ligne **Contrôle** n'a pas de code-barres. Passer le contrôle comme le
+décrit la procédure opératoire du GeneXpert.
+
 En cas de saisie au clavier, recopier chaque caractère, y compris **POOL-**.
 
 ## Agir selon le résultat
@@ -75,8 +81,9 @@ L'outil d'interface envoie chaque résultat à InteLIS, qui l'applique à chaque
     commentaire **Pool POOL-… NOT DETECTED, pooled with** suivi des codes des
     autres échantillons.
 
-    [Vérifier et approuver](approve-results.md) chaque résultat comme pour tout
-    autre échantillon.
+    1. Ouvrir chaque échantillon dans **Saisir le résultat manuellement**.
+    2. Compléter le résultat comme pour tout autre échantillon.
+    3. [Vérifier et approuver](approve-results.md) le résultat.
 
 === "Pool positif, trace, invalide ou en erreur"
 
@@ -95,8 +102,13 @@ L'outil d'interface envoie chaque résultat à InteLIS, qui l'applique à chaque
 ??? failure "Si aucun échantillon du pool n'a de résultat"
 
     Vérifier l'ID d'échantillon dans le rapport de test du GeneXpert. S'il ne
-    correspond pas au code du pool, le résultat n'a pas pu être rattaché. S'il
-    correspond, un échantillon du pool est rejeté ou a déjà un résultat final.
+    correspond pas au code du pool, le résultat n'a pas pu être rattaché.
+
+    Si le code du pool est correct et que le pool était négatif, vérifier le
+    paramètre dans [Avant de commencer](#avant-de-commencer). Saisir **MTB not
+    detected** à la main sur chaque échantillon.
+
+    Sinon, un échantillon du pool est rejeté ou a déjà un résultat final.
     Tester chaque échantillon du pool seul.
 
 ## Vérifier que la série est terminée
