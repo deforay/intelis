@@ -2619,7 +2619,6 @@ return [
     ],
     '/generic-tests/requests/export-generic-tests-requests.php' => [
         '/generic-tests/requests/view-requests.php',
-        '/generic-tests/results/generic-failed-results.php',
     ],
     '/generic-tests/requests/generateSampleCode.php' => [
         '/generic-tests/requests/add-request.php',
@@ -2673,6 +2672,9 @@ return [
     ],
     '/generic-tests/results/email-results.php' => [
         '/generic-tests/results/email-results-confirm.php',
+    ],
+    '/generic-tests/results/export-generic-failed-results.php' => [
+        '/generic-tests/results/generic-failed-results.php',
     ],
     '/generic-tests/results/failed-results-retest.php' => [
         '/generic-tests/results/generic-failed-results.php',
