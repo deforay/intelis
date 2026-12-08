@@ -75,7 +75,7 @@ final class WebLoginTypedPasswordTest extends TestCase
         }
     }
 
-    private static function addUser(string $hashOf): void
+    private static function addUser(string $hashOf, int $forcePasswordReset = 0): void
     {
         LegacyAppHarness::db()->insert('user_details', [
             'user_id' => 'u-1',
@@ -84,7 +84,7 @@ final class WebLoginTypedPasswordTest extends TestCase
             'password' => password_hash($hashOf, PASSWORD_BCRYPT),
             'role_id' => 2,
             'status' => 'active',
-            'force_password_reset' => 0,
+            'force_password_reset' => $forcePasswordReset,
         ]);
     }
 
@@ -138,6 +138,18 @@ final class WebLoginTypedPasswordTest extends TestCase
         $this->signIn(self::TYPED);
 
         self::assertSame(['successful'], self::history(), (string) ($_SESSION['alertMsg'] ?? ''));
+    }
+
+    /** The page notices say why: an alert() on top of them is the old behaviour. */
+    #[RunInSeparateProcess]
+    public function testAUserWhoMustChangeTheirPasswordGoesToEditProfileWithNoAlert(): void
+    {
+        self::addUser(self::TYPED, forcePasswordReset: 1);
+
+        $url = $this->signIn(self::TYPED);
+
+        self::assertSame('/users/edit-profile.php', $url, (string) ($_SESSION['alertMsg'] ?? ''));
+        self::assertArrayNotHasKey('alertMsg', $_SESSION);
     }
 
     #[RunInSeparateProcess]

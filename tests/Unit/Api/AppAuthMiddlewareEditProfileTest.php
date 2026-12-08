@@ -95,6 +95,7 @@ final class AppAuthMiddlewareEditProfileTest extends TestCase
         self::signedIn(['forcePasswordReset' => 1]);
 
         $this->assertTrue(self::post('/users/edit-profile-helper.php')['reached']);
+        $this->assertArrayNotHasKey('alertMsg', $_SESSION);
     }
 
     public function testAUserWhoMustChangeTheirPasswordIsSentBackFromOtherPages(): void
@@ -105,5 +106,7 @@ final class AppAuthMiddlewareEditProfileTest extends TestCase
 
         $this->assertFalse($result['reached']);
         $this->assertSame('/users/edit-profile.php', $result['location']);
+        // The page notices say why: no alert() on every page load.
+        $this->assertArrayNotHasKey('alertMsg', $_SESSION);
     }
 }
