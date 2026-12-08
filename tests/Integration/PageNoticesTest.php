@@ -145,7 +145,8 @@ final class PageNoticesTest extends TestCase
     {
         $html = self::notices(['roleId' => 2, 'labId' => 5, 'forcePasswordReset' => 1]);
         self::assertStringContainsString(self::PASSWORD, $html);
-        self::assertArrayNotHasKey('alertMsg', $_SESSION);
+        // No alert() as well: AppAuthMiddlewareEditProfileTest and
+        // WebLoginTypedPasswordTest check that, where alertMsg used to be set.
     }
 
     /** The administrator can add users, so is told to. */
