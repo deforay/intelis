@@ -31,7 +31,7 @@ $editUrl = "/specimen-referral-manifest/edit-manifest.php?t=" . urlencode($modul
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
 if ($testingLab <= 0) {
-    $_SESSION['alertMsg'] = _translate("Please select the Testing lab", true);
+    $_SESSION['alertMsg'] = _translate("Please select the Testing lab");
     MiscUtility::redirect($editUrl);
 }
 

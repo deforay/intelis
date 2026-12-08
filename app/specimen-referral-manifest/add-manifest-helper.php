@@ -31,7 +31,7 @@ $addUrl = "/specimen-referral-manifest/add-manifest.php?t=" . urlencode($module)
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
 if ($testingLab <= 0 || !array_key_exists($testingLab, $facilitiesService->getTestingLabs($module) ?: [])) {
-    $_SESSION['alertMsg'] = _translate("Please select the Testing lab", true);
+    $_SESSION['alertMsg'] = _translate("Please select the Testing lab");
     MiscUtility::redirect($addUrl);
 }
 

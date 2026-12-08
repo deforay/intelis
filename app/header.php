@@ -260,7 +260,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 					<li>
 						<?php if ($trainingMode) { ?>
 							<marquee class="trainingMarquee" behavior="scroll" scrollamount="5">
-								<?= $arr['training_mode_text']; ?>
+								<?= htmlspecialchars((string) ($arr['training_mode_text'] ?? ''), ENT_QUOTES, 'UTF-8'); ?>
 							</marquee>
 						<?php } ?>
 					</li>

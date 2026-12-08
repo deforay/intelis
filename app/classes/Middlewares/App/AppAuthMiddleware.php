@@ -83,7 +83,7 @@ class AppAuthMiddleware implements MiddlewareInterface
         }
 
         if (!empty($_SESSION['forcePasswordReset']) && (int) $_SESSION['forcePasswordReset'] === 1) {
-            $_SESSION['alertMsg'] = _translate("Please change your password to proceed.", true);
+            $_SESSION['alertMsg'] = _translate("Please change your password to proceed.");
             if (!self::allowedDuringPasswordReset($path)) {
                 return $this->redirect('/users/edit-profile.php');
             }

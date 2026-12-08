@@ -641,7 +641,7 @@ $testName = TestsService::getTestTypes();
         <?php
         if (isset($_SESSION['alertMsg']) && trim((string) $_SESSION['alertMsg']) !== "") {
           ?>
-          alert("<?php echo $_SESSION['alertMsg']; ?>");
+          alert(<?= json_encode((string) $_SESSION['alertMsg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
           <?php
           $_SESSION['alertMsg'] = '';
           unset($_SESSION['alertMsg']);

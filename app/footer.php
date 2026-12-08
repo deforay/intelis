@@ -131,7 +131,7 @@ $syncHistoryDisplay = (empty($syncLatestTime)) ? "display:none;" : "display:inli
 		$alertMsg = $_SESSION['alertMsg'] ?? '';
 		if ($alertMsg !== '') {
 		?>
-			alert("<?= $alertMsg; ?>");
+			alert(<?= json_encode((string) $alertMsg, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>);
 		<?php
 			unset($_SESSION['alertMsg']);
 		}
