@@ -79,7 +79,7 @@ try {
             // A refusal is not recorded as a failure. It never checks the password, and
             // counted, anyone could lock a login id out by posting it without a code.
             if (!CaptchaUtility::matches($captchaCode, $_POST['captcha'] ?? null)) {
-                throw new SystemException(_translate("You have exhausted the maximum number of login attempts. Please retry login after some time."));
+                throw new SystemException(_translate("Please enter the code shown in the image."));
             }
         }
 
