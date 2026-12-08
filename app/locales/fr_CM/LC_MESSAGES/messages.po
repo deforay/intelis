@@ -38246,3 +38246,12 @@ msgstr "%d points nécessitent votre attention"
 
 msgid "Samples and results will sync when the connection comes back."
 msgstr "Les échantillons et les résultats seront synchronisés au retour de la connexion."
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Waiting for you"
+msgstr "En attente de votre part"
+
+msgid "Nothing waiting for you."
+msgstr "Rien ne vous attend."

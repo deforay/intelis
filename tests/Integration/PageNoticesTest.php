@@ -33,6 +33,7 @@ final class PageNoticesTest extends TestCase
     private const NO_LAB = 'No testing lab is assigned to you';
     private const PASSWORD = 'Change your password to continue';
     private const NO_USERS = 'No users have been added yet';
+    private const DASHBOARD = '/dashboard/index.php?from=login';
 
     protected function setUp(): void
     {
@@ -58,8 +59,9 @@ final class PageNoticesTest extends TestCase
     }
 
     /** @param array<string, mixed> $session */
-    private static function notices(array $session): string
+    private static function notices(array $session, string $page = '/vl/requests/vl-requests.php'): string
     {
+        $_SERVER['REQUEST_URI'] = $page;
         LegacyAppHarness::withSession($session + [
             'userId' => 'u1', 'accessType' => 'testing-lab',
             'instance' => ['type' => 'remoteuser'], 'instanceId' => 'test',
@@ -71,6 +73,22 @@ final class PageNoticesTest extends TestCase
             $html = (string) ob_get_clean();
         }
         return $html;
+    }
+
+    /**
+     * The notices the page was given, id => whether the tray shows it on every
+     * page (true) or only on the dashboard (false). The bell lists them all.
+     *
+     * @return array<string, bool>
+     */
+    private static function sent(string $html): array
+    {
+        self::assertSame(1, preg_match('/var notices = (\[.*?\]);\n/s', $html, $m), 'No notices list in the output.');
+        $sent = [];
+        foreach ((array) json_decode($m[1], true) as $notice) {
+            $sent[(string) $notice['id']] = (bool) $notice['everywhere'];
+        }
+        return $sent;
     }
 
     private static function addNonAdminUser(): void
@@ -134,7 +152,10 @@ final class PageNoticesTest extends TestCase
     #[RunInSeparateProcess]
     public function testTheAdministratorIsToldToAddUsers(): void
     {
-        self::assertStringContainsString(self::NO_USERS, self::notices(['roleId' => 1, 'labId' => null]));
+        self::assertStringContainsString(
+            self::NO_USERS,
+            self::notices(['roleId' => 1, 'labId' => null], self::DASHBOARD)
+        );
     }
 
     /** Someone who cannot add users is not told to. */
@@ -143,7 +164,7 @@ final class PageNoticesTest extends TestCase
     {
         self::assertStringNotContainsString(
             self::NO_USERS,
-            self::notices(['roleId' => 2, 'labId' => 5, 'privileges' => []])
+            self::notices(['roleId' => 2, 'labId' => 5, 'privileges' => []], self::DASHBOARD)
         );
     }
 
@@ -151,7 +172,34 @@ final class PageNoticesTest extends TestCase
     public function testNoSetupNoticeOnceThereAreUsers(): void
     {
         self::addNonAdminUser();
-        self::assertStringNotContainsString(self::NO_USERS, self::notices(['roleId' => 1, 'labId' => null]));
+        self::assertStringNotContainsString(
+            self::NO_USERS,
+            self::notices(['roleId' => 1, 'labId' => null], self::DASHBOARD)
+        );
+    }
+
+    /** Setup notices are for the dashboard tray; the bell carries them everywhere. */
+    #[RunInSeparateProcess]
+    public function testSetupNoticesAreForTheDashboard(): void
+    {
+        self::assertSame(['setup-users' => false], self::sent(self::notices(['roleId' => 1, 'labId' => null])));
+    }
+
+    /** No lab explains the page in front of you, so the tray shows it on every page. */
+    #[RunInSeparateProcess]
+    public function testTheNoLabNoticeIsForEveryPage(): void
+    {
+        self::assertSame(['no-lab' => true], self::sent(self::notices(['roleId' => 2, 'labId' => null])));
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheTrayKnowsWhenItIsOnTheDashboard(): void
+    {
+        self::assertStringContainsString(
+            'var onDashboard = true;',
+            self::notices(['roleId' => 2, 'labId' => 5], self::DASHBOARD)
+        );
+        self::assertStringContainsString('var onDashboard = false;', self::notices(['roleId' => 2, 'labId' => 5]));
     }
 
     /** The admin types this text, and it reaches every page. */
