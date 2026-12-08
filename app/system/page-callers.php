@@ -1617,6 +1617,7 @@ return [
         '/generic-tests/results/update-generic-test-result.php',
         '/hepatitis/results/hepatitis-manual-results.php',
         '/import-result/import-file.php',
+        '/includes/_page-notices.php',
         '/login/login.php',
         '/login/loginProcess.php',
         '/roles/addRole.php',

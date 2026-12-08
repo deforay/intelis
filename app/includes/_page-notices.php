@@ -11,6 +11,15 @@
 // A page script can add one later with IntelisNotices.add({...}), and take it
 // away with IntelisNotices.remove(id). main.js.php does that for the STS check.
 //
+// Where: a notice that explains the page in front of you (no lab, a password
+// to change, training mode) is "everywhere" and shows on every page. The rest
+// (setup, upgrade, scheduler, STS reachability) show in the tray on the
+// dashboard only, so they do not follow an admin round every page.
+//
+// The bell in the navbar (header.php) lists every notice on every page, and
+// rings while an important one (blocker or warning) is unread. Opening it
+// marks them read.
+//
 // Levels: blocker (the user cannot work until it is fixed), warning, info.
 // Blockers cannot be dismissed. A dismissed notice stays hidden for that user
 // until its text changes.
@@ -26,13 +35,15 @@ if (empty($_SESSION['userId'])) {
 /** @var CommonService $noticeGeneral */
 $noticeGeneral = ContainerRegistry::get(CommonService::class);
 $isAdmin = (int) ($_SESSION['roleId'] ?? 0) === 1;
+$onDashboard = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) === '/dashboard/index.php';
 
-/** @var list<array{id: string, level: string, title: string, text: string, link: ?array{url: string, label: string}, dismissible: bool}> $pageNotices */
+/** @var list<array{id: string, everywhere: bool, level: string, title: string, text: string, link: ?array{url: string, label: string}, dismissible: bool}> $pageNotices */
 $pageNotices = [];
 
 if ((int) ($_SESSION['forcePasswordReset'] ?? 0) === 1) {
 	$pageNotices[] = [
 		'id' => 'password-reset',
+		'everywhere' => true,
 		'level' => 'blocker',
 		'title' => _translate('Change your password to continue'),
 		'text' => _translate('Set a new password below. Other pages open once it is saved.'),
@@ -46,6 +57,7 @@ if ($noticeGeneral->hasNoAssignedLab()) {
 	// only give a user their own lab, which they do not have.
 	$pageNotices[] = [
 		'id' => 'no-lab',
+		'everywhere' => true,
 		'level' => 'blocker',
 		'title' => _translate('No testing lab is assigned to you'),
 		'text' => _translate("You can't see or save samples until an administrator assigns you to a lab."),
@@ -61,6 +73,7 @@ if ($isAdmin) {
 	if (!empty($schemaMismatch)) {
 		$pageNotices[] = [
 			'id' => 'schema-version',
+			'everywhere' => false,
 			'level' => 'warning',
 			'title' => $schemaMismatch['pending']
 				? _translate('The database is not fully upgraded')
@@ -83,6 +96,7 @@ if ($isAdmin) {
 	if ($schedulerStale !== null) {
 		$pageNotices[] = [
 			'id' => 'scheduler',
+			'everywhere' => false,
 			'level' => 'warning',
 			'title' => $schedulerStale === -1
 				? _translate('Scheduled tasks have never run on this server')
@@ -98,6 +112,7 @@ if ($isAdmin) {
 if ((int) $noticeGeneral->getNonAdminUsersCount() === 0 && _isAllowed('/users/addUser.php')) {
 	$pageNotices[] = [
 		'id' => 'setup-users',
+		'everywhere' => false,
 		'level' => 'warning',
 		'title' => _translate('No users have been added yet'),
 		'text' => _translate('Add at least one non-admin user before you start using the system.'),
@@ -112,6 +127,7 @@ if (
 ) {
 	$pageNotices[] = [
 		'id' => 'setup-instruments',
+		'everywhere' => false,
 		'level' => 'warning',
 		'title' => _translate('No instruments have been added yet'),
 		'text' => _translate('Add at least one instrument before you start using the LIS.'),
@@ -124,6 +140,7 @@ if (trim((string) ($noticeGeneral->getGlobalConfig('training_mode') ?? '')) === 
 	$trainingText = trim((string) ($noticeGeneral->getGlobalConfig('training_mode_text') ?? ''));
 	$pageNotices[] = [
 		'id' => 'training-mode',
+		'everywhere' => true,
 		'level' => 'info',
 		'title' => _translate('Training mode'),
 		'text' => $trainingText !== '' ? $trainingText : _translate('Data entered here is for training only.'),
@@ -136,7 +153,6 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 ?>
 <style>
 	.page-notices {
-		margin: 0 0 12px;
 		padding: 12px 16px;
 		border: 1px solid;
 		border-left-width: 4px;
@@ -145,9 +161,16 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 		line-height: 1.45;
 	}
 
-	/* Pages with no .content-header: clear the fixed navbar ourselves. */
-	.content-wrapper>.page-notices {
+	/* The tray goes above .content-header, not inside it: the header's
+	   breadcrumb is absolutely placed at its top right and would sit on top of
+	   the tray. So the tray clears the fixed navbar, and the header that
+	   follows it gives up the margin that used to. */
+	.page-notices {
 		margin: 65px 15px 0;
+	}
+
+	.page-notices+.content-header {
+		margin-top: 0;
 	}
 
 	.page-notices.level-blocker {
@@ -245,6 +268,123 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 	.page-notices .notice-dismiss:hover {
 		opacity: 1;
 	}
+
+	/* The bell in the navbar (header.php). */
+	#noticesMenu .notices-count {
+		display: none;
+	}
+
+	#noticesMenu.has-unread .notices-bell {
+		display: inline-block;
+		transform-origin: 50% 0;
+		animation: notices-ring 2.4s ease-in-out infinite;
+	}
+
+	@keyframes notices-ring {
+
+		0%,
+		60%,
+		100% {
+			transform: rotate(0);
+		}
+
+		10%,
+		30% {
+			transform: rotate(14deg);
+		}
+
+		20%,
+		40% {
+			transform: rotate(-14deg);
+		}
+
+		50% {
+			transform: rotate(6deg);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		#noticesMenu.has-unread .notices-bell {
+			animation: none;
+		}
+	}
+
+	#noticesMenu .notices-dropdown {
+		width: 380px;
+		max-width: calc(100vw - 32px);
+		padding: 0;
+	}
+
+	#noticesMenu .notices-dropdown-header {
+		padding: 10px 14px;
+		border-bottom: 1px solid #eee;
+		color: #666;
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.5px;
+		text-transform: uppercase;
+	}
+
+	#noticesMenu .notices-dropdown-list {
+		max-height: 60vh;
+		overflow-y: auto;
+	}
+
+	#noticesMenu .notices-dropdown-list ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	#noticesMenu .notices-dropdown-list li {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+		padding: 10px 14px;
+		color: #333;
+		font-size: 13px;
+		line-height: 1.4;
+		white-space: normal;
+	}
+
+	#noticesMenu .notices-dropdown-list li+li {
+		border-top: 1px solid #f2f2f2;
+	}
+
+	#noticesMenu .notices-dropdown-list .notice-body {
+		flex: 1;
+	}
+
+	#noticesMenu .notices-dropdown-list .notice-body strong {
+		display: block;
+	}
+
+	#noticesMenu .notices-dropdown-list .level-blocker>.notice-icon {
+		color: #c9302c;
+	}
+
+	#noticesMenu .notices-dropdown-list .level-warning>.notice-icon {
+		color: #d68a00;
+	}
+
+	#noticesMenu .notices-dropdown-list .level-info>.notice-icon {
+		color: #3c8dbc;
+	}
+
+	#noticesMenu .notices-dropdown-list .notice-link {
+		align-self: center;
+		padding: 0;
+		background: none;
+		color: #3c8dbc;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	#noticesMenu .notices-empty {
+		margin: 0;
+		padding: 16px 14px;
+		color: #777;
+	}
 </style>
 <script type="text/javascript">
 	window.IntelisNotices = (function() {
@@ -265,13 +405,19 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 		var notices = <?= json_encode($pageNotices, $noticeJsonFlags); ?>;
 		var heading = <?= json_encode(_translate('%d things need your attention'), $noticeJsonFlags); ?>;
 		var dismissLabel = <?= json_encode(_translate('Dismiss'), $noticeJsonFlags); ?>;
+		var nothingWaiting = <?= json_encode(_translate('Nothing waiting for you.'), $noticeJsonFlags); ?>;
+		var onDashboard = <?= $onDashboard ? 'true' : 'false'; ?>;
 		var ready = false;
 
-		function storageKey(notice) {
-			return (window.IntelisUserKey || 'anonymous') + '.notice.' + notice.id;
+		function levelOf(notice) {
+			return LEVELS[notice.level] ? notice.level : 'info';
 		}
 
-		// Dismissed until the words change.
+		function key(notice, what) {
+			return (window.IntelisUserKey || 'anonymous') + '.' + what + '.' + notice.id;
+		}
+
+		// Dismissed or read until the words change.
 		function fingerprint(notice) {
 			var s = notice.title + '|' + notice.text,
 				h = 0;
@@ -281,29 +427,34 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			return String(h);
 		}
 
-		function isDismissed(notice) {
-			if (!notice.dismissible) {
-				return false;
-			}
+		function stored(notice, what) {
 			try {
-				return localStorage.getItem(storageKey(notice)) === fingerprint(notice);
+				return localStorage.getItem(key(notice, what)) === fingerprint(notice);
 			} catch (e) {
 				return false;
 			}
 		}
 
-		function dismiss(notice) {
+		function store(notice, what) {
 			try {
-				localStorage.setItem(storageKey(notice), fingerprint(notice));
+				localStorage.setItem(key(notice, what), fingerprint(notice));
 			} catch (e) {
-				// Private mode: hidden for this page only.
+				// Private mode: remembered for this page only.
 			}
+		}
+
+		function bySeverity(a, b) {
+			return LEVELS[levelOf(a)].rank - LEVELS[levelOf(b)].rank;
+		}
+
+		function dismiss(notice) {
+			store(notice, 'notice');
 			notice.hidden = true;
 			render();
 		}
 
-		function item(notice) {
-			var level = LEVELS[notice.level] ? notice.level : 'info';
+		function item(notice, withActions) {
+			var level = levelOf(notice);
 			var $li = $('<li></li>').addClass('level-' + level);
 			$('<em class="fa-solid notice-icon" aria-hidden="true"></em>').addClass(LEVELS[level].icon).appendTo($li);
 			$('<div class="notice-body"></div>')
@@ -316,7 +467,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 					.text(notice.link.label + ' →')
 					.appendTo($li);
 			}
-			if (notice.dismissible) {
+			if (withActions && notice.dismissible) {
 				$('<button type="button" class="notice-dismiss">&times;</button>')
 					.attr({
 						'aria-label': dismissLabel,
@@ -330,44 +481,85 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			return $li;
 		}
 
-		function render() {
-			if (!ready) {
-				return;
-			}
+		// The tray: notices about this page, under the navbar.
+		function renderTray() {
 			$('.page-notices').remove();
 			var shown = notices.filter(function(n) {
-				return !n.hidden && !isDismissed(n);
-			}).sort(function(a, b) {
-				return (LEVELS[a.level] || LEVELS.info).rank - (LEVELS[b.level] || LEVELS.info).rank;
-			});
+				return (n.everywhere || onDashboard) && !n.hidden && !(n.dismissible && stored(n, 'notice'));
+			}).sort(bySeverity);
 			if (shown.length === 0) {
 				return;
 			}
-			var top = LEVELS[shown[0].level] ? shown[0].level : 'info';
-			var $box = $('<div class="page-notices" role="alert"></div>').addClass('level-' + top);
+			var $box = $('<div class="page-notices" role="alert"></div>').addClass('level-' + levelOf(shown[0]));
 			if (shown.length > 1) {
 				$('<div class="notices-heading"></div>').text(heading.replace('%d', shown.length)).appendTo($box);
 			}
 			var $list = $('<ul></ul>').appendTo($box);
 			shown.forEach(function(n) {
-				$list.append(item(n));
+				$list.append(item(n, true));
 			});
 
-			// .content-header is what clears the fixed navbar, so go inside it.
+			// Just above .content-header, which then drops its navbar margin (see
+			// the CSS). Inside it, the breadcrumb would sit on top of the tray.
 			var $header = $('.content-wrapper .content-header').first();
 			if ($header.length) {
-				$header.prepend($box);
+				$header.before($box);
 			} else {
 				$('.content-wrapper').first().prepend($box);
 			}
 		}
 
+		// The bell: every notice, on every page. Rings while an important one
+		// is unread; opening it marks them all read.
+		function renderBell() {
+			var $menu = $('#noticesMenu');
+			if (!$menu.length) {
+				return;
+			}
+			var all = notices.slice().sort(bySeverity);
+			var unread = all.filter(function(n) {
+				return levelOf(n) !== 'info' && !stored(n, 'notice-read');
+			});
+			var $list = $menu.find('.notices-dropdown-list').empty();
+			if (all.length === 0) {
+				$('<p class="notices-empty"></p>').text(nothingWaiting).appendTo($list);
+			} else {
+				var $ul = $('<ul></ul>').appendTo($list);
+				all.forEach(function(n) {
+					$ul.append(item(n, false));
+				});
+			}
+			$menu.find('.notices-count')
+				.text(all.length ? String(all.length) : '')
+				.toggle(all.length > 0)
+				.toggleClass('label-danger', levelOf(all[0] || {}) === 'blocker')
+				.toggleClass('label-warning', levelOf(all[0] || {}) === 'warning')
+				.toggleClass('label-info', levelOf(all[0] || {}) === 'info');
+			$menu.toggleClass('has-unread', unread.length > 0).show();
+		}
+
+		function render() {
+			if (!ready) {
+				return;
+			}
+			renderTray();
+			renderBell();
+		}
+
 		$(function() {
 			ready = true;
+			$('#noticesMenu').on('shown.bs.dropdown', function() {
+				notices.forEach(function(n) {
+					store(n, 'notice-read');
+				});
+				$(this).removeClass('has-unread');
+			});
 			render();
 		});
 
 		return {
+			// everywhere: false keeps a notice out of the tray except on the
+			// dashboard. The bell lists it on every page either way.
 			add: function(notice) {
 				notices = notices.filter(function(n) {
 					return n.id !== notice.id;
@@ -376,7 +568,8 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 					level: 'info',
 					text: '',
 					link: null,
-					dismissible: true
+					dismissible: true,
+					everywhere: false
 				}, notice));
 				render();
 			},

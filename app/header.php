@@ -234,6 +234,17 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 							</ul>
 						</li>
 
+						<?php // Filled by includes/_page-notices.php: every notice for this user, on every page. ?>
+						<li class="dropdown notices-menu" id="noticesMenu" style="display:none;">
+							<a href="#" class="dropdown-toggle" data-toggle="dropdown" title="<?= _htmlTranslate('Notifications'); ?>" aria-label="<?= _htmlTranslate('Notifications'); ?>">
+								<i class="fa-regular fa-bell notices-bell"></i>
+								<span class="label notices-count"></span>
+							</a>
+							<ul class="dropdown-menu dropdown-menu-right notices-dropdown">
+								<li class="notices-dropdown-header"><?= _htmlTranslate('Waiting for you'); ?></li>
+								<li class="notices-dropdown-list"></li>
+							</ul>
+						</li>
 						<li class="dropdown user user-menu">
 							<?php
 							// The role under the name, to help when troubleshooting a user's view.
