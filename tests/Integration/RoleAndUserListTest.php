@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\HttpHandlers\LegacyRequestHandler;
+use App\Utilities\AccessTypeUtility;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -138,6 +139,28 @@ final class RoleAndUserListTest extends TestCase
     private static function firstCells(array $rows): array
     {
         return array_map(static fn(array $row): string => $row[0], $rows);
+    }
+
+    /**
+     * The Cloud LIS filter shows once a Testing Lab role other than Admin and
+     * API exists, inactive ones included. Admin and API alone ship on every
+     * install, so they do not count.
+     */
+    #[RunInSeparateProcess]
+    public function testTheCloudLisFilterNeedsACloudLisRoleBeyondAdminAndApi(): void
+    {
+        $db = LegacyAppHarness::db();
+        self::assertTrue(AccessTypeUtility::hasCloudLisRoles($db));
+
+        $db->rawQuery("UPDATE roles SET access_type = 'collection-site' WHERE role_id = 3");
+        self::assertTrue(AccessTypeUtility::hasCloudLisRoles($db), 'an inactive Cloud LIS role still counts');
+
+        $db->rawQuery("UPDATE roles SET access_type = 'collection-site' WHERE role_id = 2");
+        self::assertFalse(AccessTypeUtility::hasCloudLisRoles($db), 'Admin, API and STS roles only');
+
+        $markup = AccessTypeUtility::filterChipsMarkup('chips', false);
+        self::assertStringNotContainsString('data-group="access"', $markup);
+        self::assertStringContainsString('data-group="status"', $markup);
     }
 
     #[RunInSeparateProcess]

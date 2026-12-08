@@ -91,8 +91,28 @@ final class AccessTypeUtility
     }
 
     /**
+     * Whether any role gives Cloud LIS access to ordinary users: a Testing Lab
+     * role other than Admin and API User, active or not. Admin and API User
+     * ship as Testing Lab on every install, so they alone do not mean the
+     * Cloud LIS is in use. Until one does, the lists leave out the Cloud LIS
+     * filter, so an STS that does not use it is not asked about it.
+     */
+    public static function hasCloudLisRoles(\App\Services\DatabaseService $db): bool
+    {
+        $row = $db->rawQueryOne(
+            "SELECT 1 AS found FROM roles
+                WHERE access_type = ? AND role_id <> 1
+                AND UPPER(TRIM(IFNULL(role_code, ''))) <> 'API'
+                LIMIT 1",
+            [self::TESTING_LAB]
+        );
+        return !empty($row);
+    }
+
+    /**
      * The filter chips above the roles and users lists: All / Cloud LIS / STS
-     * (only when $withAccess, that is on an STS), then All / Active / Inactive.
+     * (only when $withAccess: on an STS that has Cloud LIS roles), then
+     * All / Active / Inactive.
      * Each group is one choice. All and Active start pressed. /assets/js/list-chips.js reads and toggles them.
      */
     public static function filterChipsMarkup(string $id, bool $withAccess): string

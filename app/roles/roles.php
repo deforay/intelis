@@ -20,6 +20,8 @@ $activeModules = SystemService::getActiveModules();
 
 // Only an STS has two kinds of role: Cloud LIS (testing lab) and STS (collection site).
 $showAccess = $general->isSTSInstance();
+// The Cloud LIS / STS filter only once there is a Cloud LIS role to filter on.
+$showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
 
 $mode = " AND (p.show_mode like 'always')";
 if ($general->isSTSInstance()) {
@@ -94,7 +96,7 @@ if ($activeModules !== []) {
           </div>
           <!-- /.box-header -->
           <div class="box-body">
-            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccess); ?>
+            <?= AccessTypeUtility::filterChipsMarkup('listChips', $showAccessFilter); ?>
             <p class="list-chips-hint" id="listChipsHint" style="display: none;"></p>
             <div style="height: 12px;"></div>
             <table aria-describedby="table" id="roleDataTable" class="table table-bordered table-striped"
