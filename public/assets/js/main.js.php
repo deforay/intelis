@@ -1557,7 +1557,9 @@ $remoteURL = $general->getRemoteURL();
         // go, as SingleLineText does on the server. It must happen here: the
         // request sanitizer deletes a non-breaking space, joining the words.
         (function initSingleLineFields() {
-            const SPACES = /[\s\u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\u0085]+/g;
+            // Listed, not \s: in JavaScript \s also matches the byte order mark
+            // (U+FEFF), which is invisible and must be removed, not spaced.
+            const SPACES = /[\t\n\v\f\r \u00A0\u1680\u2000-\u200A\u2028\u2029\u202F\u205F\u3000\u0085]+/g;
             let INVISIBLE;
             try { INVISIBLE = new RegExp('\\p{C}+', 'gu'); } catch (e) { INVISIBLE = /[\u0000-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]+/g; }
             const clean = function (value, trimEnds) {
