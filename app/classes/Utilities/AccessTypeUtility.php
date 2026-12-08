@@ -40,6 +40,18 @@ final class AccessTypeUtility
         };
     }
 
+    /**
+     * What Cloud LIS access gives a superadmin (role 1), whose testing lab is
+     * optional. Plain text: escape it where it is printed.
+     */
+    public static function superadminDescription(): string
+    {
+        return _translate(
+            'Full access. With a testing lab, the user works as that lab.'
+            . ' With no testing lab, the user works across all testing labs.'
+        );
+    }
+
     /** "Cloud LIS access" or "STS access", the heading for description(). */
     public static function accessName(?string $accessType): string
     {

@@ -60,6 +60,8 @@ if ($general->isSTSInstance()) {
      }
 }
 $initialAccessType = $userInfo['access_type'] ?? '';
+// A superadmin (role 1) may have no testing lab, and then works across all labs.
+$initialRoleIsSuperadmin = (int) ($userInfo['role_id'] ?? 0) === 1;
 $currentTestingLabId = $userInfo['testing_lab_id'] ?? '';
 
 $signatureImagePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature";
@@ -223,14 +225,15 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                              <div class="form-group">
                                                   <label for="testingLabId"
                                                        class="col-lg-4 control-label"><?= _translate("Testing Lab"); ?>
-                                                       <span class="mandatory">*</span></label>
+                                                       <span class="mandatory" id="testingLabMandatory" style="display: <?= $initialRoleIsSuperadmin ? 'none' : 'inline'; ?>;">*</span></label>
                                                   <div class="col-lg-7">
                                                        <select
-                                                            class="form-control<?php echo ($initialAccessType === 'testing-lab') ? ' isRequired' : ''; ?>"
+                                                            class="form-control<?php echo ($initialAccessType === 'testing-lab' && !$initialRoleIsSuperadmin) ? ' isRequired' : ''; ?>"
                                                             name="testingLabId" id="testingLabId"
                                                             title="<?= _translate("Select the testing lab this user operates as"); ?>">
                                                             <?= $general->generateSelectOptions($testingLabs, $currentTestingLabId, _translate("-- Select --")); ?>
                                                        </select>
+                                                       <p class="help-block" id="testingLabHint" style="display: <?= $initialRoleIsSuperadmin ? 'block' : 'none'; ?>;"><?= _translate("Leave empty to work across all testing labs."); ?></p>
                                                   </div>
                                              </div>
                                         </div>
@@ -644,7 +647,11 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                showFacilityMap();
                if (accessType === 'testing-lab') {
                     $('#testingLabRow').show();
-                    $('#testingLabId').addClass('isRequired');
+                    // A superadmin's testing lab is optional: with none, they work across all labs.
+                    var allLabsAllowed = selectedOption.val() == '1';
+                    $('#testingLabId').toggleClass('isRequired', !allLabsAllowed);
+                    $('#testingLabMandatory').toggle(!allLabsAllowed);
+                    $('#testingLabHint').toggle(allLabsAllowed);
                } else {
                     $('#testingLabRow').hide();
                     $('#testingLabId').removeClass('isRequired').val('').trigger('change');
@@ -672,9 +679,12 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                     $note.hide().empty();
                     return;
                }
+               var description = ($('#role').val() == '1' && accessType === 'testing-lab')
+                    ? <?= json_encode(AccessTypeUtility::superadminDescription(), JSON_HEX_TAG | JSON_HEX_AMP); ?>
+                    : roleAccessDescriptions[accessType];
                $note.empty()
                     .append($('<strong>').text(roleAccessNames[accessType] + ': '))
-                    .append(document.createTextNode(roleAccessDescriptions[accessType]));
+                    .append(document.createTextNode(description));
                if (savedAccessType && roleAccessNames[savedAccessType] && savedAccessType !== accessType) {
                     var moveText = <?= json_encode(_translate('Saving moves this user from %1$s to %2$s.'), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
                     $note.append($('<span class="text-warning" style="display: block; margin-top: 4px;">')
