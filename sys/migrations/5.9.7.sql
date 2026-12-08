@@ -8,3 +8,15 @@ DELETE FROM `system_config` WHERE `name` IN ('sup_email', 'sup_password');
 
 UPDATE `system_config` SET `value` = '5.9.7' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

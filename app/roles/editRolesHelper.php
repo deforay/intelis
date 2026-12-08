@@ -7,6 +7,7 @@ use App\Registries\AppRegistry;
 use App\Utilities\SingleLineText;
 use App\Registries\ContainerRegistry;
 use App\Services\DatabaseService;
+use App\Utilities\PrivilegeTree;
 use App\Utilities\RoleNameRule;
 use App\Services\CommonService;
 
@@ -70,6 +71,8 @@ try {
         $roleInfo = $db->rawQuery($roleQuery, [$roleId]);
 
         if (!empty($roleId) && $roleId > 0) {
+                // A privilege comes with the privileges it needs (Edit needs the list page).
+                $_POST['resource'] = PrivilegeTree::grantParents((array) $_POST['resource'], PrivilegeTree::storedParents($db));
                 // Server-side enforcement of the Access Type -> show_mode boundary
                 // (the JS filter in _privilege-matrix.php is UX only; never trust it).
                 // The superadmin role (id 1) is exempt -- it keeps every privilege.

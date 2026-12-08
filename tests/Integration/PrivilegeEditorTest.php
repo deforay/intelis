@@ -22,7 +22,8 @@ use Tests\Support\TestRun;
  * It posts what the save helpers read: resource[<privilege_id>] as a hidden
  * "deny" followed by an "allow" checkbox, so a ticked box wins and an unticked
  * one still posts "deny". These tests render the editor, submit it the way a
- * browser would, and check what editRolesHelper.php saves.
+ * browser would, and check what editRolesHelper.php saves. A privilege saves
+ * with the parent it needs (privileges.parent_privilege), ticked or not.
  *
  * "Compare with" lists the other roles and what each grants, never the role
  * being edited. Admin grants everything, whatever its stored list says.
@@ -52,6 +53,9 @@ final class PrivilegeEditorTest extends TestCase
                               (102, 'vl-requests', 'add', 'Add Request', 2, 'lis'),
                               (103, 'vl-requests', 'manifest', 'Add Manifest', 3, 'sts'),
                               (201, 'vl-results', 'enter', 'Enter Result', 1, 'lis')");
+        // sql/init.sql predates the 5.9.8 column.
+        $db->rawQuery("ALTER TABLE privileges ADD COLUMN parent_privilege VARCHAR(255) NULL DEFAULT NULL");
+        $db->rawQuery("UPDATE privileges SET parent_privilege = 'view' WHERE privilege_id IN (102, 103)");
         $db->rawQuery("INSERT INTO roles_privileges_map (role_id, privilege_id)
                        VALUES (2, 101), (2, 102), (2, 201), (5, 101)");
         LegacyAppHarness::withSession(['roleId' => 1, 'instance' => ['type' => 'vluser']]);
@@ -138,7 +142,8 @@ final class PrivilegeEditorTest extends TestCase
             'roleId' => base64_encode((string) self::ROLE),
             'roleName' => 'TB Monitoring', 'roleCode' => 'TB-MON',
             'status' => 'active', 'accessType' => 'testing-lab', 'landingPage' => '/dashboard/index.php',
-            // 101 unticked, 102 and 201 ticked; 103 is for collection sites only.
+            // 102 and 201 ticked; 103 is for collection sites only. 101 is
+            // unticked, but 102 needs it.
             'resource' => $this->submit($this->render(), [102, 103, 201]),
         ];
         $request = LegacyAppHarness::withPost($post, '/roles/editRolesHelper.php');
@@ -149,7 +154,19 @@ final class PrivilegeEditorTest extends TestCase
             "SELECT privilege_id FROM roles_privileges_map WHERE role_id = ? ORDER BY privilege_id",
             [self::ROLE]
         ), 'privilege_id'));
-        self::assertSame([102, 201], $saved);
+        self::assertSame([101, 102, 201], $saved);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAPrivilegeShowsUnderItsStoredParent(): void
+    {
+        $page = $this->render();
+        $add = $page->query('//li[@data-privilegeid="102"]')->item(0);
+        $view = $page->query('//li[@data-privilegeid="101"]')->item(0);
+        \assert($add instanceof DOMElement && $view instanceof DOMElement);
+        self::assertSame('101', $add->getAttribute('data-parent'));
+        self::assertStringContainsString('depth-1', $add->getAttribute('class'));
+        self::assertSame('0', $view->getAttribute('data-parent'));
     }
 
     #[RunInSeparateProcess]

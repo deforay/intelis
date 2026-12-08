@@ -5,6 +5,7 @@ use App\Utilities\SingleLineText;
 use App\Services\DatabaseService;
 use App\Services\CommonService;
 use App\Utilities\RoleCodeRule;
+use App\Utilities\PrivilegeTree;
 use App\Utilities\RoleNameRule;
 use App\Registries\ContainerRegistry;
 
@@ -52,6 +53,8 @@ try {
                 $lastId = $db->getInsertId();
                 if ($lastId != 0 && $lastId != '') {
                         if (isset($_POST['resource']) && $_POST['resource'] != '') {
+                                // A privilege comes with the privileges it needs (Edit needs the list page).
+                                $_POST['resource'] = PrivilegeTree::grantParents((array) $_POST['resource'], PrivilegeTree::storedParents($db));
                                 // Server-side enforcement of the Access Type -> show_mode boundary
                                 // (the JS filter in _privilege-matrix.php is UX only; never trust it).
                                 $accessType = $_POST['accessType'] ?? '';

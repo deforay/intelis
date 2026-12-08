@@ -67,6 +67,53 @@ final class PrivilegeTreeTest extends TestCase
         );
     }
 
+    public function testPluralsAndPlainNamesFindTheirParent(): void
+    {
+        self::assertSame([
+            '0 View Batches',
+            '1 Add Batch',
+            '1 Edit Batch (last)',
+            '0 Covid-19 QC Data',
+            '1 Add Covid-19 QC Data (last)',
+            '0 Manage Comorbidities (last)',
+            '1 Add Comorbidity (last)',
+        ], self::shape([
+            'View Batches', 'Add Batch', 'Edit Batch', 'Covid-19 QC Data', 'Add Covid-19 QC Data',
+            'Manage Comorbidities', 'Add Comorbidity',
+        ]));
+    }
+
+    public function testStoredParentsDecideTheTree(): void
+    {
+        $rows = self::rows(['Access', 'Add', 'Edit']);
+        // Edit under Add; Add's parent is in another resource, so Add shows at the top.
+        $order = PrivilegeTree::order($rows, [3 => 2, 2 => 99]);
+        self::assertSame(
+            ['0:Access', '0:Add', '1:Edit'],
+            array_map(fn($r) => $r['depth'] . ':' . $r['display_name'], $order)
+        );
+    }
+
+    public function testRowsInALoopStillShow(): void
+    {
+        $order = PrivilegeTree::order(self::rows(['A', 'B']), [1 => 2, 2 => 1]);
+        self::assertSame(['A', 'B'], array_column($order, 'display_name'));
+    }
+
+    public function testATickedPrivilegeBringsEveryParentUpTheChain(): void
+    {
+        $sent = PrivilegeTree::grantParents(
+            ['30' => 'allow', '20' => 'deny', '10' => 'deny', '40' => 'deny'],
+            [30 => 20, 20 => 10, 40 => 10]
+        );
+        self::assertSame(['30' => 'allow', '20' => 'allow', '10' => 'allow', '40' => 'deny'], $sent);
+    }
+
+    public function testGrantingParentsStopsAtALoop(): void
+    {
+        self::assertSame([1 => 'allow', 2 => 'allow'], PrivilegeTree::grantParents([1 => 'allow'], [1 => 2, 2 => 1]));
+    }
+
     public function testEveryRowIsKept(): void
     {
         $names = ['View', 'Manage X', 'View X', 'Add X', 'Edit Y', 'Access'];
