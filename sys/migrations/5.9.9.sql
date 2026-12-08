@@ -187,4 +187,14 @@ SELECT 'cd4-requests', '/cd4/requests/edit-locked-cd4-samples', 'Edit Locked Sam
  WHERE EXISTS (SELECT 1 FROM `resources` WHERE `resource_id` = 'cd4-requests')
    AND NOT EXISTS (SELECT 1 FROM `privileges` WHERE `privilege_name` = '/cd4/requests/edit-locked-cd4-samples');
 
+-- 5. VL and COVID-19 had no "Email Test Result" privilege. Their pages opened
+--    only for a role that could email another module's results. No role gets
+--    the new privileges here: an administrator grants them.
+INSERT INTO `privileges` (`resource_id`, `privilege_name`, `display_name`, `display_order`, `show_mode`)
+SELECT p.`resource_id`, p.`privilege_name`, 'Email Test Result', NULL, 'always'
+  FROM (SELECT 'vl-results' AS resource_id, '/vl/results/email-results.php' AS privilege_name
+        UNION ALL SELECT 'covid-19-results', '/covid-19/results/email-results.php') p
+ WHERE EXISTS (SELECT 1 FROM `resources` r WHERE r.`resource_id` = p.`resource_id`)
+   AND NOT EXISTS (SELECT 1 FROM `privileges` x WHERE x.`privilege_name` = p.`privilege_name`);
+
 UPDATE `system_config` SET `value` = '5.9.9' WHERE `system_config`.`name` = 'sc_version';
