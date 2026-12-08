@@ -738,14 +738,17 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 							rejectedReason: $("#bulkRejectionReason").val()
 						},
 						function(data) {
-							if (data != "") {
+							if (data && data.status === 'ok') {
 								$("#checkedTests").val('');
 								selectedTests = [];
 								selectedTestsId = [];
 								$("#checkTestsData").attr("checked", false);
 								resetBulkActionForm();
 								oTable.fnDraw();
-								alert("<?= _jsTranslate("Updated successfully."); ?>");
+								alert(data.message);
+							} else {
+								$.unblockUI();
+								alert((data && data.message) || "<?= _jsTranslate('The change could not be saved.'); ?>");
 							}
 						}).fail(function (xhr) {
 							$.unblockUI();
@@ -782,7 +785,7 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 						rejectedReason: obj.value
 					},
 					function(data) {
-						if (data != "") {
+						if (data && data.status === 'ok') {
 							$("#checkedTests").val('');
 							selectedTests = [];
 							selectedTestsId = [];
@@ -792,7 +795,10 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 							$("#statusDropDownId").val('');
 							$("#rejectionReason").val('');
 							oTable.fnDraw();
-							alert("<?= _jsTranslate("Updated successfully."); ?>");
+							alert(data.message);
+						} else {
+							$.unblockUI();
+							alert((data && data.message) || "<?= _jsTranslate('The change could not be saved.'); ?>");
 						}
 					}).fail(function (xhr) {
 						$.unblockUI();

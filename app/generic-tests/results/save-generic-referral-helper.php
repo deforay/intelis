@@ -36,7 +36,7 @@ if ($general->hasNoAssignedLab()) {
 // change. Before the try, so a refusal is answered as a 403, not as a failed save.
 $postedSamples = $_POST['referralSamples'] ?? [];
 ContainerRegistry::get(SampleAccessService::class)
-    ->assertCanChangeAll('generic-tests', is_array($postedSamples) ? $postedSamples : [$postedSamples]);
+    ->assertCanEditAll('generic-tests', is_array($postedSamples) ? $postedSamples : [$postedSamples]);
 
 try {
     // Validate required fields

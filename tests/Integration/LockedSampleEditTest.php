@@ -9,13 +9,18 @@ use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\ImportedSampleMatcher;
 use App\Services\SampleAccessService;
+use App\Services\TestsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 use Throwable;
+
+use const SAMPLE_STATUS\ACCEPTED;
+use const SAMPLE_STATUS\ON_HOLD;
 
 /**
  * A sample locks some days after its result is approved. A role edits a
@@ -81,6 +86,28 @@ final class LockedSampleEditTest extends TestCase
         'cd4/results/cd4-update-result-helper.php' => 'cd4',
         'generic-tests/requests/edit-request-helper.php' => 'generic-tests',
         'generic-tests/results/update-generic-test-result-helper.php' => 'generic-tests',
+        'covid-19/results/update-record-confirmatory-tests-helper.php' => 'covid19',
+        'classes/Services/Covid19Service.php' => 'covid19',
+        'classes/Services/EidService.php' => 'eid',
+    ];
+
+    /** The bulk status changes, by test type. */
+    private const STATUS_PAGES = [
+        '/vl/results/updateTestStatus.php' => 'vl',
+        '/cd4/results/updateTestStatus.php' => 'cd4',
+        '/cd4/results/update-status.php' => 'cd4',
+        '/eid/results/update-status.php' => 'eid',
+        '/covid-19/results/update-status.php' => 'covid19',
+        '/hepatitis/results/update-status.php' => 'hepatitis',
+        '/tb/results/update-status.php' => 'tb',
+        '/generic-tests/results/update-test-status.php' => 'generic-tests',
+    ];
+
+    /** The other handlers that change the status or result of several samples. */
+    private const BULK_HANDLERS = [
+        'vl/results/accept-failed-result.php' => 'vl',
+        'tb/results/save-tb-referral-helper.php' => 'tb',
+        'generic-tests/results/save-generic-referral-helper.php' => 'generic-tests',
     ];
 
     private static function booted(): bool
@@ -105,7 +132,7 @@ final class LockedSampleEditTest extends TestCase
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'vluser',
         ]);
         $db->rawQuery("INSERT INTO r_sample_status (status_id, status_name)
-                       VALUES (6, 'Received at lab'), (7, 'Accepted')");
+                       VALUES (1, 'On Hold'), (6, 'Received at lab'), (7, 'Accepted')");
         $db->insert('facility_details', [
             'facility_id' => self::LAB, 'facility_name' => 'Lab', 'facility_type' => 2, 'status' => 'active',
         ]);
@@ -261,6 +288,120 @@ final class LockedSampleEditTest extends TestCase
         self::assertSame([], $wrong, 'These save handlers do not call assertCanEdit().');
     }
 
+    public function testEveryBulkHandlerChecksTheLock(): void
+    {
+        $wrong = [];
+        $handlers = self::BULK_HANDLERS;
+        foreach (self::STATUS_PAGES as $page => $testType) {
+            $handlers[ltrim($page, '/')] = $testType;
+        }
+        foreach ($handlers as $handler => $testType) {
+            $source = (string) file_get_contents(self::app($handler));
+            if (!str_contains($source, "->assertCanEditAll('$testType',")) {
+                $wrong[] = $handler;
+            }
+        }
+        self::assertSame([], $wrong, 'These handlers do not call assertCanEditAll().');
+    }
+
+    public function testABulkRefusalNamesTheLockedSamples(): void
+    {
+        $open = self::seed('vl', 'no');
+        $locked = self::seed('vl', 'yes', ['sample_code' => 'LOCKED-1']);
+        self::signIn([]);
+
+        try {
+            self::access()->assertCanEditAll('vl', [$open, $locked]);
+            self::fail('a selection with a locked sample is refused');
+        } catch (SystemException $e) {
+            self::assertSame(403, $e->getCode());
+            self::assertStringContainsString('LOCKED-1', $e->getMessage());
+        }
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function statusPages(): iterable
+    {
+        foreach (self::STATUS_PAGES as $page => $testType) {
+            yield $page => [$page, $testType];
+        }
+    }
+
+    /**
+     * A selection with a locked sample is refused whole. Rejecting it would
+     * clear its result, which the edit pages refuse to change.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('statusPages')]
+    public function testABulkStatusChangeWithALockedSampleChangesNothing(string $page, string $testType): void
+    {
+        $open = self::seed($testType, 'no');
+        $locked = self::seed($testType, 'yes');
+        self::signIn([$page]);
+
+        $refusal = self::drive($page, ['id' => "$open,$locked", 'status' => (string) ON_HOLD]);
+
+        self::assertSame(403, $refusal?->getCode(), 'refused as forbidden');
+        self::assertSame(ACCEPTED, self::statusOf($testType, $locked), 'the locked sample is not changed');
+        self::assertSame(ACCEPTED, self::statusOf($testType, $open), 'the rest of the selection is not changed either');
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('statusPages')]
+    public function testABulkStatusChangeOfALockedSampleGoesThroughWithTheEditLockedPrivilege(
+        string $page,
+        string $testType
+    ): void {
+        $locked = self::seed($testType, 'yes');
+        self::signIn([$page, self::MODULES[$testType][1]]);
+
+        $refusal = self::drive($page, ['id' => (string) $locked, 'status' => (string) ON_HOLD]);
+        self::assertNull($refusal, (string) $refusal?->getMessage());
+
+        self::assertSame(ON_HOLD, self::statusOf($testType, $locked));
+    }
+
+    /**
+     * The Custom Tests status change answers as the other modules do, and
+     * leaves out a sample with no result when the status says it has one.
+     */
+    #[RunInSeparateProcess]
+    public function testTheCustomTestsStatusChangeSkipsAcceptingASampleWithNoResult(): void
+    {
+        $page = '/generic-tests/results/update-test-status.php';
+        $noResult = self::seed('generic-tests', 'no', ['result_status' => 6, 'sample_code' => 'NO-RESULT']);
+        $withResult = self::seed('generic-tests', 'no', ['result_status' => 6, 'result' => 'Positive']);
+        self::signIn([$page]);
+
+        $request = LegacyAppHarness::withPost(['id' => "$noResult,$withResult", 'status' => (string) ACCEPTED], $page);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $reply = json_decode((string) $handler->handle($request)->getBody(), true);
+
+        self::assertSame('ok', $reply['status'] ?? null);
+        self::assertSame(1, $reply['updated'] ?? null);
+        self::assertSame(['NO-RESULT'], $reply['skipped'] ?? null);
+        self::assertSame(6, self::statusOf('generic-tests', $noResult));
+        self::assertSame(ACCEPTED, self::statusOf('generic-tests', $withResult));
+    }
+
+    /** An imported result does not replace a locked sample's result. */
+    #[DataProvider('modules')]
+    public function testAnImportDoesNotChooseALockedSample(string $testType): void
+    {
+        self::seed($testType, 'yes', ['sample_code' => 'IMP-1']);
+        $matcher = ContainerRegistry::get(ImportedSampleMatcher::class);
+
+        self::signIn([]);
+        $match = $matcher->find($testType, 'IMP-1', self::LAB);
+        self::assertSame(ImportedSampleMatcher::LOCKED, $match['status']);
+        self::assertNull($match['id']);
+        self::assertFalse(ImportedSampleMatcher::writable($match, true), 'not written, and not added as a new sample');
+        self::assertSame(ImportedSampleMatcher::DETAILS_LOCKED, ImportedSampleMatcher::details($match));
+
+        self::signIn([self::MODULES[$testType][1]]);
+        self::assertSame(ImportedSampleMatcher::MATCHED, $matcher->find($testType, 'IMP-1', self::LAB)['status']);
+    }
+
     #[RunInSeparateProcess]
     public function testTheVlEditSaveRefusesALockedSample(): void
     {
@@ -300,6 +441,14 @@ final class LockedSampleEditTest extends TestCase
             throw $e;
         }
         return null;
+    }
+
+    private static function statusOf(string $testType, int $id): int
+    {
+        [$table] = self::MODULES[$testType];
+        $primaryKey = TestsService::getPrimaryColumn($testType);
+        $row = LegacyAppHarness::db()->rawQueryOne("SELECT result_status FROM $table WHERE $primaryKey = ?", [$id]);
+        return (int) ($row['result_status'] ?? 0);
     }
 
     private static function app(string $path): string

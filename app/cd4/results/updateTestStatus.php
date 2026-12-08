@@ -36,7 +36,7 @@ try {
     // The ids are posted. The user must be allowed to change each sample: the
     // user's facilities and, in cloud-LIS, the user's lab. All are checked
     // before any is changed.
-    ContainerRegistry::get(SampleAccessService::class)->assertCanChangeAll('cd4', $id);
+    ContainerRegistry::get(SampleAccessService::class)->assertCanEditAll('cd4', $id);
     $counter = count($id);
     $skippedSampleCodes = [];
     $statusUpdated = 0;
@@ -103,7 +103,7 @@ try {
 
         //Add event log
         $eventType = 'update-sample-status';
-        $action = $_SESSION['userName'] . ' updated VL samples status';
+        $action = $_SESSION['userName'] . ' updated CD4 samples status';
         $resource = 'cd4-results';
         $general->activityLog($eventType, $action, $resource);
     }
