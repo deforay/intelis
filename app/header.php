@@ -235,10 +235,18 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 						</li>
 
 						<li class="dropdown user user-menu">
-							<a href="#" class="dropdown-toggle" data-toggle="dropdown">
+							<?php
+							// The role under the name, to help when troubleshooting a user's view.
+							// The navbar logo already shows Cloud LIS or STS.
+							$navRoleLine = trim((string) ($_SESSION['roleName'] ?? ''));
+							?>
+							<a href="#" class="dropdown-toggle<?= $navRoleLine !== '' ? ' has-identity' : ''; ?>" data-toggle="dropdown">
 								<i class="fa-solid fa-hospital-user"></i>
-								<span class="hidden-xs">
-									<?= $_SESSION['userName'] ?? ''; ?>
+								<span class="hidden-xs user-identity">
+									<span class="user-identity-name"><?= $_SESSION['userName'] ?? ''; ?></span>
+									<?php if ($navRoleLine !== ''): ?>
+										<span class="user-identity-role"><?= _escapeRequestValue($navRoleLine); ?></span>
+									<?php endif; ?>
 								</span>
 								<i class="fa-solid fa-circle is-remote-server-reachable"
 									style="font-size:1em;display:none;"></i>
