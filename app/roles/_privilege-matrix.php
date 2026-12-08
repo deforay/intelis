@@ -30,7 +30,7 @@ $isSuperAdmin = $isSuperAdmin ?? false;
 $currentRoleId = (int) ($currentRoleId ?? 0);
 
 $privilegesByResource = [];
-foreach ($db->rawQuery("SELECT privilege_id, resource_id, display_name, show_mode FROM privileges ORDER BY display_order IS NULL, display_order ASC, privilege_id ASC") ?: [] as $privilege) {
+foreach ($db->rawQuery("SELECT privilege_id, resource_id, privilege_name, display_name, show_mode FROM privileges ORDER BY display_order IS NULL, display_order ASC, privilege_id ASC") ?: [] as $privilege) {
     $privilegesByResource[(string) $privilege['resource_id']][] = $privilege;
 }
 // Which privilege each one needs first; the rules stand in until update-privileges.php has run.
@@ -556,8 +556,8 @@ $privilegeTexts = [
         <div class="priv-search">
             <em class="fa-solid fa-magnifying-glass" aria-hidden="true"></em>
             <input type="search" class="form-control input-sm" id="privSearch" autocomplete="off"
-                placeholder="<?= htmlspecialchars(_translate('Find a privilege'), ENT_QUOTES); ?>"
-                aria-label="<?= htmlspecialchars(_translate('Find a privilege'), ENT_QUOTES); ?>">
+                placeholder="<?= htmlspecialchars(_translate('Find a privilege or page'), ENT_QUOTES); ?>"
+                aria-label="<?= htmlspecialchars(_translate('Find a privilege or page'), ENT_QUOTES); ?>">
         </div>
         <div class="btn-group priv-show" role="group" aria-label="<?= htmlspecialchars(_translate('Show'), ENT_QUOTES); ?>">
             <button type="button" class="btn btn-default btn-sm active" data-show="all" aria-pressed="true"><?= _translate('All'); ?></button>
@@ -641,7 +641,7 @@ $privilegeTexts = [
                                         $granted = $isSuperAdmin || in_array($pid, $priId, true);
                                         $showMode = (string) ($privilege['show_mode'] ?? 'always');
                                         ?>
-                                        <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                        <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-page="<?= htmlspecialchars((string) $privilege['privilege_name'], ENT_QUOTES); ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
                                             <?php foreach (array_slice($privilege['guides'], 0, 2) as $level => $carriesOn) { ?>
                                                 <?php if ($carriesOn) { ?><span class="priv-guide l<?= (int) $level; ?>"></span><?php } ?>
                                             <?php } ?>
@@ -719,40 +719,118 @@ $privilegeTexts = [
                 (minus ? '<span class="minus">−' + minus + '</span>' : '');
         }
 
-        // Matches the search in this text; marks the match when found.
-        function markMatch(el, query) {
+        // ---- Search: every word must match somewhere (module, resource, privilege
+        // or page path), in any order. A word of four letters or more forgives a
+        // typo (two from seven letters), and may be the start of a longer word.
+        // Three letters or more may abbreviate a word: "usr", "mgmt".
+
+        function plainText(el) {
             var text = el.getAttribute('data-text');
             if (text === null) {
                 text = el.textContent;
                 el.setAttribute('data-text', text);
             }
-            var at = query ? text.toLowerCase().indexOf(query) : -1;
-            if (at < 0) {
-                el.textContent = text;
-                return false;
+            return text;
+        }
+
+        function tokensOf(query) {
+            return query.toLowerCase().split(/[\s\/,.:;_?=&-]+/).filter(Boolean);
+        }
+
+        function wordsOf(text) {
+            return text.toLowerCase().split(/[^a-z0-9\u00c0-\u024f]+/).filter(Boolean);
+        }
+
+        function distance(a, b, limit) {
+            if (Math.abs(a.length - b.length) > limit) { return limit + 1; }
+            var prev = [], cur, i, j;
+            for (j = 0; j <= b.length; j++) { prev[j] = j; }
+            for (i = 1; i <= a.length; i++) {
+                cur = [i];
+                var best = i;
+                for (j = 1; j <= b.length; j++) {
+                    cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                    best = Math.min(best, cur[j]);
+                }
+                if (best > limit) { return limit + 1; }
+                prev = cur;
             }
+            return prev[b.length];
+        }
+
+        // An abbreviation: the token's letters in order, starting the word ("usr" in users).
+        function abbreviates(token, word) {
+            if (token.length < 3 || word.length <= token.length || token[0] !== word[0]) { return false; }
+            for (var i = 0, j = 0; j < word.length && i < token.length; j++) {
+                if (token[i] === word[j]) { i++; }
+            }
+            return i === token.length;
+        }
+
+        // Whether token is close to word, or to its start, or abbreviates it.
+        function near(token, word) {
+            if (abbreviates(token, word)) { return true; }
+            if (token.length < 4) { return false; }
+            var limit = token.length >= 7 ? 2 : 1;
+            return distance(token, word, limit) <= limit ||
+                (word.length > token.length && distance(token, word.slice(0, token.length), limit) <= limit);
+        }
+
+        function tokenHit(token, text, words) {
+            return text.indexOf(token) > -1 || words.some(function (w) { return near(token, w); });
+        }
+
+        // Marks what the search words hit in el: exact parts, or whole words for a near match.
+        function markTokens(el, tokens) {
+            var text = plainText(el);
+            var lower = text.toLowerCase();
+            var ranges = [];
+            tokens.forEach(function (token) {
+                var at = lower.indexOf(token);
+                if (at > -1) {
+                    ranges.push([at, at + token.length]);
+                    return;
+                }
+                var re = /[a-z0-9\u00c0-\u024f]+/g, m;
+                while ((m = re.exec(lower)) !== null) {
+                    if (near(token, m[0])) { ranges.push([m.index, m.index + m[0].length]); }
+                }
+            });
             el.textContent = '';
-            el.appendChild(document.createTextNode(text.slice(0, at)));
-            var mark = document.createElement('mark');
-            mark.className = 'priv-match';
-            mark.textContent = text.slice(at, at + query.length);
-            el.appendChild(mark);
-            el.appendChild(document.createTextNode(text.slice(at + query.length)));
-            return true;
+            if (!ranges.length) {
+                el.textContent = text;
+                return;
+            }
+            ranges.sort(function (a, b) { return a[0] - b[0]; });
+            var pos = 0;
+            ranges.forEach(function (r) {
+                if (r[1] <= pos) { return; }
+                var from = Math.max(r[0], pos);
+                el.appendChild(document.createTextNode(text.slice(pos, from)));
+                var mark = document.createElement('mark');
+                mark.className = 'priv-match';
+                mark.textContent = text.slice(from, r[1]);
+                el.appendChild(mark);
+                pos = r[1];
+            });
+            el.appendChild(document.createTextNode(text.slice(pos)));
         }
 
         function refresh() {
-            var query = (searchInput.value || '').trim().toLowerCase();
+            var tokens = tokensOf(searchInput.value || '');
             var anyAccess = accessType() !== '';
             var grantedTotal = 0, availableTotal = 0, plusTotal = 0, minusTotal = 0, anyVisible = false;
 
             modules.forEach(function (moduleEl) {
                 var moduleName = moduleEl.querySelector('.priv-module-name');
-                var moduleMatch = markMatch(moduleName, query);
+                var moduleText = plainText(moduleName);
+                markTokens(moduleName, tokens);
                 var mGranted = 0, mAvailable = 0, mPlus = 0, mMinus = 0, moduleVisible = false;
 
                 moduleEl.querySelectorAll('.priv-resource').forEach(function (resourceEl) {
-                    var resourceMatch = markMatch(resourceEl.querySelector('.priv-resource-name'), query) || moduleMatch;
+                    var resourceName = resourceEl.querySelector('.priv-resource-name');
+                    var groupText = moduleText + ' ' + plainText(resourceName);
+                    markTokens(resourceName, tokens);
                     var rGranted = 0, rAvailable = 0, resourceVisible = false;
 
                     resourceEl.querySelectorAll('.priv-item').forEach(function (item) {
@@ -761,7 +839,7 @@ $privilegeTexts = [
                         item.classList.toggle('mode-hidden', !allowed);
                         if (!allowed) {
                             check.checked = false; // never save a privilege this Access Type cannot use
-                            markMatch(item.querySelector('.priv-name'), '');
+                            markTokens(item.querySelector('.priv-name'), []);
                             return;
                         }
 
@@ -789,8 +867,11 @@ $privilegeTexts = [
                         if (mine) { rGranted++; }
                         item.classList.toggle('is-granted', mine);
 
-                        var nameMatch = markMatch(item.querySelector('.priv-name'), query);
-                        var searchOk = !query || resourceMatch || nameMatch;
+                        var nameEl = item.querySelector('.priv-name');
+                        var itemText = (groupText + ' ' + plainText(nameEl) + ' ' + (item.getAttribute('data-page') || '')).toLowerCase();
+                        var itemWords = wordsOf(itemText);
+                        var searchOk = tokens.every(function (token) { return tokenHit(token, itemText, itemWords); });
+                        markTokens(nameEl, searchOk ? tokens : []);
                         var showOk = show === 'all' || (show === 'granted' && mine) || (show === 'diff' && mine !== theirs);
                         var visible = searchOk && showOk;
                         item.classList.toggle('filter-hidden', !visible);
