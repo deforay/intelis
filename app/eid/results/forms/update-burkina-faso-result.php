@@ -544,8 +544,8 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -611,8 +611,8 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }

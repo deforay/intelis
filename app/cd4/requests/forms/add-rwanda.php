@@ -917,9 +917,9 @@ $sFormat = '';
           } else if (pName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> -- Select -- </option>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
                $("#facilityId").select2("val", "");
           }
           $.unblockUI();
@@ -991,8 +991,8 @@ $sFormat = '';
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
           $("#facilityCode").val($('#facilityId').find(':selected').data('code'));
@@ -1092,10 +1092,10 @@ $sFormat = '';
           let formId = 'cd4RequestFormRwd';
 
           $("#provinceId").val($("#province").find(":selected").attr("data-province-id"));
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
 
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;

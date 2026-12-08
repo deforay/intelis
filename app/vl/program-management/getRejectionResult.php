@@ -185,7 +185,7 @@ if (!empty($tableResult)) { ?>
             let link = "/vl/requests/vl-requests.php?labId=" + encodeURIComponent(lab) +
                 "&facilityId=" + encodeURIComponent(facilityId) +
                 "&daterange=" + encodeURIComponent(daterange) +
-                "&status=<?= REJECTED; ?>&type=" + encodeURIComponent(type);
+                "&status=<?= _jsStringEscape(REJECTED); ?>&type=" + encodeURIComponent(type);
             window.open(link);
         });
     });

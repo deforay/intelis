@@ -1125,7 +1125,7 @@ require_once APPLICATION_PATH . '/footer.php';
         </div>
     `;
 
-		d.innerHTML = `<select name="fileName[]" id="fileName${tableRowId}" class="form-control select2 instrumentFile"><option value=""><?php echo _jsTranslate('Select File'); ?></option><?= $fileOptions; ?></select>`;
+		d.innerHTML = `<select name="fileName[]" id="fileName${tableRowId}" class="form-control select2 instrumentFile"><option value=""><?php echo _jsTranslate('Select File'); ?></option><?= _jsStringEscape($fileOptions); ?></select>`;
 		e.innerHTML = `<div class="col-md-3"><input type="checkbox" id="pocdevice${tableRowId}" name="pocdevice[]" value="" onclick="getLatiLongi(${tableRowId});"></div><div class="latLong${tableRowId}" style="display:none"><div class="col-md-4"><input type="text" name="latitude[]" id="latitude${tableRowId}" class="form-control" placeholder="<?php echo _jsTranslate('Latitude'); ?>" /></div><div class="col-md-4"><input type="text" name="longitude[]" id="longitude${tableRowId}" class="form-control" placeholder="<?php echo _jsTranslate('Longitude'); ?>" /></div></div>`;
 		f.innerHTML = `<a class="btn btn-xs btn-primary" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;&nbsp;<a class="btn btn-xs btn-default" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>`;
 

@@ -1109,8 +1109,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			<td style="width:14%;"><input type="number" class="form-control" name="sortOrder[]" id="sortOrder${testCounter}" placeholder="<?php echo _translate("Display Order", true); ?>" title="<?php echo _translate("Please enter the Display Order", true); ?>"></td>
 			<td style="width:14%;">
 				<select class="form-control" id="signStatus${testCounter}" name="signStatus[]" title="<?php echo _translate("Please select the status", true); ?>">
-					<option value="active"><?php echo _translate("Active"); ?></option>
-					<option value="inactive"><?php echo _translate("Inactive"); ?></option>
+					<option value="active"><?php echo _jsTranslate("Active"); ?></option>
+					<option value="inactive"><?php echo _jsTranslate("Inactive"); ?></option>
 				</select>
 			</td>
 			<td style="vertical-align:middle;text-align: center;width:10%;">
@@ -1144,7 +1144,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
             <td>
                 <select class="form-control testTypeFileSelect" name="testTypeFile[]" id="testTypeFile${testTypeFileCounter}">
                     <option value=""><?php echo _translate("Select Test Type", true); ?></option>
-					<option value="default"><?php echo _translate("Default format"); ?></option>
+					<option value="default"><?php echo _jsTranslate("Default format"); ?></option>
                     <?php if (isset(SYSTEM_CONFIG['modules']['vl']) && SYSTEM_CONFIG['modules']['vl'] === true) { ?>
                         <option value="vl"><?php echo _translate("Viral Load", true); ?></option>
                     <?php }

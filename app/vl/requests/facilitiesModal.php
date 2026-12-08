@@ -182,7 +182,7 @@ $type = $_GET['type'];
         });
         aoData.push({
           "name": "type",
-          "value": '<?php echo htmlspecialchars((string) $type); ?>'
+          "value": '<?php echo _jsStringEscape(htmlspecialchars((string) $type)); ?>'
         });
         $.ajax({
           "dataType": 'json',

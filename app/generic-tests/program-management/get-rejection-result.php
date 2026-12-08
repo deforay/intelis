@@ -203,9 +203,9 @@ if (isset($tableResult) && count($tableResult) > 0) { ?>
                     <?php
                     foreach ($tResult as $reasonName => $values) {
                         ?> {
-                            name: '<?php echo $reasonName; ?>',
+                            name: '<?php echo _jsStringEscape($reasonName); ?>',
                             y: <?php echo ($values['total']); ?>,
-                            number: '<?php echo ($values['category']); ?>'
+                            number: '<?php echo _jsStringEscape(($values['category'])); ?>'
                         },
                         <?php
                     }
@@ -258,7 +258,7 @@ if (isset($tableResult) && count($tableResult) > 0) { ?>
                     <?php
                     foreach ($rjResult as $key => $total) {
                         ?> {
-                            name: '<?php echo ($key); ?>',
+                            name: '<?php echo _jsStringEscape(($key)); ?>',
                             y: <?php echo ($total); ?>
                         },
                         <?php

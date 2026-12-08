@@ -140,7 +140,7 @@ $_SESSION['eidPrintSearchResultQuery'] = $samplePrintQuery;
         $path = '';
         $path = '/eid/results/generate-result-pdf.php';
         ?>
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
                 id: ''
             },

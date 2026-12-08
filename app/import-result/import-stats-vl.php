@@ -124,9 +124,9 @@ $sampleIdList = implode(',', $sampleIds);
         $path = '';
         $path = '/vl/results/generate-result-pdf.php';
         ?>
-        $.post("<?php echo $path; ?>", {
+        $.post("<?php echo _jsStringEscape($path); ?>", {
                 source: 'print',
-                id: "<?php echo $sampleIdList; ?>"
+                id: "<?php echo _jsStringEscape($sampleIdList); ?>"
             },
             function(data) {
                 if (data == "" || data == null || data == undefined) {

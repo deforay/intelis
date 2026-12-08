@@ -1023,8 +1023,8 @@ foreach ($testReasonsResultDetails as $row) {
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1255,9 +1255,9 @@ foreach ($testReasonsResultDetails as $row) {
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var format = '<?php echo $globalConfig['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($globalConfig['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $globalConfig['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($globalConfig['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;
@@ -1286,9 +1286,9 @@ foreach ($testReasonsResultDetails as $row) {
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var format = '<?php echo $globalConfig['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($globalConfig['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $globalConfig['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($globalConfig['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;

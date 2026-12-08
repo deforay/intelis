@@ -171,7 +171,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                         ?> {
                             name: <?= json_encode(_translate((string) $tRow['status_name']), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
                             y: <?= (int) $tRow['total']; ?>,
-                            color: '<?= SampleStatusUtility::chartColor((int) $tRow['status_id']); ?>',
+                            color: '<?= _jsStringEscape(SampleStatusUtility::chartColor((int) $tRow['status_id'])); ?>',
                             url: <?= json_encode(SampleStatusDetailsService::pageUrl('hepatitis', (int) $tRow['status_id'], $_POST), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
                         },
                         <?php
@@ -367,9 +367,9 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
 				<?php foreach (TurnaroundTimeUtility::chartSeries($tat) as $tatSeries) { ?> {
 				connectNulls: false,
 				showInLegend: true,
-				name: "<?php echo $tatSeries['name']; ?>",
+				name: "<?php echo _jsStringEscape($tatSeries['name']); ?>",
 				data: [<?php echo $tatSeries['data']; ?>],
-				color: '<?php echo $tatSeries['color']; ?>',
+				color: '<?php echo _jsStringEscape($tatSeries['color']); ?>',
 			},
 				<?php } ?>
 			],
@@ -420,7 +420,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                         ?> {
                             name: <?= json_encode((string) $tRow['test_reason_name'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>,
                             y: <?= ($tRow['total']); ?>,
-                            color: '#<?php echo MiscUtility::randomHexColor() ?>',
+                            color: '#<?php echo _jsStringEscape(MiscUtility::randomHexColor()) ?>',
                         },
                         <?php
                     }

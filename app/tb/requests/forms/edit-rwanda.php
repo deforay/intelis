@@ -1322,19 +1322,19 @@ if ($isLisInstance) {
         $(section).find('.date:not(.hasDatepicker)').datepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             maxDate: "Today",
-            yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         });
 
         // DateTime picker  
         $(section).find('.date-time:not(.hasDateTimePicker)').datetimepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             maxDate: "Today",
-            yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         });
     }
 
@@ -1505,8 +1505,8 @@ if ($isLisInstance) {
         $(newSection).find('.select2-container').remove();
 
         // Default values from form_tb (editable — user can change if test is from another lab)
-        var formLabId = '<?= $tbInfo['lab_id'] ?? '' ?>';
-        var formReceivedDate = '<?= !empty($tbInfo['sample_received_at_lab_datetime']) ? DateUtility::humanReadableDateFormat($tbInfo['sample_received_at_lab_datetime'], true) : '' ?>';
+        var formLabId = '<?= _jsStringEscape($tbInfo['lab_id'] ?? '') ?>';
+        var formReceivedDate = '<?= _jsStringEscape(!empty($tbInfo['sample_received_at_lab_datetime']) ? DateUtility::humanReadableDateFormat($tbInfo['sample_received_at_lab_datetime'], true) : '') ?>';
 
         // Clean up cloned lab field
         $(newSection).find('input[type="hidden"][name="testResult[labId][]"]').remove();
@@ -1650,7 +1650,7 @@ if ($isLisInstance) {
                 }
             });
         } else if (pName == '') {
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
         $.unblockUI();
@@ -1702,8 +1702,8 @@ if ($isLisInstance) {
         } else if (cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1795,7 +1795,7 @@ if ($isLisInstance) {
                 closeAfterSelect: true,
                 allowEmptyOption: true
             });
-            window.finalResultTS.setValue("<?php echo $tbInfo['result']; ?>");
+            window.finalResultTS.setValue("<?php echo _jsStringEscape($tbInfo['result']); ?>");
         }
         //TS.clear();
         // Initialize Select2 for main form elements

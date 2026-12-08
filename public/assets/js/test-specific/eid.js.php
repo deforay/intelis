@@ -69,7 +69,7 @@
         const dobVal = $("#childDob").val();
         if (!dobVal || $.trim(dobVal) === '') return;
 
-        const dateOfBirth = moment(dobVal, '<?= $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'; ?>');
+        const dateOfBirth = moment(dobVal, '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>');
         if (!dateOfBirth.isValid()) return;
 
         const today = moment();

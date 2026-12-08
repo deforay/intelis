@@ -784,7 +784,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
      provinceName = true;
      facilityName = true;
      $(document).ready(function() {
-          checkCollectionDate('<?php echo $vlQueryInfo['sample_collection_date']; ?>');
+          checkCollectionDate('<?php echo _jsStringEscape($vlQueryInfo['sample_collection_date']); ?>');
           editableSelectClinician('reqClinician', 'request_clinician_name', 'form_vl', 'Requesting Clinician');
 
           $("#vlResult").trigger('change');
@@ -864,7 +864,7 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
                     return bond._id;
                },
                ajax: {
-                    placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+                    placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
                     url: "/includes/get-data-list-for-generic.php",
                     dataType: 'json',
                     delay: 250,
@@ -985,9 +985,9 @@ $reqClinicianList =  $general->getDataByTableAndFields("form_vl", ["request_clin
           } else if (pName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?= $province; ?>");
+               $("#province").html("<?= _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> <?= _jsTranslate('-- Select --'); ?> </option>");
-               $("#facilityId").html("<?= $facility; ?>");
+               $("#facilityId").html("<?= _jsStringEscape($facility); ?>");
                $("#facilityId").select2("val", "");
           }
           $.unblockUI();

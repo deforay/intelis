@@ -1751,9 +1751,9 @@ require_once APPLICATION_PATH . '/header.php';
 		$('.date').datepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			maxDate: new Date(),
-			yearRange: '<?= (date('Y') - 100); ?>:<?= date('Y'); ?>'
+			yearRange: '<?= _jsStringEscape((date('Y') - 100)); ?>:<?= _jsStringEscape(date('Y')); ?>'
 		});
 
 		$('[data-toggle="tooltip"]').tooltip();

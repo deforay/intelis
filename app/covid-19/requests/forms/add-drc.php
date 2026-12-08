@@ -1137,8 +1137,8 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
@@ -1230,8 +1230,8 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1284,7 +1284,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         <?php if ($generateAutomatedPatientCode) { ?>
             //$.blockUI();
             $.post("/patients/generate-patient-id.php", {
-                    patientCodePrefix: "<?= $patientCodePrefix; ?>",
+                    patientCodePrefix: "<?= _jsStringEscape($patientCodePrefix); ?>",
                 },
                 function(data) {
                     data = ($.parseJSON(data));
@@ -1542,7 +1542,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
         b.innerHTML = tableRowId;
         c.innerHTML = '<select onchange="otherCovidTestName(this.value,' + tableRowId + ')" class="form-control test-name-table-input" id="testName' + tableRowId + '" name="testName[]" title="Veuillez saisir le nom du test pour les lignes ' + tableRowId + '"> <option value=""><?= _jsTranslate("-- Select --"); ?></option> <option value="PCR/RT-PCR">PCR/RT-PCR</option> <option value="RdRp-SARS Cov-2">RdRp-SARS Cov-2</option> <option value="GeneXpert">GeneXpert</option> <option value="Rapid Antigen Test">Rapid Antigen Test</option><option value="other">Others</option> </select> <input type="text" name="testName[]" id="testName' + tableRowId + '" class="form-control testInputOther' + tableRowId + '" placeholder="Entrez le nom du test ' + tableRowId + '" title="Veuillez saisir le nom du test pour les lignes ' + tableRowId + '" style="display: none;margin-top: 10px;"/>';
         d.innerHTML = '<input type="text" name="testDate[]" id="testDate' + tableRowId + '" class="form-control test-name-table-input dateTime" placeholder="Testé sur"  title="Veuillez sélectionner la Date de l analyse pour la ligne ' + tableRowId + '"/>';
-        e.innerHTML = '<select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult' + tableRowId + '" title="Veuillez sélectionner le résultat pour la ligne ' + tableRowId + '"><option value=""><?= _jsTranslate("-- Select --"); ?> </option><?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?> <option value="<?= _escapeRequestValue($c19ResultKey); ?>"> <?php echo $c19ResultValue; ?> </option> <?php } ?> </select>';
+        e.innerHTML = '<select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult' + tableRowId + '" title="Veuillez sélectionner le résultat pour la ligne ' + tableRowId + '"><option value=""><?= _jsTranslate("-- Select --"); ?> </option><?php foreach ($covid19Results as $c19ResultKey => $c19ResultValue) { ?> <option value="<?= _jsStringEscape(_escapeRequestValue($c19ResultKey)); ?>"> <?php echo _jsStringEscape($c19ResultValue); ?> </option> <?php } ?> </select>';
         f.innerHTML = '<a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="insRow();"><em class="fa-solid fa-plus"></em></a>&nbsp;<a class="btn btn-xs btn-default test-name-table" href="javascript:void(0);" onclick="removeAttributeRow(this.parentNode.parentNode);"><em class="fa-solid fa-minus"></em></a>';
         $(a).fadeIn(800);
 

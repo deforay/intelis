@@ -15,7 +15,7 @@ $general = ContainerRegistry::get(CommonService::class);
         dayjs.extend(dayjs_plugin_customParseFormat);
     }
 
-    const dayjsDateFormat = "<?= $_SESSION['dayjsDateFieldFormat'] ?>"; // e.g., "DD-MM-YYYY" or "DD-MMM-YYYY"
+    const dayjsDateFormat = "<?= _jsStringEscape($_SESSION['dayjsDateFieldFormat']) ?>"; // e.g., "DD-MM-YYYY" or "DD-MMM-YYYY"
 
     // Helper Functions
     function parseDate(value) {
@@ -32,9 +32,9 @@ $general = ContainerRegistry::get(CommonService::class);
             onSelect: function () {
                 $(this).change();
             },
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
-            yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>"
+            yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>"
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });
@@ -62,9 +62,9 @@ $general = ContainerRegistry::get(CommonService::class);
             $("#mothersDob").datepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 maxDate: "Today",
-                yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>",
+                yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>",
                 onSelect: function (dateText, inst) {
                     $(this).change();
                 }
@@ -80,9 +80,9 @@ $general = ContainerRegistry::get(CommonService::class);
                 onSelect: function () {
                     $(this).change();
                 },
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
-                yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>"
+                yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -92,7 +92,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $('#sampleCollectionDate').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function (year, month, widget) {
@@ -100,7 +100,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>"
+                yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -125,7 +125,7 @@ $general = ContainerRegistry::get(CommonService::class);
                 $('#sampleReceivedDate').datetimepicker('option', 'minDate', selectedDate);
                 $('#sampleDispatchedDate').datetimepicker('option', 'minDate', selectedDate);
                 $('#sampleDispatchedDate').datetimepicker('option', 'maxDate', "+7d");
-                if ('<?= $_SESSION['formId'] ?? $general->getGlobalConfig('vl_form'); ?>' != 2) {
+                if ('<?= _jsStringEscape($_SESSION['formId'] ?? $general->getGlobalConfig('vl_form')); ?>' != 2) {
                     checkSampleDispatchDate();
                 }
             });
@@ -135,7 +135,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $('#sampleDispatchedDate').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "+7d",
                 onChangeMonthYear: function (year, month, widget) {
@@ -143,7 +143,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>"
+                yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -156,7 +156,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $('#sampleReceivedDate').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function (year, month, widget) {
@@ -164,7 +164,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: "<?= DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear(); ?>"
+                yearRange: "<?= _jsStringEscape(DateUtility::getYearMinus(100) . ":" . DateUtility::getCurrentYear()); ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -185,7 +185,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $('#sampleTestedDateTime, #sampleTestingDateAtLab').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function (year, month, widget) {
@@ -193,7 +193,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -216,7 +216,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $('#approvedOnDateTime').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function (year, month, widget) {
@@ -224,7 +224,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -235,7 +235,7 @@ $general = ContainerRegistry::get(CommonService::class);
             });
         }
 
-        let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+        let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
         $('.date').mask(dateFormatMask);
         $('.dateTime, .date-time').mask(dateFormatMask + ' 99:99');
     });
@@ -293,9 +293,9 @@ $general = ContainerRegistry::get(CommonService::class);
                 onSelect: function () {
                     $(this).change();
                 },
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 maxDate: "Today",
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });
@@ -307,7 +307,7 @@ $general = ContainerRegistry::get(CommonService::class);
             $(this).addClass('hasDateTimePicker').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function (year, month, widget) {
@@ -315,7 +315,7 @@ $general = ContainerRegistry::get(CommonService::class);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= date('Y') ?>"
+                yearRange: <?= DateUtility::getYearMinus(100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
             }).click(function () {
                 $('.ui-datepicker-calendar').show();
             });

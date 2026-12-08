@@ -485,7 +485,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 	$(document).ready(function () {
 
 
-		checkCollectionDate('<?php echo $genericResultInfo['sample_collection_date']; ?>');
+		checkCollectionDate('<?php echo _jsStringEscape($genericResultInfo['sample_collection_date']); ?>');
 
 
 		$("#subTestResult").multipleSelect({
@@ -497,7 +497,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 
 
 
-		let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+		let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
 		$('.date').mask(dateFormatMask);
 		$('.dateTime').mask(dateFormatMask + ' 99:99');
 
@@ -611,7 +611,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 
 		}, 500);
 
-		checkPatientReceivesms('<?php echo $genericResultInfo['consent_to_receive_sms']; ?>');
+		checkPatientReceivesms('<?php echo _jsStringEscape($genericResultInfo['consent_to_receive_sms']); ?>');
 
 		$("#reqClinician").select2({
 			placeholder: "<?= _translate('Enter Requesting Clinician Name', true); ?>",
@@ -810,8 +810,8 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}
@@ -845,7 +845,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
 			$("#facilityId").html(
 				"<option data-code='' data-emails='' data-mobile-nos='' data-contact-person='' value=''> -- Select -- </option>"
 			);
@@ -904,8 +904,8 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}
@@ -1109,9 +1109,9 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		}
 		if (testType != "") {
 			var editId = $('#requestSampleId').val();
-			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo $genericResultInfo['result']; ?>';
-			var testedTypeForm = '<?php echo base64_encode((string) $genericResultInfo['test_type_form']); ?>';
-			var testResultUnit = '<?php echo $genericResultInfo['result_unit']; ?>';
+			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo _jsStringEscape($genericResultInfo['result']); ?>';
+			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
+			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
 			$.post("/generic-tests/requests/getTestTypeForm.php", {
 				testType: testType,
@@ -1198,8 +1198,8 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 
 		$.post("/includes/get-test-type-config.php", {
 			testTypeId: testTypeId,
-			sampleTypeId: '<?php echo $genericResultInfo['specimen_type']; ?>',
-			testReasonId: '<?php echo $genericResultInfo['reason_for_testing']; ?>',
+			sampleTypeId: '<?php echo _jsStringEscape($genericResultInfo['specimen_type']); ?>',
+			testReasonId: '<?php echo _jsStringEscape($genericResultInfo['reason_for_testing']); ?>',
 			//testMethodId: '< ?php echo $genericResultInfo['reason_for_testing']; ?>'
 		},
 			function (data) {
@@ -1228,9 +1228,9 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		var subTestResult = $("#subTestResult").val();
 		if (testType != "") {
 			var editId = $('#requestSampleId').val();
-			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo $genericResultInfo['result']; ?>';
-			var testedTypeForm = '<?php echo base64_encode((string) $genericResultInfo['test_type_form']); ?>';
-			var testResultUnit = '<?php echo $genericResultInfo['result_unit']; ?>';
+			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo _jsStringEscape($genericResultInfo['result']); ?>';
+			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
+			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
 			$.post("/generic-tests/requests/getTestTypeForm.php", {
 				requestSampleId: editId,
@@ -1280,7 +1280,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 
 	function getSubTestList(testType) {
 		$.post("/generic-tests/requests/get-sub-test-list.php", {
-			subTests: '<?php echo base64_encode((string) $genericResultInfo['sub_tests']); ?>',
+			subTests: '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['sub_tests'])); ?>',
 			testTypeId: testType
 		},
 			function (data) {
@@ -1313,7 +1313,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 					<select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Please enter test result unit"); ?>'>
 						 <option value="">--Select--</option>
 						 <?php foreach ($testResultUnits as $key => $unit) { ?>
-							  <option value="<?= _escapeRequestValue($key); ?>"><?php echo $unit; ?></option>
+							  <option value="<?= _jsStringEscape(_escapeRequestValue($key)); ?>"><?php echo _jsStringEscape($unit); ?></option>
 						 <?php } ?>
 					</select>
 					</td>`;
@@ -1325,7 +1325,7 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 						 <input type="text" name="testNameOther[${subTest}][]" id="testNameOther${row}${testCounter}" class="form-control testNameOther${testCounter}" title="Please enter the name of the Testkit (or) Test Method used" placeholder="<?= _jsTranslate('Please enter the name of the Testkit (or) Test Method used'); ?>" style="display: none;margin-top: 10px;" />
 					</td>
 					<td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
-					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
+					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
 					<td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
 					<td class="kitlabels" style="display: none;"><input type="text" name="expDate[${subTest}][]" id="expDate${row}${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate('Expiry date'); ?>" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
 					<td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="Enter result">${options}</select></td>
@@ -1343,10 +1343,10 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 			onSelect: function () {
 				$(this).change();
 			},
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			maxDate: "Today",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function () {
 				$('.ui-datepicker-calendar').show();
 			});
@@ -1357,10 +1357,10 @@ elseif($genericResultInfo['locked'] == 'no' && _isAllowed("/generic-tests/reques
 		onSelect: function () {
 			$(this).change();
 		},
-		dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+		dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 		timeFormat: "HH:mm",
 		// minDate: "Today",
-		yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+		yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function () {
 			$('.ui-datepicker-calendar').show();
 		});

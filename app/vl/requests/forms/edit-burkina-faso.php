@@ -803,7 +803,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                     $.post("/includes/get-sample-type.php", {
                               facilityId: $('#labId').val(),
                               testType: 'vl',
-                              sampleId: '<?php echo $vlQueryInfo['specimen_type']; ?>'
+                              sampleId: '<?php echo _jsStringEscape($vlQueryInfo['specimen_type']); ?>'
                          },
                          function(data) {
                               if (data != "") {
@@ -1074,8 +1074,8 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1148,8 +1148,8 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1372,9 +1372,9 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("Sample ID length must be a minimum length of " + minLength + " characters");
                return false;

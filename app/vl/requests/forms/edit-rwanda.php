@@ -786,7 +786,7 @@ if (trim((string) $facilityResult[0]['facility_state']) !== '') {
      provinceName = true;
      facilityName = true;
      $(document).ready(function() {
-          checkCollectionDate('<?php echo $vlQueryInfo['sample_collection_date']; ?>');
+          checkCollectionDate('<?php echo _jsStringEscape($vlQueryInfo['sample_collection_date']); ?>');
 
           if ($(".specialResults:checked").length > 0) {
                $('#vlResult, #vlLog').val('');
@@ -924,9 +924,9 @@ if (trim((string) $facilityResult[0]['facility_state']) !== '') {
           } else if (pName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
                $("#district").html("<option value=''> -- Select -- </option>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
                $("#facilityId").select2("val", "");
           }
           $.unblockUI();
@@ -981,8 +981,8 @@ if (trim((string) $facilityResult[0]['facility_state']) !== '') {
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }

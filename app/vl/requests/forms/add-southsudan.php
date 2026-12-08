@@ -1087,8 +1087,8 @@ $sFormat = '';
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1317,9 +1317,9 @@ $sFormat = '';
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("<?= _jsTranslate("Sample ID length must be a minimum length of"); ?> " + minLength + " <?= _jsTranslate("characters"); ?>");
                return false;
@@ -1348,9 +1348,9 @@ $sFormat = '';
           if ($('#isSampleRejected').val() == "yes") {
                $('.vlResult, #vlResult').removeClass('isRequired');
           }
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLentgh = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           if ((format == 'alphanumeric' || format == 'numeric') && sCodeLentgh.length < minLength && sCodeLentgh != '') {
                alert("<?= _jsTranslate("Sample ID length must be a minimum length of"); ?> " + minLength + " <?= _jsTranslate("characters"); ?>");
                return false;

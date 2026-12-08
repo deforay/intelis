@@ -352,7 +352,7 @@ $dateRange = $_GET['dateRange'] ?? '';
     }
 
     function exportMissingSamples() {
-        window.open('/admin/api-dashboard/export-missing-samples.php?testType=<?= urlencode((string) $testType); ?>&dateRange=<?= urlencode((string) $dateRange); ?>', '_blank');
+        window.open('/admin/api-dashboard/export-missing-samples.php?testType=<?= _jsStringEscape(urlencode((string) $testType)); ?>&dateRange=<?= _jsStringEscape(urlencode((string) $dateRange)); ?>', '_blank');
     }
 </script>
 

@@ -511,7 +511,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 				<?php }
 				?>
 				resultSampleArray.push('<?php
-				echo $sample['eid_id'];
+				echo _jsStringEscape($sample['eid_id']);
 				?>');
 				<?php
 				$r++;
@@ -554,7 +554,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		$.post("/batch/get-samples-batch.php", {
 			sampleCollectionDate: $("#sampleCollectionDate").val(),
 			sampleReceivedAtLab: $("#sampleReceivedAtLab").val(),
-			type: '<?php echo $testType; ?>',
+			type: '<?php echo _jsStringEscape($testType); ?>',
 			batchId: $("#batchId").val(),
 			genericTestType: <?= _jsEscape((string) $genericTestType); ?>,
 			facilityId: facilityId,

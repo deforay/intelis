@@ -718,27 +718,27 @@ $disable = "disabled = 'disabled'";
 		$('.date').datepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});
-		let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+		let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
 		$('.date').mask(dateFormatMask);
 		$('#collectionDate,#sampleReceivedDate,#sampleTestingDateAtLab,#failedTestDate').mask(dateFormatMask + ' 99:99');
 
 		$('#collectionDate,#sampleReceivedDate,#sampleTestingDateAtLab,#failedTestDate').datetimepicker({
 			changeMonth: true,
 			changeYear: true,
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			onChangeMonthYear: function(year, month, widget) {
 				setTimeout(function() {
 					$('.ui-datepicker-calendar').show();
 				});
 			},
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});
@@ -747,7 +747,7 @@ $disable = "disabled = 'disabled'";
 			changeMonth: true,
 			changeYear: true,
 			timeFormat: "HH:mm",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').hide();
 		});
@@ -808,8 +808,8 @@ $disable = "disabled = 'disabled'";
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#clinicName").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#clinicName").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}

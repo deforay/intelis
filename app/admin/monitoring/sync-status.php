@@ -827,7 +827,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 $('#queueCommandModule').val('');
                 $('#queueCommandDays').val('');
                 const byStatus = Array.isArray(supports)
-                    && supports.indexOf('<?= LabCapabilityService::RESEND_RESULTS_BY_STATUS; ?>') !== -1;
+                    && supports.indexOf('<?= _jsStringEscape(LabCapabilityService::RESEND_RESULTS_BY_STATUS); ?>') !== -1;
                 $('.queue-command-status').prop('checked', false).prop('disabled', !byStatus);
                 $('#queueCommandStatusesHint').toggle(byStatus);
                 $('#queueCommandStatusesUnsupported').toggle(!byStatus);
@@ -1050,7 +1050,7 @@ $stateNameList = $geolocationService->getProvinces("yes");
                 if (status !== 'abort') {
                     console.error('Failed to load sync status:', error);
                     $("#syncStatusTable").html(
-                        '<tr><td colspan="<?= $syncColspan; ?>" class="text-center text-danger">' +
+                        '<tr><td colspan="<?= _jsStringEscape($syncColspan); ?>" class="text-center text-danger">' +
                         '<i class="fa fa-exclamation-triangle"></i> ' +
                         '<?php echo _jsTranslate("Failed to load data. Please try again."); ?>' +
                         '</td></tr>'

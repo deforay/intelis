@@ -99,4 +99,31 @@ final class OutputEscapeUtilityTest extends TestCase
             OutputEscapeUtility::plainTextDeep($rows)
         );
     }
+
+    /** Text printed inside a JS string the page opened: alert("<?= ... ?>"). */
+    public function testJsStringEscapesEverythingThatCouldEndOrBendTheString(): void
+    {
+        $out = OutputEscapeUtility::jsString("it's \"x\" `y` \${z} C:\\results\n</script>&");
+        foreach (["'", '"', '`', '$', "\n", '<', '>', '&'] as $raw) {
+            $this->assertStringNotContainsString($raw, $out);
+        }
+        // The backslash of C:\results is doubled, so JS keeps it as a backslash.
+        $this->assertStringContainsString('C:\\\\results', $out);
+    }
+
+    /** The string JS builds from the escaped text is exactly the value. */
+    public function testJsStringDecodesBackToTheValue(): void
+    {
+        $value = "L'échantillon \"A\" `B` \${C} D:\\tmp\n</script>&";
+        $decoded = json_decode('"' . OutputEscapeUtility::jsString($value) . '"');
+        $this->assertSame($value, $decoded);
+    }
+
+    public function testJsStringPrintsWhatEchoWouldForScalars(): void
+    {
+        $this->assertSame('5', OutputEscapeUtility::jsString(5));
+        $this->assertSame('', OutputEscapeUtility::jsString(null));
+        $this->assertSame('1', OutputEscapeUtility::jsString(true));
+        $this->assertSame('', OutputEscapeUtility::jsString(['an array']));
+    }
 }

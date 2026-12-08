@@ -999,7 +999,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 		$("#showhide").hover(function () { }, function () {
 			$(this).fadeOut('slow')
 		});
-		var i = '<?php echo $i; ?>';
+		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
 			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
 			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
@@ -1276,7 +1276,7 @@ function fnShowHide(iCol) {
 				});
 				aoData.push({
 					"name": "hidesrcofreq",
-					"value": '<?php echo $hidesrcofreq; ?>'
+					"value": '<?php echo _jsStringEscape($hidesrcofreq); ?>'
 				});
 				aoData.push({
 					"name": "recencySamples",
@@ -1410,7 +1410,7 @@ function fnShowHide(iCol) {
 	}
 
 	<?php if ($general->isLISInstance()) { ?>
-		let remoteURL = '<?php echo $general->getRemoteURL(); ?>';
+		let remoteURL = '<?php echo _jsStringEscape($general->getRemoteURL()); ?>';
 
 		function forceResultSync(sampleCode) {
 			$.blockUI({

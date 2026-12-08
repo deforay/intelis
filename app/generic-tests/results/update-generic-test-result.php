@@ -464,7 +464,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 
 
-		let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+		let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
 		$('.date').mask(dateFormatMask);
 		$('.dateTime').mask(dateFormatMask + ' 99:99');
 
@@ -577,7 +577,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 		}, 500);
 
-		checkPatientReceivesms('<?php echo $genericResultInfo['consent_to_receive_sms']; ?>');
+		checkPatientReceivesms('<?php echo _jsStringEscape($genericResultInfo['consent_to_receive_sms']); ?>');
 
 		$("#reqClinician").select2({
 			placeholder: "<?= _jsTranslate('Enter Requesting Clinician Name'); ?>",
@@ -1016,9 +1016,9 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		}
 		if (testType != "") {
 			var editId = $('#requestSampleId').val();
-			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo $genericResultInfo['result']; ?>';
-			var testedTypeForm = '<?php echo base64_encode((string) $genericResultInfo['test_type_form']); ?>';
-			var testResultUnit = '<?php echo $genericResultInfo['result_unit']; ?>';
+			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo _jsStringEscape($genericResultInfo['result']); ?>';
+			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
+			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
 			$.post("/generic-tests/requests/getTestTypeForm.php", {
 					testType: testType,
@@ -1110,8 +1110,8 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 		$.post("/includes/get-test-type-config.php", {
 				testTypeId: testTypeId,
-				sampleTypeId: '<?php echo $genericResultInfo['specimen_type']; ?>',
-				testReasonId: '<?php echo $genericResultInfo['reason_for_testing']; ?>',
+				sampleTypeId: '<?php echo _jsStringEscape($genericResultInfo['specimen_type']); ?>',
+				testReasonId: '<?php echo _jsStringEscape($genericResultInfo['reason_for_testing']); ?>',
 				//testMethodId: '< ?php echo $genericResultInfo['reason_for_testing']; ?>'
 			},
 			function(data) {
@@ -1140,9 +1140,9 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		var subTestResult = $("#subTestResult").val();
 		if (testType != "") {
 			var editId = $('#requestSampleId').val();
-			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo $genericResultInfo['result']; ?>';
-			var testedTypeForm = '<?php echo base64_encode((string) $genericResultInfo['test_type_form']); ?>';
-			var testResultUnit = '<?php echo $genericResultInfo['result_unit']; ?>';
+			var resultVal = $('#result').val() ? $('#result').val() : '<?php echo _jsStringEscape($genericResultInfo['result']); ?>';
+			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
+			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
 			$.post("/generic-tests/requests/getTestTypeForm.php", {
 					testType: testType,
@@ -1184,7 +1184,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 
 	function getSubTestList(testType) {
 		$.post("/generic-tests/requests/get-sub-test-list.php", {
-				subTests: '<?php echo base64_encode((string) $genericResultInfo['sub_tests']); ?>',
+				subTests: '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['sub_tests'])); ?>',
 				testTypeId: testType
 			},
 			function(data) {
@@ -1217,7 +1217,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 					<select class="form-control resultUnit" id="testResultUnit${row}${testCounter}" name="testResultUnit[${subTest}][]" placeholder='<?php echo _jsTranslate("Enter test result unit"); ?>' title='<?php echo _jsTranslate("Please enter test result unit"); ?>'>
 						 <option value="">--Select--</option>
 						 <?php foreach ($testResultUnits as $key => $unit) { ?>
-								  <option value="<?= _escapeRequestValue($key); ?>"><?php echo $unit; ?></option>
+								  <option value="<?= _jsStringEscape(_escapeRequestValue($key)); ?>"><?php echo _jsStringEscape($unit); ?></option>
 						 <?php } ?>
 					</select>
 					</td>`;
@@ -1230,7 +1230,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 						 <input type="hidden" name="testRowId[${subTest}][]" value="" />
 					</td>
 					<td><input type="text" name="testDate[${subTest}][]" id="testDate${row}${testCounter}" class="form-control test-name-table-input dateTime" placeholder="<?= _jsTranslate('Tested on'); ?>" title="Please enter the tested on for row ${testCounter}" /></td>
-					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?></select></td>
+					<td><select name="testingPlatform[${subTest}][]" id="testingPlatform${row}${testCounter}" class="form-control test-name-table-input" title="Please select the Testing Platform for ${testCounter}"><?= _jsStringEscape($general->generateSelectOptions($testPlatformList, null, '-- Select --')); ?></select></td>
 					<td class="kitlabels" style="display: none;"><input type="text" name="lotNo[${subTest}][]" id="lotNo${row}${testCounter}" class="form-control kit-fields${testCounter}" placeholder="<?= _jsTranslate('Kit lot no'); ?>" title="Please enter the kit lot no. for row ${testCounter}" style="display:none;"/></td>
 					<td class="kitlabels" style="display: none;"><input type="text" name="expDate[${subTest}][]" id="expDate${row}${testCounter}" class="form-control expDate kit-fields${testCounter}" placeholder="<?= _jsTranslate('Expiry date'); ?>" title="Please enter the expiry date for row ${testCounter}" style="display:none;"/></td>
 					<td><select class="form-control result-select" name="testResult[${subTest}][]" id="testResult${row}${testCounter}" title="<?= _jsTranslate('Enter result'); ?>">${options}</select></td>
@@ -1248,10 +1248,10 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			onSelect: function() {
 				$(this).change();
 			},
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			maxDate: "Today",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});
@@ -1262,10 +1262,10 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			onSelect: function() {
 				$(this).change();
 			},
-			dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+			dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
 			timeFormat: "HH:mm",
 			// minDate: "Today",
-			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+			yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
 		}).click(function() {
 			$('.ui-datepicker-calendar').show();
 		});

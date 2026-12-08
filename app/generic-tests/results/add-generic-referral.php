@@ -254,7 +254,7 @@ if ($general->treatAsLIS()) {
         // Hide any previously loaded samples since they may belong to another test type
         $(".sampleSelectionArea").hide();
         if (shortCode !== "") {
-            $("#packageCode").val("R" + shortCode.toUpperCase() + "<?php echo $manifestCodeSuffix; ?>");
+            $("#packageCode").val("R" + shortCode.toUpperCase() + "<?php echo _jsStringEscape($manifestCodeSuffix); ?>");
             <?php if (!empty($fromLabId)) { ?>
                 // On a LIS instance the sending lab is fixed, so load samples as soon as a test type is chosen
                 loadSamples();

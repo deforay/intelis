@@ -910,9 +910,9 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 		} else if (pName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 			$("#facilityId").select2("val", "");
 			$("#district").html("<option value=''> <?= _jsTranslate("-- Select --"); ?> </option>");
 		}
@@ -998,8 +998,8 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 		} else if (pName == '' && cName == '') {
 			provinceName = true;
 			facilityName = true;
-			$("#province").html("<?php echo $province; ?>");
-			$("#facilityId").html("<?php echo $facility; ?>");
+			$("#province").html("<?php echo _jsStringEscape($province); ?>");
+			$("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
 		}
 		$.unblockUI();
 	}
@@ -1089,7 +1089,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 				return bond._id;
 			},
 			ajax: {
-				placeholder: "<?= _translate("Type one or more character to search", escapeTextOrContext: true); ?>",
+				placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
 				url: "/includes/get-data-list-for-generic.php",
 				dataType: 'json',
 				delay: 250,

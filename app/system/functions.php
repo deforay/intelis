@@ -46,7 +46,7 @@ function _translate(?string $text, bool|string $escapeTextOrContext = false): st
 function _escapeTranslated(string $text, string $context): string
 {
     return match ($context) {
-        'js' => substr(json_encode($text, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP), 1, -1),
+        'js' => \App\Utilities\OutputEscapeUtility::jsString($text),
         'html' => htmlspecialchars($text, ENT_QUOTES, 'UTF-8'), // HTML attribute-safe
         default => $text, // Plain, unescaped
     };
@@ -751,6 +751,16 @@ function _tooltipTableAttribute(array $headers, array $rows): string
 function _jsEscape($value): string
 {
     return \App\Utilities\OutputEscapeUtility::js($value);
+}
+
+/**
+ * Escape a value for the inside of a JS string the page already opened, without
+ * adding quotes:  alert("<?= _jsStringEscape($message) ?>");
+ * Use _jsEscape() where the value is the whole literal. See OutputEscapeUtility::jsString().
+ */
+function _jsStringEscape($value): string
+{
+    return \App\Utilities\OutputEscapeUtility::jsString($value);
 }
 
 /**

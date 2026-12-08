@@ -628,7 +628,7 @@ foreach ($rejectionTypeResult as $type) {
 
 <script type="text/javascript">
 	function initializeDateTimePickers() {
-		const systemDateFormat = '<?= $_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'; ?>';
+		const systemDateFormat = '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>';
 		const systemDateTimeFormat = systemDateFormat + ' HH:mm';
 
 		$('.test-date-picker').each(function () {
@@ -1181,7 +1181,7 @@ foreach ($rejectionTypeResult as $type) {
 		appBy = $("#approvedBy").val();
 		reviewedBy = $("#reviewedBy").val();
 		moduleName = $("#module").val();
-		globalValue = '<?= $arr["user_review_approve"]; ?>';
+		globalValue = '<?= _jsStringEscape($arr["user_review_approve"]); ?>';
 		if (appBy == reviewedBy && (reviewedBy != '' && appBy != '') && globalValue == 'yes') {
 			conf = confirm("<?= _translate("Same person is reviewing and approving result! Do you want to continue?", true); ?>");
 			if (conf) { } else {

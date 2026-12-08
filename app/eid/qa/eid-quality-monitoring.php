@@ -1160,7 +1160,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
     // never applied to a sample the user can no longer see.
     var qaSelection = [];
     var qaRowCache = {};
-    var qaSide = "<?= $userSide; ?>";
+    var qaSide = "<?= _jsStringEscape($userSide); ?>";
     var qaNoteTarget = { side: null, ids: [] };
     // The card whose samples the grid lists, and the breakdown row it was
     // narrowed to, if any.

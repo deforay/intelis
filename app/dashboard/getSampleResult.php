@@ -989,7 +989,7 @@ try {
     <?php
     if ($receivedTotal > 0) { ?>
         (function () {
-            var id = '<?php echo $samplesReceivedChart; ?>';
+            var id = '<?php echo _jsStringEscape($samplesReceivedChart); ?>';
             var daily = [<?php foreach ($tResult as $r) { echo '{date:"' . $r['date'] . '",total:' . (int) $r['total'] . '},'; } ?>];
             var el = document.getElementById(id);
             var width = (el && el.clientWidth) || 400;
@@ -1050,7 +1050,7 @@ try {
             },
             series: [{
                 showInLegend: false,
-                name: '<?= _translate("Samples", escapeTextOrContext: true); ?>',
+                name: '<?= _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>',
                 data: b.data
             }],
             colors: ['#2ab4c0']
@@ -1062,7 +1062,7 @@ try {
         ?>
 
         (function () {
-            var id = '<?php echo $samplesTestedChart; ?>';
+            var id = '<?php echo _jsStringEscape($samplesTestedChart); ?>';
             var daily = [<?php foreach ($acceptedResult as $r) { echo '{date:"' . $r['date'] . '",total:' . (int) $r['total'] . '},'; } ?>];
             var el = document.getElementById(id);
             var width = (el && el.clientWidth) || 400;
@@ -1116,7 +1116,7 @@ try {
             },
             series: [{
                 showInLegend: false,
-                name: '<?= _translate("Samples", escapeTextOrContext: true); ?>',
+                name: '<?= _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>',
                 data: b.data
             }],
             colors: ['#7cb72a']
@@ -1127,7 +1127,7 @@ try {
 
     if ($rejectedTotal > 0) { ?>
         (function () {
-            var id = '<?php echo $samplesRejectedChart; ?>';
+            var id = '<?php echo _jsStringEscape($samplesRejectedChart); ?>';
             var daily = [<?php foreach ($rejectedResult as $r) { echo '{date:"' . $r['date'] . '",total:' . (int) $r['total'] . '},'; } ?>];
             var el = document.getElementById(id);
             var width = (el && el.clientWidth) || 400;
@@ -1182,7 +1182,7 @@ try {
 
             series: [{
                 showInLegend: false,
-                name: "<?php echo _translate("Samples", escapeTextOrContext: true); ?>",
+                name: "<?php echo _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>",
                 data: b.data
             }],
             colors: ['#5C9BD1']
@@ -1194,7 +1194,7 @@ try {
     ?>
 
     <?php if (!empty($aggregateResult)) { ?>
-        $('#<?php echo $samplesOverviewChart; ?>').highcharts({
+        $('#<?php echo _jsStringEscape($samplesOverviewChart); ?>').highcharts({
             chart: {
                 type: 'column',
                 height: 250
@@ -1213,13 +1213,13 @@ try {
             },
             xAxis: {
                 categories: [
-                    "<?= _translate("Samples Registered at Collection Sites", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples Registered at Testing Lab", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples Rejected", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples Failed", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples on Hold", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples Awaiting Approval", escapeTextOrContext: true); ?>",
-                    "<?= _translate("Samples with Accepted Results", escapeTextOrContext: true); ?>"
+                    "<?= _jsStringEscape(_translate("Samples Registered at Collection Sites", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples Registered at Testing Lab", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples Rejected", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples Failed", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples on Hold", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples Awaiting Approval", escapeTextOrContext: true)); ?>",
+                    "<?= _jsStringEscape(_translate("Samples with Accepted Results", escapeTextOrContext: true)); ?>"
                 ]
             },
 
@@ -1227,7 +1227,7 @@ try {
                 allowDecimals: false,
                 min: 0,
                 title: {
-                    text: "<?= _translate("No. of Samples", escapeTextOrContext: true); ?>"
+                    text: "<?= _jsStringEscape(_translate("No. of Samples", escapeTextOrContext: true)); ?>"
                 }
             },
 
@@ -1235,7 +1235,7 @@ try {
                 formatter: function () {
                     return '<strong>' + this.x + '</strong><br/>' +
                         this.series.name + ': ' + this.y + '<br/>' +
-                        "<?= _translate("Total", escapeTextOrContext: true); ?>" + ': ' + this.point.stackTotal;
+                        "<?= _jsStringEscape(_translate("Total", escapeTextOrContext: true)); ?>" + ': ' + this.point.stackTotal;
                 }
             },
 
@@ -1288,16 +1288,16 @@ try {
     <?php } ?>
 
     (function () {
-        var gridId = 'topStatsGrid_<?= htmlspecialchars($testType); ?>';
-        var btnId  = 'topStatsToggleBtn_<?= htmlspecialchars($testType); ?>';
+        var gridId = 'topStatsGrid_<?= _jsStringEscape(htmlspecialchars($testType)); ?>';
+        var btnId  = 'topStatsToggleBtn_<?= _jsStringEscape(htmlspecialchars($testType)); ?>';
         var grid = document.getElementById(gridId);
         var btn  = document.getElementById(btnId);
         if (!grid || !btn) return;
 
         var chartIds = [
-            '<?= $samplesReceivedChart; ?>',
-            '<?= $samplesTestedChart; ?>',
-            '<?= $samplesRejectedChart; ?>'
+            '<?= _jsStringEscape($samplesReceivedChart); ?>',
+            '<?= _jsStringEscape($samplesTestedChart); ?>',
+            '<?= _jsStringEscape($samplesRejectedChart); ?>'
         ];
         var storeKey = 'labTopStatsMode';
 
@@ -1328,8 +1328,8 @@ try {
             var label = btn.querySelector('.top-stats-toggle-label');
             if (icon)  icon.className  = expanded ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
             if (label) label.textContent = expanded
-                ? '<?= _translate("Compact", escapeTextOrContext: true); ?>'
-                : '<?= _translate("Expand", escapeTextOrContext: true); ?>';
+                ? '<?= _jsStringEscape(_translate("Compact", escapeTextOrContext: true)); ?>'
+                : '<?= _jsStringEscape(_translate("Expand", escapeTextOrContext: true)); ?>';
             reflowCharts();
         }
 

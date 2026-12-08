@@ -318,7 +318,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         $('.date-time').datetimepicker({
             changeMonth: true,
             changeYear: true,
-            dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+            dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
             timeFormat: "HH:mm",
             maxDate: "Today",
             onChangeMonthYear: function (year, month, widget) {
@@ -327,12 +327,12 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                 });
             },
             onSelect: function (e) { },
-            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+            yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });
 
-        let dateFormatMask = '<?= $_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'; ?>';
+        let dateFormatMask = '<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>';
         $('.date').mask(dateFormatMask);
         $('.dateTime').mask(dateFormatMask + ' 99:99');
     });
@@ -434,8 +434,8 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                     }
                 });
         } else if (pName == '') {
-            $("#province").html("<?php echo $province; ?>");
-            $("#labName").html("<?= $general->generateSelectOptions($testingLabs, null, "--Select--"); ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#labName").html("<?= _jsStringEscape($general->generateSelectOptions($testingLabs, null, "--Select--")); ?>");
             $("#labName").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -458,7 +458,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                     }
                 });
         } else {
-            $("#labName").html("<?= $general->generateSelectOptions($testingLabs, null, "--Select--"); ?>");
+            $("#labName").html("<?= _jsStringEscape($general->generateSelectOptions($testingLabs, null, "--Select--")); ?>");
         }
         $.unblockUI();
     }

@@ -203,7 +203,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 			"fnDrawCallback": function () { },
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "<?php echo htmlspecialchars($gridHelperUrl); ?>",
+			"sAjaxSource": "<?php echo _jsStringEscape(htmlspecialchars($gridHelperUrl)); ?>",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "manifestCode",
@@ -227,8 +227,8 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 			return false;
 		}
 		$.blockUI();
-		$.post("<?php echo htmlspecialchars($activateUrl); ?>", {
-			testType: '<?php echo htmlspecialchars($testType); ?>',
+		$.post("<?php echo _jsStringEscape(htmlspecialchars($activateUrl)); ?>", {
+			testType: '<?php echo _jsStringEscape(htmlspecialchars($testType)); ?>',
 			manifestCode: $("#manifestCode").val(),
 			sampleId: $("#sampleId").val(),
 			sampleReceivedOn: $("#sampleReceivedOn").val()

@@ -1635,8 +1635,8 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         } else if (pName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
             $("#facilityId").select2("val", "");
             $("#district").html("<option value=''> -- Sélectionner -- </option>");
         }
@@ -1710,8 +1710,8 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         } else if (pName == '' && cName == '') {
             provinceName = true;
             facilityName = true;
-            $("#province").html("<?php echo $province; ?>");
-            $("#facilityId").html("<?php echo $facility; ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
         }
         $.unblockUI();
     }
@@ -1746,7 +1746,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
 
     $(document).ready(function () {
 
-        checkCollectionDate('<?php echo $covid19Info['sample_collection_date']; ?>');
+        checkCollectionDate('<?php echo _jsStringEscape($covid19Info['sample_collection_date']); ?>');
 
         $('.result-focus').change(function (e) {
             var status = false;
@@ -1827,7 +1827,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         if (!empty($covid19Symptoms)) {
             foreach ($covid19Symptoms as $symptomId => $symptomName) {
                 if ($covid19SelectedSymptoms[$symptomId] == "yes") { ?>
-                    checkSubSymptoms($('#symptom<?php echo $symptomId; ?>').val(), <?php echo $symptomId; ?>, <?php echo $index; ?>);
+                    checkSubSymptoms($('#symptom<?php echo _jsStringEscape($symptomId); ?>').val(), <?php echo $symptomId; ?>, <?php echo $index; ?>);
                 <?php }
                 $index++;
             }
@@ -2011,7 +2011,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                     <td class="text-center">${tableRowId}</td>
                     <td>
                     <select onchange="otherCovidTestName(this.value,${tableRowId})" class="form-control test-name-table-input" id="testName${tableRowId}" name="testName[]" title="Please enter the name of the Testkit (or) Test Method used">
-                    <option value=''><?= _translate("-- Select --"); ?></option>
+                    <option value=''><?= _jsTranslate("-- Select --"); ?></option>
                     <option value="PCR/RT-PCR">PCR/RT-PCR</option>
                     <option value="RdRp-SARS Cov-2">RdRp-SARS Cov-2</option>
                     <option value="GeneXpert">GeneXpert</option>
@@ -2022,7 +2022,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             </td>
             <td><input type="text" name="testDate[]" id="testDate${tableRowId}" class="form-control test-name-table-input dateTime" placeholder="Tested on" title="Please enter the tested on for row ${tableRowId}" /></td>
             <td>
-                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="Please select the result"><?= $general->generateSelectOptions($covid19Results, null, '-- Sélectionner --'); ?></select>
+                <select class="form-control test-result test-name-table-input" name="testResult[]" id="testResult${tableRowId}" title="Please select the result"><?= _jsStringEscape($general->generateSelectOptions($covid19Results, null, '-- Sélectionner --')); ?></select>
             </td>
             <td style="vertical-align:middle;text-align: center;">
                 <a class="btn btn-xs btn-primary test-name-table" href="javascript:void(0);" onclick="addTestRow(this);"><em class="fa-solid fa-plus"></em></a>&nbsp;

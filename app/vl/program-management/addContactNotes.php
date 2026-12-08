@@ -165,9 +165,9 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
     $('.date').datepicker({
       changeMonth: true,
       changeYear: true,
-      dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+      dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
       timeFormat: "HH:mm",
-      yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y') ?>"
+      yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')) ?>"
     });
     <?php if (count($contact) > 0) { ?>
       oTable = $('#contactNotesDetails').dataTable({

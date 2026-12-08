@@ -1200,8 +1200,8 @@ $sFormat = '';
           } else if (pName == '' && cName == '') {
                provinceName = true;
                facilityName = true;
-               $("#province").html("<?php echo $province; ?>");
-               $("#facilityId").html("<?php echo $facility; ?>");
+               $("#province").html("<?php echo _jsStringEscape($province); ?>");
+               $("#facilityId").html("<?php echo _jsStringEscape($facility); ?>");
           }
           $.unblockUI();
      }
@@ -1426,9 +1426,9 @@ $sFormat = '';
 
           clearDatePlaceholderValues('input.date, input.dateTime');
 
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLength = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           var provinceCode = $("#province").find(":selected").attr("data-code");
           var provinceId = $("#province").find(":selected").attr("data-province-id");
           $("#provinceId").val(provinceId);
@@ -1459,9 +1459,9 @@ $sFormat = '';
      }
 
      function validateSaveNow() {
-          var format = '<?php echo $arr['sample_code']; ?>';
+          var format = '<?php echo _jsStringEscape($arr['sample_code']); ?>';
           var sCodeLength = $("#sampleCode").val();
-          var minLength = '<?php echo $arr['min_length']; ?>';
+          var minLength = '<?php echo _jsStringEscape($arr['min_length']); ?>';
           var provinceCode = $("#province").find(":selected").attr("data-code");
           var provinceId = $("#province").find(":selected").attr("data-province-id");
           $("#provinceId").val(provinceId);

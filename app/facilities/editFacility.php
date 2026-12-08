@@ -1147,7 +1147,7 @@ if ($showInterfaceConnections) {
 <script type="text/javascript" src="<?= _asset('/assets/js/facility-code-check.js') ?>"></script>
 <script type="text/javascript">
 	FacilityCodeCheck.init({
-		facilityId: '<?= base64_encode((string) $facilityInfo['facility_id']); ?>',
+		facilityId: '<?= _jsStringEscape(base64_encode((string) $facilityInfo['facility_id'])); ?>',
 		storedCode: <?php echo json_encode((string) $facilityInfo['facility_code']); ?>,
 		messages: {
 			invalid: '<?php echo _jsTranslate("Only letters, numbers and hyphen (-) are allowed in a facility code."); ?>',
@@ -1206,7 +1206,7 @@ if ($showInterfaceConnections) {
 			if ($.trim(pName) != '') {
 				$.post("/includes/siteInformationDropdownOptions.php", {
 					pName: pName,
-					dName: '<?php echo (isset($facilityInfo['facility_district_id']) && $facilityInfo['facility_district_id'] != "") ? trim((string) $facilityInfo['facility_district_id']) : trim((string) $facilityInfo['facility_district']); ?>'
+					dName: '<?php echo _jsStringEscape((isset($facilityInfo['facility_district_id']) && $facilityInfo['facility_district_id'] != "") ? trim((string) $facilityInfo['facility_district_id']) : trim((string) $facilityInfo['facility_district'])); ?>'
 				},
 					function (data) {
 						if (data != "") {
@@ -1283,7 +1283,7 @@ if ($showInterfaceConnections) {
 			name: name,
 			stateId: stateId,
 			districtId: districtId,
-			facilityId: '<?= base64_encode((string) $facilityInfo['facility_id']); ?>'
+			facilityId: '<?= _jsStringEscape(base64_encode((string) $facilityInfo['facility_id'])); ?>'
 		}, function (data) {
 			if (data && data.taken) {
 				if (!isSave && key === lastFacilityNameWarning) {
@@ -1524,7 +1524,7 @@ if ($showInterfaceConnections) {
 			<td>
 				<select class="form-control testTypeFileSelect" name="testTypeFile[]" id="testTypeFile${testTypeFileCounter}">
 					<option value=""><?php echo _translate("Select Test Type", true); ?></option>
-					<option value="default"><?php echo _translate("Default format"); ?></option>
+					<option value="default"><?php echo _jsTranslate("Default format"); ?></option>
 					<?php if (isset(SYSTEM_CONFIG['modules']['vl']) && SYSTEM_CONFIG['modules']['vl'] === true) { ?>
 						<option value="vl"><?php echo _translate("Viral Load", true); ?></option>
 					<?php }

@@ -400,7 +400,7 @@ $state = $geolocationService->getProvinces("yes");
 		$("#showhide").hover(function() {}, function() {
 			$(this).fadeOut('slow')
 		});
-		var i = '<?php echo $i; ?>';
+		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
 			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
 			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
@@ -574,7 +574,7 @@ $state = $geolocationService->getProvinces("yes");
 		$path = '';
 		$path = '/tb/results/generate-result-pdf.php';
 		?>
-		$.post("<?php echo $path; ?>", {
+		$.post("<?php echo _jsStringEscape($path); ?>", {
 				source: 'print',
 				id: id
 			},

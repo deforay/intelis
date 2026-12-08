@@ -102,7 +102,7 @@ require_once($fileArray[$arr['vl_form']]);
             $(this).datetimepicker({
                 changeMonth: true,
                 changeYear: true,
-                dateFormat: '<?= $_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'; ?>',
+                dateFormat: '<?= _jsStringEscape($_SESSION['jsDateFieldFormat'] ?? 'dd-M-yy'); ?>',
                 timeFormat: "HH:mm",
                 maxDate: "Today",
                 onChangeMonthYear: function(year, month, widget) {
@@ -110,7 +110,7 @@ require_once($fileArray[$arr['vl_form']]);
                         $('.ui-datepicker-calendar').show();
                     });
                 },
-                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= date('Y'); ?>"
+                yearRange: <?= (date('Y') - 100); ?> + ":" + "<?= _jsStringEscape(date('Y')); ?>"
             }).click(function() {
                 $('.ui-datepicker-calendar').show();
             });

@@ -365,8 +365,8 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                     }
                 });
         } else if (pName == '') {
-            $("#province").html("<?php echo $province; ?>");
-            $("#labName").html("<?= $general->generateSelectOptions($testingLabs, null, "--Select--"); ?>");
+            $("#province").html("<?php echo _jsStringEscape($province); ?>");
+            $("#labName").html("<?= _jsStringEscape($general->generateSelectOptions($testingLabs, null, "--Select--")); ?>");
             $("#labName").select2("val", "");
             $("#district").html("<option value=''> -- Select -- </option>");
         }
@@ -389,7 +389,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                     }
                 });
         } else {
-            $("#labName").html("<?= $general->generateSelectOptions($testingLabs, null, "--Select--"); ?>");
+            $("#labName").html("<?= _jsStringEscape($general->generateSelectOptions($testingLabs, null, "--Select--")); ?>");
         }
         $.unblockUI();
     }

@@ -813,7 +813,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 		$("#showhide").hover(function () { }, function () {
 			$(this).fadeOut('slow')
 		});
-		var i = '<?php echo $i; ?>';
+		var i = '<?php echo _jsStringEscape($i); ?>';
 		for (colNo = 0; colNo <= i; colNo++) {
 			$("#iCol" + colNo).attr("checked", oTable.fnSettings().aoColumns[parseInt(colNo)].bVisible);
 			if (oTable.fnSettings().aoColumns[colNo].bVisible) {
@@ -1022,7 +1022,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 				});
 				aoData.push({
 					"name": "hidesrcofreq",
-					"value": '<?php echo $hidesrcofreq; ?>'
+					"value": '<?php echo _jsStringEscape($hidesrcofreq); ?>'
 				});
 				aoData.push({
 					"name": "rejectedSamples",
@@ -1151,7 +1151,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	}
 
 	<?php if (!empty($remoteURL) && $general->isLISInstance()) { ?>
-			var remoteURL = '<?= $remoteURL; ?>';
+			var remoteURL = '<?= _jsStringEscape($remoteURL); ?>';
 
 			function forceResultSync(sampleCode) {
 				$.blockUI({

@@ -193,11 +193,11 @@ $filePath = '/files/storage/storage-bulk-upload.xlsx';
 					if (data !== '' && data !== false) {
 						window.location.href = data;
 					} else {
-						window.location.href = '<?php echo $filePath; ?>';
+						window.location.href = '<?php echo _jsStringEscape($filePath); ?>';
 					}
 				});
 		} else {
-			window.location.href = '<?php echo $filePath; ?>';
+			window.location.href = '<?php echo _jsStringEscape($filePath); ?>';
 		}
 	}
 </script>
