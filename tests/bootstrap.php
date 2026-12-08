@@ -120,8 +120,7 @@ if (!function_exists('_capitalizeFirstLetter')) {
 if (!function_exists('_jsTranslate')) {
     function _jsTranslate(?string $text): string
     {
-        $flags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
-        return substr((string) json_encode((string) $text, $flags), 1, -1);
+        return \App\Utilities\OutputEscapeUtility::jsString((string) $text);
     }
 }
 if (!function_exists('_htmlTranslate')) {
@@ -151,6 +150,12 @@ if (!function_exists('_jsEscape')) {
     function _jsEscape($value): string
     {
         return \App\Utilities\OutputEscapeUtility::js($value);
+    }
+}
+if (!function_exists('_jsStringEscape')) {
+    function _jsStringEscape($value): string
+    {
+        return \App\Utilities\OutputEscapeUtility::jsString($value);
     }
 }
 if (!function_exists('_jsAttributeEscape')) {
