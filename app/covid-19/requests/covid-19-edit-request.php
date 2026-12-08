@@ -170,8 +170,7 @@ $fileArray = [
     COUNTRY\RWANDA => 'forms/edit-rwanda.php'
 ];
 
-$canEdit = ($covid19Info['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-    || ($covid19Info['locked'] != 'yes' && _isAllowed("/covid-19/requests/covid-19-edit-request.php"));
+$canEdit = SampleAccessService::canEdit('covid19', $covid19Info, "/covid-19/requests/covid-19-edit-request.php");
 
 if (!$canEdit) {
     http_response_code(403);

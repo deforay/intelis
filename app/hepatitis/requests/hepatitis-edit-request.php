@@ -168,8 +168,7 @@ $fileArray = [
     COUNTRY\RWANDA => 'forms/edit-rwanda.php'
 ];
 
-$canEdit = ($hepatitisInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-    || ($hepatitisInfo['locked'] != 'yes' && _isAllowed("/hepatitis/requests/hepatitis-edit-request.php"));
+$canEdit = SampleAccessService::canEdit('hepatitis', $hepatitisInfo, "/hepatitis/requests/hepatitis-edit-request.php");
 
 if (!$canEdit) {
     http_response_code(403);

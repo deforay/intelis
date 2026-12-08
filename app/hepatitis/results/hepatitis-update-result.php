@@ -200,8 +200,7 @@ $fileArray = [
 	COUNTRY\BURKINA_FASO => 'forms/update-burkina-faso-result.php'
 ];
 
-$canEdit = ($hepatitisInfo['locked'] == 'yes' && $_SESSION['roleId'] == 1)
-	|| ($hepatitisInfo['locked'] != 'yes' && _isAllowed("/hepatitis/results/hepatitis-update-result.php"));
+$canEdit = SampleAccessService::canEdit('hepatitis', $hepatitisInfo, "/hepatitis/results/hepatitis-update-result.php");
 
 if (!$canEdit) {
 	http_response_code(403);
