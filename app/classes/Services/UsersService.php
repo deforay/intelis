@@ -15,6 +15,12 @@ use Psr\Http\Message\ServerRequestInterface;
 
 final class UsersService
 {
+    /**
+     * Pages every signed-in user may open, whatever the role grants. The role
+     * editor shows their privileges ticked and locked. Changing one's own
+     * password needs no entry: those pages are outside the privilege check.
+     */
+    public const ALWAYS_ALLOWED_PAGES = ['/dashboard/index.php'];
 
     protected string $table = 'user_details';
 
@@ -174,8 +180,9 @@ final class UsersService
                             INNER JOIN privileges as p ON p.privilege_id=rp.privilege_id
                             INNER JOIN resources as r ON r.resource_id=p.resource_id
                             WHERE rp.role_id= ?";
-        $privilegesResult = $this->db->rawQuery($privilegesQuery, [$role]);
-        if (!empty($privilegesResult)) {
+        // A role with no privileges still gets the pages every user may open.
+        $privilegesResult = $this->db->rawQuery($privilegesQuery, [$role]) ?: [];
+        if (is_array($privilegesResult)) {
             $modules = array_unique(array_column($privilegesResult, 'module'));
 
             $privileges = array_column($privilegesResult, 'privilege_name');
@@ -265,7 +272,8 @@ final class UsersService
             '401.php',
             '404.php',
             'error.php',
-            'edit-profile.php'
+            'edit-profile.php',
+            ...self::ALWAYS_ALLOWED_PAGES,
         ];
     }
 

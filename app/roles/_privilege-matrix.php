@@ -23,6 +23,7 @@
  *   $currentRoleId int    the role being edited, left out of "Compare with" (0 for add)
  */
 
+use App\Services\UsersService;
 use App\Utilities\PrivilegeTree;
 
 $priId = array_map('intval', $priId ?? []);
@@ -437,6 +438,12 @@ $privilegeTexts = [
         display: none;
     }
 
+    .priv-tag.every-role {
+        background: #eef1f4;
+        color: #555;
+        border: 1px solid #d5dbe1;
+    }
+
     .priv-tag.plus {
         background: #e6f4e7;
         color: #2e7d32;
@@ -638,20 +645,22 @@ $privilegeTexts = [
                                     foreach ($tree as $privilege) {
                                         $pid = (int) $privilege['privilege_id'];
                                         $itemClass = 'priv-item depth-' . min(2, (int) $privilege['depth']);
-                                        $granted = $isSuperAdmin || in_array($pid, $priId, true);
+                                        $everyRole = in_array($privilege['privilege_name'], UsersService::ALWAYS_ALLOWED_PAGES, true);
+                                        $granted = $isSuperAdmin || $everyRole || in_array($pid, $priId, true);
+                                        $locked = $isSuperAdmin || $everyRole;
                                         $showMode = (string) ($privilege['show_mode'] ?? 'always');
                                         ?>
-                                        <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-page="<?= htmlspecialchars((string) $privilege['privilege_name'], ENT_QUOTES); ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
+                                        <li class="<?= $itemClass . (isset($hasChildren[$pid]) ? ' has-children' : '') . ($everyRole ? ' every-role' : ''); ?>" data-privilegeid="<?= $pid; ?>" data-page="<?= htmlspecialchars((string) $privilege['privilege_name'], ENT_QUOTES); ?>" data-parent="<?= (int) ($privilege['parent_id'] ?? 0); ?>" data-show-mode="<?= htmlspecialchars($showMode, ENT_QUOTES); ?>">
                                             <?php foreach (array_slice($privilege['guides'], 0, 2) as $level => $carriesOn) {
                                                 echo $carriesOn ? '<span class="priv-guide l' . (int) $level . '"></span>' : '';
                                             } ?>
                                             <span class="priv-guide elbow l<?= min(2, (int) $privilege['depth']); ?><?= $privilege['is_last'] ? ' last' : ''; ?>"></span>
-                                            <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $isSuperAdmin ? 'allow' : 'deny'; ?>">
+                                            <input type="hidden" name="resource[<?= $pid; ?>]" value="<?= $locked ? 'allow' : 'deny'; ?>">
                                             <label>
-                                                <input type="checkbox" class="priv-check" name="resource[<?= $pid; ?>]" value="allow" <?= $granted ? 'checked' : ''; ?> <?= $isSuperAdmin ? 'disabled' : ''; ?>>
+                                                <input type="checkbox" class="priv-check" name="resource[<?= $pid; ?>]" value="allow" <?= $granted ? 'checked' : ''; ?> <?= $locked ? 'disabled' : ''; ?>>
                                                 <span class="priv-name"><?= htmlspecialchars((string) _translate($privilege['display_name'])); ?></span>
                                             </label>
-                                            <span class="priv-tag"></span>
+                                            <span class="priv-tag<?= $everyRole ? ' every-role' : ''; ?>"><?= $everyRole ? _translate('every role has this') : ''; ?></span>
                                             <span class="priv-auto" aria-live="polite"></span>
                                         </li>
                                     <?php } ?>
@@ -707,6 +716,9 @@ $privilegeTexts = [
         }
 
         function checkOf(item) { return item.querySelector('.priv-check'); }
+
+        // Locked: every role has it (or the role is Admin). Nothing here changes it.
+        function isLocked(item) { return checkOf(item).disabled; }
 
         function parentOf(item) {
             var id = item.getAttribute('data-parent');
@@ -844,8 +856,9 @@ $privilegeTexts = [
                         }
 
                         var mine = check.checked;
-                        var theirs = compareSet ? compareSet.has(Number(item.getAttribute('data-privilegeid'))) : mine;
-                        var tag = item.querySelector('.priv-tag');
+                        var everyRole = item.classList.contains('every-role');
+                        var theirs = compareSet && !everyRole ? compareSet.has(Number(item.getAttribute('data-privilegeid'))) : mine;
+                        var tag = everyRole ? document.createElement('span') : item.querySelector('.priv-tag');
                         tag.className = 'priv-tag';
                         tag.textContent = '';
                         if (mine && !theirs) { mPlus++; }
@@ -936,7 +949,7 @@ $privilegeTexts = [
         function setAll(el, on) {
             var changed = [];
             el.querySelectorAll('.priv-item:not(.mode-hidden)').forEach(function (item) {
-                if (checkOf(item).checked !== on) {
+                if (!isLocked(item) && checkOf(item).checked !== on) {
                     checkOf(item).checked = on;
                     changed.push(item);
                 }
@@ -979,7 +992,7 @@ $privilegeTexts = [
         // Unticking a privilege unticks everything that needs it.
         function untickChildren(item) {
             items.forEach(function (other) {
-                if (other === item || !checkOf(other).checked) { return; }
+                if (other === item || !checkOf(other).checked || isLocked(other)) { return; }
                 for (var parent = parentOf(other), steps = 0; parent && steps < 10; parent = parentOf(parent), steps++) {
                     if (parent === item) {
                         checkOf(other).checked = false;
@@ -1037,7 +1050,7 @@ $privilegeTexts = [
             copyButton.addEventListener('click', function () {
                 if (!compareSet || !window.confirm(format(texts.copyConfirm, compareName))) { return; }
                 items.forEach(function (item) {
-                    if (item.classList.contains('mode-hidden')) { return; }
+                    if (item.classList.contains('mode-hidden') || isLocked(item)) { return; }
                     checkOf(item).checked = compareSet.has(Number(item.getAttribute('data-privilegeid')));
                 });
                 // The other role may hold a privilege without its parent.
