@@ -36,6 +36,7 @@ final class ErrorIndexLogHandler extends AbstractProcessingHandler
                 'ip' => isset($context['ip_address']) && is_string($context['ip_address'])
                     ? $context['ip_address']
                     : ($_SERVER['REMOTE_ADDR'] ?? null),
+                'commit_sha' => isset($record->extra['commit']) && is_string($record->extra['commit']) ? $record->extra['commit'] : null,
             ]);
         } catch (Throwable) {
             // The file handler has the entry; the index is only a shortcut to it.

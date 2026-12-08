@@ -5,6 +5,7 @@ namespace App\Utilities;
 use Throwable;
 use Monolog\Level;
 use Monolog\Logger;
+use Monolog\LogRecord;
 use FilesystemIterator;
 use App\Utilities\MiscUtility;
 use RecursiveIteratorIterator;
@@ -34,6 +35,7 @@ final class LoggerUtility
         }
 
         self::$logger = new Logger('app');
+        self::$logger->pushProcessor(self::commitOnErrors(...));
         $logDir = defined('LOG_PATH') ? LOG_PATH : VAR_PATH . '/logs';
         $logLevel = defined('LOG_LEVEL') ? self::parseLogLevel(LOG_LEVEL) : Level::Debug;
 
@@ -287,6 +289,27 @@ final class LoggerUtility
         }
     }
 
+    /**
+     * Stamps error-level entries with the short commit of the running code, so a
+     * file:line in the entry can be read against the code that logged it. Labs
+     * update during the day, so one day's log can hold entries from two commits.
+     */
+    public static function commitOnErrors(LogRecord $record): LogRecord
+    {
+        if ($record->level->isLowerThan(Level::Error)) {
+            return $record;
+        }
+        try {
+            $commit = CommitShaUtility::short();
+        } catch (Throwable) {
+            $commit = null;
+        }
+        if ($commit === null) {
+            return $record;
+        }
+        return $record->with(extra: $record->extra + ['commit' => $commit]);
+    }
+
     private static function getChannelLogger(string $channel): Logger
     {
         $safeChannel = preg_replace('/[^a-zA-Z0-9._-]/', '-', $channel) ?: 'channel';
@@ -296,6 +319,7 @@ final class LoggerUtility
         }
 
         $logger = new Logger($safeChannel);
+        $logger->pushProcessor(self::commitOnErrors(...));
         $logDir = defined('LOG_PATH') ? LOG_PATH : VAR_PATH . '/logs';
         $logLevel = defined('LOG_LEVEL') ? self::parseLogLevel(LOG_LEVEL) : Level::Debug;
 

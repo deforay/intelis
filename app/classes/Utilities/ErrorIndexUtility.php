@@ -117,7 +117,7 @@ final class ErrorIndexUtility
      * @param array{
      *     logged_at: string, level: string, message: string, error_id?: ?string,
      *     exception_class?: ?string, file?: ?string, line?: ?int,
-     *     url?: ?string, user_id?: ?string, ip?: ?string
+     *     url?: ?string, user_id?: ?string, ip?: ?string, commit_sha?: ?string
      * } $entry
      */
     public static function record(array $entry): void
@@ -134,8 +134,8 @@ final class ErrorIndexUtility
             $class = $entry['exception_class'] ?? null;
 
             $stmt = $pdo->prepare(
-                'INSERT INTO errors (error_id, logged_at, log_date, level, fingerprint, exception_class, message, file, line, url, user_id, ip)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO errors (error_id, logged_at, log_date, level, fingerprint, exception_class, message, file, line, url, user_id, ip, commit_sha)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 $entry['error_id'] ?? null,
@@ -150,6 +150,7 @@ final class ErrorIndexUtility
                 $entry['url'] ?? null,
                 $entry['user_id'] ?? null,
                 $entry['ip'] ?? null,
+                $entry['commit_sha'] ?? null,
             ]);
         } catch (Throwable) {
             // Best-effort by design: the log file already has this entry.
@@ -177,7 +178,8 @@ final class ErrorIndexUtility
      * The same error grouped together, most frequent first.
      *
      * @return list<array{fingerprint: string, occurrences: int, first_seen: string, last_seen: string,
-     *     message: string, exception_class: ?string, file: ?string, line: ?int, url: ?string, latest_error_id: ?string}>
+     *     message: string, exception_class: ?string, file: ?string, line: ?int, url: ?string, commit_sha: ?string,
+     *     latest_error_id: ?string}>
      */
     public static function recurring(int $days = 7, int $limit = 20): array
     {
@@ -189,7 +191,7 @@ final class ErrorIndexUtility
             $since = date('Y-m-d H:i:s', time() - $days * 86400);
             $stmt = $pdo->prepare(
                 'SELECT e.fingerprint, g.occurrences, g.first_seen, g.last_seen,
-                        e.message, e.exception_class, e.file, e.line, e.url,
+                        e.message, e.exception_class, e.file, e.line, e.url, e.commit_sha,
                         (SELECT error_id FROM errors x
                           WHERE x.fingerprint = e.fingerprint AND x.error_id IS NOT NULL AND x.logged_at >= :since
                           ORDER BY x.id DESC LIMIT 1) AS latest_error_id
@@ -411,9 +413,11 @@ final class ErrorIndexUtility
                     line INTEGER,
                     url TEXT,
                     user_id TEXT,
-                    ip TEXT
+                    ip TEXT,
+                    commit_sha TEXT
                 )'
             );
+            self::addCommitColumn($pdo);
             $pdo->exec('CREATE INDEX IF NOT EXISTS idx_errors_error_id ON errors (error_id)');
             $pdo->exec('CREATE INDEX IF NOT EXISTS idx_errors_logged_at ON errors (logged_at)');
             $pdo->exec('CREATE INDEX IF NOT EXISTS idx_errors_fingerprint ON errors (fingerprint, logged_at)');
@@ -491,6 +495,26 @@ final class ErrorIndexUtility
                 }
             }
             return false;
+        }
+    }
+
+    /**
+     * An index file made before commit_sha existed gets the column. Two requests
+     * can both see it missing, so the second ALTER's "duplicate column" is ignored.
+     */
+    private static function addCommitColumn(PDO $pdo): void
+    {
+        foreach ($pdo->query('PRAGMA table_info(errors)')->fetchAll(PDO::FETCH_ASSOC) as $column) {
+            if ($column['name'] === 'commit_sha') {
+                return;
+            }
+        }
+        try {
+            $pdo->exec('ALTER TABLE errors ADD COLUMN commit_sha TEXT');
+        } catch (PDOException $e) {
+            if (!str_contains($e->getMessage(), 'duplicate column')) {
+                throw $e;
+            }
         }
     }
 

@@ -9,6 +9,9 @@ use Monolog\Level;
 use Monolog\Logger;
 use Monolog\LogRecord;
 use App\Utilities\MiscUtility;
+use App\Utilities\LoggerUtility;
+use App\Utilities\CommitShaUtility;
+use Monolog\Handler\TestHandler;
 use App\Utilities\ErrorIndexUtility;
 use App\Utilities\ErrorIndexLogHandler;
 use PHPUnit\Framework\TestCase;
@@ -31,6 +34,7 @@ final class ErrorIndexUtilityTest extends TestCase
     protected function tearDown(): void
     {
         ErrorIndexUtility::usePath(null);
+        CommitShaUtility::useRoot(null);
         foreach (glob($this->dir . '/*') ?: [] as $file) {
             unlink($file);
         }
@@ -394,5 +398,82 @@ final class ErrorIndexUtilityTest extends TestCase
         $record = new LogRecord(new DateTimeImmutable(), 'test', Level::Error, 'x');
 
         $this->assertFalse($handler->handle($record), 'bubbling on, so the file handler still writes');
+    }
+
+    /** Runs the code as if it were installed from the given commit (a tarball install). */
+    private function runningCommit(string $sha): void
+    {
+        file_put_contents($this->dir . '/VERSION.txt', $sha . "\n");
+        CommitShaUtility::useRoot($this->dir);
+    }
+
+    public function testErrorsCarryTheCommitIntoTheLogAndTheIndex(): void
+    {
+        $this->runningCommit('abcdef0123456789abcdef0123456789abcdef01');
+        $file = new TestHandler();
+        $logger = new Logger('test', [$file, new ErrorIndexLogHandler()], [LoggerUtility::commitOnErrors(...)]);
+
+        $logger->warning('Just a warning');
+        $logger->error('Real failure', [
+            'error_id' => 'ERR-CCCC-0001',
+            'file' => ROOT_PATH . '/app/x.php',
+            'line' => 7,
+        ]);
+
+        [$warning, $error] = $file->getRecords();
+        $this->assertArrayNotHasKey('commit', $warning->extra, 'only errors are stamped');
+        $this->assertSame('abcdef0', $error->extra['commit']);
+        $this->assertSame('abcdef0', ErrorIndexUtility::find('ERR-CCCC-0001')['commit_sha']);
+        $this->assertSame('abcdef0', ErrorIndexUtility::recurring()[0]['commit_sha']);
+    }
+
+    public function testAnErrorIsLoggedWhenTheCommitIsUnknown(): void
+    {
+        CommitShaUtility::useRoot($this->dir);
+        $file = new TestHandler();
+        $logger = new Logger('test', [$file, new ErrorIndexLogHandler()], [LoggerUtility::commitOnErrors(...)]);
+
+        $logger->error('Real failure', ['error_id' => 'ERR-CCCC-0002']);
+
+        $this->assertArrayNotHasKey('commit', $file->getRecords()[0]->extra);
+        $this->assertNull(ErrorIndexUtility::find('ERR-CCCC-0002')['commit_sha']);
+    }
+
+    public function testAnIndexFromBeforeTheCommitColumnTakesNewErrors(): void
+    {
+        // An index file written by the previous release: no commit_sha column.
+        $pdo = new \PDO('sqlite:' . ErrorIndexUtility::path());
+        $pdo->exec(
+            'CREATE TABLE errors (id INTEGER PRIMARY KEY, error_id TEXT, logged_at TEXT NOT NULL,
+                log_date TEXT NOT NULL, level TEXT NOT NULL, fingerprint TEXT NOT NULL, exception_class TEXT,
+                message TEXT NOT NULL, file TEXT, line INTEGER, url TEXT, user_id TEXT, ip TEXT)'
+        );
+        $pdo->exec(
+            "INSERT INTO errors (error_id, logged_at, log_date, level, fingerprint, message)
+                VALUES ('ERR-OLDD-0002', '2026-08-30 10:00:00', '2026-08-30', 'ERROR', 'f', 'Old error')"
+        );
+        $pdo = null;
+
+        ErrorIndexUtility::record($this->entry(['error_id' => 'ERR-NEWW-0002', 'commit_sha' => '1234567']));
+
+        $this->assertSame('1234567', ErrorIndexUtility::find('ERR-NEWW-0002')['commit_sha']);
+        $this->assertNull(ErrorIndexUtility::find('ERR-OLDD-0002')['commit_sha']);
+    }
+
+    public function testTheAppAndChannelLoggersStampErrors(): void
+    {
+        $this->runningCommit('abcdef0123456789abcdef0123456789abcdef01');
+        $channel = (new \ReflectionMethod(LoggerUtility::class, 'getChannelLogger'))->invoke(null, 'commit-test');
+
+        foreach (['app' => LoggerUtility::getLogger(), 'channel' => $channel] as $name => $logger) {
+            $error = new LogRecord(new DateTimeImmutable(), 'test', Level::Error, 'x');
+            $warning = new LogRecord(new DateTimeImmutable(), 'test', Level::Warning, 'x');
+            foreach ($logger->getProcessors() as $processor) {
+                $error = $processor($error);
+                $warning = $processor($warning);
+            }
+            $this->assertSame('abcdef0', $error->extra['commit'] ?? null, "$name logger stamps errors");
+            $this->assertArrayNotHasKey('commit', $warning->extra, "$name logger leaves warnings alone");
+        }
     }
 }
