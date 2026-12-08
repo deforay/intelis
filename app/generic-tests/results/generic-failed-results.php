@@ -551,7 +551,7 @@ $state = $geolocationService->getProvinces("yes");
         var requestSampleType = $('#requestSampleType').val();
         // Runs in the background; progress shows in the navbar Exports menu and the
         // file downloads when ready, even if the user has moved to another page.
-        IntelisExport.start("/generic-tests/requests/export-generic-tests-requests.php", {
+        IntelisExport.start("/generic-tests/results/export-generic-failed-results.php", {
                 reqSampleType: requestSampleType,
                 patientInfo: 'yes'
             }, <?= json_encode(_translate("Other Lab Tests Failed Results Export")) ?>);
