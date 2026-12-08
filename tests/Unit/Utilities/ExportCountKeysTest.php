@@ -31,8 +31,6 @@ final class ExportCountKeysTest extends TestCase
     private const KNOWN_SHARED = [
         'covid19RequestSearchResultQuery',
         'genericRequestQuery',
-        'tbRequestSearchResultQuery',
-        'tbResultQuery',
     ];
 
     /** @var array<string, string>|null app-relative path => source */
