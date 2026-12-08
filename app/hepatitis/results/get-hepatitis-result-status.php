@@ -130,11 +130,7 @@ try {
         $sQuery = "$sQuery LIMIT $sOffset,$sLimit";
     }
 
-    $_SESSION['hepatitisRequestSearchResultQuery'] = $sQuery;
-
     [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-    $_SESSION['hepatitisRequestSearchResultQueryCount'] = $resultCount;
 
 
     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "aaData" => []];
