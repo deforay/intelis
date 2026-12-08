@@ -349,6 +349,13 @@ foreach ($privilegesToUpdate as $privilegeName => $sharedPrivileges) {
 $parentExceptions = [
     '/vl/reference/add-vl-results.php' => '/vl/reference/vl-results.php',
     '/vl/reference/edit-vl-results.php' => '/vl/reference/vl-results.php',
+    '/generic-tests/results/add-generic-referral.php' => '/generic-tests/results/generic-referral-list.php',
+    '/generic-tests/results/edit-generic-referral.php' => '/generic-tests/results/generic-referral-list.php',
+    '/tb/results/add-tb-referral.php' => '/tb/results/tb-referral-list.php',
+    '/tb/results/edit-tb-referral.php' => '/tb/results/tb-referral-list.php',
+    // Approving and emailing results are jobs of their own, not part of entering them.
+    '/generic-tests/results/generic-result-approval.php' => null,
+    '/generic-tests/results/email-results.php' => null,
 ];
 
 $hasParentColumn = !empty($db->rawQuery("SHOW COLUMNS FROM `privileges` LIKE 'parent_privilege'"));

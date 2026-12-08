@@ -50,6 +50,16 @@ final class PrivilegeTreeTest extends TestCase
         ]));
     }
 
+    public function testGuidesSayWhichLinesCarryOnBelowARow(): void
+    {
+        $order = PrivilegeTree::order(self::rows(['View', 'View VL Manifests', 'Add VL Manifests', 'Export']));
+        $guides = array_combine(array_column($order, 'display_name'), array_column($order, 'guides'));
+        // View is the only top row; View VL Manifests has Export after it.
+        self::assertSame([false, true], $guides['Add VL Manifests']);
+        self::assertSame([false], $guides['Export']);
+        self::assertSame([], $guides['View']);
+    }
+
     public function testAFinalSIsIgnoredWhenMatchingAGroup(): void
     {
         self::assertSame([
