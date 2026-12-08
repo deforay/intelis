@@ -98,7 +98,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                         <?php } else { ?>
                                             <td><label for="sampleCode"><?= _translate("Sample ID"); ?> </label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'The Sample ID that you entered already exists. Please try another Sample ID',null)" />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="Sample ID" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
                                             </td>
                                         <?php } ?>
                                         <td><label for="sourceOfAlertPOE"><?= _translate("Source of Alert / POE"); ?></label></td>
@@ -597,7 +597,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                 <div class="form-group">
                                     <label for="facilityName" class="col-lg-4 control-label"><?= _translate('Facility Name'); ?> <span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?= _translate('Facility Name'); ?>" title="<?= _translate('Please enter facility name'); ?>" onblur="checkNameValidation('facility_details','facility_name',this,null,'The facility name that you entered already exists.Enter another name',null)" />
+                                        <input type="text" class="form-control isRequired" id="facilityName" name="facilityName" placeholder="<?= _translate('Facility Name'); ?>" title="<?= _translate('Please enter facility name'); ?>" onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -605,7 +605,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                 <div class="form-group">
                                     <label for="facilityCode" class="col-lg-4 control-label"><?= _translate('Facility Code'); ?></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?= _translate('Facility Code'); ?>" title="<?= _translate('Please enter facility code'); ?>" onblur="checkNameValidation('facility_details','facility_code',this,null,'The code that you entered already exists.Try another code',null)" />
+                                        <input type="text" class="form-control" id="facilityCode" name="facilityCode" placeholder="<?= _translate('Facility Code'); ?>" title="<?= _translate('Please enter facility code'); ?>" onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -673,7 +673,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                 <div class="form-group">
                                     <label for="phoneNo" class="col-lg-4 control-label"><?= _translate('Phone Number'); ?></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?= _translate('Phone Number'); ?>" onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,null,'The mobile no that you entered already exists.Enter another mobile no.',null)" />
+                                        <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?= _translate('Phone Number'); ?>" onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,null,'<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>

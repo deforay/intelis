@@ -46,7 +46,7 @@ $covid19Results = $covid19Service->getCovid19Results();
                                 <div class="form-group">
                                     <label for="testKitName" class="col-lg-4 control-label"><?php echo _translate("Test Kit Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _translate('Test Kit Name'); ?>" title="<?php echo _translate('Please enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("The test kit name that you entered already exists. Enter another name"); ?>", null)' />
+                                        <input type="text" class="form-control isRequired" id="testKitName" name="testKitName" placeholder="<?php echo _translate('Test Kit Name'); ?>" title="<?php echo _translate('Please enter Test Kit name'); ?>" onblur='checkNameValidation("r_covid19_qc_testkits", "testkit_name" , this , null, "<?= _jsTranslate("This test kit name already exists. Enter a different name."); ?>", null)' />
                                     </div>
                                 </div>
                             </div>

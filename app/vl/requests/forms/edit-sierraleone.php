@@ -184,7 +184,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 									<div class="col-xs-4 col-md-4">
 										<div class="form-group">
 											<label for="sampleCode">Sample ID <span class="mandatory">*</span></label>
-											<input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" readonly="readonly" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','This sample number already exists.Try another number',null)" />
+											<input type="text" class="form-control isRequired <?php echo $sampleClass; ?>" id="sampleCode" name="sampleCode" <?php echo $maxLength; ?> placeholder="Enter Sample ID" readonly="readonly" title="<?= _translate("Please make sure you have selected Sample Collection Date and Requesting Facility"); ?>" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
 											<input type="hidden" name="sampleCodeCol" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" style="width:100%;">
 										</div>
 									</div>

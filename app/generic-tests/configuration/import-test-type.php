@@ -445,7 +445,7 @@ if ($importMode === null && $existingTest === null) {
                                 <?php if ($hasNameClash) { ?>
                                     <div class="alert alert-warning">
                                         <em class="fa-solid fa-triangle-exclamation"></em>
-                                        <?php echo _htmlTranslate("A test with the same name or short code already exists here, but it is not recognised as the same test (its identity differs). If it is meant to be the same test, Cancel and check it first -- otherwise continue and the name/short code will be adjusted so nothing existing is overwritten."); ?>
+                                        <?php echo _htmlTranslate("A test with the same name or short code already exists here, but it is a different test. If you meant to import the same test, select Cancel and check the existing test. If you continue, the import changes the name and short code so that no existing test is overwritten."); ?>
                                     </div>
                                 <?php } ?>
                                 <p>
@@ -632,7 +632,7 @@ if ($isUpdate) {
         || $prefillGenericName !== (string) ($test['test_generic_name'] ?? '')
         || $prefillShortCode !== $shortBase
     ) {
-        $importNotices[] = _translate("A test with the same name or short code already exists, so the imported values were adjusted. Review and rename as needed before saving.");
+        $importNotices[] = _translate("A test with the same name or short code already exists, so the import changed the name and short code. Review them before you save.");
     }
 
     $prefillLoincCode = (string) ($test['test_loinc_code'] ?? '');

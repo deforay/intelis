@@ -504,7 +504,7 @@ $multiTestResults = $general->treatAsLIS();
                          $("#sampleCodeInText").html(sCodeKey.sampleCode);
                          $("#sampleCodeFormat").val(sCodeKey.sampleCodeFormat);
                          $("#sampleCodeKey").val(sCodeKey.maxId);
-                         checkSampleNameValidation('form_generic', '<?php echo _jsStringEscape($sampleCode); ?>', 'sampleCode', null, 'This sample number already exists.Try another number', null)
+                         checkSampleNameValidation('form_generic', '<?php echo _jsStringEscape($sampleCode); ?>', 'sampleCode', null, '<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>', null)
                     });
           }
      }

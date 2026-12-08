@@ -2686,7 +2686,7 @@ msgid "Please enter batch code"
 msgstr ""
 
 #: batch/add-batch.php:228
-msgid "This batch code already exists.Try another batch code"
+msgid "This batch code already exists. Enter a different code."
 msgstr ""
 
 #: batch/add-batch.php:261
@@ -2920,10 +2920,6 @@ msgstr ""
 msgid "Edit Batch"
 msgstr ""
 
-#: batch/edit-batch.php:200
-msgid "This batch code already exists.Try another code"
-msgstr ""
-
 #: batch/generate-batch-pdf.php:264
 msgid "Pos."
 msgstr ""
@@ -3106,9 +3102,7 @@ msgid "Please enter Funding Source"
 msgstr ""
 
 #: common/reference/add-funding-sources.php:35
-msgid ""
-"The Funding Source that you entered already exists.Enter another Funding "
-"Source"
+msgid "This funding source already exists. Enter a different funding source."
 msgstr ""
 
 #: common/reference/add-funding-sources.php:41
@@ -3326,8 +3320,7 @@ msgstr ""
 #: common/reference/add-geographical-divisions.php:41
 #: common/reference/edit-geographical-divisions.php:55
 msgid ""
-"The Geographical Division name that you entered already exists. Please enter "
-"another name"
+"This geographical division name already exists. Enter a different name."
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:47
@@ -3347,8 +3340,7 @@ msgstr ""
 #: common/reference/add-geographical-divisions.php:49
 #: common/reference/edit-geographical-divisions.php:63
 msgid ""
-"The Geographical Division code that you entered already exists. Please enter "
-"another code"
+"This geographical division code already exists. Enter a different code."
 msgstr ""
 
 #: common/reference/add-geographical-divisions.php:57
@@ -3585,7 +3577,7 @@ msgid "Please enter Partner name"
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:35
-msgid "The Partner name that you entered already exists.Enter another name"
+msgid "This partner name already exists. Enter a different name."
 msgstr ""
 
 #: common/reference/add-implementation-partners.php:41
@@ -3629,8 +3621,7 @@ msgstr ""
 #: common/reference/add-recommended-corrective-action.php:47
 #: common/reference/edit-recommended-corrective-action.php:56
 msgid ""
-"The Corrective action that you entered already exists.Enter another "
-"Corrective action"
+"This corrective action already exists. Enter a different corrective action."
 msgstr ""
 
 #: common/reference/add-recommended-corrective-action.php:55
@@ -6233,7 +6224,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:34
 #: hepatitis/reference/add-hepatitis-comorbidities.php:34
-msgid "The comorbidity name that you entered already exists.Enter another name"
+msgid "This comorbidity already exists. Enter a different comorbidity."
 msgstr ""
 
 #: covid-19/reference/add-covid19-comorbidities.php:40
@@ -6275,7 +6266,7 @@ msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:49
 #: covid-19/reference/edit-covid19-qc-test-kit.php:58
-msgid "The test kit name that you entered already exists. Enter another name"
+msgid "This test kit name already exists. Enter a different name."
 msgstr ""
 
 #: covid-19/reference/add-covid19-qc-test-kit.php:57
@@ -6337,7 +6328,7 @@ msgid "Please enter Result name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:35
-msgid "The Result name that you entered already exists. Enter another name"
+msgid "This result already exists. Enter a different result."
 msgstr ""
 
 #: covid-19/reference/add-covid19-results.php:41
@@ -6404,9 +6395,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:34
 #: tb/reference/add-tb-sample-rejection-reason.php:34
 #: vl/reference/add-vl-sample-rejection-reasons.php:34
-msgid ""
-"The Rejection Reason name that you entered already exists.Enter another "
-"Rejection Reason name"
+msgid "This rejection reason name already exists. Enter a different name."
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:40
@@ -6465,9 +6454,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-rejection-reasons.php:53
 #: tb/reference/add-tb-sample-rejection-reason.php:53
 #: vl/reference/add-vl-sample-rejection-reasons.php:53
-msgid ""
-"The Rejection Reason code that you entered already exists.Enter another "
-"Rejection Reason code"
+msgid "This rejection reason code already exists. Enter a different code."
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-rejection-reason.php:59
@@ -6539,7 +6526,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-sample-type.php:34
 #: tb/reference/add-tb-sample-type.php:34
 #: vl/reference/add-vl-sample-type.php:34
-msgid "The Sample name that you entered already exists.Enter another name"
+msgid "This sample type already exists. Enter a different sample type."
 msgstr ""
 
 #: covid-19/reference/add-covid19-sample-type.php:42
@@ -6578,7 +6565,7 @@ msgid "Please enter Symptom name"
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:36
-msgid "The Symptom name that you entered already exists.Enter another name"
+msgid "This symptom already exists. Enter a different symptom."
 msgstr ""
 
 #: covid-19/reference/add-covid19-symptoms.php:42
@@ -6631,7 +6618,7 @@ msgstr ""
 #: hepatitis/reference/add-hepatitis-test-reasons.php:39
 #: tb/reference/add-tb-test-reasons.php:36
 #: vl/reference/add-vl-test-reasons.php:40
-msgid "The Test Reason name that you entered already exists.Enter another name"
+msgid "This test reason already exists. Enter a different test reason."
 msgstr ""
 
 #: covid-19/reference/add-covid19-test-reasons.php:42
@@ -9203,12 +9190,6 @@ msgstr ""
 msgid "Add EID Results"
 msgstr ""
 
-#: eid/reference/add-eid-results.php:35
-#: hepatitis/reference/add-hepatitis-results.php:35
-#: tb/reference/add-tb-results.php:45 vl/reference/add-vl-results.php:62
-msgid "The Result name that you entered already exists.Enter another name"
-msgstr ""
-
 #: eid/reference/add-eid-sample-rejection-reasons.php:9
 #: eid/reference/eid-sample-rejection-reasons.php:24
 msgid "Add EID Sample Rejection Reasons"
@@ -10034,7 +10015,7 @@ msgstr ""
 
 #: facilities/addFacility.php:102 facilities/editFacility.php:155
 #: facilities/upload-facilities.php:113
-msgid "The facility name that you entered already exists.Enter another name"
+msgid "This facility name already exists. Enter a different name."
 msgstr ""
 
 #: facilities/addFacility.php:110 facilities/editFacility.php:162
@@ -10046,7 +10027,7 @@ msgid "Please enter facility code"
 msgstr ""
 
 #: facilities/addFacility.php:114 facilities/editFacility.php:164
-msgid "The code that you entered already exists.Try another code"
+msgid "This facility code already exists. Enter a different code."
 msgstr ""
 
 #: facilities/addFacility.php:124 facilities/addFacility.php:127
@@ -10097,7 +10078,7 @@ msgid "Please choose the Lab Manager"
 msgstr ""
 
 #: facilities/addFacility.php:228 facilities/editFacility.php:248
-msgid "The mobile no that you entered already exists.Enter another mobile no."
+msgid "This mobile number is already in use. Enter a different mobile number."
 msgstr ""
 
 #: facilities/addFacility.php:239 facilities/editFacility.php:257
@@ -10562,8 +10543,7 @@ msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:80
 #: generic-tests/configuration/edit-test-type.php:115
-msgid ""
-"This test standard name that you entered already exists.Try another name"
+msgid "This test standard name already exists. Enter a different name."
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:87
@@ -10580,7 +10560,7 @@ msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:89
 #: generic-tests/configuration/edit-test-type.php:125
-msgid "This test generic name that you entered already exists.Try another name"
+msgid "This generic name already exists. Enter a different name."
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:98
@@ -10597,7 +10577,7 @@ msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:100
 #: generic-tests/configuration/edit-test-type.php:136
-msgid "This test short code that you entered already exists.Try another code"
+msgid "This short code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:107
@@ -10617,7 +10597,7 @@ msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:109
 #: generic-tests/configuration/edit-test-type.php:145
-msgid "This test loinc code that you entered already exists.Try another code"
+msgid "This LOINC code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/add-test-type.php:118
@@ -11119,10 +11099,6 @@ msgstr ""
 msgid "Please enter sample type name"
 msgstr ""
 
-#: generic-tests/configuration/sample-types/generic-add-sample-type.php:35
-msgid "The sample type name that you entered already exists.Enter another name"
-msgstr ""
-
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:41
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:43
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:51
@@ -11137,7 +11113,7 @@ msgid "Please enter sample type code"
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:43
-msgid "The sample type code that you entered already exists.Enter another code"
+msgid "This sample type code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-add-sample-type.php:51
@@ -11147,14 +11123,6 @@ msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-edit-sample-type.php:20
 msgid "Edit Sample Type"
-msgstr ""
-
-#: generic-tests/configuration/sample-types/generic-edit-sample-type.php:44
-msgid "This sample type name that you entered already exists.Try another name"
-msgstr ""
-
-#: generic-tests/configuration/sample-types/generic-edit-sample-type.php:53
-msgid "This sample type code that you entered already exists.Try another code"
 msgstr ""
 
 #: generic-tests/configuration/sample-types/generic-sample-type.php:2
@@ -11196,10 +11164,6 @@ msgstr ""
 msgid "Please enter symptom name"
 msgstr ""
 
-#: generic-tests/configuration/symptoms/generic-add-symptoms.php:35
-msgid "The symptom name that you entered already exists.Enter another name"
-msgstr ""
-
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:42
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:44
 #: generic-tests/configuration/symptoms/generic-edit-symptoms.php:51
@@ -11214,19 +11178,11 @@ msgid "Please enter symptom code"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-add-symptoms.php:44
-msgid "The symptom code that you entered already exists.Enter another code"
+msgid "This symptom code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-edit-symptoms.php:20
 msgid "Edit Symptoms"
-msgstr ""
-
-#: generic-tests/configuration/symptoms/generic-edit-symptoms.php:44
-msgid "This symptom name that you entered already exists.Try another name"
-msgstr ""
-
-#: generic-tests/configuration/symptoms/generic-edit-symptoms.php:53
-msgid "This symptom code that you entered already exists.Try another code"
 msgstr ""
 
 #: generic-tests/configuration/symptoms/generic-symptoms.php:18
@@ -11254,7 +11210,7 @@ msgid "Please enter test Category"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-add-test-categories.php:35
-msgid "The test category that you entered already exists.Enter another name"
+msgid "This test category already exists. Enter a different test category."
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-edit-test-categories.php:3
@@ -11272,10 +11228,6 @@ msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-edit-test-categories.php:44
 msgid "Please enter test category"
-msgstr ""
-
-#: generic-tests/configuration/test-categories/generic-edit-test-categories.php:44
-msgid "This test category that you entered already exists.Try another name"
 msgstr ""
 
 #: generic-tests/configuration/test-categories/generic-test-categories.php:18
@@ -11318,7 +11270,8 @@ msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:35
 msgid ""
-"The test failure reason that you entered already exists.Enter another name"
+"This test failure reason already exists. Enter a different test failure "
+"reason."
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:42
@@ -11343,9 +11296,7 @@ msgid "Please enter test failure reason code"
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-add-test-failure-reason.php:44
-msgid ""
-"The test failure reason code that you entered already exists.Enter another "
-"code"
+msgid "This test failure reason code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/test-failure-reasons/generic-edit-test-failure-reason.php:20
@@ -11394,15 +11345,11 @@ msgid "Please enter test method"
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-add-test-methods.php:35
-msgid "The test method that you entered already exists.Enter another name"
+msgid "This test method already exists. Enter a different test method."
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-edit-test-methods.php:20
 msgid "Edit Test Methods"
-msgstr ""
-
-#: generic-tests/configuration/test-methods/generic-edit-test-methods.php:44
-msgid "This test method that you entered already exists.Try another name"
 msgstr ""
 
 #: generic-tests/configuration/test-methods/generic-test-methods.php:17
@@ -11447,7 +11394,7 @@ msgid "Please enter test result unit name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-add-test-result-units.php:35
-msgid "The unit name that you entered already exists.Enter another name"
+msgid "This unit name already exists. Enter a different name."
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:20
@@ -11460,11 +11407,6 @@ msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:44
 msgid "Please enter unit name"
-msgstr ""
-
-#: generic-tests/configuration/test-result-units/generic-edit-test-result-units.php:44
-msgid ""
-"This test result unit name that you entered already exists.Try another name"
 msgstr ""
 
 #: generic-tests/configuration/test-result-units/generic-test-result-units.php:19
@@ -11526,17 +11468,13 @@ msgstr ""
 msgid "Testing Reason"
 msgstr ""
 
-#: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:35
-msgid "The test reason that you entered already exists.Enter another name"
-msgstr ""
-
 #: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:44
 #: generic-tests/configuration/testing-reasons/generic-edit-testing-reason.php:53
 msgid "Please enter test reason code"
 msgstr ""
 
 #: generic-tests/configuration/testing-reasons/generic-add-testing-reason.php:44
-msgid "The test reason code that you entered already exists.Enter another code"
+msgid "This test reason code already exists. Enter a different code."
 msgstr ""
 
 #: generic-tests/configuration/testing-reasons/generic-edit-testing-reason.php:20
@@ -12830,7 +12768,7 @@ msgid "Please enter Risk Factor name"
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:35
-msgid "The Risk Factor name that you entered already exists.Enter another name"
+msgid "This risk factor already exists. Enter a different risk factor."
 msgstr ""
 
 #: hepatitis/reference/add-hepatitis-risk-factors.php:41
@@ -13224,7 +13162,7 @@ msgid "Please enter instrument name"
 msgstr ""
 
 #: instruments/add-instrument.php:73 instruments/edit-instrument.php:105
-msgid "This instrument name already exists.Try another name"
+msgid "This instrument name already exists. Enter a different name."
 msgstr ""
 
 #: instruments/add-instrument.php:100 instruments/edit-instrument.php:132
@@ -13870,7 +13808,7 @@ msgid "Please enter a name for this role"
 msgstr ""
 
 #: roles/addRole.php:140 roles/editRole.php:163
-msgid "This role name that you entered already exists.Try another role name"
+msgid "This role name already exists. Enter a different name."
 msgstr ""
 
 #: roles/addRole.php:147 roles/addRole.php:150 roles/editRole.php:171
@@ -13883,7 +13821,7 @@ msgid "Please enter role code"
 msgstr ""
 
 #: roles/addRole.php:150 roles/editRole.php:174
-msgid "This role code that you entered already exists.Try another role code"
+msgid "This role code already exists. Enter a different code."
 msgstr ""
 
 #: roles/addRole.php:159 roles/editRole.php:183
@@ -15317,7 +15255,7 @@ msgid "Please enter email"
 msgstr ""
 
 #: users/addUser.php:85 users/editProfile.php:94 users/editUser.php:129
-msgid "This email id that you entered already exists.Try another email id"
+msgid "This email address is already in use. Enter a different email address."
 msgstr ""
 
 #: users/addUser.php:95 users/editProfile.php:102 users/editUser.php:139
@@ -15391,7 +15329,7 @@ msgid "Please enter login id"
 msgstr ""
 
 #: users/addUser.php:176 users/editUser.php:234
-msgid "This login id that you entered already exists.Try another login id"
+msgid "This login ID is already in use. Enter a different login ID."
 msgstr ""
 
 #: users/addUser.php:207 users/editUser.php:281
@@ -15746,7 +15684,7 @@ msgid "Please enter art code"
 msgstr ""
 
 #: vl/reference/add-vl-art-code-details.php:47
-msgid "This art code that you entered already exists.Try another art code"
+msgid "This ART code already exists. Enter a different code."
 msgstr ""
 
 #: vl/reference/add-vl-art-code-details.php:53
@@ -15851,13 +15789,6 @@ msgstr ""
 #: vl/reference/add-vl-test-failure-reason.php:34
 #: vl/reference/edit-vl-test-failure-reason.php:42
 msgid "Please enter Test Failure Reason"
-msgstr ""
-
-#: vl/reference/add-vl-test-failure-reason.php:34
-#: vl/reference/edit-vl-test-failure-reason.php:42
-msgid ""
-"This failure reason that you entered already exists.Try another failure "
-"reason"
 msgstr ""
 
 #: vl/reference/add-vl-test-failure-reason.php:43
@@ -17316,4 +17247,47 @@ msgstr ""
 
 #: app/vl/program-management/vl-clinic-reports.php
 msgid "Generate report"
+msgstr ""
+
+msgid "This sample ID already exists. Enter a different sample ID."
+msgstr ""
+
+msgid "This laboratory ID already exists. Enter a different laboratory ID."
+msgstr ""
+
+msgid "This EPID already exists. Enter a different EPID."
+msgstr ""
+
+msgid "This lab assigned code already exists. Enter a different code."
+msgstr ""
+
+msgid "This storage code already exists. Enter a different code."
+msgstr ""
+
+msgid "This patient code prefix already exists. Enter a different prefix."
+msgstr ""
+
+msgid "A user with this full name already exists. Enter a different name."
+msgstr ""
+
+msgid ""
+"A user with this full name, login ID or email address already exists. Enter "
+"different details."
+msgstr ""
+
+msgid ""
+"A geographical division with this name already exists under the selected "
+"parent. Enter a different name."
+msgstr ""
+
+msgid ""
+"A test with the same name or short code already exists here, but it is a "
+"different test. If you meant to import the same test, select Cancel and "
+"check the existing test. If you continue, the import changes the name and "
+"short code so that no existing test is overwritten."
+msgstr ""
+
+msgid ""
+"A test with the same name or short code already exists, so the import "
+"changed the name and short code. Review them before you save."
 msgstr ""

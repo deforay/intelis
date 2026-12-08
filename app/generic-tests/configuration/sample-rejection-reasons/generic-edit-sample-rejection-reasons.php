@@ -62,7 +62,7 @@ $rsnInfo = $db->query($rsnQuery);
 											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_name']); ?>"
 											placeholder="Rejection Reason Name"
 											title="Please enter Rejection Reason name"
-											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_name',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'This Rejection reason name that you entered already exists.Try another Rejection reason name',null)" />
+											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_name',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" class="form-control isRequired" id="rejectionReasonId"
 											name="rejectionReasonId" value="<?= _escapeRequestValue($_GET['id'] ?? ''); ?>" />
 									</div>
@@ -92,7 +92,7 @@ $rsnInfo = $db->query($rsnQuery);
 											id="rejectionReasonCode" name="rejectionReasonCode"
 											placeholder="Rejection Reason Code"
 											title="Please enter Rejection Reason Code"
-											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_code',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'This Rejection reason code that you entered already exists.Try another Rejection reason code',null)" />
+											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_code',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>',null)" />
 									</div>
 								</div>
 							</div>

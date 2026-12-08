@@ -51,7 +51,7 @@ $testMethodInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testMethod"
                                             name="testMethod" placeholder="<?php echo _translate('Test Methods'); ?>"
                                             title="<?php echo _translate('Please enter test method'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_methods','test_method_name',this,'<?= _jsStringEscape("test_method_id##" . $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method that you entered already exists.Try another name"); ?>',null)"
+                                            onblur="checkNameValidation('r_generic_test_methods','test_method_name',this,'<?= _jsStringEscape("test_method_id##" . $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method already exists. Enter a different test method."); ?>',null)"
                                             value="<?= _escapeRequestValue($testMethodInfo[0]['test_method_name']); ?>" />
                                         <input type="hidden" name="testMethodId" id="testMethodId"
                                             value="<?php echo base64_encode((string) $testMethodInfo[0]['test_method_id']); ?>" />

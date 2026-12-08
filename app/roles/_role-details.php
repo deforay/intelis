@@ -30,10 +30,10 @@ $codeHint = $isEdit
     : _translate('Filled in from the role name. You can change it. Use letters, numbers and hyphens.');
 // Edit checks the code is free on blur; Add makes a free one from the name.
 $nameCheck = "onblur=\"checkNameValidation('roles','role_name',this," . _jsAttributeEscape($duplicateScope) . ",'"
-    . _jsTranslate('This role name that you entered already exists.Try another role name') . "',null)\"";
+    . _jsTranslate('This role name already exists. Enter a different name.') . "',null)\"";
 $codeCheck = $isEdit
     ? "onblur=\"checkNameValidation('roles','role_code',this," . _jsAttributeEscape($duplicateScope) . ",'"
-        . _jsTranslate('This role code that you entered already exists.Try another role code') . "',null)\""
+        . _jsTranslate('This role code already exists. Enter a different code.') . "',null)\""
     : '';
 
 $landingPages = ['/dashboard/index.php' => _translate('Dashboard')];

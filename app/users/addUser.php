@@ -74,7 +74,7 @@ if ($general->isSTSInstance()) {
                                                        name="userName"
                                                        placeholder="<?php echo _translate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
-                                                       onblur='checkNameValidation("user_details","user_name",this,null,"<?= _jsTranslate("A user with this full name already exists. Please use a different name."); ?>",null)' />
+                                                       onblur='checkNameValidation("user_details","user_name",this,null,"<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>",null)' />
                                              </div>
                                         </div>
                                    </div>
@@ -87,7 +87,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _translate('Email'); ?>"
                                                        title="<?php echo _translate('Please enter email'); ?>"
-                                                       onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email id that you entered already exists.Try another email id"); ?>",null)' />
+                                                       onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email address is already in use. Enter a different email address."); ?>",null)' />
                                              </div>
                                         </div>
                                    </div>
@@ -256,7 +256,7 @@ if ($general->isSTSInstance()) {
                                                        name="loginId"
                                                        placeholder="<?php echo _translate('Login ID'); ?>"
                                                        title="<?php echo _translate('Please enter login id'); ?>"
-                                                       onblur='checkNameValidation("user_details","login_id",this,null,"<?= _jsTranslate("This login id that you entered already exists.Try another login id"); ?>",null)' />
+                                                       onblur='checkNameValidation("user_details","login_id",this,null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
                                                   <small class="form-text text-muted">
                                                        <?php echo _translate("Only lowercase letters, numbers, hyphens (-), and underscores (_) are allowed. No spaces."); ?>
                                                   </small>
