@@ -204,7 +204,7 @@ try {
      foreach ($rResult as $aRow) {
           $row = [];
           $print = '<a href="' . $sampleAccess->url('/eid/results/eid-update-result.php', (int) $aRow['eid_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-          if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/eid/requests/edit-locked-eid-samples")) {
+          if (!SampleAccessService::mayEditIfLocked('eid', $aRow)) {
                $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em> ' . _translate("Locked") . '</a>';
           }
 

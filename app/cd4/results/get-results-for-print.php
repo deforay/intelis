@@ -14,6 +14,7 @@ use App\Utilities\DataTableUtility;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\MiscUtility;
+use App\Services\SampleAccessService;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -210,7 +211,7 @@ try {
                $print = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Print") . '" onclick="generateResultPDF(' . $aRow['cd4_id'] . ')"><em class="fa-solid fa-print"></em> ' . _translate("Print") . '</a>';
           } else {
                $print = '<a href="' . $sampleAccess->url('/cd4/results/cd4-update-result.php', (int) $aRow['cd4_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-               if ($aRow['result_status'] == 7 && $aRow['locked'] == 'yes' && !_isAllowed("/cd4/requests/edit-locked-cd4-samples")) {
+               if (!SampleAccessService::mayEditIfLocked('cd4', $aRow)) {
                     $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em>' . _translate("Locked") . '</a>';
                }
           }

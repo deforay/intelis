@@ -304,6 +304,46 @@ final class LockedSampleEditTest extends TestCase
         self::assertSame([], $wrong, 'These handlers do not call assertCanEditAll().');
     }
 
+    /**
+     * Each grid draws "Locked" in place of the edit link when the user may not
+     * edit a locked sample, by the one rule in mayEditIfLocked(). A sample
+     * locks when it is Accepted, Rejected or Expired. The grids used to check
+     * the lock only on Accepted samples. LockedSampleGridTest drives two of
+     * the grids; this check holds the rest to the same code.
+     */
+    public function testEveryGridHidesTheEditLinkOfAnyLockedSample(): void
+    {
+        $grids = [
+            'vl/requests/get-request-list.php' => 'vl',
+            'vl/results/get-manual-results.php' => 'vl',
+            'vl/results/get-results-for-print.php' => 'vl',
+            'eid/requests/get-request-list.php' => 'eid',
+            'eid/results/eid-samples-for-manual-result-entry.php' => 'eid',
+            'covid-19/requests/get-request-list.php' => 'covid19',
+            'covid-19/results/covid-19-samples-for-manual-result-entry.php' => 'covid19',
+            'hepatitis/requests/get-request-list.php' => 'hepatitis',
+            'hepatitis/results/hepatitis-samples-for-manual-result-entry.php' => 'hepatitis',
+            'tb/requests/get-request-list.php' => 'tb',
+            'tb/results/tb-samples-for-manual-result-entry.php' => 'tb',
+            'cd4/requests/get-request-list.php' => 'cd4',
+            'cd4/results/get-manual-results.php' => 'cd4',
+            'cd4/results/get-results-for-print.php' => 'cd4',
+            'generic-tests/requests/get-request-list.php' => 'generic-tests',
+            'generic-tests/results/get-manual-results.php' => 'generic-tests',
+            'generic-tests/results/get-generic-test-result-details.php' => 'generic-tests',
+        ];
+        $wrong = [];
+        foreach ($grids as $grid => $testType) {
+            $source = (string) file_get_contents(self::app($grid));
+            $rule = '/!SampleAccessService::mayEditIfLocked\(\'' . preg_quote($testType, '/') . '\', \$aRow\)\) \{\s*'
+                . '\$\w+(\[\])? = \'<a href="javascript:void\(0\);"[^\n]*fa-lock/';
+            if (preg_match($rule, $source) !== 1) {
+                $wrong[] = $grid;
+            }
+        }
+        self::assertSame([], $wrong, 'These grids do not draw "Locked" by mayEditIfLocked().');
+    }
+
     public function testABulkRefusalNamesTheLockedSamples(): void
     {
         $open = self::seed('vl', 'no');

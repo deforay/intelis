@@ -196,7 +196,9 @@ try {
           $row[] = $aRow['last_modified_datetime'];
           $row[] = $aRow['status_name'];
 
-          if ($editRequest) {
+          if ($editRequest && !SampleAccessService::mayEditIfLocked('generic-tests', $aRow)) {
+               $row[] = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em>' . _translate("Locked") . '</a>';
+          } elseif ($editRequest) {
                $row[] = '<a href="' . $sampleAccess->url('/generic-tests/requests/edit-request.php', (int) $aRow['sample_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
           } else {
                $row[] = "";
