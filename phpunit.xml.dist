@@ -26,6 +26,9 @@
         <testsuite name="Error handlers">
             <directory>tests/Unit/ErrorHandlers</directory>
         </testsuite>
+        <testsuite name="Browser scripts">
+            <directory>tests/Unit/Assets</directory>
+        </testsuite>
         <!--
             Needs a real MySQL, because what it tests is what the server does with
             SAVEPOINT and an implicit commit. Skips itself when INTELIS_TEST_DB_HOST
