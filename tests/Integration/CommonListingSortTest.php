@@ -46,9 +46,15 @@ final class CommonListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'r_funding_sources']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'r_funding_sources',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO r_funding_sources (funding_source_name, funding_source_status) VALUES ('SORTPROBE', 'active')");
+        $db->rawQuery(
+            "INSERT INTO r_funding_sources (funding_source_name, funding_source_status)
+             VALUES ('SORTPROBE', 'active')"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE);
 
