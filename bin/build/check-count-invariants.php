@@ -136,7 +136,9 @@ foreach (phpFilesIn(APP_DIR) as $path) {
         continue;
     }
 
-    if (str_contains($source, 'SampleCountUtility::')) {
+    // A file whose WHERE comes from a delegate (SampleStatusDetailsService::conditions)
+    // gets the cancelled rule there, as the second rule below already accepts.
+    if (str_contains($source, 'SampleCountUtility::') || delegatesTheCountRule($source)) {
         continue;
     }
 
