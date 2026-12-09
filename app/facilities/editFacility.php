@@ -1324,10 +1324,12 @@ if ($showInterfaceConnections) {
 
 
 	$('#facilityType').on('change', function () {
-		var allowResultUpload = '<?php echo _jsTranslate($facilityAttributes->allow_results_file_upload); ?>';
 		if (this.value == '2') {
-			$("#allowResultUpload option[value=" + allowResultUpload + "]").attr('selected', 'selected');
-			$("#allowResultUpload option[value='']").removeAttr('selected', 'selected');
+			// Keep the saved Yes or No. A facility that becomes a testing lab gets Yes,
+			// as on Add Facility.
+			if ($('#allowResultUpload').val() === '') {
+				$('#allowResultUpload').val('yes');
+			}
 			$('.allowResultsUpload').show();
 			$('#allowResultUpload').addClass('isRequired');
 			$('#allowResultUpload').focus();
