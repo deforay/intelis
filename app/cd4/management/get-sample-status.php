@@ -1,6 +1,8 @@
 <?php
 
 use App\Services\SampleStatusDetailsService;
+use App\Utilities\Cd4ResultBandUtility;
+use App\Utilities\SampleRejectionUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\SampleStatusUtility;
 use App\Registries\AppRegistry;
@@ -50,15 +52,22 @@ $tQuery = "SELECT COUNT(sample.cd4_id) as total, status.status_id, status.status
 
 $tResult = $db->rawQuery($tQuery, $params);
 
-$vlSuppressionQuery = "SELECT COUNT(sample.cd4_id) as total,
-        SUM(CASE WHEN sample.cd4_result > 0 AND IFNULL(sample.cd4_result, '') != '' THEN 1 ELSE 0 END) AS positiveResult,
-        SUM(CASE WHEN sample.cd4_result < 0 AND IFNULL(sample.cd4_result, '') != '' THEN 1 ELSE 0 END) AS negativeResult,
-        SUM(CASE WHEN sample.is_sample_rejected = 'yes' THEN 1 ELSE 0 END) AS rejectedResult
+// CD4 counts in their clinical bands. A CD4 result is a count, not positive or
+// negative. Rejected samples are left out: the status chart above counts them.
+$bandExpression = Cd4ResultBandUtility::sqlBand('sample');
+$bandQuery = "SELECT $bandExpression AS band, COUNT(*) AS total
         FROM form_cd4 AS sample
         $joins
-        WHERE $whereCondition";
+        WHERE $whereCondition
+            AND NOT " . SampleRejectionUtility::sqlPredicate('sample') . "
+        GROUP BY band";
 
-$vlSuppressionResult = $db->rawQueryOne($vlSuppressionQuery, $params);
+$bandCounts = array_fill_keys(Cd4ResultBandUtility::BANDS, 0);
+foreach ($db->rawQuery($bandQuery, $params) as $bandRow) {
+    if ($bandRow['band'] !== null) {
+        $bandCounts[$bandRow['band']] = (int) $bandRow['total'];
+    }
+}
 
 // Laboratory turnaround time, monthly, on the same filters as the charts above.
 /** @var CD4Service $cd4Service */
@@ -176,12 +185,22 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
 
     }
 
-    if (isset($vlSuppressionResult) && (isset($vlSuppressionResult['positiveResult']) || isset($vlSuppressionResult['negativeResult']) || isset($vlSuppressionResult['rejectedResult']))) {
-
+    if (array_sum($bandCounts) > 0) {
+        $bandSlices = [
+            Cd4ResultBandUtility::BELOW_200 => [_translate('Below 200'), '#d9534f'],
+            Cd4ResultBandUtility::FROM_200_TO_499 => [_translate('200 to 499'), '#f0ad4e'],
+            Cd4ResultBandUtility::FROM_500 => [_translate('500 and above'), '#5cb85c'],
+            Cd4ResultBandUtility::OTHER => [_translate('Other results'), '#ada99c'],
+        ];
+        $bandData = [];
+        foreach ($bandSlices as $band => [$label, $color]) {
+            // "Other results" is shown only when some result could not be banded.
+            if ($band === Cd4ResultBandUtility::OTHER && $bandCounts[$band] === 0) {
+                continue;
+            }
+            $bandData[] = ['name' => $label, 'y' => $bandCounts[$band], 'color' => $color];
+        }
         ?>
-        Highcharts.setOptions({
-            colors: ['#FF0000', '#50B432', '#ada99c']
-        });
         $('#cd4SamplesOverview').highcharts({
             chart: {
                 plotBackgroundColor: null,
@@ -190,13 +209,13 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                 type: 'pie'
             },
             title: {
-                text: "<?= _jsTranslate("CD4 Results"); ?>"
+                text: "<?= _jsTranslate("CD4 Results (cells/mm3)"); ?>"
             },
             credits: {
                 enabled: false
             },
             tooltip: {
-                pointFormat: "<?= _jsTranslate("Samples"); ?>: <strong>{point.y}</strong>"
+                pointFormat: "<?= _jsTranslate("Samples"); ?>: <strong>{point.y}</strong> ({point.percentage:.1f}%)"
             },
             plotOptions: {
                 pie: {
@@ -205,8 +224,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                     cursor: 'pointer',
                     dataLabels: {
                         enabled: true,
-                        useHTML: true,
-                        format: '<div style="padding-bottom:10px;"><strong>{point.name}</strong>: {point.y}</div>',
+                        format: '<strong>{point.name}</strong>: {point.y}',
                         style: {
                             color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
                         },
@@ -216,20 +234,8 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                 }
             },
             series: [{
-                colorByPoint: true,
-                data: [{
-                    name: "<?= _jsTranslate("Positive"); ?>",
-                    y: <?php echo (isset($vlSuppressionResult['positiveResult']) && $vlSuppressionResult['positiveResult'] > 0) > 0 ? $vlSuppressionResult['positiveResult'] : 0; ?>
-                },
-                {
-                    name: "<?= _jsTranslate("Negative"); ?>",
-                    y: <?php echo (isset($vlSuppressionResult['negativeResult']) && $vlSuppressionResult['negativeResult'] > 0) > 0 ? $vlSuppressionResult['negativeResult'] : 0; ?>
-                },
-                {
-                    name: "<?= _jsTranslate("Rejected"); ?>",
-                    y: <?php echo (isset($vlSuppressionResult['rejectedResult']) && $vlSuppressionResult['rejectedResult'] > 0) > 0 ? $vlSuppressionResult['rejectedResult'] : 0; ?>
-                },
-                ]
+                name: "<?= _jsTranslate("CD4 count"); ?>",
+                data: <?= json_encode($bandData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>
             }]
         });
         <?php
