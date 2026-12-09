@@ -398,7 +398,7 @@ REVIEW_LIMIT_PATTERN="$(setting REVIEW_LIMIT_PATTERN 'usage limit|rate limit|quo
 # commit, yet it still prints a verdict and exits 0. See run_reviewer. Each form is anchored
 # at the start of a line: a reviewer that reads this script or a diff prints these words in
 # its command output too, and that output is indented or starts with other text.
-REVIEW_BROKEN_PATTERN="$(setting REVIEW_BROKEN_PATTERN '^([0-9][0-9TZ:.-]* +)?ERROR [^ ]+: error=failed to spawn|^Unable to run command:|^warning: Code Mode is unavailable')"
+REVIEW_BROKEN_PATTERN="$(setting REVIEW_BROKEN_PATTERN '^([0-9][0-9TZ:.-]* +)?ERROR [^ ]+: error=failed to spawn|^Unable to run command:|^warning: .* is unavailable because failed to spawn')"
 
 if [ -z "$REVIEW_AGENT" ]; then
     echo "REVIEW_AGENT is not set: it names the CLI that performs the review." >&2

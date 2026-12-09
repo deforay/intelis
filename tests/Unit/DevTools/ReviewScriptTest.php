@@ -577,7 +577,7 @@ final class ReviewScriptTest extends TestCase
             case "$step" in
                 ok\ *)  echo "reading..." >&2; echo "${step#ok }" ;;
                 empty)  echo "a command was refused" >&2 ;;
-                broken\ *) echo "ERROR tools::router: error=failed to spawn code-mode host" >&2
+                broken\ *) echo "ERROR tools::router: error=failed to spawn the command runner" >&2
                         echo "${step#broken }" ;;
                 transcript\ *)
                         echo "exec sed -n 1,20p bin/dev/review" >&2
