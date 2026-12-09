@@ -104,6 +104,7 @@ $checks = [
     ['invariants', "{$composer} check-invariants", 'composer check-invariants'],
     ['commit attribution', "{$composer} check-commit-attribution", 'composer check-commit-attribution'],
     ['debugging left in', "{$composer} check-debug-leftovers", 'composer check-debug-leftovers'],
+    ['sample id reading', "{$composer} check-sample-links", 'composer check-sample-links'],
     $quick
         ? [
             'unit tests',
