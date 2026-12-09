@@ -23,8 +23,25 @@
 <script type="text/javascript" src="/assets/js/dayjs.timezone.js"></script>
 <script type="text/javascript" src="/assets/js/intelis-date.js"></script>
 <script type="text/javascript" src="/assets/js/app.min.js"></script>
-<script type="text/javascript" src="/assets/js/deforayValidation.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
 <script type="text/javascript" src="/assets/js/jquery.maskedinput.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
+<script type="text/javascript">
+    // Date fields take numbers only (06112026 1430); see date-entry.js.
+    IntelisDateEntry.configure({
+        displayFormat: "<?= _jsStringEscape($_SESSION['dayjsDateFieldFormat'] ?? 'DD-MMM-YYYY'); ?>",
+        dateMask: "<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>",
+        messages: {
+            invalid: "<?= _jsTranslate('Enter the date as day, month and year, for example 06112026'); ?>",
+            needTime: "<?= _jsTranslate('Enter the time too, for example 06112026 1430'); ?>"
+        }
+    });
+    // Hour and minute as dropdowns on one line, not sliders.
+    $.timepicker.setDefaults({
+        controlType: 'select',
+        oneLine: true
+    });
+</script>
 <script type="text/javascript" src="/assets/js/jquery.blockUI.js"></script>
 <script type="text/javascript" src="/assets/js/highcharts.js"></script>
 <script type="text/javascript" src="/assets/js/highcharts-exporting.js"></script>

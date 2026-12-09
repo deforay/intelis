@@ -184,6 +184,14 @@ function deforayValidatorInternal(formInputs, useTitleToShowMessage) {
     let valu = "";
 
     for (let i = 0; i < formInputs.length; i++) {
+        // A typed date that cannot be read (date-entry.js). The server would
+        // save it as empty, so stop here with the date field's own message.
+        let dateProblem = window.IntelisDateEntry ? IntelisDateEntry.problem(formInputs[i]) : '';
+        if (dateProblem) {
+            $('.infocus').removeClass('infocus');
+            $(formInputs[i]).addClass('infocus');
+            return dateProblem;
+        }
         let classes = formInputs[i].className;
         let parts = classes.split(" ");
 

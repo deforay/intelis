@@ -285,8 +285,19 @@ $general = ContainerRegistry::get(CommonService::class);
         });
     })();
 
+    // Typed entry (date-entry.js) for fields set up here, so rows a page adds
+    // later and then passes through initDatePicker/initDateTimePicker get it
+    // too. The .mask() calls on page load reach the same code; attaching twice
+    // does nothing.
+    function attachDateEntry($el, withTime) {
+        if (window.IntelisDateEntry) {
+            IntelisDateEntry.attach($el, withTime);
+        }
+    }
+
     function initDatePicker() {
         $('.date:not(.hasDatePicker)').each(function () {
+            attachDateEntry($(this), false);
             $(this).addClass('hasDatePicker').datepicker({
                 changeMonth: true,
                 changeYear: true,
@@ -304,6 +315,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
     function initDateTimePicker() {
         $('.dateTime:not(.hasDateTimePicker), .date-time:not(.hasDateTimePicker)').each(function () {
+            attachDateEntry($(this), true);
             $(this).addClass('hasDateTimePicker').datetimepicker({
                 changeMonth: true,
                 changeYear: true,
