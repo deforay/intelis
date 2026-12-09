@@ -46,9 +46,15 @@ final class CustomTestsListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'r_generic_test_categories']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'r_generic_test_categories',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO r_generic_test_categories (test_category_name, test_category_status, updated_datetime) VALUES ('SORTPROBE', 'active', NOW())");
+        $db->rawQuery(
+            "INSERT INTO r_generic_test_categories (test_category_name, test_category_status, updated_datetime)
+             VALUES ('SORTPROBE', 'active', NOW())"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE);
 
