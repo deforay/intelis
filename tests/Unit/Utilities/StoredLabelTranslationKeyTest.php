@@ -17,8 +17,10 @@ use RecursiveIteratorIterator;
  * translated. When the code renamed "E-mail Test Result" to "Email Test Results",
  * seven module menus kept the old name and showed in English to French users.
  *
- * The names checked are the rows in sql/init.sql, with each rename a migration
- * makes (UPDATE ... SET display_text/display_name = 'new' WHERE ... = 'old').
+ * The names checked are the rows in sql/init.sql, with each rename made by a
+ * migration a fresh install still runs (UPDATE ... SET display_text/display_name
+ * = 'new' WHERE ... = 'old'). A fresh install runs only the migrations above the
+ * seed's sc_version, so a rename at or below it must already be in the seed.
  */
 final class StoredLabelTranslationKeyTest extends TestCase
 {
@@ -32,8 +34,9 @@ final class StoredLabelTranslationKeyTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
         $keys = self::translationKeys("$root/app");
-        $renames = self::renames("$root/sys/migrations");
         $init = (string) file_get_contents("$root/sql/init.sql");
+        $this->assertSame(1, preg_match("/'sc_version','([0-9.]+)'/", $init, $seed), 'sql/init.sql has no sc_version.');
+        $renames = self::renames("$root/sys/migrations", $seed[1]);
 
         $missing = [];
         foreach (self::LABELS as $table => [$column, $position]) {
@@ -56,7 +59,7 @@ final class StoredLabelTranslationKeyTest extends TestCase
 
     public function testARenameInAMigrationIsFollowed(): void
     {
-        $renames = self::renames(dirname(__DIR__, 3) . '/sys/migrations');
+        $renames = self::renames(dirname(__DIR__, 3) . '/sys/migrations', '0');
 
         $this->assertSame('Email Test Results', $renames['s_app_menu']['E-mail Test Result'] ?? null);
         $this->assertSame('Add Geographical Division', $renames['privileges']['Add Geographical Divisions'] ?? null);
@@ -85,14 +88,17 @@ final class StoredLabelTranslationKeyTest extends TestCase
     }
 
     /**
-     * Renames made by migrations, in version order, so a name renamed twice ends at
-     * its last name.
+     * Renames made by the migrations above $after, in version order, so a name
+     * renamed twice ends at its last name.
      *
      * @return array<string, array<string, string>> table => old name => new name
      */
-    private static function renames(string $dir): array
+    private static function renames(string $dir, string $after): array
     {
-        $files = glob("$dir/*.sql") ?: [];
+        $files = array_filter(
+            glob("$dir/*.sql") ?: [],
+            static fn (string $file): bool => version_compare(basename($file, '.sql'), $after, '>')
+        );
         usort(
             $files,
             static fn (string $a, string $b): int => version_compare(basename($a, '.sql'), basename($b, '.sql'))
