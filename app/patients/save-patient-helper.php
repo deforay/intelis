@@ -8,6 +8,7 @@ use App\Services\DatabaseService;
 use App\Services\VlService;
 use App\Services\PatientsService;
 use App\Utilities\DateUtility;
+use App\Utilities\MiscUtility;
 use App\Utilities\ValidationUtility;
 
 /** @var DatabaseService $db */
@@ -55,9 +56,12 @@ try {
     $id = 0;
 
     if (isset($_POST['patientId'])) {
-        $db->where('patient_id', $_POST['patientId']);
+        $db->where('system_patient_code', $_POST['patientId']);
         $id = $db->update($tableName, $patientData);
     } else {
+        // system_patient_code is the table's key and has no default, as in
+        // PatientsService::savePatient().
+        $patientData['system_patient_code'] = MiscUtility::generateULID();
         $id = $db->insert($tableName, $patientData);
     }
 

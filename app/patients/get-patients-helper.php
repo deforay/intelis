@@ -10,7 +10,7 @@ use App\Utilities\ListingFilterClauseBuilder;
 
 
 $tableName = "patients";
-$primaryKey = "patient_id";
+$primaryKey = "system_patient_code";
 
 
 /** @var DatabaseService $db */
@@ -98,7 +98,7 @@ $iTotal = $aResultTotal[0]['total'];
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 
 foreach ($rResult as $aRow) {
-    $edit = '<a href="edit-patient.php?id=' . base64_encode((string) $aRow['patient_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
+    $edit = '<a href="edit-patient.php?id=' . base64_encode((string) $aRow['system_patient_code']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</em></a>';
 
     $row = [];
     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes' && !empty($key)) {
