@@ -75,23 +75,21 @@ try {
 
 
     $sWhere = [];
-    if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
-        $searchArray = explode(" ", (string) $_POST['sSearch']);
-        $sWhereSub = "";
-        foreach ($searchArray as $search) {
-            $sWhereSub .= " (";
-            $colSize = count($aColumns);
-
-            for ($i = 0; $i < $colSize; $i++) {
-                if ($i < $colSize - 1) {
-                    $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape($search) . "%' OR ";
-                } else {
-                    $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape($search) . "%' ";
-                }
+    // A cloud instance serves several labs. Lab users do not see this page in the menu,
+    // but a role with its privilege can open it by its URL, so the rows are scoped here.
+    if ($labScope = $general->labScopeWhere('vl')) {
+        $sWhere[] = $labScope;
+    }
+    if (isset($_POST['sSearch']) && trim((string) $_POST['sSearch']) !== '') {
+        // Each word must match some column. The word groups used to be joined with
+        // nothing between them, so a search of two words was an SQL error.
+        foreach (preg_split('/\s+/', trim((string) $_POST['sSearch'])) as $search) {
+            $likes = [];
+            foreach ($aColumns as $column) {
+                $likes[] = $column . " LIKE '%" . $db->escape($search) . "%'";
             }
-            $sWhereSub .= ")";
+            $sWhere[] = ' (' . implode(' OR ', $likes) . ') ';
         }
-        $sWhere[] = $sWhereSub;
     }
 
 
