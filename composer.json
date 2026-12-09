@@ -122,6 +122,7 @@
             "@check-repository-boundaries",
             "@check-request-output-escaping",
             "@check-query-builder",
+            "@check-sample-links",
             "@check-shell-loaders",
             "@check-versions",
             "@check-page-callers"
