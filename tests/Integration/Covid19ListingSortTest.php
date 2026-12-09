@@ -46,7 +46,10 @@ final class Covid19ListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'r_covid19_symptoms']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'r_covid19_symptoms',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
         $db->rawQuery("INSERT INTO r_covid19_symptoms (symptom_name, symptom_status) VALUES ('SORTPROBE', 'active')");
 
