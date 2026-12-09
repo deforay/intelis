@@ -175,8 +175,8 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<option value="">
 												<?php echo _translate("-- Select --"); ?>
 											</option>
-											<option value="yes" "selected='selected'">yes</option>
-											<option value="no">no</option>
+											<option value="yes" selected="selected"><?php echo _translate("Yes"); ?></option>
+											<option value="no"><?php echo _translate("No"); ?></option>
 										</select>
 									</div>
 								</div>
