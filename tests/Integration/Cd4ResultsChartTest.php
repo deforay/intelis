@@ -78,10 +78,8 @@ final class Cd4ResultsChartTest extends TestCase
         );
     }
 
-    /**
-     * @return array<string, int>|null slice name => count, or null when the page draws no results pie
-     */
-    private function resultSlices(): ?array
+    /** The script that draws the results pie, or null when the page draws none. */
+    private function resultsChart(): ?string
     {
         $request = LegacyAppHarness::withPost([], self::PAGE);
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
@@ -91,7 +89,19 @@ final class Cd4ResultsChartTest extends TestCase
         if ($start === false) {
             return null;
         }
-        $chart = substr($body, $start);
+        $end = strpos($body, '});', $start);
+        return substr($body, $start, $end === false ? null : $end - $start);
+    }
+
+    /**
+     * @return array<string, int>|null slice name => count, or null when the page draws no results pie
+     */
+    private function resultSlices(): ?array
+    {
+        $chart = $this->resultsChart();
+        if ($chart === null) {
+            return null;
+        }
         self::assertSame(1, preg_match('/data:\s*(\[.*?\])\s*\}\]/', $chart, $m), $chart);
         $data = json_decode($m[1], true);
         self::assertIsArray($data, $m[1]);
@@ -149,5 +159,17 @@ final class Cd4ResultsChartTest extends TestCase
         $this->seed(['cd4_result' => null, 'result_status' => 6]);
 
         self::assertNull($this->resultSlices());
+    }
+
+    #[RunInSeparateProcess]
+    public function testEachSliceLabelShowsItsCountAndPercentage(): void
+    {
+        $this->seed(['cd4_result' => '150']);
+
+        $chart = $this->resultsChart();
+        self::assertNotNull($chart);
+        self::assertSame(1, preg_match("/dataLabels:\\s*\\{[^}]*format:\\s*'([^']*)'/", $chart, $m), $chart);
+        self::assertStringContainsString('{point.y}', $m[1]);
+        self::assertStringContainsString('{point.percentage:.1f}%', $m[1]);
     }
 }

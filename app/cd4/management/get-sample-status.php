@@ -226,7 +226,7 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
                     cursor: 'pointer',
                     dataLabels: {
                         enabled: true,
-                        format: '<strong>{point.name}</strong>: {point.y}',
+                        format: '<strong>{point.name}</strong>: {point.y} ({point.percentage:.1f}%)',
                         style: {
                             color: (Highcharts.theme && Highcharts.theme.contrastTextColor) || 'black'
                         },
