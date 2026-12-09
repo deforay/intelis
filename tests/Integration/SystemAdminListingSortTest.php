@@ -46,9 +46,15 @@ final class SystemAdminListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'user_login_history']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'user_login_history',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO user_login_history (login_id, login_attempted_datetime, login_status) VALUES ('SORTPROBE', NOW(), 'successful')");
+        $db->rawQuery(
+            "INSERT INTO user_login_history (login_id, login_attempted_datetime, login_status)
+             VALUES ('SORTPROBE', NOW(), 'successful')"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE);
 
