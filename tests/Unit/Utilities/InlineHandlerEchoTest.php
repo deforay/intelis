@@ -6,6 +6,7 @@ namespace Tests\Unit\Utilities;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\EchoExpression;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -58,7 +59,7 @@ final class InlineHandlerEchoTest extends TestCase
                     continue;
                 }
                 $expr = trim($m[1]);
-                if (preg_match(self::SAFE, $expr)) {
+                if (preg_match(self::SAFE, $expr) && EchoExpression::isSingleTerm($expr)) {
                     continue;
                 }
                 $before = (string) preg_replace('/\x00\d+\x00/', '0', substr($body, 0, $marks[0][$i][1]));
@@ -100,6 +101,14 @@ final class InlineHandlerEchoTest extends TestCase
         yield 'single-quoted attribute' => ["<a onclick='go(\"<?= \$b ?>\")'>", ['$b']];
         yield 'escaped' => ['<a onclick="go(\'<?= _jsStringEscape($a) ?>\', <?= (int) $n ?>)">', []];
         yield 'handler code' => ['<a onclick="<?= htmlspecialchars($code) ?>">', []];
+        yield 'escaped, then joined to a raw value' => [
+            '<a onclick="go(\'<?= _jsStringEscape(\'prefix\') . $filename ?>\')">',
+            ["_jsStringEscape('prefix') . \$filename"],
+        ];
+        yield 'escaped, or a raw fallback' => [
+            '<a onclick="go(\'<?= _jsStringEscape($a) ?: $b ?>\')">',
+            ['_jsStringEscape($a) ?: $b'],
+        ];
         yield 'html-escaped in a string' => [
             '<a onclick="go(\'<?= htmlspecialchars($a) ?>\')">',
             ['htmlspecialchars($a)'],
