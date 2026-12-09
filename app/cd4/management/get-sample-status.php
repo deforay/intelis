@@ -192,11 +192,11 @@ $testReasonResult = $db->rawQuery($testReasonQuery, $params);
             Cd4ResultBandUtility::BELOW_200 => [_translate('Below 200'), '#d9534f'],
             Cd4ResultBandUtility::FROM_200_TO_499 => [_translate('200 to 499'), '#f0ad4e'],
             Cd4ResultBandUtility::FROM_500 => [_translate('500 and above'), '#5cb85c'],
-            Cd4ResultBandUtility::OTHER => [_translate('Other results'), '#ada99c'],
+            Cd4ResultBandUtility::OTHER => [_translate('No valid result'), '#ada99c'],
         ];
         $bandData = [];
         foreach ($bandSlices as $band => [$label, $color]) {
-            // "Other results" is shown only when some result could not be banded.
+            // "No valid result" is shown only when some result could not be banded.
             if ($band === Cd4ResultBandUtility::OTHER && $bandCounts[$band] === 0) {
                 continue;
             }
