@@ -47,9 +47,15 @@ final class VlListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortWithAHugeColumnCountListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'r_vl_art_regimen', 'r_vl_art_regimen_alias']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'r_vl_art_regimen', 'r_vl_art_regimen_alias',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO r_vl_art_regimen (art_code, parent_art, headings, art_status) VALUES ('SORTPROBE', 0, 'Adult', 'active')");
+        $db->rawQuery(
+            "INSERT INTO r_vl_art_regimen (art_code, parent_art, headings, art_status)
+             VALUES ('SORTPROBE', 0, 'Adult', 'active')"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE, ['iSortingCols' => 5000000]);
 
