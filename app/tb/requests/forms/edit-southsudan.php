@@ -693,7 +693,6 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 							<input type="hidden" name="sampleCodeFormat" id="sampleCodeFormat"
 								value="<?= _escapeRequestValue($sFormat); ?>" />
 							<input type="hidden" name="sampleCodeKey" id="sampleCodeKey" value="<?= _escapeRequestValue($sKey); ?>" />
-							<input type="hidden" name="saveNext" id="saveNext" />
 						<?php } ?>
 						<a class="btn btn-primary" href="javascript:void(0);"
 							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
