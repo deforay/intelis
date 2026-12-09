@@ -6,6 +6,7 @@ namespace Tests\Unit\Utilities;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\EchoExpression;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
@@ -91,6 +92,25 @@ final class JsStringEchoTest extends TestCase
         yield 'after a closed string' => ['f("a", <?= $e ?>);', []];
     }
 
+    /** @return iterable<string, array{string, bool}> */
+    public static function termCases(): iterable
+    {
+        yield 'one call' => ['_jsStringEscape($a)', true];
+        yield 'call with a join inside' => ['_jsStringEscape($a . $b)', true];
+        yield 'nested call' => ['_jsTranslate(sprintf("%s", $a))', true];
+        yield 'cast' => ['(int) $row["id"]', true];
+        yield 'joined after the call' => ['_jsStringEscape($a) . $b', false];
+        yield 'short ternary' => ['_jsStringEscape($a) ?: $b', false];
+        yield 'null coalescing' => ['_jsStringEscape($a) ?? $b', false];
+        yield 'ternary' => ['$x ? _jsStringEscape($a) : $b', false];
+    }
+
+    #[DataProvider('termCases')]
+    public function testOnlyAWholeSafeExpressionCountsAsSafe(string $expr, bool $expected): void
+    {
+        $this->assertSame($expected, EchoExpression::isSingleTerm($expr));
+    }
+
     /** @param list<string> $expected */
     #[DataProvider('scannerCases')]
     public function testTheScannerFindsEchoesInsideStringsOnly(string $body, array $expected): void
@@ -112,7 +132,7 @@ final class JsStringEchoTest extends TestCase
                 preg_match_all('/<script\b[^>]*>(.*?)<\/script>/s', $source, $scripts, PREG_OFFSET_CAPTURE);
                 foreach ($scripts[1] as [$body, $bodyOffset]) {
                     foreach (self::echoesInStrings($body) as $echo) {
-                        if (!preg_match(self::SAFE, $echo['expr'])) {
+                        if (!preg_match(self::SAFE, $echo['expr']) || !EchoExpression::isSingleTerm($echo['expr'])) {
                             $line = substr_count($source, "\n", 0, $bodyOffset + $echo['offset']) + 1;
                             $path = substr($file->getPathname(), strlen($root) + 1);
                             $raw[] = "$path:$line: " . $echo['expr'];
