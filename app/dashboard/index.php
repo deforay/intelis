@@ -1302,7 +1302,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
-				sampleTestDate: $("#vlSampleCollectionDate").val(),
+				sampleTestDate: $("#eidSampleCollectionDate").val(),
 			},
 			async: true,
 			success: function(data) {
@@ -1389,7 +1389,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
-				sampleTestDate: $("#vlSampleCollectionDate").val(),
+				sampleTestDate: $("#covid19SampleCollectionDate").val(),
 			},
 			async: true,
 			success: function(data) {
@@ -1418,7 +1418,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
-				sampleTestDate: $("#vlSampleCollectionDate").val(),
+				sampleTestDate: $("#hepatitisSampleCollectionDate").val(),
 			},
 			async: true,
 			success: function(data) {
@@ -1447,7 +1447,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
-				sampleTestDate: $("#vlSampleCollectionDate").val(),
+				sampleTestDate: $("#tbSampleCollectionDate").val(),
 			},
 			async: true,
 			success: function(data) {
@@ -1476,7 +1476,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
-				sampleTestDate: $("#vlSampleCollectionDate").val(),
+				sampleTestDate: $("#cd4SampleCollectionDate").val(),
 			},
 			async: true,
 			success: function(data) {
