@@ -368,9 +368,10 @@ CD4 count:
 | **500 and above** | Counts of 500 or more, and ">N" results where N is 499 or more |
 | **No valid result** | Results with no count, such as "Error" or "Invalid". Also "<N" or ">N" results that fit two bands, such as "<300". |
 
-A unit after the count is ignored, so "318c/µL" counts as 318. A number
-followed by "%" is a CD4 percentage, not a count, so it is in
-**No valid result**. Each slice label shows the number of samples and their
+A unit after the count is ignored when it starts with "c", "u", "m", "µ",
+"μ", or "/" and a letter. So "318c/µL" and "327/μL" count as 318 and 327.
+Other text after a number puts the result in **No valid result**. Examples
+are "23%" (a CD4 percentage), "350-400" (a range) and "150 x10^6/L". Each slice label shows the number of samples and their
 percentage of the total.
 
 When **VL Monthly Target** is on, the tab also shows a line saying how many

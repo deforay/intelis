@@ -95,7 +95,8 @@ final class Cd4Below200ResultsTest extends TestCase
     #[RunInSeparateProcess]
     public function testOnlyAcceptedResultsBelow200AreListed(): void
     {
-        foreach (['150', '<50', "199c/\u{00b5}L", '0'] as $result) {
+        // The form stores "<50" as "&lt;50".
+        foreach (['150', '&lt;50', "199c/\u{00b5}L", '0'] as $result) {
             $this->seed(['cd4_result' => $result]);
         }
         foreach (['200', '350', '501 C/ml', '23%', 'Invalid', '<300'] as $result) {
@@ -105,6 +106,6 @@ final class Cd4Below200ResultsTest extends TestCase
         $this->seed(['cd4_result' => '120', 'result_status' => 6]);
         $this->seed(['cd4_result' => '100', 'is_sample_rejected' => 'yes', 'result_status' => 4]);
 
-        self::assertSame(['0', '150', "199c/\u{00b5}L", '<50'], $this->listedResults());
+        self::assertSame(['&lt;50', '0', '150', "199c/\u{00b5}L"], $this->listedResults());
     }
 }

@@ -405,9 +405,11 @@ classe chaque résultat selon son nombre de CD4 :
 | **500 and above** | Nombres de 500 ou plus, et résultats « >N » où N vaut 499 ou plus |
 | **No valid result** | Résultats sans nombre, comme « Error » ou « Invalid ». Aussi les résultats « <N » ou « >N » qui tombent dans deux tranches, comme « <300 ». |
 
-Une unité après le nombre est ignorée : « 318c/µL » compte pour 318. Un nombre
-suivi de « % » est un pourcentage de CD4, pas un nombre de cellules. Il est
-donc dans **No valid result**. L'étiquette de chaque secteur affiche le
+Une unité après le nombre est ignorée lorsqu'elle commence par « c », « u »,
+« m », « µ », « μ », ou « / » suivi d'une lettre. Ainsi « 318c/µL » et
+« 327/μL » comptent pour 318 et 327. Tout autre texte après un nombre place le
+résultat dans **No valid result**. Exemples : « 23% » (un pourcentage de CD4),
+« 350-400 » (une plage) et « 150 x10^6/L ». L'étiquette de chaque secteur affiche le
 nombre d'échantillons et leur pourcentage du total.
 
 Lorsque **Objectif mensuel VL** est activé, l'onglet affiche aussi une ligne
