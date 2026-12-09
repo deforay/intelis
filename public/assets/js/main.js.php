@@ -1,5 +1,14 @@
 <script type="text/javascript"
     src="<?= _asset('/assets/js/toastify.js') ?>"></script>
+<script type="text/javascript">
+    // The toast's built-in titles are English. A caller that passes no title gets these.
+    toast.defaultTitles = {
+        success: "<?= _jsTranslate('Success'); ?>",
+        error: "<?= _jsTranslate('Error'); ?>",
+        warning: "<?= _jsTranslate('Warning'); ?>",
+        info: "<?= _jsTranslate('Info'); ?>"
+    };
+</script>
 <script type="text/javascript" src="/assets/js/jquery-ui-timepicker-addon.js"></script>
 <script type="text/javascript" src="/assets/js/js.cookie.js"></script>
 <script type="text/javascript" src="/assets/js/select2.min.js"></script>
