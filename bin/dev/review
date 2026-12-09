@@ -394,9 +394,11 @@ REVIEW_AGENT_STDIN="$(setting REVIEW_AGENT_STDIN)"
 REVIEW_AGENT_FALLBACK="$(setting REVIEW_AGENT_FALLBACK)"
 REVIEW_AGENT_FALLBACK_STDIN="$(setting REVIEW_AGENT_FALLBACK_STDIN)"
 REVIEW_LIMIT_PATTERN="$(setting REVIEW_LIMIT_PATTERN 'usage limit|rate limit|quota')"
-# What a reviewer prints on stderr when it cannot run commands. Such a reviewer cannot read
-# the commit, yet it still prints a verdict and exits 0. See run_reviewer.
-REVIEW_BROKEN_PATTERN="$(setting REVIEW_BROKEN_PATTERN 'failed to spawn|unable to run command|code-mode host is disabled')"
+# The reviewer's own error lines when it cannot run commands. Such a reviewer cannot read the
+# commit, yet it still prints a verdict and exits 0. See run_reviewer. Each form is anchored
+# at the start of a line: a reviewer that reads this script or a diff prints these words in
+# its command output too, and that output is indented or starts with other text.
+REVIEW_BROKEN_PATTERN="$(setting REVIEW_BROKEN_PATTERN '^([0-9][0-9TZ:.-]* +)?ERROR [^ ]+: error=failed to spawn|^Unable to run command:|^warning: Code Mode is unavailable')"
 
 if [ -z "$REVIEW_AGENT" ]; then
     echo "REVIEW_AGENT is not set: it names the CLI that performs the review." >&2
@@ -488,10 +490,10 @@ run_reviewer() {
         status=1
     fi
     # A reviewer that cannot run commands cannot read the commit. It still prints a verdict
-    # ("could not read the commit") and exits 0, so the output alone looks like a review. The
-    # pattern is searched in the lines that are not part of the review, so a finding that
-    # quotes these words does not count. No grep -q: it can stop the first grep early, and
-    # pipefail would then report a match as a failure.
+    # ("could not read the commit") and exits 0, so the output alone looks like a review.
+    # REVIEW_BROKEN_PATTERN matches only the reviewer's own error lines. The review itself is
+    # left out of the search, so a finding that quotes them does not count. No grep -q: it can
+    # stop the first grep early, and pipefail would then report a match as a failure.
     if [ "$status" -eq 0 ] && grep -vxFf "$log.out" "$log" | grep -iE "$REVIEW_BROKEN_PATTERN" > /dev/null; then
         echo "The reviewer could not run commands, so it could not read the commit and nothing was reviewed." >&2
         status=1
