@@ -5,7 +5,7 @@
  *
  *   node --test tests/Unit/Assets/date-entry.test.cjs
  *
- * DateEntryScriptTest.php runs this file as part of the PHPUnit suite.
+ * BrowserScriptsTest.php runs this file as part of the PHPUnit suite.
  *
  * The script is loaded the way a page loads it: run as a plain script, with
  * jQuery and dayjs as globals, so it wraps $.fn.mask and sets
