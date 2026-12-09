@@ -288,10 +288,10 @@ if ($showInterfaceConnections) {
 											<option value=""> <?php echo _translate("-- Select --"); ?> </option>
 											<option <?php if (isset($facilityAttributes->allow_results_file_upload) && $facilityAttributes->allow_results_file_upload === 'yes') {
 												echo 'selected="selected"';
-											} ?> value="yes">Yes</option>
+											} ?> value="yes"><?php echo _translate("Yes"); ?></option>
 											<option <?php if (isset($facilityAttributes->allow_results_file_upload) && $facilityAttributes->allow_results_file_upload === 'no') {
 												echo 'selected="selected"';
-											} ?> value="no">No</option>
+											} ?> value="no"><?php echo _translate("No"); ?></option>
 										</select>
 									</div>
 								</div>
@@ -1324,8 +1324,9 @@ if ($showInterfaceConnections) {
 
 
 	$('#facilityType').on('change', function () {
+		var allowResultUpload = '<?php echo _jsTranslate($facilityAttributes->allow_results_file_upload); ?>';
 		if (this.value == '2') {
-			$("#allowResultUpload option[value=yes]").attr('selected', 'selected');
+			$("#allowResultUpload option[value=" + allowResultUpload + "]").attr('selected', 'selected');
 			$("#allowResultUpload option[value='']").removeAttr('selected', 'selected');
 			$('.allowResultsUpload').show();
 			$('#allowResultUpload').addClass('isRequired');
