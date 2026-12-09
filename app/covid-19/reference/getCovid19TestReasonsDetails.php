@@ -1,5 +1,7 @@
 <?php
 
+use App\Utilities\DataTableUtility;
+
 $tableName = "r_covid19_test_reasons";
 $primaryKey = "test_reason_id";
 
@@ -15,16 +17,7 @@ $sTable = $tableName;
 
 
 $sOrder = "";
-if (isset($_POST['iSortCol_0'])) {
-    $sOrder = "";
-    for ($i = 0; $i < (int) $_POST['iSortingCols']; $i++) {
-        if ($_POST['bSortable_' . (int) $_POST['iSortCol_' . $i]] == "true") {
-            $sOrder .= $aColumns[(int) $_POST['iSortCol_' . $i]] . "
-				 	" . (strtolower(trim((string) $_POST['sSortDir_' . $i])) === 'desc' ? 'DESC' : 'ASC') . ", ";
-        }
-    }
-    $sOrder = substr_replace($sOrder, "", -2);
-}
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns) ?? '';
 
 
 
