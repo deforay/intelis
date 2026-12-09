@@ -818,7 +818,7 @@ foreach ($testReasonsResultDetails as $row) {
                     return bond._id;
                },
                ajax: {
-                    placeholder: "<?= _jsStringEscape(_translate("Type one or more character to search", escapeTextOrContext: true)); ?>",
+                    placeholder: "<?= _jsTranslate("Type one or more character to search"); ?>",
                     url: "/includes/get-data-list-for-generic.php",
                     dataType: 'json',
                     delay: 250,

@@ -1050,7 +1050,7 @@ try {
             },
             series: [{
                 showInLegend: false,
-                name: '<?= _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>',
+                name: '<?= _jsTranslate("Samples"); ?>',
                 data: b.data
             }],
             colors: ['#2ab4c0']
@@ -1116,7 +1116,7 @@ try {
             },
             series: [{
                 showInLegend: false,
-                name: '<?= _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>',
+                name: '<?= _jsTranslate("Samples"); ?>',
                 data: b.data
             }],
             colors: ['#7cb72a']
@@ -1182,7 +1182,7 @@ try {
 
             series: [{
                 showInLegend: false,
-                name: "<?php echo _jsStringEscape(_translate("Samples", escapeTextOrContext: true)); ?>",
+                name: "<?php echo _jsTranslate("Samples"); ?>",
                 data: b.data
             }],
             colors: ['#5C9BD1']
@@ -1213,13 +1213,13 @@ try {
             },
             xAxis: {
                 categories: [
-                    "<?= _jsStringEscape(_translate("Samples Registered at Collection Sites", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples Registered at Testing Lab", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples Rejected", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples Failed", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples on Hold", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples Awaiting Approval", escapeTextOrContext: true)); ?>",
-                    "<?= _jsStringEscape(_translate("Samples with Accepted Results", escapeTextOrContext: true)); ?>"
+                    "<?= _jsTranslate("Samples Registered at Collection Sites"); ?>",
+                    "<?= _jsTranslate("Samples Registered at Testing Lab"); ?>",
+                    "<?= _jsTranslate("Samples Rejected"); ?>",
+                    "<?= _jsTranslate("Samples Failed"); ?>",
+                    "<?= _jsTranslate("Samples on Hold"); ?>",
+                    "<?= _jsTranslate("Samples Awaiting Approval"); ?>",
+                    "<?= _jsTranslate("Samples with Accepted Results"); ?>"
                 ]
             },
 
@@ -1227,7 +1227,7 @@ try {
                 allowDecimals: false,
                 min: 0,
                 title: {
-                    text: "<?= _jsStringEscape(_translate("No. of Samples", escapeTextOrContext: true)); ?>"
+                    text: "<?= _jsTranslate("No. of Samples"); ?>"
                 }
             },
 
@@ -1235,7 +1235,7 @@ try {
                 formatter: function () {
                     return '<strong>' + this.x + '</strong><br/>' +
                         this.series.name + ': ' + this.y + '<br/>' +
-                        "<?= _jsStringEscape(_translate("Total", escapeTextOrContext: true)); ?>" + ': ' + this.point.stackTotal;
+                        "<?= _jsTranslate("Total"); ?>" + ': ' + this.point.stackTotal;
                 }
             },
 
@@ -1328,8 +1328,8 @@ try {
             var label = btn.querySelector('.top-stats-toggle-label');
             if (icon)  icon.className  = expanded ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
             if (label) label.textContent = expanded
-                ? '<?= _jsStringEscape(_translate("Compact", escapeTextOrContext: true)); ?>'
-                : '<?= _jsStringEscape(_translate("Expand", escapeTextOrContext: true)); ?>';
+                ? '<?= _jsTranslate("Compact"); ?>'
+                : '<?= _jsTranslate("Expand"); ?>';
             reflowCharts();
         }
 
