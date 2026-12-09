@@ -358,6 +358,18 @@ final class ReviewScriptTest extends TestCase
         self::assertSame([], $this->ledgerShas());
     }
 
+    public function testAVerdictThatRepeatsTheErrorLineDoesNotHideIt(): void
+    {
+        $sha = $this->commit('a');
+        $this->plan('broken ERROR tools::router: error=failed to spawn the command runner');
+
+        [$code, , $err] = $this->review([$sha]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('could not run commands', $err);
+        self::assertSame([], $this->ledgerShas());
+    }
+
     public function testAReviewThatQuotesTheFailureWordsStillCounts(): void
     {
         $sha = $this->commit('a');
