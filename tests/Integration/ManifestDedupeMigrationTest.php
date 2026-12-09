@@ -207,6 +207,41 @@ final class ManifestDedupeMigrationTest extends TestCase
         self::assertSame([$old, $kept], $this->manifestIds());
     }
 
+    /** @return iterable<string, array{string, string, array<string, string>}> */
+    public static function histories(): iterable
+    {
+        yield 'print history' => ['manifest_print_history', 'printed', self::PRINTED_A];
+        yield 'change history' => ['manifest_change_history', 'changed', self::CHANGED];
+    }
+
+    /**
+     * A kept row's history that is not a list is left alone too: the older
+     * row's entries do not turn it into one, and the older row stays.
+     *
+     * @param array<string, string> $entry
+     */
+    #[DataProvider('histories')]
+    public function testAKeptRowWithAHistoryThatIsNotAListIsLeftAlone(
+        string $column,
+        string $argument,
+        array $entry
+    ): void {
+        $old = $this->manifest('M-KEPT-ODD', ...[$argument => [$entry]]);
+        $kept = $this->manifest('M-KEPT-ODD');
+        self::$db->rawQuery(
+            "UPDATE specimen_manifests SET `$column` = ? WHERE manifest_id = ?",
+            ['{"date": "2025-11-05"}', $kept]
+        );
+
+        $this->runMigration();
+
+        self::assertSame([$old, $kept], $this->manifestIds());
+        self::assertSame(['date' => '2025-11-05'], json_decode((string) self::$db->rawQueryOne(
+            "SELECT `$column` h FROM specimen_manifests WHERE manifest_id = ?",
+            [$kept]
+        )['h'], true));
+    }
+
     private function runMigration(bool $onlyTheDelete = false): void
     {
         $io = new SymfonyStyle(new ArrayInput([]), new NullOutput());
