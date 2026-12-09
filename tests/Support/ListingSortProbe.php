@@ -40,7 +40,9 @@ final class ListingSortProbe
     }
 
     /** A sort the page can do: its first column, descending. */
-    public const FIRST_COLUMN_SORT = ['iSortCol_0' => 0, 'bSortable_0' => 'true', 'sSortDir_0' => 'desc', 'iSortingCols' => 1];
+    public const FIRST_COLUMN_SORT = [
+        'iSortCol_0' => 0, 'bSortable_0' => 'true', 'sSortDir_0' => 'desc', 'iSortingCols' => 1,
+    ];
 
     /**
      * A huge column count. The pages in $hugeCount already skipped a column they
