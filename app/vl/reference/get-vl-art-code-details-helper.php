@@ -30,20 +30,7 @@ $sTable = $tableName;
 
 
 $sOrder = "";
-if (isset($_POST['iSortCol_0'])) {
-    $sOrder = "";
-    for ($i = 0; $i < (int) $_POST['iSortingCols']; $i++) {
-        $sortCol = (int) $_POST['iSortCol_' . $i];
-        // Unsortable, or a column with nothing behind it. Skipping keeps a click on
-        // "Maps To" from reaching $aColumns[3] and putting "" into the ORDER BY.
-        if (!isset($aColumns[$sortCol]) || $_POST['bSortable_' . $sortCol] != "true") {
-            continue;
-        }
-        $sortDir = strtoupper((string) ($_POST['sSortDir_' . $i] ?? '')) === 'DESC' ? 'DESC' : 'ASC';
-        $sOrder .= $aColumns[$sortCol] . " " . $sortDir . ", ";
-    }
-    $sOrder = rtrim($sOrder, ", ");
-}
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns) ?? '';
 
 
 // Bound, not interpolated. sSearch is operator-supplied and reached the query as a raw
