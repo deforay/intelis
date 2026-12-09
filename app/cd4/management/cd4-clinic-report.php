@@ -90,7 +90,7 @@ $state = $geolocationService->getProvinces("yes");
 								<div class="bs bs-tabs">
 									<?php $crTestType = 'cd4'; require APPLICATION_PATH . '/reports/_clinic-report-tabs.php'; ?>
 									<div id="myTabContent" class="tab-content">
-										<div class="tab-pane fade in active" id="highViralLoadReport">
+										<div class="tab-pane fade in active" id="cd4Below200Report">
 											<div class="box box-default filter-panel filter-panel-collapsed">
 												<div class="box-body pageFilters filter-panel-body">
 												<div class="row">
@@ -180,11 +180,11 @@ $state = $geolocationService->getProvinces("yes");
 												<div class="box-footer filter-actions">
 													&nbsp;<input type="button" onclick="searchVlRequestData();" value="<?php echo _htmlTranslate("Search"); ?>" class="filter-search btn btn-success btn-sm">
 													&nbsp;<button type="button" class="btn btn-default btn-sm" onclick="document.location.href = document.location"><span><?= _translate('Reset'); ?></span></button>
-													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportHighViralLoadInexcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
+													<button class="filter-export btn btn-success btn-sm" type="button" onclick="exportCd4Below200InExcel()"><em class="fa-solid fa-cloud-arrow-down"></em> <?php echo _translate("Export to Excel"); ?></button>
 												</div>
 											</div>
 
-											<table aria-describedby="table" id="highViralLoadReportTable" class="table table-bordered table-striped" aria-hidden="true">
+											<table aria-describedby="table" id="cd4Below200ReportTable" class="table table-bordered table-striped" aria-hidden="true">
 												<thead>
 													<tr>
 														<th><?php echo _translate("Sample ID"); ?></th>
@@ -510,7 +510,7 @@ $state = $geolocationService->getProvinces("yes");
 <script type="text/javascript" src="<?= _asset('/assets/js/data-quality.js') ?>"></script>
 <script type="text/javascript">
 	let searchExecuted = false;
-	var oTableViralLoad = null;
+	var oTableCd4Below200 = null;
 	var oTableRjtReport = null;
 	var oTablenotAvailReport = null;
 	$(document).ready(function() {
@@ -550,7 +550,7 @@ $state = $geolocationService->getProvinces("yes");
 				endDate = end.format('YYYY-MM-DD');
 			});
 		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#sampleCollectionDate').val('');
-		ClinicReports.registerTab('highViralLoadReport', { init: highViralLoadReport, table: function () { return oTableViralLoad; } });
+		ClinicReports.registerTab('cd4Below200Report', { init: cd4Below200Report, table: function () { return oTableCd4Below200; } });
 		ClinicReports.registerTab('sampleRjtReport', { init: sampleRjtReport, table: function () { return oTableRjtReport; } });
 		ClinicReports.registerTab('notAvailReport', { init: notAvailReport, table: function () { return oTablenotAvailReport; } });
 		ClinicReports.registerTab('sampleTestingReport', { init: getSampleTestingResult, search: sampleTestingReport });
@@ -564,13 +564,13 @@ $state = $geolocationService->getProvinces("yes");
 			searchExecuted = false;
 		});
 		ClinicReports.start();
-		$("#highViralLoadReport input, #highViralLoadReport select, #sampleRjtReport input, #sampleRjtReport select, #notAvailReport input, #notAvailReport select").on("change", function() {
+		$("#cd4Below200Report input, #cd4Below200Report select, #sampleRjtReport input, #sampleRjtReport select, #notAvailReport input, #notAvailReport select").on("change", function() {
 			searchExecuted = false;
 		});
 	});
 
-	function highViralLoadReport() {
-				oTableViralLoad = $('#highViralLoadReportTable').dataTable({
+	function cd4Below200Report() {
+				oTableCd4Below200 = $('#cd4Below200ReportTable').dataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
 			"bInfo": true,
@@ -614,7 +614,7 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "get-positive-cd4-result-details.php",
+			"sAjaxSource": "get-cd4-below-200-results.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "hvlBatchCode",
@@ -816,11 +816,11 @@ $state = $geolocationService->getProvinces("yes");
 		return ClinicReports.searchActive();
 	}
 
-	function exportHighViralLoadInexcel() {
+	function exportCd4Below200InExcel() {
 		/* The export replays the query the last search stored in the session,
 		   so it has to wait for that search rather than race it. */
 		if (!searchExecuted) {
-			return searchVlRequestData().then(exportHighViralLoadInexcel);
+			return searchVlRequestData().then(exportCd4Below200InExcel);
 		}
 		var markAsComplete = false;
 		confm = confirm("<?php echo _jsTranslate("Do you want to mark these as complete ?"); ?>");
@@ -829,14 +829,14 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/cd4/management/cd4-clinic-result-exportIn-excel.php", {
+		IntelisExport.start("/cd4/management/cd4-below-200-results-export.php", {
 				Sample_Test_Date: $("#hvlSampleTestDate").val(),
 				Batch_Code: $("#hvlBatchCode  option:selected").text(),
 				Sample_Type: $("#hvlSampleType  option:selected").text(),
 				Facility_Name: $("#hvlFacilityName  option:selected").text(),
 				Sex: $("#hvlGender  option:selected").text(),
 				markAsComplete: markAsComplete
-			}, <?= json_encode(_translate("CD4 Clinic Results Export")) ?>);
+			}, <?= json_encode(_translate("CD4 Below 200 Export")) ?>);
 	}
 
 	function exportRejectedResultInexcel() {

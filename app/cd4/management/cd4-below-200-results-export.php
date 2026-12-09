@@ -10,7 +10,7 @@ use App\Utilities\ExportJobUtility;
 
 // The page asked for a background export: queue it and answer at once, so the
 // user can move on while bin/export-worker.php runs this same script.
-if (ExportJobUtility::queueRequested(__FILE__, null, ['cd4PositiveResult', 'cd4PositiveResultCount'])) {
+if (ExportJobUtility::queueRequested(__FILE__, null, ['cd4Below200Results', 'cd4Below200ResultsCount'])) {
 	return;
 }
 
@@ -27,7 +27,7 @@ $enclosure = $globalConfig['default_csv_enclosure'] ?? '"';
 
 $key = (string) $general->getGlobalConfig('key');
 
-if (isset($_SESSION['cd4PositiveResult']) && trim((string) $_SESSION['cd4PositiveResult']) !== "") {
+if (isset($_SESSION['cd4Below200Results']) && trim((string) $_SESSION['cd4Below200Results']) !== "") {
 
      $output = [];
 
@@ -37,7 +37,7 @@ if (isset($_SESSION['cd4PositiveResult']) && trim((string) $_SESSION['cd4Positiv
      }
 
      $cd4SampleId = [];
-     $resultSet = $db->rawQueryGenerator($_SESSION['cd4PositiveResult']);
+     $resultSet = $db->rawQueryGenerator($_SESSION['cd4Below200Results']);
      foreach ($resultSet as $aRow) {
           ExportJobUtility::tick();
           $row = [];
@@ -77,14 +77,14 @@ if (isset($_SESSION['cd4PositiveResult']) && trim((string) $_SESSION['cd4Positiv
      if ($_POST['markAsComplete'] == 'true') {
           $vlId = implode(",", $cd4SampleId);
      }
-     if (isset($_SESSION['cd4PositiveResultCount']) && $_SESSION['cd4PositiveResultCount'] > 50000) {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report' . date('d-M-Y-H-i-s') . '.csv';
+     if (isset($_SESSION['cd4Below200ResultsCount']) && $_SESSION['cd4Below200ResultsCount'] > 50000) {
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report' . date('d-M-Y-H-i-s') . '.csv';
           $fileName = MiscUtility::generateCsv($headings, $output, $fileName, $delimiter, $enclosure);
           // we dont need the $output variable anymore
           unset($output);
           echo _downloadToken($fileName);
      } else {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Report' . date('d-M-Y-H-i-s') . '.xlsx';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report' . date('d-M-Y-H-i-s') . '.xlsx';
 
           $writer = new Writer();
           $writer->openToFile($fileName);

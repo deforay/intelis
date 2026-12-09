@@ -667,7 +667,7 @@ return [
         '/batch/add-batch-position.php',
         '/batch/edit-batch-position.php',
     ],
-    '/cd4/management/cd4-clinic-result-exportIn-excel.php' => [
+    '/cd4/management/cd4-below-200-results-export.php' => [
         '/cd4/management/cd4-clinic-report.php',
     ],
     '/cd4/management/cd4-export-tat.php' => [
@@ -699,6 +699,9 @@ return [
     '/cd4/management/generate-rejected-samples-export.php' => [
         '/cd4/management/cd4-sample-rejection-report.php',
     ],
+    '/cd4/management/get-cd4-below-200-results.php' => [
+        '/cd4/management/cd4-clinic-report.php',
+    ],
     '/cd4/management/get-cd4-monthly-threshold-report.php' => [
         '/cd4/management/cd4-testing-target-report.php',
         '/dashboard/index.php',
@@ -708,9 +711,6 @@ return [
     ],
     '/cd4/management/get-data-export.php' => [
         '/cd4/management/cd4-export-data.php',
-    ],
-    '/cd4/management/get-positive-cd4-result-details.php' => [
-        '/cd4/management/cd4-clinic-report.php',
     ],
     '/cd4/management/get-rejected-samples.php' => [
         '/cd4/management/cd4-sample-rejection-report.php',

@@ -358,6 +358,21 @@ Opens with hepatitis selected. See
 Shows the same counts and charts as the viral load tab. See
 [Dashboard](reports.md#dashboard).
 
+The **CD4 Results (cells/mm3)** pie is different. It sorts each result by its
+CD4 count:
+
+| Slice | Results in the slice |
+|---|---|
+| **Below 200** | Counts below 200, and "<N" results where N is 200 or less |
+| **200 to 499** | Counts from 200 to 499 |
+| **500 and above** | Counts of 500 or more, and ">N" results where N is 499 or more |
+| **No valid result** | Results with no count, such as "Error" or "Invalid". Also "<N" or ">N" results that fit two bands, such as "<300". |
+
+A unit after the count is ignored, so "318c/µL" counts as 318. A number
+followed by "%" is a CD4 percentage, not a count, so it is in
+**No valid result**. Each slice label shows the number of samples and their
+percentage of the total.
+
 When **VL Monthly Target** is on, the tab also shows a line saying how many
 CD4 testing labs missed the monthly test target in a completed month of the date
 range. Its **more** link opens
@@ -394,8 +409,12 @@ Works like the viral load version. See
 **Location:** **CD4 → Management → Clinic Report**
 
 Works like the viral load **Clinic Reports**. See
-[Clinic Reports](reports.md#clinic-reports). The tabs are listed in
+[Clinic Reports](reports.md#clinic-reports).
 [Clinic report tabs per test](#clinic-report-tabs-per-test) lists the tabs.
+
+The **CD4 Below 200** tab lists accepted results with a CD4 count below 200
+cells/mm3. It uses the same rules as the **Below 200** slice of the dashboard
+pie.
 
 ### CD4 Testing Target Report
 
@@ -476,9 +495,11 @@ Opens with Custom Tests selected. See
 ## Clinic report tabs per test
 
 The tabs work as described in [Clinic Reports](reports.md#clinic-reports).
-**Positivity** takes the place of **High Viral Load**.
+For EID, TB, Hepatitis and COVID-19, **Positivity** takes the place of
+**High Viral Load**. For CD4, **CD4 Below 200** takes its place.
 
 | Test | Tabs |
 |---|---|
-| EID, TB, Hepatitis, CD4, COVID-19 | **Positivity**, **Sample Rejection**, **Results Not Available**, **Data Quality Check**, **Sample Testing**, **Patient Test History** |
+| EID, TB, Hepatitis, COVID-19 | **Positivity**, **Sample Rejection**, **Results Not Available**, **Data Quality Check**, **Sample Testing**, **Patient Test History** |
+| CD4 | **CD4 Below 200**, **Sample Rejection**, **Results Not Available**, **Data Quality Check**, **Sample Testing**, **Patient Test History** |
 | Custom Tests | **Sample Testing**, **Patient Test History**, **Data Quality Check** |

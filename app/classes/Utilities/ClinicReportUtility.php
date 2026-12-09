@@ -140,7 +140,14 @@ final class ClinicReportUtility
             ['sampleTestingReport', 'sample-testing'],
             ['patientTestHistoryFormReport', 'patient-test-history'],
         ],
-        'cd4' => self::STANDARD_TABS,
+        'cd4' => [
+            ['cd4Below200Report', 'cd4-below-200'],
+            ['sampleRjtReport', 'sample-rejection'],
+            ['notAvailReport', 'results-not-available'],
+            ['dataQualityReport', 'data-quality-check'],
+            ['sampleTestingReport', 'sample-testing'],
+            ['patientTestHistoryFormReport', 'patient-test-history'],
+        ],
         'generic-tests' => [
             ['sampleTestingReport', 'sample-testing'],
             ['patientTestHistoryFormReport', 'patient-test-history'],
@@ -184,6 +191,7 @@ final class ClinicReportUtility
             'high-viral-load' => _translate('High Viral Load'),
             'high-viral-load-virologic-failure' => _translate('High VL and Virologic Failure'),
             'positivity' => _translate('Positivity'),
+            'cd4-below-200' => _translate('CD4 Below 200'),
             'sample-rejection' => _translate('Sample Rejection'),
             'results-not-available' => _translate('Results Not Available'),
             'data-quality-check' => _translate('Data Quality Check'),
