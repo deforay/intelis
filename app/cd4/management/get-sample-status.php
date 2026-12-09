@@ -54,12 +54,14 @@ $tResult = $db->rawQuery($tQuery, $params);
 
 // CD4 counts in their clinical bands. A CD4 result is a count, not positive or
 // negative. Rejected samples are left out: the status chart above counts them.
+// COALESCE: with no rejection flag, the predicate is NULL, and NOT NULL would
+// drop a sample that was never rejected.
 $bandExpression = Cd4ResultBandUtility::sqlBand('sample');
 $bandQuery = "SELECT $bandExpression AS band, COUNT(*) AS total
         FROM form_cd4 AS sample
         $joins
         WHERE $whereCondition
-            AND NOT " . SampleRejectionUtility::sqlPredicate('sample') . "
+            AND NOT COALESCE(" . SampleRejectionUtility::sqlPredicate('sample') . ", FALSE)
         GROUP BY band";
 
 $bandCounts = array_fill_keys(Cd4ResultBandUtility::BANDS, 0);
