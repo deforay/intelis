@@ -46,9 +46,15 @@ final class TbListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'r_tb_test_reasons']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'r_tb_test_reasons',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO r_tb_test_reasons (test_reason_name, test_reason_status) VALUES ('SORTPROBE', 'active')");
+        $db->rawQuery(
+            "INSERT INTO r_tb_test_reasons (test_reason_name, test_reason_status)
+             VALUES ('SORTPROBE', 'active')"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE);
 
