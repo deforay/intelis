@@ -123,4 +123,55 @@ final class JsStringEchoTest extends TestCase
         }
         $this->assertSame([], $raw, 'Inside a JavaScript string, print _jsTranslate() or _jsStringEscape().');
     }
+
+    /**
+     * A translation already escaped for JavaScript, escaped a second time.
+     *
+     * _translate("…", true) and _jsTranslate("…") return text escaped for a JS
+     * string. Wrapping that in _jsStringEscape() escapes the escapes, so the
+     * browser shows them: "d'approbation" became "d\u0027approbation" on the
+     * French dashboard.
+     */
+    private const ESCAPED_TWICE = '/_jsStringEscape\(\s*(?:_jsTranslate\('
+        . '|_translate\((?:[^()]|\([^()]*\))*?,\s*(?:escapeTextOrContext:\s*)?(?:true|\'js\')\s*\)\s*\)'
+        . '|_escapeTranslated\((?:[^()]|\([^()]*\))*?\'js\'\s*\)\s*\))/';
+
+    /** @return iterable<string, array{string, bool}> */
+    public static function escapedTwiceCases(): iterable
+    {
+        yield 'named true' => ['_jsStringEscape(_translate("A", escapeTextOrContext: true))', true];
+        yield 'named js' => ["_jsStringEscape(_translate(\"A\", escapeTextOrContext: 'js'))", true];
+        yield 'positional true' => ['_jsStringEscape(_translate("A", true))', true];
+        yield 'jsTranslate' => ['_jsStringEscape(_jsTranslate("A"))', true];
+        yield 'plain translate' => ['_jsStringEscape(_translate("A"))', false];
+        yield 'plain translate joined' => ['_jsStringEscape(_translate("Hello") . ",")', false];
+        yield 'jsTranslate alone' => ['_jsTranslate("A")', false];
+    }
+
+    #[DataProvider('escapedTwiceCases')]
+    public function testTheDoubleEscapePatternMatchesOnlyNestedEscapes(string $code, bool $expected): void
+    {
+        $this->assertSame($expected, preg_match(self::ESCAPED_TWICE, $code) === 1);
+    }
+
+    public function testNoTranslationIsEscapedForJavaScriptTwice(): void
+    {
+        $found = [];
+        $root = dirname(__DIR__, 3);
+        foreach (['app', 'public'] as $dir) {
+            $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/$dir"));
+            foreach ($files as $file) {
+                if (!$file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
+                }
+                $source = (string) file_get_contents($file->getPathname());
+                preg_match_all(self::ESCAPED_TWICE, $source, $matches, PREG_OFFSET_CAPTURE);
+                foreach ($matches[0] as [$code, $offset]) {
+                    $line = substr_count($source, "\n", 0, $offset) + 1;
+                    $found[] = substr($file->getPathname(), strlen($root) + 1) . ":$line: $code";
+                }
+            }
+        }
+        $this->assertSame([], $found, 'Print _jsTranslate("…") alone: it is already escaped for JavaScript.');
+    }
 }
