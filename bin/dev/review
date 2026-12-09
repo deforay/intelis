@@ -452,9 +452,9 @@ $CONTEXT"
 attempt() {
     local agent="$1" stdin="$2" prompt="$3" log="$4"
     if [ "$stdin" = "1" ]; then
-        { { printf '%s' "$prompt" | $agent | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log"; } 3>&2 1>&2
+        { { printf '%s' "$prompt" | $agent | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log" "$log.err"; } 3>&2 1>&2
     else
-        { { $agent "$prompt" < /dev/null | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log"; } 3>&2 1>&2
+        { { $agent "$prompt" < /dev/null | tee -a "$log" "$log.out"; } 2>&1 1>&3 | tee -a "$log" "$log.err"; } 3>&2 1>&2
     fi
 }
 
@@ -470,6 +470,7 @@ attempt() {
 run_reviewer() {
     local log="$SCRATCH/run.$RANDOM" status=0
     : > "$log.out"
+    : > "$log.err"
     if [ -f "$SCRATCH/fallback" ]; then
         attempt "$REVIEW_AGENT_FALLBACK" "$REVIEW_AGENT_FALLBACK_STDIN" "$1" "$log" || status=$?
     else
@@ -481,6 +482,7 @@ run_reviewer() {
             : > "$SCRATCH/fallback"
             log="$log.fallback"
             : > "$log.out"
+            : > "$log.err"
             status=0
             attempt "$REVIEW_AGENT_FALLBACK" "$REVIEW_AGENT_FALLBACK_STDIN" "$1" "$log" || status=$?
         fi
@@ -491,10 +493,10 @@ run_reviewer() {
     fi
     # A reviewer that cannot run commands cannot read the commit. It still prints a verdict
     # ("could not read the commit") and exits 0, so the output alone looks like a review.
-    # REVIEW_BROKEN_PATTERN matches only the reviewer's own error lines. The review itself is
-    # left out of the search, so a finding that quotes them does not count. No grep -q: it can
-    # stop the first grep early, and pipefail would then report a match as a failure.
-    if [ "$status" -eq 0 ] && grep -vxFf "$log.out" "$log" | grep -iE "$REVIEW_BROKEN_PATTERN" > /dev/null; then
+    # REVIEW_BROKEN_PATTERN matches only the reviewer's own error lines. Only the reviewer's
+    # stderr ($log.err) is searched, so a finding that quotes them does not count, and a
+    # verdict that repeats an error line does not hide it.
+    if [ "$status" -eq 0 ] && grep -qiE "$REVIEW_BROKEN_PATTERN" "$log.err"; then
         echo "The reviewer could not run commands, so it could not read the commit and nothing was reviewed." >&2
         status=1
     fi
