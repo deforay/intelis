@@ -1,5 +1,7 @@
 <?php
 
+use App\Utilities\DataTableUtility;
+
 
 
 $tableName = "r_hepatitis_test_reasons";
@@ -20,16 +22,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 
 
 $sOrder = "";
-if (isset($_POST['iSortCol_0'])) {
-    $sOrder = "";
-    for ($i = 0; $i < (int) $_POST['iSortingCols']; $i++) {
-        if ($_POST['bSortable_' . (int) $_POST['iSortCol_' . $i]] == "true") {
-            $sOrder .= $aColumns[(int) $_POST['iSortCol_' . $i]] . "
-                     " . (strtolower((string) $_POST['sSortDir_' . $i]) === 'desc' ? 'desc' : 'asc') . ", ";
-        }
-    }
-    $sOrder = substr_replace($sOrder, "", -2);
-}
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns) ?? '';
 
 
 
