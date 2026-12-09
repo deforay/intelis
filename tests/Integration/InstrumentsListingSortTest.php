@@ -46,9 +46,15 @@ final class InstrumentsListingSortTest extends TestCase
     #[RunInSeparateProcess]
     public function testASortOnAColumnThatDoesNotExistListsTheRows(): void
     {
-        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ['roles', 'user_details', 'activity_log', 'system_config', 'global_config', 'facility_details', 'instruments']);
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'roles', 'user_details', 'activity_log', 'system_config', 'global_config',
+            'facility_details', 'instruments',
+        ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
-        $db->rawQuery("INSERT INTO instruments (instrument_id, machine_name, max_no_of_samples_in_a_batch, status) VALUES ('sortprobe-1', 'SORTPROBE', 96, 'active')");
+        $db->rawQuery(
+            "INSERT INTO instruments (instrument_id, machine_name, max_no_of_samples_in_a_batch, status)
+             VALUES ('sortprobe-1', 'SORTPROBE', 96, 'active')"
+        );
 
         [$json, $body] = ListingSortProbe::post(self::PAGE);
 
