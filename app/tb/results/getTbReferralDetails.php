@@ -8,6 +8,7 @@ use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\ContainerRegistry;
+use App\Utilities\DataTableUtility;
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -41,22 +42,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 
 // Ordering
 $sOrder = "";
-if (isset($_POST['iSortCol_0'])) {
-    for ($i = 0; $i < (int) $_POST['iSortingCols']; $i++) {
-        $sortCol = (int) $_POST['iSortCol_' . $i];
-        // Check if the sort column index exists in aColumns array
-        if (
-            isset($_POST['bSortable_' . $sortCol]) &&
-            $_POST['bSortable_' . $sortCol] == "true" &&
-            isset($aColumns[$sortCol])
-        ) {
-            $sOrder .= $aColumns[$sortCol] . " " . (strtolower((string) $_POST['sSortDir_' . $i]) === 'desc' ? 'desc' : 'asc') . ", ";
-        }
-    }
-    if ($sOrder !== '' && $sOrder !== '0') {
-        $sOrder = substr_replace($sOrder, "", -2);
-    }
-}
+$sOrder = DataTableUtility::buildOrder($_POST, $aColumns) ?? '';
 
 // Filtering
 $sWhere = "";
