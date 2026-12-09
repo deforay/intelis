@@ -20,7 +20,7 @@ $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 $id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
-$patientQuery = "SELECT * FROM patients WHERE patient_id=?";
+$patientQuery = "SELECT * FROM patients WHERE system_patient_code=?";
 $patientQueryInfo = $db->rawQueryOne($patientQuery, [$id]);
 $patientQueryInfo['patient_dob'] = DateUtility::humanReadableDateFormat($patientQueryInfo['patient_dob'] ?? '');
 
@@ -252,7 +252,7 @@ if (!empty($patientQueryInfo['is_encrypted']) && $patientQueryInfo['is_encrypted
                                 <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>
                                 <a href="view-patients.php" class="btn btn-default"> <?php echo _translate("Cancel"); ?></a>
                             </div>
-                            <input type="hidden" name="patientId" id="patientId" value="<?= _escapeRequestValue($patientQueryInfo['patient_id']); ?>" />
+                            <input type="hidden" name="patientId" id="patientId" value="<?= _escapeRequestValue($patientQueryInfo['system_patient_code']); ?>" />
 
                             <!-- /.box-footer -->
                 </form>
