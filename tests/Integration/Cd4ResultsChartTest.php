@@ -127,21 +127,25 @@ final class Cd4ResultsChartTest extends TestCase
         }
         // No rejection flag written at all: still a result.
         $this->seed(['cd4_result' => '120', 'is_sample_rejected' => null]);
+        // Counts typed with a unit, c/ml included (a typo for c/uL).
+        $this->seed(['cd4_result' => '318c/µL']);
+        $this->seed(['cd4_result' => '501 C/ml']);
         $this->seed(['cd4_result' => 'Invalid']);
+        $this->seed(['cd4_result' => '23%']);
         // Rejected, with a result left on it, and a sample not yet tested.
         $this->seed(['cd4_result' => '100', 'is_sample_rejected' => 'yes', 'result_status' => 4]);
         $this->seed(['cd4_result' => null, 'result_status' => 6]);
 
         self::assertSame([
             'Below 200' => 4,
-            '200 to 499' => 3,
-            '500 and above' => 2,
-            'Other results' => 1,
+            '200 to 499' => 4,
+            '500 and above' => 3,
+            'No valid result' => 2,
         ], $this->resultSlices());
     }
 
     #[RunInSeparateProcess]
-    public function testOtherResultsIsLeftOutWhenEveryResultHasABand(): void
+    public function testNoValidResultIsLeftOutWhenEveryResultHasABand(): void
     {
         $this->seed(['cd4_result' => '150']);
         $this->seed(['cd4_result' => '800']);
