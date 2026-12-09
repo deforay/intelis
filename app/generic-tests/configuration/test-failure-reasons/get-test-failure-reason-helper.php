@@ -25,7 +25,7 @@ $tableName = "r_generic_test_failure_reasons";
 $primaryKey = "test_failure_reason_id";
 
 
-$aColumns = ['test_failure_reason', 'test_reason_failure_code', 'test_failure_reason_status', 'updated_datetime'];
+$aColumns = ['test_failure_reason', 'test_failure_reason_code', 'test_failure_reason_status', 'updated_datetime'];
 
 
 
