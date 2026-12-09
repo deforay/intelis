@@ -65,7 +65,7 @@ const COVERED_FILES = [
     'app/eid/results/eid-samples-for-manual-result-entry.php',
     'app/eid/results/get-eid-result-status.php',
     'app/cd4/management/get-data-export.php',
-    'app/cd4/management/get-positive-cd4-result-details.php',
+    'app/cd4/management/get-cd4-below-200-results.php',
     'app/cd4/management/get-sample-rejection-report.php',
     'app/cd4/management/get-result-not-available.php',
     'app/cd4/management/cd4-sample-testing-report.php',

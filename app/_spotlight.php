@@ -82,6 +82,7 @@ $spotlightTabKeywords = [
     'high-viral-load' => ['hvl', 'unsuppressed', 'not suppressed'],
     'high-viral-load-virologic-failure' => ['virologic failure', 'treatment failure', 'vlns'],
     'positivity' => ['positive', 'positivity rate'],
+    'cd4-below-200' => ['low cd4', 'advanced hiv disease', 'below 200'],
     'sample-rejection' => ['rejected', 'rejection reasons'],
     'results-not-available' => ['pending results', 'no result', 'awaiting result'],
     'data-quality-check' => ['data quality', 'missing fields', 'incomplete', 'completeness'],

@@ -395,6 +395,21 @@ S'ouvre avec l'hépatite sélectionnée. Voir
 Affiche les mêmes décomptes et graphiques que l'onglet charge virale. Voir
 [Tableau de bord](reports.md#tableau-de-bord).
 
+Le graphique circulaire **CD4 Results (cells/mm3)** est différent. Il
+classe chaque résultat selon son nombre de CD4 :
+
+| Secteur | Résultats du secteur |
+|---|---|
+| **Below 200** | Nombres inférieurs à 200, et résultats « <N » où N vaut 200 ou moins |
+| **200 to 499** | Nombres de 200 à 499 |
+| **500 and above** | Nombres de 500 ou plus, et résultats « >N » où N vaut 499 ou plus |
+| **No valid result** | Résultats sans nombre, comme « Error » ou « Invalid ». Aussi les résultats « <N » ou « >N » qui tombent dans deux tranches, comme « <300 ». |
+
+Une unité après le nombre est ignorée : « 318c/µL » compte pour 318. Un nombre
+suivi de « % » est un pourcentage de CD4, pas un nombre de cellules. Il est
+donc dans **No valid result**. L'étiquette de chaque secteur affiche le
+nombre d'échantillons et leur pourcentage du total.
+
 Lorsque **Objectif mensuel VL** est activé, l'onglet affiche aussi une ligne
 indiquant combien de laboratoires CD4 ont manqué l'objectif de test
 mensuel lors d'un mois terminé de la plage de dates. Son lien **plus** ouvre le
@@ -435,6 +450,10 @@ Fonctionne comme la version charge virale. Voir
 Fonctionne comme les **Rapports cliniques** charge virale. Voir
 [Rapports cliniques](reports.md#rapports-cliniques). Les onglets sont listés
 dans [Onglets des rapports cliniques par test](#onglets-des-rapports-cliniques-par-test).
+
+L'onglet **CD4 Below 200** liste les résultats acceptés dont le nombre de
+CD4 est inférieur à 200 cellules/mm3. Il suit les mêmes règles que le secteur
+**Below 200** du graphique du tableau de bord.
 
 ### Rapport sur l'objectif du test CD4
 
@@ -525,10 +544,12 @@ S'ouvre avec les tests personnalisés sélectionnés. Voir
 ## Onglets des rapports cliniques par test
 
 Les onglets fonctionnent comme décrit dans
-[Rapports cliniques](reports.md#rapports-cliniques). **Positivité** remplace
-**Charge virale élevée**.
+[Rapports cliniques](reports.md#rapports-cliniques). Pour EID, TB, hépatite et
+COVID-19, **Positivité** remplace **Charge virale élevée**. Pour CD4,
+**CD4 Below 200** la remplace.
 
 | Test | Onglets |
 |---|---|
-| EID, TB, hépatite, CD4, COVID-19 | **Positivité**, **Rejet de l'échantillon**, **Résultats non disponibles**, **Vérification de la qualité des données**, **Test d'échantillons**, **Historique des tests du patient** |
+| EID, TB, hépatite, COVID-19 | **Positivité**, **Rejet de l'échantillon**, **Résultats non disponibles**, **Vérification de la qualité des données**, **Test d'échantillons**, **Historique des tests du patient** |
+| CD4 | **CD4 Below 200**, **Rejet de l'échantillon**, **Résultats non disponibles**, **Vérification de la qualité des données**, **Test d'échantillons**, **Historique des tests du patient** |
 | Tests personnalisés | **Test d'échantillons**, **Historique des tests du patient**, **Vérification de la qualité des données** |

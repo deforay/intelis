@@ -2,6 +2,7 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
+use App\Utilities\Cd4ResultBandUtility;
 use App\Utilities\SampleCountUtility;
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
@@ -10,6 +11,12 @@ use App\Registries\ContainerRegistry;
 use App\Utilities\ListingFilterClauseBuilder;
 use App\Utilities\DataTableUtility;
 
+
+/*
+ * The "CD4 Below 200" tab of the CD4 clinic report: accepted results with a
+ * CD4 count below 200 cells/mm3. Cd4ResultBandUtility decides the band, so
+ * this list and the CD4 results pie on the dashboard agree.
+ */
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -61,12 +68,8 @@ if (!empty($columnSearch)) {
 
 
 $sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,f.*,s.*,b.*,ts.*,fd.facility_name as labName FROM form_cd4 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_cd4_sample_types as s ON s.sample_id=vl.specimen_type INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id where vl.result_status=7
-    -- Parenthesised. AND binds tighter than OR, so this read as
-    -- (status=7 AND cd4_result='positive') OR (cd4_result > 0), and that second
-    -- branch carried no status filter at all: any sample with a positive count
-    -- appeared here whatever state it was in.
-    AND (vl.cd4_result = 'positive' OR vl.cd4_result > 0)
-    AND " . SampleCountUtility::countableWhere('vl') . "";
+    AND " . Cd4ResultBandUtility::sqlBand('vl') . " = '" . Cd4ResultBandUtility::BELOW_200 . "'
+    AND " . SampleCountUtility::countableWhere('vl');
 $start_date = '';
 $end_date = '';
 
@@ -116,7 +119,7 @@ if (!empty($sOrder) && $sOrder !== '') {
     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
     $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
 }
-$_SESSION['cd4PositiveResult'] = $sQuery;
+$_SESSION['cd4Below200Results'] = $sQuery;
 if (isset($sLimit) && isset($sOffset)) {
     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
@@ -126,7 +129,7 @@ $rResult = $db->rawQuery($sQuery);
 
 $aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
 $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
-$_SESSION['cd4PositiveResultCount'] = $iTotal;
+$_SESSION['cd4Below200ResultsCount'] = $iTotal;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 
