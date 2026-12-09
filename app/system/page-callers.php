@@ -209,6 +209,9 @@ return [
         '/vl/results/forms/update-southsudan-result.php',
         '/vl/results/updateVlTestResult.php',
     ],
+    '/assets/js/date-entry.js' => [
+        '/assets/js/main.js.php',
+    ],
     '/assets/js/dates.js.php' => [
         '/footer.php',
         '/setup/index.php',

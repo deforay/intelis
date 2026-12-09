@@ -117,7 +117,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 							<td style="width:70%;vertical-align:middle;"><input type="text" name="sampleReceivedOn"
 									id="sampleReceivedOn" class="form-control dateTime"
 									placeholder="<?= _htmlTranslate("Sample Received at Testing Lab"); ?>"
-									title="<?= _htmlTranslate("Select when the samples were received at the testing lab"); ?>" readonly />
+									title="<?= _htmlTranslate("Type or select when the samples were received at the testing lab"); ?>" autocomplete="off" />
 							</td>
 							<td style="width:10%;">
 								<a class="btn btn-success btn-sm pull-right activateSample" style="display:none;margin-right:5px;"
@@ -224,6 +224,20 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 	function activateSamplesFromManifest() {
 		if ($("#sampleReceivedOn").val() == "") {
 			alert("<?= _translate("Please select when the samples were received at the Testing Lab", true); ?>");
+			return false;
+		}
+		// The field accepts typed input, so the picker's own limits do not apply.
+		// The server drops a date it cannot read and would activate the samples
+		// with no received date, so reject a bad or future value here.
+		var receivedOn = dayjs($("#sampleReceivedOn").val(), dayjsDateFormat + ' HH:mm', true);
+		if (!receivedOn.isValid()) {
+			alert("<?= _translate("Please enter a valid sample received date and time", true); ?>");
+			$("#sampleReceivedOn").focus();
+			return false;
+		}
+		if (receivedOn.isAfter(dayjs())) {
+			alert("<?= _translate("Sample received date cannot be in the future", true); ?>");
+			$("#sampleReceivedOn").focus();
 			return false;
 		}
 		$.blockUI();

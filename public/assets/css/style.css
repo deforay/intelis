@@ -1233,3 +1233,17 @@ div.dataTables_processing>div:last-child {
     font-size: 13px;
     color: #555;
 }
+
+/* A typed date that could not be read (public/assets/js/date-entry.js). */
+input.date-entry-invalid,
+input.date-entry-invalid:focus {
+    border-color: #d9534f;
+    box-shadow: 0 0 0 2px rgba(217, 83, 79, 0.25);
+}
+
+/* Hour and minute dropdowns in the date-time calendar. */
+.ui-timepicker-div dl dd select.ui-timepicker-select {
+    font-size: 14px;
+    padding: 2px 4px;
+    min-width: 56px;
+}

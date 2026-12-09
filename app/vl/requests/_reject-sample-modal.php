@@ -188,6 +188,13 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 					return;
 				}
 			}
+			// A typed date that cannot be read would be saved as empty.
+			var dateProblem = window.IntelisDateEntry ? IntelisDateEntry.firstProblem(this) : null;
+			if (dateProblem) {
+				showError(dateProblem.message);
+				$(dateProblem.el).focus();
+				return;
+			}
 			var $submit = $('#rejectSampleSubmit').prop('disabled', true);
 			$.post('/vl/requests/reject-sample.php', $(this).serialize())
 				.done(function (response) {
