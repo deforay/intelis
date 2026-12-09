@@ -57,7 +57,7 @@ try {
         'ts.status_name',
         'vl.manual_result_entry',
         'vl.is_sample_rejected',
-        'vl.rs.rejection_reason_name',
+        'rs.rejection_reason_name',
         'result_modified',
         "$resultChangeColumn",
         'vl.last_modified_datetime',

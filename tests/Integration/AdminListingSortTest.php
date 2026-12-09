@@ -84,4 +84,39 @@ final class AdminListingSortTest extends TestCase
         self::assertSame(1, $json['iTotalRecords'], $body);
         self::assertSame('VLSORT01', $json['aaData'][0][0], $body);
     }
+
+    /**
+     * Column 11 is Rejection Reason. The page named it vl.rs.rejection_reason_name,
+     * which MySQL reads as database vl, table rs: a click on that header gave a 500.
+     */
+    #[RunInSeparateProcess]
+    public function testASortOnRejectionReasonListsTheRowsByReason(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "INSERT INTO r_vl_sample_rejection_reasons (rejection_reason_id, rejection_reason_name)
+             VALUES (1, 'Alpha reason'), (2, 'Zeta reason')"
+        );
+        foreach (['VLREJ-A' => 1, 'VLREJ-Z' => 2] as $code => $reasonId) {
+            $db->rawQuery(
+                "INSERT INTO form_vl
+                    (vlsm_instance_id, unique_id, sample_code, result_status, sample_tested_datetime,
+                     is_sample_rejected, reason_for_sample_rejection)
+                 VALUES ('test', '" . bin2hex(random_bytes(8)) . "', '$code', 7, NOW(), 'yes', $reasonId)"
+            );
+        }
+
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
+            'testType' => 'vl',
+            'iSortCol_0' => 11, 'bSortable_11' => 'true', 'sSortDir_0' => 'desc', 'iSortingCols' => 1,
+        ], self::TEST_RESULTS_REPORT);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+
+        $json = json_decode($body, true);
+        self::assertIsArray($json, "Endpoint did not return JSON: $body");
+        self::assertSame(3, $json['iTotalRecords'], $body);
+        self::assertSame(['VLREJ-Z', 'VLREJ-A', 'VLSORT01'], array_column($json['aaData'], 0), $body);
+    }
 }
