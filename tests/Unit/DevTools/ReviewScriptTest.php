@@ -346,6 +346,29 @@ final class ReviewScriptTest extends TestCase
         self::assertSame([], $this->ledgerShas());
     }
 
+    public function testAReviewerThatCannotRunCommandsHasNotReviewed(): void
+    {
+        $sha = $this->commit('a');
+        $this->plan('broken UNVERIFIED: I could not read the commit.');
+
+        [$code, , $err] = $this->review([$sha]);
+
+        self::assertSame(1, $code);
+        self::assertStringContainsString('could not run commands', $err);
+        self::assertSame([], $this->ledgerShas());
+    }
+
+    public function testAReviewThatQuotesTheFailureWordsStillCounts(): void
+    {
+        $sha = $this->commit('a');
+        $this->plan('ok The installer reports "failed to spawn" and the caller ignores it.');
+
+        [$code] = $this->review([$sha]);
+
+        self::assertSame(0, $code);
+        self::assertSame([$sha], $this->ledgerShas());
+    }
+
     public function testTheFallbackTakesOverOnlyWhenTheFirstIsOutOfUsage(): void
     {
         $sha = $this->commit('a');
@@ -513,6 +536,8 @@ final class ReviewScriptTest extends TestCase
      * The stub reviewer. Each call takes the next line of the plan file:
      *   ok <text>  print <text> as the review
      *   empty      print nothing on stdout and exit 0, as a reviewer refused a command does
+     *   broken <text>  print <text> as the review and exit 0, after a stderr line saying it
+     *              could not run a command, as a reviewer missing its command runner does
      *   fail       exit 1
      *   limit      exit 1 with a usage-limit message
      *   commit[N]  land N commits (default 1) in the repository, then review
@@ -539,6 +564,8 @@ final class ReviewScriptTest extends TestCase
             case "$step" in
                 ok\ *)  echo "reading..." >&2; echo "${step#ok }" ;;
                 empty)  echo "a command was refused" >&2 ;;
+                broken\ *) echo "ERROR tools::router: error=failed to spawn code-mode host" >&2
+                        echo "${step#broken }" ;;
                 fail)   echo "boom" >&2; exit 1 ;;
                 limit)  echo "You have hit your usage limit." >&2; exit 1 ;;
                 commit*) k="${step#commit}"; k="${k:-1}"
