@@ -45981,6 +45981,16 @@ msgstr ""
 "Ajoutez l'heure après la date. Par exemple, 06112026 1430 correspond au 6 "
 "novembre 2026 à 14:30."
 
+#: public/assets/js/settings.js.php:40
+#, php-format
+msgid "The date cannot be earlier than %s."
+msgstr "La date ne peut être antérieure au %s."
+
+#: public/assets/js/settings.js.php:41
+#, php-format
+msgid "The date cannot be later than %s."
+msgstr "La date ne peut être postérieure au %s."
+
 #: public/assets/js/settings.js.php:39
 msgid "Hide presets"
 msgstr "Masquer les périodes prédéfinies"
