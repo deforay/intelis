@@ -3,6 +3,7 @@
 use const COUNTRY\CAMEROON;
 use const SAMPLE_STATUS\CANCELLED;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -331,7 +332,7 @@ try {
           $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
           $row[] = ($aRow['sample_name']);
           $row[] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime'] ?? '');
-          $row[] = $aRow['result'];
+          $row[] = VlResultDisplayUtility::copies($aRow['result']);
           $row[] = $aRow['status_name'];
           $row[] = $aRow['funding_source_name'] ?? null;
           $row[] = $aRow['i_partner_name'] ?? null;

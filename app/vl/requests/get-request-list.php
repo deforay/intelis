@@ -2,6 +2,7 @@
 
 use const COUNTRY\CAMEROON;
 use App\Services\VlService;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -429,7 +430,7 @@ try {
                $row[] = $aRow['health_insurance_code'] ?? null;
                $row[] = $aRow['lab_assigned_code'];
           }
-          $row[] = $aRow['result'];
+          $row[] = VlResultDisplayUtility::copies($aRow['result']);
           $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '', true);
           $row[] = $aRow['status_name'];
 

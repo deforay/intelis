@@ -4,6 +4,7 @@
 use const SAMPLE_STATUS\REJECTED;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -368,9 +369,7 @@ if (!empty($result)) {
      } else {
           $logValue = '';
      }
-     $resultValue = $result['result'] ?? '';
-     $decodedResult = is_numeric($resultValue) ? $resultValue : html_entity_decode((string) $resultValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-     $displayResult = is_numeric($decodedResult) ? round((float) $decodedResult, 2) : $decodedResult;
+     $displayResult = html_entity_decode(VlResultDisplayUtility::copies($result['result'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
      $html .= '<tr style="background-color:#dbdbdb;"><td colspan="2" style="line-height:26px;font-size:12px;font-weight:bold;">&nbsp;&nbsp;Viral Load Result (copies/mL)&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . htmlspecialchars((string) $displayResult, ENT_QUOTES | ENT_HTML5, 'UTF-8') . '<br>' . $logValue . '</td><td >' . $smileyContent . '</td></tr>';
      if ($result['reason_for_sample_rejection'] != '' && $result['is_sample_rejected'] == 'yes') {

@@ -3,6 +3,7 @@
 // This file is included in /vl/results/generate-result-pdf.php
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
 use App\Helpers\PdfWatermarkHelper;
 use App\Helpers\ResultPDFHelpers\VLResultPDFHelper;
@@ -269,9 +270,7 @@ if (!empty($result)) {
      $html .= '<tr>';
      $html .= '<td colspan="4" style="line-height:16px;"></td>';
      $html .= '</tr>';
-     $resultValue = $result['result'] ?? '';
-     $decodedResult = is_numeric($resultValue) ? $resultValue : html_entity_decode((string) $resultValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-     $displayResult = is_numeric($decodedResult) ? round((float) $decodedResult, 2) : $decodedResult;
+     $displayResult = html_entity_decode(VlResultDisplayUtility::copies($result['result'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
      // A rejected sample has no result. Say so, rather than print a blank one.
      if ($result['result_status'] == REJECTED || ($result['is_sample_rejected'] ?? '') == 'yes') {
           $reason = (string) ($result['rejection_reason_name'] ?? '');

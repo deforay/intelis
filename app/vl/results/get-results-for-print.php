@@ -6,6 +6,7 @@ use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
@@ -283,7 +284,7 @@ try {
                $row[] = $aRow['facility_district'];
           }
           $row[] = $aRow['sample_name'];
-          $row[] = $aRow['result'];
+          $row[] = VlResultDisplayUtility::copies($aRow['result']);
 
           $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '', true);
           $row[] = $aRow['status_name'];

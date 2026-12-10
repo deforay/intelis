@@ -138,7 +138,7 @@ final class VlExportService extends AbstractSampleExportService
             X::text(_translate('Testing Platform'), 'vl_test_platform', $detail),
             X::text(_translate('Assay'), 'assay_name', $detail),
             ...X::analyzerColumns(),
-            X::text(_translate('Result (cp/mL)'), 'result'),
+            X::copies(_translate('Result (cp/mL)'), 'result'),
             X::text(_translate('Result (log)'), 'result_log'),
             X::text(_translate('Reason for Failure'), 'failure_reason', $drc),
             X::text(_translate('Comments'), 'lab_tech_comments', $notDrc),
@@ -202,7 +202,7 @@ final class VlExportService extends AbstractSampleExportService
                     ? SampleRejectionUtility::reasonLabel($r['rejection_reason_name'])
                     : ''
             ),
-            X::text(_translate('Result Value'), 'result'),
+            X::copies(_translate('Result Value'), 'result'),
             X::date(_translate('Result Printed Date'), 'result_printed_datetime'),
             X::text(_translate('Result Value Log'), 'result_log'),
             X::text(_translate('Is suppressed'), 'vl_result_category'),

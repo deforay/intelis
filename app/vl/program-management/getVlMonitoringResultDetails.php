@@ -2,6 +2,7 @@
 
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
@@ -173,7 +174,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
      $row[] = ($aRow['sample_name']);
-     $row[] = $aRow['result'];
+     $row[] = VlResultDisplayUtility::copies($aRow['result']);
      $row[] = ($aRow['status_name']);
      $output['aaData'][] = $row;
 }
