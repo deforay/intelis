@@ -40,7 +40,7 @@ final class PageUsageServiceTest extends TestCase
         $this->assertSame('DASHBOARD', PageUsageService::displayName('DASHBOARD', '/dashboard/index.php'));
         $this->assertSame(
             'Add New Request',
-            PageUsageService::displayName('Add New Request', '/vl/requests/addVlRequest.php')
+            PageUsageService::displayName('Add New Request', '/vl/requests/add-vl-request.php')
         );
     }
 

@@ -115,14 +115,14 @@ final class VlRejectedExportPlainTextTest extends TestCase
     #[RunInSeparateProcess]
     public function testTheExportWritesStoredTextAsTyped(): void
     {
-        $this->drive('/vl/program-management/getSampleRejectionReport.php', [
+        $this->drive('/vl/program-management/get-sample-rejection-report.php', [
             'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sEcho' => 1, 'sSearch' => '',
             'rjtSampleCollectionDate' => '',
         ]);
         self::assertNotEmpty($_SESSION['rejectedViralLoadResult'] ?? '', 'the listing stored no query');
 
         $token = trim($this->drive(
-            '/vl/program-management/vlRejectedResultExportInExcel.php',
+            '/vl/program-management/vl-rejected-result-export-in-excel.php',
             ['patientInfo' => 'no']
         ));
         $file = DownloadTokenUtility::resolve($token, $reason);

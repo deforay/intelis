@@ -167,7 +167,7 @@ $state = $geolocationService->getProvinces("yes");
                                 &nbsp;<button class="btn btn-success btn-sm pull-right retest-btn"
                                     style="margin-right:5px;display:none;"
                                     onclick="retestSample('',true);"><span><?php echo _translate("Retest the selected samples"); ?></span></button>
-                                <?php if (_isAllowed("/vl/requests/editVlRequest.php")) { ?>
+                                <?php if (_isAllowed("/vl/requests/edit-vl-request.php")) { ?>
                                     &nbsp;<button class="btn btn-primary btn-sm pull-right accept-btn"
                                         style="margin-right:5px;display:none;"
                                         onclick="acceptFailedSample('',true);"><span><?php echo _translate("Move selected to Accepted"); ?></span></button>
@@ -287,7 +287,7 @@ $state = $geolocationService->getProvinces("yes");
                                     <th><?php echo _translate("Result"); ?></th>
                                     <th><?php echo _translate("Last Modified Date"); ?></th>
                                     <th scope="row"><?php echo _translate("Status"); ?></th>
-                                    <?php if (_isAllowed("/vl/requests/editVlRequest.php")) { ?>
+                                    <?php if (_isAllowed("/vl/requests/edit-vl-request.php")) { ?>
                                         <th><?php echo _translate("Action"); ?></th>
                                     <?php } ?>
                                 </tr>
@@ -471,7 +471,7 @@ $state = $geolocationService->getProvinces("yes");
             {
                 "sClass": "center"
             },
-                <?php if (_isAllowed("/vl/requests/editVlRequest.php")) { ?> {
+                <?php if (_isAllowed("/vl/requests/edit-vl-request.php")) { ?> {
                     "sClass": "center",
                     "bSortable": false
                 },
@@ -491,7 +491,7 @@ $state = $geolocationService->getProvinces("yes");
             },
             "bProcessing": true,
             "bServerSide": true,
-            "sAjaxSource": "/vl/results/getVlFailedResultsDetails.php",
+            "sAjaxSource": "/vl/results/get-vl-failed-results-details.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({
                     "name": "sampleCollectionDate",

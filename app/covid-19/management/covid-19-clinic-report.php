@@ -685,7 +685,7 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getSampleRejectionReport.php",
+			"sAjaxSource": "get-sample-rejection-report.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "rjtBatchCode",
@@ -765,7 +765,7 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getResultNotAvailable.php",
+			"sAjaxSource": "get-result-not-available.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "noResultBatchCode",

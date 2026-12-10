@@ -253,7 +253,7 @@ final class NoLabCloudOperatorTest extends TestCase
     /** @return list<string> the sample codes the manifest grid lists */
     private static function manifestGrid(string $manifestCode): array
     {
-        $json = json_decode(self::page('/vl/requests/getManifestInGridHelper.php', [
+        $json = json_decode(self::page('/vl/requests/get-manifest-in-grid-helper.php', [
             'manifestCode' => $manifestCode, 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '50',
         ]), true);
         return array_map(static fn(array $row): string => (string) $row[0], $json['aaData'] ?? []);
@@ -339,9 +339,9 @@ final class NoLabCloudOperatorTest extends TestCase
         $request = $save
             ? LegacyAppHarness::withPost(
                 ['treamentId' => (string) $id, 'notes' => 'Called', 'dateVal' => '2026-09-02'],
-                '/vl/program-management/addContactNotesHelper.php'
+                '/vl/program-management/add-contact-notes-helper.php'
             )
-            : LegacyAppHarness::withPost([], '/vl/program-management/addContactNotes.php')
+            : LegacyAppHarness::withPost([], '/vl/program-management/add-contact-notes.php')
                 ->withMethod('GET')->withQueryParams(['id' => base64_encode((string) $id)]);
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         ob_start();

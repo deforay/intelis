@@ -6,17 +6,17 @@
 
 ## Existing Report Baselines
 
-The codebase already computes these metrics in `app/vl/program-management/getSampleStatus.php`. Our analytics tables must produce equivalent numbers.
+The codebase already computes these metrics in `app/vl/program-management/get-sample-status.php`. Our analytics tables must produce equivalent numbers.
 
 | Existing Metric | Code Reference | Formula |
 |----------------|----------------|---------|
-| AvgCollectedTested | getSampleStatus.php:210 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, sample_tested_datetime))` |
-| AvgCollectedReceived | getSampleStatus.php:211 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, sample_received_at_lab_datetime))` |
-| AvgReceivedTested | getSampleStatus.php:212 | `AVG(TIMESTAMPDIFF(DAY, sample_received_at_lab_datetime, sample_tested_datetime))` |
-| AvgCollectedPrinted | getSampleStatus.php:213 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, result_printed_datetime))` |
-| AvgTestedPrinted | getSampleStatus.php:214 | `AVG(TIMESTAMPDIFF(DAY, sample_tested_datetime, result_printed_datetime))` |
+| AvgCollectedTested | get-sample-status.php:210 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, sample_tested_datetime))` |
+| AvgCollectedReceived | get-sample-status.php:211 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, sample_received_at_lab_datetime))` |
+| AvgReceivedTested | get-sample-status.php:212 | `AVG(TIMESTAMPDIFF(DAY, sample_received_at_lab_datetime, sample_tested_datetime))` |
+| AvgCollectedPrinted | get-sample-status.php:213 | `AVG(TIMESTAMPDIFF(DAY, sample_collection_date, result_printed_datetime))` |
+| AvgTestedPrinted | get-sample-status.php:214 | `AVG(TIMESTAMPDIFF(DAY, sample_tested_datetime, result_printed_datetime))` |
 
-Suppression rate: `SUM(CASE WHEN vl_result_category LIKE 'suppressed%' THEN 1 ELSE 0 END)` — `getSuppressedTargetReport.php:36`
+Suppression rate: `SUM(CASE WHEN vl_result_category LIKE 'suppressed%' THEN 1 ELSE 0 END)` — `get-suppressed-target-report.php:36`
 
 ---
 

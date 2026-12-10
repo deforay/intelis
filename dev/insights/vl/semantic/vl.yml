@@ -197,7 +197,7 @@ metrics:
     formula: "SUM(n_samples WHERE vl_result_category='suppressed') / SUM(n_samples WHERE vl_result_category IN ('suppressed','not suppressed')) * 100"
     unit: "%"
     note: >
-      Denominator excludes rejected/invalid/failed. Matches existing report: getSuppressedTargetReport.php.
+      Denominator excludes rejected/invalid/failed. Matches existing report: get-suppressed-target-report.php.
       Existing code uses LIKE 'suppressed%' but exact match '= suppressed' is equivalent since the only
       matching category is literally 'suppressed' (not a prefix family). If new suppressed-prefixed
       categories are ever added, this formula must be reviewed.
@@ -283,13 +283,13 @@ tat_definitions:
     start: sample_collection_date
     end: sample_received_at_lab_datetime
     description: "Pre-analytical transport: collection → lab receipt"
-    matches_existing: "AvgCollectedReceived (getSampleStatus.php)"
+    matches_existing: "AvgCollectedReceived (get-sample-status.php)"
 
   - metric: tat_collection_to_testing
     start: sample_collection_date
     end: sample_tested_datetime
     description: "Collection → testing"
-    matches_existing: "AvgCollectedTested (getSampleStatus.php)"
+    matches_existing: "AvgCollectedTested (get-sample-status.php)"
 
   - metric: tat_collection_to_approval
     start: sample_collection_date
@@ -305,7 +305,7 @@ tat_definitions:
     start: sample_collection_date
     end: result_printed_datetime
     description: "Collection → result printed"
-    matches_existing: "AvgCollectedPrinted (getSampleStatus.php)"
+    matches_existing: "AvgCollectedPrinted (get-sample-status.php)"
     is_default: true
 
   - metric: tat_dispatch_to_receipt_lab
@@ -317,7 +317,7 @@ tat_definitions:
     start: sample_received_at_lab_datetime
     end: sample_tested_datetime
     description: "Lab processing: receipt → testing"
-    matches_existing: "AvgReceivedTested (getSampleStatus.php)"
+    matches_existing: "AvgReceivedTested (get-sample-status.php)"
 
   - metric: tat_receipt_lab_to_approval
     start: sample_received_at_lab_datetime
@@ -338,7 +338,7 @@ tat_definitions:
     start: sample_tested_datetime
     end: result_printed_datetime
     description: "Post-test to print: testing → printed"
-    matches_existing: "AvgTestedPrinted (getSampleStatus.php)"
+    matches_existing: "AvgTestedPrinted (get-sample-status.php)"
 
   - metric: tat_testing_to_dispatch
     start: sample_tested_datetime
@@ -450,7 +450,7 @@ disambiguation:
     options:
       - label: "Clinical (suppressed + not suppressed only)"
         formula: "n(suppressed) / n(suppressed + not suppressed) * 100"
-        note: "Excludes rejected/invalid/failed. Matches existing getSuppressedTargetReport.php."
+        note: "Excludes rejected/invalid/failed. Matches existing get-suppressed-target-report.php."
         is_default: true
       - label: "All tested (all result categories)"
         formula: "n(suppressed) / n(all categories) * 100"

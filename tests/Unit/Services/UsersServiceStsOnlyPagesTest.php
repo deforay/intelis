@@ -140,7 +140,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
     {
         $users = $this->service('stsmode', 'testing-lab', 1);
 
-        self::assertTrue($users->isAllowed('/vl/requests/addSamplesFromManifest.php'));
+        self::assertTrue($users->isAllowed('/vl/requests/add-samples-from-manifest.php'));
         self::assertTrue($users->isAllowed('/specimen-referral-manifest/verify-manifest.php'));
     }
 
@@ -206,7 +206,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
     {
         self::assertTrue($this->reachesPage(
             $this->service('stsmode', 'testing-lab', 1),
-            '/vl/requests/addSamplesFromManifest.php'
+            '/vl/requests/add-samples-from-manifest.php'
         ));
     }
 }

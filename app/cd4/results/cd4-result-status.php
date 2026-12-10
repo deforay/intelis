@@ -732,7 +732,7 @@ foreach ($rejectionTypeResult as $type) {
 			} else {
 				var doStatusUpdate = function() {
 					$.blockUI();
-					$.post("/cd4/results/updateTestStatus.php", {
+					$.post("/cd4/results/update-test-status.php", {
 							status: stValue,
 							approver: approver,
 							tester: tester,
@@ -833,7 +833,7 @@ foreach ($rejectionTypeResult as $type) {
 		if (obj.value != '') {
 			conf = confirm("<?= _translate("Do you wish to change the status?", true); ?>");
 			if (conf) {
-				$.post("/cd4/results/updateTestStatus.php", {
+				$.post("/cd4/results/update-test-status.php", {
 						status: '4',
 						id: $("#statusDropDownId").val(),
 						rejectedReason: obj.value

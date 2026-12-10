@@ -30,7 +30,7 @@ use App\Registries\ContainerRegistry;
  *
  * Scoped to source_of_request = 'API'. Values entered through the request form came out
  * of the dropdown and so already match, apart from any added via the "other" box, which
- * addVlRequestHelper.php has always registered at the point of entry. Anything else
+ * add-vl-request-helper.php has always registered at the point of entry. Anything else
  * unmatched arrived by an import or an interface path whose provenance this script
  * cannot establish, and registering it would mean promoting unreviewed data — possibly a
  * typo — into the reference catalogue the dropdown offers everyone. Those are counted and

@@ -613,7 +613,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var provinceCode = $("#province").find(":selected").attr("data-code");
 
         if (pName != '' && sDate != '') {
-            $.post("/covid-19/requests/generateSampleCode.php", {
+            $.post("/covid-19/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: provinceCode
                 },

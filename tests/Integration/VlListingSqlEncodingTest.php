@@ -212,7 +212,7 @@ final class VlListingSqlEncodingTest extends TestCase
     {
         // "5,0) OR (1=1" used to widen the status filter to every row; as an id
         // list it is 5, the one failed test, and a piece that is not a number.
-        self::assertSame(['VL003'], $this->listed('/vl/results/getVlFailedResultsDetails.php', [
+        self::assertSame(['VL003'], $this->listed('/vl/results/get-vl-failed-results-details.php', [
             'status' => '5,0) OR (1=1',
         ]));
     }
@@ -220,7 +220,7 @@ final class VlListingSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testFailedResultsTreatAQuoteInThePatientNameAsPartOfTheName(): void
     {
-        self::assertSame([], $this->listed('/vl/results/getVlFailedResultsDetails.php', [
+        self::assertSame([], $this->listed('/vl/results/get-vl-failed-results-details.php', [
             'patientName' => "zz%' OR 1=1 OR '", 'status' => '5,7',
         ]));
     }
@@ -228,7 +228,7 @@ final class VlListingSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testApprovalListTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
-        self::assertSame([], $this->listed('/vl/results/getVlResultsForApproval.php', [
+        self::assertSame([], $this->listed('/vl/results/get-vl-results-for-approval.php', [
             'batchCode' => 'B-ONE%" OR 1=1 OR "',
         ]));
     }
@@ -236,7 +236,7 @@ final class VlListingSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testApprovalListFindsAWholeBatchCode(): void
     {
-        self::assertSame(['VL001'], $this->listed('/vl/results/getVlResultsForApproval.php', [
+        self::assertSame(['VL001'], $this->listed('/vl/results/get-vl-results-for-approval.php', [
             'batchCode' => 'B-ONE',
         ]));
     }
@@ -245,7 +245,7 @@ final class VlListingSqlEncodingTest extends TestCase
     public function testApprovalListDoesNotMatchPartOfABatchCode(): void
     {
         // The batch filter is a dropdown of exact codes: B1 must not list B12.
-        self::assertSame([], $this->listed('/vl/results/getVlResultsForApproval.php', [
+        self::assertSame([], $this->listed('/vl/results/get-vl-results-for-approval.php', [
             'batchCode' => 'B-ON',
         ]));
     }
@@ -256,7 +256,7 @@ final class VlListingSqlEncodingTest extends TestCase
         $this->assertLinksOpenTheirOwnSample(
             '/vl/requests/get-request-list.php',
             ['hidesrcofreq' => ''],
-            '/vl/requests/editVlRequest.php',
+            '/vl/requests/edit-vl-request.php',
         );
     }
 
@@ -266,7 +266,7 @@ final class VlListingSqlEncodingTest extends TestCase
         $this->assertLinksOpenTheirOwnSample(
             '/vl/results/get-manual-results.php',
             ['hidesrcofreq' => ''],
-            '/vl/results/updateVlTestResult.php',
+            '/vl/results/update-vl-test-result.php',
         );
     }
 

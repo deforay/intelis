@@ -939,7 +939,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             },
                 function (data) {
                     if (data === '1') {
-                        showModal('patientModal.php?artNo=' + obj.value, 900, 520);
+                        showModal('patient-modal.php?artNo=' + obj.value, 900, 520);
                     }
                 });
         }
@@ -984,7 +984,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var pName = $("#province").val();
         var sDate = $("#sampleCollectionDate").val();
         if (pName != '' && sDate != '') {
-            $.post("/eid/requests/generateSampleCode.php", {
+            $.post("/eid/requests/generate-sample-code.php", {
                 sampleCollectionDate: sDate,
                 pName: pName
             },

@@ -743,7 +743,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 	function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
 		if ($.trim($("#" + id).val()) != '') {
 			$.blockUI();
-			$.post("/generic-tests/requests/checkSampleDuplicate.php", {
+			$.post("/generic-tests/requests/check-sample-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: $("#" + id).val(),
@@ -773,7 +773,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			},
 				function (data) {
 					if (data >= '1') {
-						showModal('patientModal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+						showModal('patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
 					} else {
 						$("#showEmptyResult").show();
 					}

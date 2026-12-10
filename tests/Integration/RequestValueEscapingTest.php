@@ -106,7 +106,7 @@ final class RequestValueEscapingTest extends TestCase
     {
         // The page urldecodes the term after the sanitizer, so an encoded tag
         // arrived intact.
-        $body = self::get('/vl/requests/patientModal.php', ['artNo' => '%3Csvg%20onload%3Dalert(1)%3E']);
+        $body = self::get('/vl/requests/patient-modal.php', ['artNo' => '%3Csvg%20onload%3Dalert(1)%3E']);
 
         self::assertStringNotContainsString('<svg', $body);
         self::assertStringContainsString('&lt;svg onload=alert(1)&gt;', $body);
@@ -115,7 +115,7 @@ final class RequestValueEscapingTest extends TestCase
     #[RunInSeparateProcess]
     public function testALegitimatePatientSearchTermIsPrintedAsTyped(): void
     {
-        $body = self::get('/vl/requests/patientModal.php', ['artNo' => 'ART-0042']);
+        $body = self::get('/vl/requests/patient-modal.php', ['artNo' => 'ART-0042']);
 
         self::assertStringContainsString('ART-0042', $body);
     }

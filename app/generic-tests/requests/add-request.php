@@ -493,7 +493,7 @@ $multiTestResults = $general->treatAsLIS();
           var provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
           $("#provinceId").val($("#province").find(":selected").attr("data-province-id"));
           if (pName != '' && sDate != '' && testType != '') {
-               $.post("/generic-tests/requests/generateSampleCode.php", {
+               $.post("/generic-tests/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: provinceCode,
                     testType: $('#testType').find(':selected').data('short')
@@ -827,7 +827,7 @@ $multiTestResults = $general->treatAsLIS();
                },
                     function (data) {
                          if (data >= '1') {
-                              showModal('patientModal.php?artNo=' + $.trim($("#artPatientNo").val()) + '&testType=' + $.trim($("#testType").val()), 900, 520);
+                              showModal('patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()) + '&testType=' + $.trim($("#testType").val()), 900, 520);
                          } else {
                               $("#showEmptyResult").show();
                          }
@@ -847,7 +847,7 @@ $multiTestResults = $general->treatAsLIS();
                },
                     function (data) {
                          if (data === '1') {
-                              showModal('patientModal.php?artNo=' + obj.value + '&testType=' + $.trim($("#testType").val()), 900, 520);
+                              showModal('patient-modal.php?artNo=' + obj.value + '&testType=' + $.trim($("#testType").val()), 900, 520);
                          }
                     });
           }
@@ -856,7 +856,7 @@ $multiTestResults = $general->treatAsLIS();
      function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
           if ($.trim($("#" + id).val()) != '') {
                //$.blockUI();
-               $.post("/generic-tests/requests/checkSampleDuplicate.php", {
+               $.post("/generic-tests/requests/check-sample-duplicate.php", {
                     tableName: tableName,
                     fieldName: fieldName,
                     value: $("#" + id).val(),

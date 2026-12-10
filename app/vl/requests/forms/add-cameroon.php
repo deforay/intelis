@@ -92,7 +92,7 @@ foreach ($testReasonsResultDetails as $row) {
                </div>
                <div class="box-body">
                     <!-- form start -->
-                    <form class="form-inline" method="post" name="vlRequestFormCameroon" id="vlRequestFormCameroon" autocomplete="off" action="addVlRequestHelper.php">
+                    <form class="form-inline" method="post" name="vlRequestFormCameroon" id="vlRequestFormCameroon" autocomplete="off" action="add-vl-request-helper.php">
                          <div class="box-body">
                               <div class="box box-primary">
                                    <div class="box-header with-border">
@@ -513,7 +513,7 @@ foreach ($testReasonsResultDetails as $row) {
                                                   </div>
                                              </div>
 
-                                             <?php if (_isAllowed('/vl/results/updateVlTestResult.php') && $_SESSION['accessType'] != 'collection-site') { ?>
+                                             <?php if (_isAllowed('/vl/results/update-vl-test-result.php') && $_SESSION['accessType'] != 'collection-site') { ?>
                                                   <div class="box box-primary">
                                                        <div class="box-header with-border">
                                                             <h3 class="box-title"><?= _translate('Laboratory Information'); ?></h3>
@@ -865,7 +865,7 @@ foreach ($testReasonsResultDetails as $row) {
           //Get VL results by platform id
           var platformId = str1[3];
           $("#possibleVlResults").html('');
-          $.post("/vl/requests/getVlResults.php", {
+          $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
                function(data) {

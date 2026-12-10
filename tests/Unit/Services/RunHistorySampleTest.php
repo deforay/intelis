@@ -25,7 +25,7 @@ final class RunHistorySampleTest extends TestCase
     {
         $form = 'require_once($fileArray';
         return [
-            'VL' => ['app/vl/results/updateVlTestResult.php', '$vlQueryInfo', $form],
+            'VL' => ['app/vl/results/update-vl-test-result.php', '$vlQueryInfo', $form],
             'EID' => ['app/eid/results/eid-update-result.php', '$eidInfo', $form],
             'Hepatitis' => ['app/hepatitis/results/hepatitis-update-result.php', '$hepatitisInfo', $form],
             'COVID-19' => ['app/covid-19/results/covid-19-update-result.php', '$covid19Info', $form],

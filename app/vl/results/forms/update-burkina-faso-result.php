@@ -524,8 +524,8 @@ $disable = "disabled = 'disabled'";
                                                   <hr>
                                              </div>
                                         </div>
-                                        <?php if (_isAllowed('/vl/results/vlTestResult.php') && $_SESSION['accessType'] != 'collection-site') { ?>
-                                             <form class="form-inline" method="post" name="vlRequestFormFasco" id="vlRequestFormFasco" autocomplete="off" action="updateVlTestResultHelper.php">
+                                        <?php if (_isAllowed('/vl/results/vl-test-result.php') && $_SESSION['accessType'] != 'collection-site') { ?>
+                                             <form class="form-inline" method="post" name="vlRequestFormFasco" id="vlRequestFormFasco" autocomplete="off" action="update-vl-test-result-helper.php">
                                                   <div class="box box-primary">
                                                        <div class="box-header with-border">
                                                             <h3 class="box-title"><?= _translate("Laboratory Information"); ?></h3>
@@ -729,7 +729,7 @@ $disable = "disabled = 'disabled'";
                                         <input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
                                         <input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
                                         <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>&nbsp;
-                                        <a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                                        <a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
                                    </div>
                                    </form>
                               </div>
@@ -1285,7 +1285,7 @@ $disable = "disabled = 'disabled'";
           if (!text) {
                return;
           }
-          $.post("/vl/requests/getVlResults.php", {
+          $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: text.split("##")[3],
                },
                function(data) {
@@ -1323,7 +1323,7 @@ $disable = "disabled = 'disabled'";
           //Get VL results by platform id
           var platformId = str1[3];
           $("#possibleVlResults").html('');
-          $.post("/vl/requests/getVlResults.php", {
+          $.post("/vl/requests/get-vl-results.php", {
                     instrumentId: platformId,
                },
                function(data) {

@@ -29,7 +29,7 @@ final class VlSampleRejectionListingTest extends TestCase
 {
     private const DATABASE = 'intelis_vl_rejection_listing_test';
 
-    private const PAGE = '/vl/program-management/getSampleRejectionReport.php';
+    private const PAGE = '/vl/program-management/get-sample-rejection-report.php';
 
     protected function setUp(): void
     {

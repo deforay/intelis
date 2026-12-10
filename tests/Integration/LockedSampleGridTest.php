@@ -38,7 +38,7 @@ final class LockedSampleGridTest extends TestCase
     /** Grid => [test type, table, the page its edit link opens, "Edit Locked Samples"]. */
     private const GRIDS = [
         '/vl/requests/get-request-list.php' => [
-            'vl', 'form_vl', '/vl/requests/editVlRequest.php', '/vl/requests/edit-locked-vl-samples',
+            'vl', 'form_vl', '/vl/requests/edit-vl-request.php', '/vl/requests/edit-locked-vl-samples',
         ],
         '/generic-tests/requests/get-request-list.php' => [
             'generic-tests', 'form_generic', '/generic-tests/requests/edit-request.php',

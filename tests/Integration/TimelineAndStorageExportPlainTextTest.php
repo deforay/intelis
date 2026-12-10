@@ -170,13 +170,13 @@ final class TimelineAndStorageExportPlainTextTest extends TestCase
             'updated_datetime' => date('Y-m-d H:i:s'),
         ]);
 
-        $this->drive('/vl/program-management/getStorageReportDetails.php', [
+        $this->drive('/vl/program-management/get-storage-report-details.php', [
             'reportType' => 'storageData', 'freezerId' => 'fr-1',
             'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sEcho' => 1, 'sSearch' => '',
         ]);
         self::assertNotEmpty($_SESSION['storageDataQuery'] ?? '', 'the listing stored no query');
 
-        $rows = self::sheetBehind($this->drive('/vl/program-management/storageDataToExcel.php', []));
+        $rows = self::sheetBehind($this->drive('/vl/program-management/storage-data-to-excel.php', []));
 
         self::assertCount(2, $rows, 'a heading row and one sample');
         [$headings, $sample] = $rows;

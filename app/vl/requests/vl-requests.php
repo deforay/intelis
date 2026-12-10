@@ -157,7 +157,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 				 * to open a record and decide something, so to a reader who cannot
 				 * edit it is a list of problems they can do nothing about, sitting
 				 * above the listing they came here to use. */
-				$canFixData = _isAllowed("/vl/requests/editVlRequest.php") && !$hidesrcofreq;
+				$canFixData = _isAllowed("/vl/requests/edit-vl-request.php") && !$hidesrcofreq;
 
 				$dataIssues = ContainerRegistry::get(DataIssuesService::class);
 				$issueCounts = $canFixData ? $dataIssues->getIssueCounts('vl') : [];
@@ -637,8 +637,8 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 						<button type="button" class="btn btn-danger btn-sm" onclick="document.location.href = document.location">
 							<?= _htmlTranslate('Reset'); ?>
 						</button>
-						<?php if (_isAllowed("/vl/requests/addVlRequest.php") && !$hidesrcofreq) { ?>
-							<a href="/vl/requests/addVlRequest.php" class="filter-keep btn btn-primary btn-sm pull-right">
+						<?php if (_isAllowed("/vl/requests/add-vl-request.php") && !$hidesrcofreq) { ?>
+							<a href="/vl/requests/add-vl-request.php" class="filter-keep btn btn-primary btn-sm pull-right">
 								<em class="fa-solid fa-plus"></em> <?= _htmlTranslate("Add VL Request Form"); ?>
 							</a>
 						<?php } ?>
@@ -834,7 +834,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 									<th scope="row">
 										<?php echo _translate("Status"); ?>
 									</th>
-									<?php if ((_isAllowed("/vl/requests/editVlRequest.php")) && !$hidesrcofreq) { ?>
+									<?php if ((_isAllowed("/vl/requests/edit-vl-request.php")) && !$hidesrcofreq) { ?>
 										<th>
 											<?php echo _translate("Action"); ?>
 										</th>
@@ -1108,7 +1108,7 @@ function fnShowHide(iCol) {
 				{
 					"sClass": "center"
 				},
-				<?php if (_isAllowed("/vl/requests/editVlRequest.php") && !$hidesrcofreq) { ?> {
+				<?php if (_isAllowed("/vl/requests/edit-vl-request.php") && !$hidesrcofreq) { ?> {
 						"sClass": "center",
 						"bSortable": false
 					},
@@ -1344,7 +1344,7 @@ function fnShowHide(iCol) {
 		if (stValue != '' && testIds != '') {
 			conf = confirm("<?= _translate("Are you sure you want to modify the sample status?", true); ?>");
 			if (conf) {
-				$.post("/vl/results/updateTestStatus.php", {
+				$.post("/vl/results/update-test-status.php", {
 					status: stValue,
 					id: testIds,
 					format: "html"
@@ -1519,7 +1519,7 @@ function fnShowHide(iCol) {
 </script>
 <?php
 // The Reject button sits in the Action column, which needs the request edit privilege
-if (_isAllowed("/vl/requests/editVlRequest.php") && !$hidesrcofreq) {
+if (_isAllowed("/vl/requests/edit-vl-request.php") && !$hidesrcofreq) {
 	require_once APPLICATION_PATH . '/vl/requests/_reject-sample-modal.php';
 }
 require_once APPLICATION_PATH . '/footer.php';

@@ -39,7 +39,7 @@ $codeCheck = $isEdit
 $landingPages = ['/dashboard/index.php' => _translate('Dashboard')];
 $moduleLandingPages = [
     'vl' => [
-        '/vl/requests/addVlRequest.php' => _translate('Add New VL Request'),
+        '/vl/requests/add-vl-request.php' => _translate('Add New VL Request'),
         '/vl/requests/vl-requests.php' => _translate('VL View Test Requests'),
         '/import-result/import-file.php?t=vl' => _translate('Import VL Result'),
     ],

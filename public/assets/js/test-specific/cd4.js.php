@@ -7,7 +7,7 @@
                 },
                 function(data) {
                     if (parseInt(data) >= 1) {
-                        showModal('/cd4/requests/patientModal.php?artNo=' + encodeURIComponent($.trim($("#artPatientNo").val())), 900, 520);
+                        showModal('/cd4/requests/patient-modal.php?artNo=' + encodeURIComponent($.trim($("#artPatientNo").val())), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }

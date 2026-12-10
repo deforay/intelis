@@ -18,7 +18,7 @@
                     function(data) {
                         data = parseInt(data);
                         if (data >= 1) {
-                            showModal('/eid/requests/patientModal.php?id=' + $.trim(patientCode), 900, 520);
+                            showModal('/eid/requests/patient-modal.php?id=' + $.trim(patientCode), 900, 520);
                         } else {
                             $("#showEmptyResult").show();
                         }
@@ -49,7 +49,7 @@
                     function(data) {
                         data = parseInt(data);
                         if (data >= 1) {
-                            showModal('/eid/requests/patientModal.php?motherId=' + $.trim(patientCode), 900, 520);
+                            showModal('/eid/requests/patient-modal.php?motherId=' + $.trim(patientCode), 900, 520);
                         } else {
                             $("#showEmptyResultMother").show();
                         }

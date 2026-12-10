@@ -38,7 +38,7 @@ final class PrivilegeParentRulesTest extends TestCase
      * the clinician, so a role must get them only when someone ticks them.
      */
     private const SENSITIVE_PAGES = [
-        '/vl/results/vlResultApproval.php',
+        '/vl/results/vl-result-approval.php',
         '/eid/results/eid-result-status.php',
         '/covid-19/results/covid-19-result-status.php',
         '/hepatitis/results/hepatitis-result-status.php',

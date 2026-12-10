@@ -4,7 +4,7 @@
  * Shared "manifest grid" DataTables data source.
  *
  * One engine for every test module. Each module's
- * /<module>/requests/getManifestInGridHelper.php is now a thin config that sets
+ * /<module>/requests/get-manifest-in-grid-helper.php is now a thin config that sets
  * a $manifestGrid array and requires this file; everything below -- request
  * sanitisation, the standalone remote-column toggle, sorting, searching, query
  * assembly, count and JSON output -- is identical across modules.

@@ -214,7 +214,7 @@ $batResult = $db->rawQuery($batQuery);
 	function searchResultData() {
 		searchExecuted = true;
 		$.blockUI();
-		$.post("/eid/management/getSampleStatus.php", {
+		$.post("/eid/management/get-sample-status.php", {
 				sampleCollectionDate: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),

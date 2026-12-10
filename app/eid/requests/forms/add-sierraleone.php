@@ -662,7 +662,7 @@ $aResult = $db->query($aQuery);
         $("#provinceId").val($("#province").find(":selected").attr("data-province-id"));
 
         if (pName != '' && sDate != '') {
-            $.post("/eid/requests/generateSampleCode.php", {
+            $.post("/eid/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: provinceCode
                 },

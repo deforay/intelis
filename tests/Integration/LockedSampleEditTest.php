@@ -55,8 +55,8 @@ final class LockedSampleEditTest extends TestCase
 
     /** The pages that open a sample to edit it, and the test type of each. */
     private const EDIT_PAGES = [
-        'vl/requests/editVlRequest.php' => 'vl',
-        'vl/results/updateVlTestResult.php' => 'vl',
+        'vl/requests/edit-vl-request.php' => 'vl',
+        'vl/results/update-vl-test-result.php' => 'vl',
         'eid/requests/eid-edit-request.php' => 'eid',
         'eid/results/eid-update-result.php' => 'eid',
         'covid-19/requests/covid-19-edit-request.php' => 'covid19',
@@ -72,8 +72,8 @@ final class LockedSampleEditTest extends TestCase
 
     /** The handlers that save those pages. */
     private const SAVE_HANDLERS = [
-        'vl/requests/editVlRequestHelper.php' => 'vl',
-        'vl/results/updateVlTestResultHelper.php' => 'vl',
+        'vl/requests/edit-vl-request-helper.php' => 'vl',
+        'vl/results/update-vl-test-result-helper.php' => 'vl',
         'eid/requests/eid-edit-request-helper.php' => 'eid',
         'eid/results/eid-update-result-helper.php' => 'eid',
         'covid-19/requests/covid-19-edit-request-helper.php' => 'covid19',
@@ -93,8 +93,8 @@ final class LockedSampleEditTest extends TestCase
 
     /** The bulk status changes, by test type. */
     private const STATUS_PAGES = [
-        '/vl/results/updateTestStatus.php' => 'vl',
-        '/cd4/results/updateTestStatus.php' => 'cd4',
+        '/vl/results/update-test-status.php' => 'vl',
+        '/cd4/results/update-test-status.php' => 'cd4',
         '/cd4/results/update-status.php' => 'cd4',
         '/eid/results/update-status.php' => 'eid',
         '/covid-19/results/update-status.php' => 'covid19',
@@ -243,7 +243,7 @@ final class LockedSampleEditTest extends TestCase
 
     public function testAnEditPageOpensALockedSampleOnlyWithBothPrivileges(): void
     {
-        $edit = '/vl/requests/editVlRequest.php';
+        $edit = '/vl/requests/edit-vl-request.php';
         $locked = ['locked' => 'yes'];
 
         self::signIn([$edit]);
@@ -446,9 +446,9 @@ final class LockedSampleEditTest extends TestCase
     public function testTheVlEditSaveRefusesALockedSample(): void
     {
         $id = self::seed('vl', 'yes', ['patient_art_no' => 'ART-1']);
-        self::signIn(['/vl/requests/editVlRequest.php']);
+        self::signIn(['/vl/requests/edit-vl-request.php']);
 
-        $refusal = self::drive('/vl/requests/editVlRequestHelper.php', [
+        $refusal = self::drive('/vl/requests/edit-vl-request-helper.php', [
             'vlSampleId' => (string) $id,
             'sampleCode' => 'S-1',
             'sampleCollectionDate' => '2026-09-25 09:00:00',

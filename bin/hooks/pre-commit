@@ -203,7 +203,7 @@ fi
 # warning there fails the build just like an error. A line over 120 characters in
 # a test is enough to turn CI red, which is exactly the trip-up worth catching here.
 if command -v php >/dev/null 2>&1 && [ -x vendor/bin/phpcs ]; then
-    strict_re='^(app/classes/(Contracts|Repositories|Services|HttpHandlers)/InterfaceApi/|app/classes/Http/|app/classes/Exceptions/InterfaceApiException\.php$|app/classes/Services/(InterfacingService|InstrumentActivityService|InstrumentUsageStatisticsService)\.php$|app/classes/Middlewares/Api/Interface[^/]*\.php$|app/facilities/interfaceConnectionAction\.php$|app/facilities/partials/interface-connections\.php$|tests/|bin/interface-api\.php$)'
+    strict_re='^(app/classes/(Contracts|Repositories|Services|HttpHandlers)/InterfaceApi/|app/classes/Http/|app/classes/Exceptions/InterfaceApiException\.php$|app/classes/Services/(InterfacingService|InstrumentActivityService|InstrumentUsageStatisticsService)\.php$|app/classes/Middlewares/Api/Interface[^/]*\.php$|app/facilities/interface-connection-action\.php$|app/facilities/partials/interface-connections\.php$|tests/|bin/interface-api\.php$)'
     lenient_re='^(app/classes/Middlewares/Api/ApiAuthMiddleware\.php|app/system/di\.php|public/api/index\.php)$'
     bin_re='^bin/.*\.php$'
 

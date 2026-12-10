@@ -180,7 +180,7 @@ $batResult = $db->rawQuery($batQuery);
 
 	function searchResultData() {
 		$.blockUI();
-		$.post("/covid-19/management/getSampleStatus.php", {
+		$.post("/covid-19/management/get-sample-status.php", {
 				sampleCollectionDate: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),

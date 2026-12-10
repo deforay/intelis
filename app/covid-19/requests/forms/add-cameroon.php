@@ -919,7 +919,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
 
         var sDate = $("#sampleCollectionDate").val();
         if (pName != '' && sDate != '') {
-            $.post("/covid-19/requests/generateSampleCode.php", {
+            $.post("/covid-19/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: provinceCode
                 },

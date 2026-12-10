@@ -437,8 +437,8 @@ final class VlService extends AbstractTestService
      */
     public static function canRejectFromListing(): bool
     {
-        $canEdit = _isAllowed("/vl/requests/editVlRequest.php")
-            || _isAllowed("/vl/results/updateVlTestResult.php");
+        $canEdit = _isAllowed("/vl/requests/edit-vl-request.php")
+            || _isAllowed("/vl/results/update-vl-test-result.php");
         return $canEdit && ($_SESSION['accessType'] ?? null) !== 'collection-site';
     }
 

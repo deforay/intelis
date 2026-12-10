@@ -1468,7 +1468,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getHighVlResultDetails.php",
+			"sAjaxSource": "get-high-vl-result-details.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "hvlBatchCode",
@@ -1563,7 +1563,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getSampleRejectionReport.php",
+			"sAjaxSource": "get-sample-rejection-report.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "rjtBatchCode",
@@ -1659,7 +1659,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getResultNotAvailable.php",
+			"sAjaxSource": "get-result-not-available.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "noResultBatchCode",
@@ -1723,7 +1723,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 	function updateStatus(id, value) {
 		conf = confirm("<?php echo _jsTranslate("Do you wish to change the contact completed status?"); ?>");
 		if (conf) {
-			$.post("/vl/program-management/updateContactCompletedStatus.php", {
+			$.post("/vl/program-management/update-contact-completed-status.php", {
 				id: id,
 				value: value
 			},
@@ -1749,7 +1749,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/vl/program-management/vlHighViralLoadResultExportInExcel.php", {
+		IntelisExport.start("/vl/program-management/vl-high-viral-load-result-export-in-excel.php", {
 			Sample_Test_Date: $("#hvlSampleTestDate").val(),
 			Batch_Code: $("#hvlBatchCode  option:selected").text(),
 			Sample_Type: $("#hvlSampleType  option:selected").text(),
@@ -1770,7 +1770,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/vl/program-management/vlRejectedResultExportInExcel.php", {
+		IntelisExport.start("/vl/program-management/vl-rejected-result-export-in-excel.php", {
 			Sample_Collection_Date: $("#rjtSampleCollectionDate").val(),
 			Batch_Code: $("#rjtBatchCode  option:selected").text(),
 			Sample_Type: $("#rjtSampleType  option:selected").text(),
@@ -1791,7 +1791,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/vl/program-management/vlNotAvailableResultExportInExcel.php", {
+		IntelisExport.start("/vl/program-management/vl-not-available-result-export-in-excel.php", {
 			Sample_Test_Date: $("#noResultSampleTestDate").val(),
 			Batch_Code: $("#noResultBatchCode  option:selected").text(),
 			Sample_Type: $("#noResultSampleType  option:selected").text(),
@@ -1811,7 +1811,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/vl/program-management/vlSampleTestingReportExportInExcel.php", {}, <?= json_encode(_translate("VL Sample Testing Export")) ?>);
+		IntelisExport.start("/vl/program-management/vl-sample-testing-report-export-in-excel.php", {}, <?= json_encode(_translate("VL Sample Testing Export")) ?>);
 	}
 
 	function hideFemaleDetails(value, pregnant, breastFeeding) {
@@ -1906,7 +1906,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 	}
 
 	function getSampleResult() {
-		currentXHR = $.post("/vl/program-management/getSampleTestingReport.php", {
+		currentXHR = $.post("/vl/program-management/get-sample-testing-report.php", {
 			sampleCollectionDate: $("#stSampleCollectionDate").val(),
 			state: $('#stState').val(),
 			district: $('#stDistrict').val(),

@@ -513,7 +513,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var pName = $("#province").val();
         var sDate = $("#sampleCollectionDate").val();
         if (pName != '' && sDate != '') {
-            $.post("/eid/requests/generateSampleCode.php", {
+            $.post("/eid/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     pName: pName
                 },

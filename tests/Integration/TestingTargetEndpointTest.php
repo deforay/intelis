@@ -244,7 +244,7 @@ final class TestingTargetEndpointTest extends TestCase
         ]);
         LegacyAppHarness::withSession(['roleId' => 1, 'instance' => ['type' => 'remoteuser']]);
 
-        $answer = $this->driveAt('/vl/program-management/getSuppressedTargetReport.php', [
+        $answer = $this->driveAt('/vl/program-management/get-suppressed-target-report.php', [
             'dateRange' => '01-Sep-2026 to 30-Sep-2026',
             'targetType' => '3',
         ]);
@@ -264,8 +264,8 @@ final class TestingTargetEndpointTest extends TestCase
         $before = glob(TEMP_PATH . '/InteLIS-VL-*-Target-Report-*.xlsx') ?: [];
 
         $exports = [
-            '/vl/program-management/vlTestingTargetInExcel.php',
-            '/vl/program-management/vlSuppressedTargetInExcel.php',
+            '/vl/program-management/vl-testing-target-in-excel.php',
+            '/vl/program-management/vl-suppressed-target-in-excel.php',
         ];
         foreach ($exports as $export) {
             $request = LegacyAppHarness::withPost(['dateRange' => '01-Sep-2026 to 30-Sep-2026'], $export);
@@ -283,7 +283,7 @@ final class TestingTargetEndpointTest extends TestCase
         (static function (): void {
             $testType = 'vl';
             $targetKind = 'suppressed';
-            $reportPage = '/vl/program-management/vlSuppressedTargetReport.php';
+            $reportPage = '/vl/program-management/vl-suppressed-target-report.php';
             $reportTitle = 'VL Suppression';
             ob_start();
             try {

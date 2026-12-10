@@ -20,7 +20,7 @@ try {
         }
     }
     $_SESSION['alertMsg'] = "Configuration updated successfully";
-    header("Location:testResultEmailConfig.php");
+    header("Location:test-result-email-config.php");
 } catch (Throwable $e) {
     LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
     LoggerUtility::logError($e->getMessage(), [

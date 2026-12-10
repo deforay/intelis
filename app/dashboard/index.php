@@ -1085,7 +1085,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		let xhr;
 		if (requestType == 'vl') {
 			xhr = $.ajax({
-				url: "/vl/program-management/getSampleStatus.php",
+				url: "/vl/program-management/get-sample-status.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#vlSampleCollectionDate").val(),
@@ -1109,7 +1109,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'recency') {
 			xhr = $.ajax({
-				url: "/vl/program-management/getSampleStatus.php",
+				url: "/vl/program-management/get-sample-status.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#recencySampleCollectionDate").val(),
@@ -1133,7 +1133,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'eid') {
 			xhr = $.ajax({
-				url: "/eid/management/getSampleStatus.php",
+				url: "/eid/management/get-sample-status.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#eidSampleCollectionDate").val(),
@@ -1157,7 +1157,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'covid19') {
 			xhr = $.ajax({
-				url: "/covid-19/management/getSampleStatus.php",
+				url: "/covid-19/management/get-sample-status.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#covid19SampleCollectionDate").val(),
@@ -1181,7 +1181,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'tb') {
 			xhr = $.ajax({
-				url: "/tb/management/getSampleStatus.php",
+				url: "/tb/management/get-sample-status.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#tbSampleCollectionDate").val(),
@@ -1327,7 +1327,7 @@ $userModules = $_SESSION['modules'] ?? [];
 
 	function getVlMonthlyTargetsReport() {
 		let xhr = $.ajax({
-			url: "/vl/program-management/getVlMonthlyThresholdReport.php",
+			url: "/vl/program-management/get-vl-monthly-threshold-report.php",
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
@@ -1339,7 +1339,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				if (dataObj.labsBelowTarget > 0) {
 					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/vl/program-management/vlTestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/vl/program-management/vl-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#cont").html(div);
 				}
@@ -1356,7 +1356,7 @@ $userModules = $_SESSION['modules'] ?? [];
 
 	function getVlSuppressionTargetReport() {
 		let xhr = $.ajax({
-			url: "/vl/program-management/getSuppressedTargetReport.php",
+			url: "/vl/program-management/get-suppressed-target-report.php",
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
@@ -1368,7 +1368,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				if (dataObj.labsBelowTarget > 0) {
 					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet suppression targets", true); ?>. </span><a href="/vl/program-management/vlSuppressedTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("VL testing lab(s) did not meet suppression targets", true); ?>. </span><a href="/vl/program-management/vl-suppressed-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contVlSuppression").html(div);
 				}
