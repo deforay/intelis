@@ -161,7 +161,6 @@ return [
         '/vl/program-management/add-contact-notes.php',
         '/vl/requests/add-facility-modal.php',
         '/vl/requests/facilities-modal.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/buttons.html5.min.js' => [
         '/assets/js/main.js.php',
@@ -211,19 +210,15 @@ return [
     ],
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dates.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.customParseFormat.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.min.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.timezone.js' => [
         '/assets/js/main.js.php',
@@ -307,7 +302,6 @@ return [
         '/system-admin/admin-header.php',
         '/vl/requests/add-facility-modal.php',
         '/vl/requests/facilities-modal.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.ajax.min.js' => [
         '/system-admin/instance-overview/instanceIndex.php',
@@ -327,7 +321,6 @@ return [
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',
         '/system-admin/admin-footer.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.min.js' => [
         '/cd4/requests/patient-modal.php',
@@ -347,7 +340,6 @@ return [
         '/vl/requests/add-facility-modal.php',
         '/vl/requests/facilities-modal.php',
         '/vl/requests/patient-modal.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.multi-select.js' => [
         '/cd4/results/email-results.php',
@@ -509,7 +501,6 @@ return [
         '/vl/requests/forms/add-southsudan.php',
         '/vl/requests/forms/edit-burkina-faso.php',
         '/vl/requests/sample-storage.php',
-        '/vl/requests/vl-request-modal.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/email-results.php',
         '/vl/results/forms/update-burkina-faso-result.php',
@@ -538,7 +529,6 @@ return [
     ],
     '/assets/js/settings.js.php' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/smart-date-format.js.php' => [
         '/import-result/import-file.php',
@@ -4939,9 +4929,6 @@ return [
     ],
     '/vl/requests/get-request-list.php' => [
         '/vl/requests/vl-requests.php',
-    ],
-    '/vl/requests/get-vl-request-modal-details.php' => [
-        '/vl/requests/vl-request-modal.php',
     ],
     '/vl/requests/get-vl-results.php' => [
         '/vl/requests/forms/add-burkina-faso.php',

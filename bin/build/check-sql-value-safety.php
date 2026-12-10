@@ -277,7 +277,6 @@ const COVERED_FILES = [
     'app/vl/requests/check-sample-duplicate.php',
     'app/vl/requests/get-request-list.php',
     'app/vl/requests/get-facilities-modal-details.php',
-    'app/vl/requests/get-vl-request-modal-details.php',
     'app/vl/requests/sample-storage.php',
     'app/vl/result-mail/get-result-email-config-details.php',
     'app/vl/results/email-results-confirm.php',
