@@ -36,7 +36,7 @@ $dnr               = $disableNonResult ? ' disabledForm' : '';  // read-only mar
 $cancelUrl         = $cancelUrl ?? 'view-requests.php';
 // getSubTestList() loads the sub-test picker, then (in its callback, once the
 // picker is populated) calls getTestTypeForm() ONCE with the selected sub-tests
-// so the sections and the result table arrive in a single getTestTypeForm.php
+// so the sections and the result table arrive in a single get-test-type-form.php
 // request -- instead of the old getTestTypeForm()+loadSubTests() double call,
 // whose loadSubTests() raced ahead of the (async) picker and fetched nothing.
 $onTestTypeChange         = $onTestTypeChange ?? "getSubTestList(this.value);updateTestTypeUrl(this.value);";
@@ -855,7 +855,7 @@ if ($general->hasNoAssignedLab()) {
                                                   <?php
                                                   // TB-style multi-test Test Section (when the page opts in). Replaces the
                                                   // single-result widgets above. On the Add form the test type is chosen
-                                                  // client-side, so the section is fetched from getTestTypeForm.php and
+                                                  // client-side, so the section is fetched from get-test-type-form.php and
                                                   // injected into this placeholder; edit/result render it server-side.
                                                   if (!empty($multiTestResults)) {
                                                        if ($formMode === 'add') {

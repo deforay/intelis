@@ -1010,7 +1010,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		var testType = $("#testType").val();
 		getTestTypeConfigList(testType);
 		// In multi-test mode results are entered per Test card; the legacy sub-test
-		// picker (and the second getTestTypeForm.php it triggers) is not used.
+		// picker (and the second get-test-type-form.php it triggers) is not used.
 		if (!gtMultiTest) {
 			getSubTestList(testType);
 		}
@@ -1020,7 +1020,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
 			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
-			$.post("/generic-tests/requests/getTestTypeForm.php", {
+			$.post("/generic-tests/requests/get-test-type-form.php", {
 					testType: testType,
 					requestSampleId: editId,
 					result: resultVal,
@@ -1144,7 +1144,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 			var testedTypeForm = '<?php echo _jsStringEscape(base64_encode((string) $genericResultInfo['test_type_form'])); ?>';
 			var testResultUnit = '<?php echo _jsStringEscape($genericResultInfo['result_unit']); ?>';
 			$(".requestForm").show();
-			$.post("/generic-tests/requests/getTestTypeForm.php", {
+			$.post("/generic-tests/requests/get-test-type-form.php", {
 					testType: testType,
 					requestSampleId: editId,
 					result: resultVal,

@@ -7,7 +7,7 @@
  *   1) require this partial once — it registers the CSS + JS helpers.
  *   2) call tbCascadeFunnelMarkup('somePrefix') wherever the block should render.
  *   3) populate it client-side:
- *        tbcLoadCascade('somePrefix', '/tb/management/getTbCascadeReport.php', filters)
+ *        tbcLoadCascade('somePrefix', '/tb/management/get-tb-cascade-report.php', filters)
  *      or, if you already have the summary payload in hand:
  *        tbcRenderCascade('somePrefix', summaryObject)
  *
@@ -192,7 +192,7 @@ if (empty($GLOBALS['__tbCascadeFunnelAssetsEmitted'])) {
         function tbcRenderCascade(prefix, s) {
             s = s || {};
 
-            // Each stage is part of the one before it (getTbCascadeReport.php).
+            // Each stage is part of the one before it (get-tb-cascade-report.php).
             tbcRenderFunnel(prefix + '_cascadeFunnel', [
                 { label: "<?= _jsTranslate('Registered'); ?>", count: s.total },
                 { label: "<?= _jsTranslate('Received at Lab'); ?>", count: s.receivedAtLab },

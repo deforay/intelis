@@ -830,7 +830,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
 
     function loadPmtctSummary() {
         $.blockUI();
-        $.post("/eid/management/getPmtctCascadeReport.php", $.extend({ action: "summary" }, readFilters()), function (data) {
+        $.post("/eid/management/get-pmtct-cascade-report.php", $.extend({ action: "summary" }, readFilters()), function (data) {
             $.unblockUI();
             if (!data) { return; }
             try {
@@ -851,7 +851,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
             "bRetrieve": true,
             "bProcessing": true,
             "bServerSide": true,
-            "sAjaxSource": "/eid/management/getPmtctCascadeReport.php",
+            "sAjaxSource": "/eid/management/get-pmtct-cascade-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "action", "value": "linked" });
                 $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
@@ -952,7 +952,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     // ---- HIV-positive children drilldown --------------------------------
     function openPositiveChildrenDrill(preBirthOnly) {
         $.blockUI();
-        $.post("/eid/management/getPmtctCascadeReport.php",
+        $.post("/eid/management/get-pmtct-cascade-report.php",
             $.extend({ action: "positiveChildren", preBirthOnly: preBirthOnly ? 1 : 0 }, readFilters()),
             function (data) {
                 $.unblockUI();
@@ -1032,7 +1032,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     // ---- High-VL mothers drilldown --------------------------------------
     function openHighVlMothersDrill() {
         $.blockUI();
-        $.post("/eid/management/getPmtctCascadeReport.php",
+        $.post("/eid/management/get-pmtct-cascade-report.php",
             $.extend({ action: "highVlMothers" }, readFilters()),
             function (data) {
                 $.unblockUI();
@@ -1220,7 +1220,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
 
     function openChildHistory(childId, eidId) {
         $.blockUI();
-        $.post("/eid/management/getPmtctCascadeReport.php",
+        $.post("/eid/management/get-pmtct-cascade-report.php",
             { action: "childHistory", childId: childId || '', eidId: eidId || 0 },
             function (data) {
                 $.unblockUI();
@@ -1248,7 +1248,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
 
     function openMotherHistory(motherId) {
         $.blockUI();
-        $.post("/eid/management/getPmtctCascadeReport.php",
+        $.post("/eid/management/get-pmtct-cascade-report.php",
             { action: "motherHistory", motherId: motherId || '' },
             function (data) {
                 $.unblockUI();
@@ -1279,7 +1279,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
     function exportPmtctCascade() {
         // Runs in the background; progress shows in the navbar Exports menu and the
         // file downloads when ready, even if the user has moved to another page.
-        IntelisExport.start("/eid/management/pmtctCascadeReportExport.php", readFilters(), <?= json_encode(_translate("PMTCT Cascade Report")) ?>);
+        IntelisExport.start("/eid/management/pmtct-cascade-report-export.php", readFilters(), <?= json_encode(_translate("PMTCT Cascade Report")) ?>);
     }
 
     $(function () {

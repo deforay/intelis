@@ -29,7 +29,7 @@ final class TestingTargetEndpointTest extends TestCase
     private const TABLES = [
         'r_sample_status', 'form_eid', 'form_vl', 'testing_labs', 'facility_details', 'system_config', 'global_config',
     ];
-    private const ENDPOINT = '/eid/management/getEidMonthlyThresholdReport.php';
+    private const ENDPOINT = '/eid/management/get-eid-monthly-threshold-report.php';
 
     private static function booted(): bool
     {

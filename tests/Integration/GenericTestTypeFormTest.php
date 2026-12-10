@@ -13,7 +13,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * getTestTypeForm.php renders the Custom Tests fields for the edit request and
+ * get-test-type-form.php renders the Custom Tests fields for the edit request and
  * result pages. A field fills only from the sample's own saved form. A field the
  * sample left blank stays blank, whatever other samples saved in it.
  *
@@ -93,7 +93,7 @@ final class GenericTestTypeFormTest extends TestCase
             'requestSampleId' => (string) $sampleId,
             'testTypeForm' => base64_encode(json_encode($savedForm)),
             'formType' => 'update-form',
-        ], '/generic-tests/requests/getTestTypeForm.php');
+        ], '/generic-tests/requests/get-test-type-form.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
 
         $sections = json_decode((string) $handler->handle($request)->getBody(), true, flags: JSON_THROW_ON_ERROR);

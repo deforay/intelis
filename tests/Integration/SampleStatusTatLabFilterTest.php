@@ -77,7 +77,7 @@ final class SampleStatusTatLabFilterTest extends TestCase
     public static function modules(): array
     {
         return [
-            'EID' => ['form_eid', '/eid/management/getEidSampleTATDetails.php'],
+            'EID' => ['form_eid', '/eid/management/get-eid-sample-tat-details.php'],
             'Hepatitis' => ['form_hepatitis', '/hepatitis/management/get-hepatitis-sample-tat-details.php'],
             'COVID-19' => ['form_covid19', '/covid-19/management/getCovid19SampleTATDetails.php'],
             'Custom Tests' => ['form_generic', '/generic-tests/program-management/get-sample-tat-details.php'],

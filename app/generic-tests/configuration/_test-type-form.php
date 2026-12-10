@@ -4,7 +4,7 @@
  * Shared Custom Test (Test Type) form body -- the single source for
  * add-test-type.php, edit-test-type.php, clone-test-type.php and
  * import-test-type.php. Built on the per-sub-test ("nested") result schema that
- * getTestTypeForm.php and the request/result forms consume, so every flow saves
+ * get-test-type-form.php and the request/result forms consume, so every flow saves
  * a faithful test_results_config.
  *
  * The including page loads the lookup lists / selected ids and sets the few

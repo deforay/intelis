@@ -1681,31 +1681,31 @@ return [
         '/vl/results/email-results-confirm.php',
         '/vl/results/vl-print-results.php',
     ],
+    '/eid/management/eid-clinic-result-export-in-excel.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
+    '/eid/management/eid-export-tat.php' => [
+        '/eid/management/eid-sample-status.php',
+    ],
+    '/eid/management/eid-not-available-result-export-in-excel.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
+    '/eid/management/eid-rejected-result-export-in-excel.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
+    '/eid/management/eid-sample-testing-report-export-in-excel.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
     '/eid/management/eid-sample-testing-report.php' => [
         '/eid/management/eid-clinic-reports.php',
     ],
-    '/eid/management/eidClinicResultExportInExcel.php' => [
-        '/eid/management/eid-clinic-reports.php',
+    '/eid/management/eid-testing-target-in-excel.php' => [
+        '/eid/management/eid-testing-target-report.php',
     ],
-    '/eid/management/eidExportTAT.php' => [
-        '/eid/management/eid-sample-status.php',
-    ],
-    '/eid/management/eidNotAvailableResultExportInExcel.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/eidRejectedResultExportInExcel.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/eidSampleTestingReportExportInExcel.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/eidTestingTargetInExcel.php' => [
-        '/eid/management/eidTestingTargetReport.php',
-    ],
-    '/eid/management/eidTestingTargetReport.php' => [
+    '/eid/management/eid-testing-target-report.php' => [
         '/dashboard/index.php',
-        '/eid/management/eidTestingTargetInExcel.php',
-        '/eid/management/getEidMonthlyThresholdReport.php',
+        '/eid/management/eid-testing-target-in-excel.php',
+        '/eid/management/get-eid-monthly-threshold-report.php',
     ],
     '/eid/management/export-eid-results.php' => [
         '/eid/management/eid-export-data.php',
@@ -1715,6 +1715,19 @@ return [
     ],
     '/eid/management/get-data-export.php' => [
         '/eid/management/eid-export-data.php',
+    ],
+    '/eid/management/get-eid-monthly-threshold-report.php' => [
+        '/dashboard/index.php',
+        '/eid/management/eid-testing-target-report.php',
+    ],
+    '/eid/management/get-eid-sample-tat-details.php' => [
+        '/eid/management/eid-sample-status.php',
+    ],
+    '/eid/management/get-pmtct-cascade-report.php' => [
+        '/eid/management/pmtct-cascade-report.php',
+    ],
+    '/eid/management/get-positive-eid-result-details.php' => [
+        '/eid/management/eid-clinic-reports.php',
     ],
     '/eid/management/get-rejected-samples.php' => [
         '/eid/management/eid-sample-rejection-report.php',
@@ -1729,20 +1742,7 @@ return [
         '/dashboard/index.php',
         '/eid/management/eid-sample-status.php',
     ],
-    '/eid/management/getEidMonthlyThresholdReport.php' => [
-        '/dashboard/index.php',
-        '/eid/management/eidTestingTargetReport.php',
-    ],
-    '/eid/management/getEidSampleTATDetails.php' => [
-        '/eid/management/eid-sample-status.php',
-    ],
-    '/eid/management/getPmtctCascadeReport.php' => [
-        '/eid/management/pmtct-cascade-report.php',
-    ],
-    '/eid/management/getPositiveEidResultDetails.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/pmtctCascadeReportExport.php' => [
+    '/eid/management/pmtct-cascade-report-export.php' => [
         '/eid/management/pmtct-cascade-report.php',
     ],
     '/eid/qa/eid-quality-monitoring.php' => [
@@ -2643,7 +2643,7 @@ return [
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/update-generic-test-result.php',
     ],
-    '/generic-tests/requests/getTestTypeForm.php' => [
+    '/generic-tests/requests/get-test-type-form.php' => [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/update-generic-test-result.php',
@@ -2670,7 +2670,7 @@ return [
         '/generic-tests/results/generic-referral-list.php',
     ],
     '/generic-tests/results/edit-generic-referral.php' => [
-        '/generic-tests/results/getGenericReferralDetails.php',
+        '/generic-tests/results/get-generic-referral-details.php',
     ],
     '/generic-tests/results/email-results-confirm.php' => [
         '/generic-tests/results/email-results.php',
@@ -2704,18 +2704,21 @@ return [
     '/generic-tests/results/generic-result-approval.php' => [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
-        '/generic-tests/requests/getTestTypeForm.php',
+        '/generic-tests/requests/get-test-type-form.php',
         '/generic-tests/results/update-generic-test-result.php',
     ],
     '/generic-tests/results/generic-test-results.php' => [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
-        '/generic-tests/requests/getTestTypeForm.php',
+        '/generic-tests/requests/get-test-type-form.php',
         '/generic-tests/results/generic-result-approval.php',
         '/generic-tests/results/update-generic-test-result.php',
     ],
     '/generic-tests/results/get-generic-failed-results-details.php' => [
         '/generic-tests/results/generic-failed-results.php',
+    ],
+    '/generic-tests/results/get-generic-referral-details.php' => [
+        '/generic-tests/results/generic-referral-list.php',
     ],
     '/generic-tests/results/get-generic-results-for-approval.php' => [
         '/generic-tests/results/generic-result-approval.php',
@@ -2732,9 +2735,6 @@ return [
     ],
     '/generic-tests/results/get-request-sample-code-details.php' => [
         '/generic-tests/results/email-results.php',
-    ],
-    '/generic-tests/results/getGenericReferralDetails.php' => [
-        '/generic-tests/results/generic-referral-list.php',
     ],
     '/generic-tests/results/pdf/generate-generic-manifest.php' => [
         '/generic-tests/results/generic-referral-list.php',
@@ -3968,7 +3968,7 @@ return [
     '/reports/_testing-target-data.php' => [
         '/cd4/management/get-cd4-monthly-threshold-report.php',
         '/covid-19/management/getCovid19MonthlyThresholdReport.php',
-        '/eid/management/getEidMonthlyThresholdReport.php',
+        '/eid/management/get-eid-monthly-threshold-report.php',
         '/hepatitis/management/get-hepatitis-monthly-threshold-report.php',
         '/tb/management/get-tb-monthly-threshold-report.php',
         '/vl/program-management/get-suppressed-target-report.php',
@@ -3977,7 +3977,7 @@ return [
     '/reports/_testing-target-export.php' => [
         '/cd4/management/cd4-testing-target-in-excel.php',
         '/covid-19/management/covid-19-TestingTargetInExcel.php',
-        '/eid/management/eidTestingTargetInExcel.php',
+        '/eid/management/eid-testing-target-in-excel.php',
         '/hepatitis/management/hepatitis-testing-target-in-excel.php',
         '/tb/management/tb-testing-target-in-excel.php',
         '/vl/program-management/vl-suppressed-target-in-excel.php',
@@ -3986,7 +3986,7 @@ return [
     '/reports/_testing-target-report.php' => [
         '/cd4/management/cd4-testing-target-report.php',
         '/covid-19/management/covid19TestingTargetReport.php',
-        '/eid/management/eidTestingTargetReport.php',
+        '/eid/management/eid-testing-target-report.php',
         '/hepatitis/management/hepatitis-testing-target-report.php',
         '/tb/management/tb-testing-target-report.php',
         '/vl/program-management/vl-suppressed-target-report.php',
@@ -4208,7 +4208,7 @@ return [
         '/assets/js/main.js.php',
         '/setup/index.php',
     ],
-    '/tb/management/_tbCascadeFunnel.php' => [
+    '/tb/management/_tb-cascade-funnel.php' => [
         '/dashboard/index.php',
     ],
     '/tb/management/generate-export-data.php' => [
@@ -4219,6 +4219,9 @@ return [
     ],
     '/tb/management/get-data-export.php' => [
         '/tb/management/tb-export-data.php',
+    ],
+    '/tb/management/get-positive-tb-result-details.php' => [
+        '/tb/management/tb-clinic-report.php',
     ],
     '/tb/management/get-rejected-samples.php' => [
         '/tb/management/tb-sample-rejection-report.php',
@@ -4233,23 +4236,35 @@ return [
         '/dashboard/index.php',
         '/tb/management/tb-sample-status.php',
     ],
+    '/tb/management/get-tb-cascade-report.php' => [
+        '/dashboard/index.php',
+        '/tb/management/_tb-cascade-funnel.php',
+        '/tb/management/tb-cascade-report.php',
+    ],
     '/tb/management/get-tb-monthly-threshold-report.php' => [
         '/dashboard/index.php',
         '/tb/management/tb-testing-target-report.php',
     ],
-    '/tb/management/getPositiveTbResultDetails.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/getTbCascadeReport.php' => [
-        '/dashboard/index.php',
-        '/tb/management/_tbCascadeFunnel.php',
-        '/tb/management/tb-cascade-report.php',
-    ],
-    '/tb/management/getTbSampleTATDetails.php' => [
+    '/tb/management/get-tb-sample-tat-details.php' => [
         '/tb/management/tb-sample-status.php',
     ],
     '/tb/management/tb-cascade-report.php' => [
         '/dashboard/index.php',
+    ],
+    '/tb/management/tb-clinic-result-export-in-excel.php' => [
+        '/tb/management/tb-clinic-report.php',
+    ],
+    '/tb/management/tb-export-tat.php' => [
+        '/tb/management/tb-sample-status.php',
+    ],
+    '/tb/management/tb-not-available-result-export-in-excel.php' => [
+        '/tb/management/tb-clinic-report.php',
+    ],
+    '/tb/management/tb-rejected-result-export-in-excel.php' => [
+        '/tb/management/tb-clinic-report.php',
+    ],
+    '/tb/management/tb-sample-testing-report-export-in-excel.php' => [
+        '/tb/management/tb-clinic-report.php',
     ],
     '/tb/management/tb-sample-testing-report.php' => [
         '/tb/management/tb-clinic-report.php',
@@ -4261,21 +4276,6 @@ return [
         '/dashboard/index.php',
         '/tb/management/get-tb-monthly-threshold-report.php',
         '/tb/management/tb-testing-target-in-excel.php',
-    ],
-    '/tb/management/tbClinicResultExportInExcel.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/tbExportTAT.php' => [
-        '/tb/management/tb-sample-status.php',
-    ],
-    '/tb/management/tbNotAvailableResultExportInExcel.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/tbRejectedResultExportInExcel.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/tbSampleTestingReportExportInExcel.php' => [
-        '/tb/management/tb-clinic-report.php',
     ],
     '/tb/reference/add-rejection-reason-helper.php' => [
         '/tb/reference/add-tb-sample-rejection-reason.php',
@@ -4437,7 +4437,7 @@ return [
         '/tb/results/tb-referral-list.php',
     ],
     '/tb/results/edit-tb-referral.php' => [
-        '/tb/results/getTbReferralDetails.php',
+        '/tb/results/get-tb-referral-details.php',
     ],
     '/tb/results/email-results-confirm.php' => [
         '/tb/results/email-results.php',
@@ -4482,11 +4482,11 @@ return [
     '/tb/results/get-results-for-print.php' => [
         '/tb/results/tb-print-results.php',
     ],
+    '/tb/results/get-tb-referral-details.php' => [
+        '/tb/results/tb-referral-list.php',
+    ],
     '/tb/results/get-tb-result-status.php' => [
         '/tb/results/tb-result-status.php',
-    ],
-    '/tb/results/getTbReferralDetails.php' => [
-        '/tb/results/tb-referral-list.php',
     ],
     '/tb/results/pdf/result-pdf-burkina-faso.php' => [
         '/tb/results/generate-result-pdf.php',

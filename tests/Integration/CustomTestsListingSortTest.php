@@ -79,11 +79,11 @@ final class CustomTestsListingSortTest extends TestCase
                 '/generic-tests/configuration/testing-reasons/get-testing-reason-helper.php',
                 '/generic-tests/results/get-generic-failed-results-details.php',
                 '/generic-tests/results/get-generic-results-for-approval.php',
-                '/generic-tests/results/getGenericReferralDetails.php',
+                '/generic-tests/results/get-generic-referral-details.php',
             ],
             [
                 '/generic-tests/results/get-generic-failed-results-details.php',
-                '/generic-tests/results/getGenericReferralDetails.php',
+                '/generic-tests/results/get-generic-referral-details.php',
             ]
         );
     }

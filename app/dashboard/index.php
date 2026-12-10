@@ -406,7 +406,7 @@ $userModules = $_SESSION['modules'] ?? [];
 								<div class="box-body sampleCountsDatatableDiv" id="tbNoOfSampleCount"></div>
 
 								<!-- TB Cascade Funnel — reusable component shared with /tb/management/tb-cascade-report.php -->
-								<?php require_once APPLICATION_PATH . '/tb/management/_tbCascadeFunnel.php'; ?>
+								<?php require_once APPLICATION_PATH . '/tb/management/_tb-cascade-funnel.php'; ?>
 								<div class="col-xs-12 tbc-section">
 									<div class="box">
 										<div class="box-header">
@@ -688,7 +688,7 @@ $userModules = $_SESSION['modules'] ?? [];
 
 		// TB cascade funnel — independent of the lazy-loaded panels; uses the TB date filter.
 		if (requestType === 'tb' && typeof tbcLoadCascade === 'function') {
-			tbcLoadCascade('tbDash', '/tb/management/getTbCascadeReport.php', {
+			tbcLoadCascade('tbDash', '/tb/management/get-tb-cascade-report.php', {
 				sampleCollectionDate: $("#tbSampleCollectionDate").val()
 			});
 		}
@@ -1298,7 +1298,7 @@ $userModules = $_SESSION['modules'] ?? [];
 
 	function getEidMonthlyTargetsReport() {
 		let xhr = $.ajax({
-			url: "/eid/management/getEidMonthlyThresholdReport.php",
+			url: "/eid/management/get-eid-monthly-threshold-report.php",
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
@@ -1310,7 +1310,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				if (dataObj.labsBelowTarget > 0) {
 					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("EID testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/eid/management/eidTestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
+							<span>' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("EID testing lab(s) did not meet the monthly test target", true); ?>. </span><a href="/eid/management/eid-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contEid").html(div);
 				}

@@ -606,7 +606,7 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getPositiveTbResultDetails.php",
+			"sAjaxSource": "get-positive-tb-result-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "positiveTbBatchCode",
@@ -824,7 +824,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/tb/management/tbClinicResultExportInExcel.php", {
+		IntelisExport.start("/tb/management/tb-clinic-result-export-in-excel.php", {
 				Sample_Test_Date: $("#positiveTbSampleTestDate").val(),
 				Batch_Code: $("#positiveTbBatchCode  option:selected").text(),
 				Sample_Type: $("#positiveTbSampleType  option:selected").text(),
@@ -842,7 +842,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/tb/management/tbRejectedResultExportInExcel.php", {
+		IntelisExport.start("/tb/management/tb-rejected-result-export-in-excel.php", {
 				Sample_Collection_Date: $("#rjtSampleCollectionDate").val(),
 				Batch_Code: $("#rjtBatchCode  option:selected").text(),
 				Sample_Type: $("#rjtSampleType  option:selected").text(),
@@ -859,7 +859,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/tb/management/tbNotAvailableResultExportInExcel.php", {
+		IntelisExport.start("/tb/management/tb-not-available-result-export-in-excel.php", {
 				Sample_Test_Date: $("#noResultSampleTestDate").val(),
 				Batch_Code: $("#noResultBatchCode  option:selected").text(),
 				Sample_Type: $("#noResultSampleType  option:selected").text(),
@@ -877,7 +877,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/tb/management/tbSampleTestingReportExportInExcel.php", {}, <?= json_encode(_translate("TB Sample Testing Export")) ?>);
+		IntelisExport.start("/tb/management/tb-sample-testing-report-export-in-excel.php", {}, <?= json_encode(_translate("TB Sample Testing Export")) ?>);
 	}
 
 

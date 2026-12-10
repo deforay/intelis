@@ -284,7 +284,7 @@ $batResult = $db->rawQuery($batQuery);
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/eid/management/getEidSampleTATDetails.php",
+			"sAjaxSource": "/eid/management/get-eid-sample-tat-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "batchCode",
@@ -329,7 +329,7 @@ $batResult = $db->rawQuery($batQuery);
 		oTable.fnDraw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/eid/management/eidExportTAT.php", {
+		IntelisExport.start("/eid/management/eid-export-tat.php", {
 				Sample_Collection_Date: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),

@@ -9,7 +9,7 @@ if (ExportJobUtility::queueRequested(__FILE__, null, [])) {
 }
 
 $testType = 'eid';
-$reportPage = '/eid/management/eidTestingTargetReport.php';
+$reportPage = '/eid/management/eid-testing-target-report.php';
 $reportTitle = _translate("EARLY INFANT DIAGNOSIS - Testing Target Report");
 
 require APPLICATION_PATH . '/reports/_testing-target-export.php';

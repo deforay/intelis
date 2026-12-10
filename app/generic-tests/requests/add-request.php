@@ -130,7 +130,7 @@ if (isset($arr['generic_min_patient_id_length']) && $arr['generic_min_patient_id
 
 // Multi-test (TB-style) Test Results section on the add form -- LIS / cloud-LIS
 // only (treatAsLIS). The test type is chosen client-side, so the section itself is
-// rendered by getTestTypeForm.php (multiTest flag) and injected into the
+// rendered by get-test-type-form.php (multiTest flag) and injected into the
 // #genericTestSectionAjax placeholder; entry is opt-in via the section's
 // "Enter test results now?" toggle. Collection sites / STS admins never see it.
 $multiTestResults = $general->treatAsLIS();
@@ -241,7 +241,7 @@ $multiTestResults = $general->treatAsLIS();
      let facilityName = true;
      let testCounter = 1;
      // Multi-test (TB-style) result entry via _test-section.php cards, fetched from
-     // getTestTypeForm.php per chosen test type. When on, the legacy single-result
+     // get-test-type-form.php per chosen test type. When on, the legacy single-result
      // table must not be injected into .subTestResultSection.
      var gtMultiTest = <?php echo !empty($multiTestResults) ? 'true' : 'false'; ?>;
 
@@ -941,7 +941,7 @@ $multiTestResults = $general->treatAsLIS();
           window.history.replaceState({}, '', url.toString());
      }
 
-     // Apply a test type's optional "Advanced Configuration" (from getTestTypeForm.php):
+     // Apply a test type's optional "Advanced Configuration" (from get-test-type-form.php):
      // toggle a few non-dynamic fields and override the Patient ID label. Missing/empty
      // config => every field shown, label unchanged (backward compatible).
      function applyAdvancedFormConfig(cfg) {
@@ -984,7 +984,7 @@ $multiTestResults = $general->treatAsLIS();
                getTestTypeConfigList(testType);
                $(".selectTestTypePrompt").slideUp(150);
                $(".requestForm").show();
-               $.post("/generic-tests/requests/getTestTypeForm.php", {
+               $.post("/generic-tests/requests/get-test-type-form.php", {
                     result: $('#result').val(),
                     testType: testType,
                     subTests: $('#subTestResult').val(),
@@ -1084,7 +1084,7 @@ $multiTestResults = $general->treatAsLIS();
           // While getSubTestList() populates the picker, multipleSelect fires a
           // change on #subTestResult. Ignore it -- getTestTypeForm() (called right
           // after, with the selected sub-tests) already loads the result table, so
-          // acting on this change would be a redundant second getTestTypeForm.php hit.
+          // acting on this change would be a redundant second get-test-type-form.php hit.
           if (window.subTestPickerLoading) {
                return;
           }
@@ -1093,7 +1093,7 @@ $multiTestResults = $general->treatAsLIS();
           console.log(subTestResult);
           if (testType != "") {
                $(".requestForm").show();
-               $.post("/generic-tests/requests/getTestTypeForm.php", {
+               $.post("/generic-tests/requests/get-test-type-form.php", {
                     result: $('#result').val(),
                     testType: testType,
                     subTests: subTestResult,
@@ -1160,7 +1160,7 @@ $multiTestResults = $general->treatAsLIS();
                          }
                     }
                     // Picker is populated (first sub-test auto-selected server-side),
-                    // so now load sections + result table in one getTestTypeForm.php call.
+                    // so now load sections + result table in one get-test-type-form.php call.
                     getTestTypeForm();
                     // Release the guard on the next tick, after any change multipleSelect
                     // may fire (sync or deferred) from the populate above has been swallowed.

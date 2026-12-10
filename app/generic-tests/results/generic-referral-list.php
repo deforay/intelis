@@ -7,7 +7,7 @@ $referralListPage = [
     'title'      => "Other Lab Tests | Referral List",
     'heading'    => _translate("Other Lab Tests Referral List"),
     'referUrl'   => '/generic-tests/results/add-generic-referral.php',
-    'ajaxSource' => 'getGenericReferralDetails.php',
+    'ajaxSource' => 'get-generic-referral-details.php',
     'updateUrl'  => 'update-generic-referral-helper.php',
     'pdfUrl'     => '/generic-tests/results/pdf/generate-generic-manifest.php',
 ];

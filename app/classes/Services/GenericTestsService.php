@@ -217,7 +217,7 @@ final class GenericTestsService extends AbstractTestService
     /**
      * Multi-test (TB-style) config for a test type, shared by every page that
      * renders _test-section.php (result update, edit request, add request via
-     * getTestTypeForm.php). Each Result Group in test_results_config declares the
+     * get-test-type-form.php). Each Result Group in test_results_config declares the
      * TEST METHODS (assays) that produce it, plus its result definition
      * (qualitative answers, or numeric + unit). So a method resolves to its group,
      * and that group decides the Test Result control. Many methods can share a

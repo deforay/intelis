@@ -45,13 +45,13 @@ const APP_DIR = __DIR__ . '/../../app';
 const COUNT_RULE_EXEMPT = [
     'app/covid-19/management/getCovid19MonthlyThresholdReport.php' =>
         'requires result != "", and a cancelled sample carries no result',
-    'app/eid/management/getEidMonthlyThresholdReport.php' =>
+    'app/eid/management/get-eid-monthly-threshold-report.php' =>
         'requires result != "", and a cancelled sample carries no result',
     'app/covid-19/management/getPositiveCovid19ResultDetails.php' =>
         'pinned to result_status = ACCEPTED, which cancelled cannot be',
-    'app/eid/management/getPositiveEidResultDetails.php' =>
+    'app/eid/management/get-positive-eid-result-details.php' =>
         'pinned to result_status = ACCEPTED, which cancelled cannot be',
-    'app/tb/management/getTbCascadeReport.php' =>
+    'app/tb/management/get-tb-cascade-report.php' =>
         'excludes cancelled by hand, in a two-status NOT IN that a later step '
         . 'string-matches in order to strip it for one sub-report -- switching to the '
         . 'shared clause would break that matching, so this one is left as it is',

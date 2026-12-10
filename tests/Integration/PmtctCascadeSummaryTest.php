@@ -190,7 +190,7 @@ final class PmtctCascadeSummaryTest extends TestCase
      */
     private static function endpoint(array $post): array
     {
-        $request = LegacyAppHarness::withPost($post + self::WINDOW, '/eid/management/getPmtctCascadeReport.php');
+        $request = LegacyAppHarness::withPost($post + self::WINDOW, '/eid/management/get-pmtct-cascade-report.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return json_decode((string) $handler->handle($request)->getBody(), true) ?? [];
     }

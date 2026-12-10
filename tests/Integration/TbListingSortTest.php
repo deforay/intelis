@@ -73,12 +73,12 @@ final class TbListingSortTest extends TestCase
                 '/tb/results/get-failed-results.php',
                 '/tb/results/get-results-for-print.php',
                 '/tb/results/get-tb-result-status.php',
-                '/tb/results/getTbReferralDetails.php',
+                '/tb/results/get-tb-referral-details.php',
                 '/tb/results/tb-samples-for-manual-result-entry.php',
             ],
             [
                 '/tb/results/get-failed-results.php',
-                '/tb/results/getTbReferralDetails.php',
+                '/tb/results/get-tb-referral-details.php',
             ]
         );
     }

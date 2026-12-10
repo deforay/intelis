@@ -7,7 +7,7 @@ $referralListPage = [
     'title'      => "TB | Referral List",
     'heading'    => _translate("TB Referral List"),
     'referUrl'   => '/tb/results/add-tb-referral.php',
-    'ajaxSource' => 'getTbReferralDetails.php',
+    'ajaxSource' => 'get-tb-referral-details.php',
     'updateUrl'  => 'update-tb-referral-helper.php',
     'pdfUrl'     => '/tb/results/pdf/generate-tb-manifest.php',
 ];

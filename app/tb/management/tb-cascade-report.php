@@ -34,7 +34,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
 $testTypes = $db->rawQuery("SELECT DISTINCT test_type FROM tb_tests WHERE test_type IS NOT NULL AND test_type <> '' ORDER BY test_type");
 
 // Reusable cascade funnel (main cascade + referral branch) — shared with the TB dashboard.
-require_once __DIR__ . '/_tbCascadeFunnel.php';
+require_once __DIR__ . '/_tb-cascade-funnel.php';
 ?>
 <style>
     .tbc-kpi-row {
@@ -91,7 +91,7 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
         margin-top: 18px;
     }
 
-    /* Cascade funnel + referral branch styles live in _tbCascadeFunnel.php (shared with the dashboard). */
+    /* Cascade funnel + referral branch styles live in _tb-cascade-funnel.php (shared with the dashboard). */
 
     /* ---- How to read this report ---- */
     .tbc-guide {
@@ -511,12 +511,12 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
         return Math.round((num / denom) * 100) + "%";
     }
 
-    // renderFunnel / renderReferralFunnel now live in _tbCascadeFunnel.php as
+    // renderFunnel / renderReferralFunnel now live in _tb-cascade-funnel.php as
     // tbcRenderFunnel / tbcRenderCascade (shared with the TB dashboard).
 
     function loadSummary() {
         $.blockUI();
-        $.post("/tb/management/getTbCascadeReport.php", $.extend({ action: "summary" }, readFilters()), function (data) {
+        $.post("/tb/management/get-tb-cascade-report.php", $.extend({ action: "summary" }, readFilters()), function (data) {
             $.unblockUI();
             if (!data) return;
             var s = (typeof data === 'string') ? JSON.parse(data) : data;
@@ -526,7 +526,7 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
             $("#kpiTotalSub").text(s.distinctFacilities + " <?= _jsTranslate('collection sites'); ?> · " + s.distinctLabs + " <?= _jsTranslate('labs'); ?>");
 
             // In Pipeline: samples not finished yet. Each is in one stage only
-            // (getTbCascadeReport.php), so the parts add up to the total.
+            // (get-tb-cascade-report.php), so the parts add up to the total.
             $("#kpiInPipeline").text((s.inPipeline || 0).toLocaleString());
             var pipelineParts = [
                 (s.atCollectionSite || 0).toLocaleString() + " <?= _jsTranslate('at collection site'); ?>",
@@ -583,7 +583,7 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
         perLabTable = $('#perLabTable').dataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
-            "sAjaxSource": "/tb/management/getTbCascadeReport.php",
+            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "action", "value": "per-lab" });
                 $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
@@ -598,7 +598,7 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
         referralMatrixTable = $('#referralMatrixTable').dataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
-            "sAjaxSource": "/tb/management/getTbCascadeReport.php",
+            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "action", "value": "referral-matrix" });
                 $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });
@@ -614,7 +614,7 @@ require_once __DIR__ . '/_tbCascadeFunnel.php';
         detailTable = $('#detailTable').dataTable({
             "bJQueryUI": false, "bAutoWidth": false, "bInfo": true, "iDisplayLength": 25,
             "bRetrieve": true, "bProcessing": true, "bServerSide": true,
-            "sAjaxSource": "/tb/management/getTbCascadeReport.php",
+            "sAjaxSource": "/tb/management/get-tb-cascade-report.php",
             "fnServerData": function (sSource, aoData, fnCallback) {
                 aoData.push({ "name": "action", "value": "detail" });
                 $.each(readFilters(), function (k, v) { aoData.push({ "name": k, "value": v }); });

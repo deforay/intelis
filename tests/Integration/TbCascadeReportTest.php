@@ -19,7 +19,7 @@ use const SAMPLE_STATUS\REFERRED;
 use const SAMPLE_STATUS\TEST_FAILED;
 
 /**
- * The TB Cascade Report numbers (getTbCascadeReport.php), against a real server.
+ * The TB Cascade Report numbers (get-tb-cascade-report.php), against a real server.
  *
  * Each fixture is built so the old counting rules give a different answer: a
  * test row with no result counted as tested, "Dispatched / Printed" took the
@@ -131,7 +131,7 @@ final class TbCascadeReportTest extends TestCase
      */
     private static function endpoint(array $post): array
     {
-        $request = LegacyAppHarness::withPost($post + self::WINDOW, '/tb/management/getTbCascadeReport.php');
+        $request = LegacyAppHarness::withPost($post + self::WINDOW, '/tb/management/get-tb-cascade-report.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return json_decode((string) $handler->handle($request)->getBody(), true) ?? [];
     }

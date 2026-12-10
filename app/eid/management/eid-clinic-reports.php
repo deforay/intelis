@@ -690,7 +690,7 @@ foreach ($rejectionTypeResult as $type) {
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getPositiveEidResultDetails.php",
+			"sAjaxSource": "get-positive-eid-result-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "hvlBatchCode",
@@ -934,7 +934,7 @@ foreach ($rejectionTypeResult as $type) {
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/eid/management/eidClinicResultExportInExcel.php", {
+		IntelisExport.start("/eid/management/eid-clinic-result-export-in-excel.php", {
 				Sample_Test_Date: $("#hvlSampleTestDate").val(),
 				Batch_Code: $("#hvlBatchCode  option:selected").text(),
 				Sample_Type: $("#hvlSampleType  option:selected").text(),
@@ -952,7 +952,7 @@ foreach ($rejectionTypeResult as $type) {
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/eid/management/eidRejectedResultExportInExcel.php", {
+		IntelisExport.start("/eid/management/eid-rejected-result-export-in-excel.php", {
 				Sample_Collection_Date: $("#rjtSampleCollectionDate").val(),
 				Batch_Code: $("#rjtBatchCode  option:selected").text(),
 				Sample_Type: $("#rjtSampleType  option:selected").text(),
@@ -970,7 +970,7 @@ foreach ($rejectionTypeResult as $type) {
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/eid/management/eidNotAvailableResultExportInExcel.php", {
+		IntelisExport.start("/eid/management/eid-not-available-result-export-in-excel.php", {
 				Sample_Test_Date: $("#noResultSampleTestDate").val(),
 				Batch_Code: $("#noResultBatchCode  option:selected").text(),
 				Sample_Type: $("#noResultSampleType  option:selected").text(),
@@ -987,7 +987,7 @@ foreach ($rejectionTypeResult as $type) {
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/eid/management/eidSampleTestingReportExportInExcel.php", {}, <?= json_encode(_translate("EID Sample Testing Export")) ?>);
+		IntelisExport.start("/eid/management/eid-sample-testing-report-export-in-excel.php", {}, <?= json_encode(_translate("EID Sample Testing Export")) ?>);
 	}
 
 
