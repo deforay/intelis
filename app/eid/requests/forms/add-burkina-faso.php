@@ -444,7 +444,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             </td>
                                             <th scope="row" class="labels" style="width:15%;"><?= _translate("Approved On"); ?></th>
                                             <td style="width:35%;">
-                                                <input type="text" value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime()); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="<?= _htmlTranslate("Select the approval date"); ?>" />
+                                                <input type="text" value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime(), true); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="<?= _htmlTranslate("Select the approval date"); ?>" />
                                             </td>
                                         </tr>
                                         <tr>

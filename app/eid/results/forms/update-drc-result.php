@@ -475,7 +475,7 @@ $storageInfo = $storageService->getLabStorage();
 										</td>
 										<th scope="row"><label for="">Date de réception de l'échantillon <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></th>
 										<td>
-											<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Date de réception de l'échantillon" <?php echo $labFieldDisabled; ?> value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" onchange="" style="width:100%;" />
+											<input type="text" class="form-control dateTime" id="sampleReceivedDate" name="sampleReceivedDate" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Date de réception de l'échantillon" <?php echo $labFieldDisabled; ?> value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime'], true) ?>" onchange="" style="width:100%;" />
 										</td>
 
 									<tr>
@@ -538,7 +538,7 @@ $storageInfo = $storageService->getLabStorage();
 									<tr>
 										<td style="width:25%;"><label for="">Test effectué le <span class="mandatory test-date-mandatory" style="display:none;">*</span></label></td>
 										<td style="width:25%;">
-											<input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>" style="width:100%;" />
+											<input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime'], true) ?>" style="width:100%;" />
 										</td>
 										<th scope="row">Résultat<span class="mandatory test-date-mandatory" style="display:none;">*</span></th>
 										<td>
@@ -558,7 +558,7 @@ $storageInfo = $storageService->getLabStorage();
 											</select>
 										</td>
 										<th scope="row">Date de Revu<span class="mandatory review-mandatory" style="display:none;">*</span></th>
-										<td><input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime']); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Review date"); ?>" title="Date de revu" /></td>
+										<td><input type="text" value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime'], true); ?>" name="reviewedOn" id="reviewedOn" class="dateTime disabled-field form-control" placeholder="<?= _htmlTranslate("Review date"); ?>" title="Date de revu" /></td>
 									</tr>
 									<tr>
 										<th scope="row">Approuvé le<span class="mandatory review-mandatory" style="display:none;">*</span></th>
