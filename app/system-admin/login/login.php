@@ -102,6 +102,9 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
     <script src="/assets/js/deforayValidation.js"></script>
     <script src="/assets/js/jquery.blockUI.js"></script>
     <script type="text/javascript">
+        $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
+    </script>
+    <script type="text/javascript">
         function validateNow() {
             flag = deforayValidator.init({
                 formId: 'loginForm'

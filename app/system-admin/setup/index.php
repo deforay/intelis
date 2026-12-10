@@ -125,6 +125,9 @@ fclose($myfile);
   <script src="/assets/js/deforayValidation.js"></script>
   <script src="/assets/js/jquery.blockUI.js"></script>
   <script type="text/javascript">
+    $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
+  </script>
+  <script type="text/javascript">
     pwdflag = true;
 
     function validateNow() {
