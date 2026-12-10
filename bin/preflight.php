@@ -101,7 +101,7 @@ const PF_CHILD_RESULT_TABLES = [
  * Tables no installation can be without, whatever else is true of it.
  *
  * Every table it takes to log in and draw one page: the calls out of
- * app/login/loginProcess.php, and the calls out of app/header.php, which every
+ * app/login/login-process.php, and the calls out of app/header.php, which every
  * page in the application includes. Following the calls rather than reading the
  * names in those two files is the whole point, because the indirect ones are
  * the dangerous half -- user_login_history is read through
@@ -1070,7 +1070,7 @@ pf_check_sts_not_shadowed($remoteUrl);
 
 // s_vlsm_instance holds the one row that identifies this machine: the ULID
 // minted once at registration and the STS token issued against it. Both come
-// from app/setup/registerProcess.php, and nothing else ever writes them.
+// from app/setup/register-process.php, and nothing else ever writes them.
 //
 // With no row there is no instance id and no token, so every remote call —
 // metadata sync, results, requests, pending commands — runs unidentified and

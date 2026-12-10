@@ -19,7 +19,7 @@ use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\TEST_FAILED;
 
 /**
- * Accept All on the imported-results page (import-result/updateAllSampleStatus.php).
+ * Accept All on the imported-results page (import-result/update-all-sample-status.php).
  *
  * It sets the status of the user's own staged rows: Failed where the result
  * says the test failed, Accepted where a result was read and the row waits for
@@ -73,7 +73,7 @@ final class AcceptAllImportedResultsTest extends TestCase
         $othersFailed = $this->staged('someone-else', 'S-OTHER-FAILED', 'Failed', RECEIVED_AT_TESTING_LAB);
 
         LegacyAppHarness::withSession(['userId' => 'importer', 'userName' => 'Importer']);
-        $request = LegacyAppHarness::withPost([], '/import-result/updateAllSampleStatus.php');
+        $request = LegacyAppHarness::withPost([], '/import-result/update-all-sample-status.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = json_decode((string) $handler->handle($request)->getBody(), true);
 

@@ -1,6 +1,6 @@
 <?php
 
-// imported in importedStatistics.php
+// imported in imported-statistics.php
 
 use App\Registries\ContainerRegistry;
 use App\Services\Covid19Service;

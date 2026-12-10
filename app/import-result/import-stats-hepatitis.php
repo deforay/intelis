@@ -1,6 +1,6 @@
 <?php
 
-// imported in importedStatistics.php
+// imported in imported-statistics.php
 
 $tsQuery = "SELECT COUNT(temp_sample_id) AS totalCount, SUM(CASE WHEN tsr.result = 'Target Not Detected' OR tsr.result = 'target not detected' THEN 1 ELSE 0 END) AS TargetNotDetected, SUM(CASE WHEN tsr.result > 1000 AND (tsr.result !='Target Not Detected' OR tsr.result != 'target not detected') THEN 1 ELSE 0 END) AS HighViralLoad, SUM(CASE WHEN tsr.result < 1000 AND (tsr.result !='Target Not Detected' OR tsr.result != 'target not detected') THEN 1 ELSE 0 END) AS LowViralLoad,SUM(CASE WHEN tsr.result = 'Invalid' OR tsr.result = 'invalid' THEN 1 ELSE 0 END) AS invalid FROM temp_sample_import as tsr $joinTypeWithTestTable form_hepatitis as vl ON vl.hepatitis_id=tsr.matched_sample_id AND tsr.module = 'hepatitis' WHERE  imported_by ='$importedBy' AND tsr.module = 'hepatitis' ";
 $tsResult = $db->rawQuery($tsQuery);

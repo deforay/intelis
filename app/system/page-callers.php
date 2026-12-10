@@ -625,14 +625,7 @@ return [
     '/batch/generate-compact-batch-pdf.php' => [
         '/batch/get-batches.php',
     ],
-    '/batch/get-batches.php' => [
-        '/batch/batches.php',
-    ],
-    '/batch/get-samples-batch.php' => [
-        '/batch/add-batch.php',
-        '/batch/edit-batch.php',
-    ],
-    '/batch/getBatchCodeHelper.php' => [
+    '/batch/get-batch-code-helper.php' => [
         '/cd4/management/cd4-export-data.php',
         '/cd4/requests/cd4-requests.php',
         '/cd4/results/cd4-print-results.php',
@@ -651,6 +644,13 @@ return [
         '/vl/program-management/vl-export-data.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/vl-print-results.php',
+    ],
+    '/batch/get-batches.php' => [
+        '/batch/batches.php',
+    ],
+    '/batch/get-samples-batch.php' => [
+        '/batch/add-batch.php',
+        '/batch/edit-batch.php',
     ],
     '/batch/partials/tb-pooling.php' => [
         '/batch/add-batch-position.php',
@@ -1597,12 +1597,12 @@ return [
         '/covid-19/results/pdf/result-pdf-ssudan.php',
     ],
     '/dashboard/get-collection-samples.php' => [
-        '/dashboard/getSampleCount.php',
+        '/dashboard/get-sample-count.php',
     ],
-    '/dashboard/getSampleCount.php' => [
+    '/dashboard/get-sample-count.php' => [
         '/dashboard/index.php',
     ],
-    '/dashboard/getSampleResult.php' => [
+    '/dashboard/get-sample-result.php' => [
         '/dashboard/index.php',
     ],
     '/dashboard/index.php' => [
@@ -1620,8 +1620,8 @@ return [
         '/hepatitis/results/hepatitis-manual-results.php',
         '/import-result/import-file.php',
         '/includes/_page-notices.php',
+        '/login/login-process.php',
         '/login/login.php',
-        '/login/loginProcess.php',
         '/roles/_role-details.php',
         '/tb/results/tb-manual-results.php',
         '/users/change-password.php',
@@ -2305,7 +2305,7 @@ return [
         '/hepatitis/results/hepatitis-update-result.php',
         '/import-result/import-file.php',
         '/import-result/imported-results.php',
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
         '/instruments/add-instrument.php',
         '/instruments/edit-instrument.php',
         '/instruments/instruments.php',
@@ -2971,7 +2971,7 @@ return [
         '/hepatitis/results/hepatitis-update-result.php',
         '/import-result/import-file.php',
         '/import-result/imported-results.php',
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
         '/instruments/add-instrument.php',
         '/instruments/edit-instrument.php',
         '/instruments/instruments.php',
@@ -3340,10 +3340,10 @@ return [
     '/hepatitis/results/view.php' => [
         '/hepatitis/results/pdf/result-pdf-rwanda.php',
     ],
-    '/import-result/getConfigMachineName.php' => [
+    '/import-result/get-config-machine-name.php' => [
         '/import-result/import-file.php',
     ],
-    '/import-result/getImportedResults.php' => [
+    '/import-result/get-imported-results.php' => [
         '/import-result/imported-results.php',
     ],
     '/import-result/import-file-helper.php' => [
@@ -3354,18 +3354,18 @@ return [
         '/roles/_role-details.php',
     ],
     '/import-result/import-stats-covid-19.php' => [
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
     ],
     '/import-result/import-stats-eid.php' => [
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
     ],
     '/import-result/import-stats-hepatitis.php' => [
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
     ],
     '/import-result/import-stats-vl.php' => [
-        '/import-result/importedStatistics.php',
+        '/import-result/imported-statistics.php',
     ],
-    '/import-result/importedStatistics.php' => [
+    '/import-result/imported-statistics.php' => [
         '/import-result/imported-results.php',
         '/import-result/process-covid-19.php',
         '/import-result/process-eid.php',
@@ -3373,24 +3373,24 @@ return [
         '/import-result/process-vl.php',
     ],
     '/import-result/process-covid-19.php' => [
-        '/import-result/processImportedResults.php',
+        '/import-result/process-imported-results.php',
     ],
     '/import-result/process-eid.php' => [
-        '/import-result/processImportedResults.php',
+        '/import-result/process-imported-results.php',
     ],
     '/import-result/process-hepatitis.php' => [
-        '/import-result/processImportedResults.php',
+        '/import-result/process-imported-results.php',
+    ],
+    '/import-result/process-imported-results.php' => [
+        '/import-result/imported-results.php',
     ],
     '/import-result/process-vl.php' => [
-        '/import-result/processImportedResults.php',
+        '/import-result/process-imported-results.php',
     ],
-    '/import-result/processImportedResults.php' => [
+    '/import-result/update-all-sample-status.php' => [
         '/import-result/imported-results.php',
     ],
-    '/import-result/updateAllSampleStatus.php' => [
-        '/import-result/imported-results.php',
-    ],
-    '/import-result/updateImportedSample.php' => [
+    '/import-result/update-imported-sample.php' => [
         '/import-result/imported-results.php',
     ],
     '/includes/_page-notices.php' => [
@@ -3791,12 +3791,12 @@ return [
     '/login/check-login-attempts.php' => [
         '/login/login.php',
     ],
+    '/login/login-process.php' => [
+        '/login/login.php',
+    ],
     '/login/login.php' => [
         '/assets/js/main.js.php',
-        '/login/loginProcess.php',
-    ],
-    '/login/loginProcess.php' => [
-        '/login/login.php',
+        '/login/login-process.php',
     ],
     '/login/logout.php' => [
         '/error/error.php',
@@ -4094,19 +4094,19 @@ return [
     '/setup/check-sts-url.php' => [
         '/setup/index.php',
     ],
-    '/setup/getTestingLabOptions.php' => [
+    '/setup/get-testing-lab-options.php' => [
         '/setup/index.php',
     ],
-    '/setup/registerProcess.php' => [
+    '/setup/register-process.php' => [
         '/setup/index.php',
     ],
-    '/support/addSupportHelper.php' => [
+    '/support/add-support-helper.php' => [
         '/support/index.php',
     ],
     '/support/index.php' => [
         '/footer.php',
     ],
-    '/support/saveScreenshot.php' => [
+    '/support/save-screenshot.php' => [
         '/assets/js/main.js.php',
     ],
     '/system-admin/admin-footer.php' => [
@@ -4565,7 +4565,7 @@ return [
     ],
     '/users/edit-profile.php' => [
         '/header.php',
-        '/login/loginProcess.php',
+        '/login/login-process.php',
         '/users/edit-profile-helper.php',
     ],
     '/users/edit-user-helper.php' => [

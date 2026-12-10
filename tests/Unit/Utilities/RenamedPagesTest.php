@@ -151,7 +151,8 @@ final class RenamedPagesTest extends TestCase
         $olds = array_map(static fn(string $old): string => ltrim($old, '/'), array_keys(RenamedPages::all()));
         // Written plainly or as a regular expression: demo/editThing\.php
         $names = implode('|', array_map(static fn($o) => preg_quote(substr($o, 0, -4), '/') . '\\\\?\\.php', $olds));
-        $pattern = "(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_]|$)";
+        // Not the end of a longer path: setup/x.php is not /system-admin/setup/x.php
+        $pattern = "(^|[^A-Za-z0-9_./-]|(^|[^A-Za-z0-9_-])/|app/)($names)([^A-Za-z0-9_]|$)";
         $excluded = [
             'sys/migrations',
             'app/locales',

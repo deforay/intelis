@@ -633,7 +633,7 @@ $remoteURL = $general->getRemoteURL();
             html2canvas(document.querySelector("#lis-body")).then(canvas => {
                 dataURL = canvas.toDataURL();
                 $.blockUI();
-                $.post("/support/saveScreenshot.php", {
+                $.post("/support/save-screenshot.php", {
                         image: dataURL,
                         supportId: supportId
                     },
@@ -645,7 +645,7 @@ $remoteURL = $general->getRemoteURL();
         } else {
             closeModal();
             $.blockUI();
-            $.post("/support/saveScreenshot.php", {
+            $.post("/support/save-screenshot.php", {
                     supportId: supportId
                 },
                 function(data) {

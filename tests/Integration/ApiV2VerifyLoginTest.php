@@ -289,7 +289,7 @@ final class ApiV2VerifyLoginTest extends TestCase
     {
         $this->start();
         // The count stores its result against the caller's address
-        $webLogin = (new ServerRequestFactory())->createServerRequest('POST', '/login/loginProcess.php');
+        $webLogin = (new ServerRequestFactory())->createServerRequest('POST', '/login/login-process.php');
         AppRegistry::set('request', $webLogin);
         self::addHistory('tester', 'failed', 3);
         self::assertSame(3, (int) ContainerRegistry::get(UsersService::class)->continuousFailedLogins('tester'));

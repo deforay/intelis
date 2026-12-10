@@ -1,6 +1,6 @@
 <?php
 
-// this file is included in /import-result/processImportedResults.php
+// this file is included in /import-result/process-imported-results.php
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\ON_HOLD;
@@ -339,7 +339,7 @@ try {
         $importedBy = $_SESSION['userId'] ?? 'AUTO';
         $testResultsService->resultImportStats($numberOfResults, $fileName, $importedBy);
     }
-    echo "importedStatistics.php";
+    echo "imported-statistics.php";
 } catch (Exception $exc) {
     error_log($exc->getMessage());
     throw $exc;

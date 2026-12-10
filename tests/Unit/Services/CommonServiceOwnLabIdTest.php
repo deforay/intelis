@@ -22,7 +22,7 @@ use ReflectionClass;
  * the requests they edited -- and, once stored, its keep-the-saved-lab branch made the
  * value permanent, so the Testing Lab could never be corrected through the form again.
  *
- * loginProcess.php already draws the correct line (fallback for LIS/standalone only,
+ * login-process.php already draws the correct line (fallback for LIS/standalone only,
  * null for an unmapped cloud-LIS user). These tests hold the two in agreement. An
  * unmapped cloud-LIS operator is an all-labs user: null here means "do not scope",
  * which is what labScopeWhere() and resolveRequestLabId() both expect.

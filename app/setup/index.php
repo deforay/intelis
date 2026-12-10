@@ -299,7 +299,7 @@ $testName = TestsService::getTestTypes();
               </div>
             </div>
 
-            <form id="registerForm" name="registerForm" method="post" action="/setup/registerProcess.php"
+            <form id="registerForm" name="registerForm" method="post" action="/setup/register-process.php"
               onsubmit="validateNow();return false;">
               <div class="panel panel-primary setup-content" id="step-1">
                 <div class="panel-heading">
@@ -570,7 +570,7 @@ $testName = TestsService::getTestTypes();
             remoteURL: $('#remoteURL').val()
           },
             function (data) {
-              $.post("/setup/getTestingLabOptions.php",
+              $.post("/setup/get-testing-lab-options.php",
                 function (data) {
                   if (data != 0) {
                     $("#testingLab").html(data);

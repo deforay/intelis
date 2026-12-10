@@ -279,7 +279,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 						<?= htmlspecialchars($initialAlert ?: '', ENT_QUOTES, 'UTF-8'); ?>
 					</div>
 					<form id="loginForm" name="loginForm" class="form-horizontal" method="post"
-						action="/login/loginProcess.php" onsubmit="validateNow();return false;">
+						action="/login/login-process.php" onsubmit="validateNow();return false;">
 						<input type="hidden" name="csrf_token" value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
 						<div style="margin-bottom: 5px" class="input-group hpot">
 							<span class="input-group-addon"><em class="fa-solid fa-x"></em></span>

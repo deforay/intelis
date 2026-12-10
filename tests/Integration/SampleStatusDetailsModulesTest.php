@@ -249,7 +249,7 @@ final class SampleStatusDetailsModulesTest extends TestCase
         self::assertSame('2', $slice[1]);
         $link = json_decode('"' . $slice[2] . '"');
         self::assertStringStartsWith('/reports/sample-status-details.php?testType=eid&status=6&', $link);
-        self::assertStringNotContainsString('vlTestResultStatus', $body);
+        self::assertStringNotContainsString('vl-test-result-status', $body);
     }
 
     #[RunInSeparateProcess]

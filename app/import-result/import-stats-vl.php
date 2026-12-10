@@ -1,6 +1,6 @@
 <?php
 
-// imported in importedStatistics.php
+// imported in imported-statistics.php
 
 $tsQuery = "SELECT COUNT(temp_sample_id) AS totalCount,
                     SUM(CASE WHEN vl.result_status like '7' AND vl.vl_result_category like 'not suppressed' THEN 1 ELSE 0 END) AS HighViralLoad,

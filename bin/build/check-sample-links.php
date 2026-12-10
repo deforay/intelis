@@ -46,7 +46,7 @@ const KNOWN_FILES = [
     'app/covid-19/results/covid-19-edit-confirmation-manifest.php',
     'app/covid-19/results/edit-covid-19-qc-data.php',
     'app/covid-19/results/generate-confirmation-manifest.php',
-    'app/dashboard/vlTestResultStatus.php',
+    'app/dashboard/vl-test-result-status.php',
     'app/eid/requests/eid-requests.php',
     'app/facilities/edit-facility.php',
     'app/facilities/map-test-type-helper.php',

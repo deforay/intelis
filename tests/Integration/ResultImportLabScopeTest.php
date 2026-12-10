@@ -131,10 +131,10 @@ final class ResultImportLabScopeTest extends TestCase
         $request = LegacyAppHarness::withPost($post + [
             'module' => 'vl', 'value' => '', 'status' => '', 'rejectReasonId' => '', 'comments' => '',
             'testBy' => 'tester', 'reviewedBy' => 'reviewer', 'appBy' => 'approver',
-        ], '/import-result/processImportedResults.php');
+        ], '/import-result/process-imported-results.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = trim((string) $handler->handle($request)->getBody());
-        self::assertSame('importedStatistics.php', $reply, 'the page answered');
+        self::assertSame('imported-statistics.php', $reply, 'the page answered');
     }
 
     /** @return array<string, mixed> */
@@ -234,7 +234,7 @@ final class ResultImportLabScopeTest extends TestCase
         ]);
         $request = LegacyAppHarness::withPost(
             ['module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '-1', 'sSearch' => ''],
-            '/import-result/getImportedResults.php'
+            '/import-result/get-imported-results.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = json_decode((string) $handler->handle($request)->getBody(), true);

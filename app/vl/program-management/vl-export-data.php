@@ -550,7 +550,7 @@ if ($formId == COUNTRY\CAMEROON) {
 			source: function(request, response) {
 				// Fetch data
 				$.ajax({
-					url: "/batch/getBatchCodeHelper.php",
+					url: "/batch/get-batch-code-helper.php",
 					type: 'post',
 					dataType: "json",
 					data: {

@@ -29,7 +29,8 @@
  * that name is renamed to the same new name in this run.
  *
  * Pages that other systems call by URL keep their names: an LIS or STS on an
- * older version, the mobile app and the interfacing tool would break.
+ * older version, the mobile app, the Recency app and the interfacing tool
+ * would break.
  *
  * Afterwards: regenerate sql/init.sql (bin/dev/regenerate-init-sql.php), run
  * the tests, and check the diff.
@@ -43,7 +44,7 @@ bin_help_if_requested(__FILE__);
 const ROOT = __DIR__ . '/../..';
 
 /** Called by other systems, which upgrade on their own schedule. */
-const REFUSED_PREFIXES = ['api/', 'remote/', 'scheduled-jobs/', 'tasks/', 'system/'];
+const REFUSED_PREFIXES = ['api/', 'remote/', 'scheduled-jobs/', 'tasks/', 'system/', 'recency/'];
 
 /** These record what was, or are rebuilt from the code. */
 const UNTOUCHED_PREFIXES = [
@@ -60,6 +61,9 @@ const UNTOUCHED_PREFIXES = [
     'app/system/renamed-pages.php',
     'bin/dev/rename-pages.php',
 ];
+
+/** Where a path from app/ may begin: not inside a name, nor after another folder than app/ */
+const FOLDER_START = '(?<![A-Za-z0-9_.-])(?:(?<=app/)|(?<![A-Za-z0-9_-]/))';
 
 const TEXT_EXTENSIONS = ['php', 'js', 'html', 'htm', 'css', 'md', 'json', 'xml', 'yml', 'yaml', 'sh', 'txt', 'cjs', 'mjs'];
 
@@ -249,15 +253,16 @@ foreach ($tracked as $file) {
     $before = $content;
     $dir = dirname($file);
     foreach ($pairs as $old => $new) {
-        // A path that names the folder: /roles/addRole.php, app/roles/addRole.php, ../roles/addRole.php
+        // A path that names the folder: /roles/addRole.php, app/roles/addRole.php, ../roles/addRole.php,
+        // but not the end of a longer one: setup/x.php is not /system-admin/setup/x.php
         $content = (string) preg_replace(
-            '#(?<![A-Za-z0-9_.-])' . preg_quote($old, '#') . '(?![A-Za-z0-9_])#',
+            '#' . FOLDER_START . preg_quote($old, '#') . '(?![A-Za-z0-9_])#',
             $new,
             $content
         );
         // The same written as a regular expression: roles/addRole\.php
         $content = (string) preg_replace(
-            '#(?<![A-Za-z0-9_.-])' . preg_quote(escapeDot($old), '#') . '(?![A-Za-z0-9_])#',
+            '#' . FOLDER_START . preg_quote(escapeDot($old), '#') . '(?![A-Za-z0-9_])#',
             escapeDot($new),
             $content
         );
