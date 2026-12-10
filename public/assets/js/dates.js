@@ -1,14 +1,13 @@
 /**
  * Date and date-time pickers, and the sample date-order checks.
  *
- * dates.js.php sets window.intelisDateSettings from the session before this
- * file loads: the date formats, the calendar's year range, the form and the
- * translated messages. Functions here stay global, because pages call them
+ * The date formats, the calendar's year range and the translated messages
+ * come from window.intelisSettings, which settings.js.php prints before this
+ * file loads. Functions here stay global, because pages call them
  * (initDatePicker, checkSampleTestingDate and others).
  */
 
-// Set by dates.js.php.
-var dateSettings = window.intelisDateSettings;
+var dateSettings = window.intelisSettings.dates;
 
 // Extend dayjs with the customParseFormat plugin if available
 if (dayjs.extend && typeof dayjs_plugin_customParseFormat !== 'undefined') {
@@ -125,7 +124,7 @@ $(document).ready(function () {
             $('#sampleReceivedDate').datetimepicker('option', 'minDate', selectedDate);
             $('#sampleDispatchedDate').datetimepicker('option', 'minDate', selectedDate);
             $('#sampleDispatchedDate').datetimepicker('option', 'maxDate', "+7d");
-            if (dateSettings.formId != 2) {
+            if (window.intelisSettings.formId != 2) {
                 checkSampleDispatchDate();
             }
         });

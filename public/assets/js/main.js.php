@@ -1,3 +1,4 @@
+<?php require_once WEB_ROOT . '/assets/js/settings.js.php'; ?>
 <script type="text/javascript"
     src="<?= _asset('/assets/js/toastify.js') ?>"></script>
 <script type="text/javascript">
@@ -29,11 +30,11 @@
 <script type="text/javascript">
     // Date fields take numbers only (06112026 1430); see date-entry.js.
     IntelisDateEntry.configure({
-        displayFormat: "<?= _jsStringEscape($_SESSION['dayjsDateFieldFormat'] ?? 'DD-MMM-YYYY'); ?>",
-        dateMask: "<?= _jsStringEscape($_SESSION['jsDateFormatMask'] ?? '99-aaa-9999'); ?>",
+        displayFormat: intelisSettings.dates.dayjsFormat,
+        dateMask: intelisSettings.dates.mask,
         messages: {
-            invalid: "<?= _jsTranslate('Enter the date as day, month and year, for example 06112026'); ?>",
-            needTime: "<?= _jsTranslate('Enter the time too, for example 06112026 1430'); ?>"
+            invalid: intelisSettings.dates.messages.invalid,
+            needTime: intelisSettings.dates.messages.needTime
         }
     });
     // Hour and minute as dropdowns on one line, not sliders.
@@ -59,22 +60,18 @@
 <?php
 
 use App\Services\CommonService;
-use App\Services\SystemService;
 use App\Registries\ContainerRegistry;
 
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-/** @var SystemService $systemService */
-$systemService = ContainerRegistry::get(SystemService::class);
-
 $remoteURL = $general->getRemoteURL();
 ?>
 
 <script type="text/javascript">
-    let stsURL = '<?= _jsStringEscape($remoteURL); ?>';
-    window.csrf_token = '<?= _jsStringEscape($_SESSION['csrf_token']); ?>';
+    let stsURL = intelisSettings.stsURL;
+    window.csrf_token = intelisSettings.csrfToken;
 
     // A select2 escapeMarkup that shows an option's text as text.
     // select2 writes option text into the page as HTML through escapeMarkup.
@@ -459,8 +456,8 @@ $remoteURL = $general->getRemoteURL();
     }
 
     let remoteSync = false;
-    let globalDayjsDateFormat = '<?= _jsStringEscape($systemService->getDateFormat('dayjs')); ?>';
-    let systemTimezone = '<?= _jsStringEscape($_SESSION['APP_TIMEZONE'] ?? 'UTC'); ?>';
+    let globalDayjsDateFormat = intelisSettings.dates.systemFormat;
+    let systemTimezone = intelisSettings.timezone;
 
     <?php if (!empty($remoteURL) && $general->isLISInstance()) { ?>
         remoteSync = true;
@@ -1820,3 +1817,5 @@ $remoteURL = $general->getRemoteURL();
         }, HEARTBEAT_INTERVAL);
     })();
 </script>
+<?php // Date pickers and the sample date-order checks. They read intelisSettings, printed above. ?>
+<script type="text/javascript" src="<?= _asset('/assets/js/dates.js') ?>"></script>

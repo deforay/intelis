@@ -213,12 +213,7 @@ return [
         '/assets/js/main.js.php',
     ],
     '/assets/js/dates.js' => [
-        '/assets/js/dates.js.php',
-    ],
-    '/assets/js/dates.js.php' => [
-        '/footer.php',
-        '/setup/index.php',
-        '/system-admin/admin-footer.php',
+        '/assets/js/main.js.php',
     ],
     '/assets/js/dayjs.customParseFormat.js' => [
         '/assets/js/main.js.php',
@@ -535,6 +530,9 @@ return [
         '/assets/js/main.js.php',
         '/setup/index.php',
         '/system-admin/edit-config/index.php',
+    ],
+    '/assets/js/settings.js.php' => [
+        '/assets/js/main.js.php',
     ],
     '/assets/js/smart-date-format.js.php' => [
         '/import-result/import-file.php',

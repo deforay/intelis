@@ -9,7 +9,7 @@
  * BrowserScriptsTest.php runs this file as part of the PHPUnit suite.
  *
  * The script runs as a page runs it, with the dayjs copy the pages load and
- * the settings dates.js.php prints. jQuery is a stand-in that holds field
+ * the settings that settings.js.php prints. jQuery is a stand-in that holds field
  * values by id: the checks only read and write those.
  */
 
@@ -50,13 +50,16 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY' } = {}) {
         };
     };
     const window = {
-        intelisDateSettings: {
-            dayjsFormat,
-            pickerFormat: 'dd-M-yy',
-            mask: '99-aaa-9999',
-            yearRange: '1926:2026',
+        // What settings.js.php prints, cut to what dates.js reads.
+        intelisSettings: {
             formId: '1',
-            messages: MESSAGES,
+            dates: {
+                dayjsFormat,
+                pickerFormat: 'dd-M-yy',
+                mask: '99-aaa-9999',
+                yearRange: '1926:2026',
+                messages: MESSAGES,
+            },
         },
     };
     const context = vm.createContext({
