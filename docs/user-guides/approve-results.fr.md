@@ -67,6 +67,18 @@ NOURRISSON (EID) → Gestion des résultats des tests**.
             sous **Non approuvé/rejeté** et n'est pas diffusée. Corriger
             l'enregistrement ou le résultat, puis revenir à l'étape 1.
 
+        ??? info "Si le tirage affiche une décimale"
+
+            La liste affiche les copies/mL et les UI/mL en nombres entiers. Une
+            valeur de 28,6 sur le tirage s'affiche 29. Les deux valeurs
+            correspondent. InteLIS conserve la valeur de l'automate. La
+            catégorie de suppression est calculée à partir de cette valeur, et
+            l'écran de saisie du résultat l'affiche.
+
+            Une valeur inférieure à 10 avec une décimale, par exemple 6,51,
+            s'affiche telle que l'automate l'a envoyée. Il s'agit en général
+            d'une valeur log. La vérifier sur le log du tirage.
+
         ??? warning "Tests personnalisés : contrôler d'abord les fiches de test"
 
             Pour les Tests personnalisés, aller à **AUTRES EXAMENS DE LABORATOIRE
