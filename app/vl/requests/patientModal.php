@@ -1,6 +1,7 @@
 <?php
 
 use App\Registries\AppRegistry;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
@@ -182,7 +183,7 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
 											<?php echo DateUtility::humanReadableDateFormat($patient['sample_tested_datetime']); ?>
 										</td>
 										<td>
-											<?= _escapeRequestValue($patient['result']); ?>
+											<?= _escapeRequestValue(VlResultDisplayUtility::copies($patient['result'])); ?>
 										</td>
 									</tr>
 									<?php

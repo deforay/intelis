@@ -6,6 +6,7 @@ use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\EXPIRED;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
@@ -155,7 +156,7 @@ foreach ($rResult as $aRow) {
      $row[] = trim("$patientFname $patientMname $patientLname");
      $row[] = $aRow['facility_name'];
      $row[] = $aRow['sample_name'];
-     $row[] = $aRow['result'];
+     $row[] = VlResultDisplayUtility::copies($aRow['result']);
      $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '', true);
      //$row[] = $status;
 

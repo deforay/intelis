@@ -2,6 +2,7 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -201,7 +202,7 @@ try {
         $row[] = $aRow['sample_collection_date'];
         $row[] = $aRow['sample_tested_datetime'];
         $row[] = $aRow['labName'];
-        $row[] = $aRow['result'];
+        $row[] = VlResultDisplayUtility::copies($aRow['result']);
         $row[] = $aRow['i_partner_name'];
         $row[] = '<select class="form-control" name="status" id=' . $aRow['vl_sample_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
                             <option value=""> ' . _translate("-- Select --") . ' </option>

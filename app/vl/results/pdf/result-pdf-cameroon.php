@@ -4,6 +4,7 @@
 use const SAMPLE_STATUS\REJECTED;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
 use App\Services\ResultPdfService;
 use App\Helpers\PdfWatermarkHelper;
@@ -412,9 +413,7 @@ if (!empty($result)) {
                $logValue = '';
           }
      }
-     $resultValue = $result['result'] ?? '';
-     $decodedResult = is_numeric($resultValue) ? $resultValue : html_entity_decode((string) $resultValue, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-     $displayResult = is_numeric($decodedResult) ? round((float) $decodedResult, 2) : $decodedResult;
+     $displayResult = html_entity_decode(VlResultDisplayUtility::copies($result['result'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
      $vlFinalResult = '&nbsp;&nbsp;' . _translate("Viral Load Result") . ' (copies/mL)&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' .
           htmlspecialchars((string) $displayResult, ENT_QUOTES | ENT_HTML5, 'UTF-8');

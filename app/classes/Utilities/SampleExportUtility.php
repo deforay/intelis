@@ -136,6 +136,22 @@ final class SampleExportUtility
         );
     }
 
+    /**
+     * A viral load result in copies/mL, as a whole number. Text results and
+     * bounds ("< 40") are written as typed.
+     */
+    public static function copies(string $heading, string $field, array $rules = []): array
+    {
+        return self::column(
+            $heading,
+            static fn(array $r): string => html_entity_decode(
+                VlResultDisplayUtility::copies($r[$field] ?? null),
+                ENT_QUOTES
+            ),
+            $rules
+        );
+    }
+
     public static function date(string $heading, string $field, bool $withTime = false, array $rules = []): array
     {
         return self::column(

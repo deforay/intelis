@@ -6,6 +6,7 @@ use const SAMPLE_STATUS\ON_HOLD;
 use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\TEST_FAILED;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -212,7 +213,7 @@ try {
         $row[] = $aRow['facility_state'];
         $row[] = $aRow['facility_district'];
         $row[] = $aRow['sample_name'];
-        $row[] = $aRow['result'];
+        $row[] = VlResultDisplayUtility::copies($aRow['result']);
         $row[] = $aRow['last_modified_datetime'];
         $row[] = $aRow['status_name'];
         if ($editRequest) {

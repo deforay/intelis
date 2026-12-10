@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\MiscUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -85,7 +86,7 @@ if (isset($_SESSION['highViralResult']) && trim((string) $_SESSION['highViralRes
           $row[] = $sampleCollectionDate;
           $row[] = $sampleTestDate;
           $row[] = $aRow['labName'];
-          $row[] = $aRow['result'];
+          $row[] = VlResultDisplayUtility::copies($aRow['result']);
           $row[] = $aRow['i_partner_name'];
           $vlSampleId[] = $aRow['vl_sample_id'];
 

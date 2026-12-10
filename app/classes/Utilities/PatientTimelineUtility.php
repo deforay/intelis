@@ -229,6 +229,7 @@ final class PatientTimelineUtility
             case 'vl':
                 $raw = $row['result_value_absolute_decimal'] ?? $row['result_value_absolute'] ?? null;
                 $value = is_numeric($raw) ? (float) $raw : null;
+                $display = VlResultDisplayUtility::copies($result);
                 $category = strtolower(trim((string) $row['vl_result_category']));
                 $outcome = match (true) {
                     $category === 'suppressed' => 'good',

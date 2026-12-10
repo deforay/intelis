@@ -3,6 +3,7 @@
 // app/vl/requests/getManifestInGridHelper.php
 
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ListingFilterClauseBuilder;
@@ -55,7 +56,7 @@ $manifestGrid = [
         $row[] = $aRow['facility_state'];
         $row[] = $aRow['facility_district'];
         $row[] = $aRow['sample_name'];
-        $row[] = $aRow['result'];
+        $row[] = VlResultDisplayUtility::copies($aRow['result']);
         $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '', true);
         $row[] = $aRow['status_name'];
         return $row;
