@@ -1,5 +1,5 @@
 <?php
-// system-admin/edit-config/systemConfigHelper.php
+// system-admin/edit-config/system-config-helper.php
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;

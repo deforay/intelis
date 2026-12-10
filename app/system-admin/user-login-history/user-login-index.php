@@ -135,7 +135,7 @@ $sResult = $db->rawQuery($sQuery);
       ],
       "bProcessing": true,
       "bServerSide": true,
-      "sAjaxSource": "getUserLoginHistoryDetails.php",
+      "sAjaxSource": "get-user-login-history-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
           "name": "userDate",

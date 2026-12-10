@@ -108,7 +108,7 @@ $skin = "skin-blue";
 							<ul class="dropdown-menu">
 								<!-- Menu Footer-->
 								<li class="user-footer">
-									<a href="/system-admin/edit-config/resetPassword.php" class=""><?php echo _translate("Change Password"); ?></a>
+									<a href="/system-admin/edit-config/reset-password.php" class=""><?php echo _translate("Change Password"); ?></a>
 								</li>
 								<li class="user-footer">
 									<a href="/system-admin/login/logout.php" class=""><?php echo _translate("Sign out"); ?></a>
@@ -141,7 +141,7 @@ $skin = "skin-blue";
 						</ul>
 						<ul class="treeview-menu">
 							<li class="allMenu instanceOverviewMenu">
-								<a href="/system-admin/instance-overview/instanceIndex.php"><em class="fa-regular fa-circle"></em> <?php echo _translate("Instance Overview"); ?></a>
+								<a href="/system-admin/instance-overview/instance-index.php"><em class="fa-regular fa-circle"></em> <?php echo _translate("Instance Overview"); ?></a>
 							</li>
 						</ul>
 						<ul class="treeview-menu">
@@ -151,7 +151,7 @@ $skin = "skin-blue";
 						</ul>
 						<ul class="treeview-menu">
 							<li class="allMenu userLoginMenu">
-								<a href="/system-admin/user-login-history/userLoginIndex.php"><em class="fa-regular fa-circle"></em> <?php echo _translate("User Login History"); ?></a>
+								<a href="/system-admin/user-login-history/user-login-index.php"><em class="fa-regular fa-circle"></em> <?php echo _translate("User Login History"); ?></a>
 							</li>
 						</ul>
 						<ul class="treeview-menu">

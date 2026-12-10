@@ -293,7 +293,7 @@ return [
         '/system-admin/admin-footer.php',
     ],
     '/assets/js/jquery-ui.js' => [
-        '/system-admin/instance-overview/instanceIndex.php',
+        '/system-admin/instance-overview/instance-index.php',
     ],
     '/assets/js/jquery-ui.min.js' => [
         '/header.php',
@@ -304,7 +304,7 @@ return [
         '/vl/requests/facilities-modal.php',
     ],
     '/assets/js/jquery.ajax.min.js' => [
-        '/system-admin/instance-overview/instanceIndex.php',
+        '/system-admin/instance-overview/instance-index.php',
     ],
     '/assets/js/jquery.blockUI.js' => [
         '/assets/js/main.js.php',
@@ -476,7 +476,7 @@ return [
         '/reports/sample-referral-network.php',
         '/system-admin/admin-footer.php',
         '/system-admin/reset-password/reset-password.php',
-        '/system-admin/user-login-history/userLoginIndex.php',
+        '/system-admin/user-login-history/user-login-index.php',
         '/tb/management/tb-cascade-report.php',
         '/tb/management/tb-clinic-report.php',
         '/tb/management/tb-export-data.php',
@@ -4112,51 +4112,51 @@ return [
     '/system-admin/admin-footer.php' => [
         '/system-admin/api-stats/api-stats.php',
         '/system-admin/edit-config/index.php',
-        '/system-admin/instance-overview/instanceIndex.php',
+        '/system-admin/instance-overview/instance-index.php',
         '/system-admin/reset-password/reset-password.php',
-        '/system-admin/user-login-history/userLoginIndex.php',
+        '/system-admin/user-login-history/user-login-index.php',
     ],
     '/system-admin/admin-header.php' => [
         '/system-admin/api-stats/api-stats.php',
         '/system-admin/edit-config/index.php',
-        '/system-admin/instance-overview/instanceIndex.php',
+        '/system-admin/instance-overview/instance-index.php',
         '/system-admin/reset-password/reset-password.php',
-        '/system-admin/user-login-history/userLoginIndex.php',
+        '/system-admin/user-login-history/user-login-index.php',
     ],
     '/system-admin/api-stats/api-stats.php' => [
         '/system-admin/admin-header.php',
     ],
-    '/system-admin/api-stats/getApiStatsDetails.php' => [
+    '/system-admin/api-stats/get-api-stats-details.php' => [
         '/system-admin/api-stats/api-stats.php',
     ],
     '/system-admin/edit-config/index.php' => [
         '/admin/monitoring/log-files.php',
         '/system-admin/admin-header.php',
         '/system-admin/api-stats/api-stats.php',
-        '/system-admin/edit-config/resetPassword.php',
-        '/system-admin/instance-overview/instanceIndex.php',
+        '/system-admin/edit-config/reset-password.php',
+        '/system-admin/instance-overview/instance-index.php',
         '/system-admin/reset-password/reset-password.php',
-        '/system-admin/user-login-history/userLoginIndex.php',
+        '/system-admin/user-login-history/user-login-index.php',
     ],
-    '/system-admin/edit-config/resetPassword.php' => [
+    '/system-admin/edit-config/reset-password-process.php' => [
+        '/system-admin/edit-config/reset-password.php',
+    ],
+    '/system-admin/edit-config/reset-password.php' => [
         '/system-admin/admin-header.php',
     ],
-    '/system-admin/edit-config/resetPasswordProcess.php' => [
-        '/system-admin/edit-config/resetPassword.php',
-    ],
-    '/system-admin/edit-config/systemConfigHelper.php' => [
+    '/system-admin/edit-config/system-config-helper.php' => [
         '/system-admin/edit-config/index.php',
     ],
     '/system-admin/index.php' => [
         '/system-admin/admin-footer.php',
     ],
-    '/system-admin/instance-overview/instanceAction.php' => [
-        '/system-admin/instance-overview/instanceIndex.php',
+    '/system-admin/instance-overview/instance-action.php' => [
+        '/system-admin/instance-overview/instance-index.php',
     ],
-    '/system-admin/instance-overview/instanceIndex.php' => [
+    '/system-admin/instance-overview/instance-index.php' => [
         '/system-admin/admin-header.php',
     ],
-    '/system-admin/login/adminLoginProcess.php' => [
+    '/system-admin/login/admin-login-process.php' => [
         '/system-admin/login/login.php',
     ],
     '/system-admin/login/logout.php' => [
@@ -4165,20 +4165,20 @@ return [
     '/system-admin/reset-password/get-user.php' => [
         '/system-admin/reset-password/reset-password.php',
     ],
+    '/system-admin/reset-password/reset-password-process.php' => [
+        '/system-admin/reset-password/get-user.php',
+    ],
     '/system-admin/reset-password/reset-password.php' => [
         '/system-admin/admin-header.php',
         '/system-admin/reset-password/get-user.php',
     ],
-    '/system-admin/reset-password/resetPasswordProcess.php' => [
-        '/system-admin/reset-password/get-user.php',
-    ],
-    '/system-admin/setup/registerProcess.php' => [
+    '/system-admin/setup/register-process.php' => [
         '/system-admin/setup/index.php',
     ],
-    '/system-admin/user-login-history/getUserLoginHistoryDetails.php' => [
-        '/system-admin/user-login-history/userLoginIndex.php',
+    '/system-admin/user-login-history/get-user-login-history-details.php' => [
+        '/system-admin/user-login-history/user-login-index.php',
     ],
-    '/system-admin/user-login-history/userLoginIndex.php' => [
+    '/system-admin/user-login-history/user-login-index.php' => [
         '/system-admin/admin-header.php',
     ],
     '/tasks/archive-audit-tables.php' => [

@@ -54,7 +54,7 @@ final class ApiStatsSearchTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             ['sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => 'eid'],
-            '/system-admin/api-stats/getApiStatsDetails.php'
+            '/system-admin/api-stats/get-api-stats-details.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
@@ -74,7 +74,7 @@ final class ApiStatsSearchTest extends TestCase
                 'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
                 'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
             ],
-            '/system-admin/api-stats/getApiStatsDetails.php'
+            '/system-admin/api-stats/get-api-stats-details.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $json = json_decode((string) $handler->handle($request)->getBody(), true);

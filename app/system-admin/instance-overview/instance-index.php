@@ -194,7 +194,7 @@ $data = $db->rawQuery($instanceValues);
             var inputData = $(this).closest("thead").find(".editInput").serialize();
             $.ajax({
                 type: 'POST',
-                url: 'instanceAction.php',
+                url: 'instance-action.php',
                 dataType: "json",
                 data: 'action=edit&id=' + ID + '&' + inputData,
                 success: function (response) {

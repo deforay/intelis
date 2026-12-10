@@ -27,7 +27,7 @@ $userInfo = $db->query($userQuery);
       <!-- /.box-header -->
       <div class="box-body">
         <!-- form start -->
-        <form class="form-horizontal" method='post' name='resetEditForm' id='resetEditForm' autocomplete="off" action="resetPasswordProcess.php">
+        <form class="form-horizontal" method='post' name='resetEditForm' id='resetEditForm' autocomplete="off" action="reset-password-process.php">
           <input type="hidden" name="userId" id="userId" value="<?php echo base64_encode((string) $userInfo[0]['system_admin_id']); ?>" />
           <div class="box-body">
             <div class="row">
