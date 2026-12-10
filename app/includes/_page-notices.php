@@ -126,7 +126,7 @@ if ($isAdmin && (int) $noticeGeneral->getNonAdminUsersCount() === 0) {
 		'level' => 'warning',
 		'title' => _translate('No users have been added yet'),
 		'text' => _translate('Add at least one non-admin user before you start using the system.'),
-		'link' => ['url' => '/users/addUser.php', 'label' => _translate('Add user')],
+		'link' => ['url' => '/users/add-user.php', 'label' => _translate('Add user')],
 		'dismissible' => true,
 	];
 }

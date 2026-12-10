@@ -37,6 +37,7 @@ use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Middlewares\CorsMiddleware;
+use App\Middlewares\RenamedPageMiddleware;
 use App\Middlewares\App\AclMiddleware;
 use App\Middlewares\App\CSRFMiddleware;
 use App\Middlewares\App\AppAuthMiddleware;
@@ -164,6 +165,10 @@ $middlewareStack = [
         "credentials" => false,
         "cache" => 86400,
     ]),
+
+    // 2b) A renamed page: send the request to its new path, before sign-in
+    // and access checks, so a bookmark to the old path still works.
+    new RenamedPageMiddleware(),
 
     // 3) Custom middleware to set current request in AppRegistry
     function (ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface {

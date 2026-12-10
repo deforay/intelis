@@ -100,7 +100,7 @@ $output = [
     "aaData" => []
 ];
 
-$canEdit = _isAllowed("/users/editUser.php");
+$canEdit = _isAllowed("/users/edit-user.php");
 foreach ($rResult as $aRow) {
     $user = _escapeRequestValue($aRow['user_name'])
         . '<span class="list-subtext">' . _escapeRequestValue($aRow['login_id']) . '</span>';
@@ -132,7 +132,7 @@ foreach ($rResult as $aRow) {
     }
     $row[] = AccessTypeUtility::statusLabel($aRow['status'] ?? null);
     if ($canEdit) {
-        $row[] = '<a href="editUser.php?id=' . base64_encode((string) $aRow['user_id']) . '"'
+        $row[] = '<a href="edit-user.php?id=' . base64_encode((string) $aRow['user_id']) . '"'
             . ' class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '">'
             . '<em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</a>';
     }

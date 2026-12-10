@@ -73,7 +73,7 @@ $output = [
     "aaData" => [],
 ];
 
-$canEdit = _isAllowed("/roles/editRole.php");
+$canEdit = _isAllowed("/roles/edit-role.php");
 foreach ($rResult as $aRow) {
     $row = [];
     $row[] = _escapeRequestValue($aRow['role_name'])
@@ -97,7 +97,7 @@ foreach ($rResult as $aRow) {
         if ((int) $aRow['role_id'] === 1) {
             $row[] = '<span class="text-muted">' . _translate("Full access, cannot be edited") . '</span>';
         } else {
-            $row[] = '<a href="editRole.php?id=' . base64_encode((string) $aRow['role_id']) . '"'
+            $row[] = '<a href="edit-role.php?id=' . base64_encode((string) $aRow['role_id']) . '"'
                 . ' class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Edit") . '">'
                 . '<em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</a>';
         }

@@ -30,8 +30,8 @@ final class RoleAndUserListTest extends TestCase
 {
     private const DATABASE = 'intelis_role_user_list_test';
 
-    private const ROLES = '/roles/getRoleDetails.php';
-    private const USERS = '/users/getUserDetails.php';
+    private const ROLES = '/roles/get-role-details.php';
+    private const USERS = '/users/get-user-details.php';
 
     private const LAB_ID = 21;
 

@@ -10,3 +10,15 @@ UPDATE `privileges` SET `display_name` = 'Add Geographical Division' WHERE `disp
 UPDATE `privileges` SET `display_name` = 'Edit Geographical Division' WHERE `display_name` = 'Edit Geographical Divisions';
 
 UPDATE `system_config` SET `value` = '5.9.11' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

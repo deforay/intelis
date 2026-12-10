@@ -214,7 +214,7 @@ final class LabUserFacilityMapTest extends TestCase
             'appAccessable' => $appAccess,
             'testingLabId' => '10',
             'selectedFacility' => MiscUtility::sqid([22]),
-        ], '/users/editUserHelper.php');
+        ], '/users/edit-user-helper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         try {
             ob_start();

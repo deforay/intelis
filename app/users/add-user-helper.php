@@ -24,7 +24,7 @@ $usersService = ContainerRegistry::get(UsersService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 // Only a user who can add users may reach this helper.
-_requirePrivilege('/users/addUser.php');
+_requirePrivilege('/users/add-user.php');
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -58,7 +58,7 @@ try {
         $_POST['loginId'] = strtolower(trim((string) $_POST['loginId']));
         if (!preg_match('/^[a-z0-9_-]+$/', $_POST['loginId'])) {
             $_SESSION['alertMsg'] = _translate("Login ID can only contain lowercase letters, numbers, hyphens (-), and underscores (_). Spaces are not allowed.");
-            header("Location:addUser.php");
+            header("Location:add-user.php");
             exit;
         }
 
@@ -153,7 +153,7 @@ try {
                 && strtoupper((string) ($role['role_code'] ?? '')) !== 'API';
             if (!$roleOk) {
                 $_SESSION['alertMsg'] = _translate("You are not allowed to assign this role.");
-                header("Location:addUser.php");
+                header("Location:add-user.php");
                 exit;
             }
             // Force the operator's own lab; ignore any posted lab.
@@ -178,7 +178,7 @@ try {
                 ]);
                 $_SESSION['alertMsg'] = _translate("The user could not be added due to a database error. Please contact your administrator.");
             }
-            header("Location:addUser.php");
+            header("Location:add-user.php");
             exit;
         }
 

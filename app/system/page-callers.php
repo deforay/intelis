@@ -288,8 +288,8 @@ return [
         '/facilities/mapTestType.php',
         '/global-config/editGlobalConfig.php',
         '/specimen-referral-manifest/get-samples-for-manifest.php',
-        '/users/addUser.php',
-        '/users/editUser.php',
+        '/users/add-user.php',
+        '/users/edit-user.php',
         '/vl/reference/add-vl-results.php',
         '/vl/reference/edit-vl-results.php',
     ],
@@ -2331,8 +2331,8 @@ return [
         '/reports/sample-ageing.php',
         '/reports/sample-referral-network.php',
         '/reports/sample-status-details.php',
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
         '/roles/roles.php',
         '/specimen-referral-manifest/_add-samples-from-manifest-body.php',
         '/specimen-referral-manifest/_referral-list-body.php',
@@ -2365,10 +2365,10 @@ return [
         '/tb/results/tb-print-results.php',
         '/tb/results/tb-result-status.php',
         '/tb/results/tb-update-result.php',
-        '/users/addUser.php',
+        '/users/add-user.php',
         '/users/change-password.php',
         '/users/edit-profile.php',
-        '/users/editUser.php',
+        '/users/edit-user.php',
         '/users/users.php',
         '/vl/program-management/sample-storage-reports.php',
         '/vl/program-management/sampleRejectionReport.php',
@@ -2997,8 +2997,8 @@ return [
         '/reports/sample-ageing.php',
         '/reports/sample-referral-network.php',
         '/reports/sample-status-details.php',
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
         '/roles/roles.php',
         '/specimen-referral-manifest/_add-samples-from-manifest-body.php',
         '/specimen-referral-manifest/_referral-list-body.php',
@@ -3031,10 +3031,10 @@ return [
         '/tb/results/tb-print-results.php',
         '/tb/results/tb-result-status.php',
         '/tb/results/tb-update-result.php',
-        '/users/addUser.php',
+        '/users/add-user.php',
         '/users/change-password.php',
         '/users/edit-profile.php',
-        '/users/editUser.php',
+        '/users/edit-user.php',
         '/users/users.php',
         '/vl/program-management/sample-storage-reports.php',
         '/vl/program-management/sampleRejectionReport.php',
@@ -3502,8 +3502,8 @@ return [
         '/instruments/edit-instrument.php',
         '/patients/add-patient.php',
         '/patients/edit-patient.php',
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
         '/specimen-referral-manifest/add-manifest.php',
         '/specimen-referral-manifest/edit-manifest.php',
         '/tb/reference/add-tb-results.php',
@@ -3522,10 +3522,10 @@ return [
         '/tb/results/forms/update-rwanda.php',
         '/tb/results/forms/update-sierraleone.php',
         '/tb/results/forms/update-southsudan.php',
-        '/users/addUser.php',
+        '/users/add-user.php',
         '/users/change-password.php',
         '/users/edit-profile.php',
-        '/users/editUser.php',
+        '/users/edit-user.php',
         '/vl/reference/add-vl-art-code-details.php',
         '/vl/reference/add-vl-results.php',
         '/vl/reference/add-vl-sample-rejection-reasons.php',
@@ -3543,15 +3543,15 @@ return [
         '/vl/results/forms/update-png-result.php',
     ],
     '/includes/generate-auth-token.php' => [
-        '/users/addUser.php',
-        '/users/editUser.php',
+        '/users/add-user.php',
+        '/users/edit-user.php',
     ],
     '/includes/generate-password.php' => [
         '/system-admin/reset-password/reset-password.php',
-        '/users/addUser.php',
+        '/users/add-user.php',
         '/users/change-password.php',
         '/users/edit-profile.php',
-        '/users/editUser.php',
+        '/users/edit-user.php',
     ],
     '/includes/get-data-list-for-generic.php' => [
         '/assets/js/main.js.php',
@@ -3717,7 +3717,7 @@ return [
         '/tb/results/forms/update-rwanda.php',
         '/tb/results/forms/update-sierraleone.php',
         '/tb/results/forms/update-southsudan.php',
-        '/users/editUser.php',
+        '/users/edit-user.php',
         '/vl/requests/forms/add-burkina-faso.php',
         '/vl/requests/forms/add-cameroon.php',
         '/vl/requests/forms/add-drc.php',
@@ -3977,34 +3977,34 @@ return [
         '/reports/get-referral-summary.php',
     ],
     '/roles/_privilege-matrix.php' => [
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
     ],
     '/roles/_role-details.php' => [
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
     ],
-    '/roles/addRole.php' => [
-        '/roles/addRolesHelper.php',
+    '/roles/add-role-helper.php' => [
+        '/roles/add-role.php',
+    ],
+    '/roles/add-role.php' => [
+        '/roles/add-role-helper.php',
         '/roles/roles.php',
     ],
-    '/roles/addRolesHelper.php' => [
-        '/roles/addRole.php',
+    '/roles/edit-role-helper.php' => [
+        '/roles/edit-role.php',
     ],
-    '/roles/editRole.php' => [
-        '/roles/editRolesHelper.php',
-        '/roles/getRoleDetails.php',
+    '/roles/edit-role.php' => [
+        '/roles/edit-role-helper.php',
+        '/roles/get-role-details.php',
         '/roles/roles.php',
     ],
-    '/roles/editRolesHelper.php' => [
-        '/roles/editRole.php',
-    ],
-    '/roles/getRoleDetails.php' => [
+    '/roles/get-role-details.php' => [
         '/roles/roles.php',
     ],
     '/roles/roles.php' => [
-        '/roles/addRole.php',
-        '/roles/editRole.php',
+        '/roles/add-role.php',
+        '/roles/edit-role.php',
     ],
     '/setup/check-sts-url.php' => [
         '/setup/index.php',
@@ -4555,13 +4555,13 @@ return [
     '/tb/results/update-tb-referral-helper.php' => [
         '/tb/results/tb-referral-list.php',
     ],
-    '/users/addUser.php' => [
-        '/includes/_page-notices.php',
-        '/users/addUserHelper.php',
-        '/users/users.php',
+    '/users/add-user-helper.php' => [
+        '/users/add-user.php',
     ],
-    '/users/addUserHelper.php' => [
-        '/users/addUser.php',
+    '/users/add-user.php' => [
+        '/includes/_page-notices.php',
+        '/users/add-user-helper.php',
+        '/users/users.php',
     ],
     '/users/change-password-helper.php' => [
         '/users/change-password.php',
@@ -4578,24 +4578,24 @@ return [
         '/login/loginProcess.php',
         '/users/edit-profile-helper.php',
     ],
-    '/users/editUser.php' => [
-        '/users/editUserHelper.php',
-        '/users/getUserDetails.php',
+    '/users/edit-user-helper.php' => [
+        '/users/edit-user.php',
+    ],
+    '/users/edit-user.php' => [
+        '/users/edit-user-helper.php',
+        '/users/get-user-details.php',
         '/users/users.php',
     ],
-    '/users/editUserHelper.php' => [
-        '/users/editUser.php',
+    '/users/get-facilities-helper.php' => [
+        '/users/edit-user.php',
     ],
-    '/users/getFacilitiesHelper.php' => [
-        '/users/editUser.php',
-    ],
-    '/users/getUserDetails.php' => [
+    '/users/get-user-details.php' => [
         '/users/users.php',
     ],
     '/users/users.php' => [
-        '/roles/getRoleDetails.php',
-        '/users/addUser.php',
-        '/users/editUser.php',
+        '/roles/get-role-details.php',
+        '/users/add-user.php',
+        '/users/edit-user.php',
     ],
     '/vl/interop/fhir/forms/rwanda/init-rwanda.php' => [
         '/vl/interop/fhir/vl-init.php',

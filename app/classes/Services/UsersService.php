@@ -8,6 +8,7 @@ use App\Utilities\InputSanitizer;
 use App\Utilities\JsonUtility;
 use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\RenamedPages;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -93,6 +94,11 @@ final class UsersService
                     break;
                 }
             }
+            // A session that began before a page was renamed holds its
+            // privilege under the old path until the user signs in again.
+            if (!$isAllowed) {
+                $isAllowed = $this->allowedUnderOldPath($requestArray, $privileges);
+            }
         }
         $_SESSION['acl'][$sessionKey] = $isAllowed;
         return $isAllowed;
@@ -140,6 +146,29 @@ final class UsersService
         $file = realpath(APPLICATION_PATH . DIRECTORY_SEPARATOR . trim($path, '/'));
 
         return $file === false ? null : strtolower($file);
+    }
+
+    /**
+     * @param list<string> $requestArray
+     * @param array<string, mixed> $privileges
+     */
+    private function allowedUnderOldPath(array $requestArray, array $privileges): bool
+    {
+        foreach ($requestArray as $requestUrl) {
+            $requestUrl = (string) $requestUrl;
+            if (!str_starts_with($requestUrl, '/')) {
+                continue;
+            }
+            $queryAt = strpos($requestUrl, '?');
+            $path = $queryAt === false ? $requestUrl : substr($requestUrl, 0, $queryAt);
+            $query = $queryAt === false ? '' : substr($requestUrl, $queryAt);
+            foreach (RenamedPages::previousPaths($path) as $oldPath) {
+                if (isset($privileges[$oldPath . $query])) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private function getRequestArray($currentRequest): array

@@ -11,7 +11,7 @@ use Tests\Support\TestRun;
 
 /**
  * Saving a role also grants the parent of every ticked privilege
- * (PrivilegeTree::grantParents() in addRolesHelper.php and editRolesHelper.php).
+ * (PrivilegeTree::grantParents() in add-role-helper.php and edit-role-helper.php).
  * The parents come from PrivilegeParents::resolve(): the name rules, then
  * sys/privileges/parents.json. Two kinds of parent break that save:
  *

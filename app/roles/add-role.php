@@ -76,7 +76,7 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		<div class="box box-default">
 			<div class="box-body">
 				<!-- form start -->
-				<form method='post' name='roleAddForm' id='roleAddForm' autocomplete="off" action="addRolesHelper.php">
+				<form method='post' name='roleAddForm' id='roleAddForm' autocomplete="off" action="add-role-helper.php">
 					<div class="box-body">
 						<?php require APPLICATION_PATH . '/roles/_role-details.php'; ?>
 						<div class="role-section">

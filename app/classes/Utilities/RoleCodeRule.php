@@ -18,7 +18,7 @@ use Normalizer;
  * API the rules of an API user, so a role named "Api" must not get that code.
  *
  * The Add Role page fills the code in with the same rule as the user types
- * (addRole.php); the save helper applies it again, since a request can skip
+ * (add-role.php); the save helper applies it again, since a request can skip
  * the form.
  */
 final class RoleCodeRule

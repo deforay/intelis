@@ -78,14 +78,14 @@ final class RoleNameLimitTest extends TestCase
     #[RunInSeparateProcess]
     public function testAddingARoleWithANameOverTheLimitSavesNothing(): void
     {
-        $this->drive('/roles/addRolesHelper.php', $this->form(str_repeat('a', 41)));
+        $this->drive('/roles/add-role-helper.php', $this->form(str_repeat('a', 41)));
         self::assertSame(['Admin', 'Lab Technicians'], $this->roleNames());
     }
 
     #[RunInSeparateProcess]
     public function testAddingARoleWithANameAtTheLimitSavesIt(): void
     {
-        $this->drive('/roles/addRolesHelper.php', $this->form(str_repeat('a', 40)));
+        $this->drive('/roles/add-role-helper.php', $this->form(str_repeat('a', 40)));
         self::assertSame(['Admin', 'Lab Technicians', str_repeat('a', 40)], $this->roleNames());
     }
 
@@ -98,35 +98,38 @@ final class RoleNameLimitTest extends TestCase
     #[RunInSeparateProcess]
     public function testANumberTypedAsTheRoleCodeIsReplacedByOneFromTheName(): void
     {
-        $this->drive('/roles/addRolesHelper.php', ['roleCode' => '123'] + $this->form('Lab Manager'));
+        $this->drive('/roles/add-role-helper.php', ['roleCode' => '123'] + $this->form('Lab Manager'));
         self::assertSame('LAB-MAN', $this->savedCode('Lab Manager'));
     }
 
     #[RunInSeparateProcess]
     public function testARoleCodeAnotherRoleHasGetsANumber(): void
     {
-        $this->drive('/roles/addRolesHelper.php', ['roleCode' => 'lab'] + $this->form('Lab Two'));
+        $this->drive('/roles/add-role-helper.php', ['roleCode' => 'lab'] + $this->form('Lab Two'));
         self::assertSame('LAB-2', $this->savedCode('Lab Two'));
     }
 
     #[RunInSeparateProcess]
     public function testARoleNamedApiDoesNotGetTheApiCode(): void
     {
-        $this->drive('/roles/addRolesHelper.php', ['roleCode' => ''] + $this->form('Api'));
+        $this->drive('/roles/add-role-helper.php', ['roleCode' => ''] + $this->form('Api'));
         self::assertSame('API-2', $this->savedCode('Api'));
     }
 
     #[RunInSeparateProcess]
     public function testAPastedRoleNameIsSavedOnOneLine(): void
     {
-        $this->drive('/roles/addRolesHelper.php', ['roleCode' => ''] + $this->form("Lab\tData \u{200B}\r\nManager"));
+        $this->drive('/roles/add-role-helper.php', ['roleCode' => ''] + $this->form("Lab\tData \u{200B}\r\nManager"));
         self::assertSame('LAB-DATA-MAN', $this->savedCode('Lab Data Manager'));
     }
 
     #[RunInSeparateProcess]
     public function testEditingARoleToANameOverTheLimitKeepsTheOldName(): void
     {
-        $this->drive('/roles/editRolesHelper.php', $this->form(str_repeat('a', 41)) + ['roleId' => base64_encode('3')]);
+        $this->drive(
+            '/roles/edit-role-helper.php',
+            $this->form(str_repeat('a', 41)) + ['roleId' => base64_encode('3')]
+        );
         self::assertSame(['Admin', 'Lab Technicians'], $this->roleNames());
     }
 }
