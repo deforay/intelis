@@ -74,6 +74,12 @@ l'impression ni au courriel.
 
     7. Le PDF s'ouvre dans un nouvel onglet du navigateur. L'imprimer depuis cet
        onglet.
+
+        ??? info "Si un résultat diffère du tirage de l'automate"
+
+            Le rapport imprime les copies/mL en nombre entier. Un résultat de
+            28,6 copies/mL s'imprime 29. La valeur log du rapport est calculée
+            à partir de la valeur de l'automate.
     8. Sélectionner l'onglet **Résultats déjà imprimés** et rechercher de
        nouveau. Les résultats imprimés y figurent.
 

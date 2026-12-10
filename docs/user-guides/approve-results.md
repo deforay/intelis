@@ -64,6 +64,17 @@ Test Result Management**.
             **Not Approved/Rejected** and is not released. Correct the
             registration or the result, then come back to step 1.
 
+        ??? info "If the printout shows a decimal"
+
+            The list shows copies/mL and IU/mL as whole numbers. A printout
+            value of 28.6 shows as 29. Treat the two as matching. InteLIS keeps
+            the analyzer's value. The suppression category comes from that
+            value, and the result entry screen shows it.
+
+            A value below 10 with a decimal, such as 6.51, shows as the
+            analyzer sent it. It is usually a log value. Check it against the
+            log on the printout.
+
         ??? warning "Custom Tests: check the test cards first"
 
             For Custom Tests, go to **OTHER LAB TESTS → Test Result Management →

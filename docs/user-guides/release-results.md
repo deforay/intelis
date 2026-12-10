@@ -68,6 +68,12 @@ A sample still awaiting approval is never listed for printing or email.
             print the rest.
 
     7. The PDF opens in a new browser tab. Print it from there.
+
+        ??? info "If a result differs from the analyzer printout"
+
+            The report prints copies/mL as a whole number. A result of 28.6
+            copies/mL prints as 29. The log value on the report comes from the
+            analyzer's value.
     8. Select the **Results already Printed** tab and search again. The printed
        results are listed there.
 
