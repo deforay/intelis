@@ -106,7 +106,7 @@ use App\Services\CommonService;
 			"fnDrawCallback": function () { },
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/covid-19/results/getConfirmManifestInGridHelper.php",
+			"sAjaxSource": "/covid-19/results/get-confirm-manifest-in-grid-helper.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				$.ajax({
 					"dataType": 'json',

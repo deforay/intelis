@@ -43,11 +43,11 @@ const APP_DIR = __DIR__ . '/../../app';
  * @var array<string, string>
  */
 const COUNT_RULE_EXEMPT = [
-    'app/covid-19/management/getCovid19MonthlyThresholdReport.php' =>
+    'app/covid-19/management/get-covid-19-monthly-threshold-report.php' =>
         'requires result != "", and a cancelled sample carries no result',
     'app/eid/management/get-eid-monthly-threshold-report.php' =>
         'requires result != "", and a cancelled sample carries no result',
-    'app/covid-19/management/getPositiveCovid19ResultDetails.php' =>
+    'app/covid-19/management/get-positive-covid-19-result-details.php' =>
         'pinned to result_status = ACCEPTED, which cancelled cannot be',
     'app/eid/management/get-positive-eid-result-details.php' =>
         'pinned to result_status = ACCEPTED, which cancelled cannot be',

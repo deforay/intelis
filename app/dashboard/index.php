@@ -1385,7 +1385,7 @@ $userModules = $_SESSION['modules'] ?? [];
 
 	function getCovid19MonthlyTargetsReport() {
 		let xhr = $.ajax({
-			url: "/covid-19/management/getCovid19MonthlyThresholdReport.php",
+			url: "/covid-19/management/get-covid-19-monthly-threshold-report.php",
 			type: 'POST',
 			data: {
 				labsBelowTarget: 'yes',
@@ -1397,7 +1397,7 @@ $userModules = $_SESSION['modules'] ?? [];
 				if (dataObj.labsBelowTarget > 0) {
 					var div = '<div class="alert alert-dismissible target-alert" role="alert">\
 							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="text-indent: 0px"><span aria-hidden="true" style="font-size: larger;font-weight: bolder;color: #000000;">&times;</span></button>\
-							<span >' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("Covid-19 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/covid-19/management/covid19TestingTargetReport.php" target="_blank"> <?= _translate("more", true); ?> </a>\
+							<span >' + (parseInt(dataObj.labsBelowTarget, 10) || 0) + ' <?= _translate("Covid-19 testing lab(s) did not meet the monthly test target", true); ?>.  </span><a href="/covid-19/management/covid-19-testing-target-report.php" target="_blank"> <?= _translate("more", true); ?> </a>\
 							</div>';
 					$("#contCovid").html(div);
 				}

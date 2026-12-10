@@ -1114,29 +1114,29 @@ return [
         '/covid-19/interop/dhis2/covid-19-send.php',
     ],
     '/covid-19/management/covid-19-TestingTargetInExcel.php' => [
-        '/covid-19/management/covid19TestingTargetReport.php',
+        '/covid-19/management/covid-19-testing-target-report.php',
+    ],
+    '/covid-19/management/covid-19-clinic-result-export-in-excel.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
+    ],
+    '/covid-19/management/covid-19-export-tat.php' => [
+        '/covid-19/management/covid-19-sample-status.php',
+    ],
+    '/covid-19/management/covid-19-not-available-result-export-in-excel.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
+    ],
+    '/covid-19/management/covid-19-rejected-result-export-in-excel.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
+    ],
+    '/covid-19/management/covid-19-sample-testing-report-export-in-excel.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
     ],
     '/covid-19/management/covid-19-sample-testing-report.php' => [
         '/covid-19/management/covid-19-clinic-report.php',
     ],
-    '/covid-19/management/covid19ClinicResultExportInExcel.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/covid19ExportTAT.php' => [
-        '/covid-19/management/covid-19-sample-status.php',
-    ],
-    '/covid-19/management/covid19NotAvailableResultExportInExcel.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/covid19RejectedResultExportInExcel.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/covid19SampleTestingReportExportInExcel.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/covid19TestingTargetReport.php' => [
+    '/covid-19/management/covid-19-testing-target-report.php' => [
         '/covid-19/management/covid-19-TestingTargetInExcel.php',
-        '/covid-19/management/getCovid19MonthlyThresholdReport.php',
+        '/covid-19/management/get-covid-19-monthly-threshold-report.php',
         '/dashboard/index.php',
     ],
     '/covid-19/management/generate-export-data.php' => [
@@ -1145,8 +1145,18 @@ return [
     '/covid-19/management/generate-rejected-samples-export.php' => [
         '/covid-19/management/covid-19-sample-rejection-report.php',
     ],
+    '/covid-19/management/get-covid-19-monthly-threshold-report.php' => [
+        '/covid-19/management/covid-19-testing-target-report.php',
+        '/dashboard/index.php',
+    ],
+    '/covid-19/management/get-covid-19-sample-tat-details.php' => [
+        '/covid-19/management/covid-19-sample-status.php',
+    ],
     '/covid-19/management/get-data-export.php' => [
         '/covid-19/management/covid-19-export-data.php',
+    ],
+    '/covid-19/management/get-positive-covid-19-result-details.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
     ],
     '/covid-19/management/get-rejected-samples.php' => [
         '/covid-19/management/covid-19-sample-rejection-report.php',
@@ -1160,16 +1170,6 @@ return [
     '/covid-19/management/get-sample-status.php' => [
         '/covid-19/management/covid-19-sample-status.php',
         '/dashboard/index.php',
-    ],
-    '/covid-19/management/getCovid19MonthlyThresholdReport.php' => [
-        '/covid-19/management/covid19TestingTargetReport.php',
-        '/dashboard/index.php',
-    ],
-    '/covid-19/management/getCovid19SampleTATDetails.php' => [
-        '/covid-19/management/covid-19-sample-status.php',
-    ],
-    '/covid-19/management/getPositiveCovid19ResultDetails.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
     ],
     '/covid-19/reference/add-comorbidity-helper.php' => [
         '/covid-19/reference/add-covid19-comorbidities.php',
@@ -1401,10 +1401,10 @@ return [
         '/covid-19/requests/covid-19-dhis2.php',
         '/covid-19/requests/covid-19-requests.php',
     ],
-    '/covid-19/requests/getResponseByParentId.php' => [
+    '/covid-19/requests/get-response-by-parent-id.php' => [
         '/covid-19/results/forms/update-drc-result.php',
     ],
-    '/covid-19/requests/getSymptomsByParentId.php' => [
+    '/covid-19/requests/get-symptoms-by-parent-id.php' => [
         '/covid-19/results/forms/update-drc-result.php',
     ],
     '/covid-19/requests/insert-sample.php' => [
@@ -1436,7 +1436,7 @@ return [
         '/covid-19/results/covid-19-edit-confirmation-manifest.php',
     ],
     '/covid-19/results/covid-19-edit-confirmation-manifest.php' => [
-        '/covid-19/results/getConfirmManifestInGridHelper.php',
+        '/covid-19/results/get-confirm-manifest-in-grid-helper.php',
     ],
     '/covid-19/results/covid-19-failed-results.php' => [
         '/covid-19/results/failed-results-retest.php',
@@ -1514,7 +1514,7 @@ return [
     ],
     '/covid-19/results/generate-confirmation-manifest.php' => [
         '/covid-19/results/covid-19-confirmation-manifest.php',
-        '/covid-19/results/getConfirmManifestInGridHelper.php',
+        '/covid-19/results/get-confirm-manifest-in-grid-helper.php',
     ],
     '/covid-19/results/generate-result-pdf.php' => [
         '/covid-19/management/covid-19-export-data.php',
@@ -1523,6 +1523,9 @@ return [
         '/covid-19/results/email-results.php',
         '/covid-19/results/view.php',
         '/import-result/import-stats-covid-19.php',
+    ],
+    '/covid-19/results/get-confirm-manifest-in-grid-helper.php' => [
+        '/covid-19/results/covid-19-confirmation-manifest.php',
     ],
     '/covid-19/results/get-covid-19-confirmation-manifest.php' => [
         '/covid-19/results/covid-19-add-confirmation-manifest.php',
@@ -1548,9 +1551,6 @@ return [
     ],
     '/covid-19/results/get-results-for-print.php' => [
         '/covid-19/results/covid-19-print-results.php',
-    ],
-    '/covid-19/results/getConfirmManifestInGridHelper.php' => [
-        '/covid-19/results/covid-19-confirmation-manifest.php',
     ],
     '/covid-19/results/pdf/result-pdf-cameroon.php' => [
         '/covid-19/results/generate-result-pdf.php',
@@ -3967,7 +3967,7 @@ return [
     ],
     '/reports/_testing-target-data.php' => [
         '/cd4/management/get-cd4-monthly-threshold-report.php',
-        '/covid-19/management/getCovid19MonthlyThresholdReport.php',
+        '/covid-19/management/get-covid-19-monthly-threshold-report.php',
         '/eid/management/get-eid-monthly-threshold-report.php',
         '/hepatitis/management/get-hepatitis-monthly-threshold-report.php',
         '/tb/management/get-tb-monthly-threshold-report.php',
@@ -3985,7 +3985,7 @@ return [
     ],
     '/reports/_testing-target-report.php' => [
         '/cd4/management/cd4-testing-target-report.php',
-        '/covid-19/management/covid19TestingTargetReport.php',
+        '/covid-19/management/covid-19-testing-target-report.php',
         '/eid/management/eid-testing-target-report.php',
         '/hepatitis/management/hepatitis-testing-target-report.php',
         '/tb/management/tb-testing-target-report.php',

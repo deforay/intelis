@@ -1254,7 +1254,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
     function checkSubSymptoms(obj, parent, row, sub = "") {
         //alert(obj.value);
         if (obj.value === 'yes') {
-            $.post("getSymptomsByParentId.php", {
+            $.post("get-symptoms-by-parent-id.php", {
                 symptomParent: parent
             },
                 function (data) {

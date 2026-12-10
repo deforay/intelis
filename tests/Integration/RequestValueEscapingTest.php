@@ -65,7 +65,7 @@ final class RequestValueEscapingTest extends TestCase
     {
         return self::drive(LegacyAppHarness::withPost(
             ['symptomParent' => $parent],
-            '/covid-19/requests/getSymptomsByParentId.php'
+            '/covid-19/requests/get-symptoms-by-parent-id.php'
         ));
     }
 

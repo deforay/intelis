@@ -76,7 +76,7 @@ final class Covid19ListingSortTest extends TestCase
                 '/covid-19/results/get-failed-results.php',
                 '/covid-19/results/get-record-confirmatory-tests.php',
                 '/covid-19/results/get-results-for-print.php',
-                '/covid-19/results/getConfirmManifestInGridHelper.php',
+                '/covid-19/results/get-confirm-manifest-in-grid-helper.php',
             ],
             [
                 '/covid-19/results/get-failed-results.php',
