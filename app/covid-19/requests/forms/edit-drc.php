@@ -986,7 +986,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
 
                                         <th scope="row">Date et heure d'arrivée</th>
                                         <td><input type="text" class="form-control dateTime"
-                                                value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime']); ?>"
+                                                value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime'], true); ?>"
                                                 id="arrivalDateTime" name="arrivalDateTime"
                                                 placeholder="<?= _htmlTranslate("Arrival date and time"); ?>" title="Date et heure d'arrivée"
                                                 style="width:100%;" /></td>
