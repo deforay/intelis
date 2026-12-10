@@ -1300,12 +1300,23 @@ $implementingPartnerList = $general->getImplementationPartners();
 				if ($el.length && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0)) {
 					var drp = $el.data('daterangepicker');
 					if (drp && value) {
-						$el.val(value);
-						var parts = value.split(' to ');
-						if (parts.length === 2) {
-							drp.setStartDate(moment(parts[0], intelisSettings.dates.dayjsFormat));
-							drp.setEndDate(moment(parts[1], intelisSettings.dates.dayjsFormat));
+						/* Ranges saved before the instance's date format was used
+						   are always in DD-MMM-YYYY. A range neither format reads
+						   is left out: shown, it read "Invalid date to Invalid date"
+						   and the next search saved that text again. */
+						var formats = [intelisSettings.dates.dayjsFormat, 'DD-MMM-YYYY'];
+						var parts = String(value).split(DATE_RANGE_SEPARATOR);
+						if (parts.length !== 2) {
+							return;
 						}
+						var start = moment(parts[0], formats, true);
+						var end = moment(parts[1], formats, true);
+						if (!start.isValid() || !end.isValid()) {
+							return;
+						}
+						drp.setStartDate(start);
+						drp.setEndDate(end);
+						$el.val(formatDateRange(drp.startDate, drp.endDate));
 					} else {
 						$el.val(value).trigger('change');
 					}
@@ -1824,7 +1835,10 @@ $implementingPartnerList = $general->getImplementationPartners();
 	function syncDateFilters(obj) {
 		var field = $("#" + obj.id);
 		var basis = field.attr("data-date-basis");
-		if (!basis) {
+		/* A range that is not a date stays in its field for the user to fix.
+		   Its val() is '', so copying it would empty the field and the other
+		   tabs' filters. */
+		if (!basis || field.hasClass("date-entry-invalid")) {
 			return;
 		}
 		$(".stDate[data-date-basis='" + basis + "']").val(field.val());

@@ -524,6 +524,7 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 			endDate = end.format('YYYY-MM-DD');
 		});
 		$("#sampleReceivedDate").val("");
+		$('#searchSample').on('submit', clearInvalidDateRanges);
 		$('.daterangefield').on('cancel.daterangepicker', function (ev, picker) {
 			$(this).val('');
 		});
@@ -541,7 +542,14 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 		}
 	}
 
+	/* A form submit sends the field's own text, not its val(). A range that is
+	   not a date must not filter the list, so it is emptied before the search. */
+	function clearInvalidDateRanges() {
+		$('#searchSample .daterangefield.date-entry-invalid').val('').removeClass('date-entry-invalid');
+	}
+
 	function searchVlSampleData() {
+		clearInvalidDateRanges();
 		flag = deforayValidator.init({
 			formId: 'searchSample'
 		});
