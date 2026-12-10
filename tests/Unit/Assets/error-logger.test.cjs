@@ -184,3 +184,36 @@ test('a script that fails to load is reported, a missing image is not', () => {
     assert.equal(env.sent[0].data.type, 'resource');
     assert.equal(env.sent[0].data.message, 'Failed to load script: https://lab.example/assets/js/missing.js');
 });
+
+test('a failed request nobody handled is reported with its status', () => {
+    const env = load();
+    const onRejection = env.listeners.unhandledrejection;
+    // What $.ajax rejects with: jQuery's request object, which has no message.
+    const request = (status, statusText) => ({ readyState: 4, status, statusText, responseText: '<html>' });
+
+    onRejection({ reason: request(500, 'Internal Server Error') });
+    onRejection({ reason: { ...request(0, 'error'), readyState: 0 } });
+
+    assert.deepEqual(env.sent.map((s) => s.data.message), [
+        'Request failed: 500 Internal Server Error',
+        'Request failed: error',
+    ]);
+    assert.equal(env.sent[0].data.type, 'unhandledrejection');
+});
+
+test('other rejections keep their message, and an empty one says what it is', () => {
+    const env = load();
+    const onRejection = env.listeners.unhandledrejection;
+
+    onRejection({ reason: env.page('new Error("Parse failed")') });
+    onRejection({ reason: 'Timed out' });
+    onRejection({ reason: undefined });
+    // Same message as the empty one, so it is not sent again.
+    onRejection({ reason: { code: 7 } });
+
+    assert.deepEqual(env.sent.map((s) => s.data.message), [
+        'Parse failed',
+        'Timed out',
+        'Unhandled promise rejection',
+    ]);
+});

@@ -279,11 +279,34 @@
     }, true);
 
     /**
+     * The message for a rejected promise nobody handled. A failed $.ajax or
+     * $.post rejects with jQuery's request object, which has no message, and
+     * String() of it is "[object Object]". Report its status instead.
+     */
+    function describeRejection(reason) {
+        if (reason === undefined || reason === null || reason === '') {
+            return 'Unhandled promise rejection';
+        }
+        if (typeof reason !== 'object') {
+            return String(reason);
+        }
+        if (reason.message) {
+            return reason.message;
+        }
+        if (typeof reason.status === 'number' && 'readyState' in reason) {
+            // status 0: no response (network down, request cancelled, timed out).
+            return 'Request failed: ' + (reason.status ? reason.status + ' ' : '') + (reason.statusText || 'no response');
+        }
+        var text = String(reason);
+        return text === '[object Object]' ? 'Unhandled promise rejection' : text;
+    }
+
+    /**
      * Handler for unhandled promise rejections
      */
     window.addEventListener('unhandledrejection', function (event) {
         var reason = event.reason || {};
-        var message = reason.message || String(reason) || 'Unhandled promise rejection';
+        var message = describeRejection(event.reason);
         var stack = reason.stack || '';
 
         sendError({
