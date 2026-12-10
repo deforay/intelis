@@ -296,7 +296,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                     <tr>
                                         <th scope="row">Arrival Date and Time</th>
                                         <td><input type="text" class="form-control dateTime"
-                                                value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime']); ?>"
+                                                value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['flight_arrival_datetime'], true); ?>"
                                                 id="arrivalDateTime" name="arrivalDateTime"
                                                 placeholder="<?= _htmlTranslate("Arrival date and time"); ?>"
                                                 title="<?= _htmlTranslate("Enter the arrival date and time"); ?>" style="width:100%;" />
@@ -758,7 +758,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                         <!-- <tr>
                                             <td style="width:25%;"><label for="">Sample Test Date </label></td>
                                             <td style="width:25%;">
-                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_tested_datetime']) ?>" style="width:100%;" />
+                                                <input type="text" class="form-control dateTime" id="sampleTestedDateTime" name="sampleTestedDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange="" value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['sample_tested_datetime'], true) ?>" style="width:100%;" />
                                             </td>
 
 
