@@ -212,6 +212,9 @@ return [
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
     ],
+    '/assets/js/dates.js' => [
+        '/assets/js/dates.js.php',
+    ],
     '/assets/js/dates.js.php' => [
         '/footer.php',
         '/setup/index.php',
