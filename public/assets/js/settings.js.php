@@ -36,6 +36,9 @@ $intelisSettings = [
             'needTime' => _translate(
                 'Add the time after the date. For example, 06112026 1430 is 6 November 2026 at 14:30.'
             ),
+            // %s is the first or last day the field's calendar allows.
+            'tooEarly' => _translate('The date cannot be earlier than %s.'),
+            'tooLate' => _translate('The date cannot be later than %s.'),
             'hidePresets' => _translate('Hide presets'),
             'showPresets' => _translate('Show presets'),
             'receivedBeforeCollection' => _translate(

@@ -622,7 +622,7 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 	// global initializers skip the field, so the date pickers never bind on added
 	// rows. Mirror the TB Rwanda multi-test form: strip the stale flags, then run
 	// the canonical global initializers (initDatePicker / initDateTimePicker from
-	// dates.js.php), which (re)bind any .date / .date-time not yet carrying a flag.
+	// dates.js), which (re)bind any .date / .date-time not yet carrying a flag.
 	function gtInitTestSectionPlugins($scope) {
 		try {
 			$scope.find('.select2').each(function () {

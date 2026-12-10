@@ -25,6 +25,7 @@ $(document).ready(function () {
     initDatePicker();
     initDateTimePicker();
 
+    attachDateEntry($('.expDate'), false);
     $('.expDate').datepicker({
         changeMonth: true,
         changeYear: true,
@@ -41,7 +42,7 @@ $(document).ready(function () {
     if ($("#patientDob").length) {
         $("#patientDob").datepicker('option', {
             onSelect: function (dateText, inst) {
-                $("#sampleCollectionDate").datetimepicker("option", "minDate", $("#patientDob").datepicker("getDate"));
+                setPickerOption($("#sampleCollectionDate"), 'minDate', $("#patientDob").datepicker("getDate"));
                 $(this).change();
             }
         });
@@ -51,13 +52,14 @@ $(document).ready(function () {
         $("#childDob").datepicker('option', {
             minDate: "-48m",
             onSelect: function (dateText, inst) {
-                $("#sampleCollectionDate").datetimepicker("option", "minDate", $("#childDob").datepicker("getDate"));
+                setPickerOption($("#sampleCollectionDate"), 'minDate', $("#childDob").datepicker("getDate"));
                 $(this).change();
             }
         });
     }
 
     if ($("#mothersDob").length) {
+        attachDateEntry($("#mothersDob"), false);
         $("#mothersDob").datepicker({
             changeMonth: true,
             changeYear: true,
@@ -73,6 +75,7 @@ $(document).ready(function () {
     }
 
     if ($("#nextAppointmentDate").length) {
+        attachDateEntry($("#nextAppointmentDate"), false);
         $('#nextAppointmentDate').datepicker({
             changeMonth: true,
             changeYear: true,
@@ -85,9 +88,14 @@ $(document).ready(function () {
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });
+        // An appointment is in the future. A field with the date class already
+        // has initDatePicker's calendar, which ends today, and the call above
+        // does not replace it.
+        setPickerOption($('#nextAppointmentDate'), 'maxDate', null);
     }
 
-    if ($('#sampleCollectionDate').length && !$('#sampleCollectionDate').hasClass('daterangefield')) {
+    if ($('#sampleCollectionDate').length && !isRangeFilter($('#sampleCollectionDate'))) {
+        attachDateEntry($('#sampleCollectionDate'), true);
         $('#sampleCollectionDate').datetimepicker({
             changeMonth: true,
             changeYear: true,
@@ -106,31 +114,20 @@ $(document).ready(function () {
 
         $('#sampleCollectionDate').on('change', function () {
             var selectedDate = $(this).datetimepicker('getDate');
-            var currentReceivedAtHubOn = $('#sampleReceivedAtHubOn').datetimepicker('getDate');
-            var currentReceivedDate = $('#sampleReceivedDate').datetimepicker('getDate');
-            var currentDispatchedDate = $('#sampleDispatchedDate').datetimepicker('getDate');
+            clearDatesBefore(selectedDate, ['#sampleReceivedAtHubOn', '#sampleReceivedDate', '#sampleDispatchedDate']);
 
-            if (selectedDate > currentReceivedAtHubOn) {
-                $('#sampleReceivedAtHubOn').val('');
-            }
-            if (selectedDate > currentReceivedDate) {
-                $('#sampleReceivedDate').val('');
-            }
-            if (selectedDate > currentDispatchedDate) {
-                $('#sampleDispatchedDate').val('');
-            }
-
-            $('#sampleReceivedAtHubOn').datetimepicker('option', 'minDate', selectedDate);
-            $('#sampleReceivedDate').datetimepicker('option', 'minDate', selectedDate);
-            $('#sampleDispatchedDate').datetimepicker('option', 'minDate', selectedDate);
-            $('#sampleDispatchedDate').datetimepicker('option', 'maxDate', "+7d");
+            setPickerOption($('#sampleReceivedAtHubOn'), 'minDate', selectedDate);
+            setPickerOption($('#sampleReceivedDate'), 'minDate', selectedDate);
+            setPickerOption($('#sampleDispatchedDate'), 'minDate', selectedDate);
+            setPickerOption($('#sampleDispatchedDate'), 'maxDate', "+7d");
             if (window.intelisSettings.formId != 2) {
                 checkSampleDispatchDate();
             }
         });
     }
 
-    if ($('#sampleDispatchedDate').length && !$('#sampleDispatchedDate').hasClass('daterangefield')) {
+    if ($('#sampleDispatchedDate').length && !isRangeFilter($('#sampleDispatchedDate'))) {
+        attachDateEntry($('#sampleDispatchedDate'), true);
         $('#sampleDispatchedDate').datetimepicker({
             changeMonth: true,
             changeYear: true,
@@ -146,12 +143,17 @@ $(document).ready(function () {
         }).click(function () {
             $('.ui-datepicker-calendar').show();
         });
+        // Dispatch may be up to a week ahead. A field with the dateTime class
+        // already has initDateTimePicker's calendar, which ends today, and the
+        // call above does not replace it.
+        setPickerOption($('#sampleDispatchedDate'), 'maxDate', '+7d');
         $('#sampleDispatchedDate').on('change', function () {
             checkSampleDispatchDate();
         });
     }
 
-    if ($('#sampleReceivedDate').length && !$('#sampleReceivedDate').hasClass('daterangefield')) {
+    if ($('#sampleReceivedDate').length && !isRangeFilter($('#sampleReceivedDate'))) {
+        attachDateEntry($('#sampleReceivedDate'), true);
         $('#sampleReceivedDate').datetimepicker({
             changeMonth: true,
             changeYear: true,
@@ -170,17 +172,13 @@ $(document).ready(function () {
 
         $('#sampleReceivedDate').on('change', function () {
             var selectedDate = $(this).datetimepicker('getDate');
-            var currentTestingDateAtLab = $('#sampleTestingDateAtLab').datetimepicker('getDate');
-
-            if (selectedDate > currentTestingDateAtLab) {
-                $('#sampleTestingDateAtLab').val('');
-            }
-            $('#sampleTestedDateTime').val('');
-            $('#sampleTestedDateTime, #sampleTestingDateAtLab').datetimepicker('option', 'minDate', selectedDate);
+            clearDatesBefore(selectedDate, ['#sampleTestingDateAtLab', '#sampleTestedDateTime']);
+            setPickerOption($('#sampleTestedDateTime, #sampleTestingDateAtLab'), 'minDate', selectedDate);
         });
     }
 
-    if ($('#sampleTestedDateTime, #sampleTestingDateAtLab').length && !$('#sampleTestedDateTime, #sampleTestingDateAtLab').hasClass('daterangefield')) {
+    if ($('#sampleTestedDateTime, #sampleTestingDateAtLab').length && !isRangeFilter($('#sampleTestedDateTime, #sampleTestingDateAtLab'))) {
+        attachDateEntry($('#sampleTestedDateTime, #sampleTestingDateAtLab'), true);
         $('#sampleTestedDateTime, #sampleTestingDateAtLab').datetimepicker({
             changeMonth: true,
             changeYear: true,
@@ -199,19 +197,15 @@ $(document).ready(function () {
 
         $('#sampleTestedDateTime, #sampleTestingDateAtLab').on('change', function () {
             var selectedDate = $(this).datetimepicker('getDate');
-            var currentresultDispatchedOn = $('#resultDispatchedOn').datetimepicker('getDate');
+            clearDatesBefore(selectedDate, ['#resultDispatchedOn', '#approvedOnDateTime']);
 
-            if (selectedDate > currentresultDispatchedOn) {
-                $('#resultDispatchedOn').val('');
-            }
-            $('#approvedOnDateTime').val('');
-
-            $('#approvedOnDateTime').datetimepicker('option', 'minDate', selectedDate);
-            $('#resultDispatchedOn').datetimepicker('option', 'minDate', selectedDate);
+            setPickerOption($('#approvedOnDateTime'), 'minDate', selectedDate);
+            setPickerOption($('#resultDispatchedOn'), 'minDate', selectedDate);
         });
     }
 
-    if ($('#approvedOnDateTime').length && !$('#approvedOnDateTime').hasClass('daterangefield')) {
+    if ($('#approvedOnDateTime').length && !isRangeFilter($('#approvedOnDateTime'))) {
+        attachDateEntry($('#approvedOnDateTime'), true);
         $('#approvedOnDateTime').datetimepicker({
             changeMonth: true,
             changeYear: true,
@@ -229,8 +223,8 @@ $(document).ready(function () {
         });
         $('#approvedOnDateTime').on('change', function () {
             var selectedDate = $(this).datetimepicker('getDate');
-            $('#resultDispatchedOn').val('');
-            $('#resultDispatchedOn').datetimepicker('option', 'minDate', selectedDate);
+            clearDatesBefore(selectedDate, ['#resultDispatchedOn']);
+            setPickerOption($('#resultDispatchedOn'), 'minDate', selectedDate);
         });
     }
 
@@ -289,9 +283,63 @@ $(document).ready(function () {
 // too. The .mask() calls on page load reach the same code; attaching twice
 // does nothing.
 function attachDateEntry($el, withTime) {
+    $el = $el.filter(function () {
+        return !isRangeFilter($(this));
+    });
     if (window.IntelisDateEntry) {
         IntelisDateEntry.attach($el, withTime);
     }
+}
+
+// Report filters pick a range of days with their own picker, and must not
+// also get a single-date calendar or typed entry. Most have no marker class,
+// so the range picker itself is the sign: pages set it up before this file's
+// ready handler runs.
+function isRangeFilter($el) {
+    if ($el.hasClass('daterangefield') || $el.hasClass('daterange')) {
+        return true;
+    }
+    var hasRangePicker = false;
+    $el.each(function () {
+        if ($(this).data('daterangepicker')) {
+            hasRangePicker = true;
+        }
+    });
+    return hasRangePicker;
+}
+
+// When an earlier date is set, clear each later date that now falls before
+// it. A later date still on or after it is kept. Before, the receipt date
+// emptied the testing date, the testing date emptied the approval date, and
+// the approval date emptied the dispatch date, even when they were in order.
+function clearDatesBefore(selectedDate, laterSelectors) {
+    if (!selectedDate) {
+        return;
+    }
+    laterSelectors.forEach(function (selector) {
+        var $later = $(selector);
+        if (!$later.length) {
+            return;
+        }
+        var laterDate = $later.datetimepicker('getDate');
+        if (laterDate && laterDate < selectedDate) {
+            $later.val('');
+        }
+    });
+}
+
+// Change a calendar's minDate or maxDate without changing what the field
+// shows. jQuery UI writes its own reading of the field back when an option
+// changes, and the timepicker cannot read a time with seconds. So a saved
+// 14:30:15 became 00:00 when the page loaded or another date changed, and the
+// next save wrote 00:00.
+function setPickerOption($fields, name, value) {
+    $fields.each(function () {
+        var $field = $(this);
+        var shown = $field.val();
+        $field.datepicker('option', name, value);
+        $field.val(shown);
+    });
 }
 
 function initDatePicker() {

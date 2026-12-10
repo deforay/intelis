@@ -1016,7 +1016,7 @@ div.dataTables_processing>div:last-child {
     }
 }
 
-/* Collapsible presets panel: the toggle is injected by dates.js.php */
+/* Collapsible presets panel: the toggle is injected by dates.js */
 .daterangepicker .drp-ranges-toggle {
     display: none;
     cursor: pointer;
