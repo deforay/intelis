@@ -1100,7 +1100,7 @@ $i = 1;
 	}
 
 	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: obj.value.trim(),

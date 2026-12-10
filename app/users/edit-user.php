@@ -740,7 +740,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                $.blockUI();
                var pName = $(this).val();
                if ($.trim(pName) != '') {
-                    $.post("/includes/siteInformationDropdownOptions.php", {
+                    $.post("/includes/site-information-dropdown-options.php", {
                          pName: pName,
                     },
                          function (data) {
@@ -815,7 +815,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           var removeDots = obj.value.replace(/\,/g, "");
           //str=obj.value;
           removeDots = removeDots.replace(/\s{2,}/g, ' ');
-          $.post("/includes/checkDuplicate.php", {
+          $.post("/includes/check-duplicate.php", {
                tableName: tableName,
                fieldName: fieldName,
                value: removeDots.trim(),
@@ -844,7 +844,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.blockUI();
           var pName = $("#province").val();
           if (pName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     fType: $("#facilityType").val(),
                     comingFromUser: 'yes'
@@ -864,7 +864,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.blockUI();
           var dName = $("#district").val();
           if (dName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     fType: $("#facilityType").val(),
                     comingFromUser: 'yes'
@@ -889,7 +889,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           } else if (pName != '') {
                getProvinceDistricts();
           } else if (fType != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                     fType: fType,
                     comingFromUser: 'yes'
                },

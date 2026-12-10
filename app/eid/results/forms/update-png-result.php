@@ -616,7 +616,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 cName: cName,
                 testType: 'eid'
             },

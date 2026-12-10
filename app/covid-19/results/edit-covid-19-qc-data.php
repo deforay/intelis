@@ -355,7 +355,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             value: removeDots.trim(),
@@ -402,7 +402,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         var labId = $("#labName").val();
         var selectedTestingPoint = null;
         if (labId) {
-            $.post("/includes/getTestingPoints.php", {
+            $.post("/includes/get-lab-testing-points.php", {
                 labId: labId,
                 selectedTestingPoint: selectedTestingPoint
             },
@@ -421,7 +421,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         // $.blockUI();
         var pName = $("#province").val();
         if ($.trim(pName) != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 pName: pName,
                 fType: 2,
                 testType: 'covid19'
@@ -446,7 +446,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         // $.blockUI();
         var dName = $("#district").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 dName: dName,
                 fType: 2,
                 testType: 'covid19'

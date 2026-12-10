@@ -1051,7 +1051,7 @@ require_once APPLICATION_PATH . '/footer.php';
 
 	// Existing functions remain the same
 	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: obj.value.trim(),

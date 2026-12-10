@@ -111,7 +111,7 @@ require_once APPLICATION_PATH . '/header.php';
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),
@@ -129,7 +129,7 @@ require_once APPLICATION_PATH . '/header.php';
 	function addNewRejectionType(id) {
 		checkValue = $("#" + id + " option:selected").html();
 		if (checkValue != '') {
-			$.post("/includes/addNewField.php", {
+			$.post("/includes/add-new-field.php", {
 					value: checkValue,
 					mode: 'addNewRejectionType'
 				},

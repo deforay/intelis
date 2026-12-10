@@ -291,7 +291,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
                 tableName: tableName,
                 fieldName: fieldName,
                 value: removeDots.trim(),
@@ -313,7 +313,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         var pName = $("#province").val();
 
         if ($.trim(pName) != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'vl'
                 },
@@ -336,7 +336,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         removeDots = removeDots.replace(/\,/g, "");
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
                 tableName: tableName,
                 fieldName: fieldName,
                 value: removeDots.trim(),

@@ -1289,7 +1289,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		}
 		if ($.trim(pName) != '') {
 			//if (provinceName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					pName: pName,
 					testType: 'vl'
 				},
@@ -1320,7 +1320,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 		var dName = $("#district").val();
 		var cName = $("#facilityId").val();
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -1349,7 +1349,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 			provinceName = false;
 		}
 		if (cName != '' && facilityName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					cName: cName,
 					testType: 'vl'
 				},

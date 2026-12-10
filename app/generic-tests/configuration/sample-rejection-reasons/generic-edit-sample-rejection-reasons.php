@@ -158,7 +158,7 @@ $rsnInfo = $db->query($rsnQuery);
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: removeDots.trim(),
@@ -176,7 +176,7 @@ $rsnInfo = $db->query($rsnQuery);
 	function addNewRejectionType(id) {
 		checkValue = $("#" + id + " option:selected").html();
 		if (checkValue != '') {
-			$.post("/includes/addNewField.php", {
+			$.post("/includes/add-new-field.php", {
 				value: checkValue,
 				mode: 'addNewRejectionType'
 			},

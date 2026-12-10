@@ -1054,7 +1054,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           }
           if (pName != '') {
                if (provinceName) {
-                    $.post("/includes/siteInformationDropdownOptions.php", {
+                    $.post("/includes/site-information-dropdown-options.php", {
                               pName: pName,
                               testType: 'vl'
                          },
@@ -1085,7 +1085,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          dName: dName,
                          cliName: cName,
                          testType: 'vl'
@@ -1133,7 +1133,7 @@ if ($isGeneXpert && !empty($vlQueryInfo['result_value_hiv_detection']) && !empty
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          cName: cName,
                          testType: 'vl'
                     },

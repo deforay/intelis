@@ -13,7 +13,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * siteInformationDropdownOptions.php fills the province, district and contact
+ * site-information-dropdown-options.php fills the province, district and contact
  * person on a request form after the user picks a facility.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
@@ -70,7 +70,7 @@ final class SiteInformationDropdownTest extends TestCase
         LegacyAppHarness::withSession([
             'userId' => 'admin', 'userName' => 'Admin', 'roleId' => 1, 'instance' => ['type' => 'vluser'],
         ] + ($facilityMap === null ? [] : ['facilityMap' => $facilityMap]));
-        $request = LegacyAppHarness::withPost($post, '/includes/siteInformationDropdownOptions.php');
+        $request = LegacyAppHarness::withPost($post, '/includes/site-information-dropdown-options.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
 
         return (string) $handler->handle($request)->getBody();

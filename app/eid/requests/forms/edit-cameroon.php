@@ -1023,7 +1023,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 pName: pName,
                 testType: 'eid'
             },
@@ -1052,7 +1052,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 dName: dName,
                 cliName: cName,
                 testType: 'eid'
@@ -1078,7 +1078,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 cName: cName,
                 testType: 'eid'
             },
@@ -1353,7 +1353,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             value: removeDots.trim(),

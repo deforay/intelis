@@ -129,7 +129,7 @@ require_once APPLICATION_PATH . '/header.php';
     var removeDots = obj.value.replace(/\,/g, "");
     //str=obj.value;
     removeDots = removeDots.replace(/\s{2,}/g, ' ');
-    $.post("/includes/checkDuplicate.php", {
+    $.post("/includes/check-duplicate.php", {
         tableName: tableName,
         fieldName: fieldName,
         value: removeDots.trim(),

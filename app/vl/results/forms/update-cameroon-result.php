@@ -1047,7 +1047,7 @@ foreach ($testReasonsResultDetails as $row) {
 		if (cleaned === '') {
 			return;
 		}
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: cleaned,

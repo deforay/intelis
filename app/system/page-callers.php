@@ -3413,7 +3413,7 @@ return [
         '/hepatitis/results/view.php',
         '/vl/results/view.php',
     ],
-    '/includes/addNewField.php' => [
+    '/includes/add-new-field.php' => [
         '/cd4/reference/add-cd4-sample-rejection-reasons.php',
         '/covid-19/reference/add-covid19-sample-rejection-reason.php',
         '/eid/reference/add-eid-sample-rejection-reasons.php',
@@ -3425,7 +3425,7 @@ return [
     '/includes/captcha.php' => [
         '/login/login.php',
     ],
-    '/includes/checkDuplicate.php' => [
+    '/includes/check-duplicate.php' => [
         '/assets/js/main.js.php',
         '/batch/add-batch.php',
         '/batch/edit-batch.php',
@@ -3572,6 +3572,29 @@ return [
         '/vl/results/forms/update-southsudan-result.php',
         '/vl/results/update-vl-test-result.php',
     ],
+    '/includes/get-lab-testing-points.php' => [
+        '/covid-19/requests/forms/add-cameroon.php',
+        '/covid-19/requests/forms/add-sierraleone.php',
+        '/covid-19/requests/forms/add-southsudan.php',
+        '/covid-19/requests/forms/edit-cameroon.php',
+        '/covid-19/requests/forms/edit-sierraleone.php',
+        '/covid-19/requests/forms/edit-southsudan.php',
+        '/covid-19/requests/forms/quick-add-southsudan.php',
+        '/covid-19/results/add-covid-19-qc-data.php',
+        '/covid-19/results/edit-covid-19-qc-data.php',
+        '/covid-19/results/forms/update-cameroon-result.php',
+        '/covid-19/results/forms/update-sierraleone-result.php',
+        '/covid-19/results/forms/update-southsudan-result.php',
+        '/tb/requests/forms/add-burkina-faso.php',
+        '/tb/requests/forms/add-sierraleone.php',
+        '/tb/requests/forms/add-southsudan.php',
+        '/tb/requests/forms/edit-burkina-faso.php',
+        '/tb/requests/forms/edit-sierraleone.php',
+        '/tb/requests/forms/edit-southsudan.php',
+        '/tb/results/forms/update-burkina-faso.php',
+        '/tb/results/forms/update-sierraleone.php',
+        '/tb/results/forms/update-southsudan.php',
+    ],
     '/includes/get-sample-type.php' => [
         '/covid-19/requests/forms/add-cameroon.php',
         '/covid-19/requests/forms/add-sierraleone.php',
@@ -3605,36 +3628,13 @@ return [
         '/eid/requests/forms/add-sierraleone.php',
         '/eid/requests/forms/edit-sierraleone.php',
     ],
-    '/includes/getTestingPoints.php' => [
-        '/covid-19/requests/forms/add-cameroon.php',
-        '/covid-19/requests/forms/add-sierraleone.php',
-        '/covid-19/requests/forms/add-southsudan.php',
-        '/covid-19/requests/forms/edit-cameroon.php',
-        '/covid-19/requests/forms/edit-sierraleone.php',
-        '/covid-19/requests/forms/edit-southsudan.php',
-        '/covid-19/requests/forms/quick-add-southsudan.php',
-        '/covid-19/results/add-covid-19-qc-data.php',
-        '/covid-19/results/edit-covid-19-qc-data.php',
-        '/covid-19/results/forms/update-cameroon-result.php',
-        '/covid-19/results/forms/update-sierraleone-result.php',
-        '/covid-19/results/forms/update-southsudan-result.php',
-        '/tb/requests/forms/add-burkina-faso.php',
-        '/tb/requests/forms/add-sierraleone.php',
-        '/tb/requests/forms/add-southsudan.php',
-        '/tb/requests/forms/edit-burkina-faso.php',
-        '/tb/requests/forms/edit-sierraleone.php',
-        '/tb/requests/forms/edit-southsudan.php',
-        '/tb/results/forms/update-burkina-faso.php',
-        '/tb/results/forms/update-sierraleone.php',
-        '/tb/results/forms/update-southsudan.php',
-    ],
     '/includes/purge-cache.php' => [
         '/assets/js/main.js.php',
     ],
     '/includes/session-heartbeat.php' => [
         '/assets/js/main.js.php',
     ],
-    '/includes/siteInformationDropdownOptions.php' => [
+    '/includes/site-information-dropdown-options.php' => [
         '/assets/js/main.js.php',
         '/cd4/requests/forms/add-rwanda.php',
         '/cd4/requests/forms/edit-rwanda.php',
@@ -3740,7 +3740,7 @@ return [
         '/tb/management/tb-sample-status.php',
         '/vl/program-management/vl-sample-status.php',
     ],
-    '/includes/validatePhoneNumber.php' => [
+    '/includes/validate-phone-number.php' => [
         '/assets/js/main.js.php',
     ],
     '/includes/write-samples-storage-template.php' => [

@@ -211,7 +211,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

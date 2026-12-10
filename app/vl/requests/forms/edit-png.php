@@ -952,7 +952,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/siteInformationDropdownOptions.php", {
+				$.post("/includes/site-information-dropdown-options.php", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -980,7 +980,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		var cName = $("#facilityId").val();
 		$('#reqClinicianPhoneNumber').val('');
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -1006,7 +1006,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		//      provinceName = false;
 		//    }
 		//    if(cName!='' && facilityName){
-		//      $.post("/includes/siteInformationDropdownOptions.php", { cName : cName},
+		//      $.post("/includes/site-information-dropdown-options.php", { cName : cName},
 		//      function(data){
 		//	  if(data != ""){
 		//            details = data.split("###");
@@ -1039,7 +1039,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		removeDots = removeDots.replace(/\,/g, "");
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

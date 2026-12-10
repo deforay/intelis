@@ -527,7 +527,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: removeDots.trim(),

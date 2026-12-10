@@ -209,7 +209,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var labId = $("#labId").val();
         var selectedTestingPoint = null;
         if (labId) {
-            $.post("/includes/getTestingPoints.php", {
+            $.post("/includes/get-lab-testing-points.php", {
                     labId: labId,
                     selectedTestingPoint: selectedTestingPoint
                 },
