@@ -13,7 +13,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * The support form (app/support/saveScreenshot.php) sends its email through
+ * The support form (app/support/save-screenshot.php) sends its email through
  * the mail server in the config file (adminEmail*), from the result-email
  * address (other_config rs_email), as result emails do.
  *
@@ -97,7 +97,7 @@ final class SupportEmailSendTest extends TestCase
     /** @return array<string, mixed> the page's JSON reply */
     private function submit(): array
     {
-        $request = LegacyAppHarness::withPost(['supportId' => base64_encode('1')], '/support/saveScreenshot.php');
+        $request = LegacyAppHarness::withPost(['supportId' => base64_encode('1')], '/support/save-screenshot.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         ob_start();
         try {

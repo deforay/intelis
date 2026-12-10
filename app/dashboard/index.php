@@ -747,7 +747,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		let xhr;
 		if (requestType == 'vl') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#vlSampleCollectionDate").val(),
@@ -767,7 +767,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'recency') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#recencySampleCollectionDate").val(),
@@ -787,7 +787,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'eid') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#eidSampleCollectionDate").val(),
@@ -807,7 +807,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'covid19') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#covid19SampleCollectionDate").val(),
@@ -827,7 +827,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'hepatitis') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#hepatitisSampleCollectionDate").val(),
@@ -847,7 +847,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'tb') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#tbSampleCollectionDate").val(),
@@ -867,7 +867,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'cd4') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#cd4SampleCollectionDate").val(),
@@ -887,7 +887,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'generic-tests') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleResult.php",
+				url: "/dashboard/get-sample-result.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#genericTestsSampleCollectionDate").val(),
@@ -915,7 +915,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		let xhr;
 		if (requestType == 'vl') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#vlSampleCollectionDate").val(),
@@ -935,7 +935,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'recency') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#recencySampleCollectionDate").val(),
@@ -955,7 +955,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'eid') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#eidSampleCollectionDate").val(),
@@ -976,7 +976,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		} else if (requestType == 'covid19') {
 			// Keep COVID-19 aligned with the other dashboard tabs that lazy-load count tables.
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#covid19SampleCollectionDate").val(),
@@ -996,7 +996,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'cd4') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#cd4SampleCollectionDate").val(),
@@ -1016,7 +1016,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'hepatitis') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#hepatitisSampleCollectionDate").val(),
@@ -1037,7 +1037,7 @@ $userModules = $_SESSION['modules'] ?? [];
 		} else if (requestType == 'tb') {
 			// TB uses the same lazy-loaded count panel as the other dashboard tabs.
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#tbSampleCollectionDate").val(),
@@ -1057,7 +1057,7 @@ $userModules = $_SESSION['modules'] ?? [];
 			});
 		} else if (requestType == 'generic-tests') {
 			xhr = $.ajax({
-				url: "/dashboard/getSampleCount.php",
+				url: "/dashboard/get-sample-count.php",
 				type: 'POST',
 				data: {
 					sampleCollectionDate: $("#genericTestsSampleCollectionDate").val(),

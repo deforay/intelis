@@ -1125,7 +1125,7 @@ final class CommonService
         // LIS install. Cloud-LIS is many labs sharing ONE STS install, so there it
         // is that install's setup value and not this user's lab -- applying it
         // invented a lab for an unassigned operator and stamped it onto the
-        // requests they edited. loginProcess.php already draws this line: it uses
+        // requests they edited. login-process.php already draws this line: it uses
         // the fallback for LIS/standalone only and leaves cloud-LIS null when the
         // user has no testing_lab_id. Keep the two in agreement.
         return $this->isLISInstance()

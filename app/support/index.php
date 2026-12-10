@@ -135,7 +135,7 @@ $_GET = _sanitizeInput($request->getQueryParams());
 			if (flag) {
 				$.ajax({
 					type: 'POST',
-					url: 'addSupportHelper.php',
+					url: 'add-support-helper.php',
 					data: new FormData(this),
 					dataType: 'json',
 					contentType: false,

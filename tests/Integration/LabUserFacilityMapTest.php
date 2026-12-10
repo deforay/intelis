@@ -114,7 +114,7 @@ final class LabUserFacilityMapTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             ['username' => $login, 'password' => self::PASSWORD],
-            '/login/loginProcess.php'
+            '/login/login-process.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         try {

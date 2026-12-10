@@ -795,7 +795,7 @@ foreach ($rejectionTypeResult as $type) {
 			message: '<h3><?= _translate("Updating test dates", true); ?>...<br><?= _translate("Please wait", true); ?>...</h3>'
 		});
 
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			bulkSampleTestDate: formattedDate,
 			tempSampleIds: tempSampleIds.join(',')
 		}, function (data) {
@@ -894,7 +894,7 @@ foreach ($rejectionTypeResult as $type) {
 	}
 
 	function updateSampleTestDate(tempSampleId, testDate, $input, callback) {
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			sampleTestDate: testDate,
 			tempsampleId: tempSampleId
 		}, function (data) {
@@ -926,7 +926,7 @@ foreach ($rejectionTypeResult as $type) {
 
 	// Updated clearSampleTestDate with callback
 	function clearSampleTestDate(tempSampleId, $input, callback) {
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			clearSampleTestDate: true,
 			tempsampleId: tempSampleId
 		}, function (data) {
@@ -1034,7 +1034,7 @@ foreach ($rejectionTypeResult as $type) {
 				var oSettings = this.fnSettings();
 				var iTotalRecords = oSettings.fnRecordsTotal();
 				if (iTotalRecords == 0) {
-					window.location.href = "/import-result/importedStatistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
+					window.location.href = "/import-result/imported-statistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
 				}
 
 				// Initialize datetime pickers after table draw
@@ -1045,7 +1045,7 @@ foreach ($rejectionTypeResult as $type) {
 			},
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/import-result/getImportedResults.php",
+			"sAjaxSource": "/import-result/get-imported-results.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "module",
@@ -1192,7 +1192,7 @@ foreach ($rejectionTypeResult as $type) {
 			conf = confirm("<?= _translate("Are you sure you want to continue?", true); ?>");
 			if (conf) {
 				$.blockUI();
-				$.post("/import-result/processImportedResults.php", {
+				$.post("/import-result/process-imported-results.php", {
 					rejectReasonId: rejectReasonId,
 					value: id,
 					status: status,
@@ -1208,8 +1208,8 @@ foreach ($rejectionTypeResult as $type) {
 						if ($("#print").val() == 'print') {
 							convertSearchResultToPdf('');
 						}
-						if (data == 'importedStatistics.php') {
-							window.location.href = "/import-result/importedStatistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
+						if (data == 'imported-statistics.php') {
+							window.location.href = "/import-result/imported-statistics.php?t=" + encodeURIComponent(<?= _jsEscape((string) $module); ?>);
 						}
 						oTable.fnDraw();
 						selectedTests = [];
@@ -1241,7 +1241,7 @@ foreach ($rejectionTypeResult as $type) {
 			conf = confirm("<?= _translate("Do you wish to change the status?", true); ?>");
 			if (conf) {
 				$.blockUI();
-				$.post("/import-result/processImportedResults.php", {
+				$.post("/import-result/process-imported-results.php", {
 					value: value,
 					status: status,
 					format: "html"
@@ -1272,7 +1272,7 @@ foreach ($rejectionTypeResult as $type) {
 
 		$input.css('border-color', '#f39c12');
 
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			sampleCode: obj.value,
 			tempsampleId: tempsampleId
 		},
@@ -1307,7 +1307,7 @@ foreach ($rejectionTypeResult as $type) {
 
 		$input.css('border-color', '#f39c12');
 
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			batchCode: obj.value,
 			tempsampleId: tempsampleId
 		},
@@ -1342,7 +1342,7 @@ foreach ($rejectionTypeResult as $type) {
 
 		$select.css('border-color', '#f39c12');
 
-		$.post("/import-result/updateImportedSample.php", {
+		$.post("/import-result/update-imported-sample.php", {
 			sampleType: obj.value,
 			tempsampleId: tempsampleId
 		},
@@ -1411,7 +1411,7 @@ foreach ($rejectionTypeResult as $type) {
 		conf = confirm("<?= _translate("Are you sure you want to mark all samples as Accepted?", true); ?>");
 		if (conf) {
 			$.blockUI();
-			$.post("/import-result/updateAllSampleStatus.php", {},
+			$.post("/import-result/update-all-sample-status.php", {},
 				function (data) {
 					oTable.fnDraw();
 					$.unblockUI();

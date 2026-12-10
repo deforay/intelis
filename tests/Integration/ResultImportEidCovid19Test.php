@@ -126,10 +126,10 @@ final class ResultImportEidCovid19Test extends TestCase
         $request = LegacyAppHarness::withPost([
             'module' => $module, 'value' => (string) $tempId, 'status' => '7', 'rejectReasonId' => '',
             'comments' => '', 'testBy' => 'tester', 'reviewedBy' => 'reviewer', 'appBy' => 'approver',
-        ], '/import-result/processImportedResults.php');
+        ], '/import-result/process-imported-results.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = trim((string) $handler->handle($request)->getBody());
-        self::assertSame('importedStatistics.php', $reply, 'the page answered');
+        self::assertSame('imported-statistics.php', $reply, 'the page answered');
     }
 
     /**

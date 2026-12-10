@@ -123,7 +123,7 @@ final class WebLoginCaptchaTest extends TestCase
     /** @param array<string, string> $extra */
     private static function signIn(array $extra = []): void
     {
-        self::post('/login/loginProcess.php', ['username' => 'tester', 'password' => self::PASSWORD] + $extra);
+        self::post('/login/login-process.php', ['username' => 'tester', 'password' => self::PASSWORD] + $extra);
     }
 
     private static function signedIn(): bool
@@ -210,7 +210,7 @@ final class WebLoginCaptchaTest extends TestCase
         self::failSignIns(3);
         $_SESSION['captchaCode'] = '4821';
 
-        self::post('/login/loginProcess.php', ['username' => 'tester', 'password' => 'wrong', 'captcha' => '4821']);
+        self::post('/login/login-process.php', ['username' => 'tester', 'password' => 'wrong', 'captcha' => '4821']);
 
         self::assertArrayNotHasKey('captchaCode', $_SESSION);
     }

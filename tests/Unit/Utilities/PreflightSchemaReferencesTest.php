@@ -263,7 +263,7 @@ final class PreflightSchemaReferencesTest extends TestCase
 
         // header.php is included by every page in the application, so what it
         // reaches is as unavoidable as what login reaches.
-        $entry  = (string) file_get_contents($repo . '/app/login/loginProcess.php')
+        $entry  = (string) file_get_contents($repo . '/app/login/login-process.php')
             . "\n" . (string) file_get_contents($repo . '/app/header.php');
         $source = $entry;
 

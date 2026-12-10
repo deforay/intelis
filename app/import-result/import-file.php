@@ -389,7 +389,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 
 	function getConfigMachineName() {
 		if ($("#machineName").val() != '') {
-			$.post("/import-result/getConfigMachineName.php", {
+			$.post("/import-result/get-config-machine-name.php", {
 					configId: $("#machineName").val()
 				},
 				function(data) {

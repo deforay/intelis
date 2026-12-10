@@ -87,7 +87,7 @@ final class AppAuthMiddlewareEditProfileTest extends TestCase
     {
         $_SESSION = [];
 
-        $this->assertTrue(self::post('/login/loginProcess.php')['reached']);
+        $this->assertTrue(self::post('/login/login-process.php')['reached']);
     }
 
     public function testAUserWhoMustChangeTheirPasswordCanStillSaveIt(): void

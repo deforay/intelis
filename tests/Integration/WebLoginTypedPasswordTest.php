@@ -93,7 +93,7 @@ final class WebLoginTypedPasswordTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             ['username' => 'tester', 'password' => $password],
-            '/login/loginProcess.php'
+            '/login/login-process.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         try {
@@ -171,7 +171,7 @@ final class WebLoginTypedPasswordTest extends TestCase
      */
     public function testThePageChecksThePasswordAsTyped(): void
     {
-        $source = (string) file_get_contents(APPLICATION_PATH . '/login/loginProcess.php');
+        $source = (string) file_get_contents(APPLICATION_PATH . '/login/login-process.php');
 
         self::assertStringContainsString("_rawInput('password')", $source);
         self::assertMatchesRegularExpression('/passwordVerify\([^;]*\$typedPassword/', $source);
