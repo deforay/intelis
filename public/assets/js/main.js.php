@@ -378,7 +378,13 @@ $remoteURL = $general->getRemoteURL();
                     $('#sampleId').val('');
                 }
             }
-        );
+        ).fail(function(xhr) {
+            // Without this the overlay stayed up for good on any server error.
+            $.unblockUI();
+            toast.error(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to verify manifest'); ?>"), '', MANIFEST_ERROR_TOAST_MS);
+            $('.activateSample').hide();
+            $('#sampleId').val('');
+        });
     }
 
     function syncManifestFromSTS(testType) {
