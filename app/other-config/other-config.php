@@ -19,7 +19,7 @@ require_once APPLICATION_PATH . '/header.php';
       <div class="col-xs-12">
         <div class="box">
           <div class="box-header with-border">
-            <a href="editOtherConfig.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Other Configuration"); ?></a>
+            <a href="edit-other-config.php" class="btn btn-primary pull-right"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Other Configuration"); ?></a>
             <a href="editResultEmailConfig.php" class="btn btn-warning pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Result Email Configuration"); ?></a>
             <a href="editRequestEmailConfig.php" class="btn btn-default pull-right" style="margin-right:10px;"> <em class="fa-solid fa-pen-to-square"></em></em> <?= _htmlTranslate("Edit Request Email Configuration"); ?></a>
           </div>

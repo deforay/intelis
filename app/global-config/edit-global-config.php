@@ -373,8 +373,8 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 							<?php echo _translate("Use search or the jump menu to move directly to any configuration section."); ?>
 						</p>
 					</div>
-					<?php if (_isAllowed("/global-config/editGlobalConfig.php") && !isset($_GET['e'])) { ?>
-						<a href="editGlobalConfig.php?e=1" class="btn btn-primary">
+					<?php if (_isAllowed("/global-config/edit-global-config.php") && !isset($_GET['e'])) { ?>
+						<a href="edit-global-config.php?e=1" class="btn btn-primary">
 							<em class="fa-solid fa-pen-to-square"></em>
 							<?= _htmlTranslate("Edit General Configuration"); ?>
 						</a>
@@ -405,7 +405,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 					<button type="button" class="btn btn-primary" onclick="validateNow();return false;">
 						<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>
 					</button>
-					<a href="editGlobalConfig.php" class="btn btn-default">
+					<a href="edit-global-config.php" class="btn btn-default">
 						<?php echo _translate("Cancel"); ?>
 					</a>
 				</div>
@@ -421,7 +421,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 				<div class="box-body">
 					<!-- form start -->
 					<form class="form-horizontal" method='post' name='editGlobalConfigForm' id='editGlobalConfigForm'
-						enctype="multipart/form-data" autocomplete="off" action="globalConfigHelper.php">
+						enctype="multipart/form-data" autocomplete="off" action="global-config-helper.php">
 						<div class="box-body">
 							<div class="panel panel-default">
 								<div class="panel-heading">
@@ -2713,7 +2713,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 									onclick="validateNow();return false;">
 									<em class="fa-solid fa-floppy-disk"></em> <?php echo _translate("Save"); ?>
 								</a>
-								<a href="editGlobalConfig.php" class="btn btn-default">
+								<a href="edit-global-config.php" class="btn btn-default">
 									<em class="fa-solid fa-rotate-left"></em> <?php echo _translate("Cancel"); ?>
 								</a>
 							</div>
@@ -3055,7 +3055,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 		if (barcodeVal == "zebra-printer") {
 			$('.barcodeFormat').show();
 
-			$.post("/global-config/getJsFileContent.php", {
+			$.post("/global-config/get-js-file-content.php", {
 				formatType: barcodeVal
 			},
 				function (data) {
@@ -3064,7 +3064,7 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 		} else if (barcodeVal == "dymo-labelwriter-450") {
 			$('.barcodeFormat').show();
 
-			$.post("/global-config/getJsFileContent.php", {
+			$.post("/global-config/get-js-file-content.php", {
 				formatType: barcodeVal
 			},
 				function (data) {

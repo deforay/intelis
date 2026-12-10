@@ -27,7 +27,7 @@ final class TbListingSortTest extends TestCase
 {
     private const DATABASE = 'intelis_tb_listing_sort_test';
 
-    private const PAGE = '/tb/reference/getTbTestReasonsDetails.php';
+    private const PAGE = '/tb/reference/get-tb-test-reasons-details.php';
 
     protected function setUp(): void
     {
@@ -69,7 +69,7 @@ final class TbListingSortTest extends TestCase
         return ListingSortProbe::cases(
             [
                 '/tb/reference/get-tb-results-helper.php',
-                '/tb/reference/getTbTestReasonsDetails.php',
+                '/tb/reference/get-tb-test-reasons-details.php',
                 '/tb/results/get-failed-results.php',
                 '/tb/results/get-results-for-print.php',
                 '/tb/results/get-tb-result-status.php',

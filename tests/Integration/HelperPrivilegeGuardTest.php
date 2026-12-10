@@ -54,7 +54,7 @@ final class HelperPrivilegeGuardTest extends TestCase
     public static function helpers(): array
     {
         return [
-            'global settings save' => ['/global-config/globalConfigHelper.php'],
+            'global settings save' => ['/global-config/global-config-helper.php'],
             'lab command replay' => ['/admin/monitoring/replay-lis-command.php'],
             'server log reader' => ['/admin/monitoring/get-log-files.php'],
         ];

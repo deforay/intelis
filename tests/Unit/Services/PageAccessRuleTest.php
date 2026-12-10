@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class PageAccessRuleTest extends TestCase
 {
     private const LIST_PAGE = '/vl/results/vl-results.php';
-    private const ADMIN_PAGE = '/global-config/editGlobalConfig.php';
+    private const ADMIN_PAGE = '/global-config/edit-global-config.php';
 
     private static function rule(): PageAccessRule
     {
@@ -27,7 +27,7 @@ final class PageAccessRuleTest extends TestCase
                 '/vl/results/save-note.php' => ['/vl/results/_note-modal.php'],
                 '/vl/results/_note-modal.php' => [self::LIST_PAGE],
                 // A helper only the admin page calls
-                '/global-config/globalConfigHelper.php' => [self::ADMIN_PAGE],
+                '/global-config/global-config-helper.php' => [self::ADMIN_PAGE],
                 // Two helpers that name each other, and nothing else
                 '/loop/a.php' => ['/loop/b.php'],
                 '/loop/b.php' => ['/loop/a.php'],
@@ -76,7 +76,7 @@ final class PageAccessRuleTest extends TestCase
     {
         self::assertSame(
             PageAccessRule::DENY,
-            self::rule()->verdict('/global-config/globalConfigHelper.php', self::technician(), 2)
+            self::rule()->verdict('/global-config/global-config-helper.php', self::technician(), 2)
         );
     }
 
@@ -88,11 +88,11 @@ final class PageAccessRuleTest extends TestCase
 
     public function testABareFileNameInTheMapGrantsNothing(): void
     {
-        $privileges = ['editGlobalConfig.php' => 'admin'];
+        $privileges = ['edit-global-config.php' => 'admin'];
 
         self::assertSame(
             PageAccessRule::DENY,
-            self::rule()->verdict('/global-config/globalConfigHelper.php', $privileges, 2)
+            self::rule()->verdict('/global-config/global-config-helper.php', $privileges, 2)
         );
     }
 
@@ -124,6 +124,6 @@ final class PageAccessRuleTest extends TestCase
 
     public function testRoleOneIsAllowedEverything(): void
     {
-        self::assertSame(PageAccessRule::OWN, self::rule()->verdict('/global-config/globalConfigHelper.php', [], 1));
+        self::assertSame(PageAccessRule::OWN, self::rule()->verdict('/global-config/global-config-helper.php', [], 1));
     }
 }

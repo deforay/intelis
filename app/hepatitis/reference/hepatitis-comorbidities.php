@@ -88,7 +88,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getHepatitisComorbiditiesDetails.php",
+			"sAjaxSource": "get-hepatitis-comorbidities-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({
 					"dataType": 'json',

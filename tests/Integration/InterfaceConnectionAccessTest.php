@@ -38,7 +38,7 @@ final class InterfaceConnectionAccessTest extends TestCase
     private const OTHER_LAB = 202;
     private const CLINIC = 303;
 
-    private const PRIVILEGE = '/facilities/editFacility.php';
+    private const PRIVILEGE = '/facilities/edit-facility.php';
 
     protected function setUp(): void
     {
@@ -180,7 +180,7 @@ final class InterfaceConnectionAccessTest extends TestCase
     /** @return array<string, mixed> the page's JSON answer */
     private static function post(array $post): array
     {
-        $request = LegacyAppHarness::withPost($post, '/facilities/interfaceConnectionAction.php');
+        $request = LegacyAppHarness::withPost($post, '/facilities/interface-connection-action.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
         return json_decode($body, true) ?? ['unparsed' => $body];

@@ -34,7 +34,7 @@ for ($i = 0; $i < $counter; $i++) {
       <!-- /.box-header -->
       <div class="box-body">
         <!-- form start -->
-        <form class="form-horizontal" method='post' name='editOtherConfigForm' id='editOtherConfigForm' autocomplete="off" action="otherConfigHelper.php">
+        <form class="form-horizontal" method='post' name='editOtherConfigForm' id='editOtherConfigForm' autocomplete="off" action="other-config-helper.php">
           <div class="box-body">
             <div class="row">
               <div class="col-md-6">
@@ -60,7 +60,7 @@ for ($i = 0; $i < $counter; $i++) {
           <!-- /.box-body -->
           <div class="box-footer">
             <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
-            <a href="otherConfig.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+            <a href="other-config.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
           </div>
           <!-- /.box-footer -->
         </form>

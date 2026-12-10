@@ -49,7 +49,7 @@ $testResultUnitId = $general->getDataByTableAndFields("generic_test_result_units
 $formMode = 'edit';
 $formHeading = _translate("Edit Test Type");
 $historyLink = \App\Utilities\ActivityLogUtility::historyLink('custom-test', $id, (string) ($testTypeInfo['test_standard_name'] ?? ''));
-$formAction = 'editTestTypeHelper.php';
+$formAction = 'edit-test-type-helper.php';
 $uniqueExclusion = "test_type_id##" . $testTypeInfo['test_type_id'];
 
 require __DIR__ . '/_test-type-form.php';

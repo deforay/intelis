@@ -9,7 +9,7 @@
  *      entity (category, sample types, methods, reasons, units, symptoms) to a
  *      LOCAL id, creating any that don't exist yet, then render the same
  *      pre-filled form used by "Clone". The user reviews/edits and clicks
- *      Submit, which runs addTestTypeHelper.php and creates a brand-new test
+ *      Submit, which runs add-test-type-helper.php and creates a brand-new test
  *      type (fresh auto-increment id -> no id clash).
  *
  * Name / generic name / short code that already exist locally are auto-suffixed
@@ -647,12 +647,12 @@ if ($isUpdate) {
 // ---------------------------------------------------------------
 $status = (($test['test_status'] ?? 'active') === 'inactive') ? 'inactive' : 'active';
 $testTypeInfo = [
-    // On update the form carries the existing id so editTestTypeHelper.php
+    // On update the form carries the existing id so edit-test-type-helper.php
     // overwrites that exact row; on a fresh import it stays 0 (new INSERT).
     'test_type_id' => $isUpdate ? (int) $existingTest['test_type_id'] : 0,
     // Identity travels with the test: update keeps the matched row's UUID; a new
     // import keeps the incoming UUID (so a later re-import recognises it), unless
-    // it is already taken here, in which case addTestTypeHelper.php mints a fresh one.
+    // it is already taken here, in which case add-test-type-helper.php mints a fresh one.
     'test_type_uuid' => $isUpdate ? (string) $existingTest['test_type_uuid'] : $exportUuid,
     'test_category' => $categoryId,
     'test_status' => $status,
@@ -666,12 +666,12 @@ $testResultAttribute['quantitative_result'] = $testResultAttribute['quantitative
 
 if ($isUpdate) {
     $formHeading = _translate("Update Test Type");
-    $formAction = 'editTestTypeHelper.php';
+    $formAction = 'edit-test-type-helper.php';
     // Exclude the row being updated from the name-uniqueness check.
     $uniqueExclusion = 'test_type_id##' . (int) $existingTest['test_type_id'];
 } else {
     $formHeading = _translate("Import Test Type");
-    $formAction = 'addTestTypeHelper.php';
+    $formAction = 'add-test-type-helper.php';
     // No local source row to exclude from the uniqueness check on import.
     $uniqueExclusion = 'null';
 }

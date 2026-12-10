@@ -191,7 +191,7 @@ if ($showInterfaceConnections) {
 			<div class="box-body">
 				<!-- form start -->
 				<form class="form-horizontal" method='post' name='editFacilityForm' id='editFacilityForm'
-					autocomplete="off" enctype="multipart/form-data" action="editFacilityHelper.php">
+					autocomplete="off" enctype="multipart/form-data" action="edit-facility-helper.php">
 					<div class="box-body">
 						<div class="row">
 							<div class="col-md-6">
@@ -1279,7 +1279,7 @@ if ($showInterfaceConnections) {
 		if (!isSave && key === lastFacilityNameWarning) {
 			return;
 		}
-		$.post('/facilities/checkFacilityName.php', {
+		$.post('/facilities/check-facility-name.php', {
 			name: name,
 			stateId: stateId,
 			districtId: districtId,
@@ -1442,7 +1442,7 @@ if ($showInterfaceConnections) {
 		first = 1;
 
 		if ($("#testType").val() != '') {
-			$.post("/facilities/getSampleType.php", {
+			$.post("/facilities/get-sample-type.php", {
 				facilityId: $("#facilityId").val(),
 				testType: $("#testType").val()
 			},

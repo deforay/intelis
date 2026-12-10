@@ -13,7 +13,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * Saving the general settings page (global-config/globalConfigHelper.php).
+ * Saving the general settings page (global-config/global-config-helper.php).
  *
  * Each setting is written by its own name. A save never touches a setting the
  * form did not send, and a stamped write records who changed the setting.
@@ -122,9 +122,9 @@ final class GlobalConfigSaveTest extends TestCase
         // The page privilege the helper checks (_requirePrivilege)
         LegacyAppHarness::withSession([
             'userId' => 'saver',
-            'privileges' => ['/global-config/editGlobalConfig.php' => '/global-config/editGlobalConfig.php'],
+            'privileges' => ['/global-config/edit-global-config.php' => '/global-config/edit-global-config.php'],
         ]);
-        $request = LegacyAppHarness::withPost($post, '/global-config/globalConfigHelper.php');
+        $request = LegacyAppHarness::withPost($post, '/global-config/global-config-helper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $handler->handle($request);
     }

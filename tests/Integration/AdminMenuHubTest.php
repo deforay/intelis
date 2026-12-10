@@ -79,7 +79,7 @@ final class AdminMenuHubTest extends TestCase
                 '/reports/lab-performance-indicators.php', null, 'no', 7, 24],
             [8, 'admin', null, 'no', 'System Configuration', null, null, 'yes', 2, 8],
             [19, 'admin', null, 'no', 'General Configuration',
-                '/global-config/editGlobalConfig.php', null, 'no', 8, 19],
+                '/global-config/edit-global-config.php', null, 'no', 8, 19],
             [21, 'admin', null, 'no', 'Geographical Divisions',
                 '/common/reference/geographical-divisions-details.php', null, 'no', 8, 21],
             [9, 'admin', 'generic-tests', 'no', 'Other Lab Tests Config', null, null, 'yes', 2, 9],

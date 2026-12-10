@@ -22,7 +22,7 @@ $statusLabels = [
     'observed' => _translate('Reporting via importer'),
 ];
 $interfaceUiConfig = [
-    'endpoint' => '/facilities/interfaceConnectionAction.php',
+    'endpoint' => '/facilities/interface-connection-action.php',
     'facilityId' => (int) $id,
     'csrfToken' => $_SESSION['csrf_token'] ?? '',
     'messages' => [

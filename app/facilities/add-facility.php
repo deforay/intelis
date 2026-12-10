@@ -92,7 +92,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-horizontal" method='post' name='addFacilityForm' id='addFacilityForm' autocomplete="off" enctype="multipart/form-data" action="addFacilityHelper.php">
+				<form class="form-horizontal" method='post' name='addFacilityForm' id='addFacilityForm' autocomplete="off" enctype="multipart/form-data" action="add-facility-helper.php">
 					<div class="box-body">
 						<div class="row">
 							<div class="col-md-6">
@@ -962,7 +962,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		if (!isSave && key === lastFacilityNameWarning) {
 			return;
 		}
-		$.post('/facilities/checkFacilityName.php', {
+		$.post('/facilities/check-facility-name.php', {
 			name: name,
 			stateId: stateId,
 			districtId: districtId,
@@ -1078,7 +1078,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 
 		if ($("#testType").val() != '') {
-			$.post("/facilities/getSampleType.php", {
+			$.post("/facilities/get-sample-type.php", {
 					testType: $("#testType").val()
 				},
 				function(data) {

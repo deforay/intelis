@@ -55,7 +55,7 @@ $gtRenderMethodPicker = function ($groupKey, $selected) use ($testMethodInfo) {
 };
 $formMode            = $formMode ?? 'edit';
 $formHeading         = $formHeading ?? _translate("Edit Test Type");
-$formAction          = $formAction ?? 'editTestTypeHelper.php';
+$formAction          = $formAction ?? 'edit-test-type-helper.php';
 
 $testTypeInfo = array_merge(
     ['test_type_id' => 0, 'test_type_uuid' => '', 'test_category' => '', 'test_status' => 'active',

@@ -14,7 +14,7 @@ header('Cache-Control: no-store');
 
 // AJAX routes bypass the ACL middleware. The global CSRF middleware still
 // protects this POST, and this explicit privilege check protects direct calls.
-_requirePrivilege('/facilities/editFacility.php');
+_requirePrivilege('/facilities/edit-facility.php');
 
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
