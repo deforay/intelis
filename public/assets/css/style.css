@@ -737,53 +737,6 @@ div.dataTables_processing>div:last-child {
     }
 }
 
-/* BlockUI Overlay Styling */
-.blockUI.blockOverlay {
-    background-color: rgba(0, 0, 0, 0.1) !important;
-    backdrop-filter: blur(2px);
-    opacity: 1 !important;
-}
-
-/* BlockUI Message Styling */
-.blockUI.blockMsg {
-    border: none !important;
-    padding: 1.5em !important;
-    background-color: rgba(0, 0, 0, 0.2) !important;
-    backdrop-filter: blur(8px);
-    border-radius: 6px !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
-    color: #ffffff !important;
-    font-size: 1.2em;
-    font-family: 'Segoe UI', Roboto, 'Open Sans', 'Ubuntu', Arial, sans-serif !important;
-}
-
-.blockUI.blockMsg h1,
-.blockUI.blockMsg h2,
-.blockUI.blockMsg h3 {
-    color: #ffffff !important;
-    font-weight: 500 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    font-size: 1.3em !important;
-    letter-spacing: 0.5px;
-}
-
-/* Add spinner to blockUI */
-.blockUI.blockMsg h1::before,
-.blockUI.blockMsg h2::before,
-.blockUI.blockMsg h3::before {
-    content: '';
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    margin-right: 12px;
-    border: 3px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    vertical-align: middle;
-}
-
 /* === Custom Tests: modern select2 multiselect (moved from _test-type-form.php to apply app-wide) === */
 /* Modernise the select2 multiselect chips (Sample Types, Reasons, Symptoms, etc.) to match
    the rounded option pills in the Form Configuration table -- light pill, remove "x" after

@@ -86,7 +86,7 @@
 		// override these in your code to change the default behavior and style
 		$.blockUI.defaults = {
 			// message displayed when blocking (use null for no message)
-			message: '<h1>Please wait...</h1>',
+			message: '<h3>Please wait...</h3>',
 
 			title: null,        // title string; only used when theme == true
 			draggable: true,    // only used when theme == true (requires jquery-ui.js to be loaded)
@@ -96,16 +96,23 @@
 			// styles for the message when blocking; if you wish to disable
 			// these and use an external stylesheet then do this in your code:
 			// $.blockUI.defaults.css = {};
+			// Local change: a centred white card. The three dots above the
+			// message and the heading styles come from injectStyles() below.
 			css: {
-				padding: 0,
+				padding: '24px 34px 22px',
 				margin: 0,
-				width: '30%',
-				top: '40%',
-				left: '35%',
+				width: 'auto',
+				minWidth: '240px',
+				maxWidth: '440px',
+				top: '50%',
+				left: '50%',
+				transform: 'translate(-50%, -50%)',
 				textAlign: 'center',
-				color: '#000',
-				border: '3px solid #aaa',
+				color: '#1f2937',
+				border: 'none',
+				borderRadius: '12px',
 				backgroundColor: '#fff',
+				boxShadow: '0 20px 50px rgba(0, 0, 0, 0.3)',
 				cursor: 'wait'
 			},
 
@@ -118,8 +125,8 @@
 
 			// styles for the overlay
 			overlayCSS: {
-				backgroundColor: '#000',
-				opacity: 0.6,
+				backgroundColor: '#0f172a',
+				opacity: 0.45,
 				cursor: 'wait'
 			},
 
@@ -210,8 +217,30 @@
 			blockMsgClass: 'blockMsg',
 
 			// if it is already blocked, then ignore it (don't unblock and reblock)
-			ignoreIfBlocked: false
+			ignoreIfBlocked: false,
+
+			// Local change: show three pulsing dots above a text message
+			loadingDots: true
 		};
+
+		// Local change: styles for the dots and the message text. Injected here
+		// because some pages that use blockUI (login, setup) do not load style.css.
+		function injectStyles() {
+			if (document.getElementById('blockui-styles') || !document.head)
+				return;
+			var style = document.createElement('style');
+			style.id = 'blockui-styles';
+			style.textContent =
+				'.blockUI.blockMsg .blockui-dots{display:flex;justify-content:center;gap:8px;margin:0 0 14px}' +
+				'.blockUI.blockMsg .blockui-dots i{width:10px;height:10px;border-radius:50%;background:#2e7d32;animation:blockui-pulse 1.2s infinite ease-in-out}' +
+				'.blockUI.blockMsg .blockui-dots i:nth-child(2){animation-delay:.15s}' +
+				'.blockUI.blockMsg .blockui-dots i:nth-child(3){animation-delay:.3s}' +
+				'.blockUI.blockMsg h1,.blockUI.blockMsg h2,.blockUI.blockMsg h3{margin:0;padding:0;font-size:16px;font-weight:500;line-height:1.5;letter-spacing:normal;color:#1f2937}' +
+				'@keyframes blockui-pulse{0%,80%,100%{transform:scale(.55);opacity:.35}40%{transform:scale(1);opacity:1}}' +
+				'@media (prefers-reduced-motion:reduce){.blockUI.blockMsg .blockui-dots i{animation-duration:2.4s}}';
+			document.head.appendChild(style);
+		}
+		injectStyles();
 
 		// private data and functions follow...
 
@@ -372,6 +401,8 @@
 
 			// show the message
 			if (msg) {
+				if (opts.loadingDots && !opts.theme && typeof msg == 'string')
+					lyr3.append('<div class="blockui-dots" aria-hidden="true"><i></i><i></i><i></i></div>');
 				if (opts.theme)
 					lyr3.find('.ui-widget-content').append(msg);
 				else
