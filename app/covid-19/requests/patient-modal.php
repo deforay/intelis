@@ -118,7 +118,7 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 									$artNoList[] = $value;
 
 									$patientDetails = json_encode(
-										["firstname" => ($patient['patient_name']), "lastname" => ($patient['patient_surname']), "gender" => $patient['patient_gender'], "dob" => DateUtility::humanReadableDateFormat($patient['patient_dob']), "age" => $patient['patient_age'], "is_patient_pregnant" => $patient['is_patient_pregnant'], "is_patient_breastfeeding" => $patient['is_patient_breastfeeding'], "patient_phone_number" => $patient['patient_phone_number'], "patient_id" => $patient['patient_id'], "patient_passport_number" => $patient['patient_passport_number'], "patient_address" => $patient['patient_address'], "patient_nationality" => $patient['patient_nationality'], "patient_city" => $patient['patient_city'], "patient_province" => $patient['patient_province'], "patient_district" => $patient['patient_district'], "geo_code" => $patient['geo_code'], "geo_name" => $patient['geo_name'], "province_id" => $patient['province_id'], "patient_zone" => $patient['patient_zone'], "external_sample_code" => $patient['external_sample_code']]
+										["firstname" => ($patient['patient_name']), "lastname" => ($patient['patient_surname']), "gender" => $patient['patient_gender'], "dob" => DateUtility::humanReadableDateFormat($patient['patient_dob']), "age" => $patient['patient_age'], "is_patient_pregnant" => $patient['is_patient_pregnant'], "is_patient_breastfeeding" => $patient['is_patient_breastfeeding'] ?? null, "patient_phone_number" => $patient['patient_phone_number'], "patient_id" => $patient['patient_id'], "patient_passport_number" => $patient['patient_passport_number'], "patient_address" => $patient['patient_address'], "patient_nationality" => $patient['patient_nationality'], "patient_city" => $patient['patient_city'], "patient_province" => $patient['patient_province'], "patient_district" => $patient['patient_district'], "geo_code" => $patient['geo_code'], "geo_name" => $patient['geo_name'], "province_id" => $patient['province_id'], "patient_zone" => $patient['patient_zone'], "external_sample_code" => $patient['external_sample_code']]
 									);
 									?>
 
@@ -127,19 +127,19 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 												name="patient" value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
-											<?= $patient['patient_id']; ?>
+											<?= _escapeRequestValue($patient['patient_id']); ?>
 										</td>
 										<td>
-											<?= ($patient['patient_name']) . " " . $patient['patient_surname']; ?>
+											<?= _escapeRequestValue($patient['patient_name'] . ' ' . $patient['patient_surname']); ?>
 										</td>
 										<td>
-											<?= $patient['patient_age']; ?>
+											<?= _escapeRequestValue($patient['patient_age']); ?>
 										</td>
 										<td>
-											<?= str_replace("_", " ", (string) $patient['patient_gender']); ?>
+											<?= _escapeRequestValue(str_replace('_', ' ', (string) $patient['patient_gender'])); ?>
 										</td>
 										<td>
-											<?= $patient['facility_name']; ?>
+											<?= _escapeRequestValue($patient['facility_name']); ?>
 										</td>
 										<td>
 											<?= DateUtility::humanReadableDateFormat($patient['request_created_datetime'], true); ?>
