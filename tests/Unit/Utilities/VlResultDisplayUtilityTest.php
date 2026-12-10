@@ -32,6 +32,11 @@ final class VlResultDisplayUtilityTest extends TestCase
             'encoded upper bound left encoded' => ['&gt; 10000000', '&gt; 10000000'],
             'log result with its unit untouched' => ['1.46 Log', '1.46 Log'],
             'unconverted cobas result untouched' => ['286 10*-1.{copies}/mL', '286 10*-1.{copies}/mL'],
+            'log stored as the result is not rounded' => ['6.51', '6.51'],
+            'log of 20 copies stored as the result' => ['1.3', '1.3'],
+            'log stored as a float' => [3.09, '3.09'],
+            'whole number below 10' => ['8', '8'],
+            'lowest value that is rounded' => ['10.4', '10'],
             'empty' => ['', ''],
             'null' => [null, ''],
         ];
@@ -41,6 +46,62 @@ final class VlResultDisplayUtilityTest extends TestCase
     public function testCopiesIsShownAsAWholeNumber(mixed $stored, string $expected): void
     {
         $this->assertSame($expected, VlResultDisplayUtility::copies($stored));
+    }
+
+    #[DataProvider('results')]
+    public function testIuPerMlFollowsTheSameRules(mixed $stored, string $expected): void
+    {
+        $this->assertSame($expected, VlResultDisplayUtility::iuPerMl($stored));
+    }
+
+    /**
+     * Grids and exports print a stored viral load through the helper, never as
+     * stored: VL `result`, and the hepatitis HCV and HBV counts. Hepatitis
+     * `result` is the interpretation, not a count. The reference lists are
+     * excluded: their `result` is an option name, not a measurement.
+     *
+     * @return array<string, array{0:string, 1:string}>
+     */
+    public static function listingFiles(): array
+    {
+        $root = dirname(__DIR__, 3) . '/app';
+        $cases = [];
+        $columns = ['vl' => 'result', 'hepatitis' => 'hcv_vl_count|hbv_vl_count'];
+        foreach ($columns as $module => $column) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$root/$module"));
+            foreach ($files as $file) {
+                $path = $file->getPathname();
+                if (str_ends_with($path, '.php') && !str_contains($path, '/reference/')) {
+                    $cases[substr($path, strlen($root) + 1)] = [$path, $column];
+                }
+            }
+        }
+        ksort($cases);
+        return $cases;
+    }
+
+    #[DataProvider('listingFiles')]
+    public function testListingsDoNotPrintAViralLoadAsStored(string $file, string $column): void
+    {
+        $source = (string) file_get_contents($file);
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/\$row\[\]\s*=\s*\(?\$aRow\[\'(' . $column . ')\'\]\)?;/',
+            $source,
+            basename($file) . ' prints a viral load without VlResultDisplayUtility'
+        );
+    }
+
+    public function testHepatitisResultPdfPrintsCountsThroughTheHelper(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 3) . '/app/hepatitis/results/pdf/result-pdf-rwanda.php');
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/[.=]\s*\(\$result\[\'h[bc]v_vl_count\'\]\)/',
+            $source,
+            'the hepatitis result PDF prints a count as stored'
+        );
+        $this->assertSame(4, substr_count($source, 'VlResultDisplayUtility::iuPerMl($result['));
     }
 
     /**

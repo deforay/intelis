@@ -2,6 +2,7 @@
 
 
 use App\Registries\ContainerRegistry;
+use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Utilities\MiscUtility;
 use App\Services\DatabaseService;
@@ -72,8 +73,8 @@ if (isset($_SESSION['hepatitisPositiveResult']) && trim((string) $_SESSION['hepa
           $row[] = $sampleCollectionDate;
           $row[] = $sampleTestDate;
           $row[] = $aRow['labName'];
-          $row[] = ($aRow['hcv_vl_count']);
-          $row[] = ($aRow['hbv_vl_count']);
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
           $vlSampleId[] = $aRow['hepatitis_id'];
           $output[] = array_map('_plainText', $row);
      }

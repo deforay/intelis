@@ -2,6 +2,7 @@
 
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Services\HepatitisService;
@@ -333,18 +334,18 @@ if (!empty($requestResult)) {
             $html .= '</tr>';
             // This branch has both counts
             $html .= '<tr style="background-color:#dbdbdb;">';
-            $html .= '<td style="line-height:50px;font-size:14px;font-weight:bold;text-align:left;">&nbsp;&nbsp;HCV VL RESULTS : ' . ($result['hcv_vl_count']) . '</td>';
-            $html .= '<td style="line-height:50px;font-size:14px;font-weight:bold;text-align:left;">&nbsp;&nbsp;HBV VL RESULTS : ' . ($result['hbv_vl_count']) . '</td>';
+            $html .= '<td style="line-height:50px;font-size:14px;font-weight:bold;text-align:left;">&nbsp;&nbsp;HCV VL RESULTS : ' . VlResultDisplayUtility::iuPerMl($result['hcv_vl_count']) . '</td>';
+            $html .= '<td style="line-height:50px;font-size:14px;font-weight:bold;text-align:left;">&nbsp;&nbsp;HBV VL RESULTS : ' . VlResultDisplayUtility::iuPerMl($result['hbv_vl_count']) . '</td>';
             $html .= '</tr>';
         } else {
             $resultTxt = "Result";
             $resultVal = "";
             if (isset($result['hcv_vl_count']) && $result['hcv_vl_count'] != "") {
                 $resultTxt = "HCV VL Result";
-                $resultVal = ($result['hcv_vl_count']);
+                $resultVal = VlResultDisplayUtility::iuPerMl($result['hcv_vl_count']);
             } elseif (isset($result['hbv_vl_count']) && $result['hbv_vl_count'] != "") {
                 $resultTxt = "HBV VL Result";
-                $resultVal = ($result['hbv_vl_count']);
+                $resultVal = VlResultDisplayUtility::iuPerMl($result['hbv_vl_count']);
             }
             $html .= '<tr style="background-color:#dbdbdb;">';
             $html .= '<td style="line-height:50px;font-size:16px;font-weight:bold;text-align:left;">&nbsp;&nbsp;<strong>TEST REQUESTED : </strong>' . strtoupper((string) $result['hepatitis_test_type']) . '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ' . strtoupper($resultTxt) . ' : ' . $resultVal . '</td>';

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Exceptions\SystemException;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DateUtility;
 use App\Utilities\SampleCountUtility;
 use App\Utilities\SampleRejectionUtility;
@@ -699,7 +700,7 @@ final class SampleStatusDetailsService
             'receivedAtLab' => self::date($row['sample_received_at_lab_datetime'] ?? null),
             'batchCode' => (string) ($row['batch_code'] ?? ''),
             'tested' => self::date($row['sample_tested_datetime'] ?? null),
-            'result' => self::result($row, $config['resultColumns']),
+            'result' => self::result($row, $config['resultColumns'], $config['module']),
             'testedBy' => (string) ($row['tested_by_name'] ?? ''),
             'approvedBy' => (string) ($row['approved_by_name'] ?? ''),
             'approved' => self::date($row['result_approved_datetime'] ?? null),
@@ -741,9 +742,12 @@ final class SampleStatusDetailsService
      *
      * @param list<string> $columns
      */
-    private static function result(array $row, array $columns): string
+    private static function result(array $row, array $columns, string $module): string
     {
         $main = trim((string) ($row['result_0'] ?? ''));
+        if ($module === 'vl') {
+            $main = VlResultDisplayUtility::copies($main);
+        }
         if ($main !== '' || count($columns) === 1) {
             return $main;
         }
@@ -752,7 +756,7 @@ final class SampleStatusDetailsService
         foreach ($columns as $i => $column) {
             $value = trim((string) ($row["result_$i"] ?? ''));
             if ($i > 0 && $value !== '') {
-                $parts[] = ($labels[$column] ?? $column) . ': ' . $value;
+                $parts[] = ($labels[$column] ?? $column) . ': ' . VlResultDisplayUtility::iuPerMl($value);
             }
         }
         return implode(', ', $parts);

@@ -2,6 +2,7 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\SampleCountUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
@@ -164,8 +165,8 @@ foreach ($rResult as $aRow) {
     $row[] = $aRow['sample_collection_date'];
     $row[] = $aRow['sample_tested_datetime'];
     $row[] = $aRow['labName'];
-    $row[] = $aRow['hcv_vl_count'];
-    $row[] = $aRow['hbv_vl_count'];
+    $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+    $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
     $row[] = '';
     $output['aaData'][] = $row;
 }

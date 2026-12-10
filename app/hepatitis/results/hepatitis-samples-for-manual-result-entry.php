@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\ListingFilterClauseBuilder;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DataTableUtility;
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
@@ -177,8 +178,8 @@ try {
           $row[] = $aRow['facility_name'];
           $row[] = $aRow['patient_id'];
           $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
-          $row[] = $aRow['hcv_vl_count'];
-          $row[] = $aRow['hbv_vl_count'];
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
 
           if (isset($aRow['lastModifiedDate']) && trim((string) $aRow['lastModifiedDate']) !== '' && $aRow['lastModifiedDate'] != '0000-00-00 00:00:00') {
                $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['lastModifiedDate'], true);

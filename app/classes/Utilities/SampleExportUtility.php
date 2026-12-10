@@ -152,6 +152,22 @@ final class SampleExportUtility
         );
     }
 
+    /**
+     * A hepatitis viral load in IU/mL, as a whole number. Text results and
+     * bounds ("< 15") are written as typed.
+     */
+    public static function iuPerMl(string $heading, string $field, array $rules = []): array
+    {
+        return self::column(
+            $heading,
+            static fn(array $r): string => html_entity_decode(
+                VlResultDisplayUtility::iuPerMl($r[$field] ?? null),
+                ENT_QUOTES
+            ),
+            $rules
+        );
+    }
+
     public static function date(string $heading, string $field, bool $withTime = false, array $rules = []): array
     {
         return self::column(

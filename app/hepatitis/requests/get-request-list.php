@@ -4,6 +4,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -313,8 +314,8 @@ try {
           $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
           $row[] = $aRow['facility_state'];
           $row[] = $aRow['facility_district'];
-          $row[] = $aRow['hcv_vl_count'];
-          $row[] = $aRow['hbv_vl_count'];
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
           $row[] = $aRow['last_modified_datetime'];
           $row[] = $aRow['status_name'];
 
