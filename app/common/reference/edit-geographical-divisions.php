@@ -25,7 +25,7 @@ $id = isset($_GET['id']) ? base64_decode((string) $_GET['id']) : null;
 
 if (!isset($id) || $id == "") {
     $_SESSION['alertMsg'] = _translate("Cannot edit this geographical division. Please try again.");
-    header("Location:geographical-divisions-details.php");
+    header("Location:geographical-divisions.php");
 }
 
 $geoQuery = "SELECT geo_id, geo_name FROM geographical_divisions WHERE geo_status ='active' AND geo_parent = 0 ORDER BY geo_name";
@@ -246,7 +246,7 @@ if (!$isProvince) {
                         <input type="hidden" name="geoId" name="geoId" value="<?php echo _sanitizeOutput($_GET['id']); ?>">
                         <a class="btn btn-primary" href="javascript:void(0);"
                             onclick="validateNow();return false;"><?php echo _translate("Submit"); ?></a>
-                        <a href="geographical-divisions-details.php" class="btn btn-default">
+                        <a href="geographical-divisions.php" class="btn btn-default">
                             <?php echo _translate("Cancel"); ?></a>
                     </div>
                 </div>

@@ -128,7 +128,7 @@ final class TimelineAndStorageExportPlainTextTest extends TestCase
         // The export runs at once only when the tab has counted this patient.
         $_SESSION['patientTimelineCounts'] = [self::PATIENT => 1];
 
-        $rows = self::sheetBehind($this->drive('/reports/patientTimelineInexcel.php', ['patientId' => self::PATIENT]));
+        $rows = self::sheetBehind($this->drive('/reports/patient-timeline-export.php', ['patientId' => self::PATIENT]));
 
         $headingAt = array_search('Test History', array_column($rows, 0), true);
         self::assertNotFalse($headingAt, 'no test history in the sheet');

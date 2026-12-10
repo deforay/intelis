@@ -1001,7 +1001,7 @@ return [
         '/common/reference/get-funding-sources-helper.php',
     ],
     '/common/reference/add-geographical-divisions.php' => [
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
     ],
     '/common/reference/add-implementation-partners.php' => [
         '/common/reference/get-implementation-partners-helper.php',
@@ -1015,7 +1015,7 @@ return [
         '/common/reference/save-recommended-corrective-action-helper.php',
     ],
     '/common/reference/edit-geographical-divisions.php' => [
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
         '/common/reference/get-geographical-divisions-helper.php',
     ],
     '/common/reference/edit-lab-storage.php' => [
@@ -1029,7 +1029,7 @@ return [
     '/common/reference/funding-sources.php' => [
         '/common/reference/add-funding-sources.php',
     ],
-    '/common/reference/geographical-divisions-details.php' => [
+    '/common/reference/geographical-divisions.php' => [
         '/common/reference/add-geographical-divisions.php',
         '/common/reference/edit-geographical-divisions.php',
         '/common/reference/merge-geographical-divisions.php',
@@ -1042,7 +1042,7 @@ return [
         '/common/reference/funding-sources.php',
     ],
     '/common/reference/get-geographical-divisions-helper.php' => [
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
     ],
     '/common/reference/get-implementation-partners-helper.php' => [
         '/common/reference/implementation-partners.php',
@@ -1061,7 +1061,7 @@ return [
         '/common/reference/merge-geographical-divisions.php',
     ],
     '/common/reference/merge-geographical-divisions.php' => [
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
     ],
     '/common/reference/recommended-corrective-actions.php' => [
         '/common/reference/add-recommended-corrective-action.php',
@@ -2164,7 +2164,7 @@ return [
         '/common/reference/edit-lab-storage.php',
         '/common/reference/edit-recommended-corrective-action.php',
         '/common/reference/funding-sources.php',
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
         '/common/reference/implementation-partners.php',
         '/common/reference/lab-storage.php',
         '/common/reference/merge-geographical-divisions.php',
@@ -2828,7 +2828,7 @@ return [
         '/common/reference/edit-lab-storage.php',
         '/common/reference/edit-recommended-corrective-action.php',
         '/common/reference/funding-sources.php',
-        '/common/reference/geographical-divisions-details.php',
+        '/common/reference/geographical-divisions.php',
         '/common/reference/implementation-partners.php',
         '/common/reference/lab-storage.php',
         '/common/reference/merge-geographical-divisions.php',
@@ -3962,7 +3962,7 @@ return [
         '/reports/export-lab-performance-indicators.php',
         '/reports/get-lab-performance-indicators.php',
     ],
-    '/reports/patientTimelineInexcel.php' => [
+    '/reports/patient-timeline-export.php' => [
         '/reports/_patient-timeline-tab.php',
     ],
     '/reports/repeated-tests.php' => [

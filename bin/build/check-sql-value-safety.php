@@ -43,7 +43,7 @@ const COVERED_FILES = [
     'app/reports/get-patient-timeline.php',
     'app/reports/get-data-quality.php',
     'app/reports/export-data-quality.php',
-    'app/reports/patientTimelineInexcel.php',
+    'app/reports/patient-timeline-export.php',
     'app/reports/sample-status-details.php',
     'app/vl/program-management/getSampleRejectionReport.php',
     'app/vl/program-management/getResultNotAvailable.php',

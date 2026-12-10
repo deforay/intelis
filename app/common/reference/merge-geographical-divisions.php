@@ -17,7 +17,7 @@ require_once APPLICATION_PATH . '/header.php';
 
 if ($general->isSTSInstance() === false) {
     $_SESSION['alertMsg'] = _translate("This feature is only available on STS instances.");
-    header("Location: geographical-divisions-details.php");
+    header("Location: geographical-divisions.php");
     exit;
 }
 
@@ -45,7 +45,7 @@ $districtOptions = $db->rawQuery(
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?php echo _translate("Home"); ?></a></li>
             <li><a
-                    href="/common/reference/geographical-divisions-details.php"><?php echo _translate("Geographical Divisions"); ?></a>
+                    href="/common/reference/geographical-divisions.php"><?php echo _translate("Geographical Divisions"); ?></a>
             </li>
             <li class="active"><?php echo _translate("Merge"); ?></li>
         </ol>
@@ -152,7 +152,7 @@ $districtOptions = $db->rawQuery(
                     <a href="javascript:void(0);" class="btn btn-primary" onclick="submitMergeForm();">
                         <em class="fa-solid fa-code-branch"></em> <?php echo _translate("Merge Selected Divisions"); ?>
                     </a>
-                    <a href="geographical-divisions-details.php"
+                    <a href="geographical-divisions.php"
                         class="btn btn-default"><?php echo _translate("Cancel"); ?></a>
                 </div>
             </form>

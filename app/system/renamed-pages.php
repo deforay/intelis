@@ -9,6 +9,7 @@
 // user signed in before the upgrade keeps access without signing in again.
 
 return [
+    '/common/reference/geographical-divisions-details.php' => '/common/reference/geographical-divisions.php',
     '/covid-19/reference/getCovid19ComorbiditiesDetails.php' => '/covid-19/reference/get-covid19-comorbidities-details.php',
     '/covid-19/reference/getCovid19SampleRejectionDetails.php' => '/covid-19/reference/get-covid19-sample-rejection-details.php',
     '/covid-19/reference/getCovid19SampleTypeDetails.php' => '/covid-19/reference/get-covid19-sample-type-details.php',
@@ -38,6 +39,7 @@ return [
     '/other-config/editOtherConfig.php' => '/other-config/edit-other-config.php',
     '/other-config/otherConfig.php' => '/other-config/other-config.php',
     '/other-config/otherConfigHelper.php' => '/other-config/other-config-helper.php',
+    '/reports/patientTimelineInexcel.php' => '/reports/patient-timeline-export.php',
     '/roles/addRole.php' => '/roles/add-role.php',
     '/roles/addRolesHelper.php' => '/roles/add-role-helper.php',
     '/roles/editRole.php' => '/roles/edit-role.php',

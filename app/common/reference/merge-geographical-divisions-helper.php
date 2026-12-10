@@ -20,7 +20,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 if ($general->isSTSInstance() === false) {
     $_SESSION['alertMsg'] = _translate("Merging geographical divisions is not allowed on this instance.");
-    header("Location: geographical-divisions-details.php");
+    header("Location: geographical-divisions.php");
     exit;
 }
 
@@ -209,7 +209,7 @@ try {
         $_SESSION['alertMsg'] = _translate("Invalid merge request.");
     }
 
-    header("Location: geographical-divisions-details.php");
+    header("Location: geographical-divisions.php");
 } catch (Throwable $e) {
     if (!empty($transactionStarted)) {
         $db->rollbackTransaction();
