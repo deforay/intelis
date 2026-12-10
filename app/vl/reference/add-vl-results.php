@@ -180,7 +180,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 		});
 
 		$("#instruments").multipleSelect({
-			placeholder: 'Select Instruments',
+			placeholder: "<?= _jsTranslate('Select Instruments'); ?>",
 			width: '100%'
 		});
 

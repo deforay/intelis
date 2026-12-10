@@ -10,7 +10,7 @@ use App\Services\SampleAccessService;
 use App\Registries\ContainerRegistry;
 use App\Exceptions\SystemException;
 
-$title = "Enter EID Result";
+$title = _translate("Enter EID Result");
 
 require_once APPLICATION_PATH . '/header.php';
 

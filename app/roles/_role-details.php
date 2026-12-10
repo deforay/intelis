@@ -39,31 +39,31 @@ $codeCheck = $isEdit
 $landingPages = ['/dashboard/index.php' => _translate('Dashboard')];
 $moduleLandingPages = [
     'vl' => [
-        '/vl/requests/addVlRequest.php' => 'Add New VL Request',
-        '/vl/requests/vl-requests.php' => 'VL View Test Requests',
-        '/import-result/import-file.php?t=vl' => 'Import VL Result',
+        '/vl/requests/addVlRequest.php' => _translate('Add New VL Request'),
+        '/vl/requests/vl-requests.php' => _translate('VL View Test Requests'),
+        '/import-result/import-file.php?t=vl' => _translate('Import VL Result'),
     ],
     'eid' => [
-        '/eid/requests/eid-add-request.php' => 'Add New EID Request',
-        '/eid/requests/eid-requests.php' => 'EID View Test Requests',
+        '/eid/requests/eid-add-request.php' => _translate('Add New EID Request'),
+        '/eid/requests/eid-requests.php' => _translate('EID View Test Requests'),
     ],
     'covid19' => [
-        '/covid-19/requests/covid-19-add-request.php' => 'Add New Covid-19 Request',
-        '/covid-19/requests/covid-19-requests.php' => 'Covid-19 View Test Requests',
+        '/covid-19/requests/covid-19-add-request.php' => _translate('Add New Covid-19 Request'),
+        '/covid-19/requests/covid-19-requests.php' => _translate('Covid-19 View Test Requests'),
     ],
     'hepatitis' => [
-        '/hepatitis/requests/hepatitis-add-request.php' => 'Add New Hepatitis Request',
-        '/hepatitis/requests/hepatitis-requests.php' => 'Hepatitis View Test Requests',
+        '/hepatitis/requests/hepatitis-add-request.php' => _translate('Add New Hepatitis Request'),
+        '/hepatitis/requests/hepatitis-requests.php' => _translate('Hepatitis View Test Requests'),
     ],
     'tb' => [
-        '/tb/requests/tb-add-request.php' => 'Add New TB Request',
-        '/tb/requests/tb-requests.php' => 'TB View Test Requests',
+        '/tb/requests/tb-add-request.php' => _translate('Add New TB Request'),
+        '/tb/requests/tb-requests.php' => _translate('TB View Test Requests'),
     ],
 ];
 foreach ($moduleLandingPages as $module => $pages) {
     if (in_array($module, $activeModules ?? [], true)) {
         foreach ($pages as $path => $label) {
-            $landingPages[$path] = _translate($label);
+            $landingPages[$path] = $label;
         }
     }
 }

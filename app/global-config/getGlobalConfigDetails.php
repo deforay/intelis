@@ -89,9 +89,9 @@ foreach ($rResult as $aRow) {
     $row = [];
     $row[] = $aRow['display_name'];
     if ($aRow['display_name'] == 'Patient ART Number Date' && $aRow['value'] == 'no') {
-        $aRow['value'] = 'Month and Year';
+        $aRow['value'] = _translate('Month and Year');
     } elseif ($aRow['display_name'] == 'Patient ART Number Date' && $aRow['value'] == 'yes') {
-        $aRow['value'] = 'Full Date';
+        $aRow['value'] = _translate('Full Date');
     }
     if ($aRow['name'] == 'vl_form' && trim((string) $aRow['value']) !== '') {
         $query = "SELECT * FROM s_available_country_forms WHERE vlsm_country_id= ?";

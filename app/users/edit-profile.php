@@ -120,7 +120,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                     <div class="input-group">
                       <input type="password" class="form-control ppwd" id="password" name="password" placeholder="<?php echo _htmlTranslate('Password'); ?>" title="<?php echo _htmlTranslate('Enter the password'); ?>" />
                       <span class="input-group-btn">
-                        <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();" title="Generate Password">
+                        <button class="btn btn-default" type="button" id="generatePassword" onclick="passwordType();" title="<?= _htmlTranslate('Generate Password'); ?>">
                           <i class="fa fa-random"></i> <?= _translate("Generate"); ?>
                         </button>
 

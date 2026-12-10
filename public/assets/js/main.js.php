@@ -328,7 +328,7 @@ $remoteURL = $general->getRemoteURL();
                                 document.createTextNode("<?= _jsTranslate('Manifest'); ?>" + ' ' + manifestCode + ' ' + "<?= _jsTranslate('is a manifest for'); ?>" + ' '),
                                 $('<strong></strong>').text(moduleName),
                                 document.createTextNode('. ' + (thisModule
-                                    ? "<?= _jsTranslate('This page only adds samples from'); ?>" + ' ' + thisModule + ' ' + "<?= _jsTranslate('manifests'); ?>" + '. '
+                                    ? "<?= _jsTranslate('This page only adds samples from %s manifests.'); ?>".replace('%s', thisModule) + ' '
                                     : '')),
                                 $('<br>'),
                                 $('<a></a>')
@@ -1430,12 +1430,16 @@ $remoteURL = $general->getRemoteURL();
                 const hasSections = $menu.children('li.header').length > 1;
                 const $bar = $(
                     '<div class="vlsm-sidebar-toolbar">' +
-                        '<a href="#" class="sidebar-spotlight-btn" title="Quick Search (Ctrl+K)">' +
-                            '<i class="fa-solid fa-magnifying-glass"></i><span>Search</span><kbd>Ctrl K</kbd>' +
+                        '<a href="#" class="sidebar-spotlight-btn">' +
+                            '<i class="fa-solid fa-magnifying-glass"></i><span></span><kbd>Ctrl K</kbd>' +
                         '</a>' +
-                        (hasSections ? '<a href="#" class="vlsm-sidebar-allbtn" title="Collapse all"><i class="fa fa-angle-double-up"></i></a>' : '') +
+                        (hasSections ? '<a href="#" class="vlsm-sidebar-allbtn"><i class="fa fa-angle-double-up"></i></a>' : '') +
                     '</div>'
                 );
+                // Set as text, so a translation never changes the markup.
+                $bar.find('.sidebar-spotlight-btn').attr('title', "<?= _jsTranslate('Quick Search (Ctrl+K)'); ?>")
+                    .find('span').text("<?= _jsTranslate('Search'); ?>");
+                $bar.find('.vlsm-sidebar-allbtn').attr('title', "<?= _jsTranslate('Collapse all'); ?>");
                 $('.main-sidebar').prepend($bar);
 
                 $bar.find('.vlsm-sidebar-allbtn').on('click', function (e) {
@@ -1447,7 +1451,7 @@ $remoteURL = $general->getRemoteURL();
                         stored[$h.attr('data-section')] = !anyOpen;
                     });
                     save();
-                    $(this).attr('title', anyOpen ? 'Expand all' : 'Collapse all')
+                    $(this).attr('title', anyOpen ? "<?= _jsTranslate('Expand all'); ?>" : "<?= _jsTranslate('Collapse all'); ?>")
                         .find('i')
                         .toggleClass('fa-angle-double-up', !anyOpen)
                         .toggleClass('fa-angle-double-down', anyOpen);
