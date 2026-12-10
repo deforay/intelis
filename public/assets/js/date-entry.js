@@ -28,8 +28,8 @@
         displayFormat: 'DD-MMM-YYYY',
         dateMask: '99-aaa-9999',
         messages: {
-            invalid: 'Enter the date as day, month and year, for example 06112026',
-            needTime: 'Enter the time too, for example 06112026 1430'
+            invalid: 'Type the date in numbers: day, month, year. For example, 06112026 is 6 November 2026.',
+            needTime: 'Add the time after the date. For example, 06112026 1430 is 6 November 2026 at 14:30.'
         }
     };
 
