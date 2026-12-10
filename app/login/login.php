@@ -334,7 +334,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 		<small class="pull-right" style="font-weight:bold;">v <?= VERSION; ?></small>
 	</div>
 	<script type="text/javascript" src="/assets/js/deforayValidation.js"></script>
-	<script type="text/javascript" src="/assets/js/jquery.blockUI.js"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 	<script type="text/javascript">
 		$.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
 	</script>

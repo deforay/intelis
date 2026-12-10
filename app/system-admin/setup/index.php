@@ -123,7 +123,7 @@ fclose($myfile);
     </div>
   </div>
   <script src="/assets/js/deforayValidation.js"></script>
-  <script src="/assets/js/jquery.blockUI.js"></script>
+  <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
   <script type="text/javascript">
     $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
   </script>

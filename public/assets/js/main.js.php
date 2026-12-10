@@ -45,7 +45,7 @@
         oneLine: true
     });
 </script>
-<script type="text/javascript" src="/assets/js/jquery.blockUI.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 <script type="text/javascript" src="/assets/js/highcharts.js"></script>
 <script type="text/javascript" src="/assets/js/highcharts-exporting.js"></script>
 <script type="text/javascript" src="/assets/js/highcharts-offline-exporting.js"></script>
