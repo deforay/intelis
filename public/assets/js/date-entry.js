@@ -11,6 +11,10 @@
  *   0611             -> 06-Nov-<current year>
  *   06-Nov-2026      -> unchanged (month names still work)
  *
+ * In a date-time field, a typed date must also fall within the days the
+ * field's calendar offers (its minDate and maxDate, such as "not after today"),
+ * as a picked date does. See check().
+ *
  * Pages call $(el).mask('99-aaa-9999 99:99') for date fields. That letter mask
  * made users type the month as "Nov". $.fn.mask is wrapped below so that any
  * call with the session's date mask sets up this typed entry instead. Masks for
@@ -29,7 +33,10 @@
         dateMask: '99-aaa-9999',
         messages: {
             invalid: 'Type the date in numbers: day, month, year. For example, 06112026 is 6 November 2026.',
-            needTime: 'Add the time after the date. For example, 06112026 1430 is 6 November 2026 at 14:30.'
+            needTime: 'Add the time after the date. For example, 06112026 1430 is 6 November 2026 at 14:30.',
+            // %s is the first or last day allowed, in the display format.
+            tooEarly: 'The date cannot be earlier than %s.',
+            tooLate: 'The date cannot be later than %s.'
         }
     };
 
@@ -151,9 +158,62 @@
         return { value: out };
     }
 
-    function markInvalid(el, errorKey) {
+    function dayOf(date) {
+        return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    // The first and last day the field's calendar offers, or null for no
+    // limit. Pages set them as minDate and maxDate, and change them as other
+    // dates are entered (the receipt date cannot be before collection).
+    function calendarLimit(el, which) {
+        if (!$.datepicker || !$.datepicker._getInst || !$.datepicker._getMinMaxDate) {
+            return null;
+        }
+        var inst = $.datepicker._getInst(el);
+        var limit = inst ? $.datepicker._getMinMaxDate(inst, which) : null;
+        return limit && typeof limit.getTime === 'function' && !isNaN(limit.getTime()) ? dayOf(limit) : null;
+    }
+
+    /**
+     * Whether the field's value can be saved: the value in the display format,
+     * or the error key and the message to show.
+     *
+     * @returns {{value: string}|{error: string, message: string}}
+     */
+    function check(el, withTime) {
+        var result = normalize(el.value, withTime, settings.displayFormat);
+        if (result.error) {
+            return { error: result.error, message: settings.messages[result.error] };
+        }
+        // Only date-time fields are held to the calendar. They record a sample's
+        // steps (collection, receipt, testing, approval, dispatch), which cannot
+        // be in the future or out of order. Date-only fields include expiry and
+        // appointment dates, and the date fields an admin adds to a Custom Test.
+        // Some of those need a later day than their calendar offers, and users
+        // type it.
+        if (!withTime) {
+            return result;
+        }
+        var p = parse(el.value);
+        var day = new Date(p.year, p.month - 1, p.day);
+        var min = calendarLimit(el, 'min');
+        if (min && day < min) {
+            return { error: 'tooEarly', message: limitMessage('tooEarly', min) };
+        }
+        var max = calendarLimit(el, 'max');
+        if (max && day > max) {
+            return { error: 'tooLate', message: limitMessage('tooLate', max) };
+        }
+        return result;
+    }
+
+    function limitMessage(key, limit) {
+        return settings.messages[key].replace('%s', dayjs(limit).format(settings.displayFormat));
+    }
+
+    function markInvalid(el, message) {
         el.classList.add('date-entry-invalid');
-        el.title = settings.messages[errorKey];
+        el.title = message;
     }
 
     function clearInvalid(el) {
@@ -163,9 +223,18 @@
         }
     }
 
+    // A range filter ("01-Nov-2026 to 30-Nov-2026") whose page set up its range
+    // picker. It is never a single date, whatever set this file up on it.
+    function isRange(el) {
+        return Boolean($(el).data('daterangepicker'));
+    }
+
     // Rewrite the typed value in the display format, or flag it.
     // A value the user cannot fix (bad date) is kept so they can see and correct it.
     function tidy(el, withTime) {
+        if (isRange(el)) {
+            return;
+        }
         var value = el.value;
         if (value.trim() === '') {
             clearInvalid(el);
@@ -173,15 +242,21 @@
         }
         var result = normalize(value, withTime, settings.displayFormat);
         if (result.error) {
-            markInvalid(el, result.error);
+            markInvalid(el, settings.messages[result.error]);
             return;
         }
-        clearInvalid(el);
         if (result.value !== value) {
             el.value = result.value;
             // The calendar reads the field on keyup. It could not read the typed
             // digits, so getDate() would stay empty for the page's change handlers.
             $(el).triggerHandler('keyup');
+        }
+        // A date outside the calendar's days is shown as read, and flagged.
+        var checked = check(el, withTime);
+        if (checked.error) {
+            markInvalid(el, checked.message);
+        } else {
+            clearInvalid(el);
         }
     }
 
@@ -253,7 +328,7 @@
             // day and overwrite what was typed. Keep the typed value instead.
             // The browser still fires change when the user leaves the field.
             el.addEventListener('keydown', function (e) {
-                if (e.key !== 'Enter' || el.value.trim() === '') {
+                if (e.key !== 'Enter' || el.value.trim() === '' || isRange(el)) {
                     return;
                 }
                 e.preventDefault();
@@ -266,15 +341,16 @@
             // display format, which drops / and . on DD-MM-YYYY instances.
             // The input listener below does the filtering instead.
             el.addEventListener('keypress', function (e) {
-                e.stopImmediatePropagation();
+                if (!isRange(el)) {
+                    e.stopImmediatePropagation();
+                }
             }, true);
 
             // The calendar announces its own writes (picking a day or a time)
             // with a jQuery change event, which the listener above never sees.
-            // Its value is always readable, so drop a flag left from typing.
+            // A picked value is readable and in range, so drop a flag left from typing.
             $(el).on('change', function () {
-                if (el.classList.contains('date-entry-invalid') &&
-                    !normalize(el.value, withTime, settings.displayFormat).error) {
+                if (el.classList.contains('date-entry-invalid') && !check(el, withTime).error) {
                     clearInvalid(el);
                 }
             });
@@ -311,24 +387,27 @@
     }
 
     /**
-     * The message for a date field whose current value cannot be saved, or ''.
+     * The message for a date field whose current value cannot be saved, or '':
+     * a value that is not a date, or, in a date-time field, a day outside the
+     * field's calendar.
      * Reads the value now rather than trusting the red flag: a page may have
-     * cleared or disabled the field since. Skipped: disabled fields (not sent),
-     * empty ones, and a value still as the server sent it (some forms prefill a
+     * cleared or disabled the field since. Skipped: range filters, disabled
+     * fields (not sent), empty ones, and a value still as the server sent it
+     * (some forms prefill a
      * date-time field with a date only; the user did not enter that).
      */
     function problem(el) {
         if (!$(el).data('dateEntry')) {
             return '';
         }
-        if (el.disabled || el.value.trim() === '' || el.value === el.defaultValue) {
+        if (el.disabled || el.value.trim() === '' || el.value === el.defaultValue || isRange(el)) {
             clearInvalid(el);
             return '';
         }
-        var result = normalize(el.value, $(el).data('dateEntryWithTime'), settings.displayFormat);
+        var result = check(el, $(el).data('dateEntryWithTime'));
         if (result.error) {
-            markInvalid(el, result.error);
-            return settings.messages[result.error];
+            markInvalid(el, result.message);
+            return result.message;
         }
         clearInvalid(el);
         return '';

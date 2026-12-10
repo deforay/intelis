@@ -34,7 +34,9 @@
         dateMask: intelisSettings.dates.mask,
         messages: {
             invalid: intelisSettings.dates.messages.invalid,
-            needTime: intelisSettings.dates.messages.needTime
+            needTime: intelisSettings.dates.messages.needTime,
+            tooEarly: intelisSettings.dates.messages.tooEarly,
+            tooLate: intelisSettings.dates.messages.tooLate
         }
     });
     // Hour and minute as dropdowns on one line, not sliders.

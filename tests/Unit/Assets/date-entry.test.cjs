@@ -173,6 +173,8 @@ function fakeJQuery() {
         _get: (inst, key) => inst.settings[key],
         _updateDatepicker: (inst) => log.redraws.push(inst),
         _hideDatepicker: () => log.hides++,
+        // jQuery UI gives the field's first and last day with no time, or null.
+        _getMinMaxDate: (inst, which) => inst[which + 'Date'] || null,
     };
 
     return { $, log };
@@ -196,7 +198,7 @@ function load(options = { displayFormat: 'DD-MMM-YYYY', dateMask: '99-aaa-9999' 
     assert.ok(api, 'the script sets IntelisDateEntry');
     api.configure({
         ...options,
-        messages: { invalid: 'bad date', needTime: 'add the time' },
+        messages: { invalid: 'bad date', needTime: 'add the time', tooEarly: 'not before %s', tooLate: 'not after %s' },
     });
     return { api, $, log };
 }
@@ -604,4 +606,117 @@ test('the save check for a whole form names the first bad field', () => {
     type(bad, '06112026 1430');
     type(worse, '28022026 1430');
     assert.equal(env.api.firstProblem(form), null);
+});
+
+// A field whose calendar offers only the days from minDate to maxDate.
+function limitedField(env, { minDate = null, maxDate = null, withTime = true } = {}) {
+    const el = field(env, '', { withTime });
+    el.picker = { ...picker(), minDate, maxDate };
+    return el;
+}
+
+test('a typed day after the calendar\'s last day is flagged with that day, and stops the save', () => {
+    const env = load();
+    const el = limitedField(env, { maxDate: new Date(2026, 11, 9) });
+
+    type(el, '10122026 0900');
+    leave(el);
+
+    // Shown as read, so the user sees which day the digits gave.
+    assert.equal(el.value, '10-Dec-2026 09:00');
+    assert.equal(el.flagged, true);
+    assert.equal(el.title, 'not after 09-Dec-2026');
+    assert.equal(env.api.problem(el), 'not after 09-Dec-2026');
+});
+
+test('a typed day before the calendar\'s first day is flagged with that day', () => {
+    const env = load();
+    // Pages set minDate to the collection date and time.
+    const el = limitedField(env, { minDate: new Date(2026, 10, 6, 14, 30) });
+
+    type(el, '05112026 2300');
+    leave(el);
+
+    assert.equal(el.flagged, true);
+    assert.equal(el.title, 'not before 06-Nov-2026');
+    assert.equal(env.api.problem(el), 'not before 06-Nov-2026');
+});
+
+test('the limits are whole days, as in the calendar: the first and last day are allowed at any time', () => {
+    const env = load();
+    const el = limitedField(env, { minDate: new Date(2026, 10, 6, 14, 30), maxDate: new Date(2026, 11, 9) });
+
+    for (const typed of ['06112026 0800', '09122026 2359', '20112026 1200']) {
+        type(el, typed);
+        leave(el);
+
+        assert.equal(el.flagged, false, typed);
+        assert.equal(env.api.problem(el), '', typed);
+    }
+});
+
+test('a date field is not held to its calendar: expiry, appointment and Custom Test dates may be later', () => {
+    const env = load();
+    const el = limitedField(env, { maxDate: new Date(2026, 11, 9), withTime: false });
+
+    type(el, '01012027');
+    leave(el);
+
+    assert.equal(el.value, '01-Jan-2027');
+    assert.equal(el.flagged, false);
+    assert.equal(env.api.problem(el), '');
+});
+
+test('a field without limits, or without a calendar, takes any date', () => {
+    const env = load();
+    const open = limitedField(env);
+    const noCalendar = field(env);
+
+    for (const el of [open, noCalendar]) {
+        type(el, '01012040 1000');
+        leave(el);
+
+        assert.equal(el.flagged, false);
+        assert.equal(env.api.problem(el), '');
+    }
+});
+
+test('a day picked in range clears a flag left from typing out of range', () => {
+    const env = load();
+    const el = limitedField(env, { maxDate: new Date(2026, 11, 9) });
+    type(el, '10122026 0900');
+    leave(el);
+
+    // The calendar writes the day, then sends a jQuery change.
+    el.value = '08-Dec-2026 09:00';
+    env.$(el).trigger('change');
+
+    assert.equal(el.flagged, false);
+});
+
+test('an untouched value from the server is not held to the limits', () => {
+    const env = load();
+    const el = new Field('01-Jan-2030 10:00');
+    env.$(el).mask('99-aaa-9999 99:99');
+    el.picker = { ...picker(), maxDate: new Date(2026, 11, 9) };
+
+    assert.equal(env.api.problem(el), '');
+});
+
+test('a range filter is never read as a single date, even when set up as one', () => {
+    const env = load();
+    const el = field(env);
+    // The page's range picker, set up on the same field.
+    env.$(el).data('daterangepicker', {});
+
+    type(el, '01-Nov-2026 to 07-Nov-2026');
+    leave(el);
+    const enter = fire(el, 'keydown', { key: 'Enter' });
+    const keypress = fire(el, 'keypress', { key: '1' });
+
+    assert.equal(el.value, '01-Nov-2026 to 07-Nov-2026');
+    assert.equal(el.flagged, false);
+    assert.equal(env.api.problem(el), '');
+    assert.equal(enter.defaultPrevented, false);
+    assert.equal(keypress.defaultPrevented, false);
 });

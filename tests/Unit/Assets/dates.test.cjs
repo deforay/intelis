@@ -32,22 +32,85 @@ const MESSAGES = {
     testedBeforeCollection: 'tested before collection',
 };
 
-function load(values, { dayjsFormat = 'DD-MMM-YYYY' } = {}) {
+function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes = {}, rangePickers = [] } = {}) {
     const fields = { ...values };
     const alerts = [];
+    // document-ready callbacks and the change handlers dates.js registers, by field id.
+    const readyCallbacks = [];
+    const changeHandlers = {};
+    const options = {};
+    const document = {};
+    const idsOf = (selector) => {
+        if (selector && typeof selector === 'object' && 'id' in selector) {
+            return [selector.id];
+        }
+        if (typeof selector !== 'string') {
+            return [];
+        }
+        // '#a, #b' names fields by id. Class selectors match no field here.
+        return selector.split(',').map((part) => part.trim())
+            .filter((part) => /^#[A-Za-z0-9_]+$/.test(part)).map((part) => part.slice(1))
+            .filter((id) => id in fields || id in pickerDates);
+    };
     const $ = (selector) => {
-        const id = typeof selector === 'string' && selector.startsWith('#') ? selector.slice(1) : null;
-        return {
+        if (selector === document) {
+            return { ready: (fn) => readyCallbacks.push(fn), on: () => {} };
+        }
+        const ids = idsOf(selector);
+        const set = {
+            length: ids.length,
+            // What the calendar holds for the field, as its getDate gives it.
+            datetimepicker(command, name, value) {
+                if (command === 'getDate') {
+                    return pickerDates[ids[0]] || null;
+                }
+                if (command === 'option') {
+                    ids.forEach((id) => {
+                        options[id] = { ...options[id], [name]: value };
+                        // jQuery UI writes its own reading of the field back,
+                        // and the timepicker reads 14:30:15 as 00:00.
+                        if (fields[id]) {
+                            fields[id] = fields[id].replace(/ \d{2}:\d{2}(:\d{2})?$/, ' 00:00');
+                        }
+                    });
+                }
+                return set;
+            },
+            datepicker(...args) {
+                return set.datetimepicker(...args);
+            },
+            click: () => set,
+            mask: () => set,
+            filter: () => set,
+            each(fn) {
+                ids.forEach((id) => fn.call({ id }));
+                return set;
+            },
+            // A page's range picker keeps itself in the field's data.
+            data(key) {
+                return key === 'daterangepicker' && ids.some((id) => rangePickers.includes(id)) ? {} : undefined;
+            },
+            hasClass(name) {
+                return ids.some((id) => (classes[id] || []).includes(name));
+            },
+            on(event, fn) {
+                ids.forEach((id) => {
+                    changeHandlers[id] = changeHandlers[id] || [];
+                    if (event === 'change') {
+                        changeHandlers[id].push(fn);
+                    }
+                });
+                return set;
+            },
             val(value) {
                 if (value === undefined) {
-                    return fields[id] ?? '';
+                    return fields[ids[0]] ?? '';
                 }
-                fields[id] = value;
-                return this;
+                ids.forEach((id) => { fields[id] = value; });
+                return set;
             },
-            ready() {},
-            on() {},
         };
+        return set;
     };
     const window = {
         // What settings.js.php prints, cut to what dates.js reads.
@@ -67,11 +130,19 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY' } = {}) {
         $,
         dayjs,
         dayjs_plugin_customParseFormat: customParseFormat,
-        document: {},
+        document,
         alert: (message) => alerts.push(message),
     });
     vm.runInContext(source, context);
-    return { context, fields, alerts };
+    // The page has loaded: dates.js sets up the fields on the page.
+    const ready = () => readyCallbacks.forEach((fn) => fn());
+    // The user sets a field to a date: the calendar holds it, then change fires.
+    const change = (id, text, date) => {
+        fields[id] = text;
+        pickerDates[id] = date;
+        (changeHandlers[id] || []).forEach((fn) => fn.call({ id }));
+    };
+    return { context, fields, alerts, ready, change, options, changeHandlers };
 }
 
 const checks = [
@@ -149,4 +220,147 @@ test('the checks stay global functions that pages can call', () => {
     }
     // _add-samples-from-manifest-body.php reads it.
     assert.equal(vm.runInContext('dayjsDateFormat', env.context), 'DD-MMM-YYYY');
+});
+
+test('setting an earlier date clears only the later dates it now comes after', () => {
+    const env = load(
+        { sampleTestingDateAtLab: '08-Nov-2026 10:00', sampleTestedDateTime: '07-Nov-2026 10:00' },
+        { pickerDates: { sampleTestingDateAtLab: new Date(2026, 10, 8, 10, 0), sampleTestedDateTime: new Date(2026, 10, 7, 10, 0) } }
+    );
+
+    // The receipt date moves to 7 November at 11:00.
+    env.context.clearDatesBefore(new Date(2026, 10, 7, 11, 0), ['#sampleTestingDateAtLab', '#sampleTestedDateTime']);
+
+    assert.equal(env.fields.sampleTestingDateAtLab, '08-Nov-2026 10:00');
+    assert.equal(env.fields.sampleTestedDateTime, '');
+});
+
+test('a later date at the same time, an empty one, or a missing field is left alone', () => {
+    const at = new Date(2026, 10, 9, 10, 0);
+    const env = load({ approvedOnDateTime: '09-Nov-2026 10:00', resultDispatchedOn: '' }, { pickerDates: { approvedOnDateTime: at } });
+
+    env.context.clearDatesBefore(new Date(2026, 10, 9, 10, 0), ['#approvedOnDateTime', '#resultDispatchedOn', '#notOnThisForm']);
+
+    assert.equal(env.fields.approvedOnDateTime, '09-Nov-2026 10:00');
+    assert.equal(env.fields.resultDispatchedOn, '');
+    assert.equal('notOnThisForm' in env.fields, false);
+});
+
+test('clearing the earlier date clears nothing', () => {
+    const env = load({ resultDispatchedOn: '01-Nov-2026 10:00' }, { pickerDates: { resultDispatchedOn: new Date(2026, 10, 1, 10, 0) } });
+
+    env.context.clearDatesBefore(null, ['#resultDispatchedOn']);
+
+    assert.equal(env.fields.resultDispatchedOn, '01-Nov-2026 10:00');
+});
+
+test('report range filters are known by either class name', () => {
+    const env = load({ a: '', b: '', c: '' }, { classes: { a: ['form-control', 'daterange'], b: ['daterangefield'], c: ['form-control', 'dateTime'] } });
+
+    assert.equal(env.context.isRangeFilter(env.context.$('#a')), true);
+    assert.equal(env.context.isRangeFilter(env.context.$('#b')), true);
+    assert.equal(env.context.isRangeFilter(env.context.$('#c')), false);
+});
+
+// The fields of a results form, in order, each with the calendar's date.
+function resultsForm() {
+    const at = (day, hour) => new Date(2026, 10, day, hour, 0);
+    const env = load(
+        {
+            sampleCollectionDate: '06-Nov-2026 10:00', sampleReceivedDate: '07-Nov-2026 10:00',
+            sampleTestingDateAtLab: '08-Nov-2026 10:00', approvedOnDateTime: '09-Nov-2026 10:00',
+            resultDispatchedOn: '10-Nov-2026 10:00',
+        },
+        {
+            pickerDates: {
+                sampleCollectionDate: at(6, 10), sampleReceivedDate: at(7, 10), sampleTestingDateAtLab: at(8, 10),
+                approvedOnDateTime: at(9, 10), resultDispatchedOn: at(10, 10),
+            },
+        }
+    );
+    env.ready();
+    return { env, at };
+}
+
+test('changing the receipt, testing or approval date keeps the later dates that are still in order', () => {
+    const { env, at } = resultsForm();
+
+    // Each change is checked before the next one, which would write over a
+    // date the previous change wrongly cleared.
+    env.change('sampleReceivedDate', '07-Nov-2026 11:00', at(7, 11));
+    assert.equal(env.fields.sampleTestingDateAtLab, '08-Nov-2026 10:00');
+    assert.equal(env.fields.approvedOnDateTime, '09-Nov-2026 10:00');
+
+    env.change('sampleTestingDateAtLab', '08-Nov-2026 12:00', at(8, 12));
+    assert.equal(env.fields.approvedOnDateTime, '09-Nov-2026 10:00');
+    assert.equal(env.fields.resultDispatchedOn, '10-Nov-2026 10:00');
+
+    env.change('approvedOnDateTime', '09-Nov-2026 11:00', at(9, 11));
+    assert.equal(env.fields.resultDispatchedOn, '10-Nov-2026 10:00');
+});
+
+test('a date moved past a later date clears that later date', () => {
+    const { env, at } = resultsForm();
+
+    env.change('approvedOnDateTime', '11-Nov-2026 10:00', at(11, 10));
+    assert.equal(env.fields.resultDispatchedOn, '');
+
+    env.change('sampleTestingDateAtLab', '12-Nov-2026 10:00', at(12, 10));
+    assert.equal(env.fields.approvedOnDateTime, '');
+
+    env.change('sampleReceivedDate', '13-Nov-2026 10:00', at(13, 10));
+    assert.equal(env.fields.sampleTestingDateAtLab, '');
+});
+
+test('the dispatch date may be up to a week ahead, even on a field the dateTime class set up first', () => {
+    const env = load({ sampleDispatchedDate: '' });
+
+    env.ready();
+
+    assert.equal(env.options.sampleDispatchedDate.maxDate, '+7d');
+});
+
+test('the next appointment date has no last day', () => {
+    const env = load({ nextAppointmentDate: '' });
+
+    env.ready();
+
+    assert.equal(env.options.nextAppointmentDate.maxDate, null);
+});
+
+test('a saved time with seconds survives the page load and a change to an earlier date', () => {
+    const env = load(
+        {
+            sampleCollectionDate: '05-Nov-2026 08:00:00', sampleReceivedDate: '07-Nov-2026 09:10:20',
+            sampleDispatchedDate: '06-Nov-2026 14:30:15',
+        },
+        {
+            pickerDates: {
+                sampleCollectionDate: new Date(2026, 10, 5, 8, 0), sampleReceivedDate: new Date(2026, 10, 7, 9, 10),
+                sampleDispatchedDate: new Date(2026, 10, 6, 14, 30),
+            },
+        }
+    );
+
+    env.ready();
+    assert.equal(env.fields.sampleDispatchedDate, '06-Nov-2026 14:30:15');
+
+    env.change('sampleCollectionDate', '05-Nov-2026 09:00', new Date(2026, 10, 5, 9, 0));
+    assert.equal(env.fields.sampleReceivedDate, '07-Nov-2026 09:10:20');
+    assert.equal(env.fields.sampleDispatchedDate, '06-Nov-2026 14:30:15');
+});
+
+test('a range filter without a marker class is known by its range picker', () => {
+    const env = load({ sampleCollectionDate: '', other: '' }, { rangePickers: ['sampleCollectionDate'] });
+
+    assert.equal(env.context.isRangeFilter(env.context.$('#sampleCollectionDate')), true);
+    assert.equal(env.context.isRangeFilter(env.context.$('#other')), false);
+});
+
+test('a range filter on the collection date gets no single-date calendar or change handler', () => {
+    const env = load({ sampleCollectionDate: '01-Nov-2026 to 07-Nov-2026' }, { rangePickers: ['sampleCollectionDate'] });
+
+    env.ready();
+
+    assert.equal((env.changeHandlers.sampleCollectionDate || []).length, 0);
 });
