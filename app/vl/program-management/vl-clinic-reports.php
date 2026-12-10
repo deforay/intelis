@@ -144,7 +144,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															name="hvlSampleTestDate"
 															class="form-control highViralLoadReportFilter stDate"
 															placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>"
-															readonly style="background:#fff;"
+															style="background:#fff;"
 															data-date-basis="tested" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
@@ -589,7 +589,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															name="rjtSampleCollectionDate"
 															class="form-control sampleRjtReportFilter stDate daterange"
 															placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>"
-															readonly style="background:#fff;"
+															style="background:#fff;"
 															data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
@@ -875,7 +875,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 															name="noResultSampleTestDate"
 															class="form-control notAvailReportFilter stDate daterange"
 															placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>"
-															readonly style="background:#fff;"
+															style="background:#fff;"
 															data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
@@ -1303,8 +1303,8 @@ $implementingPartnerList = $general->getImplementationPartners();
 						$el.val(value);
 						var parts = value.split(' to ');
 						if (parts.length === 2) {
-							drp.setStartDate(moment(parts[0], 'DD-MMM-YYYY'));
-							drp.setEndDate(moment(parts[1], 'DD-MMM-YYYY'));
+							drp.setStartDate(moment(parts[0], intelisSettings.dates.dayjsFormat));
+							drp.setEndDate(moment(parts[1], intelisSettings.dates.dayjsFormat));
 						}
 					} else {
 						$el.val(value).trigger('change');
@@ -1337,74 +1337,26 @@ $implementingPartnerList = $general->getImplementationPartners();
 			width: '100%',
 			placeholder: "<?php echo _jsTranslate("Select Option"); ?>"
 		});
-		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#vfVlnsSampleCollectionDate,#vfVlnsSampleTestDate,#stSampleCollectionDate').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _jsTranslate("Clear"); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
-			showDropdowns: true,
+		initDateRangeFilter('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#vfVlnsSampleCollectionDate,#vfVlnsSampleTestDate,#stSampleCollectionDate', {
 			alwaysShowCalendars: true,
 			startDate: moment().subtract(28, 'days'),
 			endDate: moment(),
 			minDate: moment('2013-01-01'),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Last 18 Months': [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')],
-				'Last 24 Months': [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')],
-				'Last 30 Months': [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
-		},
-			function (start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
-		$('#vfVlnsSampleCollectionDate').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _jsTranslate("Clear"); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
-			showDropdowns: true,
+			presets: ['today', 'yesterday', 'last7Days', 'thisMonth', 'lastMonth', 'last30Days', 'last90Days', 'last120Days', 'last180Days', 'last12Months', 'last18Months', 'last24Months', 'last30Months', 'previousYear', 'currentYearToDate']
+		}, function (start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
+		initDateRangeFilter('#vfVlnsSampleCollectionDate', {
 			alwaysShowCalendars: true,
 			startDate: moment().subtract(180, 'days'),
 			endDate: moment(),
 			minDate: moment('2013-01-01'),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Last 18 Months': [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')],
-				'Last 24 Months': [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')],
-				'Last 30 Months': [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
-		},
-			function (start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+			presets: ['today', 'yesterday', 'last7Days', 'thisMonth', 'lastMonth', 'last30Days', 'last90Days', 'last120Days', 'last180Days', 'last12Months', 'last18Months', 'last24Months', 'last30Months', 'previousYear', 'currentYearToDate']
+		}, function (start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#vfVlnsSampleCollectionDate,#vfVlnsSampleTestDate,#stSampleCollectionDate').on('cancel.daterangepicker', function (ev, picker) {
 			$(this).val('');
 		});

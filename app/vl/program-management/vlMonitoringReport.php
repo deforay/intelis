@@ -189,7 +189,7 @@ $state = $geolocationService->getProvinces("yes");
 								</strong>
 							</td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?= _htmlTranslate("Select Collection Date"); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?= _htmlTranslate("Select Collection Date"); ?>" style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Region/Province/State"); ?>&nbsp;:
@@ -308,33 +308,14 @@ $state = $geolocationService->getProvinces("yes");
 		$("#facilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facility"); ?>"
 		});
-		$('#sampleCollectionDate').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _translate("Clear", true); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				startDate: moment().subtract(6, 'days'),
-				endDate: moment(),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-					'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-					'Last 18 Months': [moment().subtract('month', 18).startOf('month'), moment().endOf('month')],
-					'Last 24 Months': [moment().subtract('month', 24).startOf('month'), moment().endOf('month')],
-					'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-					'Current Year To Date': [moment().startOf('year'), moment()]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+		initDateRangeFilter('#sampleCollectionDate', {
+			startDate: moment().subtract(6, 'days'),
+			endDate: moment(),
+			presets: ['today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth', 'last12Months', 'last18Months', 'last24Months', 'previousYear', 'currentYearToDate']
+		}, function(start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$("#state").change(function() {
 			provinceId = $(this).val();
 			$.blockUI();

@@ -211,15 +211,19 @@ return [
     ],
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/dates.js' => [
         '/assets/js/main.js.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/dayjs.customParseFormat.js' => [
         '/assets/js/main.js.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/dayjs.min.js' => [
         '/assets/js/main.js.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/dayjs.timezone.js' => [
         '/assets/js/main.js.php',
@@ -323,6 +327,7 @@ return [
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',
         '/system-admin/admin-footer.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/jquery.min.js' => [
         '/cd4/requests/patientModal.php',
@@ -533,6 +538,7 @@ return [
     ],
     '/assets/js/settings.js.php' => [
         '/assets/js/main.js.php',
+        '/vl/requests/vlRequestModal.php',
     ],
     '/assets/js/smart-date-format.js.php' => [
         '/import-result/import-file.php',

@@ -22,7 +22,9 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '../../..');
 const dayjs = require(path.join(root, 'public/assets/js/dayjs.min.js'));
 const customParseFormat = require(path.join(root, 'public/assets/js/dayjs.customParseFormat.js'));
+const moment = require(path.join(root, 'public/assets/js/moment.min.js'));
 const source = fs.readFileSync(path.join(root, 'public/assets/js/dates.js'), 'utf8');
+const dateEntrySource = fs.readFileSync(path.join(root, 'public/assets/js/date-entry.js'), 'utf8');
 
 const MESSAGES = {
     hidePresets: 'Hide presets',
@@ -30,7 +32,83 @@ const MESSAGES = {
     receivedBeforeCollection: 'received before collection',
     receivedAtHubBeforeCollection: 'at hub before collection',
     testedBeforeCollection: 'tested before collection',
+    apply: 'Appliquer',
+    clear: 'Effacer',
+    customRange: 'Période personnalisée',
+    rangeInvalid: 'range not a date',
+    rangePresets: {
+        today: "Aujourd'hui",
+        yesterday: 'Hier',
+        last7Days: '7 derniers jours',
+        thisMonth: 'Ce mois-ci',
+        lastMonth: 'Le mois dernier',
+        last30Days: '30 derniers jours',
+        last60Days: '60 derniers jours',
+        last90Days: '90 derniers jours',
+        last120Days: '120 derniers jours',
+        last180Days: '180 derniers jours',
+        last12Months: '12 derniers mois',
+        last18Months: '18 derniers mois',
+        last24Months: '24 derniers mois',
+        last30Months: '30 derniers mois',
+        previousYear: "L'année précédente",
+        currentYearToDate: "Depuis le début de l'année",
+    },
 };
+
+// The parts of daterangepicker.js that initDateRangeFilter relies on: closing
+// calls the page's callback when the range changed, then writes the range
+// into the field unless autoUpdateInput is false.
+function fakeRangePicker(fields, id, options, callback) {
+    const picker = {
+        options,
+        callback: callback || (() => {}),
+        startDate: moment(options.startDate || undefined).startOf('day'),
+        endDate: moment(options.endDate || undefined).endOf('day'),
+        maxDate: options.maxDate ? moment(options.maxDate) : null,
+        isShowing: false,
+        leftCalendar: { month: moment('1020-01-02') },
+        rightCalendar: { month: moment('1020-01-02') },
+        // The handlers the plugin bound on the field, by event name.
+        bound: ['keyup.daterangepicker', 'keydown.daterangepicker'],
+        container: { handlers: [], on(event, fn) { this.handlers.push([event, fn]); } },
+        show() {
+            picker.oldStartDate = picker.startDate.clone();
+            picker.oldEndDate = picker.endDate.clone();
+            picker.isShowing = true;
+        },
+        hide() {
+            if (!picker.isShowing) {
+                return;
+            }
+            if (!picker.startDate.isSame(picker.oldStartDate) || !picker.endDate.isSame(picker.oldEndDate)) {
+                picker.callback(picker.startDate.clone(), picker.endDate.clone(), null);
+            }
+            picker.updateElement();
+            picker.isShowing = false;
+        },
+        updateElement() {
+            if (options.autoUpdateInput !== false) {
+                fields[id] = picker.startDate.format(options.locale.format) + options.locale.separator
+                    + picker.endDate.format(options.locale.format);
+            }
+        },
+        setStartDate(date) {
+            picker.startDate = moment(date).startOf('day');
+            if (picker.maxDate && picker.startDate.isAfter(picker.maxDate)) {
+                picker.startDate = picker.maxDate.clone().startOf('day');
+            }
+        },
+        setEndDate(date) {
+            picker.endDate = moment(date).endOf('day');
+            if (picker.maxDate && picker.endDate.isAfter(picker.maxDate)) {
+                picker.endDate = picker.maxDate.clone();
+            }
+        },
+        updateView() {},
+    };
+    return picker;
+}
 
 function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes = {}, rangePickers = [] } = {}) {
     const fields = { ...values };
@@ -40,6 +118,30 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
     const changeHandlers = {};
     const options = {};
     const document = {};
+    // Range pickers set up by initDateRangeFilter, and each field's data.
+    const pickers = {};
+    const data = {};
+    const elements = {};
+    const element = (id) => {
+        if (!elements[id]) {
+            const listeners = {};
+            const classes = new Set();
+            elements[id] = {
+                id,
+                title: '',
+                get value() { return fields[id] ?? ''; },
+                set value(text) { fields[id] = text; },
+                classList: {
+                    add: (name) => classes.add(name),
+                    remove: (name) => classes.delete(name),
+                    contains: (name) => classes.has(name),
+                },
+                addEventListener(type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+                fire(type, event = {}) { (listeners[type] || []).forEach((fn) => fn(event)); },
+            };
+        }
+        return elements[id];
+    };
     const idsOf = (selector) => {
         if (selector && typeof selector === 'object' && 'id' in selector) {
             return [selector.id];
@@ -52,6 +154,7 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
             .filter((part) => /^#[A-Za-z0-9_]+$/.test(part)).map((part) => part.slice(1))
             .filter((id) => id in fields || id in pickerDates);
     };
+    const closest = () => ({ length: 0 });
     const $ = (selector) => {
         if (selector === document) {
             return { ready: (fn) => readyCallbacks.push(fn), on: () => {} };
@@ -82,13 +185,37 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
             click: () => set,
             mask: () => set,
             filter: () => set,
+            attr: () => set,
+            off(event) {
+                ids.forEach((id) => {
+                    if (pickers[id]) {
+                        pickers[id].bound = pickers[id].bound.filter((name) => name !== event);
+                    }
+                });
+                return set;
+            },
+            closest,
             each(fn) {
-                ids.forEach((id) => fn.call({ id }));
+                ids.forEach((id) => fn.call(element(id)));
+                return set;
+            },
+            daterangepicker(pickerOptions, callback) {
+                ids.forEach((id) => { pickers[id] = fakeRangePicker(fields, id, pickerOptions, callback); });
                 return set;
             },
             // A page's range picker keeps itself in the field's data.
-            data(key) {
-                return key === 'daterangepicker' && ids.some((id) => rangePickers.includes(id)) ? {} : undefined;
+            data(key, value) {
+                if (value !== undefined) {
+                    ids.forEach((id) => { data[id] = { ...data[id], [key]: value }; });
+                    return set;
+                }
+                if (key === 'daterangepicker') {
+                    if (pickers[ids[0]]) {
+                        return pickers[ids[0]];
+                    }
+                    return ids.some((id) => rangePickers.includes(id)) ? {} : undefined;
+                }
+                return (data[ids[0]] || {})[key];
             },
             hasClass(name) {
                 return ids.some((id) => (classes[id] || []).includes(name));
@@ -112,6 +239,8 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
         };
         return set;
     };
+    $.extend = (...objects) => Object.assign(...objects);
+    $.valHooks = {};
     const window = {
         // What settings.js.php prints, cut to what dates.js reads.
         intelisSettings: {
@@ -130,9 +259,11 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
         $,
         dayjs,
         dayjs_plugin_customParseFormat: customParseFormat,
+        moment,
         document,
         alert: (message) => alerts.push(message),
     });
+    vm.runInContext(dateEntrySource, context);
     vm.runInContext(source, context);
     // The page has loaded: dates.js sets up the fields on the page.
     const ready = () => readyCallbacks.forEach((fn) => fn());
@@ -142,7 +273,21 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
         pickerDates[id] = date;
         (changeHandlers[id] || []).forEach((fn) => fn.call({ id }));
     };
-    return { context, fields, alerts, ready, change, options, changeHandlers };
+    // The user types into a range filter and leaves it, with its picker open
+    // (Tab or a click outside closes it) or already closed.
+    const typeRange = (id, text, { pickerOpen = true } = {}) => {
+        const picker = pickers[id];
+        if (pickerOpen) {
+            picker.show();
+        }
+        fields[id] = text;
+        element(id).fire('input');
+        if (pickerOpen) {
+            picker.hide();
+        }
+        element(id).fire('change');
+    };
+    return { context, fields, alerts, ready, change, options, changeHandlers, pickers, element, typeRange, $ };
 }
 
 const checks = [
@@ -363,4 +508,205 @@ test('a range filter on the collection date gets no single-date calendar or chan
     env.ready();
 
     assert.equal((env.changeHandlers.sampleCollectionDate || []).length, 0);
+});
+
+// Date range filters (initDateRangeFilter). "Now" is 10 December 2026, so
+// the November ranges below are in the past and allowed.
+const NOW = new Date(2026, 11, 10, 12, 0);
+
+function rangeFilter(value = '', { dayjsFormat = 'DD-MMM-YYYY', options = {}, callback } = {}) {
+    const env = load({ sampleCollectionDate: value }, { dayjsFormat });
+    env.context.initDateRangeFilter('#sampleCollectionDate', options, callback);
+    return env;
+}
+
+function readRange(env, text) {
+    const range = env.context.readTypedRange(text, NOW);
+    if (range.start) {
+        return [range.start.format('YYYY-MM-DD'), range.end.format('YYYY-MM-DD')];
+    }
+    // The script's objects come from another realm; compare their fields.
+    return { ...range };
+}
+
+test('a typed range of two dates is read, in numbers or in the display format', () => {
+    const env = load({});
+    for (const text of ['01112026 to 30112026', '1/11/26 to 30/11/26', '01-Nov-2026 to 30-Nov-2026',
+        '01.11.2026  TO  30.11.2026', '01112026to30112026', '01-11-2026 to 30-11-2026']) {
+        assert.deepEqual(readRange(env, text), ['2026-11-01', '2026-11-30'], text);
+    }
+});
+
+test('one typed date is both the start and the end of the range', () => {
+    const env = load({});
+
+    assert.deepEqual(readRange(env, '06112026'), ['2026-11-06', '2026-11-06']);
+    assert.deepEqual(readRange(env, ' 06-Nov-2026 '), ['2026-11-06', '2026-11-06']);
+});
+
+test('a range typed backwards is turned around', () => {
+    const env = load({});
+
+    assert.deepEqual(readRange(env, '30112026 to 01112026'), ['2026-11-01', '2026-11-30']);
+});
+
+test('typed text that is not a date range is refused', () => {
+    const env = load({});
+    for (const text of ['abc', '01112026 to abc', '31022026', '01112026 to 05112026 to 10112026', 'to 01112026']) {
+        assert.deepEqual(readRange(env, text), { invalid: true }, text);
+    }
+    assert.deepEqual(readRange(env, '   '), { empty: true });
+});
+
+test('a month typed in full is not split on its "to"', () => {
+    const env = load({});
+
+    assert.deepEqual(readRange(env, '01 October 2026 to 31 October 2026'), ['2026-10-01', '2026-10-31']);
+});
+
+test('the range filter takes the instance\'s date format, translated labels and the standard presets', () => {
+    const env = rangeFilter('', { dayjsFormat: 'DD-MM-YYYY' });
+    const options = env.pickers.sampleCollectionDate.options;
+
+    assert.equal(options.locale.format, 'DD-MM-YYYY');
+    assert.equal(options.locale.separator, ' to ');
+    assert.equal(options.locale.cancelLabel, 'Effacer');
+    assert.equal(options.locale.applyLabel, 'Appliquer');
+    assert.equal(options.locale.customRangeLabel, 'Période personnalisée');
+    assert.equal(options.showDropdowns, true);
+    assert.equal(options.maxDate.format('YYYY-MM-DD'), moment().format('YYYY-MM-DD'));
+    assert.deepEqual(Object.keys(options.ranges), [
+        "Aujourd'hui", 'Hier', '7 derniers jours', 'Ce mois-ci', 'Le mois dernier', '30 derniers jours',
+        '90 derniers jours', '120 derniers jours', '180 derniers jours', '12 derniers mois',
+        "L'année précédente", "Depuis le début de l'année",
+    ]);
+    const [start, end] = options.ranges['7 derniers jours'];
+    assert.equal(start.format('YYYY-MM-DD'), moment().subtract(6, 'days').format('YYYY-MM-DD'));
+    assert.equal(end.format('YYYY-MM-DD'), moment().format('YYYY-MM-DD'));
+});
+
+test('a page keeps its own options and presets, but not its own format or separator', () => {
+    const start = moment().subtract(28, 'days');
+    const env = rangeFilter('', {
+        options: {
+            startDate: start,
+            autoUpdateInput: false,
+            alwaysShowCalendars: true,
+            maxDate: false,
+            presets: ['today', 'last24Months'],
+            locale: { format: 'DD-MMM-YYYY', separator: ' - ', cancelLabel: 'Fermer' },
+        },
+        dayjsFormat: 'DD-MM-YYYY',
+    });
+    const options = env.pickers.sampleCollectionDate.options;
+
+    assert.equal(options.startDate, start);
+    assert.equal(options.autoUpdateInput, false);
+    assert.equal(options.alwaysShowCalendars, true);
+    assert.equal(options.maxDate, false);
+    assert.equal('presets' in options, false);
+    assert.deepEqual(Object.keys(options.ranges), ["Aujourd'hui", '24 derniers mois']);
+    assert.equal(options.locale.format, 'DD-MM-YYYY');
+    assert.equal(options.locale.separator, ' to ');
+    assert.equal(options.locale.cancelLabel, 'Fermer');
+});
+
+test('ranges: false leaves the range filter without presets', () => {
+    const env = rangeFilter('', { options: { ranges: false } });
+
+    assert.equal('ranges' in env.pickers.sampleCollectionDate.options, false);
+});
+
+test('two typed dates are written in the display format and picked, and the page is told', () => {
+    const calls = [];
+    const env = rangeFilter('', { callback: (start, end) => calls.push([start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]) });
+
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+    assert.equal(env.pickers.sampleCollectionDate.startDate.format('YYYY-MM-DD'), '2026-11-01');
+    assert.equal(env.pickers.sampleCollectionDate.endDate.format('YYYY-MM-DD'), '2026-11-30');
+    assert.deepEqual(calls, [['2026-11-01', '2026-11-30']]);
+    assert.equal(env.element('sampleCollectionDate').classList.contains('date-entry-invalid'), false);
+});
+
+test('a typed range is read with the picker closed too, on a DD-MM-YYYY instance', () => {
+    const calls = [];
+    const env = rangeFilter('', { dayjsFormat: 'DD-MM-YYYY', callback: (start, end) => calls.push(end.format('YYYY-MM-DD')) });
+
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026', { pickerOpen: false });
+
+    assert.equal(env.fields.sampleCollectionDate, '01-11-2026 to 30-11-2026');
+    assert.deepEqual(calls, ['2026-11-30']);
+});
+
+test('one typed date is written as a range of that day', () => {
+    const env = rangeFilter('', { options: { autoUpdateInput: false } });
+
+    env.typeRange('sampleCollectionDate', '06112026');
+
+    assert.equal(env.fields.sampleCollectionDate, '06-Nov-2026 to 06-Nov-2026');
+});
+
+test('typed text that is not a date stays, is flagged, and is not read by the page', () => {
+    const env = rangeFilter('01-Nov-2026 to 30-Nov-2026');
+    const el = env.element('sampleCollectionDate');
+
+    env.typeRange('sampleCollectionDate', 'abc');
+
+    assert.equal(env.fields.sampleCollectionDate, 'abc');
+    assert.equal(el.classList.contains('date-entry-invalid'), true);
+    assert.equal(el.title, 'range not a date');
+    // What the page sends to the server: jQuery's .val() asks this hook first.
+    assert.equal(env.$.valHooks.text.get(el), '');
+
+    // Fixing it clears the flag, and the page reads the field again.
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+    assert.equal(el.classList.contains('date-entry-invalid'), false);
+    assert.equal(el.title, '');
+    assert.equal(env.$.valHooks.text.get(el), undefined);
+});
+
+test('a range typed into the future stops at today, as the calendar does', () => {
+    const env = rangeFilter('');
+
+    env.typeRange('sampleCollectionDate', '01112026 to 31122099');
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to ' + moment().format('DD-MMM-YYYY'));
+});
+
+test('emptying the field is left to the page', () => {
+    const env = rangeFilter('', { options: { autoUpdateInput: false } });
+
+    env.typeRange('sampleCollectionDate', '');
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+    assert.equal(env.element('sampleCollectionDate').classList.contains('date-entry-invalid'), false);
+});
+
+test('a field whose picker a page sets up twice reads a typed range once, into the new picker', () => {
+    const first = [];
+    const second = [];
+    const env = rangeFilter('', { callback: () => first.push('first') });
+    env.context.initDateRangeFilter('#sampleCollectionDate', {}, () => second.push('second'));
+
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026', { pickerOpen: false });
+
+    assert.deepEqual(first, []);
+    assert.deepEqual(second, ['second']);
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+});
+
+test('the picker does not read half-typed text, and shows the months of the range read', () => {
+    const env = rangeFilter('');
+    const picker = env.pickers.sampleCollectionDate;
+
+    assert.deepEqual(picker.bound, ['keydown.daterangepicker']);
+
+    env.typeRange('sampleCollectionDate', '01102026 to 31102026');
+
+    // Left as they were, the calendars would keep the month that half-typed text
+    // once showed (January 1020); updateView redraws them from the new range.
+    assert.equal(picker.leftCalendar.month, null);
+    assert.equal(picker.rightCalendar.month, null);
 });

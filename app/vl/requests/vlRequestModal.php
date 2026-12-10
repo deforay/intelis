@@ -47,7 +47,7 @@ $batResult = $db->rawQuery($batQuery);
             <tr>
               <td><strong>Sample Collection Date&nbsp;:</strong></td>
               <td>
-                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?= _htmlTranslate("Select Collection Date"); ?>" readonly style="width:220px;background:#fff;" />
+                <input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?= _htmlTranslate("Select Collection Date"); ?>" style="width:220px;background:#fff;" />
               </td>
               <td>&nbsp;<strong>Batch Code&nbsp;:</strong></td>
               <td>
@@ -140,39 +140,30 @@ $batResult = $db->rawQuery($batQuery);
 <script src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script src="/assets/js/moment.min.js"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
+<?php // This page does not load main.js.php. The range filter needs its date settings and scripts. ?>
+<?php require_once WEB_ROOT . '/assets/js/settings.js.php'; ?>
+<script type="text/javascript" src="/assets/js/dayjs.min.js"></script>
+<script type="text/javascript" src="/assets/js/dayjs.customParseFormat.js"></script>
+<script type="text/javascript" src="/assets/js/jquery.maskedinput.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
+<script type="text/javascript">
+  IntelisDateEntry.configure({
+    displayFormat: intelisSettings.dates.dayjsFormat,
+    dateMask: intelisSettings.dates.mask
+  });
+</script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dates.js') ?>"></script>
 <script type="text/javascript">
   var startDate = "";
   var endDate = "";
   $(document).ready(function() {
-    $('#sampleCollectionDate').daterangepicker({
-        locale: {
-          cancelLabel: 'Clear'
-        },
-        format: 'DD-MMM-YYYY',
-        showDropdowns: true,
-        alwaysShowCalendars: false,
+    initDateRangeFilter('#sampleCollectionDate', {
         startDate: moment().subtract(28, 'days'),
-        endDate: moment(),
-        maxDate: moment(),
-        ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-          'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-          'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-          'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-          'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-          'Current Year To Date': [moment().startOf('year'), moment()]
-        }
-      },
-      function(start, end) {
+        endDate: moment()
+    }, function(start, end) {
         startDate = start.format('YYYY-MM-DD');
         endDate = end.format('YYYY-MM-DD');
-      });
+    });
     $('#sampleCollectionDate').val("");
     loadVlRequestData();
   });
