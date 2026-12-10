@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 11:36+0530\n"
+"POT-Creation-Date: 2026-12-10 11:44+0530\n"
 "PO-Revision-Date: 2026-12-10 11:25+0530\n"
 "Last-Translator: Amit <amit@deforay.com>\n"
 "Language-Team: \n"
@@ -3700,7 +3700,8 @@ msgstr "Hachage de session"
 
 #: app/admin/monitoring/activity-log.php:644
 msgid "Show only changes that can alter results or what a user can access"
-msgstr "Afficher seulement les modifications qui touchent aux résultats ou aux accès"
+msgstr ""
+"Afficher seulement les modifications qui touchent aux résultats ou aux accès"
 
 #: app/admin/monitoring/activity-log.php:645
 msgid "Important only"
@@ -7826,7 +7827,10 @@ msgstr "Version"
 msgid ""
 "Whether the lab's off-machine backup is set up, and how long ago the last "
 "good one was. Reported by the lab with its metadata sync."
-msgstr "Indique si la sauvegarde externe du laboratoire est en place et à quand remonte la dernière sauvegarde réussie. Le laboratoire l'envoie avec la synchronisation de ses métadonnées."
+msgstr ""
+"Indique si la sauvegarde externe du laboratoire est en place et à quand "
+"remonte la dernière sauvegarde réussie. Le laboratoire l'envoie avec la "
+"synchronisation de ses métadonnées."
 
 #: app/admin/monitoring/sync-status.php:535
 msgid ""
@@ -11865,7 +11869,9 @@ msgstr "Non"
 msgid ""
 "Add who tested, reviewed and approved each sample, its status and record "
 "history"
-msgstr "Ajouter qui a testé, révisé et approuvé chaque échantillon, son statut et l'historique du dossier"
+msgstr ""
+"Ajouter qui a testé, révisé et approuvé chaque échantillon, son statut et "
+"l'historique du dossier"
 
 #: app/cd4/management/cd4-export-data.php:174
 #: app/cd4/requests/cd4-requests.php:437
@@ -17378,7 +17384,9 @@ msgstr "non signalé"
 msgid ""
 "This lab has not reported its backups. It runs an older version, or has not "
 "synced since updating."
-msgstr "Ce laboratoire n'a pas signalé ses sauvegardes. Il utilise une version plus ancienne, ou ne s'est pas synchronisé depuis la mise à jour."
+msgstr ""
+"Ce laboratoire n'a pas signalé ses sauvegardes. Il utilise une version plus "
+"ancienne, ou ne s'est pas synchronisé depuis la mise à jour."
 
 #: app/classes/Services/BackupStatusService.php:119
 #, php-format
@@ -17679,7 +17687,9 @@ msgstr "Demande Créé le"
 #: app/generic-tests/results/save-generic-referral-helper.php:31
 #: app/tb/results/save-tb-referral-helper.php:30
 msgid "No testing lab is assigned to you. Ask an administrator to assign one."
-msgstr "Aucun laboratoire d'analyse ne vous est affecté. Demandez à un administrateur de vous en affecter un."
+msgstr ""
+"Aucun laboratoire d'analyse ne vous est affecté. Demandez à un "
+"administrateur de vous en affecter un."
 
 #: app/classes/Services/CommonService.php:1244
 msgid ""
@@ -19033,12 +19043,15 @@ msgstr "Ce lot est d'un autre type de test"
 
 #: app/classes/Services/SampleAccessService.php:405
 msgid "This request could not be saved. Open the add page again."
-msgstr "Cette demande n'a pas pu être enregistrée. Ouvrez à nouveau la page d'ajout."
+msgstr ""
+"Cette demande n'a pas pu être enregistrée. Ouvrez à nouveau la page d'ajout."
 
 #: app/classes/Services/SampleAccessService.php:421
 msgid ""
 "This request was not started on this page. Open the request list to edit it."
-msgstr "Cette demande n'a pas été commencée sur cette page. Ouvrez la liste des demandes pour la modifier."
+msgstr ""
+"Cette demande n'a pas été commencée sur cette page. Ouvrez la liste des "
+"demandes pour la modifier."
 
 #: app/classes/Services/SampleFlowService.php:398
 msgid "Status not set"
@@ -19629,19 +19642,26 @@ msgstr "LIS en ligne (cloud)"
 
 #: app/classes/Utilities/AccessTypeUtility.php:35
 msgid "For testing lab staff. Users sign in here and work as one testing lab."
-msgstr "Pour le personnel des laboratoires d'analyse. Les utilisateurs se connectent ici et travaillent comme un laboratoire d'analyse."
+msgstr ""
+"Pour le personnel des laboratoires d'analyse. Les utilisateurs se connectent "
+"ici et travaillent comme un laboratoire d'analyse."
 
 #: app/classes/Utilities/AccessTypeUtility.php:37
 msgid ""
 "For collection site staff. Users add test requests and see results for the "
 "facilities mapped to them."
-msgstr "Pour le personnel des sites de prélèvement. Les utilisateurs ajoutent des demandes de test et voient les résultats des FOSA qui leur sont associées."
+msgstr ""
+"Pour le personnel des sites de prélèvement. Les utilisateurs ajoutent des "
+"demandes de test et voient les résultats des FOSA qui leur sont associées."
 
 #: app/classes/Utilities/AccessTypeUtility.php:50
 msgid ""
 "Full access. With a testing lab, the user works as that lab. With no testing "
 "lab, the user works across all testing labs."
-msgstr "Accès complet. Avec un laboratoire d'analyse, l'utilisateur travaille comme ce laboratoire. Sans laboratoire d'analyse, l'utilisateur travaille sur tous les laboratoires d'analyse."
+msgstr ""
+"Accès complet. Avec un laboratoire d'analyse, l'utilisateur travaille comme "
+"ce laboratoire. Sans laboratoire d'analyse, l'utilisateur travaille sur tous "
+"les laboratoires d'analyse."
 
 #: app/classes/Utilities/AccessTypeUtility.php:59
 msgid "Cloud LIS access"
@@ -19836,7 +19856,9 @@ msgstr "Historique des modifications des résultats"
 #: app/classes/Utilities/RoleNameRule.php:28
 #, php-format
 msgid "A role name can be up to %d characters. Shorten it and save again."
-msgstr "Un nom de rôle peut compter jusqu'à %d caractères. Raccourcissez-le et enregistrez à nouveau."
+msgstr ""
+"Un nom de rôle peut compter jusqu'à %d caractères. Raccourcissez-le et "
+"enregistrez à nouveau."
 
 #: app/classes/Utilities/RoleNameRule.php:36
 #, php-format
@@ -29883,7 +29905,9 @@ msgstr "Sélectionner les plateformes disponibles"
 msgid ""
 "A facility with this name already exists in the selected Province/State and "
 "District/County."
-msgstr "Une FOSA portant ce nom existe déjà dans la région et le district sélectionnés."
+msgstr ""
+"Une FOSA portant ce nom existe déjà dans la région et le district "
+"sélectionnés."
 
 #: app/facilities/addFacility.php:1049 app/facilities/editFacility.php:1413
 msgid "Enter Suppressed monthly target"
@@ -29912,14 +29936,18 @@ msgstr "Les détails de la FOSA ont été ajoutés avec succès"
 msgid ""
 "Could not save the facility. This facility code is already used by another "
 "facility."
-msgstr "Impossible d'enregistrer la FOSA. Ce code de FOSA est déjà utilisé par une autre FOSA."
+msgstr ""
+"Impossible d'enregistrer la FOSA. Ce code de FOSA est déjà utilisé par une "
+"autre FOSA."
 
 #: app/facilities/addFacilityHelper.php:396
 #: app/facilities/editFacilityHelper.php:441
 msgid ""
 "Could not save the facility. This External Facility Code is already used by "
 "another facility."
-msgstr "Impossible d'enregistrer la FOSA. Ce code externe de FOSA est déjà utilisé par une autre FOSA."
+msgstr ""
+"Impossible d'enregistrer la FOSA. Ce code externe de FOSA est déjà utilisé "
+"par une autre FOSA."
 
 #: app/facilities/addFacilityHelper.php:398
 #: app/facilities/editFacilityHelper.php:443
@@ -32869,7 +32897,9 @@ msgstr "Ce manifeste de transfert appartient à un autre laboratoire"
 msgid ""
 "This referral manifest goes to another lab. Start a new manifest for this "
 "lab."
-msgstr "Ce manifeste de transfert est destiné à un autre laboratoire. Commencez un nouveau manifeste pour ce laboratoire."
+msgstr ""
+"Ce manifeste de transfert est destiné à un autre laboratoire. Commencez un "
+"nouveau manifeste pour ce laboratoire."
 
 #: app/generic-tests/results/save-generic-referral-helper.php:209
 #: app/tb/results/save-tb-referral-helper.php:224
@@ -37775,7 +37805,9 @@ msgstr "Lettres, chiffres et traits d'union."
 msgid ""
 "Filled in from the role name. You can change it. Use letters, numbers and "
 "hyphens."
-msgstr "Rempli à partir du nom du rôle. Vous pouvez le modifier. Utilisez des lettres, des chiffres et des traits d'union."
+msgstr ""
+"Rempli à partir du nom du rôle. Vous pouvez le modifier. Utilisez des "
+"lettres, des chiffres et des traits d'union."
 
 #: app/roles/_role-details.php:33
 msgid "This role name already exists. Enter a different name."
@@ -37894,7 +37926,9 @@ msgstr "Privilèges"
 msgid ""
 "Tick what people in this role can do. Ticking a privilege also ticks the "
 "privileges it needs, such as its list page."
-msgstr "Cochez ce que les personnes ayant ce rôle peuvent faire. Cocher un privilège coche aussi les privilèges dont il a besoin, comme sa page de liste."
+msgstr ""
+"Cochez ce que les personnes ayant ce rôle peuvent faire. Cocher un privilège "
+"coche aussi les privilèges dont il a besoin, comme sa page de liste."
 
 #: app/roles/addRolesHelper.php:79
 msgid "Roles Added successfully"
@@ -38121,7 +38155,9 @@ msgstr "Seuls les manifestes de ce type de test peuvent être ajoutés ici"
 
 #: app/specimen-referral-manifest/_add-samples-from-manifest-body.php:120
 msgid "Type or select when the samples were received at the testing lab"
-msgstr "Saisissez ou choisissez la date de réception des échantillons au laboratoire d'analyse"
+msgstr ""
+"Saisissez ou choisissez la date de réception des échantillons au laboratoire "
+"d'analyse"
 
 #: app/specimen-referral-manifest/_add-samples-from-manifest-body.php:125
 msgid "Activate Samples"
@@ -38139,7 +38175,8 @@ msgstr ""
 
 #: app/specimen-referral-manifest/_add-samples-from-manifest-body.php:234
 msgid "Please enter a valid sample received date and time"
-msgstr "Veuillez saisir une date et une heure de réception de l'échantillon valides"
+msgstr ""
+"Veuillez saisir une date et une heure de réception de l'échantillon valides"
 
 #: app/specimen-referral-manifest/_add-samples-from-manifest-body.php:239
 msgid "Sample received date cannot be in the future"
@@ -38694,7 +38731,9 @@ msgstr "est introuvable"
 
 #: app/specimen-referral-manifest/moveSpecimenManifestCodeHelper.php:107
 msgid "has cancelled or rejected samples and no choice was made for them"
-msgstr "contient des échantillons annulés ou rejetés, et aucun choix n'a été fait pour eux"
+msgstr ""
+"contient des échantillons annulés ou rejetés, et aucun choix n'a été fait "
+"pour eux"
 
 #: app/specimen-referral-manifest/moveSpecimenManifestCodeHelper.php:110
 #, php-format
@@ -40404,13 +40443,17 @@ msgstr "Imprimé au LIS - Imprimé au STS"
 msgid ""
 "Days from the sample collection date to the date the sample was received at "
 "the testing lab. This covers transport from the health facility."
-msgstr "Jours entre le prélèvement et la réception de l'échantillon au laboratoire d'analyse. Cela couvre le transport depuis la FOSA."
+msgstr ""
+"Jours entre le prélèvement et la réception de l'échantillon au laboratoire "
+"d'analyse. Cela couvre le transport depuis la FOSA."
 
 #: app/system/translation-keys.php:108
 msgid ""
 "Days from the date the sample was received at the testing lab to the date it "
 "was tested. This is the time the sample spent in the lab before testing."
-msgstr "Jours entre la réception de l'échantillon au laboratoire d'analyse et son analyse. C'est le temps passé au laboratoire avant l'analyse."
+msgstr ""
+"Jours entre la réception de l'échantillon au laboratoire d'analyse et son "
+"analyse. C'est le temps passé au laboratoire avant l'analyse."
 
 #: app/system/translation-keys.php:109
 msgid "Days from the sample collection date to the sample test date."
@@ -40424,14 +40467,19 @@ msgstr "Jours entre l'analyse de l'échantillon et l'impression du résultat."
 msgid ""
 "Days from the sample collection date to the date the result was printed. "
 "This is the full end-to-end turnaround time."
-msgstr "Jours entre le prélèvement et l'impression du résultat. C'est le délai d'exécution complet."
+msgstr ""
+"Jours entre le prélèvement et l'impression du résultat. C'est le délai "
+"d'exécution complet."
 
 #: app/system/translation-keys.php:112
 msgid ""
 "Days between the result being printed at the testing lab and the result "
 "being printed at the health facility. This measures how long a finished "
 "result takes to reach the facility."
-msgstr "Jours entre l'impression du résultat au laboratoire d'analyse et son impression à la FOSA. Cela mesure le temps qu'un résultat met pour arriver à la FOSA."
+msgstr ""
+"Jours entre l'impression du résultat au laboratoire d'analyse et son "
+"impression à la FOSA. Cela mesure le temps qu'un résultat met pour arriver à "
+"la FOSA."
 
 #: app/system/translation-keys.php:115
 msgid "Database Unavailable"
@@ -40504,6 +40552,189 @@ msgstr ""
 #: app/system/translation-keys.php:128
 msgid "Technical details"
 msgstr "Détails techniques"
+
+#: app/system/translation-keys.php:131
+msgid "Single"
+msgstr "Célibataire"
+
+#: app/system/translation-keys.php:132
+msgid "Married"
+msgstr "Marié(e)"
+
+#: app/system/translation-keys.php:133
+msgid "Cohabitating"
+msgstr "Union libre"
+
+#: app/system/translation-keys.php:134
+msgid "Widow"
+msgstr "Veuf/Veuve"
+
+#: app/system/translation-keys.php:135
+msgid "ARV Initiated during Pregnancy"
+msgstr "ARV débutés durant la grossesse"
+
+#: app/system/translation-keys.php:136
+msgid "ARV Initiated prior to Pregnancy"
+msgstr "ARV débutés avant la grossesse"
+
+#: app/system/translation-keys.php:137
+msgid "ARV at Child Birth"
+msgstr "ARV à l’accouchement"
+
+#: app/system/translation-keys.php:138
+msgid "Option B plus"
+msgstr "Option B+"
+
+#: app/system/translation-keys.php:139
+msgid "AZT/3TC/NVP"
+msgstr "AZT/3TC/NVP"
+
+#: app/system/translation-keys.php:140
+msgid "TDF/3TC/EFV"
+msgstr "TDF/3TC/EFV"
+
+#: app/system/translation-keys.php:141
+msgid "Oui"
+msgstr "Oui"
+
+#: app/system/translation-keys.php:142
+msgid "Non"
+msgstr "Non"
+
+#: app/system/translation-keys.php:143
+msgid "Inconnu"
+msgstr "Inconnu"
+
+#: app/system/translation-keys.php:144
+msgid "1st test pour bébé exposé (4 à 6 semaines)"
+msgstr "1st test pour bébé exposé (4 à 6 semaines)"
+
+#: app/system/translation-keys.php:145
+msgid "1st test pour bébé exposé (plus de 6 semaines)"
+msgstr "1st test pour bébé exposé (plus de 6 semaines)"
+
+#: app/system/translation-keys.php:146
+msgid "Test à 9 mois"
+msgstr "Test à 9 mois"
+
+#: app/system/translation-keys.php:147
+msgid "Test à plus de 9 mois"
+msgstr "Test à plus de 9 mois"
+
+#: app/system/translation-keys.php:148
+msgid "1st test pour bébé malade"
+msgstr "1st test pour bébé malade"
+
+#: app/system/translation-keys.php:149
+msgid "Répéter car problème avec 1er test"
+msgstr "Répéter car problème avec 1er test"
+
+#: app/system/translation-keys.php:150
+msgid "Répéter pour confirmer 1er résultat"
+msgstr "Répéter pour confirmer 1er résultat"
+
+#: app/system/translation-keys.php:151
+msgid "Répéter test après arrêt allaitement"
+msgstr "Répéter test après arrêt allaitement"
+
+#: app/system/translation-keys.php:152
+msgid "maternel (6 semaines au moins après arrêt allaitement)"
+msgstr "maternel (6 semaines au moins après arrêt allaitement)"
+
+#: app/system/translation-keys.php:153
+msgid "Autres"
+msgstr "Autres"
+
+#: app/system/translation-keys.php:154
+msgid "First Test for exposed baby"
+msgstr "1er test pour bébé exposé"
+
+#: app/system/translation-keys.php:155
+msgid "First test for sick baby"
+msgstr "1er test pour bébé malade"
+
+#: app/system/translation-keys.php:156
+msgid "Repeat due to problem with first test"
+msgstr "Répéter car problème avec 1er test"
+
+#: app/system/translation-keys.php:157
+msgid "Repeat to confirm the first result"
+msgstr "Répéter pour confirmer 1er résultat"
+
+#: app/system/translation-keys.php:158
+msgid "Repeat test once breastfeeding is stopped"
+msgstr ""
+"Répéter test après arrêt allaitement maternel (6 semaines au moins après "
+"arrêt allaitement)"
+
+#: app/system/translation-keys.php:159
+msgid "Breastfeeding only"
+msgstr "Allaitement seul"
+
+#: app/system/translation-keys.php:160
+msgid "Milk substitute"
+msgstr "Substitut de lait"
+
+#: app/system/translation-keys.php:161
+msgid "Combination"
+msgstr "Mixte"
+
+#: app/system/translation-keys.php:162
+msgid "Yes, takes CTX everyday"
+msgstr "Oui, prend CTX chaque jour"
+
+#: app/system/translation-keys.php:163
+msgid "Starting on CTX today"
+msgstr "Commence CTX aujourd’hui"
+
+#: app/system/translation-keys.php:164
+msgid "Confirmation of positive first EID PCR test result"
+msgstr "Confirmation du résultat positif du premier test PCR de l'EID"
+
+#: app/system/translation-keys.php:165
+msgid ""
+"Repeat EID PCR test 6 weeks after stopping breastfeeding for children <9 "
+"months"
+msgstr "Répéter la PCR EID 6 semaines après l'arrêt de l'allaitement chez l'enfant de moins de 9 mois"
+
+#: app/system/translation-keys.php:166
+msgid "Positive HIV rapid test result at 9 months or later"
+msgstr ""
+"Résultat positif au test rapide de dépistage du VIH à 9 mois ou plus tard"
+
+#: app/system/translation-keys.php:167
+msgid "1st Test Positive"
+msgstr "1er test positif"
+
+#: app/system/translation-keys.php:168
+msgid "DBS Invalid"
+msgstr "DBS invalide"
+
+#: app/system/translation-keys.php:169
+msgid "Infant Still breastfeeding"
+msgstr "Nourrisson encore allaité"
+
+#: app/system/translation-keys.php:170
+msgid "Infact <2 months post cessation of breastfeeding"
+msgstr "Nourrisson moins de 2 mois après l'arrêt de l'allaitement"
+
+#: app/system/translation-keys.php:171
+msgid "Infants less than 6 weeks"
+msgstr "Nourrissons de moins de 6 semaines"
+
+#: app/system/translation-keys.php:172
+msgid "Inadequate feeding history"
+msgstr "Historique d'alimentation insuffisant"
+
+#: app/system/translation-keys.php:173
+msgid ""
+"Repeat EID PCR test 6 weeks after stopping breastfeeding for children < 9 "
+"months"
+msgstr "Répéter la PCR EID 6 semaines après l'arrêt de l'allaitement chez l'enfant de moins de 9 mois"
+
+#: app/system/translation-keys.php:174
+msgid "Follow-up at 9 months for negative first EID PCR results"
+msgstr "Suivi à 9 mois après un premier résultat PCR EID négatif"
 
 #: app/tasks/remote/lab-metadata-sender.php:56
 msgid "Sending lab metadata to the STS"
@@ -45043,7 +45274,10 @@ msgstr "le résultat contient la valeur logarithmique, pas le nombre de copies"
 msgid ""
 "The suppression category is worked out from the result, so a log of 6.51 "
 "counts as 6.51 copies and an unsuppressed patient shows as suppressed."
-msgstr "La catégorie de suppression est calculée à partir du résultat. Une valeur logarithmique de 6,51 compte alors comme 6,51 copies, et un patient non supprimé apparaît comme supprimé."
+msgstr ""
+"La catégorie de suppression est calculée à partir du résultat. Une valeur "
+"logarithmique de 6,51 compte alors comme 6,51 copies, et un patient non "
+"supprimé apparaît comme supprimé."
 
 #: app/vl/requests/vl-requests.php:182
 msgid "Open each record and enter the copies figure as the result."
@@ -45731,13 +45965,17 @@ msgstr "Veuillez saisir la longueur minimale pour l'identifiant du patient : "
 msgid ""
 "Type the date in numbers: day, month, year. For example, 06112026 is 6 "
 "November 2026."
-msgstr "Saisissez la date en chiffres : jour, mois, année. Par exemple, 06112026 correspond au 6 novembre 2026."
+msgstr ""
+"Saisissez la date en chiffres : jour, mois, année. Par exemple, 06112026 "
+"correspond au 6 novembre 2026."
 
 #: public/assets/js/settings.js.php:37
 msgid ""
 "Add the time after the date. For example, 06112026 1430 is 6 November 2026 "
 "at 14:30."
-msgstr "Ajoutez l'heure après la date. Par exemple, 06112026 1430 correspond au 6 novembre 2026 à 14:30."
+msgstr ""
+"Ajoutez l'heure après la date. Par exemple, 06112026 1430 correspond au 6 "
+"novembre 2026 à 14:30."
 
 #: public/assets/js/settings.js.php:39
 msgid "Hide presets"
@@ -46455,9 +46693,6 @@ msgstr "Format allemand"
 #~ msgid "Co-infection"
 #~ msgstr "Co-infection"
 
-#~ msgid "Confirmation of positive first EID PCR test result"
-#~ msgstr "Confirmation du résultat positif du premier test PCR de l'EID"
-
 #~ msgid "Control VL Testing"
 #~ msgstr "Test VL de contrôle"
 
@@ -46500,17 +46735,6 @@ msgstr "Format allemand"
 #~ msgid "Please select the type of patient"
 #~ msgstr "Veuillez sélectionner le type de patient"
 
-#~ msgid "Positive HIV rapid test result at 9 months or later"
-#~ msgstr ""
-#~ "Résultat positif au test rapide de dépistage du VIH à 9 mois ou plus tard"
-
-#~ msgid ""
-#~ "Repeat EID PCR test 6 weeks after stopping breastfeeding for children < 9 "
-#~ "months"
-#~ msgstr ""
-#~ "Répéter le test PCR de l'EID 6 semaines après l'arrêt de l'allaitement "
-#~ "pour les enfants de moins de 9 mois"
-
 #~ msgid "Rwanda"
 #~ msgstr "Rwanda"
 
@@ -46522,59 +46746,6 @@ msgstr "Format allemand"
 
 #~ msgid "VLSM"
 #~ msgstr "VLSM"
-
-#~ msgid "ARV Initiated during Pregnancy"
-#~ msgstr "ARV débutés durant la grossesse"
-
-#~ msgid "ARV Initiated prior to Pregnancy"
-#~ msgstr "ARV débutés avant la grossesse"
-
-#~ msgid "ARV at Child Birth"
-#~ msgstr "ARV à l’accouchement"
-
-#~ msgid "Breastfeeding only"
-#~ msgstr "Allaitement seul"
-
-#~ msgid "Milk substitute"
-#~ msgstr "Substitut de lait"
-
-#~ msgid "Combination"
-#~ msgstr "Mixte"
-
-#~ msgid "Yes, takes CTX everyday"
-#~ msgstr "Oui, prend CTX chaque jour"
-
-#~ msgid "Starting on CTX today"
-#~ msgstr "Commence CTX aujourd’hui"
-
-#~ msgid "First Test for exposed baby"
-#~ msgstr "1er test pour bébé exposé"
-
-#~ msgid "First test for sick baby"
-#~ msgstr "1er test pour bébé malade"
-
-#~ msgid "Repeat due to problem with first test"
-#~ msgstr "Répéter car problème avec 1er test"
-
-#~ msgid "Repeat to confirm the first result"
-#~ msgstr "Répéter pour confirmer 1er résultat"
-
-#~ msgid "Repeat test once breastfeeding is stopped"
-#~ msgstr ""
-#~ "Répéter test après arrêt allaitement maternel (6 semaines au moins après "
-#~ "arrêt allaitement)"
-
-#~ msgid "Single"
-#~ msgstr "Célibataire"
-
-#~ msgid "Married"
-#~ msgstr "Marié(e)"
-
-#~ msgid "Cohabitating"
-#~ msgstr "Union libre"
-
-#~ msgid "Widow"
-#~ msgstr "Veuf/Veuve"
 
 #~ msgid "REPORTS"
 #~ msgstr "RAPPORTS"
