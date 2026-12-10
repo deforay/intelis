@@ -22,7 +22,7 @@ if (isset($ptTypes['generic-tests'])) {
 
 $ptConfig = [
     'endpoint' => '/reports/get-patient-timeline.php',
-    'exportEndpoint' => '/reports/patientTimelineInexcel.php',
+    'exportEndpoint' => '/reports/patient-timeline-export.php',
     'locale' => str_replace('_', '-', (string) ($_SESSION['APP_LOCALE'] ?? 'en_US')),
     'types' => $ptTypes,
     'labels' => [

@@ -155,6 +155,8 @@ final class RenamedPagesTest extends TestCase
             'sys/migrations',
             'app/locales',
             'tests/Fixtures',
+            // Replays old migrations on a menu from before them
+            'tests/Integration/AdminMenuHubTest.php',
             'vendor',
             'app/system/renamed-pages.php',
             'bin/dev/rename-pages.php',

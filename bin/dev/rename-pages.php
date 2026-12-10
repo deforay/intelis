@@ -50,6 +50,8 @@ const UNTOUCHED_PREFIXES = [
     'sql/',
     'app/locales/',
     'tests/Fixtures/',
+    // Replays old migrations on a menu from before them
+    'tests/Integration/AdminMenuHubTest.php',
     'vendor/',
     'app/system/page-callers.php',
     'app/system/renamed-pages.php',

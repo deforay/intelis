@@ -361,7 +361,7 @@ require_once APPLICATION_PATH . '/header.php';
 			{
 				"sClass": "center"
 			},
-				<?php if (_isAllowed("/common/reference/geographical-divisions-details.php") && $general->isLISInstance() === false) { ?> {
+				<?php if (_isAllowed("/common/reference/geographical-divisions.php") && $general->isLISInstance() === false) { ?> {
 					"sClass": "center",
 					"bSortable": false
 				},

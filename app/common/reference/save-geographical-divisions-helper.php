@@ -180,7 +180,7 @@ try {
 			);
 		}
 	}
-	header("Location:geographical-divisions-details.php");
+	header("Location:geographical-divisions.php");
 } catch (Throwable $e) {
 	LoggerUtility::log("error", $e->getMessage(), [
 		'file' => $e->getFile(),
