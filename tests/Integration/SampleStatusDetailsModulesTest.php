@@ -236,7 +236,7 @@ final class SampleStatusDetailsModulesTest extends TestCase
 
         $request = LegacyAppHarness::withPost(
             ['labName' => self::LAB_ID, 'sampleCollectionDate' => ''],
-            '/eid/management/getSampleStatus.php'
+            '/eid/management/get-sample-status.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
@@ -280,7 +280,7 @@ final class SampleStatusDetailsModulesTest extends TestCase
 
         $request = LegacyAppHarness::withPost(
             ['labName' => self::LAB_ID, 'sampleCollectionDate' => ''],
-            '/covid-19/management/getSampleStatus.php'
+            '/covid-19/management/get-sample-status.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();

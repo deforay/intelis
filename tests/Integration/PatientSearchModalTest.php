@@ -33,11 +33,11 @@ final class PatientSearchModalTest extends TestCase
 
     /** Module => [page, table, id column, name column, search parameter]. */
     private const array MODULES = [
-        'vl' => ['/vl/requests/patientModal.php', 'form_vl', 'vl_sample_id', 'patient_first_name', 'artNo'],
-        'eid' => ['/eid/requests/patientModal.php', 'form_eid', 'eid_id', 'child_name', 'artNo'],
-        'cd4' => ['/cd4/requests/patientModal.php', 'form_cd4', 'cd4_id', 'patient_first_name', 'artNo'],
+        'vl' => ['/vl/requests/patient-modal.php', 'form_vl', 'vl_sample_id', 'patient_first_name', 'artNo'],
+        'eid' => ['/eid/requests/patient-modal.php', 'form_eid', 'eid_id', 'child_name', 'artNo'],
+        'cd4' => ['/cd4/requests/patient-modal.php', 'form_cd4', 'cd4_id', 'patient_first_name', 'artNo'],
         'generic-tests' => [
-            '/generic-tests/requests/patientModal.php', 'form_generic', 'sample_id', 'patient_first_name', 'artNo',
+            '/generic-tests/requests/patient-modal.php', 'form_generic', 'sample_id', 'patient_first_name', 'artNo',
         ],
     ];
 

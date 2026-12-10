@@ -330,7 +330,7 @@ try {
           "aaData" => []
      ];
 
-     $canEditRequest = $canSyncRequest = _isAllowed("/vl/requests/editVlRequest.php");
+     $canEditRequest = $canSyncRequest = _isAllowed("/vl/requests/edit-vl-request.php");
      $canRejectRequest = $canEditRequest && VlService::canRejectFromListing();
      $canEditLocked = _isAllowed("/vl/requests/edit-locked-vl-samples");
 
@@ -443,7 +443,7 @@ try {
                if ($general->isLISInstance() && $aRow['result_status'] == RECEIVED_AT_CLINIC) {
                     $edit = '';
                } else {
-                    $edit = '<a href="' . $sampleAccess->url('/vl/requests/editVlRequest.php', (int) $aRow['vl_sample_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . $editButtonTitle . '"><em class="fa-solid fa-pen-to-square"></em> ' . $editButtonText . '</em></a>';
+                    $edit = '<a href="' . $sampleAccess->url('/vl/requests/edit-vl-request.php', (int) $aRow['vl_sample_id']) . '" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . $editButtonTitle . '"><em class="fa-solid fa-pen-to-square"></em> ' . $editButtonText . '</em></a>';
                }
                if (!SampleAccessService::mayEditIfLocked('vl', $aRow)) {
                     $edit = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _htmlTranslate("Cannot Edit Locked Sample") . '" disabled><em class="fa-solid fa-lock"></em>' . $editButtonText . '</a>';

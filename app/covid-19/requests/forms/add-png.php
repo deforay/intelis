@@ -721,7 +721,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var pName = $("#province").val();
         var sDate = $("#sampleCollectionDate").val();
         if (pName != '' && sDate != '') {
-            $.post("/covid-19/requests/generateSampleCode.php", {
+            $.post("/covid-19/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: pName
                 },

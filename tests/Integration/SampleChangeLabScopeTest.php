@@ -244,7 +244,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $id = self::seed('vl', self::OTHER_LAB, ['patient_art_no' => 'ART-1']);
         self::signIn();
 
-        $refusal = self::drive('/vl/requests/editVlRequestHelper.php', self::vlEditPost($id, 'ART-CHANGED'));
+        $refusal = self::drive('/vl/requests/edit-vl-request-helper.php', self::vlEditPost($id, 'ART-CHANGED'));
 
         self::assertSame(403, $refusal?->getCode(), 'refused as forbidden, not as a failed save');
         self::assertSame('ART-1', self::row('vl', $id)['patient_art_no'], 'the sample is not changed');
@@ -257,7 +257,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $id = self::seed('vl', self::LAB, ['patient_art_no' => 'ART-1']);
         self::signIn();
 
-        self::assertNull(self::drive('/vl/requests/editVlRequestHelper.php', self::vlEditPost($id, 'ART-CHANGED')));
+        self::assertNull(self::drive('/vl/requests/edit-vl-request-helper.php', self::vlEditPost($id, 'ART-CHANGED')));
 
         self::assertSame('ART-CHANGED', self::row('vl', $id)['patient_art_no']);
     }
@@ -282,7 +282,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $id = self::seed('vl', self::OTHER_LAB, ['lab_tech_comments' => 'theirs']);
         self::signIn();
 
-        $refusal = self::drive('/vl/results/updateVlTestResultHelper.php', self::vlResultPost($id, 'overwritten'));
+        $refusal = self::drive('/vl/results/update-vl-test-result-helper.php', self::vlResultPost($id, 'overwritten'));
 
         self::assertSame(403, $refusal?->getCode(), 'refused as forbidden, not as a failed save');
         self::assertSame('theirs', self::row('vl', $id)['lab_tech_comments'], 'the sample is not changed');
@@ -294,7 +294,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $id = self::seed('vl', self::LAB, ['lab_tech_comments' => 'before']);
         self::signIn();
 
-        self::assertNull(self::drive('/vl/results/updateVlTestResultHelper.php', self::vlResultPost($id, 'after')));
+        self::assertNull(self::drive('/vl/results/update-vl-test-result-helper.php', self::vlResultPost($id, 'after')));
 
         self::assertSame('after', self::row('vl', $id)['lab_tech_comments']);
     }
@@ -346,7 +346,9 @@ final class SampleChangeLabScopeTest extends TestCase
     public static function saveHandlers(): iterable
     {
         $handlers = [
-            'vl' => ['/vl/requests/editVlRequestHelper.php', '/vl/results/updateVlTestResultHelper.php', 'vlSampleId'],
+            'vl' => [
+                '/vl/requests/edit-vl-request-helper.php', '/vl/results/update-vl-test-result-helper.php', 'vlSampleId',
+            ],
             'eid' => [
                 '/eid/requests/eid-edit-request-helper.php', '/eid/results/eid-update-result-helper.php', 'eidSampleId',
             ],
@@ -438,8 +440,8 @@ final class SampleChangeLabScopeTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function statusEndpoints(): iterable
     {
-        yield 'vl' => ['vl', '/vl/results/updateTestStatus.php'];
-        yield 'cd4 approval' => ['cd4', '/cd4/results/updateTestStatus.php'];
+        yield 'vl' => ['vl', '/vl/results/update-test-status.php'];
+        yield 'cd4 approval' => ['cd4', '/cd4/results/update-test-status.php'];
         yield 'cd4 status' => ['cd4', '/cd4/results/update-status.php'];
         yield 'eid' => ['eid', '/eid/results/update-status.php'];
         yield 'covid19' => ['covid19', '/covid-19/results/update-status.php'];
@@ -497,7 +499,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $before = self::row('vl', $theirs);
         self::signIn();
 
-        $refusal = self::drive('/vl/results/updateTestStatus.php', [
+        $refusal = self::drive('/vl/results/update-test-status.php', [
             'id' => "{$theirs}abc", 'status' => (string) ON_HOLD,
         ]);
 
@@ -516,7 +518,7 @@ final class SampleChangeLabScopeTest extends TestCase
             'instance' => ['type' => 'remoteuser'], 'facilityMap' => (string) self::OTHER_LAB,
         ]);
 
-        $refusal = self::drive('/vl/results/updateTestStatus.php', [
+        $refusal = self::drive('/vl/results/update-test-status.php', [
             'id' => (string) $outside, 'status' => (string) ON_HOLD,
         ]);
 
@@ -531,7 +533,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $own = self::seed('vl', self::LAB, $failed);
         $theirs = self::seed('vl', self::OTHER_LAB, $failed);
         self::signIn();
-        $_SESSION['privileges'] = ['/vl/requests/editVlRequest.php' => 'yes'];
+        $_SESSION['privileges'] = ['/vl/requests/edit-vl-request.php' => 'yes'];
 
         $refusal = self::drive('/vl/results/accept-failed-result.php', [
             'bulkIds' => 'true', 'vlId' => [(string) $own, (string) $theirs],
@@ -547,7 +549,7 @@ final class SampleChangeLabScopeTest extends TestCase
     {
         $own = self::seed('vl', self::LAB, ['result_status' => TEST_FAILED, 'result' => '1200']);
         self::signIn();
-        $_SESSION['privileges'] = ['/vl/requests/editVlRequest.php' => 'yes'];
+        $_SESSION['privileges'] = ['/vl/requests/edit-vl-request.php' => 'yes'];
 
         $refusal = self::drive('/vl/results/accept-failed-result.php', [
             'bulkIds' => 'true', 'vlId' => [(string) $own],
@@ -563,7 +565,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $theirs = self::seed('vl', self::OTHER_LAB, ['contact_complete_status' => 'no']);
         self::signIn();
 
-        $refusal = self::drive('/vl/program-management/updateContactCompletedStatus.php', [
+        $refusal = self::drive('/vl/program-management/update-contact-completed-status.php', [
             'id' => (string) $theirs, 'value' => 'yes',
         ]);
 
@@ -577,7 +579,7 @@ final class SampleChangeLabScopeTest extends TestCase
         $own = self::seed('vl', self::LAB, ['contact_complete_status' => 'no']);
         self::signIn();
 
-        $refusal = self::drive('/vl/program-management/updateContactCompletedStatus.php', [
+        $refusal = self::drive('/vl/program-management/update-contact-completed-status.php', [
             'id' => (string) $own, 'value' => 'yes',
         ]);
 
@@ -670,7 +672,7 @@ final class SampleChangeLabScopeTest extends TestCase
     /** @return iterable<string, array{string, string, string}> */
     public static function addHandlers(): iterable
     {
-        yield 'vl' => ['vl', '/vl/requests/addVlRequestHelper.php', 'vlSampleId'];
+        yield 'vl' => ['vl', '/vl/requests/add-vl-request-helper.php', 'vlSampleId'];
         yield 'eid' => ['eid', '/eid/requests/eid-add-request-helper.php', 'eidSampleId'];
         yield 'tb' => ['tb', '/tb/requests/tb-add-request-helper.php', 'tbSampleId'];
         yield 'generic-tests' => ['generic-tests', '/generic-tests/requests/add-request-helper.php', 'requestSampleId'];
@@ -770,7 +772,7 @@ final class SampleChangeLabScopeTest extends TestCase
 
         $post = self::addPost('vl', 'vlSampleId', $id);
         $post['vlSampleId'] = [(string) $id];
-        $refusal = self::drive('/vl/requests/addVlRequestHelper.php', $post);
+        $refusal = self::drive('/vl/requests/add-vl-request-helper.php', $post);
 
         self::assertSame(400, $refusal?->getCode());
         self::assertEquals($before, self::row('vl', $id));
@@ -944,7 +946,7 @@ final class SampleChangeLabScopeTest extends TestCase
 
         $post = self::addPost('vl', 'vlSampleId', $id);
         $post['artNo'] = 'FAIL';
-        $failure = self::drive('/vl/requests/addVlRequestHelper.php', $post);
+        $failure = self::drive('/vl/requests/add-vl-request-helper.php', $post);
 
         self::assertSame(500, $failure?->getCode(), 'the save failed');
         self::assertEquals($before, self::row('vl', $id), 'nothing was saved');

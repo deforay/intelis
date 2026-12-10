@@ -84,7 +84,7 @@ const KNOWN_FILES = [
     'app/users/add-user-helper.php',
     'app/users/edit-user.php',
     'app/users/edit-user-helper.php',
-    'app/vl/program-management/addContactNotes.php',
+    'app/vl/program-management/add-contact-notes.php',
     'app/vl/reference/edit-vl-results.php',
     'app/vl/reference/edit-vl-test-failure-reason.php',
     'app/vl/requests/vl-requests.php',

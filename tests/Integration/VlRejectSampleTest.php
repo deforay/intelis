@@ -244,7 +244,7 @@ final class VlRejectSampleTest extends TestCase
     #[RunInSeparateProcess]
     public function testRefusesALockedSampleForANonAdmin(): void
     {
-        LegacyAppHarness::withSession(['roleId' => 2, 'privileges' => ['/vl/requests/editVlRequest.php' => 'yes']]);
+        LegacyAppHarness::withSession(['roleId' => 2, 'privileges' => ['/vl/requests/edit-vl-request.php' => 'yes']]);
         $id = $this->seedSample(['locked' => 'yes']);
 
         $reply = $this->reject($id);

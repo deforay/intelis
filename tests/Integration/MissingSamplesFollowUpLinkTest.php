@@ -125,7 +125,7 @@ final class MissingSamplesFollowUpLinkTest extends TestCase
 
         $access = ContainerRegistry::get(SampleAccessService::class);
         foreach ($rows as $row) {
-            $pattern = '#^/vl/requests/editVlRequest\.php\?id=([^&]+)$#';
+            $pattern = '#^/vl/requests/edit-vl-request\.php\?id=([^&]+)$#';
             self::assertSame(1, preg_match($pattern, (string) $row['follow_up_url'], $link), $row['follow_up_url']);
             $opened = LegacyAppHarness::db()->rawQueryOne(
                 'SELECT sample_code FROM form_vl WHERE vl_sample_id = ?',

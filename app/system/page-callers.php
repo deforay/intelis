@@ -158,10 +158,10 @@ return [
         '/assets/js/main.js.php',
         '/support/index.php',
         '/system-admin/admin-footer.php',
-        '/vl/program-management/addContactNotes.php',
-        '/vl/requests/addFacilityModal.php',
-        '/vl/requests/facilitiesModal.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/program-management/add-contact-notes.php',
+        '/vl/requests/add-facility-modal.php',
+        '/vl/requests/facilities-modal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/buttons.html5.min.js' => [
         '/assets/js/main.js.php',
@@ -196,8 +196,8 @@ return [
         '/generic-tests/requests/edit-request.php',
         '/tb/requests/forms/add-rwanda.php',
         '/tb/requests/forms/edit-rwanda.php',
-        '/vl/requests/addVlRequest.php',
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/add-vl-request.php',
+        '/vl/requests/edit-vl-request.php',
         '/vl/requests/forms/add-drc.php',
         '/vl/requests/forms/add-sierraleone.php',
         '/vl/requests/forms/edit-drc.php',
@@ -207,23 +207,23 @@ return [
         '/vl/results/forms/update-drc-result.php',
         '/vl/results/forms/update-sierraleone-result.php',
         '/vl/results/forms/update-southsudan-result.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/assets/js/date-entry.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dates.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.customParseFormat.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.min.js' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/dayjs.timezone.js' => [
         '/assets/js/main.js.php',
@@ -238,8 +238,8 @@ return [
         '/header.php',
         '/support/index.php',
         '/system-admin/admin-header.php',
-        '/vl/requests/addFacilityModal.php',
-        '/vl/requests/facilitiesModal.php',
+        '/vl/requests/add-facility-modal.php',
+        '/vl/requests/facilities-modal.php',
     ],
     '/assets/js/deforayValidation.js' => [
         '/assets/js/main.js.php',
@@ -247,7 +247,7 @@ return [
         '/support/index.php',
         '/system-admin/login/login.php',
         '/system-admin/setup/index.php',
-        '/vl/requests/addFacilityModal.php',
+        '/vl/requests/add-facility-modal.php',
     ],
     '/assets/js/dom-to-image-more.min.js' => [
         '/reports/sample-referral-network.php',
@@ -305,9 +305,9 @@ return [
         '/setup/index.php',
         '/support/index.php',
         '/system-admin/admin-header.php',
-        '/vl/requests/addFacilityModal.php',
-        '/vl/requests/facilitiesModal.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/add-facility-modal.php',
+        '/vl/requests/facilities-modal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.ajax.min.js' => [
         '/system-admin/instance-overview/instanceIndex.php',
@@ -327,14 +327,14 @@ return [
     '/assets/js/jquery.maskedinput.js' => [
         '/assets/js/main.js.php',
         '/system-admin/admin-footer.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.min.js' => [
-        '/cd4/requests/patientModal.php',
-        '/covid-19/requests/patientModal.php',
-        '/eid/requests/patientModal.php',
+        '/cd4/requests/patient-modal.php',
+        '/covid-19/requests/patient-modal.php',
+        '/eid/requests/patient-modal.php',
         '/error/error.php',
-        '/generic-tests/requests/patientModal.php',
+        '/generic-tests/requests/patient-modal.php',
         '/header.php',
         '/includes/_view-result-by-qr.php',
         '/login/login.php',
@@ -343,11 +343,11 @@ return [
         '/system-admin/admin-header.php',
         '/system-admin/login/login.php',
         '/system-admin/setup/index.php',
-        '/tb/requests/patientModal.php',
-        '/vl/requests/addFacilityModal.php',
-        '/vl/requests/facilitiesModal.php',
-        '/vl/requests/patientModal.php',
-        '/vl/requests/vlRequestModal.php',
+        '/tb/requests/patient-modal.php',
+        '/vl/requests/add-facility-modal.php',
+        '/vl/requests/facilities-modal.php',
+        '/vl/requests/patient-modal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/jquery.multi-select.js' => [
         '/cd4/results/email-results.php',
@@ -361,7 +361,7 @@ return [
         '/specimen-referral-manifest/add-manifest.php',
         '/specimen-referral-manifest/edit-manifest.php',
         '/tb/results/email-results.php',
-        '/vl/result-mail/editTestResultEmailConfig.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
         '/vl/results/email-results.php',
     ],
     '/assets/js/jquery.multiselect.js' => [
@@ -386,7 +386,7 @@ return [
         '/specimen-referral-manifest/add-manifest.php',
         '/specimen-referral-manifest/edit-manifest.php',
         '/tb/results/email-results.php',
-        '/vl/result-mail/editTestResultEmailConfig.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
         '/vl/results/email-results.php',
     ],
     '/assets/js/js.cookie.js' => [
@@ -496,26 +496,26 @@ return [
         '/tb/results/tb-manual-results.php',
         '/tb/results/tb-print-results.php',
         '/tb/results/tb-result-status.php',
-        '/vl/program-management/sampleRejectionReport.php',
+        '/vl/program-management/sample-rejection-report.php',
         '/vl/program-management/upload-vl-control.php',
         '/vl/program-management/vl-clinic-reports.php',
+        '/vl/program-management/vl-control-report.php',
         '/vl/program-management/vl-export-data.php',
+        '/vl/program-management/vl-monitoring-report.php',
         '/vl/program-management/vl-sample-status.php',
-        '/vl/program-management/vlControlReport.php',
-        '/vl/program-management/vlMonitoringReport.php',
-        '/vl/program-management/vlWeeklyReport.php',
+        '/vl/program-management/vl-weekly-report.php',
         '/vl/requests/forms/add-burkina-faso.php',
         '/vl/requests/forms/add-sierraleone.php',
         '/vl/requests/forms/add-southsudan.php',
         '/vl/requests/forms/edit-burkina-faso.php',
         '/vl/requests/sample-storage.php',
+        '/vl/requests/vl-request-modal.php',
         '/vl/requests/vl-requests.php',
-        '/vl/requests/vlRequestModal.php',
         '/vl/results/email-results.php',
         '/vl/results/forms/update-burkina-faso-result.php',
         '/vl/results/vl-failed-results.php',
-        '/vl/results/vlResultApproval.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-result-approval.php',
+        '/vl/results/vl-test-result.php',
     ],
     '/assets/js/patient-timeline.js' => [
         '/cd4/management/cd4-clinic-report.php',
@@ -538,7 +538,7 @@ return [
     ],
     '/assets/js/settings.js.php' => [
         '/assets/js/main.js.php',
-        '/vl/requests/vlRequestModal.php',
+        '/vl/requests/vl-request-modal.php',
     ],
     '/assets/js/smart-date-format.js.php' => [
         '/import-result/import-file.php',
@@ -572,9 +572,9 @@ return [
         '/hepatitis/results/hepatitis-update-result.php',
     ],
     '/assets/js/test-specific/vl.js.php' => [
-        '/vl/requests/addVlRequest.php',
-        '/vl/requests/editVlRequest.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/requests/add-vl-request.php',
+        '/vl/requests/edit-vl-request.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/assets/js/toastify.js' => [
         '/assets/js/main.js.php',
@@ -806,7 +806,7 @@ return [
     '/cd4/requests/forms/edit-rwanda.php' => [
         '/cd4/requests/cd4-edit-request.php',
     ],
-    '/cd4/requests/generateSampleCode.php' => [
+    '/cd4/requests/generate-sample-code.php' => [
         '/cd4/requests/forms/add-rwanda.php',
     ],
     '/cd4/requests/get-request-list.php' => [
@@ -815,7 +815,7 @@ return [
     '/cd4/requests/insert-sample.php' => [
         '/cd4/requests/cd4-add-request.php',
     ],
-    '/cd4/requests/patientModal.php' => [
+    '/cd4/requests/patient-modal.php' => [
         '/assets/js/test-specific/cd4.js.php',
     ],
     '/cd4/requests/search-patients.php' => [
@@ -862,11 +862,11 @@ return [
     '/cd4/results/get-manual-results.php' => [
         '/cd4/results/cd4-manual-results.php',
     ],
+    '/cd4/results/get-request-sample-code-details.php' => [
+        '/cd4/results/email-results.php',
+    ],
     '/cd4/results/get-results-for-print.php' => [
         '/cd4/results/cd4-print-results.php',
-    ],
-    '/cd4/results/getRequestSampleCodeDetails.php' => [
-        '/cd4/results/email-results.php',
     ],
     '/cd4/results/pdf/result-pdf-rwanda.php' => [
         '/cd4/results/generate-result-pdf.php',
@@ -874,7 +874,7 @@ return [
     '/cd4/results/update-status.php' => [
         '/cd4/results/cd4-result-status.php',
     ],
-    '/cd4/results/updateTestStatus.php' => [
+    '/cd4/results/update-test-status.php' => [
         '/cd4/requests/cd4-requests.php',
         '/cd4/results/cd4-result-status.php',
     ],
@@ -925,7 +925,7 @@ return [
         '/vl/program-management/sample-storage-reports.php',
         '/vl/program-management/vl-clinic-reports.php',
         '/vl/program-management/vl-export-data.php',
-        '/vl/program-management/vlMonitoringReport.php',
+        '/vl/program-management/vl-monitoring-report.php',
         '/vl/requests/sample-storage.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/vl-failed-results.php',
@@ -973,7 +973,7 @@ return [
         '/vl/program-management/sample-storage-reports.php',
         '/vl/program-management/vl-clinic-reports.php',
         '/vl/program-management/vl-export-data.php',
-        '/vl/program-management/vlMonitoringReport.php',
+        '/vl/program-management/vl-monitoring-report.php',
         '/vl/requests/sample-storage.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/vl-failed-results.php',
@@ -1161,6 +1161,16 @@ return [
     '/covid-19/management/get-rejected-samples.php' => [
         '/covid-19/management/covid-19-sample-rejection-report.php',
     ],
+    '/covid-19/management/get-result-not-available.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
+    ],
+    '/covid-19/management/get-sample-rejection-report.php' => [
+        '/covid-19/management/covid-19-clinic-report.php',
+    ],
+    '/covid-19/management/get-sample-status.php' => [
+        '/covid-19/management/covid-19-sample-status.php',
+        '/dashboard/index.php',
+    ],
     '/covid-19/management/getCovid19MonthlyThresholdReport.php' => [
         '/covid-19/management/covid19TestingTargetReport.php',
         '/dashboard/index.php',
@@ -1170,16 +1180,6 @@ return [
     ],
     '/covid-19/management/getPositiveCovid19ResultDetails.php' => [
         '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/getResultNotAvailable.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/getSampleRejectionReport.php' => [
-        '/covid-19/management/covid-19-clinic-report.php',
-    ],
-    '/covid-19/management/getSampleStatus.php' => [
-        '/covid-19/management/covid-19-sample-status.php',
-        '/dashboard/index.php',
     ],
     '/covid-19/reference/add-comorbidity-helper.php' => [
         '/covid-19/reference/add-covid19-comorbidities.php',
@@ -1390,7 +1390,7 @@ return [
     '/covid-19/requests/forms/quick-add-southsudan.php' => [
         '/covid-19/requests/covid-19-quick-add.php',
     ],
-    '/covid-19/requests/generateSampleCode.php' => [
+    '/covid-19/requests/generate-sample-code.php' => [
         '/covid-19/requests/forms/add-cameroon.php',
         '/covid-19/requests/forms/add-drc.php',
         '/covid-19/requests/forms/add-png.php',
@@ -1421,7 +1421,7 @@ return [
         '/covid-19/requests/covid-19-add-request.php',
         '/covid-19/requests/covid-19-quick-add.php',
     ],
-    '/covid-19/requests/patientModal.php' => [
+    '/covid-19/requests/patient-modal.php' => [
         '/covid-19/requests/covid-19-add-request.php',
         '/covid-19/requests/covid-19-edit-request.php',
     ],
@@ -1553,14 +1553,14 @@ return [
     '/covid-19/results/get-record-confirmatory-tests.php' => [
         '/covid-19/results/can-record-confirmatory-tests.php',
     ],
+    '/covid-19/results/get-request-sample-code-details.php' => [
+        '/covid-19/results/email-results.php',
+    ],
     '/covid-19/results/get-results-for-print.php' => [
         '/covid-19/results/covid-19-print-results.php',
     ],
     '/covid-19/results/getConfirmManifestInGridHelper.php' => [
         '/covid-19/results/covid-19-confirmation-manifest.php',
-    ],
-    '/covid-19/results/getRequestSampleCodeDetails.php' => [
-        '/covid-19/results/email-results.php',
     ],
     '/covid-19/results/pdf/result-pdf-cameroon.php' => [
         '/covid-19/results/generate-result-pdf.php',
@@ -1654,7 +1654,7 @@ return [
         '/vl/results/forms/update-rwanda-result.php',
         '/vl/results/forms/update-sierraleone-result.php',
         '/vl/results/forms/update-southsudan-result.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-test-result.php',
     ],
     '/download.php' => [
         '/assets/js/export-jobs.js',
@@ -1729,6 +1729,16 @@ return [
     '/eid/management/get-rejected-samples.php' => [
         '/eid/management/eid-sample-rejection-report.php',
     ],
+    '/eid/management/get-result-not-available.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
+    '/eid/management/get-sample-rejection-report.php' => [
+        '/eid/management/eid-clinic-reports.php',
+    ],
+    '/eid/management/get-sample-status.php' => [
+        '/dashboard/index.php',
+        '/eid/management/eid-sample-status.php',
+    ],
     '/eid/management/getEidMonthlyThresholdReport.php' => [
         '/dashboard/index.php',
         '/eid/management/eidTestingTargetReport.php',
@@ -1741,16 +1751,6 @@ return [
     ],
     '/eid/management/getPositiveEidResultDetails.php' => [
         '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/getResultNotAvailable.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/getSampleRejectionReport.php' => [
-        '/eid/management/eid-clinic-reports.php',
-    ],
-    '/eid/management/getSampleStatus.php' => [
-        '/dashboard/index.php',
-        '/eid/management/eid-sample-status.php',
     ],
     '/eid/management/pmtctCascadeReportExport.php' => [
         '/eid/management/pmtct-cascade-report.php',
@@ -1915,7 +1915,7 @@ return [
     '/eid/requests/forms/edit-southsudan.php' => [
         '/eid/requests/eid-edit-request.php',
     ],
-    '/eid/requests/generateSampleCode.php' => [
+    '/eid/requests/generate-sample-code.php' => [
         '/eid/requests/forms/add-burkina-faso.php',
         '/eid/requests/forms/add-cameroon.php',
         '/eid/requests/forms/add-drc.php',
@@ -1930,7 +1930,7 @@ return [
     '/eid/requests/insert-sample.php' => [
         '/eid/requests/eid-add-request.php',
     ],
-    '/eid/requests/patientModal.php' => [
+    '/eid/requests/patient-modal.php' => [
         '/assets/js/test-specific/eid.js.php',
     ],
     '/eid/requests/search-patients.php' => [
@@ -2015,11 +2015,11 @@ return [
     '/eid/results/get-failed-results.php' => [
         '/eid/results/eid-failed-results.php',
     ],
+    '/eid/results/get-request-sample-code-details.php' => [
+        '/eid/results/email-results.php',
+    ],
     '/eid/results/get-results-for-print.php' => [
         '/eid/results/eid-print-results.php',
-    ],
-    '/eid/results/getRequestSampleCodeDetails.php' => [
-        '/eid/results/email-results.php',
     ],
     '/eid/results/pdf/result-pdf-burkina-faso.php' => [
         '/eid/results/generate-result-pdf.php',
@@ -2370,15 +2370,15 @@ return [
         '/users/edit-profile.php',
         '/users/edit-user.php',
         '/users/users.php',
+        '/vl/program-management/sample-rejection-report.php',
         '/vl/program-management/sample-storage-reports.php',
-        '/vl/program-management/sampleRejectionReport.php',
         '/vl/program-management/upload-vl-control.php',
         '/vl/program-management/vl-clinic-reports.php',
+        '/vl/program-management/vl-control-report.php',
         '/vl/program-management/vl-export-data.php',
+        '/vl/program-management/vl-monitoring-report.php',
         '/vl/program-management/vl-sample-status.php',
-        '/vl/program-management/vlControlReport.php',
-        '/vl/program-management/vlMonitoringReport.php',
-        '/vl/program-management/vlWeeklyReport.php',
+        '/vl/program-management/vl-weekly-report.php',
         '/vl/reference/add-vl-art-code-details.php',
         '/vl/reference/add-vl-results.php',
         '/vl/reference/add-vl-sample-rejection-reasons.php',
@@ -2393,20 +2393,20 @@ return [
         '/vl/reference/vl-sample-type.php',
         '/vl/reference/vl-test-failure-reasons.php',
         '/vl/reference/vl-test-reasons.php',
-        '/vl/requests/addVlRequest.php',
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/add-vl-request.php',
+        '/vl/requests/edit-vl-request.php',
         '/vl/requests/sample-storage.php',
         '/vl/requests/upload-storage.php',
         '/vl/requests/vl-requests.php',
-        '/vl/result-mail/editTestResultEmailConfig.php',
-        '/vl/result-mail/testResultEmailConfig.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
+        '/vl/result-mail/test-result-email-config.php',
         '/vl/results/email-results-confirm.php',
         '/vl/results/email-results.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
         '/vl/results/vl-failed-results.php',
         '/vl/results/vl-print-results.php',
-        '/vl/results/vlResultApproval.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-result-approval.php',
+        '/vl/results/vl-test-result.php',
     ],
     '/generic-tests/configuration/add-test-type-helper.php' => [
         '/generic-tests/configuration/add-test-type.php',
@@ -2620,7 +2620,7 @@ return [
     '/generic-tests/requests/add-request.php' => [
         '/generic-tests/requests/view-requests.php',
     ],
-    '/generic-tests/requests/checkSampleDuplicate.php' => [
+    '/generic-tests/requests/check-sample-duplicate.php' => [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/update-generic-test-result.php',
@@ -2637,7 +2637,7 @@ return [
     '/generic-tests/requests/export-generic-tests-requests.php' => [
         '/generic-tests/requests/view-requests.php',
     ],
-    '/generic-tests/requests/generateSampleCode.php' => [
+    '/generic-tests/requests/generate-sample-code.php' => [
         '/generic-tests/requests/add-request.php',
     ],
     '/generic-tests/requests/get-request-list.php' => [
@@ -2661,7 +2661,7 @@ return [
     '/generic-tests/requests/insert-sample.php' => [
         '/generic-tests/requests/add-request.php',
     ],
-    '/generic-tests/requests/patientModal.php' => [
+    '/generic-tests/requests/patient-modal.php' => [
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
     ],
@@ -2740,11 +2740,11 @@ return [
         '/generic-tests/results/add-generic-referral.php',
         '/generic-tests/results/edit-generic-referral.php',
     ],
+    '/generic-tests/results/get-request-sample-code-details.php' => [
+        '/generic-tests/results/email-results.php',
+    ],
     '/generic-tests/results/getGenericReferralDetails.php' => [
         '/generic-tests/results/generic-referral-list.php',
-    ],
-    '/generic-tests/results/getRequestSampleCodeDetails.php' => [
-        '/generic-tests/results/email-results.php',
     ],
     '/generic-tests/results/pdf/generate-generic-manifest.php' => [
         '/generic-tests/results/generic-referral-list.php',
@@ -3036,15 +3036,15 @@ return [
         '/users/edit-profile.php',
         '/users/edit-user.php',
         '/users/users.php',
+        '/vl/program-management/sample-rejection-report.php',
         '/vl/program-management/sample-storage-reports.php',
-        '/vl/program-management/sampleRejectionReport.php',
         '/vl/program-management/upload-vl-control.php',
         '/vl/program-management/vl-clinic-reports.php',
+        '/vl/program-management/vl-control-report.php',
         '/vl/program-management/vl-export-data.php',
+        '/vl/program-management/vl-monitoring-report.php',
         '/vl/program-management/vl-sample-status.php',
-        '/vl/program-management/vlControlReport.php',
-        '/vl/program-management/vlMonitoringReport.php',
-        '/vl/program-management/vlWeeklyReport.php',
+        '/vl/program-management/vl-weekly-report.php',
         '/vl/reference/add-vl-art-code-details.php',
         '/vl/reference/add-vl-results.php',
         '/vl/reference/add-vl-sample-rejection-reasons.php',
@@ -3059,20 +3059,20 @@ return [
         '/vl/reference/vl-sample-type.php',
         '/vl/reference/vl-test-failure-reasons.php',
         '/vl/reference/vl-test-reasons.php',
-        '/vl/requests/addVlRequest.php',
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/add-vl-request.php',
+        '/vl/requests/edit-vl-request.php',
         '/vl/requests/sample-storage.php',
         '/vl/requests/upload-storage.php',
         '/vl/requests/vl-requests.php',
-        '/vl/result-mail/editTestResultEmailConfig.php',
-        '/vl/result-mail/testResultEmailConfig.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
+        '/vl/result-mail/test-result-email-config.php',
         '/vl/results/email-results-confirm.php',
         '/vl/results/email-results.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
         '/vl/results/vl-failed-results.php',
         '/vl/results/vl-print-results.php',
-        '/vl/results/vlResultApproval.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-result-approval.php',
+        '/vl/results/vl-test-result.php',
     ],
     '/hepatitis/interop/dhis2/forms/init-rwanda.php' => [
         '/hepatitis/interop/dhis2/hepatitis-init.php',
@@ -3317,11 +3317,11 @@ return [
     '/hepatitis/results/get-hepatitis-result-status.php' => [
         '/hepatitis/results/hepatitis-result-status.php',
     ],
+    '/hepatitis/results/get-request-sample-code-details.php' => [
+        '/hepatitis/results/email-results.php',
+    ],
     '/hepatitis/results/get-results-for-print.php' => [
         '/hepatitis/results/hepatitis-print-results.php',
-    ],
-    '/hepatitis/results/getRequestSampleCodeDetails.php' => [
-        '/hepatitis/results/email-results.php',
     ],
     '/hepatitis/results/hepatitis-failed-results.php' => [
         '/hepatitis/results/failed-results-retest.php',
@@ -3413,7 +3413,7 @@ return [
         '/generic-tests/results/update-generic-test-result.php',
         '/hepatitis/results/hepatitis-update-result.php',
         '/tb/results/tb-update-result.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/includes/_view-result-by-qr.php' => [
         '/cd4/results/view.php',
@@ -3534,7 +3534,7 @@ return [
         '/vl/reference/add-vl-test-reasons.php',
         '/vl/reference/edit-vl-results.php',
         '/vl/reference/edit-vl-test-failure-reason.php',
-        '/vl/requests/addFacilityModal.php',
+        '/vl/requests/add-facility-modal.php',
         '/vl/requests/forms/add-cameroon.php',
         '/vl/requests/forms/add-png.php',
         '/vl/requests/forms/edit-cameroon.php',
@@ -3580,7 +3580,7 @@ return [
         '/vl/requests/forms/edit-southsudan.php',
         '/vl/results/forms/update-burkina-faso-result.php',
         '/vl/results/forms/update-southsudan-result.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/includes/get-sample-type.php' => [
         '/covid-19/requests/forms/add-cameroon.php',
@@ -3878,7 +3878,7 @@ return [
         '/generic-tests/program-management/generic-tests-sample-testing-report.php',
         '/hepatitis/management/hepatitis-sample-testing-report.php',
         '/tb/management/tb-sample-testing-report.php',
-        '/vl/program-management/getSampleTestingReport.php',
+        '/vl/program-management/get-sample-testing-report.php',
     ],
     '/reports/_testing-target-data.php' => [
         '/cd4/management/get-cd4-monthly-threshold-report.php',
@@ -3886,8 +3886,8 @@ return [
         '/eid/management/getEidMonthlyThresholdReport.php',
         '/hepatitis/management/get-hepatitis-monthly-threshold-report.php',
         '/tb/management/get-tb-monthly-threshold-report.php',
-        '/vl/program-management/getSuppressedTargetReport.php',
-        '/vl/program-management/getVlMonthlyThresholdReport.php',
+        '/vl/program-management/get-suppressed-target-report.php',
+        '/vl/program-management/get-vl-monthly-threshold-report.php',
     ],
     '/reports/_testing-target-export.php' => [
         '/cd4/management/cd4-testing-target-in-excel.php',
@@ -3895,8 +3895,8 @@ return [
         '/eid/management/eidTestingTargetInExcel.php',
         '/hepatitis/management/hepatitis-testing-target-in-excel.php',
         '/tb/management/tb-testing-target-in-excel.php',
-        '/vl/program-management/vlSuppressedTargetInExcel.php',
-        '/vl/program-management/vlTestingTargetInExcel.php',
+        '/vl/program-management/vl-suppressed-target-in-excel.php',
+        '/vl/program-management/vl-testing-target-in-excel.php',
     ],
     '/reports/_testing-target-report.php' => [
         '/cd4/management/cd4-testing-target-report.php',
@@ -3904,8 +3904,8 @@ return [
         '/eid/management/eidTestingTargetReport.php',
         '/hepatitis/management/hepatitis-testing-target-report.php',
         '/tb/management/tb-testing-target-report.php',
-        '/vl/program-management/vlSuppressedTargetReport.php',
-        '/vl/program-management/vlTestingTargetReport.php',
+        '/vl/program-management/vl-suppressed-target-report.php',
+        '/vl/program-management/vl-testing-target-report.php',
     ],
     '/reports/export-data-quality.php' => [
         '/reports/_data-quality-tab.php',
@@ -4017,21 +4017,21 @@ return [
     ],
     '/specimen-referral-manifest/_add-samples-from-manifest-body.php' => [
         '/cd4/requests/add-samples-from-manifest.php',
-        '/covid-19/requests/addSamplesFromManifest.php',
-        '/eid/requests/addSamplesFromManifest.php',
+        '/covid-19/requests/add-samples-from-manifest.php',
+        '/eid/requests/add-samples-from-manifest.php',
         '/generic-tests/requests/add-samples-from-manifest.php',
         '/hepatitis/requests/add-samples-from-manifest.php',
-        '/tb/requests/addSamplesFromManifest.php',
-        '/vl/requests/addSamplesFromManifest.php',
+        '/tb/requests/add-samples-from-manifest.php',
+        '/vl/requests/add-samples-from-manifest.php',
     ],
     '/specimen-referral-manifest/_get-manifest-in-grid-helper.php' => [
-        '/cd4/requests/getManifestInGridHelper.php',
-        '/covid-19/requests/getManifestInGridHelper.php',
-        '/eid/requests/getManifestInGridHelper.php',
-        '/generic-tests/requests/getManifestInGridHelper.php',
+        '/cd4/requests/get-manifest-in-grid-helper.php',
+        '/covid-19/requests/get-manifest-in-grid-helper.php',
+        '/eid/requests/get-manifest-in-grid-helper.php',
+        '/generic-tests/requests/get-manifest-in-grid-helper.php',
         '/hepatitis/requests/get-manifest-in-grid-helper.php',
-        '/tb/requests/getManifestInGridHelper.php',
-        '/vl/requests/getManifestInGridHelper.php',
+        '/tb/requests/get-manifest-in-grid-helper.php',
+        '/vl/requests/get-manifest-in-grid-helper.php',
     ],
     '/specimen-referral-manifest/_referral-list-body.php' => [
         '/generic-tests/results/generic-referral-list.php',
@@ -4233,22 +4233,22 @@ return [
     '/tb/management/get-rejected-samples.php' => [
         '/tb/management/tb-sample-rejection-report.php',
     ],
+    '/tb/management/get-result-not-available.php' => [
+        '/tb/management/tb-clinic-report.php',
+    ],
+    '/tb/management/get-sample-rejection-report.php' => [
+        '/tb/management/tb-clinic-report.php',
+    ],
+    '/tb/management/get-sample-status.php' => [
+        '/dashboard/index.php',
+        '/tb/management/tb-sample-status.php',
+    ],
     '/tb/management/get-tb-monthly-threshold-report.php' => [
         '/dashboard/index.php',
         '/tb/management/tb-testing-target-report.php',
     ],
     '/tb/management/getPositiveTbResultDetails.php' => [
         '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/getResultNotAvailable.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/getSampleRejectionReport.php' => [
-        '/tb/management/tb-clinic-report.php',
-    ],
-    '/tb/management/getSampleStatus.php' => [
-        '/dashboard/index.php',
-        '/tb/management/tb-sample-status.php',
     ],
     '/tb/management/getTbCascadeReport.php' => [
         '/dashboard/index.php',
@@ -4408,7 +4408,7 @@ return [
     '/tb/requests/insert-sample.php' => [
         '/tb/requests/tb-add-request.php',
     ],
-    '/tb/requests/patientModal.php' => [
+    '/tb/requests/patient-modal.php' => [
         '/tb/requests/tb-add-request.php',
         '/tb/requests/tb-edit-request.php',
     ],
@@ -4486,14 +4486,14 @@ return [
         '/tb/results/add-tb-referral.php',
         '/tb/results/edit-tb-referral.php',
     ],
+    '/tb/results/get-request-sample-code-details.php' => [
+        '/tb/results/email-results.php',
+    ],
     '/tb/results/get-results-for-print.php' => [
         '/tb/results/tb-print-results.php',
     ],
     '/tb/results/get-tb-result-status.php' => [
         '/tb/results/tb-result-status.php',
-    ],
-    '/tb/results/getRequestSampleCodeDetails.php' => [
-        '/tb/results/email-results.php',
     ],
     '/tb/results/getTbReferralDetails.php' => [
         '/tb/results/tb-referral-list.php',
@@ -4614,8 +4614,11 @@ return [
         '/cd4/requests/cd4-requests.php',
         '/vl/requests/vl-requests.php',
     ],
-    '/vl/program-management/addContactNotesHelper.php' => [
-        '/vl/program-management/addContactNotes.php',
+    '/vl/program-management/add-contact-notes-helper.php' => [
+        '/vl/program-management/add-contact-notes.php',
+    ],
+    '/vl/program-management/export-sample-rejection-report.php' => [
+        '/vl/program-management/sample-rejection-report.php',
     ],
     '/vl/program-management/export-virologic-failure-report.php' => [
         '/vl/program-management/vl-clinic-reports.php',
@@ -4623,14 +4626,14 @@ return [
     '/vl/program-management/export-vl-results.php' => [
         '/vl/program-management/vl-export-data.php',
     ],
-    '/vl/program-management/exportSampleRejectionReport.php' => [
-        '/vl/program-management/sampleRejectionReport.php',
+    '/vl/program-management/generate-vl-weekly-female-report-excel.php' => [
+        '/vl/program-management/vl-weekly-report.php',
     ],
-    '/vl/program-management/generateVlWeeklyFemaleReportExcel.php' => [
-        '/vl/program-management/vlWeeklyReport.php',
+    '/vl/program-management/generate-vl-weekly-report-excel.php' => [
+        '/vl/program-management/vl-weekly-report.php',
     ],
-    '/vl/program-management/generateVlWeeklyReportExcel.php' => [
-        '/vl/program-management/vlWeeklyReport.php',
+    '/vl/program-management/get-control-chart.php' => [
+        '/vl/program-management/vl-control-report.php',
     ],
     '/vl/program-management/get-data-export.php' => [
         '/vl/program-management/vl-export-data.php',
@@ -4639,58 +4642,55 @@ return [
         '/vl/program-management/sample-storage-reports.php',
         '/vl/requests/sample-storage.php',
     ],
-    '/vl/program-management/getControlChart.php' => [
-        '/vl/program-management/vlControlReport.php',
-    ],
-    '/vl/program-management/getHighVlResultDetails.php' => [
+    '/vl/program-management/get-high-vl-result-details.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/getRejectionResult.php' => [
-        '/vl/program-management/sampleRejectionReport.php',
+    '/vl/program-management/get-rejection-result.php' => [
+        '/vl/program-management/sample-rejection-report.php',
     ],
-    '/vl/program-management/getResultNotAvailable.php' => [
+    '/vl/program-management/get-result-not-available.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/getSampleRejectionReport.php' => [
+    '/vl/program-management/get-sample-rejection-report.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/getSampleStatus.php' => [
+    '/vl/program-management/get-sample-status.php' => [
         '/dashboard/index.php',
         '/vl/program-management/vl-sample-status.php',
     ],
-    '/vl/program-management/getSampleTestingReport.php' => [
+    '/vl/program-management/get-sample-testing-report.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/getStorageReportDetails.php' => [
+    '/vl/program-management/get-storage-report-details.php' => [
         '/vl/program-management/sample-storage-reports.php',
     ],
-    '/vl/program-management/getSuppressedTargetReport.php' => [
+    '/vl/program-management/get-suppressed-target-report.php' => [
         '/dashboard/index.php',
-        '/vl/program-management/vlSuppressedTargetReport.php',
+        '/vl/program-management/vl-suppressed-target-report.php',
     ],
-    '/vl/program-management/getVlMonitoringResultDetails.php' => [
-        '/vl/program-management/vlMonitoringReport.php',
+    '/vl/program-management/get-vl-monitoring-result-details.php' => [
+        '/vl/program-management/vl-monitoring-report.php',
     ],
-    '/vl/program-management/getVlMonthlyThresholdReport.php' => [
+    '/vl/program-management/get-vl-monthly-threshold-report.php' => [
         '/dashboard/index.php',
-        '/vl/program-management/vlTestingTargetReport.php',
+        '/vl/program-management/vl-testing-target-report.php',
     ],
-    '/vl/program-management/getVlSampleTATDetails.php' => [
+    '/vl/program-management/get-vl-sample-tat-details.php' => [
         '/vl/program-management/vl-sample-status.php',
     ],
-    '/vl/program-management/getVlWeeklyFemaleReport.php' => [
-        '/vl/program-management/vlWeeklyReport.php',
+    '/vl/program-management/get-vl-weekly-female-report.php' => [
+        '/vl/program-management/vl-weekly-report.php',
     ],
-    '/vl/program-management/getVlWeeklyReport.php' => [
-        '/vl/program-management/vlWeeklyReport.php',
+    '/vl/program-management/get-vl-weekly-report.php' => [
+        '/vl/program-management/vl-weekly-report.php',
     ],
-    '/vl/program-management/storageDataToExcel.php' => [
+    '/vl/program-management/storage-data-to-excel.php' => [
         '/vl/program-management/sample-storage-reports.php',
     ],
-    '/vl/program-management/storageHistoryDataToExcel.php' => [
+    '/vl/program-management/storage-history-data-to-excel.php' => [
         '/vl/program-management/sample-storage-reports.php',
     ],
-    '/vl/program-management/updateContactCompletedStatus.php' => [
+    '/vl/program-management/update-contact-completed-status.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
     '/vl/program-management/upload-vl-control-helper.php' => [
@@ -4698,44 +4698,44 @@ return [
     ],
     '/vl/program-management/upload-vl-control.php' => [
         '/vl/program-management/upload-vl-control-helper.php',
-        '/vl/program-management/vlControlReport.php',
+        '/vl/program-management/vl-control-report.php',
     ],
-    '/vl/program-management/vlControlReport.php' => [
+    '/vl/program-management/vl-control-report.php' => [
         '/vl/program-management/upload-vl-control.php',
     ],
-    '/vl/program-management/vlHighViralLoadResultExportInExcel.php' => [
+    '/vl/program-management/vl-high-viral-load-result-export-in-excel.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/vlMonitoringExportInExcel.php' => [
-        '/vl/program-management/vlMonitoringReport.php',
+    '/vl/program-management/vl-monitoring-export-in-excel.php' => [
+        '/vl/program-management/vl-monitoring-report.php',
     ],
-    '/vl/program-management/vlNotAvailableResultExportInExcel.php' => [
+    '/vl/program-management/vl-not-available-result-export-in-excel.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/vlRejectedResultExportInExcel.php' => [
+    '/vl/program-management/vl-rejected-result-export-in-excel.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/vlSampleTATDetailsExportInExcel.php' => [
+    '/vl/program-management/vl-sample-tat-details-export-in-excel.php' => [
         '/vl/program-management/vl-sample-status.php',
     ],
-    '/vl/program-management/vlSampleTestingReportExportInExcel.php' => [
+    '/vl/program-management/vl-sample-testing-report-export-in-excel.php' => [
         '/vl/program-management/vl-clinic-reports.php',
     ],
-    '/vl/program-management/vlSuppressedTargetInExcel.php' => [
-        '/vl/program-management/vlSuppressedTargetReport.php',
+    '/vl/program-management/vl-suppressed-target-in-excel.php' => [
+        '/vl/program-management/vl-suppressed-target-report.php',
     ],
-    '/vl/program-management/vlSuppressedTargetReport.php' => [
+    '/vl/program-management/vl-suppressed-target-report.php' => [
         '/dashboard/index.php',
-        '/vl/program-management/getSuppressedTargetReport.php',
-        '/vl/program-management/vlSuppressedTargetInExcel.php',
+        '/vl/program-management/get-suppressed-target-report.php',
+        '/vl/program-management/vl-suppressed-target-in-excel.php',
     ],
-    '/vl/program-management/vlTestingTargetInExcel.php' => [
-        '/vl/program-management/vlTestingTargetReport.php',
+    '/vl/program-management/vl-testing-target-in-excel.php' => [
+        '/vl/program-management/vl-testing-target-report.php',
     ],
-    '/vl/program-management/vlTestingTargetReport.php' => [
+    '/vl/program-management/vl-testing-target-report.php' => [
         '/dashboard/index.php',
-        '/vl/program-management/getVlMonthlyThresholdReport.php',
-        '/vl/program-management/vlTestingTargetInExcel.php',
+        '/vl/program-management/get-vl-monthly-threshold-report.php',
+        '/vl/program-management/vl-testing-target-in-excel.php',
     ],
     '/vl/reference/add-vl-art-code-details.php' => [
         '/vl/reference/get-vl-art-code-details-helper.php',
@@ -4860,27 +4860,27 @@ return [
     ],
     '/vl/requests/_reject-sample-modal.php' => [
         '/vl/requests/vl-requests.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-test-result.php',
     ],
-    '/vl/requests/addFacilityModal.php' => [
-        '/vl/requests/facilitiesModal.php',
+    '/vl/requests/add-facility-modal.php' => [
+        '/vl/requests/facilities-modal.php',
     ],
-    '/vl/requests/addVlRequest.php' => [
+    '/vl/requests/add-vl-request.php' => [
         '/roles/_role-details.php',
-        '/vl/requests/addVlRequestHelper.php',
+        '/vl/requests/add-vl-request-helper.php',
         '/vl/requests/vl-requests.php',
     ],
-    '/vl/requests/checkSampleDuplicate.php' => [
+    '/vl/requests/check-sample-duplicate.php' => [
         '/assets/js/test-specific/vl.js.php',
     ],
-    '/vl/requests/editVlRequest.php' => [
+    '/vl/requests/edit-vl-request.php' => [
         '/admin/api-dashboard/get-missing-samples-detail.php',
-        '/vl/requests/editVlRequestHelper.php',
+        '/vl/requests/edit-vl-request-helper.php',
         '/vl/requests/get-request-list.php',
         '/vl/requests/vl-requests.php',
         '/vl/results/accept-failed-result.php',
-        '/vl/results/getVlFailedResultsDetails.php',
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/get-vl-failed-results-details.php',
+        '/vl/results/update-vl-test-result.php',
         '/vl/results/vl-failed-results.php',
     ],
     '/vl/requests/export-sample-storage.php' => [
@@ -4890,60 +4890,60 @@ return [
         '/vl/requests/vl-requests.php',
     ],
     '/vl/requests/forms/add-burkina-faso.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-cameroon.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-drc.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-png.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-rwanda.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-sierraleone.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/add-southsudan.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
     '/vl/requests/forms/edit-burkina-faso.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-cameroon.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-drc.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-png.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-rwanda.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-sierraleone.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
     '/vl/requests/forms/edit-southsudan.php' => [
-        '/vl/requests/editVlRequest.php',
+        '/vl/requests/edit-vl-request.php',
     ],
-    '/vl/requests/generateSampleCode.php' => [
+    '/vl/requests/generate-sample-code.php' => [
         '/assets/js/test-specific/vl.js.php',
+    ],
+    '/vl/requests/get-facilities-modal-details.php' => [
+        '/vl/requests/facilities-modal.php',
     ],
     '/vl/requests/get-request-list.php' => [
         '/vl/requests/vl-requests.php',
     ],
-    '/vl/requests/getFacilitiesModalDetails.php' => [
-        '/vl/requests/facilitiesModal.php',
+    '/vl/requests/get-vl-request-modal-details.php' => [
+        '/vl/requests/vl-request-modal.php',
     ],
-    '/vl/requests/getVlRequestModalDetails.php' => [
-        '/vl/requests/vlRequestModal.php',
-    ],
-    '/vl/requests/getVlResults.php' => [
+    '/vl/requests/get-vl-results.php' => [
         '/vl/requests/forms/add-burkina-faso.php',
         '/vl/requests/forms/add-cameroon.php',
         '/vl/requests/forms/add-drc.php',
@@ -4967,9 +4967,9 @@ return [
         '/vl/results/forms/update-southsudan-result.php',
     ],
     '/vl/requests/insert-sample.php' => [
-        '/vl/requests/addVlRequest.php',
+        '/vl/requests/add-vl-request.php',
     ],
-    '/vl/requests/patientModal.php' => [
+    '/vl/requests/patient-modal.php' => [
         '/assets/js/test-specific/vl.js.php',
     ],
     '/vl/requests/reject-sample.php' => [
@@ -4996,9 +4996,9 @@ return [
     '/vl/requests/vl-requests.php' => [
         '/admin/monitoring/get-sync-status-details.php',
         '/roles/_role-details.php',
-        '/vl/program-management/getRejectionResult.php',
-        '/vl/requests/addVlRequestHelper.php',
-        '/vl/requests/editVlRequestHelper.php',
+        '/vl/program-management/get-rejection-result.php',
+        '/vl/requests/add-vl-request-helper.php',
+        '/vl/requests/edit-vl-request-helper.php',
         '/vl/requests/forms/add-burkina-faso.php',
         '/vl/requests/forms/add-cameroon.php',
         '/vl/requests/forms/add-drc.php',
@@ -5016,23 +5016,23 @@ return [
         '/vl/requests/sample-storage.php',
         '/vl/requests/upload-storage.php',
     ],
-    '/vl/result-mail/editTestResultEmailConfig.php' => [
-        '/vl/result-mail/testResultEmailConfig.php',
+    '/vl/result-mail/edit-test-result-email-config-helper.php' => [
+        '/vl/result-mail/edit-test-result-email-config.php',
     ],
-    '/vl/result-mail/editTestResultEmailConfigHelper.php' => [
-        '/vl/result-mail/editTestResultEmailConfig.php',
+    '/vl/result-mail/edit-test-result-email-config.php' => [
+        '/vl/result-mail/test-result-email-config.php',
     ],
-    '/vl/result-mail/getResultEmailConfigDetails.php' => [
-        '/vl/result-mail/testResultEmailConfig.php',
+    '/vl/result-mail/get-result-email-config-details.php' => [
+        '/vl/result-mail/test-result-email-config.php',
     ],
-    '/vl/result-mail/testResultEmailConfig.php' => [
+    '/vl/result-mail/test-result-email-config.php' => [
         '/cd4/results/email-results.php',
         '/eid/results/email-results.php',
         '/generic-tests/results/email-results.php',
         '/hepatitis/results/email-results.php',
         '/tb/results/email-results.php',
-        '/vl/result-mail/editTestResultEmailConfig.php',
-        '/vl/result-mail/editTestResultEmailConfigHelper.php',
+        '/vl/result-mail/edit-test-result-email-config-helper.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
         '/vl/results/email-results.php',
     ],
     '/vl/results/accept-failed-result.php' => [
@@ -5051,25 +5051,25 @@ return [
         '/vl/results/vl-failed-results.php',
     ],
     '/vl/results/forms/update-burkina-faso-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-cameroon-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-drc-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-png-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-rwanda-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-sierraleone-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/forms/update-southsudan-result.php' => [
-        '/vl/results/updateVlTestResult.php',
+        '/vl/results/update-vl-test-result.php',
     ],
     '/vl/results/generate-result-pdf.php' => [
         '/import-result/import-stats-vl.php',
@@ -5080,19 +5080,19 @@ return [
         '/vl/results/vl-print-results.php',
     ],
     '/vl/results/get-manual-results.php' => [
-        '/vl/results/vlTestResult.php',
+        '/vl/results/vl-test-result.php',
+    ],
+    '/vl/results/get-request-sample-code-details.php' => [
+        '/vl/results/email-results.php',
     ],
     '/vl/results/get-results-for-print.php' => [
         '/vl/results/vl-print-results.php',
     ],
-    '/vl/results/getRequestSampleCodeDetails.php' => [
-        '/vl/results/email-results.php',
-    ],
-    '/vl/results/getVlFailedResultsDetails.php' => [
+    '/vl/results/get-vl-failed-results-details.php' => [
         '/vl/results/vl-failed-results.php',
     ],
-    '/vl/results/getVlResultsForApproval.php' => [
-        '/vl/results/vlResultApproval.php',
+    '/vl/results/get-vl-results-for-approval.php' => [
+        '/vl/results/vl-result-approval.php',
     ],
     '/vl/results/pdf/result-pdf-burkina-faso.php' => [
         '/vl/results/generate-result-pdf.php',
@@ -5115,19 +5115,19 @@ return [
     '/vl/results/pdf/result-pdf-ssudan.php' => [
         '/vl/results/generate-result-pdf.php',
     ],
-    '/vl/results/updateTestStatus.php' => [
+    '/vl/results/update-test-status.php' => [
         '/vl/requests/vl-requests.php',
-        '/vl/results/vlResultApproval.php',
+        '/vl/results/vl-result-approval.php',
     ],
-    '/vl/results/updateVlTestResult.php' => [
+    '/vl/results/update-vl-test-result.php' => [
         '/vl/requests/forms/add-cameroon.php',
         '/vl/requests/forms/add-rwanda.php',
         '/vl/requests/forms/edit-cameroon.php',
         '/vl/requests/forms/edit-rwanda.php',
         '/vl/results/get-manual-results.php',
         '/vl/results/get-results-for-print.php',
-        '/vl/results/updateVlTestResultHelper.php',
-        '/vl/results/vlTestResult.php',
+        '/vl/results/update-vl-test-result-helper.php',
+        '/vl/results/vl-test-result.php',
     ],
     '/vl/results/view.php' => [
         '/vl/results/pdf/result-pdf-rwanda.php',
@@ -5138,7 +5138,7 @@ return [
     '/vl/results/vl-print-results.php' => [
         '/import-result/import-stats-vl.php',
     ],
-    '/vl/results/vlTestResult.php' => [
+    '/vl/results/vl-test-result.php' => [
         '/vl/requests/forms/add-burkina-faso.php',
         '/vl/requests/forms/add-sierraleone.php',
         '/vl/requests/forms/add-southsudan.php',
@@ -5149,6 +5149,6 @@ return [
         '/vl/results/forms/update-cameroon-result.php',
         '/vl/results/forms/update-sierraleone-result.php',
         '/vl/results/forms/update-southsudan-result.php',
-        '/vl/results/updateVlTestResultHelper.php',
+        '/vl/results/update-vl-test-result-helper.php',
     ],
 ];

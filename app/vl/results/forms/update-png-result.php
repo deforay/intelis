@@ -432,7 +432,7 @@ $disable = "disabled = 'disabled'";
 									</td>
 								</tr>
 							</table>
-							<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="updateVlTestResultHelper.php">
+							<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="update-vl-test-result-helper.php">
 								<table aria-describedby="table" class="table" aria-hidden="true" style="width:100%">
 									<tr>
 										<td colspan="6" class="labels" style="font-size: 18px; font-weight: bold;">CPHL Use Only </td>
@@ -664,7 +664,7 @@ $disable = "disabled = 'disabled'";
 					<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
 					<input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" />
 					<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
-					<a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+					<a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 				</div>
 				<!-- /.box-footer -->
 				</form>
@@ -694,7 +694,7 @@ $disable = "disabled = 'disabled'";
 		const platformId = testingVal.split("##")[3];
 		$("#" + vlResultId).attr("disabled", false);
 		$("#" + datalistId).html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

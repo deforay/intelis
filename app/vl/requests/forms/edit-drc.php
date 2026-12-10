@@ -103,7 +103,7 @@ $storageInfo = $storageService->getLabStorage();
 			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-horizontal" method="post" name="editVlRequestForm" id="editVlRequestForm" autocomplete="off" action="editVlRequestHelper.php">
+				<form class="form-horizontal" method="post" name="editVlRequestForm" id="editVlRequestForm" autocomplete="off" action="edit-vl-request-helper.php">
 					<div class="box-body">
 						<div class="box box-default">
 							<div class="box-body">
@@ -1103,7 +1103,7 @@ $storageInfo = $storageService->getLabStorage();
 		var platformId = str1[3];
 		$("#vlResult").attr("disabled", false);
 		$("#possibleVlResults").html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

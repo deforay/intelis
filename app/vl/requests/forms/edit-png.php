@@ -183,7 +183,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="editVlRequestHelper.php">
+				<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="edit-vl-request-helper.php">
 					<div class="box-body">
 						<div class="box box-default">
 							<div class="box-body">
@@ -813,7 +813,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		const platformId = testingVal.split("##")[3];
 		$("#" + vlResultId).attr("disabled", false);
 		$("#" + datalistId).html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

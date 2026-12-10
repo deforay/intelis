@@ -310,11 +310,11 @@ final class TestsService
     public static function getManifestActivationPage(string $testType): ?array
     {
         $url = match ($testType) {
-            'vl' => '/vl/requests/addSamplesFromManifest.php',
-            'eid' => '/eid/requests/addSamplesFromManifest.php',
-            'covid19' => '/covid-19/requests/addSamplesFromManifest.php',
+            'vl' => '/vl/requests/add-samples-from-manifest.php',
+            'eid' => '/eid/requests/add-samples-from-manifest.php',
+            'covid19' => '/covid-19/requests/add-samples-from-manifest.php',
             'hepatitis' => '/hepatitis/requests/add-samples-from-manifest.php',
-            'tb' => '/tb/requests/addSamplesFromManifest.php',
+            'tb' => '/tb/requests/add-samples-from-manifest.php',
             'cd4' => '/cd4/requests/add-samples-from-manifest.php',
             'generic-tests' => '/generic-tests/requests/add-samples-from-manifest.php',
             default => null,

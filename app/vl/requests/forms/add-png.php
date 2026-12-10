@@ -42,7 +42,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="addVlRequestHelper.php">
+				<form class="form-inline" method='post' name='vlRequestForm' id='vlRequestForm' autocomplete="off" action="add-vl-request-helper.php">
 					<div class="box-body">
 						<div class="box box-default">
 							<div class="box-body">
@@ -800,7 +800,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		const platformId = testingVal.split("##")[3];
 		$("#" + vlResultId).attr("disabled", false);
 		$("#" + datalistId).html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

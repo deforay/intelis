@@ -43,8 +43,8 @@ $status = 'no_result';
 $lastUrl1 = '';
 $lastUrl2 = '';
 if (isset($_SERVER['HTTP_REFERER'])) {
-	$lastUrl1 = strpos((string) $_SERVER['HTTP_REFERER'], "updateVlTestResult.php");
-	$lastUrl2 = strpos((string) $_SERVER['HTTP_REFERER'], "vlTestResult.php");
+	$lastUrl1 = strpos((string) $_SERVER['HTTP_REFERER'], "update-vl-test-result.php");
+	$lastUrl2 = strpos((string) $_SERVER['HTTP_REFERER'], "vl-test-result.php");
 }
 if ($lastUrl1 != '' || $lastUrl2 != '') {
 	$collectionDate = (isset($_COOKIE['collectionDate']) && $_COOKIE['collectionDate'] != '') ? $_COOKIE['collectionDate'] : '';

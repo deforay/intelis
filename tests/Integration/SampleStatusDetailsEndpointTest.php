@@ -388,7 +388,7 @@ final class SampleStatusDetailsEndpointTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             ['type' => 'vl', 'labName' => self::LAB_ID, 'sampleCollectionDate' => ''],
-            '/vl/program-management/getSampleStatus.php'
+            '/vl/program-management/get-sample-status.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();

@@ -370,7 +370,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/vl/program-management/getStorageReportDetails.php",
+			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "reportType",
@@ -443,7 +443,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/vl/program-management/getStorageReportDetails.php",
+			"sAjaxSource": "/vl/program-management/get-storage-report-details.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "reportType",
@@ -561,14 +561,14 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, $labId, "--
 		if ($data == "storage") {
 			// Runs in the background; progress shows in the navbar Exports menu and the
 			// file downloads when ready, even if the user has moved to another page.
-			IntelisExport.start("/vl/program-management/storageDataToExcel.php", {
+			IntelisExport.start("/vl/program-management/storage-data-to-excel.php", {
 				reqSampleType: $('#requestSampleType').val(),
 				patientInfo: $('#patientInfo').val(),
 			}, <?= json_encode(_translate("Sample Storage Report")) ?>);
 		} else {
 			// Runs in the background; progress shows in the navbar Exports menu and the
 			// file downloads when ready, even if the user has moved to another page.
-			IntelisExport.start("/vl/program-management/storageHistoryDataToExcel.php", {
+			IntelisExport.start("/vl/program-management/storage-history-data-to-excel.php", {
 				reqSampleType: $('#requestSampleType').val(),
 				patientInfo: $('#patientInfo').val(),
 			}, <?= json_encode(_translate("Sample Storage History Report")) ?>);

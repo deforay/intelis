@@ -17,7 +17,7 @@ use Tests\Support\TestRun;
 
 /**
  * The VL result picker on the request and result forms
- * (/vl/requests/getVlResults.php, VlService::getVlResults()). For an instrument
+ * (/vl/requests/get-vl-results.php, VlService::getVlResults()). For an instrument
  * it lists the active results made available on that instrument, and the active
  * results with no instrument list.
  *
@@ -109,7 +109,7 @@ final class VlResultsForInstrumentTest extends TestCase
             'result' => "it's <40", 'status' => 'active', 'interpretation' => 'suppressed',
         ]);
         LegacyAppHarness::withSession(['userId' => 'u', 'userName' => 'User', 'roleId' => 1]);
-        $request = LegacyAppHarness::withPost(['instrumentId' => 'inst-a'], '/vl/requests/getVlResults.php');
+        $request = LegacyAppHarness::withPost(['instrumentId' => 'inst-a'], '/vl/requests/get-vl-results.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
 
         $page = (string) $handler->handle($request)->getBody();

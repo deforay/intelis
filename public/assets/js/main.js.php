@@ -961,7 +961,7 @@ $remoteURL = $general->getRemoteURL();
                 },
                 function(data) {
                     if (data === '1') {
-                        showModal('patientModal.php?artNo=' + obj.value, 900, 520);
+                        showModal('patient-modal.php?artNo=' + obj.value, 900, 520);
                     }
                 });
         }

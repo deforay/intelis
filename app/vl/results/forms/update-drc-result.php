@@ -91,7 +91,7 @@ $storageInfo = $storageService->getLabStorage();
 			<!-- /.box-header -->
 			<div class="box-body">
 				<!-- form start -->
-				<form class="form-horizontal" method="post" name="updateVlRequestForm" id="updateVlRequestForm" autocomplete="off" action="updateVlTestResultHelper.php">
+				<form class="form-horizontal" method="post" name="updateVlRequestForm" id="updateVlRequestForm" autocomplete="off" action="update-vl-test-result-helper.php">
 					<div class="box-body">
 						<div class="box box-default">
 							<div class="box-body">
@@ -618,7 +618,7 @@ $storageInfo = $storageService->getLabStorage();
 						<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 						<input type="hidden" name="labId" value="<?= _escapeRequestValue($vlQueryInfo['lab_id']); ?>" />
 						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
-						<a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>
@@ -797,7 +797,7 @@ $storageInfo = $storageService->getLabStorage();
 		//Get VL results by platform id
 		var platformId = str1[3];
 		$("#possibleVlResults").html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

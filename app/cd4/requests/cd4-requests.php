@@ -1110,7 +1110,7 @@ foreach ($sourceOfRequests as $value => $displayText) {
 		if (stValue != '' && testIds != '') {
 			conf = confirm("<?= _translate("Are you sure you want to modify the sample status?", true); ?>");
 			if (conf) {
-				$.post("/cd4/results/updateTestStatus.php", {
+				$.post("/cd4/results/update-test-status.php", {
 					status: stValue,
 					id: testIds,
 					format: "html"

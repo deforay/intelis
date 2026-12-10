@@ -1,6 +1,6 @@
 <?php
 
-// imported in addVlRequest.php based on country in global config
+// imported in add-vl-request.php based on country in global config
 
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -65,7 +65,7 @@ $sFormat = '';
 			<div class="box-body">
 				<!-- form start -->
 				<form class="form-horizontal" method="post" name="addVlRequestForm" id="addVlRequestForm"
-					autocomplete="off" action="addVlRequestHelper.php">
+					autocomplete="off" action="add-vl-request-helper.php">
 					<div class="box-body">
 						<div class="box box-default">
 							<div class="box-body">
@@ -1311,7 +1311,7 @@ $sFormat = '';
 			//Get VL results by platform id
 			var platformId = str1[3];
 			$("#possibleVlResults").html('');
-			$.post("/vl/requests/getVlResults.php", {
+			$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 				function (data) {

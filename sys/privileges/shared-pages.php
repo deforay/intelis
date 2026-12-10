@@ -52,7 +52,7 @@ $sharedGenericPrivileges = [
     '/batch/generate-compact-batch-pdf.php?type=generic-tests' => '/batch/batches.php?type=generic-tests',
     '/batch/add-batch-position.php?type=generic-tests' => '/batch/add-batch.php?type=generic-tests',
     '/batch/edit-batch-position.php?type=generic-tests' => '/batch/edit-batch.php?type=generic-tests',
-    '/generic-tests/requests/patientModal.php' => [
+    '/generic-tests/requests/patient-modal.php' => [
         '/generic-tests/requests/view-requests.php',
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php'
@@ -95,15 +95,15 @@ $sharedVLPrivileges = [
     '/batch/add-batch-position.php?type=vl' => '/batch/add-batch.php?type=vl',
     '/batch/edit-batch-position.php?type=vl' => '/batch/edit-batch.php?type=vl',
     '/vl/requests/upload-storage.php' => '/vl/requests/vl-requests.php',
-    '/vl/requests/patientModal.php' => [
+    '/vl/requests/patient-modal.php' => [
         '/vl/requests/vl-requests.php',
-        '/vl/requests/addVlRequest.php',
-        '/vl/requests/editVlRequest.php',
-        '/vl/results/vlTestResult.php'
+        '/vl/requests/add-vl-request.php',
+        '/vl/requests/edit-vl-request.php',
+        '/vl/results/vl-test-result.php'
     ],
     '/vl/requests/sample-storage.php' => '/vl/requests/vl-requests.php',
-    '/vl/results/updateVlTestResult.php' => '/vl/results/vlTestResult.php',
-    '/vl/results/vl-failed-results.php' => '/vl/results/vlTestResult.php',
+    '/vl/results/update-vl-test-result.php' => '/vl/results/vl-test-result.php',
+    '/vl/results/vl-failed-results.php' => '/vl/results/vl-test-result.php',
     '/vl/results/email-results-confirm.php' => '/vl/results/email-results.php',
     '/vl/reference/add-vl-art-code-details.php' => '/vl/reference/vl-art-code-details.php',
     '/vl/reference/add-vl-results.php' => '/vl/reference/vl-art-code-details.php',
@@ -117,7 +117,7 @@ $sharedVLPrivileges = [
     '/vl/reference/vl-test-failure-reasons.php' => '/vl/reference/vl-art-code-details.php',
     '/vl/reference/add-vl-test-failure-reason.php' => '/vl/reference/vl-art-code-details.php',
     '/vl/reference/edit-vl-test-failure-reason.php' => '/vl/reference/vl-art-code-details.php',
-    '/vl/program-management/vlSuppressedTargetReport.php' => '/vl/program-management/vlTestingTargetReport.php'
+    '/vl/program-management/vl-suppressed-target-report.php' => '/vl/program-management/vl-testing-target-report.php'
 ];
 
 $sharedPrivileges = [...$sharedPrivileges, ...$sharedVLPrivileges];
@@ -132,7 +132,7 @@ $sharedEIDPrivileges = [
     '/eid/results/eid-update-result.php' => '/eid/results/eid-manual-results.php',
     '/eid/results/eid-failed-results.php' => '/eid/results/eid-manual-results.php',
     '/eid/results/email-results-confirm.php' => '/eid/results/email-results.php',
-    '/eid/requests/patientModal.php' => [
+    '/eid/requests/patient-modal.php' => [
         '/eid/requests/eid-requests.php',
         '/eid/requests/eid-add-request.php',
         '/eid/requests/eid-edit-request.php',
@@ -156,7 +156,7 @@ $sharedCovid19Privileges = [
     '/batch/generate-compact-batch-pdf.php?type=covid19' => '/batch/batches.php?type=covid19',
     '/batch/add-batch-position.php?type=covid19' => '/batch/add-batch.php?type=covid19',
     '/batch/edit-batch-position.php?type=covid19' => '/batch/edit-batch.php?type=covid19',
-    '/covid-19/requests/patientModal.php' => [
+    '/covid-19/requests/patient-modal.php' => [
         '/covid-19/requests/covid-19-requests.php',
         '/covid-19/requests/covid-19-add-request.php',
         '/covid-19/requests/covid-19-edit-request.php'
@@ -220,7 +220,7 @@ $sharedTbPrivileges = [
     '/batch/generate-compact-batch-pdf.php?type=tb' => '/batch/batches.php?type=tb',
     '/batch/add-batch-position.php?type=tb' => '/batch/add-batch.php?type=tb',
     '/batch/edit-batch-position.php?type=tb' => '/batch/edit-batch.php?type=tb',
-    '/tb/requests/patientModal.php' => [
+    '/tb/requests/patient-modal.php' => [
         '/tb/requests/tb-requests.php',
         '/tb/requests/tb-add-request.php',
         '/tb/requests/tb-edit-request.php'
@@ -248,7 +248,7 @@ $sharedCD4Privileges = [
     '/batch/generate-compact-batch-pdf.php?type=cd4' => '/batch/batches.php?type=cd4',
     '/batch/add-batch-position.php?type=cd4' => '/batch/add-batch.php?type=cd4',
     '/batch/edit-batch-position.php?type=cd4' => '/batch/edit-batch.php?type=cd4',
-    '/cd4/requests/patientModal.php' => [
+    '/cd4/requests/patient-modal.php' => [
         '/cd4/requests/cd4-requests.php',
         '/cd4/requests/cd4-add-request.php',
         '/cd4/requests/cd4-edit-request.php'

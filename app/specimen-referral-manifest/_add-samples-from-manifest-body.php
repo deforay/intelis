@@ -12,7 +12,7 @@
  * The flow itself lives elsewhere and is shared already:
  *   verifyManifest()/syncManifestFromSTS()  -> public/assets/js/main.js.php
  *   verify-manifest.php                      -> this folder
- *   getManifestInGridHelper.php              -> per module (grid data source)
+ *   get-manifest-in-grid-helper.php              -> per module (grid data source)
  *   activate-samples-from-manifest.php       -> this folder (one shared handler;
  *                                               the test type arrives via POST)
  *
@@ -29,7 +29,7 @@
  *                         $row[] push order. Kept per module on purpose -- the
  *                         displayed columns genuinely differ between test types.
  *   gridHelperUrl string  optional override for the grid data source. Defaults
- *                         to /<module>/requests/getManifestInGridHelper.php
+ *                         to /<module>/requests/get-manifest-in-grid-helper.php
  *                         (hepatitis uses a hyphenated helper name and overrides).
  */
 
@@ -45,7 +45,7 @@ $testType      = $manifestPage['testType'] ?? $module;
 $title         = $manifestPage['title'] ?? _translate("Add Samples from Manifest");
 $breadcrumb    = $manifestPage['breadcrumb'] ?? _translate("Test Request");
 $columns       = $manifestPage['columns'] ?? [];
-$gridHelperUrl = $manifestPage['gridHelperUrl'] ?? "/$module/requests/getManifestInGridHelper.php";
+$gridHelperUrl = $manifestPage['gridHelperUrl'] ?? "/$module/requests/get-manifest-in-grid-helper.php";
 // One shared activate endpoint for every module; testType is POSTed by the JS below.
 $activateUrl   = $manifestPage['activateUrl'] ?? "/specimen-referral-manifest/activate-samples-from-manifest.php";
 

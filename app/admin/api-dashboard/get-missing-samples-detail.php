@@ -148,7 +148,7 @@ try {
             'source_of_request' => $sourceReadable,
             // Follow Up opens VL Edit; empty hides the button
             'follow_up_url' => ($testType === 'vl' && !empty($aRow['vl_sample_id']))
-                ? $sampleAccess->url('/vl/requests/editVlRequest.php', (int) $aRow['vl_sample_id'])
+                ? $sampleAccess->url('/vl/requests/edit-vl-request.php', (int) $aRow['vl_sample_id'])
                 : '',
         ];
 

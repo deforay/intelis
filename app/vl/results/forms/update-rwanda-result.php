@@ -575,7 +575,7 @@ $disable = "disabled = 'disabled'";
 										</div>
 									</div>
 								</div>
-								<form class="form-inline" method="post" name="vlRequestFormRwd" id="vlRequestFormRwd" autocomplete="off" action="updateVlTestResultHelper.php">
+								<form class="form-inline" method="post" name="vlRequestFormRwd" id="vlRequestFormRwd" autocomplete="off" action="update-vl-test-result-helper.php">
 									<div class="box box-primary">
 										<div class="box-header with-border">
 											<h3 class="box-title">Reserved for Testing Laboratory</h3>
@@ -752,7 +752,7 @@ $disable = "disabled = 'disabled'";
 								<input type="hidden" name="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
 								<input type="hidden" name="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
 								<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>&nbsp;
-								<a href="vlTestResult.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+								<a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
 							</div>
 							</form>
 						</div>
@@ -810,7 +810,7 @@ $disable = "disabled = 'disabled'";
     // Fill the result suggestions for the saved platform without hivDetectionChange()'s
     // side effects (it resets the rejection decision)
     function loadPossibleVlResults() {
-        $.post("/vl/requests/getVlResults.php", {
+        $.post("/vl/requests/get-vl-results.php", {
                 instrumentId: $('#testingPlatform').val().split("##")[3],
             },
             function(data) {
@@ -964,7 +964,7 @@ $disable = "disabled = 'disabled'";
 		//Get VL results by platform id
 		var platformId = str1[3];
 		$("#possibleVlResults").html('');
-		$.post("/vl/requests/getVlResults.php", {
+		$.post("/vl/requests/get-vl-results.php", {
 				instrumentId: platformId,
 			},
 			function(data) {

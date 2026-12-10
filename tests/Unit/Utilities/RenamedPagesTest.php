@@ -149,7 +149,8 @@ final class RenamedPagesTest extends TestCase
     {
         $root = dirname(APPLICATION_PATH);
         $olds = array_map(static fn(string $old): string => ltrim($old, '/'), array_keys(RenamedPages::all()));
-        $names = implode('|', array_map(static fn($o) => preg_quote($o, '/'), $olds));
+        // Written plainly or as a regular expression: demo/editThing\.php
+        $names = implode('|', array_map(static fn($o) => preg_quote(substr($o, 0, -4), '/') . '\\\\?\\.php', $olds));
         $pattern = "(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_]|$)";
         $excluded = [
             'sys/migrations',
@@ -157,6 +158,7 @@ final class RenamedPagesTest extends TestCase
             'tests/Fixtures',
             // Replays old migrations on a menu from before them
             'tests/Integration/AdminMenuHubTest.php',
+            'tests/Integration/PrivilegePageRepairTest.php',
             'vendor',
             'app/system/renamed-pages.php',
             'bin/dev/rename-pages.php',

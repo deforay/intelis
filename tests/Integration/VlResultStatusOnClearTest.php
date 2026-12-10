@@ -35,11 +35,11 @@ final class VlResultStatusOnClearTest extends TestCase
 {
     private const DATABASE = 'intelis_vl_result_status_on_clear';
 
-    private const EDIT = '/vl/requests/editVlRequestHelper.php';
+    private const EDIT = '/vl/requests/edit-vl-request-helper.php';
 
-    private const RESULT = '/vl/results/updateVlTestResultHelper.php';
+    private const RESULT = '/vl/results/update-vl-test-result-helper.php';
 
-    private const ADD = '/vl/requests/addVlRequestHelper.php';
+    private const ADD = '/vl/requests/add-vl-request-helper.php';
 
     private const PLATFORM = 'Abbott##20##10000000##1';
 
@@ -350,7 +350,7 @@ final class VlResultStatusOnClearTest extends TestCase
             'artNo' => 'ART-CHANGED',
         ]));
 
-        self::assertStringContainsString('/vl/requests/editVlRequest.php?id=', (string) $redirect);
+        self::assertStringContainsString('/vl/requests/edit-vl-request.php?id=', (string) $redirect);
         self::assertSame(self::REFUSED, $_SESSION['alertMsg'] ?? null);
         $row = $this->saved($id);
         self::assertSame('1200', $row['result']);
@@ -430,7 +430,7 @@ final class VlResultStatusOnClearTest extends TestCase
             'vlResult' => '1200',
         ]));
 
-        self::assertStringContainsString('/vl/results/updateVlTestResult.php?id=', (string) $redirect);
+        self::assertStringContainsString('/vl/results/update-vl-test-result.php?id=', (string) $redirect);
         self::assertSame(self::REFUSED, $_SESSION['alertMsg'] ?? null);
         $row = $this->saved($id);
         self::assertNull($row['result']);
@@ -448,7 +448,7 @@ final class VlResultStatusOnClearTest extends TestCase
             'artNo' => 'ART-CHANGED',
         ]));
 
-        self::assertStringEndsWith('/vl/requests/addVlRequest.php', (string) $redirect);
+        self::assertStringEndsWith('/vl/requests/add-vl-request.php', (string) $redirect);
         self::assertSame(self::REFUSED, $_SESSION['alertMsg'] ?? null);
         $row = $this->saved($id);
         self::assertNull($row['result']);

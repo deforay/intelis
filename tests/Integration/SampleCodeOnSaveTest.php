@@ -21,7 +21,7 @@ use Tests\Support\TestRun;
  * stored under another one. A lab reported this as sample codes changing.
  *
  * Driven as the form posts: insert-sample.php when the user saves, and
- * generateSampleCode.php for the preview the next form shows.
+ * generate-sample-code.php for the preview the next form shows.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run. Without them the test skips.
  */
@@ -68,7 +68,7 @@ final class SampleCodeOnSaveTest extends TestCase
 
     private function preview(): string
     {
-        $code = json_decode($this->post('/vl/requests/generateSampleCode.php', [
+        $code = json_decode($this->post('/vl/requests/generate-sample-code.php', [
             'sampleCollectionDate' => self::COLLECTED,
         ]), true);
         return (string) ($code['sampleCode'] ?? '');

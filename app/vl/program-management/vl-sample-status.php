@@ -261,7 +261,7 @@ $batResult = $db->rawQuery($batQuery);
 			'</div>'
 		);
 
-		currentRequest = $.post("/vl/program-management/getSampleStatus.php", {
+		currentRequest = $.post("/vl/program-management/get-sample-status.php", {
 				sampleCollectionDate: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),
@@ -393,7 +393,7 @@ $batResult = $db->rawQuery($batQuery);
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/vl/program-management/getVlSampleTATDetails.php",
+			"sAjaxSource": "/vl/program-management/get-vl-sample-tat-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "batchCode",
@@ -469,7 +469,7 @@ $batResult = $db->rawQuery($batQuery);
 		// matches the on-screen table without waiting for a table redraw.
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/vl/program-management/vlSampleTATDetailsExportInExcel.php", {
+		IntelisExport.start("/vl/program-management/vl-sample-tat-details-export-in-excel.php", {
 				sampleCollectionDate: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),

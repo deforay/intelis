@@ -928,7 +928,7 @@ $sFormat = '';
      function generateSampleCode() {
           var sDate = $("#sampleCollectionDate").val();
           if (sDate != '') {
-               $.post("/cd4/requests/generateSampleCode.php", {
+               $.post("/cd4/requests/generate-sample-code.php", {
                          sampleCollectionDate: sDate
                     },
                     function(data) {

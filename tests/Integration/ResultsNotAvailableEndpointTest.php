@@ -115,7 +115,7 @@ final class ResultsNotAvailableEndpointTest extends TestCase
     {
         $request = LegacyAppHarness::withPost([
             'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
-        ], '/vl/program-management/getResultNotAvailable.php');
+        ], '/vl/program-management/get-result-not-available.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
         $json = json_decode($body, true);

@@ -322,7 +322,7 @@ $batchResult = $db->rawQuery($batchQuery);
 						<input type="hidden" id="toEmail" name="toEmail" />
 						<input type="hidden" id="reportEmail" name="reportEmail" />
 						<input type="hidden" name="pdfFile" id="pdfFile" />
-						<a href="/covid-19/result-mail/testResultEmailConfig.php" class="btn btn-default">
+						<a href="/covid-19/result-mail/test-result-email-config.php" class="btn btn-default">
 							<?php echo _translate("Cancel"); ?>
 						</a>&nbsp;
 						<a class="btn btn-primary" id="requestSubmit" href="javascript:void(0);" onclick="validateNow();return false;">
@@ -474,7 +474,7 @@ $batchResult = $db->rawQuery($batchQuery);
 		var status = $('#sampleStatus').val();
 		var sampleMailSentStatus = $('#sampleMailSentStatus').val();
 		var type = $('#type').val();
-		$.post("/covid-19/results/getRequestSampleCodeDetails.php", {
+		$.post("/covid-19/results/get-request-sample-code-details.php", {
 				facility: facilityName,
 				sType: sTypeName,
 				sampleCollectionDate: $("#sampleCollectionDate").val(),

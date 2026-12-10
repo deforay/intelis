@@ -35,7 +35,7 @@ try {
 
     // Same edit privilege that gates the action on the listing page. AJAX
     // endpoints bypass the page ACL, so we re-check here.
-    if (!_isAllowed("/vl/requests/editVlRequest.php")) {
+    if (!_isAllowed("/vl/requests/edit-vl-request.php")) {
         echo "0";
         exit;
     }

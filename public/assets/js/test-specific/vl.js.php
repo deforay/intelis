@@ -19,7 +19,7 @@
                 generateSampleCodeRequest.abort();
             }
 
-            generateSampleCodeRequest = $.post("/vl/requests/generateSampleCode.php", {
+            generateSampleCodeRequest = $.post("/vl/requests/generate-sample-code.php", {
                     sampleCollectionDate: sampleCollectionDate,
                     provinceCode: provinceCode,
                     provinceId: provinceId
@@ -71,7 +71,7 @@
                 },
                 function(data) {
                     if (data >= '1') {
-                        showModal('/vl/requests/patientModal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
+                        showModal('/vl/requests/patient-modal.php?artNo=' + $.trim($("#artPatientNo").val()), 900, 520);
                     } else {
                         $("#showEmptyResult").show();
                     }
@@ -87,7 +87,7 @@
     function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
         if ($.trim($("#" + id).val()) != '') {
             //$.blockUI();
-            $.post("/vl/requests/checkSampleDuplicate.php", {
+            $.post("/vl/requests/check-sample-duplicate.php", {
                     tableName: tableName,
                     fieldName: fieldName,
                     value: $("#" + id).val(),

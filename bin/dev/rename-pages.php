@@ -25,7 +25,8 @@
  *   5. rebuilds app/system/page-callers.php.
  *
  * Then it lists any reference it would not change on its own: a bare file
- * name, in another folder, that more than one file has.
+ * name, in another folder, that more than one file has, unless every file with
+ * that name is renamed to the same new name in this run.
  *
  * Pages that other systems call by URL keep their names: an LIS or STS on an
  * older version, the mobile app and the interfacing tool would break.
@@ -50,8 +51,9 @@ const UNTOUCHED_PREFIXES = [
     'sql/',
     'app/locales/',
     'tests/Fixtures/',
-    // Replays old migrations on a menu from before them
+    // Replay old migrations on data from before them
     'tests/Integration/AdminMenuHubTest.php',
+    'tests/Integration/PrivilegePageRepairTest.php',
     'vendor/',
     'app/system/page-callers.php',
     'app/system/renamed-pages.php',
@@ -71,6 +73,12 @@ function kebab(string $name): string
     $base = substr($name, 0, -4);
     $base = preg_replace('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/', '-', $base);
     return strtolower((string) $base) . '.php';
+}
+
+/** "a/addRole.php" as a regular expression writes it: "a/addRole\.php" */
+function escapeDot(string $path): string
+{
+    return substr($path, 0, -4) . '\\.php';
 }
 
 function isCamel(string $name): bool
@@ -187,6 +195,20 @@ foreach ($tracked as $file) {
     $basenameCount[basename($file)] = ($basenameCount[basename($file)] ?? 0) + 1;
 }
 
+// A file name every holder of which is renamed, all to the same new name
+// (patientModal.php in each module), is changed wherever it appears, in a
+// path built from a variable too: "/$module/requests/patientModal.php".
+$renamedTo = [];
+foreach ($pairs as $old => $new) {
+    $renamedTo[basename($old)][] = basename($new);
+}
+$unanimous = [];
+foreach ($renamedTo as $oldName => $newNames) {
+    if (count($newNames) === ($basenameCount[$oldName] ?? 0) && count(array_unique($newNames)) === 1) {
+        $unanimous[$oldName] = $newNames[0];
+    }
+}
+
 // --- 1. move the files -----------------------------------------------------
 
 if (!$dryRun) {
@@ -206,7 +228,10 @@ foreach ($tracked as $file) {
             continue 2;
         }
     }
-    if (!in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), TEXT_EXTENSIONS, true)) {
+    $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    // Hooks and shell entry points under bin/ and .githooks/ have no extension
+    $extensionless = $extension === '' && (str_starts_with($file, 'bin/') || str_starts_with($file, '.githooks/'));
+    if (!$extensionless && !in_array($extension, TEXT_EXTENSIONS, true)) {
         continue;
     }
     $path = ROOT . '/' . $file;
@@ -224,9 +249,29 @@ foreach ($tracked as $file) {
             $new,
             $content
         );
+        // The same written as a regular expression: roles/addRole\.php
+        $content = (string) preg_replace(
+            '#(?<![A-Za-z0-9_.-])' . preg_quote(escapeDot($old), '#') . '(?![A-Za-z0-9_])#',
+            escapeDot($new),
+            $content
+        );
         // The file name alone
         $oldName = basename($old);
+        if (isset($unanimous[$oldName])) {
+            foreach ([[$oldName, $unanimous[$oldName]], [escapeDot($oldName), escapeDot($unanimous[$oldName])]] as [$from, $to]) {
+                $content = (string) preg_replace(
+                    '#(?<![A-Za-z0-9_.-])' . preg_quote($from, '#') . '(?![A-Za-z0-9_])#',
+                    $to,
+                    $content
+                );
+            }
+            continue;
+        }
         $bare = '#(?<![A-Za-z0-9_./-])' . preg_quote($oldName, '#') . '(?![A-Za-z0-9_])#';
+        $bareEscaped = '#(?<![A-Za-z0-9_./-])' . preg_quote(escapeDot($oldName), '#') . '(?![A-Za-z0-9_])#';
+        if (preg_match($bareEscaped, $content)) {
+            $content = (string) preg_replace($bareEscaped, escapeDot(basename($new)), $content);
+        }
         if (!preg_match($bare, $content)) {
             continue;
         }
@@ -310,7 +355,7 @@ if (!$dryRun) {
 
 // --- what is left ----------------------------------------------------------
 
-$names = implode('|', array_map(static fn($old) => preg_quote(basename($old), '#'), array_keys($pairs)));
+$names = implode('|', array_map(static fn($old) => preg_quote(basename($old, '.php'), '#') . '\\\\?\\.php', array_keys($pairs)));
 exec(
     'git -C ' . escapeshellarg(ROOT) . ' grep -nIE ' . escapeshellarg("(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_]|$)")
         . ' -- . ' . implode(' ', array_map(static fn($p) => escapeshellarg(":!$p"), UNTOUCHED_PREFIXES)),

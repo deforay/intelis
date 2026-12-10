@@ -136,7 +136,7 @@ $formatFilePath = WEB_ROOT . DIRECTORY_SEPARATOR . 'files' . DIRECTORY_SEPARATOR
 				<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">
 					<?php echo _translate("Submit"); ?>
 				</a>
-				<a href="vlControlReport.php" class="btn btn-default">
+				<a href="vl-control-report.php" class="btn btn-default">
 					<?php echo _translate("Cancel"); ?>
 				</a>
 			</div>

@@ -781,7 +781,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             }
             $.blockUI();
             provinceCode = ($("#province").find(":selected").attr("data-code") == null || $("#province").find(":selected").attr("data-code") == '') ? $("#province").find(":selected").attr("data-name") : $("#province").find(":selected").attr("data-code");
-            generateSampleCodeRequest = $.post("/eid/requests/generateSampleCode.php", {
+            generateSampleCodeRequest = $.post("/eid/requests/generate-sample-code.php", {
                     sampleCollectionDate: sDate,
                     provinceCode: provinceCode,
                     provinceId: $("#province").find(":selected").attr("data-province-id")
