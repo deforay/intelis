@@ -251,7 +251,9 @@ final class PatientTimelineUtility
                 $parts = [];
                 foreach (['hcv_vl_count' => 'HCV', 'hbv_vl_count' => 'HBV'] as $col => $label) {
                     if (trim((string) ($row[$col] ?? '')) !== '') {
-                        $parts[] = $label . ': ' . OutputEscapeUtility::plainText((string) $row[$col]);
+                        $parts[] = $label . ': ' . VlResultDisplayUtility::iuPerMl(
+                            OutputEscapeUtility::plainText((string) $row[$col])
+                        );
                         $value ??= is_numeric($row[$col]) ? (float) $row[$col] : null;
                     }
                 }

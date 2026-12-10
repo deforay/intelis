@@ -3,6 +3,7 @@
 use Psr\Http\Message\ServerRequestInterface;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use App\Utilities\DateUtility;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -219,8 +220,8 @@ try {
           $row[] = $aRow['patient_id'];
           $row[] = $patientFname . " " . $patientLname;
           $row[] = $aRow['facility_name'];
-          $row[] = $aRow['hcv_vl_count'];
-          $row[] = $aRow['hbv_vl_count'];
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+          $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
           $row[] = $aRow['status_name'];
           $row[] = $aRow['funding_source_name'] ?? null;
           $row[] = $aRow['i_partner_name'] ?? null;

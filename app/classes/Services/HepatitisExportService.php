@@ -45,8 +45,8 @@ final class HepatitisExportService extends AbstractSampleExportService
             ...X::rejectionColumns(),
             X::date(_translate('Sample Tested On'), 'sample_tested_datetime', true),
             X::text(_translate('Testing Platform'), 'hepatitis_test_platform', $detail),
-            X::text(_translate('HCV VL Result'), 'hcv_vl_count'),
-            X::text(_translate('HBV VL Result'), 'hbv_vl_count'),
+            X::iuPerMl(_translate('HCV VL Result'), 'hcv_vl_count'),
+            X::iuPerMl(_translate('HBV VL Result'), 'hbv_vl_count'),
             // The heading this sheet has always had; the value is the date the result was printed.
             X::date(_translate('Date Result Dispatched'), 'result_printed_datetime', true),
             X::choice(_translate('Result Status'), 'status_name'),

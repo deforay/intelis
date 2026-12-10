@@ -1,6 +1,7 @@
 <?php
 
 use App\Utilities\ListingFilterClauseBuilder;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DataTableUtility;
 use const SAMPLE_STATUS\REJECTED;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
@@ -242,8 +243,8 @@ foreach ($rResult as $aRow) {
     $row[] = ($aRow['labName']);
     $row[] = ($aRow['facility_state']);
     $row[] = ($aRow['facility_district']);
-    $row[] = $aRow['hcv_vl_count'];
-    $row[] = $aRow['hbv_vl_count'];
+    $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+    $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
 
 
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');

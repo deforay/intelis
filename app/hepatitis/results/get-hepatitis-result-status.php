@@ -5,6 +5,7 @@ use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\EXPIRED;
 use App\Utilities\ListingFilterClauseBuilder;
+use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\DataTableUtility;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -179,8 +180,8 @@ try {
         $row[] = $aRow['patient_id'];
         $row[] = "$patientFname $patientLname";
         $row[] = $aRow['facility_name'];
-        $row[] = $aRow['hcv_vl_count'];
-        $row[] = $aRow['hbv_vl_count'];
+        $row[] = VlResultDisplayUtility::iuPerMl($aRow['hcv_vl_count']);
+        $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
 
         $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
         //$row[] = $status;
