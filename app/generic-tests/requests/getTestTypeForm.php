@@ -306,7 +306,7 @@ if (!empty($testResultsAttribute)) {
                                 </td>
                                 <td>';
                         if ($resultType == 'qualitative') {
-                            $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Enter the final result"><option value="">-- Select --</option>';
+                            $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="' . _htmlTranslate('Enter the final result') . '"><option value="">' . _htmlTranslate('-- Select --') . '</option>';
                             if (!empty($testResultsAttribute[$resultType])) {
                                 foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
                                     $selected = isset($row['result']) && $row['result'] == trim((string) $r) ? "selected='selected'" : "";
@@ -315,7 +315,7 @@ if (!empty($testResultsAttribute)) {
                             }
                             $resultSection .= '</select>';
                         } else {
-                            $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Enter the final result">';
+                            $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
                         }
 
                         $resultSection .= '</td>';
@@ -356,7 +356,7 @@ if (!empty($testResultsAttribute)) {
                         </td>
                         <td>';
                 if ($resultType == 'qualitative') {
-                    $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="Enter result" title="Enter the final result"><option value="">-- Select --</option>';
+                    $resultSection .= '<select class="form-control result-select" name="testResult[' . $subTest . '][]" id="testResult' . $key . $i . '" title="' . _htmlTranslate('Enter the final result') . '"><option value="">' . _htmlTranslate('-- Select --') . '</option>';
                     if (!empty($testResultsAttribute[$resultType])) {
                         foreach ($testResultsAttribute[$resultType]['expectedResult'][$key] as $r) {
                             $resultSection .= '<option value="' . trim((string) $r) . '">' . $r . '</option>';
@@ -364,7 +364,7 @@ if (!empty($testResultsAttribute)) {
                     }
                     $resultSection .= '</select>';
                 } else {
-                    $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="Enter result" title="Enter the final result">';
+                    $resultSection .= '<input type="text" value="' . $row['result'] . '" id="testResult' . $key . $i . '" name="testResult[' . $subTest . '][]" class="form-control" placeholder="' . _htmlTranslate('Enter result') . '" title="' . _htmlTranslate('Enter the final result') . '">';
                 }
 
                 $resultSection .= '</td>';
@@ -440,7 +440,7 @@ if (!empty($testResultsAttribute)) {
             $resultSection .= '</select></td></tr>';
             if ($finalTestResults[strtolower($subTest)]['final_result_interpretation'] != "") {
                 $resultSection .= '<tr><th scope="row" colspan="5" class="text-right final-result-row">Result Interpretation</th>';
-                $resultSection .= '<td><input type="text" placeholder="Interpretation result" title="Enter the result interpretation" class="form-control" id="resultInterpretation' . $key . '" value="' . $finalTestResults[strtolower($subTest)]['final_result_interpretation'] . '" name="resultInterpretation[' . $subTest . ']"></input>';
+                $resultSection .= '<td><input type="text" placeholder="' . _htmlTranslate('Interpretation result') . '" title="' . _htmlTranslate('Enter the result interpretation') . '" class="form-control" id="resultInterpretation' . $key . '" value="' . $finalTestResults[strtolower($subTest)]['final_result_interpretation'] . '" name="resultInterpretation[' . $subTest . ']"></input>';
             }
             $resultSection .= '<input type="hidden" id="resultType" name="resultType[' . $subTest . ']" class="form-control result-text" value="' . $resultType . '">';
             $resultSection .= '</td></tr>';

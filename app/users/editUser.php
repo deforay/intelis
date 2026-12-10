@@ -397,7 +397,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        <span class="input-group-btn">
                                                             <button class="btn btn-default" type="button"
                                                                  id="generatePassword" onclick="passwordType();"
-                                                                 title="Generate Password">
+                                                                 title="<?= _htmlTranslate('Generate Password'); ?>">
                                                                  <i class="fa fa-random"></i>
                                                                  <?= _translate("Generate"); ?>
                                                             </button>

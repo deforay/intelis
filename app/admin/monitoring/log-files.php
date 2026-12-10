@@ -1341,7 +1341,7 @@ require_once APPLICATION_PATH . '/header.php';
 			activeFilters.push(`Search: "${searchTerm.trim()}"`);
 		}
 
-		const filtersText = activeFilters.length > 0 ? activeFilters.join(' · ') : 'None';
+		const filtersText = activeFilters.length > 0 ? activeFilters.join(' · ') : "<?= _jsTranslate('None'); ?>";
 
 		const summaryHtml = `
 			<strong>Loaded:</strong> ${totalLoaded.toLocaleString()}${estimatedText}
