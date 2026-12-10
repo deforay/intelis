@@ -17,7 +17,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 // Every signed-in user can reach this file without the page privilege, so
 // it checks the privilege of the page that posts to it.
-_requirePrivilege('/global-config/editGlobalConfig.php');
+_requirePrivilege('/global-config/edit-global-config.php');
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -230,7 +230,7 @@ try {
         ],
         'reason' => 'Changes how results or sample codes are handled',
     ]);
-    header("Location:/global-config/editGlobalConfig.php");
+    header("Location:/global-config/edit-global-config.php");
 } catch (Throwable $e) {
     LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
     LoggerUtility::logError($e->getMessage(), [

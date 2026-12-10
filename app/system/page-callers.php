@@ -259,8 +259,8 @@ return [
         '/footer.php',
     ],
     '/assets/js/facility-code-check.js' => [
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
     ],
     '/assets/js/highcharts-accessibility.js' => [
         '/assets/js/main.js.php',
@@ -283,10 +283,10 @@ return [
     '/assets/js/jasny-bootstrap.js' => [
         '/batch/add-batch.php',
         '/batch/edit-batch.php',
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
-        '/facilities/mapTestType.php',
-        '/global-config/editGlobalConfig.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
+        '/facilities/map-test-type.php',
+        '/global-config/edit-global-config.php',
         '/specimen-referral-manifest/get-samples-for-manifest.php',
         '/users/add-user.php',
         '/users/edit-user.php',
@@ -356,7 +356,7 @@ return [
         '/covid-19/results/email-results.php',
         '/eid/results/email-results.php',
         '/generic-tests/results/email-results.php',
-        '/global-config/editGlobalConfig.php',
+        '/global-config/edit-global-config.php',
         '/hepatitis/results/email-results.php',
         '/specimen-referral-manifest/add-manifest.php',
         '/specimen-referral-manifest/edit-manifest.php',
@@ -365,8 +365,8 @@ return [
         '/vl/results/email-results.php',
     ],
     '/assets/js/jquery.multiselect.js' => [
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/update-generic-test-result.php',
@@ -381,7 +381,7 @@ return [
         '/covid-19/results/email-results.php',
         '/eid/results/email-results.php',
         '/generic-tests/results/email-results.php',
-        '/global-config/editGlobalConfig.php',
+        '/global-config/edit-global-config.php',
         '/hepatitis/results/email-results.php',
         '/specimen-referral-manifest/add-manifest.php',
         '/specimen-referral-manifest/edit-manifest.php',
@@ -1238,13 +1238,13 @@ return [
         '/covid-19/reference/covid19-sample-rejection-reasons.php',
         '/covid-19/reference/covid19-symptoms.php',
         '/covid-19/reference/covid19-test-reasons.php',
+        '/covid-19/reference/get-covid19-comorbidities-details.php',
         '/covid-19/reference/get-covid19-qc-test-kits-helper.php',
         '/covid-19/reference/get-covid19-results-helper.php',
-        '/covid-19/reference/getCovid19ComorbiditiesDetails.php',
-        '/covid-19/reference/getCovid19SampleRejectionDetails.php',
-        '/covid-19/reference/getCovid19SampleTypeDetails.php',
-        '/covid-19/reference/getCovid19SymptomDetails.php',
-        '/covid-19/reference/getCovid19TestReasonsDetails.php',
+        '/covid-19/reference/get-covid19-sample-rejection-details.php',
+        '/covid-19/reference/get-covid19-sample-type-details.php',
+        '/covid-19/reference/get-covid19-symptom-details.php',
+        '/covid-19/reference/get-covid19-test-reasons-details.php',
     ],
     '/covid-19/reference/covid19-symptoms.php' => [
         '/covid-19/reference/add-covid19-symptoms.php',
@@ -1255,25 +1255,25 @@ return [
     '/covid-19/reference/edit-covid19-qc-test-kit.php' => [
         '/covid-19/reference/get-covid19-qc-test-kits-helper.php',
     ],
+    '/covid-19/reference/get-covid19-comorbidities-details.php' => [
+        '/covid-19/reference/covid19-comorbidities.php',
+    ],
     '/covid-19/reference/get-covid19-qc-test-kits-helper.php' => [
         '/covid-19/reference/covid19-qc-test-kits.php',
     ],
     '/covid-19/reference/get-covid19-results-helper.php' => [
         '/covid-19/reference/covid19-results.php',
     ],
-    '/covid-19/reference/getCovid19ComorbiditiesDetails.php' => [
-        '/covid-19/reference/covid19-comorbidities.php',
-    ],
-    '/covid-19/reference/getCovid19SampleRejectionDetails.php' => [
+    '/covid-19/reference/get-covid19-sample-rejection-details.php' => [
         '/covid-19/reference/covid19-sample-rejection-reasons.php',
     ],
-    '/covid-19/reference/getCovid19SampleTypeDetails.php' => [
+    '/covid-19/reference/get-covid19-sample-type-details.php' => [
         '/covid-19/reference/covid19-sample-type.php',
     ],
-    '/covid-19/reference/getCovid19SymptomDetails.php' => [
+    '/covid-19/reference/get-covid19-symptom-details.php' => [
         '/covid-19/reference/covid19-symptoms.php',
     ],
-    '/covid-19/reference/getCovid19TestReasonsDetails.php' => [
+    '/covid-19/reference/get-covid19-test-reasons-details.php' => [
         '/covid-19/reference/covid19-test-reasons.php',
     ],
     '/covid-19/reference/save-covid19-qc-test-kits-helper.php' => [
@@ -2045,66 +2045,66 @@ return [
     '/eid/results/view.php' => [
         '/eid/results/pdf/result-pdf-rwanda.php',
     ],
-    '/facilities/addFacility.php' => [
-        '/facilities/addFacilityHelper.php',
-        '/facilities/facilities.php',
-        '/facilities/mapTestTypeHelper.php',
-        '/facilities/upload-facilities-helper.php',
-    ],
-    '/facilities/addFacilityHelper.php' => [
+    '/facilities/add-facility-helper.php' => [
         '/covid-19/requests/forms/add-cameroon.php',
         '/covid-19/requests/forms/add-drc.php',
         '/covid-19/requests/forms/add-sierraleone.php',
         '/covid-19/requests/forms/add-southsudan.php',
         '/covid-19/requests/forms/edit-drc.php',
-        '/facilities/addFacility.php',
+        '/facilities/add-facility.php',
     ],
-    '/facilities/checkFacilityCode.php' => [
+    '/facilities/add-facility.php' => [
+        '/facilities/add-facility-helper.php',
+        '/facilities/facilities.php',
+        '/facilities/map-test-type-helper.php',
+        '/facilities/upload-facilities-helper.php',
+    ],
+    '/facilities/check-facility-code.php' => [
         '/assets/js/facility-code-check.js',
     ],
-    '/facilities/checkFacilityName.php' => [
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+    '/facilities/check-facility-name.php' => [
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
     ],
-    '/facilities/editFacility.php' => [
-        '/facilities/editFacilityHelper.php',
+    '/facilities/edit-facility-helper.php' => [
+        '/facilities/edit-facility.php',
+    ],
+    '/facilities/edit-facility.php' => [
+        '/facilities/edit-facility-helper.php',
         '/facilities/facilities.php',
-        '/facilities/getFacilityDetails.php',
-        '/facilities/interfaceConnectionAction.php',
-    ],
-    '/facilities/editFacilityHelper.php' => [
-        '/facilities/editFacility.php',
+        '/facilities/get-facility-details.php',
+        '/facilities/interface-connection-action.php',
     ],
     '/facilities/facilities.php' => [
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
-        '/facilities/mapTestType.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
+        '/facilities/map-test-type.php',
         '/facilities/upload-facilities.php',
     ],
-    '/facilities/facilityExportInExcel.php' => [
+    '/facilities/facility-export-in-excel.php' => [
         '/facilities/facilities.php',
     ],
-    '/facilities/getFacilityDetails.php' => [
+    '/facilities/get-facility-details.php' => [
         '/facilities/facilities.php',
     ],
-    '/facilities/getSampleType.php' => [
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+    '/facilities/get-sample-type.php' => [
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
     ],
-    '/facilities/getTestTypeFacilitiesHelper.php' => [
-        '/facilities/mapTestType.php',
+    '/facilities/get-test-type-facilities-helper.php' => [
+        '/facilities/map-test-type.php',
     ],
-    '/facilities/interfaceConnectionAction.php' => [
+    '/facilities/interface-connection-action.php' => [
         '/facilities/partials/interface-connections.php',
     ],
-    '/facilities/mapTestType.php' => [
+    '/facilities/map-test-type-helper.php' => [
+        '/facilities/map-test-type.php',
+    ],
+    '/facilities/map-test-type.php' => [
         '/facilities/facilities.php',
     ],
-    '/facilities/mapTestTypeHelper.php' => [
-        '/facilities/mapTestType.php',
-    ],
     '/facilities/partials/interface-connections.php' => [
-        '/facilities/editFacility.php',
+        '/facilities/edit-facility.php',
     ],
     '/facilities/upload-facilities-helper.php' => [
         '/facilities/upload-facilities.php',
@@ -2237,10 +2237,10 @@ return [
         '/eid/results/email-results.php',
         '/error/401.php',
         '/error/404.php',
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
         '/facilities/facilities.php',
-        '/facilities/mapTestType.php',
+        '/facilities/map-test-type.php',
         '/facilities/upload-facilities.php',
         '/generic-tests/configuration/_test-type-form.php',
         '/generic-tests/configuration/import-test-type.php',
@@ -2285,7 +2285,7 @@ return [
         '/generic-tests/results/generic-result-approval.php',
         '/generic-tests/results/generic-test-results.php',
         '/generic-tests/results/update-generic-test-result.php',
-        '/global-config/editGlobalConfig.php',
+        '/global-config/edit-global-config.php',
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/hepatitis/management/hepatitis-export-data.php',
         '/hepatitis/management/hepatitis-sample-rejection-report.php',
@@ -2319,8 +2319,8 @@ return [
         '/instruments/add-instrument.php',
         '/instruments/edit-instrument.php',
         '/instruments/instruments.php',
-        '/other-config/editOtherConfig.php',
-        '/other-config/otherConfig.php',
+        '/other-config/edit-other-config.php',
+        '/other-config/other-config.php',
         '/patients/add-patient.php',
         '/patients/edit-patient.php',
         '/patients/view-patients.php',
@@ -2408,29 +2408,29 @@ return [
         '/vl/results/vlResultApproval.php',
         '/vl/results/vlTestResult.php',
     ],
-    '/generic-tests/configuration/add-test-type.php' => [
-        '/generic-tests/configuration/test-type.php',
-    ],
-    '/generic-tests/configuration/addTestTypeHelper.php' => [
+    '/generic-tests/configuration/add-test-type-helper.php' => [
         '/generic-tests/configuration/add-test-type.php',
         '/generic-tests/configuration/clone-test-type.php',
         '/generic-tests/configuration/import-test-type.php',
     ],
+    '/generic-tests/configuration/add-test-type.php' => [
+        '/generic-tests/configuration/test-type.php',
+    ],
     '/generic-tests/configuration/clone-test-type.php' => [
-        '/generic-tests/configuration/getTestTypeDetails.php',
+        '/generic-tests/configuration/get-test-type-details.php',
     ],
-    '/generic-tests/configuration/edit-test-type.php' => [
-        '/generic-tests/configuration/getTestTypeDetails.php',
-    ],
-    '/generic-tests/configuration/editTestTypeHelper.php' => [
+    '/generic-tests/configuration/edit-test-type-helper.php' => [
         '/generic-tests/configuration/_test-type-form.php',
         '/generic-tests/configuration/edit-test-type.php',
         '/generic-tests/configuration/import-test-type.php',
     ],
-    '/generic-tests/configuration/export-test-type.php' => [
-        '/generic-tests/configuration/getTestTypeDetails.php',
+    '/generic-tests/configuration/edit-test-type.php' => [
+        '/generic-tests/configuration/get-test-type-details.php',
     ],
-    '/generic-tests/configuration/getTestTypeDetails.php' => [
+    '/generic-tests/configuration/export-test-type.php' => [
+        '/generic-tests/configuration/get-test-type-details.php',
+    ],
+    '/generic-tests/configuration/get-test-type-details.php' => [
         '/generic-tests/configuration/test-type.php',
     ],
     '/generic-tests/configuration/import-test-type.php' => [
@@ -2768,14 +2768,14 @@ return [
         '/generic-tests/requests/view-requests.php',
         '/generic-tests/results/generic-result-approval.php',
     ],
-    '/global-config/editGlobalConfig.php' => [
-        '/global-config/globalConfigHelper.php',
+    '/global-config/edit-global-config.php' => [
+        '/global-config/global-config-helper.php',
     ],
-    '/global-config/getJsFileContent.php' => [
-        '/global-config/editGlobalConfig.php',
+    '/global-config/get-js-file-content.php' => [
+        '/global-config/edit-global-config.php',
     ],
-    '/global-config/globalConfigHelper.php' => [
-        '/global-config/editGlobalConfig.php',
+    '/global-config/global-config-helper.php' => [
+        '/global-config/edit-global-config.php',
     ],
     '/header.php' => [
         '/admin/api-dashboard/api-dashboard.php',
@@ -2901,10 +2901,10 @@ return [
         '/eid/results/email-results.php',
         '/error/401.php',
         '/error/404.php',
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
         '/facilities/facilities.php',
-        '/facilities/mapTestType.php',
+        '/facilities/map-test-type.php',
         '/facilities/upload-facilities.php',
         '/generic-tests/configuration/add-test-type.php',
         '/generic-tests/configuration/clone-test-type.php',
@@ -2951,7 +2951,7 @@ return [
         '/generic-tests/results/generic-result-approval.php',
         '/generic-tests/results/generic-test-results.php',
         '/generic-tests/results/update-generic-test-result.php',
-        '/global-config/editGlobalConfig.php',
+        '/global-config/edit-global-config.php',
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/hepatitis/management/hepatitis-export-data.php',
         '/hepatitis/management/hepatitis-sample-rejection-report.php',
@@ -2985,8 +2985,8 @@ return [
         '/instruments/add-instrument.php',
         '/instruments/edit-instrument.php',
         '/instruments/instruments.php',
-        '/other-config/editOtherConfig.php',
-        '/other-config/otherConfig.php',
+        '/other-config/edit-other-config.php',
+        '/other-config/other-config.php',
         '/patients/add-patient.php',
         '/patients/edit-patient.php',
         '/patients/view-patients.php',
@@ -3167,6 +3167,9 @@ return [
     '/hepatitis/reference/add-hepatitis-test-reasons.php' => [
         '/hepatitis/reference/hepatitis-test-reasons.php',
     ],
+    '/hepatitis/reference/get-hepatitis-comorbidities-details.php' => [
+        '/hepatitis/reference/hepatitis-comorbidities.php',
+    ],
     '/hepatitis/reference/get-hepatitis-results-helper.php' => [
         '/hepatitis/reference/hepatitis-results.php',
     ],
@@ -3182,9 +3185,6 @@ return [
     '/hepatitis/reference/get-hepatitis-test-reasons-helper.php' => [
         '/hepatitis/reference/hepatitis-test-reasons.php',
     ],
-    '/hepatitis/reference/getHepatitisComorbiditiesDetails.php' => [
-        '/hepatitis/reference/hepatitis-comorbidities.php',
-    ],
     '/hepatitis/reference/hepatitis-comorbidities.php' => [
         '/hepatitis/reference/add-hepatitis-comorbidities.php',
     ],
@@ -3196,12 +3196,12 @@ return [
     ],
     '/hepatitis/reference/hepatitis-sample-type.php' => [
         '/hepatitis/reference/add-hepatitis-sample-type.php',
+        '/hepatitis/reference/get-hepatitis-comorbidities-details.php',
         '/hepatitis/reference/get-hepatitis-results-helper.php',
         '/hepatitis/reference/get-hepatitis-risk-factor-helper.php',
         '/hepatitis/reference/get-hepatitis-sample-rejection-reasons-helper.php',
         '/hepatitis/reference/get-hepatitis-sample-type-helper.php',
         '/hepatitis/reference/get-hepatitis-test-reasons-helper.php',
-        '/hepatitis/reference/getHepatitisComorbiditiesDetails.php',
         '/hepatitis/reference/hepatitis-comorbidities.php',
         '/hepatitis/reference/hepatitis-results.php',
         '/hepatitis/reference/hepatitis-risk-factors.php',
@@ -3472,8 +3472,8 @@ return [
         '/eid/requests/forms/add-cameroon.php',
         '/eid/requests/forms/edit-cameroon.php',
         '/eid/results/forms/update-cameroon-result.php',
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
         '/generic-tests/configuration/_test-type-form.php',
         '/generic-tests/configuration/sample-rejection-reasons/generic-add-sample-rejection-reasons.php',
         '/generic-tests/configuration/sample-rejection-reasons/generic-edit-sample-rejection-reasons.php',
@@ -3692,8 +3692,8 @@ return [
         '/eid/results/forms/update-rwanda-result.php',
         '/eid/results/forms/update-sierraleone-result.php',
         '/eid/results/forms/update-southsudan-result.php',
-        '/facilities/addFacility.php',
-        '/facilities/editFacility.php',
+        '/facilities/add-facility.php',
+        '/facilities/edit-facility.php',
         '/generic-tests/requests/add-request.php',
         '/generic-tests/requests/edit-request.php',
         '/generic-tests/results/email-results.php',
@@ -3812,14 +3812,14 @@ return [
         '/error/error.php',
         '/header.php',
     ],
-    '/other-config/editOtherConfig.php' => [
-        '/other-config/otherConfig.php',
+    '/other-config/edit-other-config.php' => [
+        '/other-config/other-config.php',
     ],
-    '/other-config/otherConfig.php' => [
-        '/other-config/editOtherConfig.php',
+    '/other-config/other-config-helper.php' => [
+        '/other-config/edit-other-config.php',
     ],
-    '/other-config/otherConfigHelper.php' => [
-        '/other-config/editOtherConfig.php',
+    '/other-config/other-config.php' => [
+        '/other-config/edit-other-config.php',
     ],
     '/patients/add-patient.php' => [
         '/patients/view-patients.php',
@@ -4311,13 +4311,13 @@ return [
     '/tb/reference/get-tb-results-helper.php' => [
         '/tb/reference/tb-results.php',
     ],
-    '/tb/reference/getTbSampleRejectionDetails.php' => [
+    '/tb/reference/get-tb-sample-rejection-details.php' => [
         '/tb/reference/tb-sample-rejection-reasons.php',
     ],
-    '/tb/reference/getTbSampleTypeDetails.php' => [
+    '/tb/reference/get-tb-sample-type-details.php' => [
         '/tb/reference/tb-sample-type.php',
     ],
-    '/tb/reference/getTbTestReasonsDetails.php' => [
+    '/tb/reference/get-tb-test-reasons-details.php' => [
         '/tb/reference/tb-test-reasons.php',
     ],
     '/tb/reference/save-tb-results-helper.php' => [
@@ -4332,9 +4332,9 @@ return [
     '/tb/reference/tb-sample-type.php' => [
         '/tb/reference/add-tb-sample-type.php',
         '/tb/reference/get-tb-results-helper.php',
-        '/tb/reference/getTbSampleRejectionDetails.php',
-        '/tb/reference/getTbSampleTypeDetails.php',
-        '/tb/reference/getTbTestReasonsDetails.php',
+        '/tb/reference/get-tb-sample-rejection-details.php',
+        '/tb/reference/get-tb-sample-type-details.php',
+        '/tb/reference/get-tb-test-reasons-details.php',
         '/tb/reference/tb-results.php',
         '/tb/reference/tb-sample-rejection-reasons.php',
         '/tb/reference/tb-test-reasons.php',

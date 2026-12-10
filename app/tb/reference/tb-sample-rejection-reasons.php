@@ -94,7 +94,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getTbSampleRejectionDetails.php",
+			"sAjaxSource": "get-tb-sample-rejection-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({
 					"dataType": 'json',

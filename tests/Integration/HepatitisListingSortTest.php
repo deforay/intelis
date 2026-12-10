@@ -71,7 +71,7 @@ final class HepatitisListingSortTest extends TestCase
                 '/hepatitis/reference/get-hepatitis-results-helper.php',
                 '/hepatitis/reference/get-hepatitis-risk-factor-helper.php',
                 '/hepatitis/reference/get-hepatitis-test-reasons-helper.php',
-                '/hepatitis/reference/getHepatitisComorbiditiesDetails.php',
+                '/hepatitis/reference/get-hepatitis-comorbidities-details.php',
                 '/hepatitis/results/get-failed-results.php',
                 '/hepatitis/results/get-results-for-print.php',
             ],

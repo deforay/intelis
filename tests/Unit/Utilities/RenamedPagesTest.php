@@ -68,6 +68,22 @@ final class RenamedPagesTest extends TestCase
         self::assertSame([], RenamedPages::previousPaths('/b/x.php'));
     }
 
+    /**
+     * The sidebar draws menu links from the session and the database, which
+     * can still hold old paths; it highlights the item whose link is the page.
+     */
+    public function testAMenuLinkToARenamedPageGetsTheCurrentPath(): void
+    {
+        $this->useMap(['/demo/editThing.php' => '/demo/edit-thing.php']);
+
+        self::assertSame('/demo/edit-thing.php', RenamedPages::currentLink('/demo/editThing.php'));
+        self::assertSame('/demo/edit-thing.php?t=vl', RenamedPages::currentLink('/demo/editThing.php?t=vl'));
+        self::assertSame('/demo/edit-thing.php#top', RenamedPages::currentLink('/demo/editThing.php#top'));
+        self::assertSame('/demo/edit-thing.php', RenamedPages::currentLink('/demo/edit-thing.php'));
+        self::assertSame('#cd4-config', RenamedPages::currentLink('#cd4-config'));
+        self::assertSame('', RenamedPages::currentLink(''));
+    }
+
     public function testALoopInTheMapEnds(): void
     {
         $this->useMap(['/a/x.php' => '/a/y.php', '/a/y.php' => '/a/x.php']);

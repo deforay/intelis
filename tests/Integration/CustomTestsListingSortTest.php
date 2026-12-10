@@ -68,7 +68,7 @@ final class CustomTestsListingSortTest extends TestCase
     {
         return ListingSortProbe::cases(
             [
-                '/generic-tests/configuration/getTestTypeDetails.php',
+                '/generic-tests/configuration/get-test-type-details.php',
                 '/generic-tests/configuration/sample-rejection-reasons/get-generic-sample-rejection-reasons-helper.php',
                 '/generic-tests/configuration/sample-types/get-generic-sample-type-helper.php',
                 '/generic-tests/configuration/symptoms/get-symptoms-helper.php',

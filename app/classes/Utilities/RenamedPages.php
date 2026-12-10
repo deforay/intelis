@@ -44,6 +44,20 @@ final class RenamedPages
         return $current;
     }
 
+    /**
+     * A link with a renamed page's path replaced by its current path, query
+     * kept. Menus are read into the session at sign-in and stay in the
+     * database until the upgrade's migration runs, so they can still hold old
+     * paths; drawn through this, they still link to, and highlight on, the
+     * page that is there now.
+     */
+    public static function currentLink(string $link): string
+    {
+        $queryAt = strcspn($link, '?#');
+        $current = self::currentPath(substr($link, 0, $queryAt));
+        return $current === null ? $link : $current . substr($link, $queryAt);
+    }
+
     /** @return list<string> every earlier path of a page, nearest first */
     public static function previousPaths(string $path): array
     {

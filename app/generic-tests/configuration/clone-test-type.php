@@ -57,7 +57,7 @@ $testResultUnitId = $general->getDataByTableAndFields("generic_test_result_units
 // the copy. The uniqueness check still excludes the source row being cloned.
 $formMode = 'clone';
 $formHeading = _translate("Clone Test Type");
-$formAction = 'addTestTypeHelper.php';
+$formAction = 'add-test-type-helper.php';
 $uniqueExclusion = "test_type_id##" . $testTypeInfo['test_type_id'];
 $prefillStandardName = '';
 $prefillGenericName = '';

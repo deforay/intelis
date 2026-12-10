@@ -94,7 +94,7 @@ final class InterfaceHttpBoundaryTest extends TestCase
             $root . '/app/classes/Middlewares/Api/InterfaceInstallationAuthMiddleware.php',
             $root . '/app/classes/Repositories/InterfaceApi',
             $root . '/app/classes/Services/InterfaceApi',
-            $root . '/app/facilities/interfaceConnectionAction.php',
+            $root . '/app/facilities/interface-connection-action.php',
         ];
 
         foreach ($this->phpFiles($paths) as $file) {
@@ -106,9 +106,9 @@ final class InterfaceHttpBoundaryTest extends TestCase
         }
 
         // The activation rate limit is driven in Tests\Integration\InterfaceApiGuardsTest.
-        $facilityAction = file_get_contents($root . '/app/facilities/interfaceConnectionAction.php');
+        $facilityAction = file_get_contents($root . '/app/facilities/interface-connection-action.php');
         self::assertIsString($facilityAction);
-        self::assertStringContainsString("_requirePrivilege('/facilities/editFacility.php')", $facilityAction);
+        self::assertStringContainsString("_requirePrivilege('/facilities/edit-facility.php')", $facilityAction);
         self::assertStringContainsString('assertCanManage($facilityId)', $facilityAction);
         self::assertStringContainsString("getGlobalConfig('interface_api_enabled')", $facilityAction);
         preg_match_all('/activityLog\((.*?)\);/s', $facilityAction, $auditCalls);
@@ -122,7 +122,7 @@ final class InterfaceHttpBoundaryTest extends TestCase
     public function testFeatureDisabledUiRemainsFailClosed(): void
     {
         $root = dirname(__DIR__, 3);
-        $editFacility = file_get_contents($root . '/app/facilities/editFacility.php');
+        $editFacility = file_get_contents($root . '/app/facilities/edit-facility.php');
 
         self::assertIsString($editFacility);
         self::assertStringContainsString('$showInterfaceConnections = false;', $editFacility);
@@ -134,7 +134,7 @@ final class InterfaceHttpBoundaryTest extends TestCase
         $root = dirname(__DIR__, 3);
         foreach (
             [
-                $root . '/app/facilities/addFacility.php',
+                $root . '/app/facilities/add-facility.php',
                 $root . '/app/instruments/add-instrument.php',
                 $root . '/app/instruments/add-instrument-helper.php',
             ] as $path
@@ -145,7 +145,7 @@ final class InterfaceHttpBoundaryTest extends TestCase
             self::assertStringNotContainsString('generate-reconnect', $contents, $path);
         }
 
-        $editFacility = file_get_contents($root . '/app/facilities/editFacility.php');
+        $editFacility = file_get_contents($root . '/app/facilities/edit-facility.php');
         self::assertIsString($editFacility);
         self::assertStringContainsString('interface-connections.php', $editFacility);
     }

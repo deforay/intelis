@@ -129,7 +129,7 @@ final class AclObservationTest extends TestCase
     {
         return new PageAccessRule(
             ['/vl/results/get-results.php' => [self::LIST_PAGE]],
-            [self::LIST_PAGE => true, '/dashboard/index.php' => true, '/global-config/editGlobalConfig.php' => true]
+            [self::LIST_PAGE => true, '/dashboard/index.php' => true, '/global-config/edit-global-config.php' => true]
         );
     }
 
@@ -150,10 +150,10 @@ final class AclObservationTest extends TestCase
 
     public function testAnAjaxRequestTheRuleWouldRefuseStillGoesThroughAndIsLogged(): void
     {
-        self::assertTrue($this->send('/global-config/globalConfigHelper.php?x=1', self::AJAX, self::rule()));
+        self::assertTrue($this->send('/global-config/global-config-helper.php?x=1', self::AJAX, self::rule()));
 
         self::assertSame(
-            [['deny', '/global-config/globalConfigHelper.php', '/dashboard/index.php', '2', 'ajax']],
+            [['deny', '/global-config/global-config-helper.php', '/dashboard/index.php', '2', 'ajax']],
             $this->lines()
         );
     }
@@ -162,10 +162,10 @@ final class AclObservationTest extends TestCase
     {
         $referer = ['Referer' => 'http://lab.test/dashboard/index.php'];
 
-        self::assertTrue($this->send('/global-config/globalConfigHelper.php', $referer, self::rule()));
+        self::assertTrue($this->send('/global-config/global-config-helper.php', $referer, self::rule()));
 
         self::assertSame(
-            [['deny', '/global-config/globalConfigHelper.php', '/dashboard/index.php', '2', 'referer']],
+            [['deny', '/global-config/global-config-helper.php', '/dashboard/index.php', '2', 'referer']],
             $this->lines()
         );
     }
@@ -186,8 +186,8 @@ final class AclObservationTest extends TestCase
 
     public function testASessionLogsTheSameRequestOnce(): void
     {
-        $this->send('/global-config/globalConfigHelper.php', self::AJAX, self::rule());
-        $this->send('/global-config/globalConfigHelper.php', self::AJAX, self::rule());
+        $this->send('/global-config/global-config-helper.php', self::AJAX, self::rule());
+        $this->send('/global-config/global-config-helper.php', self::AJAX, self::rule());
 
         self::assertCount(1, $this->lines());
     }
@@ -201,7 +201,7 @@ final class AclObservationTest extends TestCase
 
     public function testARequestWithoutEitherHeaderIsStillRefused(): void
     {
-        self::assertFalse($this->send('/global-config/globalConfigHelper.php', [], self::rule()));
+        self::assertFalse($this->send('/global-config/global-config-helper.php', [], self::rule()));
 
         self::assertSame([], $this->lines());
     }
@@ -210,7 +210,7 @@ final class AclObservationTest extends TestCase
     {
         file_put_contents(AclObservationLog::file(), str_repeat('x', AclObservationLog::MAX_BYTES));
 
-        $this->send('/global-config/globalConfigHelper.php', self::AJAX, self::rule());
+        $this->send('/global-config/global-config-helper.php', self::AJAX, self::rule());
 
         self::assertSame(AclObservationLog::MAX_BYTES, filesize(AclObservationLog::file()));
     }
@@ -218,7 +218,7 @@ final class AclObservationTest extends TestCase
     public function testTheRealCallerMapLoadsWhenNoRuleIsGiven(): void
     {
         // The generated map links the save helper to its settings page
-        self::assertTrue($this->send('/global-config/globalConfigHelper.php', self::AJAX));
+        self::assertTrue($this->send('/global-config/global-config-helper.php', self::AJAX));
 
         self::assertSame('deny', $this->lines()[0][0] ?? null);
     }

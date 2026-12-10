@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class FacilityTypeChangeHandlerTest extends TestCase
 {
-    private const PAGE = __DIR__ . '/../../../app/facilities/editFacility.php';
+    private const PAGE = __DIR__ . '/../../../app/facilities/edit-facility.php';
 
     public function testTheTypeChangeHandlerHasNoServerValueInIt(): void
     {
@@ -48,7 +48,7 @@ final class FacilityTypeChangeHandlerTest extends TestCase
         self::assertSame(
             1,
             preg_match("/\\$\\('#facilityType'\\)\\.on\\('change', function \\(\\) \\{.*?\\n\\t\\}\\);/s", $source, $m),
-            'No Facility Type change handler in editFacility.php.'
+            'No Facility Type change handler in edit-facility.php.'
         );
         return $m[0];
     }

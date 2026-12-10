@@ -13,7 +13,7 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * Saving the facility edit form (facilities/editFacilityHelper.php) changes only
+ * Saving the facility edit form (facilities/edit-facility-helper.php) changes only
  * the facility being edited: its details, its report templates and its test
  * type rows. Another facility's rows stay as they were.
  *
@@ -109,7 +109,7 @@ final class FacilityEditScopeTest extends TestCase
             'testType' => $testTypes,
             'state' => '', 'district' => '', 'contactPerson' => '', 'testingPoints' => '',
             'headerText' => '', 'status' => 'active',
-        ], '/facilities/editFacilityHelper.php');
+        ], '/facilities/edit-facility-helper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $handler->handle($request);
 

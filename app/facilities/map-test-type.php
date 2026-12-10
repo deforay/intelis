@@ -53,7 +53,7 @@ require_once APPLICATION_PATH . '/header.php';
 			<div class="box-body">
 				<!-- form start -->
 				<form class="form-horizontal" method='post' name='facilityTestMapForm' id='facilityTestMapForm'
-					enctype="multipart/form-data" autocomplete="off" action="mapTestTypeHelper.php">
+					enctype="multipart/form-data" autocomplete="off" action="map-test-type-helper.php">
 					<div class="box-body">
 						<div class="panel panel-default">
 							<div class="panel-heading">
@@ -211,14 +211,14 @@ require_once APPLICATION_PATH . '/header.php';
 	}
 
 	function loadMapTestType() {
-		window.location.href = "mapTestType.php?type=" + <?= _jsEscape((string) $mappingType); ?> + "&test=" + $('#testType').val();
+		window.location.href = "map-test-type.php?type=" + <?= _jsEscape((string) $mappingType); ?> + "&test=" + $('#testType').val();
 	}
 
 	function selectedTestType() {
 		$.blockUI({
 			message: '<h3><?= _translate("Trying to get mapped facilities", true); ?> <br><?php echo _translate("Please wait", true); ?>...</h3>'
 		});
-		$.post("getTestTypeFacilitiesHelper.php", {
+		$.post("get-test-type-facilities-helper.php", {
 			mappingType: <?= _jsEscape((string) $mappingType); ?>,
 			testType: $('#testType').val()
 		},

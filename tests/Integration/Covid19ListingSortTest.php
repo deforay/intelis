@@ -27,7 +27,7 @@ final class Covid19ListingSortTest extends TestCase
 {
     private const DATABASE = 'intelis_covid19_listing_sort_test';
 
-    private const PAGE = '/covid-19/reference/getCovid19SymptomDetails.php';
+    private const PAGE = '/covid-19/reference/get-covid19-symptom-details.php';
 
     protected function setUp(): void
     {
@@ -67,9 +67,9 @@ final class Covid19ListingSortTest extends TestCase
             [
                 '/covid-19/reference/get-covid19-qc-test-kits-helper.php',
                 '/covid-19/reference/get-covid19-results-helper.php',
-                '/covid-19/reference/getCovid19ComorbiditiesDetails.php',
-                '/covid-19/reference/getCovid19SymptomDetails.php',
-                '/covid-19/reference/getCovid19TestReasonsDetails.php',
+                '/covid-19/reference/get-covid19-comorbidities-details.php',
+                '/covid-19/reference/get-covid19-symptom-details.php',
+                '/covid-19/reference/get-covid19-test-reasons-details.php',
                 '/covid-19/results/covid-19-samples-for-manual-result-entry.php',
                 '/covid-19/results/get-covid-19-result-status.php',
                 '/covid-19/results/get-covid19-qc-data-list.php',

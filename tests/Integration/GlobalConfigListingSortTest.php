@@ -27,7 +27,7 @@ final class GlobalConfigListingSortTest extends TestCase
 {
     private const DATABASE = 'intelis_global_config_listing_sort_test';
 
-    private const PAGE = '/global-config/getGlobalConfigDetails.php';
+    private const PAGE = '/global-config/get-global-config-details.php';
 
     protected function setUp(): void
     {
@@ -64,7 +64,7 @@ final class GlobalConfigListingSortTest extends TestCase
     {
         return ListingSortProbe::cases(
             [
-                '/global-config/getGlobalConfigDetails.php',
+                '/global-config/get-global-config-details.php',
             ]
         );
     }

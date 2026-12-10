@@ -207,13 +207,13 @@ $state = $geolocationService->getProvinces("yes");
               <button class="btn btn-ghost btn-sm btn-icon" data-toggle="collapse" data-target="#advanceFilter">
                 <em class="fa fa-filter"></em><span class="text"><?= _translate("Advanced Search") ?></span>
               </button>
-              <?php if (_isAllowed("/facilities/addFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
+              <?php if (_isAllowed("/facilities/add-facility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
                 <!-- secondary actions stay visible, low-contrast, and will wrap -->
-                <a href="mapTestType.php?type=health-facilities" class="btn btn-ghost btn-sm btn-icon">
+                <a href="map-test-type.php?type=health-facilities" class="btn btn-ghost btn-sm btn-icon">
                   <em class="fa fa-hospital"></em><span class="text"><?= _translate("Health Facilities") ?></span>
                 </a>
 
-                <a href="mapTestType.php?type=testing-labs" class="btn btn-ghost btn-sm btn-icon">
+                <a href="map-test-type.php?type=testing-labs" class="btn btn-ghost btn-sm btn-icon">
                   <em class="fa fa-flask"></em><span class="text"><?= _translate("Testing Lab") ?></span>
                 </a>
 
@@ -222,7 +222,7 @@ $state = $geolocationService->getProvinces("yes");
                   <em class="fa fa-upload"></em><span class="text"><?= _translate("Bulk Upload") ?></span>
                 </a>
 
-                <a href="addFacility.php" class="btn btn-primary btn-sm btn-icon">
+                <a href="add-facility.php" class="btn btn-primary btn-sm btn-icon">
                   <em class="fa fa-plus-circle"></em><span class="text"><?= _translate("Add Facility") ?></span>
                 </a>
               <?php } ?>
@@ -242,7 +242,7 @@ $state = $geolocationService->getProvinces("yes");
                   <th><?php echo _translate("Province"); ?></th>
                   <th><?php echo _translate("District"); ?></th>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
-                  <?php if (_isAllowed("/facilities/editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
+                  <?php if (_isAllowed("/facilities/edit-facility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?>
                     <th><?php echo _translate("Action"); ?></th>
                   <?php } ?>
                 </tr>
@@ -323,7 +323,7 @@ $state = $geolocationService->getProvinces("yes");
       {
         "sClass": "center"
       },
-        <?php if (_isAllowed("/facilities/editFacility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?> {
+        <?php if (_isAllowed("/facilities/edit-facility.php") && ($general->isSTSInstance() || $general->isStandaloneInstance())) { ?> {
           "sClass": "center",
           "bSortable": false
         },
@@ -331,7 +331,7 @@ $state = $geolocationService->getProvinces("yes");
       ],
       "bProcessing": true,
       "bServerSide": true,
-      "sAjaxSource": "getFacilityDetails.php",
+      "sAjaxSource": "get-facility-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
           "name": "state",
@@ -394,7 +394,7 @@ $state = $geolocationService->getProvinces("yes");
     oTable.fnDraw();
     // Runs in the background; progress shows in the navbar Exports menu and the
     // file downloads when ready, even if the user has moved to another page.
-    IntelisExport.start("/facilities/facilityExportInExcel.php", {
+    IntelisExport.start("/facilities/facility-export-in-excel.php", {
       state: $("#state").val(),
       district: $("#district").val(),
       facilityType: $("#facilityType").val(),

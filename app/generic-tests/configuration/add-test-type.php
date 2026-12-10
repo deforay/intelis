@@ -22,6 +22,6 @@ $testResultUnitInfo = $general->getDataByTableAndFields("r_generic_test_result_u
 
 $formMode = 'add';
 $formHeading = _translate("Add Test Type");
-$formAction = 'addTestTypeHelper.php';
+$formAction = 'add-test-type-helper.php';
 
 require __DIR__ . '/_test-type-form.php';

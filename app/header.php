@@ -8,6 +8,7 @@ use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
 use App\Utilities\JsonUtility;
 use App\Utilities\MemoUtility;
+use App\Utilities\RenamedPages;
 
 // Reset query counters on page reload
 unset($_SESSION['queryCounters']);
@@ -330,7 +331,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 
 							<li class="<?= $classNames; ?>">
 								<?php
-								$href = ($menu['has_children'] === 'yes') ? '#' : $menu['link'];
+								$href = ($menu['has_children'] === 'yes') ? '#' : RenamedPages::currentLink((string) $menu['link']);
 								?>
 								<a href="<?= $href ?>">
 									<i class="<?= $menu['icon'] ?>"></i>
@@ -356,12 +357,12 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 									}
 									$innerPages = '';
 									if (!empty($subMenu['inner_pages'])) {
-										$dataInnerPages = explode(',', (string) $subMenu['inner_pages']);
+										$dataInnerPages = array_map(RenamedPages::currentLink(...), explode(',', (string) $subMenu['inner_pages']));
 										$dataInnerPages = implode(';', array_map('base64_encode', $dataInnerPages));
 										$innerPages = "data-inner-pages='$dataInnerPages'";
 									} ?>
 										<li class="<?= $subMenuHasChildren ? 'treeview' : ''; ?>">
-											<?php $subHref = $subMenuHasChildren ? '#' : $subMenu['link']; ?>
+											<?php $subHref = $subMenuHasChildren ? '#' : RenamedPages::currentLink((string) $subMenu['link']); ?>
 											<a href="<?= $subHref; ?>" <?= $innerPages; ?>>
 												<i class="<?= $subMenu['icon'] ?>"></i>&nbsp;
 												<span>
@@ -379,13 +380,13 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 													foreach ($subMenu['children'] as $childMenu) {
 														$innerPages = '';
 														if (!empty($childMenu['inner_pages'])) {
-															$dataInnerPages = explode(',', (string) $childMenu['inner_pages']);
+															$dataInnerPages = array_map(RenamedPages::currentLink(...), explode(',', (string) $childMenu['inner_pages']));
 															$dataInnerPages = implode(';', array_map('base64_encode', $dataInnerPages));
 															$innerPages = "data-inner-pages='$dataInnerPages'";
 														}
 														?>
 														<li class="<?= $childMenu['additional_class_names'] ?>">
-															<a href="<?= $childMenu['link'] ?>" <?= $innerPages; ?>>
+															<a href="<?= RenamedPages::currentLink((string) $childMenu['link']) ?>" <?= $innerPages; ?>>
 																<i class="<?= $childMenu['icon'] ?>"></i>
 																<?= _translate($childMenu['display_text']); ?>
 															</a>

@@ -96,7 +96,7 @@ require_once APPLICATION_PATH . '/header.php';
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getCovid19SampleRejectionDetails.php",
+			"sAjaxSource": "get-covid19-sample-rejection-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				$.ajax({
 					"dataType": 'json',

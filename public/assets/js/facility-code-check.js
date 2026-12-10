@@ -1,7 +1,7 @@
 /**
  * Live facility-code validator for the Add / Edit Facility forms.
  *
- * As the user types, it asks the server (checkFacilityCode.php) to normalise the
+ * As the user types, it asks the server (check-facility-code.php) to normalise the
  * code the same way the save path does and to check uniqueness, then shows inline
  * feedback ("only letters/numbers allowed", "already in use", "will be saved as
  * ABC1"). It also exposes isOk() so the form's submit handler can block a save
@@ -16,7 +16,7 @@
     var cfg = {
         facilityId: '',
         storedCode: '',
-        endpoint: '/facilities/checkFacilityCode.php',
+        endpoint: '/facilities/check-facility-code.php',
         messages: {}
     };
 

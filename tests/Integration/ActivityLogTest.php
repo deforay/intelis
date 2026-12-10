@@ -238,7 +238,7 @@ final class ActivityLogTest extends TestCase
     public function testTheFeedFiltersByItemImportanceSaveAndChangedValue(): void
     {
         $this->boot();
-        self::withRequest('/facilities/editFacilityHelper.php');
+        self::withRequest('/facilities/edit-facility-helper.php');
         self::log()->record('update-facility', 'Updated facility Lab A', 'facility', [
             'entity' => ['type' => 'facility', 'id' => 12, 'label' => 'Lab A'],
             'changes' => ActivityLogService::changes(['facility_name' => 'Old Lab Name'], ['facility_name' => 'Lab A']),

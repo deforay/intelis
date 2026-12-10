@@ -107,7 +107,7 @@ final class TbLabPlatformsTest extends TestCase
     #[RunInSeparateProcess]
     public function testEditingALabSavesThePickedPlatformsOnItsTbRow(): void
     {
-        self::post('/facilities/editFacilityHelper.php', [
+        self::post('/facilities/edit-facility-helper.php', [
             'facilityId' => base64_encode('6'),
             'facilityName' => 'VL-only lab',
             'facilityCode' => 'LAB6',

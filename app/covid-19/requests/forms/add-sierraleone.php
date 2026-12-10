@@ -773,7 +773,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if (flag) {
             $.ajax({
                 type: 'POST',
-                url: '/facilities/addFacilityHelper.php',
+                url: '/facilities/add-facility-helper.php',
                 data: $('#addFacilityForm').serialize(),
                 success: function() {
                     alert('Facility details added successfully');

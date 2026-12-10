@@ -18,8 +18,8 @@ $currentDateTime = DateUtility::getCurrentDateTime();
 $db = ContainerRegistry::get(DatabaseService::class);
 
 // Mapping test types to facilities is part of facility administration;
-// its only legitimate caller (mapTestType.php) is shared under addFacility.
-_requirePrivilege('/facilities/addFacility.php');
+// its only legitimate caller (map-test-type.php) is shared under addFacility.
+_requirePrivilege('/facilities/add-facility.php');
 
 $mappingType = $_POST['mappingType'];
 $testType = $_POST['testType'];
@@ -62,4 +62,4 @@ try {
     error_log($exc->getMessage());
 }
 
-header("Location:/facilities/mapTestType.php?type=$mappingType&test=$testType");
+header("Location:/facilities/map-test-type.php?type=$mappingType&test=$testType");

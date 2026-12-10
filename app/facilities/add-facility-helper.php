@@ -25,7 +25,7 @@ $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 $db = ContainerRegistry::get(DatabaseService::class);
 
 // Only a user who can add facilities may reach this helper.
-_requirePrivilege('/facilities/addFacility.php');
+_requirePrivilege('/facilities/add-facility.php');
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
@@ -90,7 +90,7 @@ try {
 		);
 		if (!empty($location['error'])) {
 			$_SESSION['alertMsg'] = $location['error'];
-			header("Location:/facilities/addFacility.php");
+			header("Location:/facilities/add-facility.php");
 			exit;
 		}
 		$_POST['stateId'] = $location['stateId'];
@@ -136,7 +136,7 @@ try {
 		// The same name is allowed, but not twice in the same province and district.
 		if ($facilitiesService->isFacilityNameTakenInArea((string) $_POST['facilityName'], $_POST['stateId'] ?? null, $_POST['districtId'] ?? null)) {
 			$_SESSION['alertMsg'] = _translate("A facility with this name already exists in the selected Province/State and District/County.");
-			header("Location:/facilities/addFacility.php");
+			header("Location:/facilities/add-facility.php");
 			exit;
 		}
 
