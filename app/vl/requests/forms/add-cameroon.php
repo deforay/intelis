@@ -912,7 +912,7 @@ foreach ($testReasonsResultDetails as $row) {
           }
           if ($.trim(pName) != '') {
                //if (provinceName) {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          pName: pName,
                          testType: 'vl'
                     },
@@ -943,7 +943,7 @@ foreach ($testReasonsResultDetails as $row) {
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          dName: dName,
                          cliName: cName,
                          testType: 'vl'
@@ -974,7 +974,7 @@ foreach ($testReasonsResultDetails as $row) {
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          cName: cName,
                          testType: 'vl'
                     },
@@ -1309,7 +1309,7 @@ foreach ($testReasonsResultDetails as $row) {
           //str=obj.value;
           removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-          $.post("/includes/checkDuplicate.php", {
+          $.post("/includes/check-duplicate.php", {
                     tableName: tableName,
                     fieldName: fieldName,
                     value: removeDots.trim(),

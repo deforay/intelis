@@ -118,7 +118,7 @@ if (!empty($_GET['testType'])) {
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             testType: <?= _jsEscape((string) $testType); ?>,

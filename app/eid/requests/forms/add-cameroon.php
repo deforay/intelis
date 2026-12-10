@@ -930,7 +930,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     function checkPatientDetails(tableName, fieldName, obj, fnct) {
         //if ($.trim(obj.value).length == 10) {
         if ($.trim(obj.value) != '') {
-            $.post("/includes/checkDuplicate.php", {
+            $.post("/includes/check-duplicate.php", {
                 tableName: tableName,
                 fieldName: fieldName,
                 value: obj.value,
@@ -955,7 +955,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 pName: pName,
                 testType: 'eid'
             },
@@ -1003,7 +1003,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 dName: dName,
                 cliName: cName,
                 testType: 'eid'
@@ -1029,7 +1029,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 cName: cName,
                 testType: 'eid'
             },
@@ -1308,7 +1308,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             value: removeDots.trim(),

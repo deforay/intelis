@@ -877,7 +877,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			$.blockUI();
 			var pName = $(this).val();
 			if ($.trim(pName) != '') {
-				$.post("/includes/siteInformationDropdownOptions.php", {
+				$.post("/includes/site-information-dropdown-options.php", {
 						pName: pName,
 					},
 					function(data) {
@@ -990,7 +990,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

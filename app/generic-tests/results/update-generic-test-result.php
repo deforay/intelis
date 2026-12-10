@@ -759,7 +759,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		// 	provinceName = false;
 		// }
 		// if (cName != '' && facilityName) {
-		// 	$.post("/includes/siteInformationDropdownOptions.php", {
+		// 	$.post("/includes/site-information-dropdown-options.php", {
 		// 			cName: cName,
 		// 			testType: 'generic-tests'
 		// 		},
@@ -788,7 +788,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		// }
 		// if ($.trim(pName) != '') {
 		// 	//if (provinceName) {
-		// 	$.post("/includes/siteInformationDropdownOptions.php", {
+		// 	$.post("/includes/site-information-dropdown-options.php", {
 		// 			pName: pName,
 		// 			testType: 'generic-tests'
 		// 		},
@@ -821,7 +821,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		// var dName = $("#district").val();
 		// var cName = $("#facilityId").val();
 		// if (dName != '') {
-		// 	$.post("/includes/siteInformationDropdownOptions.php", {
+		// 	$.post("/includes/site-information-dropdown-options.php", {
 		// 			dName: dName,
 		// 			cliName: cName,
 		// 			fType: 2,
@@ -851,7 +851,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		// 	provinceName = false;
 		// }
 		// if (cName != '' && facilityName) {
-		// 	$.post("/includes/siteInformationDropdownOptions.php", {
+		// 	$.post("/includes/site-information-dropdown-options.php", {
 		// 			cName: cName,
 		// 			testType: 'generic-tests'
 		// 		},

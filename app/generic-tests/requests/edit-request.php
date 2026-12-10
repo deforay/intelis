@@ -790,7 +790,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			provinceName = false;
 		}
 		if (cName != '' && facilityName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				cName: cName,
 				testType: 'generic-tests'
 			},
@@ -819,7 +819,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		}
 		if ($.trim(pName) != '') {
 			//if (provinceName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				pName: pName,
 				testType: 'generic-tests'
 			},
@@ -853,7 +853,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		var dName = $("#district").val();
 		var cName = $("#facilityId").val();
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				dName: dName,
 				cliName: cName,
 				fType: 2,
@@ -883,7 +883,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 			provinceName = false;
 		}
 		if (cName != '' && facilityName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				cName: cName,
 				testType: 'generic-tests'
 			},

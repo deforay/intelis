@@ -843,7 +843,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/siteInformationDropdownOptions.php", {
+				$.post("/includes/site-information-dropdown-options.php", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -871,7 +871,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		var cName = $("#facilityId").val();
 		$('#reqClinicianPhoneNumber').val('');
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -908,7 +908,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		removeDots = removeDots.replace(/\,/g, "");
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

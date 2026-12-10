@@ -224,7 +224,7 @@ const COVERED_FILES = [
     'app/hepatitis/results/hepatitis-samples-for-manual-result-entry.php',
     'app/import-result/get-imported-results.php',
     'app/import-result/imported-results.php',
-    'app/includes/checkDuplicate.php',
+    'app/includes/check-duplicate.php',
     'app/includes/get-data-list-for-generic.php',
     'app/includes/get-data-list.php',
     'app/includes/get-sample-type.php',

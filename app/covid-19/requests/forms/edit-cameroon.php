@@ -639,7 +639,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'covid19'
                 },
@@ -691,7 +691,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         $.blockUI();
         var pName = val;
         if ($.trim(pName) != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     requestType: 'patient',
                     dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
@@ -716,7 +716,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     cliName: cName,
                     testType: 'covid19'
@@ -742,7 +742,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     cName: cName,
                     testType: 'covid19'
                 },
@@ -782,7 +782,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         var labId = $("#labId").val();
         var selectedTestingPoint = '<?php echo _jsStringEscape($covid19Info['testing_point']); ?>';
         if (labId) {
-            $.post("/includes/getTestingPoints.php", {
+            $.post("/includes/get-lab-testing-points.php", {
                     labId: labId,
                     selectedTestingPoint: selectedTestingPoint
                 },

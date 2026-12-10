@@ -1122,7 +1122,7 @@ $activeTests = TestsService::getActiveTests();
 	});
 
 	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: obj.value.trim(),
@@ -1496,7 +1496,7 @@ require_once APPLICATION_PATH . '/footer.php';
 	// Rest of your existing functions remain the same...
 
 	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: obj.value.trim(),

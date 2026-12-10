@@ -458,7 +458,7 @@ $multiTestResults = $general->treatAsLIS();
           }
           if (pName != '') {
                if (provinceName) {
-                    $.post("/includes/siteInformationDropdownOptions.php", {
+                    $.post("/includes/site-information-dropdown-options.php", {
                          pName: pName,
                          testType: 'generic-tests'
                     },
@@ -514,7 +514,7 @@ $multiTestResults = $general->treatAsLIS();
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     cliName: cName,
                     testType: 'generic-tests'
@@ -838,7 +838,7 @@ $multiTestResults = $general->treatAsLIS();
      function checkPatientDetails(tableName, fieldName, obj, fnct) {
           //if ($.trim(obj.value).length == 10) {
           if ($.trim(obj.value) != '') {
-               $.post("/includes/checkDuplicate.php", {
+               $.post("/includes/check-duplicate.php", {
                     tableName: tableName,
                     fieldName: fieldName,
                     value: obj.value,
@@ -910,7 +910,7 @@ $multiTestResults = $general->treatAsLIS();
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                     cName: cName,
                     testType: 'generic-tests'
                },

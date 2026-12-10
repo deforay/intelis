@@ -775,7 +775,7 @@ $storageInfo = $storageService->getLabStorage();
 		$.blockUI();
 		var pName = $("#province").val();
 		if ($.trim(pName) != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					pName: pName,
 					testType: 'vl'
 				},
@@ -797,7 +797,7 @@ $storageInfo = $storageService->getLabStorage();
 		var dName = $("#district").val();
 		var cName = $("#facilityId").val();
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'

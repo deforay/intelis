@@ -642,7 +642,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		removeDots = removeDots.replace(/\,/g, "");
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: removeDots.trim(),
@@ -661,7 +661,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		var labId = $("#labId").val();
 		var selectedTestingPoint = null;
 		if (labId) {
-			$.post("/includes/getTestingPoints.php", {
+			$.post("/includes/get-lab-testing-points.php", {
 				labId: labId,
 				selectedTestingPoint: selectedTestingPoint
 			},
@@ -686,7 +686,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			facilityName = false;
 		}
 		if ($.trim(pName) != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				pName: pName,
 				testType: 'tb'
 			},
@@ -714,7 +714,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		$.blockUI();
 		var pName = obj.value;
 		if ($.trim(pName) != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				pName: pName,
 				testType: 'tb'
 			},
@@ -766,7 +766,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		var dName = $("#district").val();
 		var cName = $("#facilityId").val();
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				dName: dName,
 				cliName: cName,
 				testType: 'tb'
@@ -792,7 +792,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			provinceName = false;
 		}
 		if (cName != '' && facilityName) {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 				cName: cName,
 				testType: 'tb'
 			},

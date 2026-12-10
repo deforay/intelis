@@ -1620,7 +1620,7 @@ if ($isLisInstance) {
     function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
         var removeDots = obj.value.replace(/\./g, "").replace(/\,/g, "").replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             value: removeDots.trim(),
@@ -1639,7 +1639,7 @@ if ($isLisInstance) {
         var pName = $("#province").val();
 
         if ($.trim(pName) != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 pName: pName,
                 testType: 'tb'
             }, function (data) {
@@ -1662,7 +1662,7 @@ if ($isLisInstance) {
         var cName = $("#facilityId").val();
 
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 dName: dName,
                 cliName: cName,
                 testType: 'tb'
@@ -1687,7 +1687,7 @@ if ($isLisInstance) {
         }
 
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                 cName: cName,
                 testType: 'tb'
             },

@@ -1204,7 +1204,7 @@ if ($showInterfaceConnections) {
 			$.blockUI();
 			var pName = $(this).val();
 			if ($.trim(pName) != '') {
-				$.post("/includes/siteInformationDropdownOptions.php", {
+				$.post("/includes/site-information-dropdown-options.php", {
 					pName: pName,
 					dName: '<?php echo _jsStringEscape((isset($facilityInfo['facility_district_id']) && $facilityInfo['facility_district_id'] != "") ? trim((string) $facilityInfo['facility_district_id']) : trim((string) $facilityInfo['facility_district'])); ?>'
 				},
@@ -1307,7 +1307,7 @@ if ($showInterfaceConnections) {
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 			tableName: tableName,
 			fieldName: fieldName,
 			value: removeDots.trim(),

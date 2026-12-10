@@ -1066,7 +1066,7 @@ $sFormat = '';
           }
           if (pName != '') {
                if (provinceName) {
-                    $.post("/includes/siteInformationDropdownOptions.php", {
+                    $.post("/includes/site-information-dropdown-options.php", {
                               pName: pName,
                               testType: 'vl'
                          },
@@ -1098,7 +1098,7 @@ $sFormat = '';
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/siteInformationDropdownOptions.php", {
+               $.post("/includes/site-information-dropdown-options.php", {
                          dName: dName,
                          cliName: cName,
                          testType: 'vl'

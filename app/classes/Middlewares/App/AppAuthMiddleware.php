@@ -188,7 +188,7 @@ class AppAuthMiddleware implements MiddlewareInterface
     {
         return in_array(
             basename($path),
-            ['edit-profile.php', 'edit-profile-helper.php', 'generate-password.php', 'checkDuplicate.php'],
+            ['edit-profile.php', 'edit-profile-helper.php', 'generate-password.php', 'check-duplicate.php'],
             true
         );
     }

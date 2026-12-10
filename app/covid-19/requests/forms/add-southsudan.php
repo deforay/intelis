@@ -757,7 +757,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
                 tableName: tableName,
                 fieldName: fieldName,
                 value: removeDots.trim(),
@@ -776,7 +776,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var labId = $("#labId").val();
         var selectedTestingPoint = null;
         if (labId) {
-            $.post("/includes/getTestingPoints.php", {
+            $.post("/includes/get-lab-testing-points.php", {
                     labId: labId,
                     selectedTestingPoint: selectedTestingPoint
                 },
@@ -802,7 +802,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'covid19'
                 },
@@ -832,7 +832,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         $.blockUI();
         var pName = obj.value;
         if ($.trim(pName) != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'covid19'
                 },
@@ -898,7 +898,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     cliName: cName,
                     testType: 'covid19'
@@ -924,7 +924,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     cName: cName,
                     testType: 'covid19'
                 },

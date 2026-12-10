@@ -134,7 +134,7 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 			return;
 		}
 
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

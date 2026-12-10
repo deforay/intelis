@@ -645,7 +645,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'eid'
                 },
@@ -674,7 +674,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     cliName: cName,
                     testType: 'eid'
@@ -700,7 +700,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     cName: cName,
                     testType: 'eid'
                 },
@@ -824,7 +824,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
         if (cleaned === '') {
             return;
         }
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
                 tableName: tableName,
                 fieldName: fieldName,
                 value: cleaned,

@@ -197,7 +197,7 @@ $subResult = json_decode((string) $resultInfo['labels_and_expected_results'], tr
         //str=obj.value;
         removeDots = removeDots.replace(/\s{2,}/g, ' ');
 
-        $.post("/includes/checkDuplicate.php", {
+        $.post("/includes/check-duplicate.php", {
             tableName: tableName,
             fieldName: fieldName,
             value: removeDots.trim(),

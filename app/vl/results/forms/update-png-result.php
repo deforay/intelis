@@ -792,7 +792,7 @@ $disable = "disabled = 'disabled'";
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/siteInformationDropdownOptions.php", {
+				$.post("/includes/site-information-dropdown-options.php", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -820,7 +820,7 @@ $disable = "disabled = 'disabled'";
 		var cName = $("#clinicName").val();
 		$('#telephone').val('');
 		if (dName != '') {
-			$.post("/includes/siteInformationDropdownOptions.php", {
+			$.post("/includes/site-information-dropdown-options.php", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -846,7 +846,7 @@ $disable = "disabled = 'disabled'";
 		//  provinceName = false;
 		//}
 		//if(cName!='' && facilityName){
-		//  $.post("/includes/siteInformationDropdownOptions.php", { cName : cName,testType: 'vl'},
+		//  $.post("/includes/site-information-dropdown-options.php", { cName : cName,testType: 'vl'},
 		//  function(data){
 		//    if(data != ""){
 		//      details = data.split("###");
@@ -879,7 +879,7 @@ $disable = "disabled = 'disabled'";
 		removeDots = removeDots.replace(/\,/g, "");
 		//str=obj.value;
 		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-		$.post("/includes/checkDuplicate.php", {
+		$.post("/includes/check-duplicate.php", {
 				tableName: tableName,
 				fieldName: fieldName,
 				value: removeDots.trim(),

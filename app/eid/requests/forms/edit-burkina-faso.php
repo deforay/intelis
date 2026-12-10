@@ -536,7 +536,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     pName: pName,
                     testType: 'eid'
                 },
@@ -579,7 +579,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     dName: dName,
                     cliName: cName,
                     testType: 'eid'
@@ -605,7 +605,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/siteInformationDropdownOptions.php", {
+            $.post("/includes/site-information-dropdown-options.php", {
                     cName: cName,
                     testType: 'eid'
                 },
