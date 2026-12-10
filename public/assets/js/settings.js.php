@@ -39,6 +39,32 @@ $intelisSettings = [
             // %s is the first or last day the field's calendar allows.
             'tooEarly' => _translate('The date cannot be earlier than %s.'),
             'tooLate' => _translate('The date cannot be later than %s.'),
+            // Date range filters: their buttons, presets and typed-range message
+            // (initDateRangeFilter in dates.js).
+            'apply' => _translate('Apply'),
+            'clear' => _translate('Clear'),
+            'customRange' => _translate('Custom Range'),
+            'rangeInvalid' => _translate(
+                'Type the dates in numbers, day first. For example, 01112026 to 30112026 is 1 to 30 November 2026.'
+            ),
+            'rangePresets' => [
+                'today' => _translate('Today'),
+                'yesterday' => _translate('Yesterday'),
+                'last7Days' => _translate('Last 7 Days'),
+                'thisMonth' => _translate('This Month'),
+                'lastMonth' => _translate('Last Month'),
+                'last30Days' => _translate('Last 30 Days'),
+                'last60Days' => _translate('Last 60 Days'),
+                'last90Days' => _translate('Last 90 Days'),
+                'last120Days' => _translate('Last 120 Days'),
+                'last180Days' => _translate('Last 180 Days'),
+                'last12Months' => _translate('Last 12 Months'),
+                'last18Months' => _translate('Last 18 Months'),
+                'last24Months' => _translate('Last 24 Months'),
+                'last30Months' => _translate('Last 30 Months'),
+                'previousYear' => _translate('Previous Year'),
+                'currentYearToDate' => _translate('Current Year To Date'),
+            ],
             'hidePresets' => _translate('Hide presets'),
             'showPresets' => _translate('Show presets'),
             'receivedBeforeCollection' => _translate(

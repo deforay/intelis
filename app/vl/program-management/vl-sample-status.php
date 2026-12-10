@@ -116,13 +116,13 @@ $batResult = $db->rawQuery($batQuery);
 									<?php echo _translate("Select Sample Received Date At Lab"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" style="background:#fff;" />
 							</td>
 							<td><strong>
 									<?php echo _translate("Sample Tested Date"); ?> :
 								</strong></td>
 							<td>
-								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" style="background:#fff;" />
 							</td>
 						</tr>
 						<tr>
@@ -219,29 +219,9 @@ $batResult = $db->rawQuery($batQuery);
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
 
-		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _translate("Clear", true); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
+		initDateRangeFilter('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate', {
 			startDate: moment().subtract(179, 'days'),
-			endDate: moment(),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
+			endDate: moment()
 		}, function(start, end) {
 			startDate = start.format('YYYY-MM-DD');
 			endDate = end.format('YYYY-MM-DD');

@@ -144,7 +144,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															name="sampleCollectionDate"
 															class="form-control daterangefield"
 															placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 													<td><strong>
 															<?php echo _translate("Province/State"); ?>&nbsp;:
@@ -241,7 +241,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														<input type="text" id="sampleTestDate" name="sampleTestDate"
 															class="form-control"
 															placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 													<td><strong>
 															<?php echo _translate("Sample Received at Lab"); ?>&nbsp;:
@@ -250,7 +250,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														<input type="text" id="sampleReceivedDate"
 															name="sampleReceivedDate" class="form-control"
 															placeholder="<?php echo _htmlTranslate('Select Sample Received Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 
 												</tr>
@@ -510,7 +510,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 															name="sampleCollectionDate"
 															class="form-control daterangefield"
 															placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 
 													<td><strong>
@@ -608,7 +608,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														<input type="text" id="printSampleTestDate"
 															name="printSampleTestDate" class="form-control"
 															placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 													<td><strong>
 															<?php echo _translate("Sample Received at Lab"); ?>&nbsp;:
@@ -617,7 +617,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 														<input type="text" id="printSampleReceivedDate"
 															name="printSampleReceivedDate" class="form-control"
 															placeholder="<?php echo _htmlTranslate('Select Sample Received Date'); ?>"
-															readonly style="background:#fff;" />
+															style="background:#fff;" />
 													</td>
 
 												</tr>
@@ -961,36 +961,13 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>",
 			width: '100%',
 		});
-		$('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _translate("Clear", true); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
-			showDropdowns: true,
-			alwaysShowCalendars: false,
+		initDateRangeFilter('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate', {
 			startDate: moment().subtract(28, 'days'),
-			endDate: moment(),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
-		},
-			function (start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+			endDate: moment()
+		}, function (start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$('#sampleCollectionDate,#sampleTestDate,#sampleReceivedDate,#printSampleCollectionDate,#printSampleTestDate,#printSampleReceivedDate').val("");
 
 

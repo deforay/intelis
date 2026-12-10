@@ -278,6 +278,295 @@ $(document).ready(function () {
     });
 })();
 
+// Date range filters -------------------------------------------------------
+//
+// Every range filter ("01-Nov-2026 to 30-Nov-2026") is set up by
+// initDateRangeFilter(). The page passes only what is its own: the start and
+// end date, autoUpdateInput, presets it adds or drops, and its callback.
+
+// The presets a page can choose from, by name. The labels come translated
+// from settings.js.php.
+var DATE_RANGE_PRESETS = {
+    today: function () { return [moment(), moment()]; },
+    yesterday: function () { return [moment().subtract(1, 'days'), moment().subtract(1, 'days')]; },
+    last7Days: function () { return [moment().subtract(6, 'days'), moment()]; },
+    thisMonth: function () { return [moment().startOf('month'), moment().endOf('month')]; },
+    lastMonth: function () { return [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]; },
+    last30Days: function () { return [moment().subtract(29, 'days'), moment()]; },
+    last60Days: function () { return [moment().subtract(59, 'days'), moment()]; },
+    last90Days: function () { return [moment().subtract(89, 'days'), moment()]; },
+    last120Days: function () { return [moment().subtract(119, 'days'), moment()]; },
+    last180Days: function () { return [moment().subtract(179, 'days'), moment()]; },
+    last12Months: function () { return [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')]; },
+    last18Months: function () { return [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')]; },
+    last24Months: function () { return [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')]; },
+    last30Months: function () { return [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')]; },
+    previousYear: function () { return [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')]; },
+    currentYearToDate: function () { return [moment().startOf('year'), moment()]; }
+};
+
+var DEFAULT_DATE_RANGE_PRESETS = [
+    'today', 'yesterday', 'last7Days', 'thisMonth', 'lastMonth', 'last30Days', 'last90Days',
+    'last120Days', 'last180Days', 'last12Months', 'previousYear', 'currentYearToDate'
+];
+
+/**
+ * The presets for a range picker's ranges option, with translated labels.
+ *
+ * @param {string[]} [names] preset names from DATE_RANGE_PRESETS, in the order
+ *                           to show; the standard twelve when left out
+ * @returns {Object} label => [start, end]
+ */
+function dateRangePresets(names) {
+    var labels = dateSettings.messages.rangePresets || {};
+    var ranges = {};
+    (names || DEFAULT_DATE_RANGE_PRESETS).forEach(function (name) {
+        if (DATE_RANGE_PRESETS[name]) {
+            ranges[labels[name] || name] = DATE_RANGE_PRESETS[name]();
+        }
+    });
+    return ranges;
+}
+
+// The server splits a range on "to" (DateUtility::convertDateRange).
+var DATE_RANGE_SEPARATOR = ' to ';
+
+function formatDateRange(start, end) {
+    return start.format(dayjsDateFormat) + DATE_RANGE_SEPARATOR + end.format(dayjsDateFormat);
+}
+
+/**
+ * Read a range the user typed. Each side is read as a single date field reads
+ * it (IntelisDateEntry.parse), so "01112026 to 30112026", "1/11/26 to 30/11/26"
+ * and "01-Nov-2026 to 30-Nov-2026" all work. One date is both start and end.
+ * A range typed backwards is turned around.
+ *
+ * @returns {{empty: true}|{invalid: true}|{start: moment, end: moment}}
+ */
+function readTypedRange(text, now) {
+    var s = String(text || '').trim();
+    if (s === '') {
+        return { empty: true };
+    }
+    // "to" between spaces, or run on between digits (01112026to30112026). Not
+    // any "to": a month typed in full, such as October, has one.
+    var parts = s.split(/\s+to\s+|(?<=\d)to(?=\d)/i);
+    if (parts.length > 2 || typeof IntelisDateEntry === 'undefined') {
+        return { invalid: true };
+    }
+    var days = [];
+    for (var i = 0; i < parts.length; i++) {
+        var p = IntelisDateEntry.parse(parts[i], now);
+        if (!p.ok) {
+            return { invalid: true };
+        }
+        days.push(moment([p.year, p.month - 1, p.day]));
+    }
+    var start = days[0];
+    var end = days.length === 2 ? days[1] : days[0].clone();
+    if (end.isBefore(start)) {
+        return { start: end, end: start };
+    }
+    return { start: start, end: end };
+}
+
+// What initDateRangeFilter keeps on a range field. It is kept on the element,
+// not in jQuery data: a page that sets up the same field's picker again
+// removes the field's jQuery data with the old picker.
+function rangeState(el) {
+    if (!el.intelisRange) {
+        el.intelisRange = { typed: false, title: '', listening: false };
+    }
+    return el.intelisRange;
+}
+
+function markRangeInvalid(el) {
+    if (!el.classList.contains('date-entry-invalid')) {
+        rangeState(el).title = el.title || '';
+    }
+    el.classList.add('date-entry-invalid');
+    el.title = dateSettings.messages.rangeInvalid || '';
+}
+
+function clearRangeInvalid(el) {
+    if (el.classList.contains('date-entry-invalid')) {
+        el.classList.remove('date-entry-invalid');
+        el.title = rangeState(el).title;
+    }
+}
+
+function isUnreadRange(elem) {
+    return Boolean(elem.intelisRange) && elem.classList.contains('date-entry-invalid');
+}
+
+// A range the user typed that is not a date stays in the field, so they can
+// see and fix it, but must not filter the list. Pages read the field with
+// .val() when they ask the server for rows, so .val() gives '' for it.
+function hideUnreadRangesFromVal() {
+    if (!$.valHooks || ($.valHooks.text && $.valHooks.text.intelisRange)) {
+        return;
+    }
+    var previous = $.valHooks.text;
+    var hook = {
+        intelisRange: true,
+        get: function (elem) {
+            if (isUnreadRange(elem)) {
+                return '';
+            }
+            return previous && previous.get ? previous.get.apply(this, arguments) : undefined;
+        }
+    };
+    // jQuery calls set whenever the hook has one, so add it only if there was one.
+    if (previous && previous.set) {
+        hook.set = previous.set;
+    }
+    $.valHooks.text = hook;
+}
+
+// Read what the user typed into a range filter: write it again in the display
+// format and move the field's picker to it, or flag it. Returns true when the
+// picker moved.
+function readTypedIntoPicker(el) {
+    var state = rangeState(el);
+    var picker = $(el).data('daterangepicker');
+    if (!state.typed || !picker) {
+        return false;
+    }
+    state.typed = false;
+    var range = readTypedRange(el.value);
+    if (range.empty) {
+        clearRangeInvalid(el);
+        return false;
+    }
+    if (range.invalid) {
+        markRangeInvalid(el);
+        return false;
+    }
+    clearRangeInvalid(el);
+    // Show the months of the new range: the picker keeps the months it shows
+    // when both dates fall in one of them, even months the field never held.
+    picker.leftCalendar.month = null;
+    picker.rightCalendar.month = null;
+    picker.setStartDate(range.start);
+    picker.setEndDate(range.end);
+    picker.updateView();
+    // The picker keeps to its first and last day (maxDate is today), so show
+    // the range it holds.
+    el.value = formatDateRange(picker.startDate, picker.endDate);
+    return true;
+}
+
+// With the picker closed, nothing else tells the page the range changed.
+function readTypedWhileClosed(el) {
+    var picker = $(el).data('daterangepicker');
+    if (picker && !picker.isShowing && readTypedIntoPicker(el)) {
+        picker.callback(picker.startDate.clone(), picker.endDate.clone(), null);
+    }
+}
+
+// Read what the user types into a range filter when they leave it. Safe to
+// call again after a page sets up the field's picker again.
+function watchTypedRange(el) {
+    var picker = $(el).data('daterangepicker');
+    if (!picker || picker.intelisTyped) {
+        return;
+    }
+    picker.intelisTyped = true;
+    // The picker reads the field on every key, so half-typed text such as
+    // "01102026 to 3" set dates the user never meant, and the page's callback
+    // got them when the picker closed. The text is read once, on leaving.
+    $(el).off('keyup.daterangepicker').attr('autocomplete', 'off');
+    var state = rangeState(el);
+
+    // Tab, Enter and a click outside close the picker. Read the typed text
+    // first: closing writes the picker's own range into the field, and calls
+    // the page's callback when that range changed.
+    var hide = picker.hide;
+    picker.hide = function () {
+        readTypedIntoPicker(el);
+        return hide.apply(this, arguments);
+    };
+    // Keep a range that is not a date in the field instead of writing the
+    // picker's range over it.
+    var updateElement = picker.updateElement;
+    picker.updateElement = function () {
+        if (el.classList.contains('date-entry-invalid')) {
+            return;
+        }
+        return updateElement.apply(this, arguments);
+    };
+    // Picking in the picker (a preset, a day, Clear) replaces what was typed.
+    // Apply keeps it.
+    picker.container.on('mousedown', function (e) {
+        if (!$(e.target).closest('.applyBtn').length) {
+            state.typed = false;
+            clearRangeInvalid(el);
+        }
+    });
+
+    if (state.listening) {
+        return;
+    }
+    state.listening = true;
+    el.addEventListener('input', function () {
+        state.typed = true;
+        clearRangeInvalid(el);
+    });
+    el.addEventListener('change', function () {
+        readTypedWhileClosed(el);
+    }, true);
+    el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            readTypedWhileClosed(el);
+        }
+    }, true);
+}
+
+/**
+ * Set up range filters with the options all pages share: the instance's date
+ * format, " to " between the dates, translated buttons and presets, month and
+ * year dropdowns, no day after today, and typed ranges.
+ *
+ * @param {string|jQuery} selector
+ * @param {Object} [options] what this page does differently, as daterangepicker
+ *     options. Also: presets, a list of preset names (see DATE_RANGE_PRESETS)
+ *     in place of the standard twelve; ranges: false for no presets;
+ *     maxDate: false for days after today.
+ * @param {Function} [callback] called with the start and end when the range changes
+ * @returns {jQuery} the fields
+ */
+function initDateRangeFilter(selector, options, callback) {
+    var messages = dateSettings.messages;
+    var pageOptions = $.extend({}, options);
+    var presets = pageOptions.presets;
+    delete pageOptions.presets;
+
+    var settings = $.extend({
+        showDropdowns: true,
+        maxDate: moment(),
+        ranges: dateRangePresets(presets)
+    }, pageOptions);
+    if (settings.ranges === false) {
+        delete settings.ranges;
+    }
+    settings.locale = $.extend({
+        applyLabel: messages.apply,
+        cancelLabel: messages.clear,
+        customRangeLabel: messages.customRange
+    }, pageOptions.locale, {
+        format: dayjsDateFormat,
+        separator: DATE_RANGE_SEPARATOR
+    });
+
+    hideUnreadRangesFromVal();
+    var $fields = $(selector);
+    $fields.daterangepicker(settings, callback);
+    $fields.each(function () {
+        watchTypedRange(this);
+    });
+    return $fields;
+}
+
 // Typed entry (date-entry.js) for fields set up here, so rows a page adds
 // later and then passes through initDatePicker/initDateTimePicker get it
 // too. The .mask() calls on page load reach the same code; attaching twice

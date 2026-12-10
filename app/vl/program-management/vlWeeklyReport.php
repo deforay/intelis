@@ -76,7 +76,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("Sample Test Date Range"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:20% !important;">
-                            <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
+                            <input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" style="background:#eee;font-size:0.9em" />
                           </td>
                           <th scope="row" style="width:8%"><strong>
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:
@@ -204,7 +204,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
                               <?php echo _translate("Sample Test Date Range"); ?>&nbsp;:
                             </strong></th>
                           <td style="width:20% !important;">
-                            <input type="text" id="femaleSampleTestDate" name="femaleSampleTestDate" class="form-control daterange" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" readonly style="background:#eee;font-size:0.9em" />
+                            <input type="text" id="femaleSampleTestDate" name="femaleSampleTestDate" class="form-control daterange" placeholder="<?php echo _htmlTranslate('Sample Test Date Range'); ?>" style="background:#eee;font-size:0.9em" />
                           </td>
                           <th scope="row" style="width:8%"><strong>
                               <?php echo _translate("VL Lab(s)"); ?>&nbsp;:
@@ -323,33 +323,14 @@ $facilityResult = $db->rawQuery($facilityQuery);
       width: '250px',
       placeholder: "<?php echo _jsTranslate("All Labs"); ?>"
     });
-    $('#sampleTestDate,#sampleCollectionDate,#femaleSampleTestDate,#femaleSampleCollectionDate').daterangepicker({
-        locale: {
-          cancelLabel: "<?= _translate("Clear", true); ?>",
-          format: 'DD-MMM-YYYY',
-          separator: ' to ',
-        },
+    initDateRangeFilter('#sampleTestDate,#sampleCollectionDate,#femaleSampleTestDate,#femaleSampleCollectionDate', {
         startDate: moment().subtract(6, 'days'),
         endDate: moment(),
-        maxDate: moment(),
-        ranges: {
-          'Today': [moment(), moment()],
-          'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-          'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-          'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-          'This Month': [moment().startOf('month'), moment().endOf('month')],
-          'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-          'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-          'Last 18 Months': [moment().subtract('month', 18).startOf('month'), moment().endOf('month')],
-          'Last 24 Months': [moment().subtract('month', 24).startOf('month'), moment().endOf('month')],
-          'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-          'Current Year To Date': [moment().startOf('year'), moment()]
-        }
-      },
-      function(start, end) {
+        presets: ['today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth', 'last12Months', 'last18Months', 'last24Months', 'previousYear', 'currentYearToDate']
+    }, function(start, end) {
         startDate = start.format('YYYY-MM-DD');
         endDate = end.format('YYYY-MM-DD');
-      });
+    });
     loadDataTable();
     loadFemaleDataTable();
   });

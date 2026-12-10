@@ -242,7 +242,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>"
 									style="background:#fff;"
 									value="<?= _escapeRequestValue(empty($_GET['daterange']) ? '' : $_GET['daterange']); ?>" />
 							</td>
@@ -253,7 +253,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab"
 									class="form-control daterangefield"
 									placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>"
-									readonly style="background:#fff;" />
+									style="background:#fff;" />
 							</td>
 
 							<td><strong>
@@ -282,7 +282,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="sampleTestedDate" name="sampleTestedDate"
 									class="form-control daterangefield"
-									placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>"
 									style="background:#fff;" />
 							</td>
 							<td><strong>
@@ -303,7 +303,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 								</strong></td>
 							<td>
 								<input type="text" id="printDate" name="printDate" class="form-control daterangefield"
-									placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>"
 									style="width:220px;background:#fff;" />
 							</td>
 						</tr>
@@ -315,7 +315,7 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 							<td>
 								<input type="text" id="requestCreatedDatetime" name="requestCreatedDatetime"
 									class="form-control daterangefield"
-									placeholder="<?php echo _htmlTranslate('Select Request Created Datetime'); ?>" readonly
+									placeholder="<?php echo _htmlTranslate('Select Request Created Datetime'); ?>"
 									style="width:220px;background:#fff;" />
 							</td>
 							<td><strong>
@@ -945,36 +945,13 @@ $sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 			placeholder: "<?php echo _jsTranslate("Select Status"); ?>",
 			allowClear: true
 		});
-		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _translate("Clear", true); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
-			showDropdowns: true,
-			alwaysShowCalendars: false,
+		initDateRangeFilter('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime', {
 			startDate: moment().subtract(28, 'days'),
-			endDate: moment(),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
-		},
-			function (start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+			endDate: moment()
+		}, function (start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		<?php if ((!empty($_GET['daterange']) && isset($_GET['type']) && $_GET['type'] == 'rejection')) { ?>
 			$('#sampleReceivedDateAtLab, #sampleTestedDate, #printDate, #requestCreatedDatetime').val("");
 			$('#sampleCollectionDate').val(<?= _jsEscape($_GET['daterange'] ?? '') ?>);

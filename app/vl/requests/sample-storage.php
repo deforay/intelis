@@ -516,38 +516,15 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 
 
 
-		$('.daterangefield').daterangepicker({
-			locale: {
-				cancelLabel: "<?= _translate("Clear", true); ?>",
-				format: 'DD-MMM-YYYY',
-				separator: ' to ',
-			},
-			showDropdowns: true,
-			alwaysShowCalendars: false,
+		initDateRangeFilter('.daterangefield', {
 			startDate: moment().subtract(28, 'days'),
-			endDate: moment(),
-			maxDate: moment(),
-			ranges: {
-				'Today': [moment(), moment()],
-				'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-				'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-				'This Month': [moment().startOf('month'), moment().endOf('month')],
-				'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-				'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-				'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-				'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-				'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-				'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-				'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-				'Current Year To Date': [moment().startOf('year'), moment()]
-			}
-		},
-
-			function (start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+			endDate: moment()
+		}, function (start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$("#sampleReceivedDate").val("");
+		$('#searchSample').on('submit', clearInvalidDateRanges);
 		$('.daterangefield').on('cancel.daterangepicker', function (ev, picker) {
 			$(this).val('');
 		});
@@ -565,7 +542,14 @@ $testingLabs = $facilitiesService->getTestingLabs('vl');
 		}
 	}
 
+	/* A form submit sends the field's own text, not its val(). A range that is
+	   not a date must not filter the list, so it is emptied before the search. */
+	function clearInvalidDateRanges() {
+		$('#searchSample .daterangefield.date-entry-invalid').val('').removeClass('date-entry-invalid');
+	}
+
 	function searchVlSampleData() {
+		clearInvalidDateRanges();
 		flag = deforayValidator.init({
 			formId: 'searchSample'
 		});
