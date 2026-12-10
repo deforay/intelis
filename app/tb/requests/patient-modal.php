@@ -123,19 +123,19 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm]);
 												value='<?= _escapeRequestValue($patientDetails); ?>'
 												onclick="getPatientDetails(this.value);"></td>
 										<td>
-											<?= $patient['patient_id']; ?>
+											<?= _escapeRequestValue($patient['patient_id']); ?>
 										</td>
 										<td>
-											<?= ($patient['patient_name']) . " " . $patient['patient_surname']; ?>
+											<?= _escapeRequestValue($patient['patient_name'] . ' ' . $patient['patient_surname']); ?>
 										</td>
 										<td>
-											<?= $patient['patient_age']; ?>
+											<?= _escapeRequestValue($patient['patient_age']); ?>
 										</td>
 										<td>
-											<?= str_replace("_", " ", (string) $patient['patient_gender']); ?>
+											<?= _escapeRequestValue(str_replace('_', ' ', (string) $patient['patient_gender'])); ?>
 										</td>
 										<td>
-											<?= $patient['facility_name']; ?>
+											<?= _escapeRequestValue($patient['facility_name']); ?>
 										</td>
 										<td>
 											<?= DateUtility::humanReadableDateFormat($patient['request_created_datetime'], true); ?>

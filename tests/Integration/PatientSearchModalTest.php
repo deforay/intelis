@@ -39,6 +39,8 @@ final class PatientSearchModalTest extends TestCase
         'generic-tests' => [
             '/generic-tests/requests/patient-modal.php', 'form_generic', 'sample_id', 'patient_first_name', 'artNo',
         ],
+        'covid-19' => ['/covid-19/requests/patient-modal.php', 'form_covid19', 'covid19_id', 'patient_name', 'artNo'],
+        'tb' => ['/tb/requests/patient-modal.php', 'form_tb', 'tb_id', 'patient_name', 'artNo'],
     ];
 
     private static function booted(): bool
@@ -68,7 +70,8 @@ final class PatientSearchModalTest extends TestCase
         }
         [$page, $table, $idColumn, $nameColumn, $parameter] = self::MODULES[$module];
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
-            'roles', 'user_details', 'system_config', 'global_config', 'facility_details', 'r_sample_status', $table,
+            'roles', 'user_details', 'system_config', 'global_config', 'facility_details', 'geographical_divisions',
+            'r_sample_status', $table,
         ]);
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
