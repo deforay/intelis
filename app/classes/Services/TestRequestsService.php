@@ -1075,7 +1075,7 @@ final class TestRequestsService
 
         // Referral module with no lab-owned manifest row: admit ONLY when the
         // manifest actually has samples this lab may act on, using the SAME rule
-        // as the grid (app/specimen-referral-manifest/_get-manifest-in-grid-helper.php)
+        // as the grid (app/manifests/_get-manifest-in-grid-helper.php)
         // so verify and the grid never disagree:
         //   - no facility map  -> any sample for the code (matches "unmapped sees all")
         //   - with facility map -> referred_to_lab_id = labId OR facility_id IN (map)

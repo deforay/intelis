@@ -862,7 +862,7 @@ $(function () {
         minLength: 0,
         source: function (request, response) {
             $.ajax({
-                url: "/specimen-referral-manifest/getManifestCodeHelper.php",
+                url: "/manifests/get-manifest-code.php",
                 type: 'post',
                 dataType: "json",
                 data: {

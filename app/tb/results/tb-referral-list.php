@@ -12,4 +12,4 @@ $referralListPage = [
     'pdfUrl'     => '/tb/results/pdf/generate-tb-manifest.php',
 ];
 
-require APPLICATION_PATH . '/specimen-referral-manifest/_referral-list-body.php';
+require APPLICATION_PATH . '/manifests/_referral-list-body.php';

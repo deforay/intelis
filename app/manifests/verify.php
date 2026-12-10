@@ -1,6 +1,6 @@
 <?php
 
-// app/specimen-referral-manifest/verify-manifest.php
+// app/manifests/verify.php
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;

@@ -1,6 +1,6 @@
 <?php
 
-// app/specimen-referral-manifest/_update-referral-lab.php
+// app/manifests/_update-referral-lab.php
 //
 // Moves referred samples to a different receiving lab. Shared by the TB and
 // Custom Tests referral lists; the including page sets $referralTestType.

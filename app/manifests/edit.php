@@ -59,7 +59,7 @@ $notOurs = $general->labScopeWhere('') !== ''
 	&& (int) ($pResult['lab_id'] ?? 0) > 0
 	&& (int) $pResult['lab_id'] !== (int) ($_SESSION['labId'] ?? 0);
 if ($notOurs || empty($pResult) || ($pResult['manifest_status'] ?? null) === TestRequestsService::MANIFEST_RECEIVED) {
-	header("Location:/specimen-referral-manifest/view-manifests.php?t=" . $module);
+	header("Location:/manifests/view.php?t=" . $module);
 	exit;
 }
 
@@ -127,7 +127,7 @@ if ($module == 'generic-tests') {
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em>
 					<?= _translate("Home"); ?>
 				</a></li>
-			<li><a href="/specimen-referral-manifest/view-manifests.php">
+			<li><a href="/manifests/view.php">
 					<?= _translate("Manage Specimen Referral Manifest"); ?>
 				</a></li>
 			<li class="active">
@@ -145,7 +145,7 @@ if ($module == 'generic-tests') {
 
 			<!-- form start -->
 			<form class="form-horizontal" method="post" name="editManifestForm" id="editManifestForm" autocomplete="off"
-				action="/specimen-referral-manifest/edit-manifest-helper.php">
+				action="/manifests/edit-helper.php">
 				<div class="box-body">
 					<?php
 					if ($module == 'generic-tests') { ?>
@@ -337,7 +337,7 @@ if ($module == 'generic-tests') {
 				readonly value="<?= _sanitizeOutput((string) $module); ?>" />
 			<a id="packageSubmit" class="btn btn-primary" href="javascript:void(0);"
 				onclick="validateNow();return false;"><?= _translate("Submit"); ?></a>
-			<a href="/specimen-referral-manifest/view-manifests.php" class="btn btn-default"> <?= _translate("Cancel"); ?></a>
+			<a href="/manifests/view.php" class="btn btn-default"> <?= _translate("Cancel"); ?></a>
 		</div>
 		<!-- /.box-footer -->
 		</form>
@@ -534,7 +534,7 @@ if ($module == 'generic-tests') {
 			$('#sampleDetails').data('lab', null);
 			$.blockUI();
 
-			$.post("/specimen-referral-manifest/get-samples-for-manifest.php", {
+			$.post("/manifests/get-samples-for-manifest.php", {
 				module: $("#module").val(),
 				testType: $("#testType").val(),
 				testingLab: $('#testingLab').val(),

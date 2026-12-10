@@ -24,7 +24,7 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $manifestMoveService = ContainerRegistry::get(ManifestMoveService::class);
 
 $testType = trim((string) ($_POST['testType'] ?? '')) ?: 'generic-tests';
-$back = 'view-manifests.php?t=' . urlencode($testType);
+$back = 'view.php?t=' . urlencode($testType);
 
 // Which lab a sample belongs to is decided on the STS. A lab moving its own
 // samples would be handing them to another lab, which a lab cannot do.
@@ -38,7 +38,7 @@ try {
     TestsService::getTestTableName($testType);
 } catch (Throwable) {
     $_SESSION['alertMsg'] = _translate('Unknown test type');
-    header('Location: view-manifests.php');
+    header('Location: view.php');
     exit;
 }
 
@@ -46,13 +46,13 @@ $toLabId = (int) ($_POST['assignLab'] ?? 0);
 $testingLabs = $facilitiesService->getTestingLabs($testType);
 if ($toLabId <= 0 || !array_key_exists($toLabId, $testingLabs)) {
     $_SESSION['alertMsg'] = _translate('Please choose the testing lab to move the manifests to');
-    header('Location: move-manifest.php?t=' . urlencode($testType));
+    header('Location: move.php?t=' . urlencode($testType));
     exit;
 }
 $reason = trim((string) ($_POST['reasonForChange'] ?? ''));
 if ($reason === '') {
     $_SESSION['alertMsg'] = _translate('Please enter the reason for moving the manifests');
-    header('Location: move-manifest.php?t=' . urlencode($testType));
+    header('Location: move.php?t=' . urlencode($testType));
     exit;
 }
 
@@ -74,7 +74,7 @@ try {
         'trace' => $e->getTraceAsString(),
     ]);
     $_SESSION['alertMsg'] = _translate('The manifests could not be moved. Nothing was changed.');
-    header('Location: move-manifest.php?t=' . urlencode($testType));
+    header('Location: move.php?t=' . urlencode($testType));
     exit;
 }
 

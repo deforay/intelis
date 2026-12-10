@@ -52,13 +52,13 @@ final class ManifestPrintScopeTest extends TestCase
 
     /** The collection manifest prints: page => [module, the table it reads]. */
     private const COLLECTION_PRINTS = [
-        '/specimen-referral-manifest/generateVLManifest.php' => ['vl', 'form_vl'],
-        '/specimen-referral-manifest/generateEIDManifest.php' => ['eid', 'form_eid'],
-        '/specimen-referral-manifest/generateCovid19Manifest.php' => ['covid19', 'form_covid19'],
-        '/specimen-referral-manifest/generateHepatitisManifest.php' => ['hepatitis', 'form_hepatitis'],
-        '/specimen-referral-manifest/generateTBManifest.php' => ['tb', 'form_tb'],
-        '/specimen-referral-manifest/generateCD4Manifest.php' => ['cd4', 'form_cd4'],
-        '/specimen-referral-manifest/generateGenericManifest.php' => ['generic-tests', 'form_generic'],
+        '/manifests/generate-vl.php' => ['vl', 'form_vl'],
+        '/manifests/generate-eid.php' => ['eid', 'form_eid'],
+        '/manifests/generate-covid19.php' => ['covid19', 'form_covid19'],
+        '/manifests/generate-hepatitis.php' => ['hepatitis', 'form_hepatitis'],
+        '/manifests/generate-tb.php' => ['tb', 'form_tb'],
+        '/manifests/generate-cd4.php' => ['cd4', 'form_cd4'],
+        '/manifests/generate-generic.php' => ['generic-tests', 'form_generic'],
     ];
 
     /** The referral manifest prints, which read samples by referral manifest code. */
@@ -220,7 +220,7 @@ final class ManifestPrintScopeTest extends TestCase
         $manifest = $this->manifest('M-OWN', self::OWN_LAB, 'vl');
         $this->vlSample('A1', self::OWN_LAB, $manifest, 'M-OWN');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode((string) $manifest));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode((string) $manifest));
 
         self::assertNotSame('', $output);
         self::assertNotNull($this->manifestRow($manifest)['manifest_print_history']);
@@ -233,7 +233,7 @@ final class ManifestPrintScopeTest extends TestCase
         $manifest = $this->manifest('M-OTHER', self::OTHER_LAB, 'vl');
         $this->vlSample('B1', self::OTHER_LAB, $manifest, 'M-OTHER');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode((string) $manifest));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode((string) $manifest));
 
         self::assertSame('', $output);
         $row = $this->manifestRow($manifest);
@@ -248,7 +248,7 @@ final class ManifestPrintScopeTest extends TestCase
         $manifest = $this->manifest('M-UNBOUND', null, 'vl');
         $this->vlSample('C1', self::OTHER_LAB, $manifest, 'M-UNBOUND');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode((string) $manifest));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode((string) $manifest));
 
         self::assertSame('', $output);
         $row = $this->manifestRow($manifest);
@@ -264,7 +264,7 @@ final class ManifestPrintScopeTest extends TestCase
         $this->vlSample('D1', self::OWN_LAB, $manifest, 'M-SHARED');
         $this->vlSample('D2', self::OTHER_LAB, $manifest, 'M-SHARED');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode((string) $manifest));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode((string) $manifest));
 
         self::assertNotSame('', $output);
         self::assertNotNull($this->manifestRow($manifest)['manifest_print_history']);
@@ -279,7 +279,7 @@ final class ManifestPrintScopeTest extends TestCase
         $other = $this->manifest('M-OTHER-2', self::OTHER_LAB, 'vl');
         $this->vlSample('E2', self::OTHER_LAB, $other, 'M-OTHER-2');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode("$own,$other"));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode("$own,$other"));
 
         self::assertSame('', $output);
         self::assertNull($this->manifestRow($own)['manifest_print_history']);
@@ -294,7 +294,7 @@ final class ManifestPrintScopeTest extends TestCase
         $second = $this->manifest('M-SECOND', self::OWN_LAB, 'vl');
         $this->vlSample('F2', self::OWN_LAB, $second, 'M-SECOND');
 
-        $output = $this->print('/specimen-referral-manifest/generateVLManifest.php', base64_encode("$first,$second"));
+        $output = $this->print('/manifests/generate-vl.php', base64_encode("$first,$second"));
 
         self::assertNotSame('', $output);
         foreach ([$first, $second] as $manifest) {

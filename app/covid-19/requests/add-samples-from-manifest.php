@@ -21,4 +21,4 @@ $manifestPage = [
 	],
 ];
 
-require APPLICATION_PATH . '/specimen-referral-manifest/_add-samples-from-manifest-body.php';
+require APPLICATION_PATH . '/manifests/_add-samples-from-manifest-body.php';

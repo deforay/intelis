@@ -79,7 +79,7 @@ final class ManifestGridTest extends TestCase
         ]);
         $request = LegacyAppHarness::withPost(
             ['module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10'],
-            '/specimen-referral-manifest/get-manifests.php'
+            '/manifests/get-manifests.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = json_decode((string) $handler->handle($request)->getBody(), true);
@@ -103,9 +103,9 @@ final class ManifestGridTest extends TestCase
         $buttons = $this->grid('remoteuser');
 
         self::assertSame(['M-ok', 'M-referral', 'M-tested'], self::sorted($buttons));
-        self::assertStringContainsString('move-manifest.php?t=vl&code=M-ok', $buttons['M-ok']);
-        self::assertStringNotContainsString('move-manifest.php', $buttons['M-tested'], 'a tested sample');
-        self::assertStringNotContainsString('move-manifest.php', $buttons['M-referral'], 'a referral manifest');
+        self::assertStringContainsString('move.php?t=vl&code=M-ok', $buttons['M-ok']);
+        self::assertStringNotContainsString('move.php', $buttons['M-tested'], 'a tested sample');
+        self::assertStringNotContainsString('move.php', $buttons['M-referral'], 'a referral manifest');
     }
 
     #[RunInSeparateProcess]
@@ -117,7 +117,7 @@ final class ManifestGridTest extends TestCase
         $buttons = $this->grid('vluser');
 
         self::assertArrayHasKey('M-ok', $buttons);
-        self::assertStringNotContainsString('move-manifest.php', $buttons['M-ok']);
+        self::assertStringNotContainsString('move.php', $buttons['M-ok']);
     }
 
     /**

@@ -49,14 +49,14 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 					<div class="box-header with-border">
 						<?php if (
 							$general->isSTSInstance() && !$general->isCloudLISMode()
-							&& _isAllowed("/specimen-referral-manifest/move-manifest.php?t=" . $_GET['t'])
+							&& _isAllowed("/manifests/move.php?t=" . $_GET['t'])
 						) { ?>
-							<a href="move-manifest.php?t=<?php echo _sanitizeOutput($_GET['t']); ?>" class="btn btn-primary pull-right"
+							<a href="move.php?t=<?php echo _sanitizeOutput($_GET['t']); ?>" class="btn btn-primary pull-right"
 								style=" margin-left: 10px; "> <em class="fa-solid fa-angles-right"></em>
 								<?= _translate("Move Manifest"); ?></a>
 						<?php }
-						if (_isAllowed("/specimen-referral-manifest/add-manifest.php?t=" . $_GET['t'])) { ?>
-							<a href="/specimen-referral-manifest/add-manifest.php?t=<?php echo _sanitizeOutput($_GET['t']); ?>"
+						if (_isAllowed("/manifests/add.php?t=" . $_GET['t'])) { ?>
+							<a href="/manifests/add.php?t=<?php echo _sanitizeOutput($_GET['t']); ?>"
 								class="btn btn-primary pull-right"> <em class="fa-solid fa-plus"></em>
 								<?php echo _translate("Add Specimen Referral Manifest"); ?></a>
 						<?php } ?>
@@ -72,7 +72,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 									<th><?= _translate("Testing Lab"); ?></th>
 									<th><?= _translate("Number of Samples"); ?></th>
 									<th><?= _translate("Manifest Created On"); ?></th>
-									<?php if (_isAllowed("/specimen-referral-manifest/edit-manifest.php?t=" . $_GET['t']) || _isAllowed("/specimen-referral-manifest/add-manifest.php?t=" . $_GET['t'])) { ?>
+									<?php if (_isAllowed("/manifests/edit.php?t=" . $_GET['t']) || _isAllowed("/manifests/add.php?t=" . $_GET['t'])) { ?>
 										<th><?= _translate("Action"); ?></th>
 									<?php } ?>
 								</tr>
@@ -122,7 +122,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 			{
 				"sClass": "center"
 			},
-				<?php if (_isAllowed("/specimen-referral-manifest/edit-manifest.php?t=" . $_GET['t']) || _isAllowed("/specimen-referral-manifest/add-manifest.php?t=" . $_GET['t'])) { ?> {
+				<?php if (_isAllowed("/manifests/edit.php?t=" . $_GET['t']) || _isAllowed("/manifests/add.php?t=" . $_GET['t'])) { ?> {
 					"sClass": "center",
 					"bSortable": false
 				},
@@ -142,7 +142,7 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 			},
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/specimen-referral-manifest/get-manifests.php",
+			"sAjaxSource": "/manifests/get-manifests.php",
 			"fnServerData": function (sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "module",
@@ -163,19 +163,19 @@ $_COOKIE = _sanitizeInput($request->getCookieParams());
 	function generateManifestPDF(pId) {
 		var module = <?= _jsEscape($_GET['t'] ?? '') ?>;
 		if (module == 'vl') {
-			manifestFileName = "generateVLManifest.php";
+			manifestFileName = "generate-vl.php";
 		} else if (module == 'eid') {
-			manifestFileName = "generateEIDManifest.php";
+			manifestFileName = "generate-eid.php";
 		} else if (module == 'covid19') {
-			manifestFileName = "generateCovid19Manifest.php";
+			manifestFileName = "generate-covid19.php";
 		} else if (module == 'hepatitis') {
-			manifestFileName = "generateHepatitisManifest.php";
+			manifestFileName = "generate-hepatitis.php";
 		} else if (module == 'tb') {
-			manifestFileName = "generateTBManifest.php";
+			manifestFileName = "generate-tb.php";
 		} else if (module == 'cd4') {
-			manifestFileName = "generateCD4Manifest.php";
+			manifestFileName = "generate-cd4.php";
 		} else if (module == 'generic-tests') {
-			manifestFileName = "generateGenericManifest.php";
+			manifestFileName = "generate-generic.php";
 		}
 		//alert(manifestFileName);
 		$.post(manifestFileName, {

@@ -142,7 +142,7 @@ $output = [
     "aaData" => []
 ];
 
-$editUrl = '/specimen-referral-manifest/edit-manifest.php?t=' . $testType;
+$editUrl = '/manifests/edit.php?t=' . $testType;
 
 $editAllowed = false;
 if (_isAllowed($editUrl)) {
@@ -150,7 +150,7 @@ if (_isAllowed($editUrl)) {
 }
 
 // Moving is for administrators on the STS, and for collection manifests only.
-$moveUrl = '/specimen-referral-manifest/move-manifest.php?t=' . $testType;
+$moveUrl = '/manifests/move.php?t=' . $testType;
 $moveAllowed = $general->isSTSInstance() && !$general->isCloudLISMode() && _isAllowed($moveUrl);
 // A manifest with a tested sample cannot move: no button for it.
 $testedManifests = [];

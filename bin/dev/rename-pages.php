@@ -54,6 +54,7 @@ const UNTOUCHED_PREFIXES = [
     // Replay old migrations on data from before them
     'tests/Integration/AdminMenuHubTest.php',
     'tests/Integration/PrivilegePageRepairTest.php',
+    'tests/Integration/PrivilegeDataRepairTest.php',
     'vendor/',
     'app/system/page-callers.php',
     'app/system/renamed-pages.php',
@@ -169,7 +170,8 @@ foreach ($pairs as $old => $new) {
     if (!isset($trackedSet["app/$old"])) {
         fail("app/$old is not a tracked file");
     }
-    if (!preg_match('#^[a-z0-9/_-]+/[a-z0-9]+(-[a-z0-9]+)*\.php$#', $new) && !preg_match('#^[a-z0-9]+(-[a-z0-9]+)*\.php$#', $new)) {
+    // A leading underscore marks a partial that other pages include
+    if (!preg_match('#^([a-z0-9/_-]+/)?_?[a-z0-9]+(-[a-z0-9]+)*\.php$#', $new)) {
         fail("$new is not a kebab-case path");
     }
     if (file_exists(ROOT . "/app/$new")) {
@@ -213,6 +215,10 @@ foreach ($renamedTo as $oldName => $newNames) {
 
 if (!$dryRun) {
     foreach ($pairs as $old => $new) {
+        // A page may move to a folder that does not exist yet
+        if (!is_dir(dirname(ROOT . "/app/$new"))) {
+            mkdir(dirname(ROOT . "/app/$new"), 0755, true);
+        }
         run('git -C ' . escapeshellarg(ROOT) . ' mv ' . escapeshellarg("app/$old") . ' ' . escapeshellarg("app/$new"));
     }
     $tracked = trackedFiles();

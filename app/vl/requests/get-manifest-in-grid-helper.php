@@ -63,4 +63,4 @@ $manifestGrid = [
     },
 ];
 
-require APPLICATION_PATH . '/specimen-referral-manifest/_get-manifest-in-grid-helper.php';
+require APPLICATION_PATH . '/manifests/_get-manifest-in-grid-helper.php';

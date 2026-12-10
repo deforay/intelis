@@ -23,8 +23,8 @@ $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
 $module = (string) ($_POST['module'] ?? '');
 $manifestId = (int) ($_POST['packageId'] ?? 0);
 $testingLab = (int) ($_POST['testingLab'] ?? 0);
-$listUrl = "/specimen-referral-manifest/view-manifests.php?t=" . urlencode($module);
-$editUrl = "/specimen-referral-manifest/edit-manifest.php?t=" . urlencode($module)
+$listUrl = "/manifests/view.php?t=" . urlencode($module);
+$editUrl = "/manifests/edit.php?t=" . urlencode($module)
     . "&id=" . base64_encode((string) $manifestId);
 
 /** @var FacilitiesService $facilitiesService */

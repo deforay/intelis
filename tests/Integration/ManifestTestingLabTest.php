@@ -107,7 +107,7 @@ final class ManifestTestingLabTest extends TestCase
 
         $url = $this->edit($manifest, self::LAB_B, [$c]);
 
-        self::assertStringContainsString('view-manifests.php', (string) $url);
+        self::assertStringContainsString('view.php', (string) $url);
         foreach ([$a, $b, $codeOnly, $cancelled] as $id) {
             $row = $this->row($id);
             self::assertNull($row['sample_package_id']);
@@ -183,7 +183,7 @@ final class ManifestTestingLabTest extends TestCase
 
         $url = $this->edit($manifest, self::LAB_B, [$c]);
 
-        self::assertStringContainsString('view-manifests.php', (string) $url);
+        self::assertStringContainsString('view.php', (string) $url);
         self::assertSame($manifest, (int) $this->row($a)['sample_package_id']);
         self::assertNull($this->row($c)['sample_package_id']);
         self::assertSame(self::LAB_A, (int) $this->manifestRow($manifest)['lab_id']);
@@ -197,7 +197,7 @@ final class ManifestTestingLabTest extends TestCase
 
         $url = $this->edit($manifest, self::LAB_B, [$a]);
 
-        self::assertStringContainsString('edit-manifest.php', (string) $url);
+        self::assertStringContainsString('edit.php', (string) $url);
         self::assertSame($manifest, (int) $this->row($a)['sample_package_id']);
         self::assertSame(self::LAB_A, (int) $this->manifestRow($manifest)['lab_id']);
     }
@@ -211,7 +211,7 @@ final class ManifestTestingLabTest extends TestCase
         $other = $this->manifest('M-OTHER', self::LAB_A);
         $d = $this->sample('D', self::LAB_A, 'M-OTHER', $other);
 
-        $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+        $this->drive('/manifests/add-helper.php', [
             'module' => 'vl', 'testingLab' => self::LAB_A, 'packageCode' => 'M-NEW',
             'selectedSample' => (new Sqids())->encode([$a, $c, $x, $d]),
         ]);
@@ -236,12 +236,12 @@ final class ManifestTestingLabTest extends TestCase
         $existing = $this->manifest('M-TAKEN', self::LAB_A);
         $a = $this->sample('A', self::LAB_A);
 
-        $url = $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+        $url = $this->drive('/manifests/add-helper.php', [
             'module' => 'vl', 'testingLab' => self::LAB_A, 'packageCode' => 'M-TAKEN',
             'selectedSample' => (new Sqids())->encode([$a]),
         ]);
 
-        self::assertStringContainsString('add-manifest.php', (string) $url);
+        self::assertStringContainsString('add.php', (string) $url);
         self::assertSame([$existing], array_map('intval', LegacyAppHarness::db()->getValue(
             'specimen_manifests',
             'manifest_id',
@@ -255,12 +255,12 @@ final class ManifestTestingLabTest extends TestCase
     {
         $a = $this->sample('A', self::LAB_A);
 
-        $url = $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+        $url = $this->drive('/manifests/add-helper.php', [
             'module' => 'vl', 'testingLab' => '', 'packageCode' => 'M-NOLAB',
             'selectedSample' => (new Sqids())->encode([$a]),
         ]);
 
-        self::assertStringContainsString('add-manifest.php', (string) $url);
+        self::assertStringContainsString('add.php', (string) $url);
         self::assertSame(0, (int) LegacyAppHarness::db()->getValue('specimen_manifests', 'COUNT(*)'));
         self::assertNull($this->row($a)['sample_package_id']);
     }
@@ -358,7 +358,7 @@ final class ManifestTestingLabTest extends TestCase
         $_SESSION['instance']['type'] = 'vluser';
         $_SESSION['labId'] = self::LAB_A;
 
-        $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+        $this->drive('/manifests/add-helper.php', [
             'module' => 'vl', 'testingLab' => self::LAB_B, 'packageCode' => 'M-ALIEN',
             'selectedSample' => (new Sqids())->encode([$b]),
         ]);
@@ -370,7 +370,7 @@ final class ManifestTestingLabTest extends TestCase
     /** @param list<int> $samples */
     private function edit(int $manifest, int $lab, array $samples): ?string
     {
-        return $this->drive('/specimen-referral-manifest/edit-manifest-helper.php', [
+        return $this->drive('/manifests/edit-helper.php', [
             'module' => 'vl', 'packageId' => $manifest, 'testingLab' => $lab,
             'packageCode' => 'ignored', 'reasonForChange' => 'Wrong lab',
             'selectedSample' => (new Sqids())->encode($samples),
@@ -393,7 +393,7 @@ final class ManifestTestingLabTest extends TestCase
         $request = LegacyAppHarness::withPost([
             'module' => 'vl', 'testingLab' => $lab, 'pkgId' => $manifest, 'daterange' => $dateRange,
             'facility' => '', 'sampleType' => '', 'testType' => '',
-        ], '/specimen-referral-manifest/get-samples-for-manifest.php');
+        ], '/manifests/get-samples-for-manifest.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return (string) $handler->handle($request)->getBody();
     }

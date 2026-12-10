@@ -95,7 +95,7 @@ try {
         $menuData = array_combine($menuKeys, $menuValues);
         $appMenuService->insertMenu($menuData);
 
-        $menuValues = ['cd4', null, 'no', 'CD4 Manifest', '/specimen-referral-manifest/view-manifests.php?t=cd4', '/specimen-referral-manifest/add-manifest.php?t=cd4,/specimen-referral-manifest/edit-manifest.php?t=cd4,/specimen-referral-manifest/move-manifest.php?t=cd4', 'sts', 'fa-solid fa-caret-right', 'no', 'allMenu cd4BatchCodeMenu', $cd4RequestMenuId, 4, 'active', DateUtility::getCurrentDateTime()];
+        $menuValues = ['cd4', null, 'no', 'CD4 Manifest', '/manifests/view.php?t=cd4', '/manifests/add.php?t=cd4,/manifests/edit.php?t=cd4,/manifests/move.php?t=cd4', 'sts', 'fa-solid fa-caret-right', 'no', 'allMenu cd4BatchCodeMenu', $cd4RequestMenuId, 4, 'active', DateUtility::getCurrentDateTime()];
         $menuData = array_combine($menuKeys, $menuValues);
         $appMenuService->insertMenu($menuData);
 

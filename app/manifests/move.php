@@ -54,7 +54,7 @@ $statusLabels = [
         <h1><em class="fa-solid fa-angles-right"></em> <?= _translate("Move Manifests"); ?><?= TestsService::moduleHeadingTag($module); ?></h1>
         <ol class="breadcrumb">
             <li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _translate("Home"); ?></a></li>
-            <li><a href="/specimen-referral-manifest/view-manifests.php?t=<?= _sanitizeOutput($module); ?>">
+            <li><a href="/manifests/view.php?t=<?= _sanitizeOutput($module); ?>">
                     <?= _translate("Manage Specimen Referral Manifest"); ?></a></li>
             <li class="active"><?= _translate("Move Manifests"); ?></li>
         </ol>
@@ -121,7 +121,7 @@ $statusLabels = [
                 </div>
             </div>
 
-            <form method="post" id="moveManifestForm" autocomplete="off" action="moveSpecimenManifestCodeHelper.php">
+            <form method="post" id="moveManifestForm" autocomplete="off" action="move-helper.php">
                 <input type="hidden" name="testType" value="<?= _sanitizeOutput($module); ?>">
                 <input type="hidden" name="receivedConfirmed" id="receivedConfirmed" value="">
                 <div class="box box-success" id="moveSection" style="display:none;">
@@ -195,7 +195,7 @@ $statusLabels = [
                         <button type="button" class="btn btn-success" id="moveButton" onclick="moveManifests();" disabled>
                             <em class="fa-solid fa-exchange"></em> <?= _translate("Move"); ?>
                         </button>
-                        <a href="view-manifests.php?t=<?= _sanitizeOutput($module); ?>" class="btn btn-default">
+                        <a href="view.php?t=<?= _sanitizeOutput($module); ?>" class="btn btn-default">
                             <em class="fa-solid fa-times"></em> <?= _translate("Cancel"); ?>
                         </a>
                     </div>
@@ -354,7 +354,7 @@ $statusLabels = [
                 return;
             }
             $.blockUI();
-            $.post('/specimen-referral-manifest/get-manifest-package-code.php', {
+            $.post('/manifests/get-manifest-package-code.php', {
                 module: <?= json_encode($module); ?>,
                 manifestCodes: codes,
                 testingLab: byCode ? '' : lab,
