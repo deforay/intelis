@@ -20,6 +20,13 @@
 // rings while an important one (blocker or warning) is unread. Opening it
 // marks them read.
 //
+// A notice may carry a fix: a command for the system administrator. The
+// tray shows it as a code chip with a copy button, once at the bottom when
+// every notice shown has the same one, so it is not repeated per row.
+//
+// Two or more notices start folded into one line on the dashboard, unless one
+// is a blocker. The user's choice to open or fold it is remembered.
+//
 // Levels: blocker (the user cannot work until it is fixed), warning, info.
 // Blockers and training mode cannot be dismissed. Every dashboard notice can.
 // A dismissed notice stays hidden for that user until its text changes, or
@@ -41,7 +48,7 @@ $noticeGeneral = ContainerRegistry::get(CommonService::class);
 $isAdmin = (int) ($_SESSION['roleId'] ?? 0) === 1;
 $onDashboard = parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) === '/dashboard/index.php';
 
-/** @var list<array{id: string, everywhere: bool, level: string, title: string, text: string, link: ?array{url: string, label: string}, dismissible: bool, dismissKey?: string}> $pageNotices */
+/** @var list<array{id: string, everywhere: bool, level: string, title: string, text: string, link: ?array{url: string, label: string}, fix?: string, dismissible: bool, dismissKey?: string}> $pageNotices */
 $pageNotices = [];
 
 if ((int) ($_SESSION['forcePasswordReset'] ?? 0) === 1) {
@@ -83,11 +90,12 @@ if ($isAdmin) {
 				? _translate('The database is not fully upgraded')
 				: _translate('This code is older than the database'),
 			'text' => sprintf(
-				_translate('App version %s, database version %s. Ask your system administrator to run: sudo intelis doctor'),
+				_translate('App version %s, database version %s.'),
 				$schemaMismatch['appVersion'],
 				$schemaMismatch['dbVersion']
 			),
 			'link' => null,
+			'fix' => 'sudo intelis doctor',
 			'dismissible' => true,
 			// Back when the versions change, not before.
 			'dismissKey' => $schemaMismatch['appVersion'] . '|' . $schemaMismatch['dbVersion'],
@@ -107,8 +115,9 @@ if ($isAdmin) {
 			'title' => $schedulerStale === -1
 				? _translate('Scheduled tasks have never run on this server')
 				: sprintf(_translate('Scheduled tasks stopped %d minutes ago'), $schedulerStale),
-			'text' => _translate('Sync, sample codes, backups and health checks wait until they run again. Ask your system administrator to run: sudo intelis doctor'),
+			'text' => _translate('Sync, sample codes, backups and health checks wait until they run again.'),
 			'link' => null,
+			'fix' => 'sudo intelis doctor',
 			'dismissible' => true,
 			// The minutes in the title change on every page, so dismissing it
 			// snoozes it until tomorrow instead of until the words change.
@@ -159,11 +168,11 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 ?>
 <style>
 	.page-notices {
-		padding: 12px 16px;
+		padding: 8px 12px;
 		border: 1px solid;
-		border-left-width: 4px;
+		border-left-width: 3px;
 		border-radius: 4px;
-		font-size: 14px;
+		font-size: 13px;
 		line-height: 1.45;
 	}
 
@@ -177,7 +186,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 	   as a bar under the navbar. */
 	.page-notices-wrap {
 		margin-top: 50px;
-		padding: 15px 15px 0;
+		padding: 12px 15px 0;
 	}
 
 	.page-notices-wrap+.content-header {
@@ -192,29 +201,66 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 	}
 
 	.page-notices.level-warning {
-		background: #fff8e6;
-		border-color: #f5d999;
+		background: #fffaf0;
+		border-color: #f3e0b5;
 		border-left-color: #f0a500;
 		color: #5c4400;
 	}
 
 	.page-notices.level-info {
-		background: #eaf4fb;
-		border-color: #bcdcf0;
+		background: #f3f8fc;
+		border-color: #cfe3f1;
 		border-left-color: #3c8dbc;
 		color: #1d4560;
 	}
 
-	.page-notices .notices-heading {
-		margin-bottom: 6px;
-		font-size: 15px;
-		font-weight: 700;
+	/* The summary line: icon, count, the titles while folded, then the
+	   Details toggle and dismiss-all. */
+	.page-notices .notices-summary {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+	}
+
+	.page-notices .notices-summary-text {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.page-notices .notices-summary-text strong {
+		font-weight: 600;
+	}
+
+	.page-notices .notices-summary-titles {
+		opacity: 0.85;
+	}
+
+	.page-notices .notices-toggle {
+		padding: 0 4px;
+		border: 0;
+		background: none;
+		color: inherit;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.page-notices .notices-toggle:hover,
+	.page-notices .notices-toggle:focus {
+		text-decoration: underline;
 	}
 
 	.page-notices ul {
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+
+	.page-notices .notices-summary+ul {
+		margin-top: 6px;
+		padding-left: 26px;
 	}
 
 	.page-notices li {
@@ -224,40 +270,61 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 	}
 
 	.page-notices li+li {
-		margin-top: 8px;
-		padding-top: 8px;
-		border-top: 1px solid rgba(0, 0, 0, 0.08);
+		margin-top: 4px;
+		padding-top: 4px;
+		border-top: 1px solid rgba(0, 0, 0, 0.06);
+	}
+
+	/* In a list under the summary, the summary's icon covers the rows. */
+	.page-notices .notices-summary+ul .notice-icon {
+		display: none;
 	}
 
 	.page-notices .notice-icon {
 		margin-top: 2px;
-		font-size: 16px;
+		font-size: 14px;
 	}
 
-	.page-notices .level-blocker>.notice-icon {
+	.page-notices .level-blocker>.notice-icon,
+	.page-notices.level-blocker .notices-summary>.notice-icon {
 		color: #c9302c;
 	}
 
-	.page-notices .level-warning>.notice-icon {
+	.page-notices .level-warning>.notice-icon,
+	.page-notices.level-warning .notices-summary>.notice-icon {
 		color: #d68a00;
 	}
 
-	.page-notices .level-info>.notice-icon {
+	.page-notices .level-info>.notice-icon,
+	.page-notices.level-info .notices-summary>.notice-icon {
 		color: #3c8dbc;
 	}
 
+	/* Title on the left, detail beside it; stacked on a narrow screen. */
 	.page-notices .notice-body {
+		display: flex;
 		flex: 1;
+		flex-wrap: wrap;
+		gap: 2px 16px;
 	}
 
 	.page-notices .notice-body strong {
-		display: block;
+		/* Shrinks below its width on a narrow screen, where the detail has
+		   already wrapped under it. */
+		flex: 0 1 340px;
+		min-width: 0;
+		font-weight: 600;
+	}
+
+	.page-notices .notice-detail {
+		flex: 1 1 260px;
+		opacity: 0.85;
 	}
 
 	.page-notices .notice-link {
 		align-self: center;
 		white-space: nowrap;
-		padding: 4px 10px;
+		padding: 2px 8px;
 		border: 1px solid currentColor;
 		border-radius: 3px;
 		background: #fff;
@@ -271,13 +338,97 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 		border: 0;
 		background: none;
 		color: inherit;
-		font-size: 18px;
+		font-size: 16px;
 		line-height: 1;
-		opacity: 0.6;
+		opacity: 0.5;
 	}
 
-	.page-notices .notice-dismiss:hover {
+	.page-notices .notice-dismiss:hover,
+	.page-notices .notice-dismiss:focus {
 		opacity: 1;
+	}
+
+	/* Under a summary line, its ✕ dismisses everything; a row's own ✕ shows
+	   only while the row is pointed at or tabbed to. Touch screens cannot
+	   point, so they keep it. */
+	@media (hover: hover) {
+		.page-notices .notices-summary+ul .notice-dismiss {
+			opacity: 0;
+		}
+
+		.page-notices .notices-summary+ul li:hover .notice-dismiss {
+			opacity: 0.5;
+		}
+
+		.page-notices .notices-summary+ul .notice-dismiss:hover,
+		.page-notices .notices-summary+ul .notice-dismiss:focus {
+			opacity: 1;
+		}
+	}
+
+	/* The fix: once at the bottom when shared, else under its row. */
+	.page-notices .notices-fix {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px 10px;
+		align-items: center;
+		margin-top: 6px;
+		padding-top: 6px;
+		border-top: 1px solid rgba(0, 0, 0, 0.08);
+	}
+
+	/* Lined up with the titles, past the icon. */
+	.page-notices .notices-summary~.notices-fix,
+	.page-notices ul+.notices-fix {
+		margin-left: 24px;
+	}
+
+	.page-notices .notices-summary~.notices-fix {
+		margin-left: 26px;
+	}
+
+	.page-notices li .notices-fix {
+		margin-top: 4px;
+		padding-top: 0;
+		border-top: 0;
+		flex-basis: 100%;
+	}
+
+	.notice-fix-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 2px 4px 2px 8px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.9);
+		color: #333;
+	}
+
+	/* The app's own code style draws a second box inside the chip. */
+	.notice-fix-chip code {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+		background: none;
+		color: inherit;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+
+	.notice-fix-copy {
+		padding: 1px 6px;
+		border: 0;
+		border-radius: 2px;
+		background: none;
+		color: #666;
+		font-size: 12px;
+	}
+
+	.notice-fix-copy:hover,
+	.notice-fix-copy:focus {
+		background: #eee;
+		color: #333;
 	}
 
 	/* The bell in the navbar (header.php). */
@@ -391,6 +542,10 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 		white-space: nowrap;
 	}
 
+	#noticesMenu .notices-dropdown-list .notices-fix {
+		margin-top: 4px;
+	}
+
 	#noticesMenu .notices-empty {
 		margin: 0;
 		padding: 16px 14px;
@@ -417,6 +572,14 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 		var heading = <?= json_encode(_translate('%d things need your attention'), $noticeJsonFlags); ?>;
 		var dismissLabel = <?= json_encode(_translate('Dismiss'), $noticeJsonFlags); ?>;
 		var nothingWaiting = <?= json_encode(_translate('Nothing waiting for you.'), $noticeJsonFlags); ?>;
+		var dismissAllLabel = <?= json_encode(_translate('Dismiss all'), $noticeJsonFlags); ?>;
+		var detailsLabel = <?= json_encode(_translate('Details'), $noticeJsonFlags); ?>;
+		var hideLabel = <?= json_encode(_translate('Hide'), $noticeJsonFlags); ?>;
+		var fixOneLabel = <?= json_encode(_translate('To fix this, ask your system administrator to run on the server:'), $noticeJsonFlags); ?>;
+		var fixAllLabel = <?= json_encode(_translate('To fix these, ask your system administrator to run on the server:'), $noticeJsonFlags); ?>;
+		var fixSomeLabel = <?= json_encode(_translate('For the server problems, ask your system administrator to run:'), $noticeJsonFlags); ?>;
+		var copyLabel = <?= json_encode(_translate('Copy'), $noticeJsonFlags); ?>;
+		var copiedLabel = <?= json_encode(_translate('Copied'), $noticeJsonFlags); ?>;
 		var onDashboard = <?= $onDashboard ? 'true' : 'false'; ?>;
 		var ready = false;
 
@@ -464,14 +627,85 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			render();
 		}
 
-		function item(notice, withActions) {
+		// Lab servers are often plain http, where navigator.clipboard is
+		// missing, so fall back to a hidden textarea.
+		function copyText(text, done) {
+			if (navigator.clipboard && window.isSecureContext) {
+				navigator.clipboard.writeText(text).then(done, function() {});
+				return;
+			}
+			var $t = $('<textarea readonly></textarea>').val(text)
+				.css({
+					position: 'fixed',
+					top: '-1000px'
+				})
+				.appendTo('body');
+			$t[0].select();
+			try {
+				if (document.execCommand('copy')) {
+					done();
+				}
+			} catch (e) {
+				// The command stays selectable in the chip.
+			}
+			$t.remove();
+		}
+
+		function fixChip(command) {
+			var $chip = $('<span class="notice-fix-chip"></span>');
+			$('<code></code>').text(command).appendTo($chip);
+			$('<button type="button" class="notice-fix-copy"></button>')
+				.attr({
+					'aria-label': copyLabel + ': ' + command,
+					title: copyLabel
+				})
+				.append('<em class="fa-regular fa-copy" aria-hidden="true"></em>')
+				.on('click', function() {
+					var $btn = $(this);
+					copyText(command, function() {
+						$btn.attr('title', copiedLabel)
+							.find('em').removeClass('fa-regular fa-copy').addClass('fa-solid fa-check');
+						setTimeout(function() {
+							$btn.attr('title', copyLabel)
+								.find('em').removeClass('fa-solid fa-check').addClass('fa-regular fa-copy');
+						}, 1500);
+					});
+				})
+				.appendTo($chip);
+			return $chip;
+		}
+
+		function fixLine(command, label) {
+			return $('<div class="notices-fix"></div>')
+				.append($('<span></span>').text(label))
+				.append(fixChip(command));
+		}
+
+		// The one fix the notices have between them, or null when there is
+		// none or more than one. A notice with no fix does not count against it.
+		function sharedFix(list) {
+			var fixes = [];
+			list.forEach(function(n) {
+				if (n.fix && fixes.indexOf(n.fix) === -1) {
+					fixes.push(n.fix);
+				}
+			});
+			return fixes.length === 1 ? fixes[0] : null;
+		}
+
+		// showFix: put the notice's own fix under it (false when the tray shows
+		// one shared fix at the bottom).
+		function item(notice, withActions, showFix) {
 			var level = levelOf(notice);
 			var $li = $('<li></li>').addClass('level-' + level);
 			$('<em class="fa-solid notice-icon" aria-hidden="true"></em>').addClass(LEVELS[level].icon).appendTo($li);
-			$('<div class="notice-body"></div>')
+			var $body = $('<div class="notice-body"></div>')
 				.append($('<strong></strong>').text(notice.title))
-				.append(document.createTextNode(notice.text || ''))
+				.append($('<span class="notice-detail"></span>').text(notice.text || ''))
 				.appendTo($li);
+			if (showFix && notice.fix) {
+				$body.append(fixLine(notice.fix, fixOneLabel));
+			}
 			if (notice.link && notice.link.url) {
 				$('<a class="notice-link"></a>')
 					.attr('href', notice.link.url)
@@ -492,7 +726,29 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			return $li;
 		}
 
-		// The tray: notices about this page, under the navbar.
+		function expandedKey() {
+			return (window.IntelisUserKey || 'anonymous') + '.notices-expanded';
+		}
+
+		function isExpanded() {
+			try {
+				return localStorage.getItem(expandedKey()) === '1';
+			} catch (e) {
+				return false;
+			}
+		}
+
+		function setExpanded(open) {
+			try {
+				localStorage.setItem(expandedKey(), open ? '1' : '0');
+			} catch (e) {
+				// Private mode: this page only.
+			}
+		}
+
+		// The tray: notices about this page, under the navbar. One notice is
+		// one row. Two or more get a summary line; folded, it lists the titles,
+		// and a blocker keeps it open.
 		function renderTray() {
 			$('.page-notices-wrap').remove();
 			var shown = notices.filter(function(n) {
@@ -501,15 +757,75 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			if (shown.length === 0) {
 				return;
 			}
-			var $box = $('<div class="page-notices" role="alert"></div>').addClass('level-' + levelOf(shown[0]));
+			var top = levelOf(shown[0]);
+			var shared = sharedFix(shown);
+			var $box = $('<div class="page-notices" role="alert"></div>').addClass('level-' + top);
 			var $wrap = $('<div class="page-notices-wrap"></div>').append($box);
-			if (shown.length > 1) {
-				$('<div class="notices-heading"></div>').text(heading.replace('%d', shown.length)).appendTo($box);
-			}
-			var $list = $('<ul></ul>').appendTo($box);
+			var $list = $('<ul></ul>');
 			shown.forEach(function(n) {
-				$list.append(item(n, true));
+				$list.append(item(n, true, !shared));
 			});
+			var fixCount = shown.filter(function(n) {
+				return n.fix === shared;
+			}).length;
+			var fixLabel = fixCount < shown.length ? fixSomeLabel : (fixCount > 1 ? fixAllLabel : fixOneLabel);
+			var $fix = shared ? fixLine(shared, fixLabel) : $();
+
+			if (shown.length === 1) {
+				$box.append($list, $fix);
+			} else {
+				var hasBlocker = top === 'blocker';
+				var open = hasBlocker || isExpanded();
+				var $summary = $('<div class="notices-summary"></div>').appendTo($box);
+				$('<em class="fa-solid notice-icon" aria-hidden="true"></em>').addClass(LEVELS[top].icon).appendTo($summary);
+				var $text = $('<div class="notices-summary-text"></div>')
+					.append($('<strong></strong>').text(heading.replace('%d', shown.length)))
+					.appendTo($summary);
+				var $titles = $('<span class="notices-summary-titles"></span>')
+					.text(': ' + shown.map(function(n) {
+						return n.title;
+					}).join(' · '))
+					.appendTo($text);
+				$box.append($list, $fix);
+
+				var apply = function(isOpen) {
+					$list.toggle(isOpen);
+					$fix.toggle(isOpen);
+					$titles.toggle(!isOpen);
+					$toggle.attr('aria-expanded', isOpen ? 'true' : 'false')
+						.text(isOpen ? hideLabel + ' ▴' : detailsLabel + ' ▾');
+				};
+				var $toggle = $();
+				if (!hasBlocker) {
+					$toggle = $('<button type="button" class="notices-toggle"></button>')
+						.on('click', function() {
+							open = !open;
+							setExpanded(open);
+							apply(open);
+						})
+						.appendTo($summary);
+				}
+				if (shown.some(function(n) {
+						return n.dismissible;
+					})) {
+					$('<button type="button" class="notice-dismiss">&times;</button>')
+						.attr({
+							'aria-label': dismissAllLabel,
+							title: dismissAllLabel
+						})
+						.on('click', function() {
+							shown.forEach(function(n) {
+								if (n.dismissible) {
+									store(n, 'notice');
+									n.hidden = true;
+								}
+							});
+							render();
+						})
+						.appendTo($summary);
+				}
+				apply(open);
+			}
 
 			// Just above .content-header, which then drops its navbar margin (see
 			// the CSS). Inside it, the breadcrumb would sit on top of the tray.
@@ -538,7 +854,7 @@ $noticeJsonFlags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP;
 			} else {
 				var $ul = $('<ul></ul>').appendTo($list);
 				all.forEach(function(n) {
-					$ul.append(item(n, false));
+					$ul.append(item(n, false, true));
 				});
 			}
 			$menu.find('.notices-count')
