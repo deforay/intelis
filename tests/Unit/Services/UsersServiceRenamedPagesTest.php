@@ -29,8 +29,8 @@ final class UsersServiceRenamedPagesTest extends TestCase
         $this->mapFile = sys_get_temp_dir() . '/renamed-pages-' . getmypid() . '-'
             . bin2hex(random_bytes(4)) . '.php';
         file_put_contents($this->mapFile, '<?php return ' . var_export([
-            '/users/editUser.php' => '/users/edit-user.php',
-            '/users/addUser.php' => '/users/add-user.php',
+            '/demo/editThing.php' => '/demo/edit-thing.php',
+            '/demo/addThing.php' => '/demo/add-thing.php',
             '/roles/old.php' => '/roles/middle.php',
             '/roles/middle.php' => '/roles/new.php',
         ], true) . ';');
@@ -80,11 +80,11 @@ final class UsersServiceRenamedPagesTest extends TestCase
 
     public function testAPrivilegeHeldUnderTheOldPathOpensTheNewOne(): void
     {
-        $users = $this->service(['/users/editUser.php' => '/users/editUser.php']);
+        $users = $this->service(['/demo/editThing.php' => '/demo/editThing.php']);
 
-        self::assertTrue($users->isAllowed('/users/edit-user.php'));
-        self::assertTrue($users->isAllowed('/users/edit-user.php?id=MTI='));
-        self::assertFalse($users->isAllowed('/users/add-user.php'), 'Not held under either name');
+        self::assertTrue($users->isAllowed('/demo/edit-thing.php'));
+        self::assertTrue($users->isAllowed('/demo/edit-thing.php?id=MTI='));
+        self::assertFalse($users->isAllowed('/demo/add-thing.php'), 'Not held under either name');
     }
 
     public function testAPageRenamedTwiceOpensUnderItsFirstName(): void
@@ -94,16 +94,16 @@ final class UsersServiceRenamedPagesTest extends TestCase
 
     public function testAQueryInThePrivilegeStillHasToMatch(): void
     {
-        $users = $this->service(['/users/editUser.php?mode=x' => '/users/editUser.php?mode=x']);
+        $users = $this->service(['/demo/editThing.php?mode=x' => '/demo/editThing.php?mode=x']);
 
-        self::assertTrue($users->isAllowed('/users/edit-user.php?mode=x'));
-        self::assertFalse($users->isAllowed('/users/edit-user.php'));
+        self::assertTrue($users->isAllowed('/demo/edit-thing.php?mode=x'));
+        self::assertFalse($users->isAllowed('/demo/edit-thing.php'));
     }
 
     public function testThePrivilegeUnderTheNewPathStillWorks(): void
     {
-        $users = $this->service(['/users/edit-user.php' => '/users/edit-user.php']);
+        $users = $this->service(['/demo/edit-thing.php' => '/demo/edit-thing.php']);
 
-        self::assertTrue($users->isAllowed('/users/edit-user.php'));
+        self::assertTrue($users->isAllowed('/demo/edit-thing.php'));
     }
 }

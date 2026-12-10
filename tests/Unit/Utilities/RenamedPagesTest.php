@@ -78,32 +78,32 @@ final class RenamedPagesTest extends TestCase
 
     public function testAnOldPathIsSentToTheNewOneWithItsQuery(): void
     {
-        $this->useMap(['/users/editUser.php' => '/users/edit-user.php']);
+        $this->useMap(['/demo/editThing.php' => '/demo/edit-thing.php']);
 
-        $response = $this->send('GET', 'https://lab.example/users/editUser.php?id=MTI%3D&x=1');
+        $response = $this->send('GET', 'https://lab.example/demo/editThing.php?id=MTI%3D&x=1');
         self::assertSame(308, $response->getStatusCode());
-        self::assertSame('/users/edit-user.php?id=MTI%3D&x=1', $response->getHeaderLine('Location'));
+        self::assertSame('/demo/edit-thing.php?id=MTI%3D&x=1', $response->getHeaderLine('Location'));
 
-        $response = $this->send('GET', 'https://lab.example//users//editUser.php');
+        $response = $this->send('GET', 'https://lab.example//demo//editThing.php');
         self::assertSame(308, $response->getStatusCode(), 'Doubled slashes are folded first');
-        self::assertSame('/users/edit-user.php', $response->getHeaderLine('Location'));
+        self::assertSame('/demo/edit-thing.php', $response->getHeaderLine('Location'));
     }
 
     public function testAFormPostedToTheOldPathKeepsItsMethod(): void
     {
-        $this->useMap(['/users/editUserHelper.php' => '/users/edit-user-helper.php']);
+        $this->useMap(['/demo/saveThingHelper.php' => '/demo/save-thing-helper.php']);
 
-        $response = $this->send('POST', 'https://lab.example/users/editUserHelper.php');
+        $response = $this->send('POST', 'https://lab.example/demo/saveThingHelper.php');
         // 301 and 302 let a browser repost as GET, which loses the form
         self::assertSame(308, $response->getStatusCode());
-        self::assertSame('/users/edit-user-helper.php', $response->getHeaderLine('Location'));
+        self::assertSame('/demo/save-thing-helper.php', $response->getHeaderLine('Location'));
     }
 
     public function testAnyOtherPathGoesOn(): void
     {
-        $this->useMap(['/users/editUser.php' => '/users/edit-user.php']);
+        $this->useMap(['/demo/editThing.php' => '/demo/edit-thing.php']);
 
-        foreach (['/users/edit-user.php', '/vl/users/editUser.php', '/users/editUser.php.bak'] as $path) {
+        foreach (['/demo/edit-thing.php', '/vl/demo/editThing.php', '/demo/editThing.php.bak'] as $path) {
             $response = $this->send('GET', "https://lab.example$path");
             self::assertSame(200, $response->getStatusCode(), $path);
             self::assertSame($path, $response->getHeaderLine('X-Reached'));
