@@ -1988,7 +1988,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
 
     function checkSubSymptoms(obj, parent, row, sub = "") {
         if ($(obj).val() == 'yes') {
-            $.post("getSymptomsByParentId.php", {
+            $.post("get-symptoms-by-parent-id.php", {
                 symptomParent: parent,
                 covid19Id: <?php echo $covid19Info['covid19_id']; ?>
             },

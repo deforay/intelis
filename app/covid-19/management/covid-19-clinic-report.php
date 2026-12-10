@@ -605,7 +605,7 @@ $state = $geolocationService->getProvinces("yes");
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "getPositiveCovid19ResultDetails.php",
+			"sAjaxSource": "get-positive-covid-19-result-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "hvlBatchCode",
@@ -823,7 +823,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/covid-19/management/covid19ClinicResultExportInExcel.php", {
+		IntelisExport.start("/covid-19/management/covid-19-clinic-result-export-in-excel.php", {
 				Sample_Test_Date: $("#hvlSampleTestDate").val(),
 				Batch_Code: $("#hvlBatchCode  option:selected").text(),
 				Sample_Type: $("#hvlSampleType  option:selected").text(),
@@ -841,7 +841,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/covid-19/management/covid19RejectedResultExportInExcel.php", {
+		IntelisExport.start("/covid-19/management/covid-19-rejected-result-export-in-excel.php", {
 				Sample_Collection_Date: $("#rjtSampleCollectionDate").val(),
 				Batch_Code: $("#rjtBatchCode  option:selected").text(),
 				Sample_Type: $("#rjtSampleType  option:selected").text(),
@@ -858,7 +858,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/covid-19/management/covid19NotAvailableResultExportInExcel.php", {
+		IntelisExport.start("/covid-19/management/covid-19-not-available-result-export-in-excel.php", {
 				Sample_Test_Date: $("#noResultSampleTestDate").val(),
 				Batch_Code: $("#noResultBatchCode  option:selected").text(),
 				Sample_Type: $("#noResultSampleType  option:selected").text(),
@@ -875,7 +875,7 @@ $state = $geolocationService->getProvinces("yes");
 		}
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/covid-19/management/covid19SampleTestingReportExportInExcel.php", {}, <?= json_encode(_translate("COVID-19 Sample Testing Export")) ?>);
+		IntelisExport.start("/covid-19/management/covid-19-sample-testing-report-export-in-excel.php", {}, <?= json_encode(_translate("COVID-19 Sample Testing Export")) ?>);
 	}
 
 

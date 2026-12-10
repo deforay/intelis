@@ -242,7 +242,7 @@ $batResult = $db->rawQuery($batQuery);
 			],
 			"bProcessing": true,
 			"bServerSide": true,
-			"sAjaxSource": "/covid-19/management/getCovid19SampleTATDetails.php",
+			"sAjaxSource": "/covid-19/management/get-covid-19-sample-tat-details.php",
 			"fnServerData": function(sSource, aoData, fnCallback) {
 				aoData.push({
 					"name": "batchCode",
@@ -284,7 +284,7 @@ $batResult = $db->rawQuery($batQuery);
 		oTable.fnDraw();
 		// Runs in the background; progress shows in the navbar Exports menu and the
 		// file downloads when ready, even if the user has moved to another page.
-		IntelisExport.start("/covid-19/management/covid19ExportTAT.php", {
+		IntelisExport.start("/covid-19/management/covid-19-export-tat.php", {
 				Sample_Collection_Date: $("#sampleCollectionDate").val(),
 				sampleReceivedDateAtLab: $("#sampleReceivedDateAtLab").val(),
 				sampleTestedDate: $("#sampleTestedDate").val(),

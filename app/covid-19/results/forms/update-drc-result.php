@@ -1680,7 +1680,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
 
     function checkSubSymptoms(obj, parent, row, sub = "") {
         if (obj.value != '') {
-            $.post("/covid-19/requests/getSymptomsByParentId.php", {
+            $.post("/covid-19/requests/get-symptoms-by-parent-id.php", {
                 symptomParent: parent,
                 from: 'update-result',
                 covid19Id: <?php echo $covid19Info['covid19_id']; ?>
@@ -1700,7 +1700,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
 
     function checkSubResponse(val, parent, row) {
         if (val == 'yes') {
-            $.post("/covid-19/requests/getResponseByParentId.php", {
+            $.post("/covid-19/requests/get-response-by-parent-id.php", {
                 responseParent: parent,
                 covid19Id: <?php echo $covid19Info['covid19_id']; ?>
             },

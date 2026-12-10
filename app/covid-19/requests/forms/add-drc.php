@@ -1633,7 +1633,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
     function checkSubSymptoms(obj, parent, row, sub = "") {
         //alert(obj.value);
         if (obj.value === 'yes') {
-            $.post("getSymptomsByParentId.php", {
+            $.post("get-symptoms-by-parent-id.php", {
                     symptomParent: parent
                 },
                 function(data) {
