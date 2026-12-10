@@ -49,7 +49,7 @@ $globalConfig = $general->getGlobalConfig();
       <!-- /.box-header -->
       <div class="box-body">
         <!-- form start -->
-        <form class="form-horizontal" method='post' name='editSystemConfigForm' id='editSystemConfigForm' enctype="multipart/form-data" autocomplete="off" action="/system-admin/edit-config/systemConfigHelper.php">
+        <form class="form-horizontal" method='post' name='editSystemConfigForm' id='editSystemConfigForm' enctype="multipart/form-data" autocomplete="off" action="/system-admin/edit-config/system-config-helper.php">
           <div class="box-body">
             <div class="panel panel-default">
               <div class="panel-heading">

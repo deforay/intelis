@@ -198,7 +198,7 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testLoginHistoryTreatsAQuoteInTheLoginIdAsPartOfTheId(): void
     {
-        self::assertSame([], $this->listed('/system-admin/user-login-history/getUserLoginHistoryDetails.php', [
+        self::assertSame([], $this->listed('/system-admin/user-login-history/get-user-login-history-details.php', [
             'loginId' => 'alice" OR "1"="1',
         ]));
     }
@@ -206,9 +206,10 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testLoginHistoryStillFindsALoginId(): void
     {
-        self::assertSame(['alice'], $this->listed('/system-admin/user-login-history/getUserLoginHistoryDetails.php', [
-            'loginId' => 'alice',
-        ]));
+        self::assertSame(['alice'], $this->listed(
+            '/system-admin/user-login-history/get-user-login-history-details.php',
+            ['loginId' => 'alice']
+        ));
     }
 
     #[RunInSeparateProcess]

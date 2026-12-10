@@ -16,9 +16,9 @@ class SystemAdminAuthMiddleware implements MiddlewareInterface
 {
     protected array $excludedUris = [
         '/system-admin/login/login.php',
-        '/system-admin/login/adminLoginProcess.php',
+        '/system-admin/login/admin-login-process.php',
         '/system-admin/setup/index.php',
-        '/system-admin/setup/registerProcess.php',
+        '/system-admin/setup/register-process.php',
         // Add other routes to exclude from the authentication check here
     ];
     #[Override]

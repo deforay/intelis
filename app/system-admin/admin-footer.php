@@ -47,7 +47,7 @@
     $(".treeview").addClass('active');
     $(".allMenu").removeClass('active');
     $(".systemConfigmenu").addClass('active');
-  } else if (splitsUrl == 'instanceIndex.php') {
+  } else if (splitsUrl == 'instance-index.php') {
     $(".treeview").addClass('active');
     $(".allMenu").removeClass('active');
     $(".instanceOverviewMenu").addClass('active');
@@ -55,7 +55,7 @@
     $(".treeview").addClass('active');
     $(".allMenu").removeClass('active');
     $(".apiStatsMenu").addClass('active');
-  } else if (splitsUrl == 'userLoginIndex.php') {
+  } else if (splitsUrl == 'user-login-index.php') {
     $(".treeview").addClass('active');
     $(".allMenu").removeClass('active');
     $(".userLoginMenu").addClass('active');

@@ -22,7 +22,7 @@ $userInfo = $usersService->getUserByID($userId);
 ?>
 <?php if (!empty($userInfo) && $userInfo != null) { ?>
   <form class="form-horizontal" method='post' name='resetPasswordForm' id='resetPasswordForm' autocomplete="off"
-    action="resetPasswordProcess.php" style="margin-top:20px;">
+    action="reset-password-process.php" style="margin-top:20px;">
     <input type="hidden" name="userId" id="userId" value="<?php echo base64_encode((string) $userInfo['user_id']); ?>" />
     <div class="row">
       <div class="col-md-6">

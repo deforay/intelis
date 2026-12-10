@@ -27,7 +27,7 @@ final class SystemAdminListingSortTest extends TestCase
 {
     private const DATABASE = 'intelis_system_admin_listing_sort_test';
 
-    private const PAGE = '/system-admin/user-login-history/getUserLoginHistoryDetails.php';
+    private const PAGE = '/system-admin/user-login-history/get-user-login-history-details.php';
 
     protected function setUp(): void
     {
@@ -68,7 +68,7 @@ final class SystemAdminListingSortTest extends TestCase
     {
         return ListingSortProbe::cases(
             [
-                '/system-admin/user-login-history/getUserLoginHistoryDetails.php',
+                '/system-admin/user-login-history/get-user-login-history-details.php',
             ]
         );
     }

@@ -67,7 +67,7 @@ final class SystemAdminLoginTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             ['username' => 'sysadmin', 'password' => $password],
-            '/system-admin/login/adminLoginProcess.php'
+            '/system-admin/login/admin-login-process.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         try {
@@ -191,7 +191,7 @@ final class SystemAdminLoginTest extends TestCase
     {
         $request = LegacyAppHarness::withPost(
             $post + ['sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10'],
-            '/system-admin/user-login-history/getUserLoginHistoryDetails.php'
+            '/system-admin/user-login-history/get-user-login-history-details.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return json_decode((string) $handler->handle($request)->getBody(), true, 512, JSON_THROW_ON_ERROR);

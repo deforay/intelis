@@ -110,7 +110,7 @@ require_once(APPLICATION_PATH . '/system-admin/admin-header.php');
       ],
       "bProcessing": true,
       "bServerSide": true,
-      "sAjaxSource": "getApiStatsDetails.php",
+      "sAjaxSource": "get-api-stats-details.php",
       "fnServerData": function(sSource, aoData, fnCallback) {
         $.ajax({
           "dataType": 'json',
