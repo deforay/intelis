@@ -282,7 +282,7 @@ $result = $db->rawQuery($query, [$id]);
   function getSampleCodeDetails() {
     $.blockUI();
 
-    $.post("/specimen-referral-manifest/get-samples-for-manifest.php", {
+    $.post("/manifests/get-samples-for-manifest.php", {
       module: $("#module").val()
     },
       function (data) {

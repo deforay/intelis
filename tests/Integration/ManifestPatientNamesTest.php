@@ -139,7 +139,7 @@ final class ManifestPatientNamesTest extends TestCase
     {
         $sample = $this->sample('A');
 
-        $this->drive('/specimen-referral-manifest/add-manifest-helper.php', [
+        $this->drive('/manifests/add-helper.php', [
             'module' => 'vl', 'testingLab' => self::LAB, 'packageCode' => 'M-1', 'showPatientNames' => 'no',
             'selectedSample' => (new Sqids())->encode([$sample]),
         ]);
@@ -153,7 +153,7 @@ final class ManifestPatientNamesTest extends TestCase
         $manifest = $this->manifest('M-2');
         $sample = $this->sample('A', 'M-2', $manifest);
 
-        $this->drive('/specimen-referral-manifest/edit-manifest-helper.php', [
+        $this->drive('/manifests/edit-helper.php', [
             'module' => 'vl', 'packageId' => $manifest, 'testingLab' => self::LAB,
             'reasonForChange' => 'Names', 'showPatientNames' => 'yes',
             'selectedSample' => (new Sqids())->encode([$sample]),
@@ -169,13 +169,13 @@ final class ManifestPatientNamesTest extends TestCase
         $sample = $this->sample('A', 'M-3', $manifest);
         $other = $this->sample('B');
 
-        $url = $this->drive('/specimen-referral-manifest/edit-manifest-helper.php', [
+        $url = $this->drive('/manifests/edit-helper.php', [
             'module' => 'vl', 'packageId' => $manifest, 'testingLab' => self::LAB,
             'reasonForChange' => 'Late list', 'samplesListedForLab' => '99',
             'selectedSample' => (new Sqids())->encode([$other]),
         ]);
 
-        self::assertStringContainsString('edit-manifest.php', (string) $url);
+        self::assertStringContainsString('edit.php', (string) $url);
         $row = LegacyAppHarness::db()->rawQueryOne(
             'SELECT sample_package_id FROM form_vl WHERE vl_sample_id = ?',
             [$sample]
@@ -310,7 +310,7 @@ final class ManifestPatientNamesTest extends TestCase
         LegacyAppHarness::db()->rawQuery('UPDATE form_vl SET lab_id = NULL WHERE vl_sample_id = ?', [$sample]);
         $this->actAsLab(self::LAB);
 
-        $this->drive('/specimen-referral-manifest/edit-manifest-helper.php', [
+        $this->drive('/manifests/edit-helper.php', [
             'module' => 'vl', 'packageId' => $manifest, 'testingLab' => 6, 'reasonForChange' => 'Away',
             'selectedSample' => (new Sqids())->encode([$sample]),
         ]);

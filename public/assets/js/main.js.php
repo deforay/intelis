@@ -291,7 +291,7 @@ $remoteURL = $general->getRemoteURL();
 
         $.blockUI();
         $.post(
-            "/specimen-referral-manifest/verify-manifest.php", {
+            "/manifests/verify.php", {
                 manifestCode: manifestCode,
                 testType: testType
             },

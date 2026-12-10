@@ -12,4 +12,4 @@ $referralListPage = [
     'pdfUrl'     => '/generic-tests/results/pdf/generate-generic-manifest.php',
 ];
 
-require APPLICATION_PATH . '/specimen-referral-manifest/_referral-list-body.php';
+require APPLICATION_PATH . '/manifests/_referral-list-body.php';

@@ -4,4 +4,4 @@
 
 $referralTestType = 'generic-tests';
 
-require APPLICATION_PATH . '/specimen-referral-manifest/_update-referral-lab.php';
+require APPLICATION_PATH . '/manifests/_update-referral-lab.php';

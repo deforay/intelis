@@ -134,7 +134,7 @@ if ($module == 'generic-tests') {
 		</h1>
 		<ol class="breadcrumb">
 			<li><a href="/"><em class="fa-solid fa-chart-pie"></em> <?= _htmlTranslate("Home"); ?></a></li>
-			<li><a href="/specimen-referral-manifest/view-manifests.php"> <?= _htmlTranslate("Manage Specimen Referral Manifests"); ?></a></li>
+			<li><a href="/manifests/view.php"> <?= _htmlTranslate("Manage Specimen Referral Manifests"); ?></a></li>
 			<li class="active">
 				<?= _translate("Create Specimen Referral Manifest"); ?>
 			</li>
@@ -150,7 +150,7 @@ if ($module == 'generic-tests') {
 			</div>
 			<!-- form start -->
 			<form class="form-horizontal" method="post" name="addManifestForm" id="addManifestForm" autocomplete="off"
-				action="add-manifest-helper.php">
+				action="add-helper.php">
 
 				<!-- /.box-header -->
 				<div class="box-body">
@@ -309,7 +309,7 @@ if ($module == 'generic-tests') {
 			<a id="packageSubmit" class="btn btn-primary" href="javascript:void(0);" title="<?= _htmlTranslate("Select machine"); ?>"
 				onclick="validateNow();return false;" style="pointer-events:none;" disabled><?= _translate("Save"); ?>
 			</a>
-			<a href="view-manifests.php?t=<?= _sanitizeOutput($_GET['t']); ?>" class="btn btn-default">
+			<a href="view.php?t=<?= _sanitizeOutput($_GET['t']); ?>" class="btn btn-default">
 				<?= _translate(text: "Cancel"); ?></a>
 		</div>
 		<!-- /.box-footer -->
@@ -491,7 +491,7 @@ if ($module == 'generic-tests') {
 		if ($('#testingLab').val() != '') {
 			$.blockUI();
 
-			$.post("/specimen-referral-manifest/get-samples-for-manifest.php", {
+			$.post("/manifests/get-samples-for-manifest.php", {
 				module: $("#module").val(),
 				testType: $("#testType").val(),
 				testingLab: $('#testingLab').val(),

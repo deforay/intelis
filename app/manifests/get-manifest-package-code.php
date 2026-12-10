@@ -32,7 +32,7 @@ try {
 if (
     !$general->isSTSInstance()
     || $general->isCloudLISMode()
-    || !_isAllowed('/specimen-referral-manifest/move-manifest.php?t=' . $testType)
+    || !_isAllowed('/manifests/move.php?t=' . $testType)
 ) {
     http_response_code(403);
     echo json_encode(['error' => 'Not allowed']);

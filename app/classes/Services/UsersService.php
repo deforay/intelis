@@ -34,22 +34,22 @@ final class UsersService
      * isRefusedInCloudLisMode() refuses these pages to it.
      */
     private const array STS_ONLY_PAGES = [
-        '/specimen-referral-manifest/view-manifests.php',
-        '/specimen-referral-manifest/get-manifests.php',
-        '/specimen-referral-manifest/add-manifest.php',
-        '/specimen-referral-manifest/add-manifest-helper.php',
-        '/specimen-referral-manifest/edit-manifest.php',
-        '/specimen-referral-manifest/edit-manifest-helper.php',
-        '/specimen-referral-manifest/move-manifest.php',
-        '/specimen-referral-manifest/moveSpecimenManifestCodeHelper.php',
-        '/specimen-referral-manifest/get-manifest-package-code.php',
-        '/specimen-referral-manifest/generateVLManifest.php',
-        '/specimen-referral-manifest/generateEIDManifest.php',
-        '/specimen-referral-manifest/generateCovid19Manifest.php',
-        '/specimen-referral-manifest/generateHepatitisManifest.php',
-        '/specimen-referral-manifest/generateTBManifest.php',
-        '/specimen-referral-manifest/generateCD4Manifest.php',
-        '/specimen-referral-manifest/generateGenericManifest.php',
+        '/manifests/view.php',
+        '/manifests/get-manifests.php',
+        '/manifests/add.php',
+        '/manifests/add-helper.php',
+        '/manifests/edit.php',
+        '/manifests/edit-helper.php',
+        '/manifests/move.php',
+        '/manifests/move-helper.php',
+        '/manifests/get-manifest-package-code.php',
+        '/manifests/generate-vl.php',
+        '/manifests/generate-eid.php',
+        '/manifests/generate-covid19.php',
+        '/manifests/generate-hepatitis.php',
+        '/manifests/generate-tb.php',
+        '/manifests/generate-cd4.php',
+        '/manifests/generate-generic.php',
     ];
 
     public function __construct(protected DatabaseService $db, protected CommonService $commonService)
@@ -128,7 +128,7 @@ final class UsersService
         }
 
         // Compared as the file LegacyRequestHandler would run, so an alias such
-        // as /specimen-referral-manifest/./add-manifest-helper.php is caught too.
+        // as /manifests/./add-helper.php is caught too.
         $file = self::resolveAppFile($path);
         $stsOnlyFiles = array_map(self::resolveAppFile(...), self::STS_ONLY_PAGES);
 

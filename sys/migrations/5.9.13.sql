@@ -606,3 +606,15 @@ UPDATE `privileges` SET `shared_privileges` = CAST(REPLACE(REPLACE(CAST(`shared_
 
 UPDATE `system_config` SET `value` = '5.9.13' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

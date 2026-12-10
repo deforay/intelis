@@ -11,7 +11,7 @@
  *
  * The flow itself lives elsewhere and is shared already:
  *   verifyManifest()/syncManifestFromSTS()  -> public/assets/js/main.js.php
- *   verify-manifest.php                      -> this folder
+ *   verify.php                      -> this folder
  *   get-manifest-in-grid-helper.php              -> per module (grid data source)
  *   activate-samples-from-manifest.php       -> this folder (one shared handler;
  *                                               the test type arrives via POST)
@@ -47,7 +47,7 @@ $breadcrumb    = $manifestPage['breadcrumb'] ?? _translate("Test Request");
 $columns       = $manifestPage['columns'] ?? [];
 $gridHelperUrl = $manifestPage['gridHelperUrl'] ?? "/$module/requests/get-manifest-in-grid-helper.php";
 // One shared activate endpoint for every module; testType is POSTed by the JS below.
-$activateUrl   = $manifestPage['activateUrl'] ?? "/specimen-referral-manifest/activate-samples-from-manifest.php";
+$activateUrl   = $manifestPage['activateUrl'] ?? "/manifests/activate-samples-from-manifest.php";
 
 require_once APPLICATION_PATH . '/header.php';
 

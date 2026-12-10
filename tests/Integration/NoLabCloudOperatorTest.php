@@ -388,7 +388,7 @@ final class NoLabCloudOperatorTest extends TestCase
     /** @return list<string> the manifest codes the STS manifest list shows */
     private static function manifestList(): array
     {
-        $json = json_decode(self::page('/specimen-referral-manifest/get-manifests.php', [
+        $json = json_decode(self::page('/manifests/get-manifests.php', [
             'module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '50',
         ]), true);
         return array_map(static fn(array $row): string => strip_tags((string) $row[0]), $json['aaData'] ?? []);

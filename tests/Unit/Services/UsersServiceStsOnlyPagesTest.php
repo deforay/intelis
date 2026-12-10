@@ -31,8 +31,8 @@ use Slim\Psr7\Response;
  */
 final class UsersServiceStsOnlyPagesTest extends TestCase
 {
-    private const string VIEW = '/specimen-referral-manifest/view-manifests.php?t=vl';
-    private const string ADD = '/specimen-referral-manifest/add-manifest.php?t=vl';
+    private const string VIEW = '/manifests/view.php?t=vl';
+    private const string ADD = '/manifests/add.php?t=vl';
 
     private array $originalSession;
 
@@ -92,14 +92,14 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
         return [
             'list page' => [self::VIEW],
             'add page' => [self::ADD],
-            'add helper' => ['/specimen-referral-manifest/add-manifest-helper.php'],
-            'edit page' => ['/specimen-referral-manifest/edit-manifest.php?t=vl&id=MQ=='],
-            'move page' => ['/specimen-referral-manifest/move-manifest.php?t=vl'],
-            'list data' => ['/specimen-referral-manifest/get-manifests.php'],
-            'manifest pdf' => ['/specimen-referral-manifest/generateVLManifest.php'],
-            'dot alias' => ['/specimen-referral-manifest/./add-manifest-helper.php'],
-            'leading dot' => ['/./specimen-referral-manifest/edit-manifest-helper.php'],
-            'double slash' => ['//specimen-referral-manifest//get-manifests.php'],
+            'add helper' => ['/manifests/add-helper.php'],
+            'edit page' => ['/manifests/edit.php?t=vl&id=MQ=='],
+            'move page' => ['/manifests/move.php?t=vl'],
+            'list data' => ['/manifests/get-manifests.php'],
+            'manifest pdf' => ['/manifests/generate-vl.php'],
+            'dot alias' => ['/manifests/./add-helper.php'],
+            'leading dot' => ['/./manifests/edit-helper.php'],
+            'double slash' => ['//manifests//get-manifests.php'],
         ];
     }
 
@@ -127,7 +127,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
 
         self::assertTrue($users->isAllowed(self::VIEW));
         self::assertTrue($users->isAllowed(self::ADD));
-        self::assertFalse($users->isAllowed('/specimen-referral-manifest/move-manifest.php?t=vl'));
+        self::assertFalse($users->isAllowed('/manifests/move.php?t=vl'));
     }
 
     public function testLisSuperadminIsUnchanged(): void
@@ -141,7 +141,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
         $users = $this->service('stsmode', 'testing-lab', 1);
 
         self::assertTrue($users->isAllowed('/vl/requests/add-samples-from-manifest.php'));
-        self::assertTrue($users->isAllowed('/specimen-referral-manifest/verify-manifest.php'));
+        self::assertTrue($users->isAllowed('/manifests/verify.php'));
     }
 
     /** AclMiddleware passes the request object, which resolves to currentRequestURI. */
@@ -149,7 +149,7 @@ final class UsersServiceStsOnlyPagesTest extends TestCase
     {
         $users = $this->service('stsmode', 'testing-lab', 1);
         AppRegistry::set('currentRequestURI', self::VIEW);
-        AppRegistry::set('currentRequestBaseName', 'view-manifests.php');
+        AppRegistry::set('currentRequestBaseName', 'view.php');
 
         self::assertFalse($users->isAllowed($this->createStub(ServerRequestInterface::class)));
     }

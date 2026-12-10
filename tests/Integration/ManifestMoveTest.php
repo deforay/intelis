@@ -642,7 +642,7 @@ final class ManifestMoveTest extends TestCase
         ]);
         $request = LegacyAppHarness::withPost(
             ['module' => 'vl', 'manifestCodes' => "M-1\nm-2, NOPE;M-1\n", 'testingLab' => (string) self::OLD_LAB],
-            '/specimen-referral-manifest/get-manifest-package-code.php'
+            '/manifests/get-manifest-package-code.php'
         );
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $reply = json_decode((string) $handler->handle($request)->getBody(), true);

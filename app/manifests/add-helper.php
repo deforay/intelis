@@ -25,7 +25,7 @@ $manifestCode = trim((string) ($_POST['packageCode'] ?? ''));
 // Left NULL when not posted, so the print follows the module's setting.
 $showPatientNames = $_POST['showPatientNames'] ?? null;
 $showPatientNames = in_array($showPatientNames, ['yes', 'no'], true) ? $showPatientNames : null;
-$addUrl = "/specimen-referral-manifest/add-manifest.php?t=" . urlencode($module);
+$addUrl = "/manifests/add.php?t=" . urlencode($module);
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
@@ -151,4 +151,4 @@ if ($refusal !== null) {
     MiscUtility::redirect($addUrl);
 }
 $_SESSION['alertMsg'] = _translate("Manifest added successfully");
-MiscUtility::redirect("/specimen-referral-manifest/view-manifests.php?t=" . urlencode($module));
+MiscUtility::redirect("/manifests/view.php?t=" . urlencode($module));
