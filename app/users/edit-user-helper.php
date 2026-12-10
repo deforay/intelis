@@ -25,7 +25,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 // Only a user who can edit users may reach this helper.
-_requirePrivilege('/users/editUser.php');
+_requirePrivilege('/users/edit-user.php');
 
 // Sanitized values from $request object
 /** @var ServerRequestInterface $request */
@@ -70,7 +70,7 @@ try {
         // unchanged, but validate any newly submitted login ID against the policy.
         if ($submittedLoginId !== $existingLoginId && !preg_match('/^[a-z0-9_-]+$/', $submittedLoginId)) {
             $_SESSION['alertMsg'] = _translate("Login ID can only contain lowercase letters, numbers, hyphens (-), and underscores (_). Spaces are not allowed.");
-            header("Location:editUser.php?id=" . rawurlencode((string) $_POST['userId']));
+            header("Location:edit-user.php?id=" . rawurlencode((string) $_POST['userId']));
             exit;
         }
 
@@ -204,7 +204,7 @@ try {
                 && strtoupper((string) ($role['role_code'] ?? '')) !== 'API';
             if (!$roleOk) {
                 $_SESSION['alertMsg'] = _translate("You are not allowed to assign this role.");
-                header("Location:editUser.php?id=" . rawurlencode((string) ($_POST['userId'] ?? '')));
+                header("Location:edit-user.php?id=" . rawurlencode((string) ($_POST['userId'] ?? '')));
                 exit;
             }
             // Force the operator's own lab; ignore any posted lab.
@@ -229,7 +229,7 @@ try {
                 ]);
                 $_SESSION['alertMsg'] = _translate("The user could not be updated due to a database error. Please contact your administrator.");
             }
-            header("Location:editUser.php?id=" . rawurlencode((string) $_POST['userId']));
+            header("Location:edit-user.php?id=" . rawurlencode((string) $_POST['userId']));
             exit;
         }
 

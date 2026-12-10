@@ -48,7 +48,7 @@ $result = $db->rawQuery($query);
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
-// Testing-lab assignment is STS-only (see addUser.php). Preselect the user's
+// Testing-lab assignment is STS-only (see add-user.php). Preselect the user's
 // current lab; the row is only shown for testing-lab roles.
 $testingLabs = [];
 if ($general->isSTSInstance()) {
@@ -128,7 +128,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                <div class="box-body">
                     <!-- form start -->
                     <form class="form-horizontal" method='post' name='userEditForm' id='userEditForm' autocomplete="off"
-                         action="editUserHelper.php" enctype="multipart/form-data">
+                         action="edit-user-helper.php" enctype="multipart/form-data">
                          <div class="box-body">
                               <div class="row">
                                    <div class="col-md-6">
@@ -764,7 +764,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.blockUI({
                message: '<h3><?= _translate("Trying to get mapped facilities", true); ?> <br><?php echo _translate("Please wait", true); ?>...</h3>'
           });
-          $.post("getFacilitiesHelper.php", {
+          $.post("get-facilities-helper.php", {
                provinceId: $('#stateId').val(),
                districtId: $('#districtId').val(),
                selectedFacility: '<?php echo _jsStringEscape($facilityMap); ?>'

@@ -96,7 +96,7 @@ if ($priInfo) {
 			<div class="box-body">
 				<!-- form start -->
 				<form method='post' name='roleEditForm' id='roleEditForm' autocomplete="off"
-					action="editRolesHelper.php">
+					action="edit-role-helper.php">
 					<div class="box-body">
 						<?php require APPLICATION_PATH . '/roles/_role-details.php'; ?>
 						<div class="role-section">

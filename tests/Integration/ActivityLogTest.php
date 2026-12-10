@@ -102,7 +102,7 @@ final class ActivityLogTest extends TestCase
     public function testAnEntryRecordsTheItemWhatChangedAndWhereItCameFrom(): void
     {
         $this->boot();
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
 
         self::log()->record('user-update', 'Updated user Sam', 'user', [
             'entity' => ['type' => 'user', 'id' => 'u-7', 'label' => 'Sam'],
@@ -115,7 +115,7 @@ final class ActivityLogTest extends TestCase
         $this->assertSame('u-1', $entry['user_id']);
         $this->assertSame(['user', 'u-7', 'Sam'], [$entry['entity_type'], $entry['entity_id'], $entry['entity_label']]);
         $this->assertSame(1, (int) $entry['important']);
-        $this->assertSame('POST /users/editUserHelper.php', $entry['route']);
+        $this->assertSame('POST /users/edit-user-helper.php', $entry['route']);
         $this->assertSame('web', $entry['channel']);
         $this->assertSame(ActivityLogService::requestId(), $entry['request_id']);
         // A LAN address used to be dropped as a private range.
@@ -134,7 +134,7 @@ final class ActivityLogTest extends TestCase
     public function testASaveThatChangedNothingSaysSo(): void
     {
         $this->boot();
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
 
         self::log()->record('user-update', 'Updated user Sam', 'user', ['changes' => []]);
 
@@ -149,7 +149,7 @@ final class ActivityLogTest extends TestCase
     public function testTheFeedReadsNoFurtherThanTheNewestEntryAnExportStartedAt(): void
     {
         $this->boot();
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
         self::log()->record('user-update', 'Updated user Sam', 'user');
         $newest = ContainerRegistry::get(ActivityLogFeedService::class)->newestLogId();
         self::log()->record('user-update', 'Updated user Ann', 'user');
@@ -221,7 +221,7 @@ final class ActivityLogTest extends TestCase
     public function testAnInstallNotYetMigratedStillLogsAndShowsItsEntries(): void
     {
         $this->boot(migrated: false);
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
 
         self::log()->record('user-update', 'Updated user Sam', 'user', [
             'entity' => ['type' => 'user', 'id' => 'u-7', 'label' => 'Sam'],
@@ -274,7 +274,7 @@ final class ActivityLogTest extends TestCase
     public function testASearchCannotWidenTheFeed(): void
     {
         $this->boot();
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
         self::log()->record('user-update', 'Updated user Sam', 'user');
 
         $this->assertSame(0, self::feed(['search' => "%' OR '1'='1"])['total']);
@@ -338,7 +338,7 @@ final class ActivityLogTest extends TestCase
     {
         $this->boot();
         // An entry the refused user would see if the privilege check were missing.
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
         self::log()->record('user-update', 'Updated user Sam', 'user');
         LegacyAppHarness::withSession([
             'userId' => 'u-1',
@@ -360,7 +360,7 @@ final class ActivityLogTest extends TestCase
     public function testTheFeedServesAUserWithThePrivilege(): void
     {
         $this->boot();
-        self::withRequest('/users/editUserHelper.php');
+        self::withRequest('/users/edit-user-helper.php');
         self::log()->record('user-update', 'Updated user Sam', 'user');
 
         $request = LegacyAppHarness::withPost(['pageSize' => '10'], '/admin/monitoring/get-activity-log.php');

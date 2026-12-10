@@ -18,7 +18,7 @@ $_POST = _sanitizeInput($request->getParsedBody());
 $db = ContainerRegistry::get(DatabaseService::class);
 
 // Only a user who can edit roles may reach this helper.
-_requirePrivilege('/roles/editRole.php');
+_requirePrivilege('/roles/edit-role.php');
 
 // Only an STS offers a choice of Access Type. Every other install is a lab,
 // so its roles are always Testing Lab roles, whatever the POST says.
@@ -51,7 +51,7 @@ foreach (['roleName', 'roleCode'] as $field) {
 // before the cap must be shortened when it is next edited.
 if (RoleNameRule::isTooLong($_POST['roleName'] ?? '')) {
         $_SESSION['alertMsg'] = RoleNameRule::tooLongMessage();
-        header("Location:editRole.php?id=" . base64_encode((string) $roleId));
+        header("Location:edit-role.php?id=" . base64_encode((string) $roleId));
         return;
 }
 

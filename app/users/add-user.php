@@ -61,7 +61,7 @@ if ($general->isSTSInstance()) {
                <div class="box-body">
                     <!-- form start -->
                     <form class="form-horizontal" method='post' name='userForm' id='userForm' autocomplete="off"
-                         action="addUserHelper.php" enctype="multipart/form-data">
+                         action="add-user-helper.php" enctype="multipart/form-data">
                          <div class="box-body">
                               <div class="row">
                                    <div class="col-md-6">

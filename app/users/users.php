@@ -13,7 +13,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 // A cloud-LIS lab operator only manages non-admin, non-API testing-lab users, so
 // the role filter shows just those roles (matches the add/edit form). The list
-// itself is lab-scoped in getUserDetails.php. No-op for everyone else.
+// itself is lab-scoped in get-user-details.php. No-op for everyone else.
 $roleScope = $general->isCloudLisNonAdmin()
      ? " AND access_type='testing-lab' AND role_id != 1 AND (role_code IS NULL OR role_code != 'API') "
      : "";
@@ -50,8 +50,8 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
 
           <div class="box-header with-border">
 
-            <?php if (_isAllowed("/users/addUser.php")) { ?>
-              <a href="addUser.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
+            <?php if (_isAllowed("/users/add-user.php")) { ?>
+              <a href="add-user.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
                 <?php echo _translate("Add User"); ?></a>
             <?php } ?>
             <button class="btn btn-ghost btn-icon pull-right" data-toggle="collapse" data-target="#advanceFilter"
@@ -104,7 +104,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
                     <th><?php echo _translate("Lab or facilities"); ?></th>
                   <?php endif; ?>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
-                  <?php if (_isAllowed("/users/editUser.php")) { ?>
+                  <?php if (_isAllowed("/users/edit-user.php")) { ?>
                     <th><?php echo _translate("Action"); ?></th>
                   <?php } ?>
                 </tr>
@@ -187,7 +187,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
       {
         "sClass": "center"
       },
-        <?php if (_isAllowed("/users/editUser.php")) { ?> {
+        <?php if (_isAllowed("/users/edit-user.php")) { ?> {
           "sClass": "center",
           "bSortable": false
         },
@@ -198,7 +198,7 @@ $showAccessFilter = $showAccess && AccessTypeUtility::hasCloudLisRoles($db);
       ],
       "bProcessing": true,
       "bServerSide": true,
-      "sAjaxSource": "/users/getUserDetails.php",
+      "sAjaxSource": "/users/get-user-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
           "name": "accessType",

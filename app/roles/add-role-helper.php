@@ -13,7 +13,7 @@ use App\Registries\ContainerRegistry;
 $db = ContainerRegistry::get(DatabaseService::class);
 
 // Only a user who can add roles may reach this helper.
-_requirePrivilege('/roles/addRole.php');
+_requirePrivilege('/roles/add-role.php');
 
 // Only an STS offers a choice of Access Type. Every other install is a lab,
 // so its roles are always Testing Lab roles, whatever the POST says.
@@ -33,7 +33,7 @@ foreach (['roleName', 'roleCode'] as $field) {
 // The form caps the name too, but a request can skip the form.
 if (RoleNameRule::isTooLong($_POST['roleName'] ?? '')) {
         $_SESSION['alertMsg'] = RoleNameRule::tooLongMessage();
-        header("Location:addRole.php");
+        header("Location:add-role.php");
         return;
 }
 

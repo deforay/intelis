@@ -236,7 +236,7 @@ final class PageNoticesTest extends TestCase
         self::everyAdminNoticeIsDue();
         $html = self::notices([
             'roleId' => 2, 'labId' => 5, 'instance' => ['type' => 'vluser'],
-            'privileges' => ['/users/addUser.php', '/instruments/add-instrument.php'],
+            'privileges' => ['/users/add-user.php', '/instruments/add-instrument.php'],
         ], self::DASHBOARD);
         self::assertSame([], self::sentNotices($html));
         self::assertStringNotContainsString('database', $html);

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Role details shared by addRole.php and editRole.php: name, code, status,
+ * Role details shared by add-role.php and edit-role.php: name, code, status,
  * landing page and, on an STS, the access type.
  *
  * Expected in scope (set by the including page before require):

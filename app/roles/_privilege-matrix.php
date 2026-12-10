@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Privilege editor shared by addRole.php and editRole.php.
+ * Privilege editor shared by add-role.php and edit-role.php.
  *
  * Layout: a toolbar (search, All / Granted / Differences, Compare with a
  * role), a sticky list of modules on the left (a row of chips on narrow

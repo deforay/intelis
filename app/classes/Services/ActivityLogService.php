@@ -351,7 +351,7 @@ final class ActivityLogService
         return (str_starts_with($path, '/api/') || str_starts_with($path, '/remote/')) ? 'api' : 'web';
     }
 
-    /** "POST /users/editUserHelper.php", or the script for a command-line run. */
+    /** "POST /users/edit-user-helper.php", or the script for a command-line run. */
     private static function route(?ServerRequestInterface $request): ?string
     {
         if (!$request instanceof ServerRequestInterface) {

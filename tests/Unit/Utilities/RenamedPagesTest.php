@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Utilities;
+
+use App\Middlewares\RenamedPageMiddleware;
+use App\Utilities\RenamedPages;
+use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Response;
+
+/**
+ * A renamed page keeps working at its old path: a bookmark, an open tab or a
+ * form opened before the upgrade is sent to the new path, method and body
+ * kept. Nothing in the code or in a fresh install names the old path.
+ */
+final class RenamedPagesTest extends TestCase
+{
+    private ?string $mapFile = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->mapFile !== null) {
+            unlink($this->mapFile);
+        }
+        RenamedPages::$file = null;
+        RenamedPages::reset();
+    }
+
+    /** @param array<string, string> $map */
+    private function useMap(array $map): void
+    {
+        $this->mapFile = sys_get_temp_dir() . '/renamed-pages-' . getmypid() . '-'
+            . bin2hex(random_bytes(4)) . '.php';
+        file_put_contents($this->mapFile, '<?php return ' . var_export($map, true) . ';');
+        RenamedPages::$file = $this->mapFile;
+        RenamedPages::reset();
+    }
+
+    private function send(string $method, string $uri): ResponseInterface
+    {
+        $request = (new ServerRequestFactory())->createServerRequest($method, $uri);
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return (new Response(200))->withHeader('X-Reached', $request->getUri()->getPath());
+            }
+        };
+        return (new RenamedPageMiddleware())->process($request, $handler);
+    }
+
+    public function testAPageRenamedTwiceLeadsToItsLastName(): void
+    {
+        $this->useMap([
+            '/a/oneName.php' => '/a/one-name.php',
+            '/a/one-name.php' => '/a/final.php',
+            '/b/x.php' => '/b/y.php',
+        ]);
+
+        self::assertSame('/a/final.php', RenamedPages::currentPath('/a/oneName.php'));
+        self::assertSame('/a/final.php', RenamedPages::currentPath('/a/one-name.php'));
+        self::assertNull(RenamedPages::currentPath('/a/final.php'));
+        self::assertSame(['/a/one-name.php', '/a/oneName.php'], RenamedPages::previousPaths('/a/final.php'));
+        self::assertSame([], RenamedPages::previousPaths('/b/x.php'));
+    }
+
+    public function testALoopInTheMapEnds(): void
+    {
+        $this->useMap(['/a/x.php' => '/a/y.php', '/a/y.php' => '/a/x.php']);
+
+        self::assertNotNull(RenamedPages::currentPath('/a/x.php'));
+        self::assertSame(['/a/x.php'], RenamedPages::previousPaths('/a/y.php'));
+    }
+
+    public function testAnOldPathIsSentToTheNewOneWithItsQuery(): void
+    {
+        $this->useMap(['/users/editUser.php' => '/users/edit-user.php']);
+
+        $response = $this->send('GET', 'https://lab.example/users/editUser.php?id=MTI%3D&x=1');
+        self::assertSame(308, $response->getStatusCode());
+        self::assertSame('/users/edit-user.php?id=MTI%3D&x=1', $response->getHeaderLine('Location'));
+
+        $response = $this->send('GET', 'https://lab.example//users//editUser.php');
+        self::assertSame(308, $response->getStatusCode(), 'Doubled slashes are folded first');
+        self::assertSame('/users/edit-user.php', $response->getHeaderLine('Location'));
+    }
+
+    public function testAFormPostedToTheOldPathKeepsItsMethod(): void
+    {
+        $this->useMap(['/users/editUserHelper.php' => '/users/edit-user-helper.php']);
+
+        $response = $this->send('POST', 'https://lab.example/users/editUserHelper.php');
+        // 301 and 302 let a browser repost as GET, which loses the form
+        self::assertSame(308, $response->getStatusCode());
+        self::assertSame('/users/edit-user-helper.php', $response->getHeaderLine('Location'));
+    }
+
+    public function testAnyOtherPathGoesOn(): void
+    {
+        $this->useMap(['/users/editUser.php' => '/users/edit-user.php']);
+
+        foreach (['/users/edit-user.php', '/vl/users/editUser.php', '/users/editUser.php.bak'] as $path) {
+            $response = $this->send('GET', "https://lab.example$path");
+            self::assertSame(200, $response->getStatusCode(), $path);
+            self::assertSame($path, $response->getHeaderLine('X-Reached'));
+        }
+    }
+
+    public function testEveryRenamedPageExistsUnderItsNewNameOnly(): void
+    {
+        $map = RenamedPages::all();
+        self::assertNotEmpty($map);
+        foreach ($map as $old => $new) {
+            if (RenamedPages::currentPath($old) === $new) {
+                self::assertFileExists(APPLICATION_PATH . $new, "$old was renamed to $new");
+            }
+            self::assertFileDoesNotExist(
+                APPLICATION_PATH . $old,
+                "$old was renamed; a file there would never be reached"
+            );
+        }
+    }
+
+    /**
+     * Migrations, translations and test fixtures record what was, so they keep
+     * the old names. sql/init.sql is a fresh install: it must not.
+     */
+    public function testNothingNamesARenamedPageByItsOldPath(): void
+    {
+        $root = dirname(APPLICATION_PATH);
+        $olds = array_map(static fn(string $old): string => ltrim($old, '/'), array_keys(RenamedPages::all()));
+        $names = implode('|', array_map(static fn($o) => preg_quote($o, '/'), $olds));
+        $pattern = "(^|[^A-Za-z0-9_.-])($names)([^A-Za-z0-9_]|$)";
+        $excluded = [
+            'sys/migrations',
+            'app/locales',
+            'tests/Fixtures',
+            'vendor',
+            'app/system/renamed-pages.php',
+            'bin/dev/rename-pages.php',
+        ];
+        $command = 'git -C ' . escapeshellarg($root) . ' grep -nIE ' . escapeshellarg($pattern) . ' -- . '
+            . implode(' ', array_map(static fn($p) => escapeshellarg(":!$p"), $excluded)) . ' 2>&1';
+        exec($command, $lines, $code);
+
+        self::assertSame(1, $code, "Old paths still named:\n" . implode("\n", $lines));
+    }
+}

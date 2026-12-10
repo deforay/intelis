@@ -59,8 +59,8 @@ if ($activeModules !== []) {
       <div class="col-xs-12">
         <div class="box">
           <div class="box-header with-border">
-            <?php if (_isAllowed("/roles/addRole.php")) { ?>
-              <a href="addRole.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
+            <?php if (_isAllowed("/roles/add-role.php")) { ?>
+              <a href="add-role.php" class="btn btn-primary pull-right" style="margin-left: 1%;"> <em class="fa-solid fa-plus"></em>
                 <?php echo _translate("Add Role"); ?></a>
             <?php } ?>
             <button class="btn btn-ghost btn-icon pull-right" data-toggle="collapse" data-target="#advanceFilter"
@@ -109,7 +109,7 @@ if ($activeModules !== []) {
                   <?php endif; ?>
                   <th scope="row"><?php echo _translate("Status"); ?></th>
                   <th><?php echo _translate("Users"); ?></th>
-                  <?php if (_isAllowed("/roles/editRole.php")) { ?>
+                  <?php if (_isAllowed("/roles/edit-role.php")) { ?>
                     <th><?php echo _translate("Action"); ?></th>
                   <?php } ?>
                 </tr>
@@ -182,7 +182,7 @@ if ($activeModules !== []) {
       {
         "sClass": "center"
       },
-        <?php if (_isAllowed("/roles/editRole.php")) { ?> {
+        <?php if (_isAllowed("/roles/edit-role.php")) { ?> {
           "sClass": "center",
           "bSortable": false
         },
@@ -193,7 +193,7 @@ if ($activeModules !== []) {
       ],
       "bProcessing": true,
       "bServerSide": true,
-      "sAjaxSource": "/roles/getRoleDetails.php",
+      "sAjaxSource": "/roles/get-role-details.php",
       "fnServerData": function (sSource, aoData, fnCallback) {
         aoData.push({
           "name": "accessType",

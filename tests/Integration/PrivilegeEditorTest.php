@@ -22,7 +22,7 @@ use Tests\Support\TestRun;
  * It posts what the save helpers read: resource[<privilege_id>] as a hidden
  * "deny" followed by an "allow" checkbox, so a ticked box wins and an unticked
  * one still posts "deny". These tests render the editor, submit it the way a
- * browser would, and check what editRolesHelper.php saves. A privilege saves
+ * browser would, and check what edit-role-helper.php saves. A privilege saves
  * with the parent it needs (privileges.parent_privilege), ticked or not.
  *
  * "Compare with" lists the other roles and what each grants, never the role
@@ -182,7 +182,7 @@ final class PrivilegeEditorTest extends TestCase
         // The whole rendered form, renamed. 102 and 201 ticked; 103 is for
         // collection sites only. 101 is unticked, but 102 needs it.
         $post = $this->post($this->render(), [102, 103, 201], ['roleName' => 'TB Monitoring Team']);
-        $request = LegacyAppHarness::withPost($post, '/roles/editRolesHelper.php');
+        $request = LegacyAppHarness::withPost($post, '/roles/edit-role-helper.php');
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $handler->handle($request);
 

@@ -284,6 +284,7 @@ function bin_help_category_map(): array
         'dev/switch-mode.php' => 'Dev tools',
         'dev/regenerate-init-sql.php' => 'Dev tools',
         'dev/bump-shared-fn-version.php' => 'Dev tools',
+        'dev/rename-pages.php' => 'Dev tools',
 
         // Help.
         'help.php' => 'Help',
