@@ -496,7 +496,6 @@ $testName = TestsService::getTestTypes();
     <script type="text/javascript" src="/assets/js/selectize.js"></script>
 
     <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
-    <?php require_once(WEB_ROOT . '/assets/js/dates.js.php'); ?>
 
     <script type="text/javascript">
       let pwdflag = true;

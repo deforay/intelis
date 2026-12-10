@@ -15,7 +15,7 @@ msgstr ""
 "X-Poedit-KeywordsList: _translate;_jsTranslate;_htmlTranslate\n"
 "X-Poedit-SearchPath-0: app\n"
 "X-Poedit-SearchPath-1: public/assets/js/main.js.php\n"
-"X-Poedit-SearchPath-2: public/assets/js/dates.js.php\n"
+"X-Poedit-SearchPath-2: public/assets/js/settings.js.php\n"
 "X-Poedit-SearchPath-3: public/assets/js/smart-date-format.js.php\n"
 
 #: app/_spotlight.php:139
