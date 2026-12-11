@@ -741,6 +741,16 @@ table.dataTable > tbody > tr.dt-skel > td {
     animation: dt-shimmer 1.2s linear infinite;
 }
 
+table.dataTable > tbody > tr.dt-error > td {
+    color: #a94442;
+    padding: 14px 8px;
+}
+
+table.dataTable > tbody > tr.dt-error a.dt-retry {
+    margin-left: 4px;
+    font-weight: 600;
+}
+
 @keyframes dt-slide {
     from { background-position: -50% 0, 0 0; }
     to { background-position: 150% 0, 0 0; }

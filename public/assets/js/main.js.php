@@ -178,6 +178,77 @@ $remoteURL = $general->getRemoteURL();
         $body.append(html);
     });
 
+    // A table whose request fails says so in its body and offers to try
+    // again. Most grids send their own $.ajax with only a success handler,
+    // so the failure is caught here, by the URL the table loads from. A
+    // table counts as waiting from its 'processing' start until it draws.
+    $(document).on('processing.dt', function(e, settings, loading) {
+        if (loading) {
+            $(settings.nTable).data('dtWaiting', true);
+        }
+    });
+    $(document).on('draw.dt', function(e, settings) {
+        $(settings.nTable).data('dtWaiting', false);
+    });
+
+    function dtPath(url) {
+        try {
+            return new URL(url, window.location.href).pathname;
+        } catch (_) {
+            return '';
+        }
+    }
+
+    $(document).ajaxError(function(e, xhr, request, thrown) {
+        if (thrown === 'abort' || (xhr && xhr.statusText === 'abort')) {
+            return;
+        }
+        var failedPath = dtPath(request && request.url);
+        if (failedPath === '') {
+            return;
+        }
+        $.each($.fn.dataTable.tables(), function(i, table) {
+            var settings = $(table).DataTable().settings()[0];
+            var source = settings.sAjaxSource || settings.ajax;
+            if (source && typeof source === 'object') {
+                source = source.url;
+            }
+            if (!$(table).data('dtWaiting') || typeof source !== 'string' || dtPath(source) !== failedPath) {
+                return;
+            }
+            $(table).data('dtWaiting', false);
+            settings.oApi._fnProcessingDisplay(settings, false);
+            var cols = $.grep(settings.aoColumns, function(col) {
+                return col.bVisible;
+            }).length || 1;
+            $(table).children('tbody').html(
+                '<tr class="dt-error"><td colspan="' + cols + '" class="dataTables_empty">' +
+                '<?= _jsTranslate("Could not load the data."); ?> ' +
+                '<a href="#" class="dt-retry"><?= _jsTranslate("Try again"); ?></a></td></tr>'
+            );
+        });
+    });
+
+    $(document).on('click', 'table.dataTable tr.dt-error a.dt-retry', function(e) {
+        e.preventDefault();
+        var api = $(this).closest('table').DataTable();
+        if (api.settings()[0].oFeatures.bServerSide) {
+            api.draw(false);
+        } else {
+            api.ajax.reload(null, false);
+        }
+    });
+
+    // The failure row above replaces DataTables' alert for a failed or
+    // unreadable response. Other DataTables warnings still show as before.
+    $.fn.dataTable.ext.errMode = function(settings, techNote, message) {
+        if (techNote === 1 || techNote === 7) {
+            console.warn(message);
+            return;
+        }
+        alert(message);
+    };
+
     // Global BlockUI defaults
     if (typeof $.blockUI !== 'undefined') {
         $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
