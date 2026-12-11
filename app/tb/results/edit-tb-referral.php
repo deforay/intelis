@@ -31,9 +31,9 @@ $codeId = base64_decode((string) $_GET['code']);
 if (!is_numeric($id)) {
     $id = '';
 }
-$db->where('referral_manifest_code', $codeId);
-$db->where('reason_for_referral != ""');
-$db->where('reason_for_referral IS NOT NULL');
+$db->whereEq('referral_manifest_code', $codeId);
+$db->whereNotEq('reason_for_referral', '');
+$db->whereNotNull('reason_for_referral');
 $tbResult = $db->getOne('form_tb');
 
 // The code is in the link, so the user must be allowed to change every sample

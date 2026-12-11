@@ -527,6 +527,37 @@ final class TbSingleResultFormsTest extends TestCase
         self::assertSame(6, (int) $this->formTb($tbId)['result_status']);
     }
 
+    /**
+     * Lifting a rejection on the result page, with no result, also moves the
+     * sample back to the lab. On a LIS the page reads the stored status within
+     * the user's lab, so the lab's own sample is found.
+     */
+    #[RunInSeparateProcess]
+    public function testLiftingARejectionOnTheResultPageMovesTheSample(): void
+    {
+        LegacyAppHarness::withSession(['labId' => 1, 'instance' => ['type' => 'vluser']]);
+        $tbId = $this->seedTb();
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_tb SET result_status = 4, is_sample_rejected = 'yes' WHERE tb_id = ?",
+            [$tbId]
+        );
+
+        $this->drive('/tb/results/tb-update-result-helper.php', [
+            'tbSampleId' => (string) $tbId,
+            'labId' => '1',
+            'instanceId' => 'test',
+            'isSampleRejected' => 'no',
+            'tbTestsRequested' => '',
+            'finalResult' => '',
+            'testResult' => ['', '', ''],
+            'actualNo' => ['', '', ''],
+        ]);
+
+        $row = $this->formTb($tbId);
+        self::assertSame(6, (int) $row['result_status']);
+        self::assertSame('no', $row['is_sample_rejected']);
+    }
+
     /** On an STS the Rwanda request form shows no results, so its save takes none. */
     #[RunInSeparateProcess]
     public function testTheRwandaRequestFormOnAnStsTakesNoResult(): void

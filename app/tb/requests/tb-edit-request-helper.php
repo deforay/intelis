@@ -369,7 +369,7 @@ try {
             unset($tbData[$column]);
         }
     }
-    $db->where('tb_id', $_POST['tbSampleId']);
+    $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
     $getPrevResult = $db->getOne('form_tb');
 
     // Without a rejection or a kept result, the save still receives a sample that is
@@ -467,7 +467,7 @@ try {
     }
 
     if (!empty($_POST['tbSampleId'])) {
-        $db->where('tb_id', $_POST['tbSampleId']);
+        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         $id = $db->update($tableName, $tbData);
     }
     // The tests are kept only with the sample they belong to.
