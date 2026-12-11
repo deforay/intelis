@@ -480,7 +480,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                     name="sampleReceivedDate"
                                                     placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
-                                                    value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>"
+                                                    value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime'], true) ?>"
                                                     onchange="" style="width:100%;" />
                                             </td>
 
@@ -538,7 +538,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                     name="sampleTestedDateTime"
                                                     placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                     title="Test effectué le" <?php echo $labFieldDisabled; ?> onchange=""
-                                                    value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>"
+                                                    value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime'], true) ?>"
                                                     style="width:100%;" />
                                             </td>
 

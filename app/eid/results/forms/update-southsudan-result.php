@@ -410,7 +410,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         <input class="form-control dateTime isRequired" type="text"
                                             name="sampleCollectionDate" id="sampleCollectionDate"
                                             placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
-                                            value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_collection_date']); ?>" />
+                                            value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_collection_date'], true); ?>" />
                                     </td>
                                     <th scope="row" class="labels" style="width:15% !important">Sample Type <span
                                             class="mandatory">*</span> </th>
@@ -443,7 +443,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             name="sampleReceivedDate"
                                             placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                             title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
-                                            value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>"
+                                            value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime'], true) ?>"
                                             onchange="" style="width:100%;" />
                                     </td>
                                     <th scope="row"></th>
@@ -539,7 +539,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 id="sampleTestedDateTime" name="sampleTestedDateTime"
                                                 placeholder="<?= _htmlTranslate("Enter date"); ?>"
                                                 title="<?= _htmlTranslate("Enter the sample test date and time"); ?>" <?php echo $labFieldDisabled; ?> onchange=""
-                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime']) ?>"
+                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['sample_tested_datetime'], true) ?>"
                                                 style="width:100%;" />
                                         </td>
                                         <th scope="row">Result</th>
@@ -581,7 +581,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                                 style="display: <?php echo ($eidInfo['is_sample_rejected'] != '') ? 'inline' : 'none'; ?>;">*</span>
                                         </th>
                                         <td><input type="text"
-                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime']); ?>"
+                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime'], true); ?>"
                                                 name="reviewedOn" id="reviewedOn"
                                                 class="dateTime disabled-field form-control isRequired"
                                                 placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Enter the review date"); ?>" /></td>
@@ -605,7 +605,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                         </th>
                                         <td style="width:25%;">
                                             <input type="text"
-                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_approved_datetime']); ?>"
+                                                value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_approved_datetime'], true); ?>"
                                                 class="form-control dateTime isRequired" id="approvedOnDateTime"
                                                 name="approvedOnDateTime"
                                                 placeholder="<?= _htmlTranslate("Enter date"); ?>"
@@ -649,7 +649,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                     <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                     <input type="hidden" class="" id="sampleReceivedDate" name="sampleReceivedDate"
                         placeholder="<?= _htmlTranslate("Enter date"); ?>" title="<?= _htmlTranslate("Enter sample receipt date"); ?>"
-                        value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime']) ?>" />
+                        value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_received_at_lab_datetime'], true) ?>" />
                     <input type="hidden" name="revised" id="revised" value="no" />
                     <input type="hidden" name="formId" id="formId" value="1" />
                     <input type="hidden" name="eidSampleId" id="eidSampleId"

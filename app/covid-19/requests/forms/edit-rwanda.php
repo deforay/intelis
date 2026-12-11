@@ -623,7 +623,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
                                                                             title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>" />
                                                                     </td>
                                                                     <td><input type="text"
-                                                                            value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
+                                                                            value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime'], true); ?>"
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime"
                                                                             placeholder="<?= _htmlTranslate("Tested on"); ?>"

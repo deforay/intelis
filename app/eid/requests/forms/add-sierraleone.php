@@ -528,7 +528,7 @@ $aResult = $db->query($aQuery);
                                         <tr>
                                             <th scope="row" class="labels">Approved On </th>
                                             <td style="width:25%;">
-                                                <input type="text" value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime(), true); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="<?= _htmlTranslate("Select the approval date"); ?>" />
+                                                <input type="text" value="<?php echo DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime(), true); ?>" class="form-control dateTime" id="approvedOnDateTime" name="approvedOnDateTime" placeholder="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;" title="<?= _htmlTranslate("Select the approval date"); ?>" />
                                             </td>
                                             <th scope="row" class="labels">Results Dispatched Date</th>
                                             <td>

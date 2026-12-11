@@ -274,7 +274,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         </td>
                                         <th scope="row"><label for="dob">Date de naissance</label></th>
                                         <td>
-                                            <input type="text" class="dateTime form-control" id="dob" name="dob"
+                                            <input type="text" class="date form-control" id="dob" name="dob"
                                                 placeholder="<?= _htmlTranslate("Date of birth"); ?>" title="Date de naissance"
                                                 style="width:100%;" onchange="calculateAgeInYears('dob', 'patientAge');"
                                                 value="<?php echo DateUtility::humanReadableDateFormat($covid19Info['patient_dob']); ?>" />
@@ -1164,7 +1164,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                                                     </td>
                                                                     <!-- <td><input type="text" value="<?= _escapeRequestValue($rows['test_name']); ?>" name="testName[]" id="testName<?= ($indexKey + 1); ?>" class="form-control test-name-table-input" placeholder="<?= _htmlTranslate("Test name"); ?>" title="<?= sprintf(_htmlTranslate("Enter the test name for row %d"), $indexKey + 1); ?>" /></td> -->
                                                                     <td><input type="text"
-                                                                            value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
+                                                                            value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime'], true); ?>"
                                                                             name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                             class="form-control test-name-table-input dateTime"
                                                                             placeholder="<?= _htmlTranslate("Tested on"); ?>"

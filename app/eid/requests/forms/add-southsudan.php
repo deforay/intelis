@@ -599,7 +599,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                             <th scope="row" class="labels">Approved On </th>
                                             <td style="width:25%;">
                                                 <input type="text"
-                                                    value="<?php DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime()); ?>"
+                                                    value="<?php echo DateUtility::humanReadableDateFormat(DateUtility::getCurrentDateTime(), true); ?>"
                                                     class="form-control dateTime" id="approvedOnDateTime"
                                                     name="approvedOnDateTime"
                                                     placeholder="<?= _htmlTranslate("Enter date"); ?>" <?php echo $labFieldDisabled; ?>style="width:100%;"
