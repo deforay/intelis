@@ -23,7 +23,7 @@ try {
 
         $data = ['sample_type_name' => $_POST['sampleTypeName'], 'sample_type_code' => $_POST['sampleTypeCode'], 'sample_type_status' => $_POST['sampleTypeStatus'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($sampleTypeId !== 0) {
-            $db->where('sample_type_id', $sampleTypeId);
+            $db->whereEq('sample_type_id', $sampleTypeId);
             $lastId = $db->update($tableName, $data);
             $_SESSION['alertMsg'] = _translate("Sample type updated successfully");
             if ($lastId > 0) {

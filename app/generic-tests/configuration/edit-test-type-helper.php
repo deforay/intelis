@@ -127,13 +127,13 @@ try {
         }
 
         $data = ['test_standard_name' => $_POST['testStandardName'], 'test_generic_name' => $_POST['testGenericName'], 'test_short_code' => $shortCode, 'test_loinc_code' => empty($_POST['testLoincCode']) ? null : $_POST['testLoincCode'], 'test_category' => empty($_POST['testCategory']) ? null : $_POST['testCategory'], 'test_form_config' => json_encode($testAttribute), 'test_results_config' => json_encode($_POST['resultConfig']), 'test_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
-        $db->where('test_type_id', $testTypeId);
+        $db->whereEq('test_type_id', $testTypeId);
         $db->update($tableName, $data);
 
         if ($testTypeId != 0) {
             $db->rawQuery("SET FOREIGN_KEY_CHECKS = 0;"); // Disable foreign key checks
             if (!empty($_POST['sampleType'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName2);
                 foreach ($_POST['sampleType'] as $val) {
                     $value = ['sample_type_id' => $val, 'test_type_id' => $testTypeId];
@@ -142,7 +142,7 @@ try {
             }
 
             if (!empty($_POST['testingReason'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName3);
                 foreach ($_POST['testingReason'] as $val) {
                     if (!is_numeric($val)) {
@@ -159,7 +159,7 @@ try {
                 }
             }
             if (!empty($_POST['symptoms'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName4);
                 foreach ($_POST['symptoms'] as $val) {
                     $value = ['symptom_id' => $val, 'test_type_id' => $testTypeId];
@@ -168,7 +168,7 @@ try {
             }
 
             if (!empty($_POST['testFailureReason'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName5);
                 foreach ($_POST['testFailureReason'] as $val) {
                     if (!is_numeric($val)) {
@@ -186,7 +186,7 @@ try {
             }
 
             if (!empty($_POST['rejectionReason'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName6);
                 foreach ($_POST['rejectionReason'] as $val) {
                     if (!is_numeric($val)) {
@@ -204,7 +204,7 @@ try {
             }
 
             if (!empty($_POST['resultConfig']['test_result_unit'])) {
-                $db->where('test_type_id', $testTypeId);
+                $db->whereEq('test_type_id', $testTypeId);
                 $db->delete($tableName7);
                 foreach ($_POST['resultConfig']['test_result_unit'] as $val) {
                     $value = ['unit_id' => $val, 'test_type_id' => $testTypeId];
@@ -213,7 +213,7 @@ try {
             }
 
             // Rebuild the method map from the union of all result-group methods.
-            $db->where('test_type_id', $testTypeId);
+            $db->whereEq('test_type_id', $testTypeId);
             $db->delete($tableName8);
             foreach ($resolvedMethodIds as $val) {
                 $value = ['test_method_id' => $val, 'test_type_id' => $testTypeId];

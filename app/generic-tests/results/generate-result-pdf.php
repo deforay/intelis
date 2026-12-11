@@ -126,7 +126,7 @@ foreach ($requestResult as $requestRow) {
 		$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_lis_count' => $currentCount + 1]), 'form_attributes');
 	    $pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 		
-		$db->where('sample_id', $requestRow['sample_id']);
+		$db->whereEq('sample_id', $requestRow['sample_id']);
 		$id = $db->update('form_generic', $pData);
 	} elseif ($general->isSTSInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
@@ -143,7 +143,7 @@ foreach ($requestResult as $requestRow) {
 		$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_sts_count' => $currentCount + 1]), 'form_attributes');
     	$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 		
-		$db->where('sample_id', $requestRow['sample_id']);
+		$db->whereEq('sample_id', $requestRow['sample_id']);
 		$id = $db->update('form_generic', $pData);
 	}
 }
@@ -905,7 +905,7 @@ if (!empty($requestResult)) {
 			$vlQuery = "SELECT result_printed_datetime FROM form_generic as vl WHERE vl.sample_id ='" . $result['sample_id'] . "'";
 			$vlResult = $db->query($vlQuery);
 			if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-				$db->where('sample_id', $result['sample_id']);
+				$db->whereEq('sample_id', $result['sample_id']);
 				$db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
 			}
 		}

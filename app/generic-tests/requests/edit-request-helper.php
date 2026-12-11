@@ -113,7 +113,7 @@ try {
      //update facility code
      if (trim((string) $_POST['facilityCode']) !== '') {
           $fData = ['facility_code' => $_POST['facilityCode']];
-          $db->where('facility_id', $_POST['facilityId']);
+          $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
           $id = $db->update($fDetails, $fData);
      }
 
@@ -200,7 +200,7 @@ try {
           $resultStatus = REJECTED;
      } elseif ($rejectionAnswer === 'no') {
           // Un-rejected: back to where a received sample waits, as on the result page.
-          $db->where('sample_id', $_POST['requestSampleId'] ?? 0);
+          $db->whereEq('sample_id', (int) ($_POST['requestSampleId'] ?? 0));
           if ((int) $db->getValue($tableName, 'result_status') === REJECTED) {
                $resultStatus = ($general->isSTSInstance() && ($_SESSION['accessType'] ?? '') === 'collection-site')
                     ? RECEIVED_AT_CLINIC
@@ -323,7 +323,7 @@ try {
      $genericData['patient_first_name'] = $general->crypto('doNothing', $_POST['patientFirstName'], $genericData['patient_id']);
 
 
-     $db->where('sample_id', $_POST['requestSampleId']);
+     $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
      $id = $db->update($tableName, $genericData);
 
      // Multi-test result cards from the edit form (LIS / cloud-LIS, opt-in via the

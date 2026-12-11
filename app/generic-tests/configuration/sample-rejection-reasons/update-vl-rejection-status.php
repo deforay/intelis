@@ -25,7 +25,7 @@ try {
     $counter = count($id);
     for ($i = 0; $i < $counter; $i++) {
         $status = ['rejection_reason_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
-        $db->where('rejection_reason_id', $id[$i]);
+        $db->whereEq('rejection_reason_id', (int) $id[$i]);
         $db->update($tableName, $status);
         $result = $id[$i];
     }

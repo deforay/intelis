@@ -118,7 +118,7 @@ try {
     //update facility code
     if (isset($_POST['facilityCode']) && trim((string) $_POST['facilityCode']) !== '') {
         $fData = ['facility_code' => $_POST['facilityCode']];
-        $db->where('facility_id', $_POST['facilityId']);
+        $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
         $id = $db->update($fDetails, $fData);
     }
     //update facility emails
@@ -291,7 +291,7 @@ try {
     //Update patient Information in Patients Table
     // $patientsService->savePatient($_POST,'form_generic');
     if (isset($_POST['requestSampleId']) && $_POST['requestSampleId'] != '') {
-        $db->where('sample_id', $_POST['requestSampleId']);
+        $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
         $id = $db->update($tableName, $genericData);
         // The request is saved: a failure from here on must not let it be posted again.
         if ($id === true) {
