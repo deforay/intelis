@@ -64,7 +64,7 @@ $moduleSql = $db->escape((string) $module);
 // codes registered since the file was read. Only this importer's unprocessed samples.
 $sampleMatcher = ContainerRegistry::get(ImportedSampleMatcher::class);
 $unmatched = $db->rawQuery(
-    "SELECT temp_sample_id, sample_code, lab_id FROM temp_sample_import
+    "SELECT temp_sample_id, sample_code, lab_id, sample_tested_datetime FROM temp_sample_import
         WHERE imported_by = ? AND module = ? AND temp_sample_status = 0
             AND matched_sample_id IS NULL AND LOWER(sample_type) = 's'",
     [$importedBy, $module]
@@ -73,6 +73,7 @@ foreach ($unmatched as $staged) {
     $restaged = $sampleMatcher->stage($module, [
         'sample_code' => $staged['sample_code'],
         'lab_id' => $staged['lab_id'],
+        'sample_tested_datetime' => $staged['sample_tested_datetime'],
     ]);
     $db->where('temp_sample_id', $staged['temp_sample_id']);
     $db->update('temp_sample_import', $restaged);

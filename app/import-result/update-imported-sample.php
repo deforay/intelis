@@ -20,6 +20,34 @@ $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
 $tableName = "temp_sample_import";
+
+// A changed test date can change whether the sample's recorded result is kept, so the
+// row is matched again with its new date. The screen then says what processing does.
+$restage = static function (array $tempSampleIds) use ($db): void {
+    $tempSampleIds = array_values(array_filter($tempSampleIds, fn($id): bool => is_numeric(trim((string) $id))));
+    if ($tempSampleIds === []) {
+        return;
+    }
+    $placeholders = implode(',', array_fill(0, count($tempSampleIds), '?'));
+    $rows = $db->rawQuery(
+        "SELECT temp_sample_id, module, sample_code, lab_id, sample_tested_datetime
+            FROM temp_sample_import
+            WHERE temp_sample_id IN ($placeholders) AND imported_by = ? AND LOWER(sample_type) = 's'",
+        array_merge($tempSampleIds, [$_SESSION['userId'] ?? ''])
+    ) ?: [];
+    $matcher = ContainerRegistry::get(ImportedSampleMatcher::class);
+    foreach ($rows as $row) {
+        $staged = $matcher->stage((string) $row['module'], [
+            'sample_code' => $row['sample_code'],
+            'lab_id' => $row['lab_id'],
+            'sample_tested_datetime' => $row['sample_tested_datetime'],
+        ]);
+        unset($staged['sample_code'], $staged['lab_id'], $staged['sample_tested_datetime']);
+        $db->where('temp_sample_id', $row['temp_sample_id']);
+        $db->update('temp_sample_import', $staged);
+    }
+};
+
 try {
     $result = 0;
 
@@ -39,6 +67,7 @@ try {
             $result = $db->rawQuery($updateQuery, $params);
 
             if ($result !== false && $db->getLastErrno() === 0) {
+                $restage($validIds);
                 echo "1"; // Success
             } else {
                 echo "0"; // Failed
@@ -46,7 +75,7 @@ try {
         } else {
             echo "0"; // No valid IDs
         }
-        exit;
+        return;
     }
 
 
@@ -59,11 +88,12 @@ try {
         $result = $db->rawQuery($updateQuery, [$tempSampleId]);
 
         if ($result !== false && $db->getLastErrno() === 0) {
+            $restage([$tempSampleId]);
             echo "1"; // Success
         } else {
             echo "0"; // Failed
         }
-        exit;
+        return;
     }
 
     // Handle single sample test date update
@@ -75,24 +105,27 @@ try {
         $result = $db->rawQuery($updateQuery, [$sampleTestDate, $tempSampleId]);
 
         if ($result !== false && $db->getLastErrno() === 0) {
+            $restage([$tempSampleId]);
             echo "1"; // Success
         } else {
             echo "0"; // Failed
         }
-        exit;
+        return;
     }
 
     // Handle sample code update
     if (isset($_POST['sampleCode']) && trim((string) $_POST['sampleCode']) !== '') {
         // Matched again, as when the file was read: in the row's own module and lab.
         $staged = $db->rawQueryOne(
-            "SELECT module, lab_id FROM temp_sample_import WHERE temp_sample_id = ? AND imported_by = ?",
+            "SELECT module, lab_id, sample_tested_datetime FROM temp_sample_import
+                WHERE temp_sample_id = ? AND imported_by = ?",
             [$_POST['tempsampleId'], $_SESSION['userId'] ?? '']
         );
         if (!empty($staged)) {
             $data = ContainerRegistry::get(ImportedSampleMatcher::class)->stage((string) $staged['module'], [
                 'sample_code' => trim((string) $_POST['sampleCode']),
                 'lab_id' => $staged['lab_id'],
+                'sample_tested_datetime' => $staged['sample_tested_datetime'],
                 'facility_id' => null,
             ]);
             $db->where('temp_sample_id', $_POST['tempsampleId']);
