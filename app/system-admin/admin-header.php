@@ -40,7 +40,7 @@ $skin = "skin-blue";
 	<link href="/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet" />
 
 	<link href="/assets/css/select2.min.css" rel="stylesheet" />
-	<link href="/assets/css/style.css" rel="stylesheet" />
+	<link href="<?= _asset('/assets/css/style.css') ?>" rel="stylesheet" />
 	<link href="/assets/css/deforayModal.css" rel="stylesheet" />
 	<link href="/assets/css/jquery.fastconfirm.css" rel="stylesheet" />
 

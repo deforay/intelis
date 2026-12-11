@@ -491,7 +491,7 @@ $testName = TestsService::getTestTypes();
     </div>
 
 
-    <script src="/assets/js/jquery.blockUI.js"></script>
+    <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
     <script type="text/javascript" src="/assets/js/select2.min.js"></script>
     <script type="text/javascript" src="/assets/js/selectize.js"></script>
 

@@ -27,7 +27,7 @@
 <script type="text/javascript" src="/assets/js/app.min.js"></script>
 
 <script type="text/javascript" src="/assets/js/jquery.maskedinput.js"></script>
-<script type="text/javascript" src="/assets/js/jquery.blockUI.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 <script type="text/javascript" src="/assets/js/moment.min.js"></script>
 <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
 <script type="text/javascript">
