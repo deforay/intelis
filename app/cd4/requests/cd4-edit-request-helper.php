@@ -123,7 +123,7 @@ try {
      //update facility code
      if (trim((string) $_POST['facilityCode']) !== '') {
           $fData = ['facility_code' => $_POST['facilityCode']];
-          $db->where('facility_id', $_POST['facilityId']);
+          $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
           $id = $db->update($fDetails, $fData);
      }
 
@@ -196,7 +196,7 @@ try {
      //update facility emails
      if (trim((string) $_POST['emailHf']) !== '') {
           $fData = ['facility_emails' => $_POST['emailHf']];
-          $db->where('facility_id', $_POST['facilityId']);
+          $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
           $id = $db->update($fDetails, $fData);
      }
 
@@ -312,7 +312,7 @@ try {
      ];
 
 
-     $db->where('cd4_id', $_POST['cd4SampleId']);
+     $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
      $getPrevResult = $db->getOne('form_cd4');
      // The request edit is not where a result gets removed. A save that carries no
      // result while the status still says Accepted leaves a row that every printing,
@@ -420,7 +420,7 @@ try {
           unset($vlData['is_sample_rejected'], $vlData['reason_for_sample_rejection'], $vlData['rejection_on']);
      }
 
-     $db->where('cd4_id', $_POST['cd4SampleId']);
+     $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
      $id = $db->update($tableName, $vlData);
      if ($db->getLastErrno() > 0) {
           LoggerUtility::logError("DB ERROR :: " . $db->getLastError(), [

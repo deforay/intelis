@@ -145,7 +145,7 @@ try {
     }
     $finalResult = $vlData['cd4_result'];
 
-    $db->where('cd4_id', $_POST['cd4SampleId']);
+    $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
     $getPrevResult = $db->getOne('form_cd4');
     // The result counts as modified when the value changed or the sample flipped
     // between rejected and not rejected -- the same rule the change history is logged on.
@@ -204,7 +204,7 @@ try {
         }
         $vlData = SampleStatusUtility::withoutStaleRejection($vlData, $_POST);
 
-        $db->where('cd4_id', $_POST['cd4SampleId']);
+        $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
         $id = $db->update('form_cd4', $vlData);
 
         $db->commitTransaction();

@@ -104,7 +104,7 @@ try {
         //update facility code
         if (isset($_POST['facilityCode']) && trim((string) $_POST['facilityCode']) !== '') {
             $fData = ['facility_code' => $_POST['facilityCode']];
-            $db->where('facility_id', $_POST['facilityId']);
+            $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
             $id = $db->update('facility_details', $fData);
         }
     } catch (Exception $e) {
@@ -196,7 +196,7 @@ try {
     //update facility emails
     if (trim((string) $_POST['emailHf']) !== '') {
         $fData = ['facility_emails' => $_POST['emailHf']];
-        $db->where('facility_id', $_POST['facilityId']);
+        $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
         $id = $db->update('facility_details', $fData);
     }
 
@@ -314,7 +314,7 @@ try {
     $id = 0;
 
 
-    $db->where('cd4_id', $_POST['cd4SampleId']);
+    $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
     $id = $db->update('form_cd4', $vlData);
     $db->commitTransaction();
     // The request is saved: a failure from here on must not let it be posted again.
