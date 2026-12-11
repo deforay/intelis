@@ -145,6 +145,39 @@ $remoteURL = $general->getRemoteURL();
         "pageLength": 10
     });
 
+    // DataTables loading (styles in style.css). While a table reloads, a bar
+    // slides under its header and its rows fade. While it has no rows yet,
+    // grey rows shimmer in their place. If the request fails, the table's
+    // own row comes back.
+    $(document).on('processing.dt', function(e, settings, loading) {
+        var $table = $(settings.nTable);
+        var $body = $table.children('tbody');
+        $(settings.nTableWrapper).toggleClass('dt-loading', loading);
+        $table.attr('aria-busy', loading ? 'true' : 'false');
+        $body.children('tr.dt-skel').remove();
+        if (!loading) {
+            $body.children('tr.dt-skel-hidden').removeClass('dt-skel-hidden').show();
+            return;
+        }
+        var $rows = $body.children('tr');
+        if ($rows.length > 1 || ($rows.length === 1 && $rows.find('td.dataTables_empty').length === 0)) {
+            return;
+        }
+        var cols = $.grep(settings.aoColumns, function(col) {
+            return col.bVisible;
+        }).length || 1;
+        $rows.addClass('dt-skel-hidden').hide();
+        var html = '';
+        for (var r = 0; r < 5; r++) {
+            html += '<tr class="dt-skel" aria-hidden="true">';
+            for (var c = 0; c < cols; c++) {
+                html += '<td><span class="dt-skel-line" style="width:' + (55 + ((r * 7 + c * 13) % 40)) + '%"></span></td>';
+            }
+            html += '</tr>';
+        }
+        $body.append(html);
+    });
+
     // Global BlockUI defaults
     if (typeof $.blockUI !== 'undefined') {
         $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';
