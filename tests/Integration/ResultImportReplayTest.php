@@ -124,6 +124,17 @@ final class ResultImportReplayTest extends TestCase
         self::assertSame('imported-statistics.php', trim((string) $handler->handle($request)->getBody()));
     }
 
+    /** @param array<string, mixed> $post */
+    private function post(string $path, array $post): string
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'importer', 'userName' => 'Importer', 'instance' => ['type' => 'vluser'],
+        ]);
+        $request = LegacyAppHarness::withPost($post, $path);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        return (string) $handler->handle($request)->getBody();
+    }
+
     /** @return array<string, mixed> */
     private function vl(int $id): array
     {
@@ -306,5 +317,67 @@ final class ResultImportReplayTest extends TestCase
         $this->process(['value' => (string) $tempId, 'status' => '7']);
 
         self::assertSame('500', $this->vl($id)['result']);
+    }
+
+    /** A code corrected on the review screen keeps the row's test time. */
+    #[RunInSeparateProcess]
+    public function testACodeCorrectedOnScreenToANewerRunIsReplaced(): void
+    {
+        $id = $this->sample('form_vl', 'VL-TYPED', ['result_printed_datetime' => '2026-10-03 08:00:00']);
+        $tempId = $this->staged('VL-TYPO', '2026-10-05 10:00:00');
+
+        $this->post('/import-result/update-imported-sample.php', [
+            'tempsampleId' => (string) $tempId, 'sampleCode' => 'VL-TYPED',
+        ]);
+
+        self::assertSame(ImportedSampleMatcher::DETAILS_HAS_RESULT, $this->details($tempId), 'not shown as kept');
+        $this->process(['value' => (string) $tempId, 'status' => '7']);
+        self::assertSame('500', $this->vl($id)['result'], 'and processing agrees with the screen');
+    }
+
+    /** A test date changed on the review screen is matched again with the new date. */
+    #[RunInSeparateProcess]
+    public function testATestDateChangedOnScreenToTheRecordedRunIsKept(): void
+    {
+        $id = $this->sample('form_vl', 'VL-REDATED', ['result_printed_datetime' => '2026-10-03 08:00:00']);
+        $tempId = $this->staged('VL-REDATED', '2026-10-05 10:00:00');
+        self::assertSame(ImportedSampleMatcher::DETAILS_HAS_RESULT, $this->details($tempId));
+
+        self::assertSame('1', trim($this->post('/import-result/update-imported-sample.php', [
+            'tempsampleId' => (string) $tempId, 'sampleTestDate' => self::RUN,
+        ])));
+
+        self::assertSame(ImportedSampleMatcher::DETAILS_KEPT, $this->details($tempId));
+        $this->process(['value' => (string) $tempId, 'status' => '7']);
+        self::assertSame('40', $this->vl($id)['result']);
+    }
+
+    /** The same, for dates changed on several rows at once. */
+    #[RunInSeparateProcess]
+    public function testATestDateChangedOnSeveralRowsIsMatchedAgain(): void
+    {
+        $this->sample('form_vl', 'VL-BULK', ['result_printed_datetime' => '2026-10-03 08:00:00']);
+        $tempId = $this->staged('VL-BULK', '2026-10-05 10:00:00');
+
+        $this->post('/import-result/update-imported-sample.php', [
+            'tempSampleIds' => (string) $tempId, 'bulkSampleTestDate' => self::RUN,
+        ]);
+
+        self::assertSame(ImportedSampleMatcher::DETAILS_KEPT, $this->details($tempId));
+    }
+
+    /** A code registered after the file was read is matched with the row's test time. */
+    #[RunInSeparateProcess]
+    public function testASampleRegisteredLaterIsMatchedWithTheRowsTestTime(): void
+    {
+        $tempId = $this->staged('VL-LATER', '2026-10-05 10:00:00');
+        self::assertSame(ImportedSampleMatcher::DETAILS_NEW, $this->details($tempId));
+        $this->sample('form_vl', 'VL-LATER', ['result_printed_datetime' => '2026-10-03 08:00:00']);
+
+        $this->post('/import-result/get-imported-results.php', [
+            'module' => 'vl', 'sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '-1', 'sSearch' => '',
+        ]);
+
+        self::assertSame(ImportedSampleMatcher::DETAILS_HAS_RESULT, $this->details($tempId));
     }
 }
