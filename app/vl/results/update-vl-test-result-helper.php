@@ -280,7 +280,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     $formAttributes = JsonUtility::jsonToSetString(json_encode($formAttributes), 'form_attributes');
     $vlData['form_attributes'] = $db->func($formAttributes);
 
-    $db->where('vl_sample_id', $_POST['vlSampleId']);
+    $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
     $getPrevResult = $db->getOne('form_vl');
     // The result counts as modified when the value changed or the sample flipped
     // between rejected and not rejected -- the same rule the change history is logged on.
@@ -365,7 +365,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
             );
         }
 
-        $db->where('vl_sample_id', $_POST['vlSampleId']);
+        $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
         // Drop every one this form did not send.
         foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
             if (!in_array($column, $resultColumnsPosted, true)) {

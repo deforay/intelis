@@ -14,7 +14,11 @@ use App\Services\TestsService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use OpenSpout\Common\Entity\Row;
+use OpenSpout\Writer\XLSX\Writer;
 use Slim\Psr7\Factory\ServerRequestFactory;
+use Slim\Psr7\Factory\StreamFactory;
+use Slim\Psr7\UploadedFile;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 use Throwable;
@@ -1416,5 +1420,80 @@ final class SampleChangeLabScopeTest extends TestCase
 
         self::assertSame(403, $refusal?->getCode());
         self::assertSame('theirs', self::row('eid', $id)['lab_tech_comments'], 'the sample is not changed');
+    }
+
+    /**
+     * Uploads a storage sheet with one row for each sample code. Returns the
+     * refusal the page threw, or null when it ran to its redirect. The page is
+     * included once per process, so a test uploads one sheet.
+     */
+    private static function uploadStorage(string ...$sampleCodes): ?SystemException
+    {
+        $sheet = tempnam(sys_get_temp_dir(), 'storage') . '.xlsx';
+        $writer = new Writer();
+        $writer->openToFile($sheet);
+        $writer->addRow(Row::fromValues(['Sample Code', 'Not used', 'Freezer', 'Rack', 'Box', 'Position', 'Volume']));
+        foreach ($sampleCodes as $sampleCode) {
+            $writer->addRow(Row::fromValues([$sampleCode, '', 'FRZ-1', 'R1', 'B1', 'P1', '2']));
+        }
+        $writer->close();
+        // A row that is not saved goes back to the user on a copy of the page's template
+        $template = WEB_ROOT . '/files/storage/storage-bulk-upload.xlsx';
+        if (!is_file($template)) {
+            @mkdir(dirname($template), 0777, true);
+            copy(dirname(__DIR__, 2) . '/public/files/storage/storage-bulk-upload.xlsx', $template);
+        }
+
+        $request = LegacyAppHarness::withPost(['uploadOption' => 'default'], '/vl/requests/upload-storage-helper.php')
+            ->withUploadedFiles(['storageInfo' => new UploadedFile(
+                (new StreamFactory())->createStreamFromFile($sheet),
+                'storage.xlsx',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                (int) filesize($sheet),
+                UPLOAD_ERR_OK
+            )]);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $handler->handle($request);
+        } catch (SystemException $e) {
+            return $e;
+        } finally {
+            @unlink($sheet);
+        }
+        return null;
+    }
+
+    /** @return array<string, mixed>|null */
+    private static function storageOf(int $id): ?array
+    {
+        $attributes = json_decode((string) self::row('vl', $id)['form_attributes'], true);
+        return is_array($attributes) ? ($attributes['storage'] ?? null) : null;
+    }
+
+    #[RunInSeparateProcess]
+    public function testAStorageSheetFillsTheOperatorsOwnSampleNotAnotherLabsWithTheSameCode(): void
+    {
+        $theirs = self::seed('vl', self::OTHER_LAB, ['sample_code' => 'SHARED-1']);
+        $own = self::seed('vl', self::LAB, ['sample_code' => 'SHARED-1']);
+        self::signIn();
+
+        self::assertNull(self::uploadStorage('SHARED-1'));
+
+        self::assertSame('FRZ-1', self::storageOf($own)['storageCode'] ?? null, 'the own sample gets the storage');
+        self::assertNull(self::storageOf($theirs), 'the other lab\'s sample is not changed');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAStorageSheetLeavesASampleOutsideTheUsersFacilitiesAlone(): void
+    {
+        $outside = self::seed('vl', self::LAB, ['sample_code' => 'ELSEWHERE-1', 'facility_id' => self::CLINIC + 1]);
+        $inside = self::seed('vl', self::LAB, ['sample_code' => 'HERE-1']);
+        self::signIn();
+        $_SESSION['facilityMap'] = (string) self::CLINIC;
+
+        self::assertNull(self::uploadStorage('ELSEWHERE-1', 'HERE-1'));
+
+        self::assertNull(self::storageOf($outside), 'a sample at a facility the user does not have is not changed');
+        self::assertSame('FRZ-1', self::storageOf($inside)['storageCode'] ?? null);
     }
 }

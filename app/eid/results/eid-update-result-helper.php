@@ -124,7 +124,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     'last_modified_datetime' => DateUtility::getCurrentDateTime()
   ];
 
-  $db->where('eid_id', $_POST['eidSampleId']);
+  $db->whereEq('eid_id', (int) $_POST['eidSampleId']);
   $getPrevResult = $db->getOne('form_eid');
   // The result counts as modified when the value changed or the sample flipped
   // between rejected and not rejected -- the same rule the change history is logged on.
@@ -239,7 +239,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
       }
       $eidData = SampleStatusUtility::withoutStaleRejection($eidData, $_POST);
 
-      $db->where('eid_id', $_POST['eidSampleId']);
+      $db->whereEq('eid_id', (int) $_POST['eidSampleId']);
       $id = $db->update($tableName, $eidData);
 
       $db->commitTransaction();

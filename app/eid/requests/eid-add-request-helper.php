@@ -375,7 +375,7 @@ try {
 
 	$id = false;
 	if (isset($_POST['eidSampleId']) && $_POST['eidSampleId'] != '') {
-		$db->where('eid_id', $_POST['eidSampleId']);
+		$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 		$id = $db->update($tableName, $eidData);
 		// The request is saved: a failure from here on must not let it be posted again.
 		if ($id === true) {

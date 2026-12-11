@@ -159,7 +159,7 @@ foreach ($requestResult as $result) {
 		$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_lis_count' => $currentCount + 1]), 'form_attributes');
 	    $pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 
-        $db->where('eid_id', $result['eid_id']);
+        $db->whereEq('eid_id', $result['eid_id']);
         $id = $db->update('form_eid', $pData);
     } elseif ($general->isSTSInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
@@ -176,7 +176,7 @@ foreach ($requestResult as $result) {
         $formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_sts_count' => $currentCount + 1]), 'form_attributes');
     	$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 		
-        $db->where('eid_id', $result['eid_id']);
+        $db->whereEq('eid_id', $result['eid_id']);
         $id = $db->update('form_eid', $pData);
     }
 

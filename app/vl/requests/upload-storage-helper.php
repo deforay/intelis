@@ -84,12 +84,12 @@ try {
                     $instanceId = $_SESSION['instanceId'];
                     $_POST['instanceId'] = $instanceId;
                 }
-                $db->where('sample_code', $rowData['A']);
+                $db->whereEq('sample_code', $rowData['A']);
                 if ($general->isSTSInstance() && !empty($_SESSION['facilityMap'])) {
-                    $db->where('facility_id IN (' . $_SESSION['facilityMap'] . ')');
+                    $db->whereIn('facility_id', array_map('intval', explode(',', (string) $_SESSION['facilityMap'])));
                 }
                 if ($labScope = $general->labScopeWhere('')) {
-                    $db->where($labScope);
+                    $db->whereRaw($labScope);
                 }
                 $getSample = $db->getOne('form_vl');
 
@@ -99,7 +99,7 @@ try {
                     continue;
                 }
 
-                $db->where('storage_code', $rowData['C']);
+                $db->whereEq('storage_code', $rowData['C']);
                 $freezerCheck = $db->getOne('lab_storage');
 
                 if (empty($freezerCheck)) {
@@ -121,7 +121,7 @@ try {
                             'data_sync' => 0,
                             'last_modified_datetime' => DateUtility::getCurrentDateTime(),
                         ];
-                        $db->where('vl_sample_id', $getSample['vl_sample_id']);
+                        $db->whereEq('vl_sample_id', $getSample['vl_sample_id']);
                         $id = $db->update('form_vl', $vlData);
                     } else {
                         $storageNotAdded[] = $rowData;

@@ -98,7 +98,7 @@ try {
         //update facility code
         if (isset($_POST['facilityCode']) && trim((string) $_POST['facilityCode']) !== '') {
             $fData = ['facility_code' => $_POST['facilityCode']];
-            $db->where('facility_id', $_POST['facilityId']);
+            $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
             $id = $db->update('facility_details', $fData);
         }
     } catch (Throwable $e) {
@@ -427,7 +427,7 @@ try {
 
 
     $id = 0;
-    $db->where('vl_sample_id', $_POST['vlSampleId']);
+    $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
     $id = $db->update($tableName, $vlData);
 
     $db->commitTransaction();

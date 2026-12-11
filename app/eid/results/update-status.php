@@ -41,7 +41,7 @@ try {
     $statusUpdated = 0;
 
     for ($i = 0; $i < $counter; $i++) {
-        $db->where('eid_id', $id[$i]);
+        $db->whereEq('eid_id', (int) $id[$i]);
         $currentRow = $db->getOne($tableName, ['result_approved_by', 'tested_by', 'result_reviewed_by', 'sample_code', 'remote_sample_code', 'result']);
 
         $status = [];
@@ -76,7 +76,7 @@ try {
                 $status['reason_for_sample_rejection'] = null;
             }
 
-            $db->where('eid_id', $id[$i]);
+            $db->whereEq('eid_id', (int) $id[$i]);
             $db->update($tableName, $status);
             $statusUpdated++;
         }
@@ -86,7 +86,7 @@ try {
             $userData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
             $userData['data_sync'] = 0;
 
-            $db->where('eid_id', $id[$i]);
+            $db->whereEq('eid_id', (int) $id[$i]);
             $db->update($tableName, $userData);
         }
 
