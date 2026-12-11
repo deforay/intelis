@@ -136,7 +136,7 @@ try {
                     }
 
                     // The sample in the lab the file was imported for; a code can be shared.
-                    $match = $sampleMatcher->find('eid', $sampleVal, $rResult['lab_id']);
+                    $match = $sampleMatcher->findForWrite('eid', $sampleVal, $rResult['lab_id'], $rResult['sample_tested_datetime'] ?? null);
                     if (!ImportedSampleMatcher::writable($match, $importNonMatching)) {
                         continue;
                     }
@@ -163,7 +163,6 @@ try {
                         $data['request_created_datetime'] = DateUtility::getCurrentDateTime();
                         $eidId = $db->insert("form_eid", $data);
                     }
-                    $printSampleCode[] = "'" . $rResult['sample_code'] . "'";
                     // Counted here too: rows written by this pass are not written again below.
                     $numberOfResults++;
                 }
@@ -207,7 +206,12 @@ try {
     if ($accResult) {
         $counter = count($accResult);
         for ($i = 0; $i < $counter; $i++) {
-            $match = $sampleMatcher->find('eid', $accResult[$i]['sample_code'], $accResult[$i]['lab_id']);
+            $match = $sampleMatcher->findForWrite(
+                'eid',
+                $accResult[$i]['sample_code'],
+                $accResult[$i]['lab_id'],
+                $accResult[$i]['sample_tested_datetime'] ?? null
+            );
             if ($match['id'] === null) {
                 continue;
             }
@@ -259,7 +263,6 @@ try {
 
             $numberOfResults++;
 
-            $printSampleCode[] = "'" . $accResult[$i]['sample_code'] . "'";
             if (MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'])) {
                 copy(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name']);
             }
@@ -267,7 +270,6 @@ try {
             $result = $db->update("temp_sample_import", ['temp_sample_status' => 1, 'matched_sample_id' => $match['id']]);
         }
     }
-    $sCode = implode(', ', $printSampleCode);
 
     if ($numberOfResults > 0) {
         $importedBy = $_SESSION['userId'] ?? 'AUTO';

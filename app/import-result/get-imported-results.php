@@ -82,11 +82,12 @@ $allowImportingNonMatchingSamples = $general->getGlobalConfig('import_non_matchi
 if (!empty($allowImportingNonMatchingSamples) && $allowImportingNonMatchingSamples == 'no') {
     $sql = "DELETE FROM temp_sample_import
             WHERE imported_by = ? AND module = ? AND matched_sample_id IS NULL
-                AND IFNULL(sample_details, '') NOT IN (?, ?, ?)";
-    // A code shared by several samples, another lab's or a locked one, stays so the user sees why.
+                AND IFNULL(sample_details, '') NOT IN (?, ?, ?, ?)";
+    // A code shared by several samples, another lab's, a locked one or one whose
+    // result is already released stays so the user sees why.
     $db->rawQuery($sql, [
         $importedBy, $module, ImportedSampleMatcher::DETAILS_AMBIGUOUS, ImportedSampleMatcher::DETAILS_OTHER_LAB,
-        ImportedSampleMatcher::DETAILS_LOCKED,
+        ImportedSampleMatcher::DETAILS_LOCKED, ImportedSampleMatcher::DETAILS_KEPT,
     ]);
 }
 
@@ -259,6 +260,12 @@ foreach ($rResult as $aRow) {
         $sampleSourceClass = 'source-new';
     } elseif ($sampleDetails === ImportedSampleMatcher::DETAILS_LOCKED) {
         $rsDetails = _htmlTranslate('This sample is locked. The result will not be saved.');
+        $sampleSourceClass = 'source-new';
+    } elseif ($sampleDetails === ImportedSampleMatcher::DETAILS_KEPT) {
+        // Same run or older, over a result already approved, printed or entered by hand.
+        $rsDetails = _htmlTranslate(
+            'This sample already has an approved or printed result for this test. The result will not be saved.'
+        );
         $sampleSourceClass = 'source-new';
     } elseif ($sampleDetails === ImportedSampleMatcher::DETAILS_AMBIGUOUS) {
         $rsDetails = _htmlTranslate('This Sample ID matches more than one sample. Correct it, or the result will not be saved.');
