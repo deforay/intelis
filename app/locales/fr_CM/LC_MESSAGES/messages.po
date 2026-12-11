@@ -46212,6 +46212,23 @@ msgstr "Format ISO"
 msgid "German Format"
 msgstr "Format allemand"
 
+#: public/assets/js/main.js.php:234
+msgid "Your session has ended. Reload the page to log in again."
+msgstr ""
+"Votre session a expiré. Rechargez la page pour vous connecter à nouveau."
+
+#: public/assets/js/main.js.php:236
+msgid "You do not have access to this data."
+msgstr "Vous n'avez pas accès à ces données."
+
+#: public/assets/js/main.js.php:238
+msgid "Could not load the data."
+msgstr "Impossible de charger les données."
+
+#: public/assets/js/main.js.php:239
+msgid "Try again"
+msgstr "Réessayer"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
