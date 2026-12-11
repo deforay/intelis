@@ -741,6 +741,27 @@ table.dataTable > tbody > tr.dt-skel > td {
     animation: dt-shimmer 1.2s linear infinite;
 }
 
+/* Before DataTables starts, the empty row shows a grey line, not its
+   "Loading data from server" text. header.php sets html.dt-booting until the
+   page's ready code has run, so a plain table's own message shows after that. */
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty {
+    font-size: 0;
+    color: transparent;
+    padding: 12px 8px;
+}
+
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after {
+    content: "";
+    display: block;
+    width: 60%;
+    height: 11px;
+    margin: 0 auto;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 50%, #eceff3 75%);
+    background-size: 200% 100%;
+    animation: dt-shimmer 1.2s linear infinite;
+}
+
 table.dataTable > tbody > tr.dt-error > td {
     color: #a94442;
     padding: 14px 8px;
@@ -763,6 +784,7 @@ table.dataTable > tbody > tr.dt-error a.dt-retry {
 
 @media (prefers-reduced-motion: reduce) {
     .dataTables_wrapper.dt-loading table.dataTable > thead::after,
+    html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after,
     .dt-skel-line {
         animation-duration: 3s;
     }

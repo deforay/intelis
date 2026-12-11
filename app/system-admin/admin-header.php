@@ -47,6 +47,17 @@ $skin = "skin-blue";
 
 
 	<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
+	<script type="text/javascript">
+		// Until the page's tables start, an empty table shows a grey line instead
+		// of its "Loading" text (style.css). The class goes one tick after
+		// jQuery's ready, so after every page's own ready code has set up its tables.
+		document.documentElement.classList.add('dt-booting');
+		jQuery(function() {
+			setTimeout(function() {
+				document.documentElement.classList.remove('dt-booting');
+			}, 0);
+		});
+	</script>
 
 	<!-- Latest compiled and minified JavaScript -->
 
