@@ -303,9 +303,12 @@ try {
         // result_status = 0 by vlsm-interfacing but carry results = 'Failed' — pull
         // those in too so the VL/EID/Hepatitis branches can mark them TEST_FAILED.
         $where[] = " (result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err')) ";
-        if (!empty($lastInterfaceSync)) {
-            $where[] = " (added_on > '$lastInterfaceSync' OR lims_sync_status = 0) ";
-        }
+        // Without a sync marker, only rows not yet synced: the same fallback the MySQL
+        // branch uses. Leaving the filter out read back every run the tool had ever
+        // stored and offered all of it for import again.
+        $where[] = !empty($lastInterfaceSync)
+            ? " (added_on > '$lastInterfaceSync' OR lims_sync_status = 0) "
+            : " lims_sync_status = 0 ";
         $where = implode(' AND ', $where);
         $interfaceQuery = "SELECT * FROM `orders`
                             WHERE $where
