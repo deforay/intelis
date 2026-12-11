@@ -171,6 +171,21 @@ if (!function_exists('_plainText')) {
     }
 }
 
+// Pages load their /assets/ scripts and stylesheets through this. Copied as
+// it is, since it needs only WEB_ROOT.
+if (!function_exists('_asset')) {
+    function _asset(string $path): string
+    {
+        static $versions = [];
+        $path = '/' . ltrim($path, '/');
+        if (!isset($versions[$path])) {
+            $file = WEB_ROOT . $path;
+            $versions[$path] = is_file($file) ? (string) filemtime($file) : '';
+        }
+        return $versions[$path] !== '' ? "{$path}?v={$versions[$path]}" : $path;
+    }
+}
+
 // Same reasoning for the request helpers the swept endpoints call. _sanitizeInput()
 // does what the real one does to a string, so a test sees the value a page stores:
 // "<" and "&" arrive as "&lt;" and "&amp;". A passthrough here hid that the real one
