@@ -405,7 +405,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                             <input class="form-control dateTime isRequired" type="text"
                                                 name="sampleCollectionDate" id="sampleCollectionDate"
                                                 placeholder="<?= _htmlTranslate("Sample Collection Date"); ?>"
-                                                value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_collection_date']); ?>" />
+                                                value="<?php echo DateUtility::humanReadableDateFormat($eidInfo['sample_collection_date'], true); ?>" />
                                         </td>
                                         <th style="width:15% !important;"></th>
                                         <td style="width:35% !important;"></td>
@@ -540,7 +540,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                                     </td>
                                     <th scope="row">Reviewed On</th>
                                     <td><input type="text"
-                                            value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime']); ?>"
+                                            value="<?= DateUtility::humanReadableDateFormat($eidInfo['result_reviewed_datetime'], true); ?>"
                                             name="reviewedOn" id="reviewedOn"
                                             class="dateTime disabled-field form-control isRequired"
                                             placeholder="<?= _htmlTranslate("Reviewed on"); ?>" title="<?= _htmlTranslate("Enter the Reviewed on"); ?>" /></td>

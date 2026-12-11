@@ -1092,7 +1092,7 @@ $sampleResult = $general->fetchDataFromTable('r_covid19_sample_type', "status = 
                                                                         style="display: <?php echo $show; ?>;margin-top: 10px;" />
                                                                 </td>
                                                                 <td><input type="text"
-                                                                        value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime']); ?>"
+                                                                        value="<?php echo DateUtility::humanReadableDateFormat($rows['sample_tested_datetime'], true); ?>"
                                                                         name="testDate[]" id="testDate<?= ($indexKey + 1); ?>"
                                                                         class="form-control test-name-table-input dateTime isRequired"
                                                                         placeholder="<?= _htmlTranslate("Tested on"); ?>"
