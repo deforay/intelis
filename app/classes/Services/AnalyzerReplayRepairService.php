@@ -25,6 +25,11 @@ use App\Utilities\JsonUtility;
  *   - no one has worked on the sample since the write: not modified, entered by
  *     hand, printed or dispatched. A sample printed after the overwrite already
  *     went out with the replayed result, and a person has to decide what to do.
+ *     The write itself is conditional on the sample still being as it was read,
+ *     so a save made while the repair runs is never overwritten.
+ *
+ * Never on an STS: analyzers write to the lab's database, and the STS receives
+ * the restored results from the lab's next send.
  *
  * Only the columns the analyzer write sets are restored, so request details the
  * STS sent since are kept. The restore is an ordinary audited update and sets
@@ -53,15 +58,24 @@ final class AnalyzerReplayRepairService
     ];
 
     /**
-     * How long after the attempt was saved the analyzer write can still be stamped.
-     * Both are taken within one import of one row, so seconds apart in practice.
+     * The analyzer write stamps last_modified_datetime before it saves the attempt, so
+     * an untouched sample is never modified later than the attempt was saved. This is
+     * only the rounding of two timestamps taken in the same second; any work on the
+     * sample after the write is later than that.
      */
-    private const WRITE_WINDOW_SECONDS = 300;
+    private const SAME_WRITE_SECONDS = 1;
 
     private const BATCH_SIZE = 500;
 
-    public function __construct(private readonly DatabaseService $db)
-    {
+    /** What any later work on a sample moves: an edit, a hand entry, a print, a dispatch. */
+    private const UNCHANGED_COLUMNS = [
+        'last_modified_datetime', 'manual_result_entry', 'result_printed_datetime', 'result_dispatched_datetime',
+    ];
+
+    public function __construct(
+        private readonly DatabaseService $db,
+        private readonly CommonService $commonService
+    ) {
     }
 
     /**
@@ -74,7 +88,9 @@ final class AnalyzerReplayRepairService
     public function repair(bool $apply): array
     {
         $report = ['restored' => [], 'review' => []];
-        if (!$this->tableExists('test_result_attempts')) {
+        // Analyzers write to the lab's own database. An STS only holds what labs send
+        // it, and its saved attempts are not the lab's, so it is never repaired here.
+        if ($this->commonService->isSTSInstance() || !$this->tableExists('test_result_attempts')) {
             return $report;
         }
 
@@ -181,10 +197,52 @@ final class AnalyzerReplayRepairService
             return true;
         }
 
+        if ($this->restoreIfUnchanged($table, $primaryKey, $now, $changes)) {
+            return true;
+        }
+        return [
+            'sampleCode' => (string) ($now['sample_code'] ?? $attempt['record_id']),
+            'why' => 'changed while the repair ran',
+            'before' => self::resultOf($before),
+            'now' => self::resultOf($now),
+        ];
+    }
+
+    /**
+     * Writes the restored columns only if the sample is still as it was read. Someone
+     * saving it between the read and this write changes at least one of the columns
+     * checked, and then nothing is written.
+     *
+     * @param array<string, mixed> $read    The sample as read for the decision.
+     * @param array<string, mixed> $changes Restored column => value.
+     */
+    private function restoreIfUnchanged(string $table, string $primaryKey, array $read, array $changes): bool
+    {
         $changes['data_sync'] = 0;
         $changes['last_modified_datetime'] = DateUtility::getCurrentDateTime();
-        $this->db->where($primaryKey, (int) $attempt['record_id']);
-        return $this->db->update($table, $changes) === true;
+
+        $set = [];
+        $params = [];
+        foreach ($changes as $column => $value) {
+            $set[] = "`$column` = ?";
+            $params[] = $value;
+        }
+        $params[] = $read[$primaryKey];
+        $unchanged = [];
+        foreach (self::UNCHANGED_COLUMNS as $column) {
+            if (array_key_exists($column, $read)) {
+                $unchanged[] = "`$column` <=> ?";
+                $params[] = $read[$column];
+            }
+        }
+
+        $this->db->rawQuery(
+            "UPDATE `$table` SET " . implode(', ', $set)
+                . " WHERE `$primaryKey` = ?" . ($unchanged === [] ? '' : ' AND ' . implode(' AND ', $unchanged)),
+            $params
+        );
+        $affected = $this->db->rawQueryOne('SELECT ROW_COUNT() AS n');
+        return (int) ($affected['n'] ?? 0) > 0;
     }
 
     /**
@@ -205,7 +263,7 @@ final class AnalyzerReplayRepairService
         }
         $written = strtotime($writtenAt);
         $modified = strtotime((string) ($now['last_modified_datetime'] ?? ''));
-        if ($written === false || ($modified !== false && $modified > $written + self::WRITE_WINDOW_SECONDS)) {
+        if ($written === false || ($modified !== false && $modified > $written + self::SAME_WRITE_SECONDS)) {
             return 'changed after the overwrite';
         }
         return null;

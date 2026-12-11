@@ -216,6 +216,72 @@ final class AnalyzerReplayRepairTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testAnStsIsNeverRepaired(): void
+    {
+        $id = $this->labResult('VL-ON-STS');
+        $this->oldImportWrites($id, 'Target Not Detected');
+        $_SESSION['instance']['type'] = 'remoteuser';
+
+        $report = $this->repair();
+
+        self::assertSame([], $report['restored']);
+        self::assertSame([], $report['review']);
+        self::assertSame('Target Not Detected', $this->sample($id)['result']);
+    }
+
+    /** A status change from the grid moves last_modified, however soon after the overwrite. */
+    #[RunInSeparateProcess]
+    public function testAStatusChangeAMinuteAfterTheOverwriteIsKept(): void
+    {
+        $id = $this->labResult('VL-CANCELLED');
+        $this->oldImportWrites($id, 'Target Not Detected');
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE form_vl SET result_status = 6, last_modified_datetime = DATE_ADD(NOW(), INTERVAL 60 SECOND)
+              WHERE vl_sample_id = ?',
+            [$id]
+        );
+
+        $report = $this->repair();
+
+        self::assertSame(0, $report['restored']['vl']);
+        self::assertSame('changed after the overwrite', $report['review'][0]['why'] ?? null);
+        self::assertSame(
+            6,
+            (int) LegacyAppHarness::db()->rawQueryOne(
+                'SELECT result_status FROM form_vl WHERE vl_sample_id = ?',
+                [$id]
+            )['result_status']
+        );
+    }
+
+    /** Someone saves the sample after the repair read it and before it writes. */
+    #[RunInSeparateProcess]
+    public function testASaveBetweenTheReadAndTheWriteIsNotOverwritten(): void
+    {
+        $id = $this->labResult('VL-RACE');
+        $this->oldImportWrites($id, 'Target Not Detected');
+        $read = LegacyAppHarness::db()->rawQueryOne('SELECT * FROM form_vl WHERE vl_sample_id = ?', [$id]);
+
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_vl SET result = '60', last_modified_datetime = DATE_ADD(NOW(), INTERVAL 5 SECOND)
+              WHERE vl_sample_id = ?",
+            [$id]
+        );
+
+        $restored = new \ReflectionMethod(AnalyzerReplayRepairService::class, 'restoreIfUnchanged')
+            ->invoke(
+                ContainerRegistry::get(AnalyzerReplayRepairService::class),
+                'form_vl',
+                'vl_sample_id',
+                $read,
+                ['result' => '< 20']
+            );
+
+        self::assertFalse($restored);
+        self::assertSame('60', $this->sample($id)['result']);
+    }
+
+    #[RunInSeparateProcess]
     public function testAnAnalyzerCorrectingAnUntouchedRunIsNotUndone(): void
     {
         $id = $this->labResult('VL-INVALID', [

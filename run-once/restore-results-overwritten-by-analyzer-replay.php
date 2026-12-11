@@ -25,8 +25,9 @@ use App\Utilities\RunOnceUtility;
  * writes; this restores the ones already made. AnalyzerReplayRepairService says
  * exactly which samples it touches and which it leaves for a person.
  *
- * On a lab that never had a replay there is nothing to restore and this does no
- * writes. Backgrounded because a lab can hold tens of thousands of saved attempts.
+ * Runs on labs only. On an STS it changes nothing: analyzers write to the lab's
+ * database, and the STS gets the restored results from the lab's next send. On a
+ * lab that never had a replay there is nothing to restore and this does no writes. Backgrounded because a lab can hold tens of thousands of saved attempts.
  *
  * To see what it would change without changing anything:
  *   php run-once/restore-results-overwritten-by-analyzer-replay.php --dry-run
