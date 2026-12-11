@@ -224,6 +224,17 @@ final class InterfacingService
             return $this->outcome(true, false, $table, 'already_up_to_date');
         }
 
+        $keptReason = self::reasonToKeepRecordedResult($existing, $data);
+        if ($keptReason !== null) {
+            LoggerUtility::log('info', 'Analyzer result not applied: the sample keeps the result on record', [
+                'table' => $table,
+                'sample' => $existing['sample_code'] ?? $existing[$sample['primaryKey']],
+                'reason' => $keptReason,
+                'testedAt' => $data['sample_tested_datetime'] ?? null,
+            ]);
+            return $this->outcome(true, false, $table, $keptReason);
+        }
+
         // Retain the outgoing result before the instrument write replaces it. findSample()
         // guards only on `locked`, never on whether a result is already present, so an
         // instrument re-sending a corrected result silently overwrites the earlier one --
@@ -304,7 +315,7 @@ final class InterfacingService
         // 1 dealt with, 2 will not apply, 0 leave for the next run.
         [$outcome, $syncStatus] = match ($reason) {
             'updated' => ['accepted', 1],
-            'already_up_to_date', 'newer_result_on_record' => ['unchanged', 1],
+            'already_up_to_date', 'newer_result_on_record', 'kept_lab_result' => ['unchanged', 1],
             'update_failed' => ['retry', 0],
             default => ['rejected', 2],
         };
@@ -457,6 +468,90 @@ final class InterfacingService
         }
 
         return null;
+    }
+
+    /**
+     * Why an analyzer result must not replace what the sample holds, or null to apply it.
+     *
+     * Analyzer rows are not read once. A days-back run of bin/interface.php, a reset
+     * sync marker, or a rebuilt Interface Tool database sends weeks of old runs again,
+     * and each one used to be written over the sample as new: a result the lab had
+     * corrected went back to the analyzer's reading, and the approver, the approval
+     * time and the print date were wiped, so a report already sent out no longer
+     * matched the record. A lock after a set number of days does not stop this, since
+     * a replay reaches samples that are still inside that window.
+     *
+     * - A run older than the one on record never replaces it.
+     * - A newer run is a real repeat on the analyzer and is applied. The result it
+     *   replaces is retained as an attempt, as before.
+     * - The same run sent again, or a run with no tested time, is applied only while
+     *   no one has acted on the sample since the analyzer wrote it. Once a person has
+     *   entered, approved, printed or dispatched the result, the lab owns it.
+     *
+     * @param array<string, mixed> $existing The sample as stored.
+     * @param array<string, mixed> $data     What the analyzer row would write.
+     */
+    public static function reasonToKeepRecordedResult(array $existing, array $data): ?string
+    {
+        $incomingRun = self::moment($data['sample_tested_datetime'] ?? null);
+        $recordedRun = self::moment($existing['sample_tested_datetime'] ?? null);
+
+        if ($recordedRun === null) {
+            return null;
+        }
+        if ($incomingRun !== null && $incomingRun < $recordedRun) {
+            return 'newer_result_on_record';
+        }
+        if ($incomingRun !== null && $incomingRun > $recordedRun) {
+            return null;
+        }
+
+        return self::labActedOnResult($existing, $data) ? 'kept_lab_result' : null;
+    }
+
+    /**
+     * Whether a person has acted on the sample's result since the analyzer wrote it.
+     * The analyzer write clears both release dates and sets manual entry to 'no', so
+     * any of these being present was done by someone afterwards.
+     *
+     * @param array<string, mixed> $existing
+     * @param array<string, mixed> $data
+     */
+    private static function labActedOnResult(array $existing, array $data): bool
+    {
+        if (strtolower(trim((string) ($existing['manual_result_entry'] ?? ''))) === 'yes') {
+            return true;
+        }
+        if (
+            self::moment($existing['result_printed_datetime'] ?? null) !== null
+            || self::moment($existing['result_dispatched_datetime'] ?? null) !== null
+        ) {
+            return true;
+        }
+
+        // The analyzer stamps approval with its own authorised time. An approval later
+        // than anything the analyzer reports for this run was given by a person.
+        $approvedAt = self::moment($existing['result_approved_datetime'] ?? null);
+        if ($approvedAt === null) {
+            return false;
+        }
+        $analyzerTimes = array_filter([
+            self::moment($data['result_approved_datetime'] ?? null),
+            self::moment($data['sample_tested_datetime'] ?? null),
+        ], static fn(?int $time): bool => $time !== null);
+
+        return $analyzerTimes === [] || $approvedAt > max($analyzerTimes);
+    }
+
+    /** A stored or reported date-time as a timestamp, or null when it holds no date. */
+    private static function moment(mixed $value): ?int
+    {
+        $value = trim((string) $value);
+        if ($value === '' || str_starts_with($value, '0000-00-00')) {
+            return null;
+        }
+        $time = strtotime($value);
+        return $time === false ? null : $time;
     }
 
     /**
