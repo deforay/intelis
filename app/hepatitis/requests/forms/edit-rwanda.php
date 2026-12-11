@@ -537,7 +537,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                             value="<?= _escapeRequestValue($hepatitisInfo['result_status']); ?>" />
                         <input type="hidden" name="provinceCode" id="provinceCode" />
                         <input type="hidden" name="provinceId" id="provinceId" />
-                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

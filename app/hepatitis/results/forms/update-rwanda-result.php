@@ -375,7 +375,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
                 <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="<?= _escapeRequestValue($hepatitisInfo['hepatitis_id']); ?>" />
                 <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                 <input type="hidden" id="sampleCode" name="sampleCode" value="<?= _escapeRequestValue($hepatitisInfo['sample_code']); ?>" />
-                <a href="/hepatitis/results/hepatitis-manual-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                <a href="/hepatitis/results/hepatitis-manual-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
             </div>
             <!-- /.box-footer -->
             <!-- /.row -->

@@ -880,7 +880,7 @@ $sFormat = '';
                                         <?php } ?>
                                         <input type="hidden" name="vlSampleId" id="vlSampleId" value="" />
                                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateSaveNow();return false;"><?= _htmlTranslate("Save and Next"); ?></a>
-                                        <a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                                        <a href="/vl/requests/vl-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                                    </div>
                               </div>
                          </div>

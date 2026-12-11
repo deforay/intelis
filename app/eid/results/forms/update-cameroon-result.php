@@ -615,7 +615,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                     <input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle" value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
                     <input type="hidden" id="sampleCode" name="sampleCode" value="<?= htmlspecialchars((string) $eidInfo['sample_code']); ?>" />
                     <input type="hidden" id="childId" name="childId" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" />
-                    <a href="/eid/results/eid-manual-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                    <a href="/eid/results/eid-manual-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                 </div>
                 <!-- /.box-footer -->
                 </form>

@@ -574,7 +574,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
                     <input type="hidden" id="sampleCode" name="sampleCode"
                         value="<?= htmlspecialchars((string) $eidInfo[$sampleCode]); ?>" />
                     <input type="hidden" id="childId" name="childId" value="<?= _escapeRequestValue($eidInfo['child_id']); ?>" />
-                    <a href="/eid/results/eid-manual-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                    <a href="/eid/results/eid-manual-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                 </form>
 
 
