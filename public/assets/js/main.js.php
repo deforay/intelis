@@ -181,14 +181,16 @@ $remoteURL = $general->getRemoteURL();
     // A table whose request fails says so in its body and offers to try
     // again. Most grids send their own $.ajax with only a success handler,
     // so the failure is caught here, by the URL the table loads from. A
-    // table counts as waiting from its 'processing' start until it draws.
-    $(document).on('processing.dt', function(e, settings, loading) {
-        if (loading) {
-            $(settings.nTable).data('dtWaiting', true);
-        }
+    // table counts as waiting from 'preXhr' (sent before every request,
+    // including a grid's own fnServerData) until 'xhr' brings data. On a
+    // failed request DataTables sends 'xhr' with no data: still waiting.
+    $(document).on('preXhr.dt', function(e, settings) {
+        $(settings.nTable).data('dtWaiting', true);
     });
-    $(document).on('draw.dt', function(e, settings) {
-        $(settings.nTable).data('dtWaiting', false);
+    $(document).on('xhr.dt', function(e, settings, json) {
+        if (json !== null && json !== undefined) {
+            $(settings.nTable).data('dtWaiting', false);
+        }
     });
 
     function dtPath(url) {
@@ -218,16 +220,26 @@ $remoteURL = $general->getRemoteURL();
             }
             $(table).data('dtWaiting', false);
             settings.oApi._fnProcessingDisplay(settings, false);
-            var cols = $.grep(settings.aoColumns, function(col) {
-                return col.bVisible;
-            }).length || 1;
-            $(table).children('tbody').html(
-                '<tr class="dt-error"><td colspan="' + cols + '" class="dataTables_empty">' +
-                '<?= _jsTranslate("Could not load the data."); ?> ' +
-                '<a href="#" class="dt-retry"><?= _jsTranslate("Try again"); ?></a></td></tr>'
-            );
+            $(table).children('tbody').empty().append(dtFailedRow(settings, xhr));
         });
     });
+
+    function dtFailedRow(settings, xhr) {
+        var cols = $.grep(settings.aoColumns, function(col) {
+            return col.bVisible;
+        }).length || 1;
+        var $td = $('<td class="dataTables_empty">').attr('colspan', cols);
+        var status = xhr ? xhr.status : 0;
+        if (status === 401 || status === 440) {
+            $td.text("<?= _jsTranslate("Your session has ended. Reload the page to log in again."); ?>");
+        } else if (status === 403) {
+            $td.text("<?= _jsTranslate("You do not have access to this data."); ?>");
+        } else {
+            $td.text("<?= _jsTranslate("Could not load the data."); ?> ");
+            $('<a href="#" class="dt-retry">').text("<?= _jsTranslate("Try again"); ?>").appendTo($td);
+        }
+        return $('<tr class="dt-error">').append($td);
+    }
 
     $(document).on('click', 'table.dataTable tr.dt-error a.dt-retry', function(e) {
         e.preventDefault();
