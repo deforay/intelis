@@ -137,7 +137,7 @@ try {
                     $sampleVal = $rResult['sample_code'];
 
                     // The sample in the lab the file was imported for; a code can be shared.
-                    $match = $sampleMatcher->find('hepatitis', $sampleVal, $rResult['lab_id']);
+                    $match = $sampleMatcher->findForWrite('hepatitis', $sampleVal, $rResult['lab_id'], $rResult['sample_tested_datetime'] ?? null);
                     if (!ImportedSampleMatcher::writable($match, $importNonMatching)) {
                         continue;
                     }
@@ -246,7 +246,12 @@ try {
         for ($i = 0; $i < $counter; $i++) {
 
 
-            $match = $sampleMatcher->find('hepatitis', $accResult[$i]['sample_code'], $accResult[$i]['lab_id']);
+            $match = $sampleMatcher->findForWrite(
+                'hepatitis',
+                $accResult[$i]['sample_code'],
+                $accResult[$i]['lab_id'],
+                $accResult[$i]['sample_tested_datetime'] ?? null
+            );
             if ($match['id'] === null) {
                 continue;
             }

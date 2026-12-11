@@ -189,7 +189,7 @@ try {
                     }
 
                     // The sample in the lab the file was imported for; a code can be shared.
-                    $match = $sampleMatcher->find('vl', $sampleVal, $rResult['lab_id']);
+                    $match = $sampleMatcher->findForWrite('vl', $sampleVal, $rResult['lab_id'], $rResult['sample_tested_datetime'] ?? null);
                     if (!ImportedSampleMatcher::writable($match, $importNonMatching)) {
                         continue;
                     }
@@ -294,7 +294,12 @@ try {
     if ($accResult) {
         $resultCount = count($accResult);
         for ($i = 0; $i < $resultCount; $i++) {
-            $match = $sampleMatcher->find('vl', $accResult[$i]['sample_code'], $accResult[$i]['lab_id']);
+            $match = $sampleMatcher->findForWrite(
+                'vl',
+                $accResult[$i]['sample_code'],
+                $accResult[$i]['lab_id'],
+                $accResult[$i]['sample_tested_datetime'] ?? null
+            );
             if ($match['id'] === null) {
                 continue;
             }

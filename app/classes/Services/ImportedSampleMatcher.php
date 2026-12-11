@@ -15,6 +15,10 @@ namespace App\Services;
  * A locked sample is found but not chosen, unless the user holds the test type's
  * "Edit Locked Samples" privilege: an import must not replace a result the edit
  * pages would refuse to change.
+ *
+ * When a result is about to be written (findForWrite), a sample whose result a
+ * person has already released is not chosen either, unless the file holds a newer
+ * run. See keepsRecordedResult().
  */
 final class ImportedSampleMatcher
 {
@@ -23,6 +27,7 @@ final class ImportedSampleMatcher
     public const AMBIGUOUS = 'ambiguous';
     public const OTHER_LAB = 'other-lab';
     public const LOCKED = 'locked';
+    public const KEPT = 'kept';
 
     // Stored in temp_sample_import.sample_details and shown on the review screen.
     public const DETAILS_NEW = 'New Sample';
@@ -31,6 +36,7 @@ final class ImportedSampleMatcher
     public const DETAILS_OTHER_LAB = 'Sample belongs to another lab';
     public const DETAILS_AMBIGUOUS = 'Sample ID matches more than one sample';
     public const DETAILS_LOCKED = 'Sample is locked';
+    public const DETAILS_KEPT = 'Result already released';
 
     public function __construct(private readonly DatabaseService $db)
     {
@@ -84,6 +90,75 @@ final class ImportedSampleMatcher
     }
 
     /**
+     * find(), for a result about to be written. A sample whose recorded result must
+     * stand is returned as KEPT, with no id, so no importer writes to it.
+     *
+     * @param mixed $incomingTestedAt The test time the file gives the result, as read.
+     * @return array{status: string, id: ?int, row: ?array<string, mixed>}
+     */
+    public function findForWrite(string $testType, mixed $sampleCode, mixed $labId, mixed $incomingTestedAt): array
+    {
+        $match = $this->find($testType, $sampleCode, $labId);
+        if ($match['status'] === self::MATCHED && self::keepsRecordedResult($match['row'] ?? [], $incomingTestedAt)) {
+            return ['status' => self::KEPT, 'id' => null, 'row' => $match['row']];
+        }
+        return $match;
+    }
+
+    /**
+     * Whether an imported result must not replace the one the sample holds.
+     *
+     * A result file can be imported a second time, or an older export imported by
+     * mistake. Each import used to replace what the sample held: corrections went
+     * back to the file's reading, and approval and print dates were reset, so a
+     * report already sent out no longer matched the record.
+     *
+     * - A run older than the one on record never replaces it.
+     * - A newer run is a real repeat and is imported. The result it replaces is
+     *   retained as an attempt, as before.
+     * - The same run, or a row with no test time, does not replace a result a person
+     *   has released or worked on: entered by hand, approved, printed or dispatched.
+     *   An import is approved by the person who accepts it, so any approval counts.
+     *   A result waiting for approval can still be replaced.
+     *
+     * @param array<string, mixed> $existing The sample as stored.
+     */
+    public static function keepsRecordedResult(array $existing, mixed $incomingTestedAt): bool
+    {
+        $recordedRun = self::moment($existing['sample_tested_datetime'] ?? null);
+        if ($recordedRun === null || !self::hasResult($existing)) {
+            return false;
+        }
+        $incomingRun = self::moment($incomingTestedAt);
+        if ($incomingRun !== null && $incomingRun !== $recordedRun) {
+            return $incomingRun < $recordedRun;
+        }
+
+        if (strtolower(trim((string) ($existing['manual_result_entry'] ?? ''))) === 'yes') {
+            return true;
+        }
+        if (
+            self::moment($existing['result_printed_datetime'] ?? null) !== null
+            || self::moment($existing['result_dispatched_datetime'] ?? null) !== null
+        ) {
+            return true;
+        }
+        return self::moment($existing['result_approved_datetime'] ?? null) !== null
+            && (int) ($existing['result_status'] ?? 0) === \SAMPLE_STATUS\ACCEPTED;
+    }
+
+    /** A stored or reported date-time as a timestamp, or null when it holds no date. */
+    private static function moment(mixed $value): ?int
+    {
+        $value = trim((string) $value);
+        if ($value === '' || str_starts_with($value, '0000-00-00')) {
+            return null;
+        }
+        $time = strtotime($value);
+        return $time === false ? null : $time;
+    }
+
+    /**
      * Fills in what the review screen and the processing step need on a row about to
      * be staged in temp_sample_import: the matched sample, its facility and a note.
      * $data must carry sample_code and lab_id.
@@ -93,7 +168,12 @@ final class ImportedSampleMatcher
      */
     public function stage(string $testType, array $data): array
     {
-        $match = $this->find($testType, $data['sample_code'] ?? null, $data['lab_id'] ?? null);
+        $match = $this->findForWrite(
+            $testType,
+            $data['sample_code'] ?? null,
+            $data['lab_id'] ?? null,
+            $data['sample_tested_datetime'] ?? null
+        );
         $data['matched_sample_id'] = $match['id'];
         $data['sample_details'] = self::details($match);
         if ($match['row'] !== null) {
@@ -110,6 +190,7 @@ final class ImportedSampleMatcher
             self::OTHER_LAB => self::DETAILS_OTHER_LAB,
             self::AMBIGUOUS => self::DETAILS_AMBIGUOUS,
             self::LOCKED => self::DETAILS_LOCKED,
+            self::KEPT => self::DETAILS_KEPT,
             default => self::DETAILS_NEW,
         };
     }
