@@ -22,7 +22,7 @@ try {
 
         $data = ['unit_name' => trim((string) $_POST['unitName']), 'unit_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($unitId !== 0) {
-            $db->where('unit_id', $unitId);
+            $db->whereEq('unit_id', $unitId);
             $lastId = $db->update($tableName, $data);
             if ($lastId > 0) {
                 $_SESSION['alertMsg'] = _translate("Test Result Unit Details updated successfully");

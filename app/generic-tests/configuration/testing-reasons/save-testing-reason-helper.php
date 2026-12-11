@@ -26,7 +26,7 @@ try {
 
         $data = ['test_reason' => $_POST['testReason'], 'test_reason_code' => trim((string) $_POST['testReasonCode']), 'test_reason_status' => $_POST['testReasonStatus'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($testReasonId !== 0) {
-            $db->where('test_reason_id', $testReasonId);
+            $db->whereEq('test_reason_id', $testReasonId);
             $lastId = $db->update($tableName, $data);
             if ($lastId > 0) {
                 $_SESSION['alertMsg'] = _translate("Testing reason updated successfully");

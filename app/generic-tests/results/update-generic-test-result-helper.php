@@ -171,9 +171,9 @@ try {
     // off the worklist, and not rejected either. Only read when it can matter.
     if ($resultStatus === null && ($_POST['isSampleRejected'] ?? null) === 'no') {
         // Lab-scoped, so this cannot read a sample belonging to another lab.
-        $db->where('sample_id', $_POST['requestSampleId'] ?? 0);
+        $db->whereEq('sample_id', (int) ($_POST['requestSampleId'] ?? 0));
         if ($labScope = $general->labScopeWhere('form_generic')) {
-            $db->where($labScope);
+            $db->whereRaw($labScope);
         }
         if ((int) $db->getValue($tableName, 'result_status') === REJECTED) {
             $resultStatus = ($general->isSTSInstance() && ($_SESSION['accessType'] ?? '') === 'collection-site')
@@ -283,8 +283,8 @@ try {
                 // id can arrive more than once. The first copy updates it; each later
                 // copy is that sub-test's own row, as it always was.
                 if ($postedId !== '' && isset($savedRows[$postedId]) && !isset($keptRowIds[$postedId])) {
-                    $db->where('test_id', (int) $postedId);
-                    $db->where('generic_id', $sampleId);
+                    $db->whereEq('test_id', (int) $postedId);
+                    $db->whereEq('generic_id', $sampleId);
                     $written = $db->update('generic_test_results', $testData);
                     $keptRowIds[$postedId] = true;
                 } else {
@@ -335,8 +335,8 @@ try {
                 if (!$subTestDropped && !in_array((string) $savedId, $removedIds, true)) {
                     continue;
                 }
-                $db->where('test_id', (int) $savedId);
-                $db->where('generic_id', $sampleId);
+                $db->whereEq('test_id', (int) $savedId);
+                $db->whereEq('generic_id', $sampleId);
                 if (!$db->delete('generic_test_results')) {
                     throw new SystemException("Could not delete test $savedId on sample $sampleId", 500);
                 }
@@ -346,14 +346,14 @@ try {
     } else {
         // A rejected sample has no tests. Their audit trigger keeps a copy of each.
         $rejectedSampleId = (int) ($_POST['requestSampleId'] ?? 0);
-        $db->where('generic_id', $rejectedSampleId);
+        $db->whereEq('generic_id', $rejectedSampleId);
         if (!$db->delete('generic_test_results')) {
             throw new SystemException("Could not remove the tests of rejected sample $rejectedSampleId", 500);
         }
         $genericData['sample_tested_datetime'] = null;
     }
 
-    $db->where('sample_id', $_POST['requestSampleId']);
+    $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
     $id = $db->update($tableName, $dataToUpdate);
     $db->commitTransaction();
 

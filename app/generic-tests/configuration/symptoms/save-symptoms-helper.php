@@ -21,7 +21,7 @@ try {
 
         $data = ['symptom_name' => trim((string) $_POST['symptomName']), 'symptom_code' => trim((string) $_POST['symptomCode']), 'symptom_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($symptomId !== 0) {
-            $db->where('symptom_id', $symptomId);
+            $db->whereEq('symptom_id', $symptomId);
             $lastId = $db->update($tableName, $data);
             if ($lastId > 0) {
                 $_SESSION['alertMsg'] = _translate("Symptoms Details updated successfully");

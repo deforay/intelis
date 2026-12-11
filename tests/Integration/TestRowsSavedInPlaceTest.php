@@ -666,6 +666,25 @@ final class TestRowsSavedInPlaceTest extends TestCase
         self::assertSame(4, (int) $row['result_status']);
     }
 
+    /**
+     * Lifting a rejection on the result page, with no result, moves the sample back
+     * to the lab. On a LIS the page reads the stored status within the user's lab.
+     */
+    #[RunInSeparateProcess]
+    public function testLiftingARejectionOnTheCustomTestResultPageMovesTheSample(): void
+    {
+        LegacyAppHarness::withSession(['labId' => 1, 'instance' => ['type' => 'vluser']]);
+        $sampleId = $this->seedGeneric([
+            'is_sample_rejected' => 'yes', 'reason_for_sample_rejection' => 3, 'result_status' => 4,
+        ]);
+
+        $this->driveCustomTestResultPage(['requestSampleId' => (string) $sampleId, 'isSampleRejected' => 'no']);
+
+        $row = $this->formGeneric($sampleId);
+        self::assertSame('no', $row['is_sample_rejected']);
+        self::assertSame(6, (int) $row['result_status']);
+    }
+
     // ---------------------------------------------------------------- Custom tests, sub-test rows
 
     /** @param array<string, mixed> $post */

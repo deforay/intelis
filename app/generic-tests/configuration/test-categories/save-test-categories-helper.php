@@ -24,7 +24,7 @@ try {
 
         $data = ['test_category_name' => $_POST['testCategory'], 'test_category_status' => $_POST['testCategoryStatus'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($testCategoryId !== 0) {
-            $db->where('test_category_id', $testCategoryId);
+            $db->whereEq('test_category_id', $testCategoryId);
             $lastId = $db->update($tableName, $data);
             if ($lastId > 0) {
                 $_SESSION['alertMsg'] = _translate("Test Category updated successfully");

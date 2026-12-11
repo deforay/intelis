@@ -24,7 +24,7 @@ try {
 
         $data = ['test_method_name' => $_POST['testMethod'], 'test_method_status' => $_POST['testMethodStatus'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
         if ($testMethodId !== 0) {
-            $db->where('test_method_id', $testMethodId);
+            $db->whereEq('test_method_id', $testMethodId);
             $lastId = $db->update($tableName, $data);
             if ($lastId > 0) {
                 $_SESSION['alertMsg'] = _translate("Test Method updated successfully");
