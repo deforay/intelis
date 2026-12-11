@@ -86,7 +86,7 @@ try {
 		'reason_for_vl_test' => $_POST['reasonVlTest'] ?? null,
 	];
 
-	$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+	$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 	$getPrevResult = $db->getOne('form_hepatitis');
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
@@ -153,7 +153,7 @@ try {
 		}
 		$hepatitisData = SampleStatusUtility::withoutStaleRejection($hepatitisData, $_POST);
 
-		$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+		$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 		$id = $db->update($tableName, $hepatitisData);
 
 		$db->commitTransaction();

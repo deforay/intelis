@@ -430,4 +430,69 @@ final class ResultStatusOnClearTest extends TestCase
         self::assertNull($row['result']);
         self::assertSame(1, (int) $row['reason_for_sample_rejection']);
     }
+
+    /** @return array<string, array{bool}> */
+    public static function hepatitisSampleIds(): array
+    {
+        return [
+            'the id as the form posts it' => [false],
+            'the id as true' => [true],
+        ];
+    }
+
+    /**
+     * The Hepatitis request edit deletes the sample's comorbidity and risk factor
+     * rows, then writes the ones posted. The delete is scoped to the saved sample:
+     * another sample's rows stay.
+     *
+     * A form posts the id as a string. The id posted as true is the case where()
+     * got wrong: it dropped a condition whose value is true, so the delete emptied
+     * both tables. The saved sample is id 1, the id true stands for.
+     */
+    #[DataProvider('hepatitisSampleIds')]
+    #[RunInSeparateProcess]
+    public function testAHepatitisRequestEditReplacesOnlyItsOwnComorbiditiesAndRiskFactors(bool $idAsTrue): void
+    {
+        $db = LegacyAppHarness::db();
+        $saved = $this->resultedSample('hepatitis', ACCEPTED);
+        self::assertSame(1, $saved, 'the saved sample is the first one seeded');
+        $other = $this->seed('hepatitis', ['sample_code' => 'S-2', 'sample_code_key' => 2]);
+        foreach ([$saved, $other] as $id) {
+            $db->insert('hepatitis_patient_comorbidities', [
+                'hepatitis_id' => $id, 'comorbidity_id' => 1, 'comorbidity_detected' => 'yes',
+            ]);
+            $db->insert('hepatitis_risk_factors', [
+                'hepatitis_id' => $id, 'riskfactors_id' => 1, 'riskfactors_detected' => 'yes',
+            ]);
+        }
+
+        $this->drive(self::MODULES['hepatitis']['edit'], self::post('hepatitis', $saved, 'edit', [
+            'isSampleRejected' => 'no',
+            self::MODULES['hepatitis']['resultField'] => self::MODULES['hepatitis']['value'],
+            'comorbidity' => ['2' => 'no'],
+            'riskFactors' => ['2' => 'no'],
+        ] + ($idAsTrue ? [self::MODULES['hepatitis']['idField'] => true] : [])));
+
+        self::assertWritten($this->saved('hepatitis', $saved));
+        // What the table holds for a sample: [[id, detected], ...]
+        $rows = static fn(string $table, string $prefix, int $id): array => $db->rawQuery(
+            "SELECT {$prefix}_id AS id, {$prefix}_detected AS detected
+               FROM $table WHERE hepatitis_id = ? ORDER BY {$prefix}_id",
+            [$id]
+        );
+        $comorbidities = 'hepatitis_patient_comorbidities';
+        $riskFactors = 'hepatitis_risk_factors';
+        self::assertSame([['id' => 2, 'detected' => 'no']], $rows($comorbidities, 'comorbidity', $saved));
+        self::assertSame([['id' => 2, 'detected' => 'no']], $rows($riskFactors, 'riskfactors', $saved));
+        self::assertSame(
+            [['id' => 1, 'detected' => 'yes']],
+            $rows($comorbidities, 'comorbidity', $other),
+            "the other sample's comorbidities stay"
+        );
+        self::assertSame(
+            [['id' => 1, 'detected' => 'yes']],
+            $rows($riskFactors, 'riskfactors', $other),
+            "the other sample's risk factors stay"
+        );
+    }
 }

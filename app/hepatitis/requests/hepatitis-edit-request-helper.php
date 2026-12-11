@@ -228,7 +228,7 @@ try {
 		'lab_technician' => (isset($_POST['labTechnician']) && $_POST['labTechnician'] != '') ? $_POST['labTechnician'] : $_SESSION['userId'],
 	];
 
-	$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+	$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 	$getPrevResult = $db->getOne('form_hepatitis');
 	// The request edit is not where a result gets removed. A save that carries no
 	// result while the status still says Accepted leaves a row that every printing,
@@ -265,7 +265,7 @@ try {
 	// For Save Comorbidity
 	if (isset($_POST['hepatitisSampleId']) && $_POST['hepatitisSampleId'] != 0) {
 
-		$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+		$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 		$db->delete("hepatitis_patient_comorbidities");
 		if (!empty($_POST['comorbidity'])) {
 
@@ -278,7 +278,7 @@ try {
 			}
 		}
 		// For Save Risk factors
-		$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+		$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 		$db->delete("hepatitis_risk_factors");
 		if (!empty($_POST['riskFactors'])) {
 
@@ -357,7 +357,7 @@ try {
 				);
 			}
 
-			$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+			$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 			$id = $db->update($tableName, $hepatitisData);
 		}
 	} else {

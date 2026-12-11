@@ -188,7 +188,7 @@ try {
 
 	if (isset($_POST['hepatitisSampleId']) && $_POST['hepatitisSampleId'] != 0) {
 
-		$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+		$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 		$db->delete("hepatitis_patient_comorbidities");
 		if (!empty($_POST['comorbidity'])) {
 
@@ -201,7 +201,7 @@ try {
 			}
 		}
 		// For Save Risk factors
-		$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+		$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 		$db->delete("hepatitis_risk_factors");
 		if (!empty($_POST['riskFactors'])) {
 
@@ -230,7 +230,7 @@ try {
 
 		$id = false;
 		if (isset($_POST['hepatitisSampleId']) && $_POST['hepatitisSampleId'] != '') {
-			$db->where('hepatitis_id', $_POST['hepatitisSampleId']);
+			$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 			$id = $db->update($tableName, $hepatitisData);
 			// The request is saved: a failure from here on must not let it be posted again.
 			if ($id === true) {
