@@ -42,7 +42,7 @@ try {
     $statusUpdated = 0;
 
     for ($i = 0; $i < $counter; $i++) {
-        $db->where('cd4_id', $id[$i]);
+        $db->whereEq('cd4_id', (int) $id[$i]);
         $vlRow = $db->getOne($tableName);
         $status = [];
         // A status that says the test is finished cannot go onto a sample
@@ -86,7 +86,7 @@ try {
                 $status['reason_for_sample_rejection'] = null;
             }
 
-            $db->where('cd4_id', $id[$i]);
+            $db->whereEq('cd4_id', (int) $id[$i]);
             $db->update($tableName, $status);
             $statusUpdated++;
         }
@@ -96,7 +96,7 @@ try {
             $userData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
             $userData['data_sync'] = 0;
 
-            $db->where('cd4_id', $id[$i]);
+            $db->whereEq('cd4_id', (int) $id[$i]);
             $db->update($tableName, $userData);
         }
 
