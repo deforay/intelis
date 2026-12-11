@@ -531,19 +531,19 @@ final class InterfacingService
             return true;
         }
 
-        // The analyzer stamps approval with its own authorised time, and authorises a
-        // run before it sends it, so its approval is never later than its authorised
-        // time or than when the Interface Tool received the row. An approval later than
-        // both was given by a person. The tested time is no bound: the analyzer may
-        // authorise well after the run. With neither time reported there is nothing to
-        // tell the two apart, and approval alone is not taken as a person's act.
+        // The analyzer stamps approval with its own authorised time, so an approval
+        // later than the authorised time it reports for this run was given by a person.
+        // The tested time is no bound: the analyzer may authorise well after the run.
+        // Without an authorised time, the time the Interface Tool stored the row stands
+        // in for it, since the analyzer authorises before it sends. That is the weaker
+        // bound: a rebuilt tool database stores old runs again with a new time, so a
+        // result that was only approved can then still be replaced. Hand entry, print
+        // and dispatch above still hold it. With neither time there is nothing to tell
+        // the analyzer's approval from a person's, and approval alone does not count.
         $approvedAt = self::moment($existing['result_approved_datetime'] ?? null);
-        $analyzerTimes = array_filter([
-            self::moment($data['result_approved_datetime'] ?? null),
-            self::moment($receivedAt),
-        ], static fn(?int $time): bool => $time !== null);
+        $analyzerTime = self::moment($data['result_approved_datetime'] ?? null) ?? self::moment($receivedAt);
 
-        return $approvedAt !== null && $analyzerTimes !== [] && $approvedAt > max($analyzerTimes);
+        return $approvedAt !== null && $analyzerTime !== null && $approvedAt > $analyzerTime;
     }
 
     /** A stored or reported date-time as a timestamp, or null when it holds no date. */

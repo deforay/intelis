@@ -207,6 +207,25 @@ final class InterfacingReplayTest extends TestCase
     }
 
     /**
+     * A rebuilt Interface Tool database stores an old run again, so the row reaches
+     * the tool after the lab approved it. The analyzer's authorised time still shows
+     * the approval was not its own.
+     */
+    #[RunInSeparateProcess]
+    public function testARunStoredAgainByARebuiltToolKeepsALaterApproval(): void
+    {
+        $id = $this->seed('form_vl', 'VL-REBUILT');
+        $service = $this->interfacing();
+        $service->importResult(['added_on' => '2026-11-13 16:20:00'] + $this->analyzerRun('VL-REBUILT', '450'), 1);
+
+        $this->labActs('form_vl', 'vl_sample_id', $id, ['result_approved_datetime' => '2026-11-20 09:00:00']);
+
+        $storedAgain = ['added_on' => '2026-11-21 08:00:00'] + $this->analyzerRun('VL-REBUILT', '450');
+        self::assertSame('kept_lab_result', $service->importResult($storedAgain, 1)['reason']);
+        self::assertSame('2026-11-20 09:00:00', $this->vl($id)['result_approved_datetime']);
+    }
+
+    /**
      * The analyzer authorised the first reading itself, after the run. Its correction
      * of the same run comes without an authorised time, as the Interface API allows.
      * The earlier approval is the analyzer's, not a person's, so the correction applies.
