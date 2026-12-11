@@ -1,4 +1,4 @@
-<link rel="stylesheet" media="all" type="text/css" href="/assets/css/tom-select.css" />
+<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <?php
 // imported in tb-add-request.php based on country in global config
 
@@ -776,7 +776,7 @@ if ($isLisInstance) {
 </div>
 
 <script type="text/javascript"
-    src="/assets/js/tom-select.complete.min.js"></script>
+    src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
     let provinceName = true;
     let facilityName = true;

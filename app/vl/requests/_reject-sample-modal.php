@@ -35,7 +35,7 @@ foreach ($rejectionReasons as $reason) {
 // Only this lab's users: reject-sample.php refuses any other approver
 $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiveLabScopedUsers(), null, _translate("Choose who approved"));
 ?>
-<link rel="stylesheet" href="/assets/css/tom-select.css" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
 	#rejectSampleModal .modal-title {
 		font-weight: 600;
@@ -144,7 +144,7 @@ $rejectApproverOptions = $general->generateSelectOptions($usersService->getActiv
 		</div>
 	</div>
 </div>
-<script src="/assets/js/tom-select.complete.min.js"></script>
+<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
 	(function () {
 		// The list stays inside the dialog: Bootstrap's focus trap closes one rendered on body

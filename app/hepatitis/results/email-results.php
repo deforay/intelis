@@ -39,7 +39,7 @@ $pdResult = $db->query($pdQuery);
 $batchQuery = "SELECT * FROM batch_details WHERE test_type='hepatitis' AND batch_status='completed'";
 $batchResult = $db->rawQuery($batchQuery);
 ?>
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.ms-container {
 		width: 100%;
@@ -331,9 +331,9 @@ $batchResult = $db->rawQuery($batchQuery);
 	</section>
 	<!-- /.content -->
 </div>
-<script src="/assets/js/jquery.multi-select.js"></script>
-<script src="/assets/js/jquery.quicksearch.js"></script>
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
 	noOfAllowedSamples = 100;

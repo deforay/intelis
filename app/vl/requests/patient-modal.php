@@ -67,8 +67,8 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
             request_created_datetime");
 
 ?>
-<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-<link rel="stylesheet" href="/assets/plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 
 <style>
 	.content-wrapper {
@@ -204,9 +204,9 @@ $pResult = $db->get("form_vl vl", 25, "fd.facility_id,
 	<!-- /.content -->
 </div>
 
-<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
-<script src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script>
 	$(document).ready(function () {
 		$('#patientModalDataTable').DataTable({

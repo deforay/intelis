@@ -270,6 +270,7 @@ function bin_help_category_map(): array
         'build/check-query-builder.php' => 'Build & release',
         'build/check-repository-boundaries.php' => 'Build & release',
         'build/check-sample-links.php' => 'Build & release',
+        'build/check-asset-links.php' => 'Build & release',
         'build/check-request-output-escaping.php' => 'Build & release',
         'build/check-schema-drift.php' => 'Build & release',
         'build/check-shell-loaders.php' => 'Build & release',

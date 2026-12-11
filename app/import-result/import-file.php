@@ -53,7 +53,7 @@ $facilitiesList = $facilitiesService->getFacilitiesForResultUpload($type);
 
 
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="/assets/css/smart-date-format.css">
+<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/smart-date-format.css') ?>">
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->

@@ -36,7 +36,7 @@ if ($general->isSTSInstance()) {
 
 
 ?>
-<link href="/assets/css/jasny-bootstrap.min.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
 
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
@@ -328,7 +328,7 @@ if ($general->isSTSInstance()) {
      <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="/assets/js/jasny-bootstrap.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 
 <script type="text/javascript">
      provinceName = true;

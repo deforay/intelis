@@ -54,8 +54,8 @@ $facilityReportFormat = (array) json_decode((string) $arr['report_format']);
 $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 
 ?>
-<link href="/assets/css/jasny-bootstrap.min.css" rel="stylesheet" />
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
@@ -2728,9 +2728,9 @@ $vlTestingLabs = $facilitiesService->getTestingLabs('vl');
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="/assets/js/jasny-bootstrap.js"></script>
-<script src="/assets/js/jquery.multi-select.js"></script>
-<script src="/assets/js/jquery.quicksearch.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
 	let deleteTemplate = [];
 	$(document).ready(function () {

@@ -24,7 +24,7 @@ $facilityQuery = "SELECT * FROM facility_details WHERE " . implode(' AND ', $fac
 
 $facilityResult = $db->rawQuery($facilityQuery);
 ?>
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
   .ms-container {
     width: 100%;
@@ -308,7 +308,7 @@ $facilityResult = $db->rawQuery($facilityQuery);
   </section>
   <!-- /.content -->
 </div>
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
   var startDate = "";

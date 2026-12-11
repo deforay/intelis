@@ -141,14 +141,14 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 
 
 	<!-- Bootstrap 3.3.6 -->
-	<link rel="stylesheet" href="/assets/css/fonts.css">
-	<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+	<link rel="stylesheet" href="<?= _asset('/assets/css/fonts.css') ?>">
+	<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
-	<link rel="stylesheet" href="/assets/css/font-awesome.min.css">
+	<link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 
 	<!-- Theme style -->
-	<link rel="stylesheet" href="/assets/css/AdminLTE.min.css">
-	<link rel="stylesheet" href="/assets/css/deforayModal.css" />
+	<link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+	<link rel="stylesheet" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
 	<!-- iCheck -->
 	<style>
 		body {
@@ -199,7 +199,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 		}
 	</style>
 
-	<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 </head>
 
 <body class="">
@@ -333,7 +333,7 @@ if (file_exists(WEB_ROOT . DIRECTORY_SEPARATOR . "uploads/bg.jpg")) {
 	<div style="padding:1% 2%;width:100%;position:absolute;bottom:1.5%;color:#fff;background:rgba(0,0,0,0.1);">
 		<small class="pull-right" style="font-weight:bold;">v <?= VERSION; ?></small>
 	</div>
-	<script type="text/javascript" src="/assets/js/deforayValidation.js"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
 	<script type="text/javascript">
 		$.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';

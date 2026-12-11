@@ -327,7 +327,7 @@ $resultChangeHistory = MiscUtility::parseResultChangeHistory($genericResultInfo[
 $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChangeHistory)['msg'] ?? '') : '';
 
 ?><!-- Content Wrapper. Contains page content -->
-<link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <style>
 	.ms-choice {
 		border: 0px solid #aaa;
@@ -441,7 +441,7 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 	</section>
 </div>
 
-<script type="text/javascript" src="/assets/js/jquery.multiselect.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script>
 	let provinceName = true;

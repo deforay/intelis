@@ -342,7 +342,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 } else {
 ?><!-- Content Wrapper. Contains page content -->
-<link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <style>
 	.ms-choice {
 		border: 0px solid #aaa;
@@ -461,7 +461,7 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 </div>
 </section>
 </div>
-<script type="text/javascript" src="/assets/js/jquery.multiselect.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script type="text/javascript"
 	src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>

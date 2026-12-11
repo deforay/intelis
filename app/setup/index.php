@@ -72,26 +72,26 @@ $testName = TestsService::getTestTypes();
   <link rel="manifest" href="/assets/<?= $iconType; ?>-icons/site.webmanifest">
 
 
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/fonts.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery-ui.min.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery-ui-timepicker-addon.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/bootstrap.min.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/font-awesome.min.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/plugins/datatables/dataTables.bootstrap.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/AdminLTE.min.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/skins/_all-skins.min.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/plugins/daterangepicker/daterangepicker.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/select2.min.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/deforayModal.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery.fastconfirm.css" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/components-rounded.min.css">
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/select2.live.min.css" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui-timepicker-addon.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/skins/_all-skins.min.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.min.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/deforayModal.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery.fastconfirm.css') ?>" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/components-rounded.min.css') ?>">
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/select2.live.min.css') ?>" />
   <link rel="stylesheet" media="all" type="text/css"
     href="<?= _asset('/assets/css/style.css') ?>" />
-  <link rel="stylesheet" media="all" type="text/css" href="/assets/css/selectize.css" />
+  <link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
-  <script type="text/javascript" src="/assets/js/jquery.min.js"></script>
-  <script type="text/javascript" src="/assets/js/jquery-ui.min.js"></script>
+  <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
+  <script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
   <script type="text/javascript"
     src="<?= _asset('/assets/js/utils.js') ?>"></script>
 
@@ -492,8 +492,8 @@ $testName = TestsService::getTestTypes();
 
 
     <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-    <script type="text/javascript" src="/assets/js/select2.min.js"></script>
-    <script type="text/javascript" src="/assets/js/selectize.js"></script>
+    <script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
+    <script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 
     <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
 

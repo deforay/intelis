@@ -10,14 +10,14 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery-ui.min.css" />
+<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
 <!-- Bootstrap 3.3.6 -->
-<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 <!-- Font Awesome -->
-<link rel="stylesheet" href="/assets/css/font-awesome.min.css">
+<link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 <!-- DataTables -->
-<link rel="stylesheet" href="/assets/plugins/datatables/dataTables.bootstrap.css">
-<link href="/assets/css/deforayModal.css" rel="stylesheet" />
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
+<link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
 <style>
 	.content-wrapper {
 		padding: 2%;
@@ -41,9 +41,9 @@ $_GET = _sanitizeInput($request->getQueryParams());
 		font-size: 15px;
 	}
 </style>
-<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
-<script type="text/javascript" src="/assets/js/jquery-ui.min.js"></script>
-<script src="/assets/js/deforayModal.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -119,11 +119,11 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 
 <!-- Bootstrap 3.3.6 -->
-<script src="/assets/js/bootstrap.min.js"></script>
+<script src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
 <!-- DataTables -->
-<script src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
-<script src="/assets/js/deforayValidation.js"></script>
+<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function (e) {
 		// Submit form data via Ajax

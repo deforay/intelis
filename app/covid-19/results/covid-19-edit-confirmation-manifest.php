@@ -38,7 +38,7 @@ $query = "SELECT vl.sample_code,
 $result = $db->rawQuery($query, [$id]);
 
 ?>
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
   .select2-selection__choice {
     color: #000000 !important;
@@ -164,8 +164,8 @@ $result = $db->rawQuery($query, [$id]);
   </section>
   <!-- /.content -->
 </div>
-<script src="/assets/js/jquery.multi-select.js"></script>
-<script src="/assets/js/jquery.quicksearch.js"></script>
+<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
   noOfSamples = 100;
   $(document).ready(function () {

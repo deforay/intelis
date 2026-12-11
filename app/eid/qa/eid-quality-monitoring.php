@@ -120,7 +120,7 @@ $card = static function (string $node, string $class = '', array $parts = []) us
 $currentUser = trim((string) ($_SESSION['userName'] ?? ''));
 $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? ''));
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="/assets/css/tom-select.css" />
+<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
     #qaModule .qa-preview {
         border-left: 4px solid #f0ad4e;
@@ -1102,7 +1102,7 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 </div>
 
 <?php $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT; ?>
-<script src="/assets/js/tom-select.complete.min.js"></script>
+<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
 <script type="text/javascript">
     var QA_URL = '/eid/qa/get-qa-monitoring-data.php';
     var QA_COLUMNS = <?= json_encode($columns, $jsonFlags); ?>;

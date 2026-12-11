@@ -32,9 +32,9 @@ $data = $db->rawQuery($instanceValues);
         vertical-align: middle !important;
     }
 </style>
-<link rel="stylesheet" href="/assets/css/bootstrap.3-3-6.min.css">
-<script src="/assets/js/jquery.ajax.min.js"></script>
-<script src="/assets/js/jquery-ui.js"></script>
+<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.3-3-6.min.css') ?>">
+<script src="<?= _asset('/assets/js/jquery.ajax.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery-ui.js') ?>"></script>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->

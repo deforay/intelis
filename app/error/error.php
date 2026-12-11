@@ -49,9 +49,9 @@ if (!empty($_SESSION['userId'])) {
     <link rel="manifest" href="/assets/lis-icons/site.webmanifest">
   <?php } ?>
 
-  <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/assets/css/font-awesome.min.css">
-  <link rel="stylesheet" href="/assets/css/AdminLTE.min.css">
+  <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+  <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
+  <link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
 
   <style>
     :root {
@@ -506,7 +506,7 @@ if (!empty($_SESSION['userId'])) {
     <?= _translate("This project is supported by the U.S. President's Emergency Plan for AIDS Relief (PEPFAR) through the U.S. Centers for Disease Control and Prevention (CDC)."); ?>
   </footer>
 
-  <script type="text/javascript" src="/assets/js/jquery.min.js"></script>
+  <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
   <?php require_once APPLICATION_PATH . '/_spotlight.php'; ?>
 
 </body>

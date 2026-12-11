@@ -27,7 +27,7 @@ $testName = TestsService::getTestTypes();
 $globalConfig = $general->getGlobalConfig();
 
 ?>
-<link rel="stylesheet" media="all" type="text/css" href="/assets/css/selectize.css" />
+<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/selectize.css') ?>" />
 
 <div class="content-wrapper">
   <!-- Content Header (Page header) -->
@@ -209,7 +209,7 @@ $globalConfig = $general->getGlobalConfig();
     </div>
   </section>
 </div>
-<script type="text/javascript" src="/assets/js/selectize.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
 
 <script>
   $(document).ready(function() {

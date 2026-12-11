@@ -37,7 +37,7 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTestingLabs($testType), null, false);
 
 ?>
-<link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <div class="content-wrapper">
   <section class="content-header">
     <h1><em class="fa-solid fa-book"></em> <?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8'); ?></h1>
@@ -113,8 +113,8 @@ $testingLabsDropdown = $general->generateSelectOptions($facilitiesService->getTe
     </div>
   </section>
 </div>
-<script type="text/javascript" src="/assets/js/jquery.multiselect.js"></script>
-<script src="/assets/js/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
   let targetTable = null;

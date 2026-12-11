@@ -135,7 +135,7 @@ if (isset($arr['generic_min_patient_id_length']) && $arr['generic_min_patient_id
 // "Enter test results now?" toggle. Collection sites / STS admins never see it.
 $multiTestResults = $general->treatAsLIS();
 ?>
-<link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 
 <style>
      .ms-choice {
@@ -231,11 +231,11 @@ $multiTestResults = $general->treatAsLIS();
      </section>
 </div>
 <?= CommonService::barcodeScripts(); ?>
-<script type="text/javascript" src="/assets/js/jquery.multiselect.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
 <script type="text/javascript"
      src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script>
      let provinceName = true;
      let facilityName = true;

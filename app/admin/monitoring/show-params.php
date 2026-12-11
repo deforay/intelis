@@ -124,8 +124,8 @@ $jsResponse = JsonUtility::encodeUtf8Json($res['decoded']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>API Request Viewer</title>
-    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/assets/css/font-awesome.min.css">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
     <style>
         * {
             box-sizing: border-box
