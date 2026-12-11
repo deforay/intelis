@@ -169,7 +169,7 @@ $moduleLabel = TestsService::getManifestActivationPage((string) $testType)['labe
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="/assets/plugins/daterangepicker/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 
 <?= CommonService::barcodeScripts(); ?>

@@ -22,8 +22,8 @@ require_once APPLICATION_PATH . '/header.php';
 
 
 ?>
-<link href="/assets/css/jasny-bootstrap.min.css" rel="stylesheet" />
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
 	.select2-selection__choice {
 		color: #000000 !important;
@@ -168,7 +168,7 @@ require_once APPLICATION_PATH . '/header.php';
 	<!-- /.content -->
 </div>
 
-<script type="text/javascript" src="/assets/js/jasny-bootstrap.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 <script type="text/javascript">
 	$(document).ready(function () {
 		let testType = <?= _jsEscape(empty($testType) ? '' : (string) $testType); ?>;

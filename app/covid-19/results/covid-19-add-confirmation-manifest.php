@@ -20,7 +20,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 $packageNo = strtoupper($module) . date('ymd') .  MiscUtility::generateRandomString(6);
 ?>
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
   .select2-selection__choice {
     color: #000000 !important;
@@ -119,8 +119,8 @@ $packageNo = strtoupper($module) . date('ymd') .  MiscUtility::generateRandomStr
 </section>
 <!-- /.content -->
 </div>
-<script src="/assets/js/jquery.multi-select.js"></script>
-<script src="/assets/js/jquery.quicksearch.js"></script>
+<script src="<?= _asset('/assets/js/jquery.multi-select.js') ?>"></script>
+<script src="<?= _asset('/assets/js/jquery.quicksearch.js') ?>"></script>
 <script type="text/javascript">
   noOfSamples = 100;
   sortedTitle = [];

@@ -324,4 +324,4 @@ window.InterfaceConnectionsConfig = <?= json_encode(
     JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
 ); ?>;
 </script>
-<script src="/assets/js/interface-connections.js"></script>
+<script src="<?= _asset('/assets/js/interface-connections.js') ?>"></script>

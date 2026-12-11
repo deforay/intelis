@@ -38,8 +38,8 @@ $pQuery = "SELECT * FROM form_tb as vl inner join facility_details as fd ON fd.f
 $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm]);
 
 ?>
-<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-<link rel="stylesheet" href="/assets/plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 <style>
 	.content-wrapper {
 		padding: 2%;
@@ -158,9 +158,9 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm]);
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
-<script src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script>
 	$(document).ready(function () {
 		$('#patientModalDataTable').DataTable({

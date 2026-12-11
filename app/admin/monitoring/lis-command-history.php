@@ -184,7 +184,7 @@ $statusOptions = [
     </div>
 </div>
 
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 const canCancel = <?= $canCancel ? 'true' : 'false'; ?>;

@@ -39,8 +39,8 @@ $pQuery = "SELECT * FROM form_covid19 as vl inner join facility_details as fd ON
 $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searchTerm]);
 
 ?>
-<link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-<link rel="stylesheet" href="/assets/plugins/datatables/dataTables.bootstrap.css">
+<link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 
 <style>
 	.content-wrapper {
@@ -164,9 +164,9 @@ $pResult = $db->rawQuery($pQuery, [$searchTerm, $searchTerm, $searchTerm, $searc
 	</section>
 	<!-- /.content -->
 </div>
-<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
-<script src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 <script>
 	$(document).ready(function () {
 		$('#patientModalDataTable').DataTable({

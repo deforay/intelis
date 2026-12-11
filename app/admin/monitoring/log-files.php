@@ -752,7 +752,7 @@ require_once APPLICATION_PATH . '/header.php';
 	<i class="fa fa-spinner fa-spin"></i> Loading logs...
 </div>
 
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script>
 	let start = 0;

@@ -41,15 +41,15 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
     <!-- Tell the browser to be responsive to screen width -->
     <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
     <!-- Bootstrap 3.3.6 -->
-    <link rel="stylesheet" href="/assets/css/fonts.css">
-    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/fonts.css') ?>">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 
     <!-- Theme style -->
-    <link rel="stylesheet" href="/assets/css/AdminLTE.min.css">
-    <link href="/assets/css/deforayModal.css" rel="stylesheet" />
+    <link rel="stylesheet" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
+    <link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
     <!-- iCheck -->
 
-    <link rel="stylesheet" href="/assets/css/font-awesome.min.css">
+    <link rel="stylesheet" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 
     <style>
         body {
@@ -59,7 +59,7 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
         }
     </style>
 
-    <script type="text/javascript" src="/assets/js/jquery.min.js"></script>
+    <script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 </head>
 
 <body class="">
@@ -99,7 +99,7 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
             </div>
         </div>
     </div>
-    <script src="/assets/js/deforayValidation.js"></script>
+    <script src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
     <script src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
     <script type="text/javascript">
         $.blockUI.defaults.message = '<h3><?= _jsTranslate("Please wait..."); ?></h3>';

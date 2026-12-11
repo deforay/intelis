@@ -26,10 +26,10 @@ $labNameList = $facilitiesService->getTestingLabs();
 $provinces = $geolocationService->getProvinces("yes");
 $activeTests = TestsService::getActiveTests();
 ?>
-<link rel="stylesheet" href="/assets/plugins/leaflet/leaflet.css" />
-<link rel="stylesheet" href="/assets/plugins/leaflet/MarkerCluster.css" />
-<link rel="stylesheet" href="/assets/plugins/leaflet/MarkerCluster.Default.css" />
-<link rel="stylesheet" href="/assets/css/tom-select.css" />
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/leaflet.css') ?>" />
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/MarkerCluster.css') ?>" />
+<link rel="stylesheet" href="<?= _asset('/assets/plugins/leaflet/MarkerCluster.Default.css') ?>" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/tom-select.css') ?>" />
 <style>
     #referralMap {
         height: 75vh;
@@ -483,12 +483,12 @@ $activeTests = TestsService::getActiveTests();
     </section>
 </div>
 
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script src="/assets/plugins/leaflet/leaflet.js"></script>
-<script src="/assets/plugins/leaflet/leaflet.markercluster.js"></script>
-<script src="/assets/js/tom-select.complete.min.js"></script>
-<script src="/assets/js/dom-to-image-more.min.js"></script>
+<script src="<?= _asset('/assets/plugins/leaflet/leaflet.js') ?>"></script>
+<script src="<?= _asset('/assets/plugins/leaflet/leaflet.markercluster.js') ?>"></script>
+<script src="<?= _asset('/assets/js/tom-select.complete.min.js') ?>"></script>
+<script src="<?= _asset('/assets/js/dom-to-image-more.min.js') ?>"></script>
 <script type="text/javascript">
     // Base tile layer — OpenStreetMap. Swap this URL for a self-hosted/offline
     // tile server in deployments without internet access.

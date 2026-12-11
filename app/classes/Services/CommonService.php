@@ -395,9 +395,18 @@ final class CommonService
         $scripts = [];
 
         if ($barCodePrintingMode === 'dymo-labelwriter-450') {
-            $scripts[] = '<script src="/assets/js/DYMO.Label.Framework.js"></script>';
-            $scripts[] = '<script src="/uploads/barcode-formats/dymo-format.js"></script>';
-            $scripts[] = '<script src="/assets/js/dymo-print.js"></script>';
+            $scripts[] = sprintf(
+                '<script src="/assets/js/DYMO.Label.Framework.js?v=%s"></script>',
+                self::getAssetVersion('/assets/js/DYMO.Label.Framework.js')
+            );
+            $scripts[] = sprintf(
+                '<script src="/uploads/barcode-formats/dymo-format.js?v=%s"></script>',
+                self::getAssetVersion('/uploads/barcode-formats/dymo-format.js')
+            );
+            $scripts[] = sprintf(
+                '<script src="/assets/js/dymo-print.js?v=%s"></script>',
+                self::getAssetVersion('/assets/js/dymo-print.js')
+            );
         } elseif ($barCodePrintingMode === 'zebra-printer') {
             $scripts[] = sprintf(
                 '<script src="/assets/js/zebra-browserprint.js?v=%s"></script>',

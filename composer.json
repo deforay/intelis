@@ -112,6 +112,7 @@
         "check-schema-drift": "@php bin/build/check-schema-drift.php",
         "check-interface-seed": "@php bin/build/check-interface-seed.php",
         "check-sample-links": "@php bin/build/check-sample-links.php",
+        "check-asset-links": "@php bin/build/check-asset-links.php",
         "check-page-callers": "@php bin/build/generate-page-callers.php --check",
         "check-commit-attribution": "bash bin/build/check-commit-attribution.sh",
         "check-debug-leftovers": "bash bin/build/check-debug-leftovers.sh",
@@ -123,6 +124,7 @@
             "@check-request-output-escaping",
             "@check-query-builder",
             "@check-sample-links",
+            "@check-asset-links",
             "@check-shell-loaders",
             "@check-versions",
             "@check-page-callers"
@@ -276,6 +278,7 @@
         "check-shell-loaders": "Check every script in scripts/ loads shared-functions.sh from the same commit and at the version it was written for, and that a change to shared-functions.sh raises that version",
         "check-versions": "Check composer.json, VERSION and the newest migration agree, and that no migration on the stable branch changed",
         "check-counts": "Check every surface that counts rejected samples also excludes cancelled ones, so two screens cannot disagree",
+        "check-asset-links": "Check every /assets/ script and stylesheet link in app/ and public/ goes through _asset(), so browsers fetch the new file after an upgrade",
         "check-request-output-escaping": "Check no page prints a request value unescaped, or puts htmlspecialchars output inside an inline handler's JS string",
         "check-di": "Compile the DI container in isolation so a broken service definition fails here instead of in production",
         "preflight": "Check this machine can run and serve the app \u2014 PHP, the web server's own php.ini, config, permissions, schema. Runs without booting the app, so it still reports when nothing else does",

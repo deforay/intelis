@@ -394,10 +394,10 @@ foreach ($sourceOfRequests as $value => $displayText) {
 	</section>
 	<!-- /.content -->
 </div>
-<link rel="stylesheet" type="text/css" href="/assets/css/tooltipster.bundle.min.css" />
-<script src="/assets/js/moment.min.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/tooltipster.bundle.min.css') ?>" />
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/tooltipster.bundle.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/tooltipster.bundle.min.js') ?>"></script>
 
 <?= CommonService::barcodeScripts(); ?>
 

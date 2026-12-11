@@ -205,7 +205,7 @@ $statusLabels = [
     </section>
 </div>
 <?php if ($canMove) { ?>
-    <script src="/assets/js/moment.min.js"></script>
+    <script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
     <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
     <script type="text/javascript">
         const statusLabels = <?= json_encode($statusLabels, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;

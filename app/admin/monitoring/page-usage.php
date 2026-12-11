@@ -337,7 +337,7 @@ $userNameList = $usersService->getAllUsers(null, null, 'drop-down');
         </div>
     </section>
 </div>
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
     (function () {

@@ -14,21 +14,21 @@
 
 
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<script type="text/javascript" src="/assets/js/jquery-ui-timepicker-addon.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
 
-<script type="text/javascript" src="/assets/js/select2.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
 <!-- Bootstrap 3.3.6 -->
-<script type="text/javascript" src="/assets/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
 <!-- DataTables -->
-<script type="text/javascript" src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
 
 <!-- AdminLTE App -->
-<script type="text/javascript" src="/assets/js/app.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/app.min.js') ?>"></script>
 
-<script type="text/javascript" src="/assets/js/jquery.maskedinput.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <?php require_once(WEB_ROOT . '/assets/js/main.js.php'); ?>
 <script type="text/javascript">
   $(document).ready(function() {

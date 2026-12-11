@@ -65,7 +65,7 @@ if ($general->treatAsLIS()) {
 
 ?>
 
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
     .select2-selection__choice {
         color: #000000 !important;

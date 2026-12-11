@@ -16,37 +16,37 @@ $skin = "skin-blue";
 	<title><?php echo (isset($title) && $title != null && $title != "") ? $title : "VLSM | Viral Load LIS" ?></title>
 	<!-- Tell the browser to be responsive to screen width -->
 	<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-	<link rel="stylesheet" media="all" type="text/css" href="/assets/css/fonts.css" />
+	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/fonts.css') ?>" />
 
-	<link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery-ui.min.css" />
-	<link rel="stylesheet" media="all" type="text/css" href="/assets/css/jquery-ui-timepicker-addon.css" />
+	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui.min.css') ?>" />
+	<link rel="stylesheet" media="all" type="text/css" href="<?= _asset('/assets/css/jquery-ui-timepicker-addon.css') ?>" />
 
 	<!-- Bootstrap 3.3.6 -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/bootstrap.min.css">
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/bootstrap.min.css') ?>">
 	<!-- Font Awesome -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/font-awesome.min.css">
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/font-awesome.min.css') ?>">
 
 	<!-- Ionicons -->
 	<!--<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/ionicons/2.0.1/css/ionicons.min.css">-->
 	<!-- DataTables -->
-	<link rel="stylesheet" type="text/css" href="/assets/plugins/datatables/dataTables.bootstrap.css">
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.css') ?>">
 	<!-- Theme style -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/AdminLTE.min.css">
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/AdminLTE.min.css') ?>">
 	<!-- AdminLTE Skins. Choose a skin from the css/skins
        folder instead of downloading all of them to reduce the load. -->
-	<link rel="stylesheet" type="text/css" href="/assets/css/skins/_all-skins.min.css">
+	<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/skins/_all-skins.min.css') ?>">
 	<!-- iCheck -->
 
-	<link href="/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet" />
+	<link href="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.css') ?>" rel="stylesheet" />
 
-	<link href="/assets/css/select2.min.css" rel="stylesheet" />
+	<link href="<?= _asset('/assets/css/select2.min.css') ?>" rel="stylesheet" />
 	<link href="<?= _asset('/assets/css/style.css') ?>" rel="stylesheet" />
-	<link href="/assets/css/deforayModal.css" rel="stylesheet" />
-	<link href="/assets/css/jquery.fastconfirm.css" rel="stylesheet" />
+	<link href="<?= _asset('/assets/css/deforayModal.css') ?>" rel="stylesheet" />
+	<link href="<?= _asset('/assets/css/jquery.fastconfirm.css') ?>" rel="stylesheet" />
 
 
 
-	<script type="text/javascript" src="/assets/js/jquery.min.js"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 	<script type="text/javascript">
 		// Until the page's tables start, an empty table shows a grey line instead
 		// of its "Loading" text (style.css). The class goes one tick after
@@ -61,9 +61,9 @@ $skin = "skin-blue";
 
 	<!-- Latest compiled and minified JavaScript -->
 
-	<script type="text/javascript" src="/assets/js/jquery-ui.min.js"></script>
-	<script src="/assets/js/deforayModal.js"></script>
-	<script src="/assets/js/jquery.fastconfirm.js"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
+	<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
+	<script src="<?= _asset('/assets/js/jquery.fastconfirm.js') ?>"></script>
 	<style>
 		.dataTables_wrapper {
 			position: relative;

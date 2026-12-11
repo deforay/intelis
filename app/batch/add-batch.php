@@ -90,7 +90,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
 
 ?>
-<link href="/assets/css/multi-select.css" rel="stylesheet" />
+<link href="<?= _asset('/assets/css/multi-select.css') ?>" rel="stylesheet" />
 <style>
     .select2-selection__choice {
         color: #000000 !important;
@@ -413,8 +413,8 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
     <!-- /.content -->
 </div>
 
-<script type="text/javascript" src="/assets/js/jasny-bootstrap.js"></script>
-<script src="/assets/js/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
 <script type="text/javascript">
     var startDate = "";

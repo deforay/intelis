@@ -10,22 +10,22 @@
         info: "<?= _jsTranslate('Info'); ?>"
     };
 </script>
-<script type="text/javascript" src="/assets/js/jquery-ui-timepicker-addon.js"></script>
-<script type="text/javascript" src="/assets/js/js.cookie.js"></script>
-<script type="text/javascript" src="/assets/js/select2.min.js"></script>
-<script type="text/javascript" src="/assets/js/bootstrap.min.js"></script>
-<script type="text/javascript" src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script type="text/javascript" src="/assets/plugins/datatables/dataTables.bootstrap.min.js"></script>
-<script type="text/javascript" src="/assets/js/moment.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui-timepicker-addon.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/js.cookie.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/select2.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/bootstrap.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/plugins/datatables/dataTables.bootstrap.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/dayjs.min.js"></script>
-<script type="text/javascript" src="/assets/js/dayjs.customParseFormat.js"></script>
-<script type="text/javascript" src="/assets/js/dayjs.utc.js"></script>
-<script type="text/javascript" src="/assets/js/dayjs.timezone.js"></script>
-<script type="text/javascript" src="/assets/js/intelis-date.js"></script>
-<script type="text/javascript" src="/assets/js/app.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dayjs.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dayjs.customParseFormat.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dayjs.utc.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dayjs.timezone.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/intelis-date.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/app.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/deforayValidation.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/jquery.maskedinput.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.maskedinput.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/date-entry.js') ?>"></script>
 <script type="text/javascript">
     // Date fields take numbers only (06112026 1430); see date-entry.js.
@@ -46,18 +46,18 @@
     });
 </script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jquery.blockUI.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/highcharts.js"></script>
-<script type="text/javascript" src="/assets/js/highcharts-exporting.js"></script>
-<script type="text/javascript" src="/assets/js/highcharts-offline-exporting.js"></script>
-<script type="text/javascript" src="/assets/js/highcharts-accessibility.js"></script>
-<script type="text/javascript" src="/assets/js/summernote.min.js"></script>
-<script type="text/javascript" src="/assets/js/selectize.js"></script>
-<script type="text/javascript" src="/assets/js/sqids.min.js"></script>
-<script type="text/javascript" src="/assets/js/dataTables.buttons.min.js"></script>
-<script type="text/javascript" src="/assets/js/jszip.min.js"></script>
-<script type="text/javascript" src="/assets/js/buttons.html5.min.js"></script>
-<script type="text/javascript" src="/assets/js/storage.js"></script>
-<script type="text/javascript" src="/assets/js/deforay-dualbox.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/highcharts.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/highcharts-exporting.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/highcharts-offline-exporting.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/highcharts-accessibility.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/summernote.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/selectize.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/buttons.html5.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/deforay-dualbox.min.js') ?>"></script>
 
 <?php
 

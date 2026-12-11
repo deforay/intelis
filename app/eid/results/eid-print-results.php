@@ -90,7 +90,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
         white-space: nowrap;
     }
 </style>
-<link rel="stylesheet" type="text/css" href="/assets/css/tooltipster.bundle.min.css" />
+<link rel="stylesheet" type="text/css" href="<?= _asset('/assets/css/tooltipster.bundle.min.css') ?>" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
@@ -511,9 +511,9 @@ $formId = (int) $general->getGlobalConfig('vl_form');
     </section>
     <!-- /.content -->
 </div>
-<script src="/assets/js/moment.min.js"></script>
+<script src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/plugins/daterangepicker/daterangepicker.js') ?>"></script>
-<script type="text/javascript" src="/assets/js/tooltipster.bundle.min.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/tooltipster.bundle.min.js') ?>"></script>
 <script type="text/javascript">
     var startDate = "";
     var endDate = "";

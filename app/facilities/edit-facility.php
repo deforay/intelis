@@ -167,8 +167,8 @@ if ($showInterfaceConnections) {
 		border: 0px solid #aaa0 !important;
 	}
 </style>
-<link href="/assets/css/jasny-bootstrap.min.css" rel="stylesheet" />
-<link rel="stylesheet" href="/assets/css/jquery.multiselect.css" type="text/css" />
+<link href="<?= _asset('/assets/css/jasny-bootstrap.min.css') ?>" rel="stylesheet" />
+<link rel="stylesheet" href="<?= _asset('/assets/css/jquery.multiselect.css') ?>" type="text/css" />
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
 	<!-- Content Header (Page header) -->
@@ -1140,9 +1140,9 @@ if ($showInterfaceConnections) {
 </section>
 <!-- /.content -->
 </div>
-<script type="text/javascript" src="/assets/js/jquery.multiselect.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jquery.multiselect.js') ?>"></script>
 
-<script type="text/javascript" src="/assets/js/jasny-bootstrap.js"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/jasny-bootstrap.js') ?>"></script>
 
 <script type="text/javascript" src="<?= _asset('/assets/js/facility-code-check.js') ?>"></script>
 <script type="text/javascript">
