@@ -46,7 +46,7 @@ try {
     $statusUpdated = 0;
 
     for ($i = 0; $i < $counter; $i++) {
-        $db->where('vl_sample_id', $id[$i]);
+        $db->whereEq('vl_sample_id', (int) $id[$i]);
         $vlRow = $db->getOne($tableName);
 
         $status = [];
@@ -114,7 +114,7 @@ try {
                 $attempts->archive('vl', (int) $id[$i], TestAttemptService::BY_BULK_STATUS);
             }
 
-            $db->where('vl_sample_id', $id[$i]);
+            $db->whereEq('vl_sample_id', (int) $id[$i]);
             $db->update($tableName, $status);
             $statusUpdated++;
         }
@@ -124,7 +124,7 @@ try {
             $userData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
             $userData['data_sync'] = 0;
 
-            $db->where('vl_sample_id', $id[$i]);
+            $db->whereEq('vl_sample_id', (int) $id[$i]);
             $db->update($tableName, $userData);
         }
 

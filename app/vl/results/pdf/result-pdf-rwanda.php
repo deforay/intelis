@@ -431,7 +431,7 @@ if (!empty($result)) {
           $vlQuery = "SELECT result_printed_datetime FROM form_vl as vl WHERE vl.vl_sample_id ='" . $result['vl_sample_id'] . "'";
           $vlResult = $db->query($vlQuery);
           if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-               $db->where('vl_sample_id', $result['vl_sample_id']);
+               $db->whereEq('vl_sample_id', $result['vl_sample_id']);
                $db->update($tableName2, ['result_printed_datetime' => DateUtility::getCurrentDateTime()]);
           }
      }

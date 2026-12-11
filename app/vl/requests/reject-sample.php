@@ -168,7 +168,7 @@ try {
         $data['lab_id'] = $labId;
     }
 
-    $db->where('vl_sample_id', $vlSampleId);
+    $db->whereEq('vl_sample_id', $vlSampleId);
     if (!$db->update('form_vl', $data)) {
         $db->rollbackTransaction();
         echo json_encode(['status' => 'error', 'message' => _translate("Please try again later")]);

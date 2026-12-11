@@ -816,6 +816,15 @@ class MysqliDb
      * @param string $cond       Condition of where statement (OR, AND)
      *
      * @return static
+     *
+     * @deprecated Do not add new calls. Use the strict builders on DatabaseService:
+     *             whereEq(), whereNotEq(), whereIn(), whereNotIn(), whereNull(),
+     *             whereNotNull(), whereBetween() and whereRaw(). This method drops the
+     *             condition when the value is true or 'DBNULL', so an UPDATE or DELETE
+     *             then changes every row. A null value gives `= NULL`, which matches
+     *             no row. The column name and the operator go into the SQL unchecked.
+     *             bin/build/check-query-builder.php fails the build when the number
+     *             of calls goes up. Convert old calls when you work on their file.
      */
     public function where($whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
     {
@@ -837,6 +846,10 @@ class MysqliDb
      * @param string $operator   Comparison operator. Default is =
      *
      * @return static
+     *
+     * @deprecated Do not add new calls, for the reasons given on where(). The strict
+     *             builders have no OR form: write the OR group in whereRaw() with
+     *             placeholders.
      */
     public function orWhere($whereProp, $whereValue = 'DBNULL', $operator = '=')
     {

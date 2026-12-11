@@ -154,7 +154,7 @@ try {
      //update facility code
      if (trim((string) $_POST['facilityCode']) !== '') {
           $fData = ['facility_code' => $_POST['facilityCode']];
-          $db->where('facility_id', $_POST['facilityId']);
+          $db->whereEq('facility_id', (int) ($_POST['facilityId'] ?? 0));
           $id = $db->update($fDetails, $fData);
      }
 
@@ -336,7 +336,7 @@ try {
           'last_modified_by' => $_SESSION['userId'] ?? $_POST['userId'] ?? null,
      ];
 
-     $db->where('vl_sample_id', $_POST['vlSampleId']);
+     $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
      $getPrevResult = $db->getOne('form_vl');
      // The result counts as modified when the value changed or the sample flipped
      // between rejected and not rejected -- the same rule the change history is logged on.
@@ -519,7 +519,7 @@ try {
           unset($vlData['is_sample_rejected'], $vlData['reason_for_sample_rejection'], $vlData['rejection_on']);
      }
 
-     $db->where('vl_sample_id', $_POST['vlSampleId']);
+     $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
      $id = $db->update($tableName, $vlData);
      $patientId = $_POST['artNo'] ?? '';
      if ($id === true) {

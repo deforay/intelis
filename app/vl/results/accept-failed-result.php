@@ -70,7 +70,7 @@ try {
         $userName = $_SESSION['userName'] ?? 'System';
 
         foreach ($ids as $vlSampleId) {
-            $db->where('vl_sample_id', $vlSampleId);
+            $db->whereEq('vl_sample_id', $vlSampleId);
             $row = $db->getOne('form_vl', 'vl_sample_id, sample_code, remote_sample_code, patient_art_no, result, result_status, result_reviewed_by, result_approved_by');
 
             if (empty($row)) {
@@ -110,7 +110,7 @@ try {
                 $update['result_approved_datetime'] = $now;
             }
 
-            $db->where('vl_sample_id', $vlSampleId);
+            $db->whereEq('vl_sample_id', $vlSampleId);
             $ok = $db->update('form_vl', $update);
 
             if ($ok) {

@@ -364,7 +364,7 @@ try {
 		$eidData['lab_testing_point_other'] = $_POST['labTestingPointOther'];
 	}
 
-	$db->where('eid_id', $_POST['eidSampleId']);
+	$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 	$getPrevResult = $db->getOne('form_eid');
 	// The request edit is not where a result gets removed. A save that carries no
 	// result while the status still says Accepted leaves a row that every printing,
@@ -514,7 +514,7 @@ try {
 			unset($eidData['is_sample_rejected'], $eidData['reason_for_sample_rejection'], $eidData['rejection_on']);
 		}
 
-		$db->where('eid_id', $_POST['eidSampleId']);
+		$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 		$id = $db->update($tableName, $eidData);
 	}
 

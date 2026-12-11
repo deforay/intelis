@@ -422,7 +422,7 @@ try {
 						FROM form_vl as vl WHERE vl.vl_sample_id = ?";
 			$vlResult = $db->rawQueryOne($vlQuery, [$result['vl_sample_id']]);
 			if ($vlResult['result_printed_datetime'] == null || trim((string) $vlResult['result_printed_datetime']) === '' || str_starts_with(trim((string) $vlResult['result_printed_datetime']), '0000')) {
-				$db->where('vl_sample_id', $result['vl_sample_id']);
+				$db->whereEq('vl_sample_id', $result['vl_sample_id']);
 				$db->update('form_vl', ['result_printed_datetime' => DateUtility::getCurrentDateTime()]);
 			}
 		}

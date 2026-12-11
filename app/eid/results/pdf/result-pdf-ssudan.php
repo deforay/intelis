@@ -525,7 +525,7 @@ if (!empty($result)) {
         $vlQuery = "SELECT result_printed_datetime FROM form_eid as vl WHERE vl.eid_id ='" . $result['eid_id'] . "'";
         $eidResult = $db->query($vlQuery);
         if ($eidResult[0]['result_printed_datetime'] == null || trim((string) $eidResult[0]['result_printed_datetime']) === '' || $eidResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-            $db->where('eid_id', $result['eid_id']);
+            $db->whereEq('eid_id', $result['eid_id']);
             $db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
         }
     }
