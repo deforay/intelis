@@ -185,6 +185,67 @@ final class InterfacingReplayTest extends TestCase
         self::assertSame('2026-11-20 09:00:00', $this->vl($id)['result_approved_datetime']);
     }
 
+    /**
+     * bin/interface.php always carries when the Interface Tool stored the row. That
+     * time alone is enough to tell a later approval from the analyzer's own.
+     */
+    #[RunInSeparateProcess]
+    public function testAReplayWithoutAnAuthorisedTimeStillKeepsALaterApproval(): void
+    {
+        $id = $this->seed('form_vl', 'VL-NO-AUTH');
+        $service = $this->interfacing();
+        $stored = ['authorised_date_time' => null, 'added_on' => '2026-11-13 16:20:00'];
+        $service->importResult($stored + $this->analyzerRun('VL-NO-AUTH', '450'), 1);
+
+        $this->labActs('form_vl', 'vl_sample_id', $id, ['result_approved_datetime' => '2026-11-20 09:00:00']);
+
+        self::assertSame(
+            'kept_lab_result',
+            $service->importResult($stored + $this->analyzerRun('VL-NO-AUTH', '450'), 1)['reason']
+        );
+        self::assertSame('2026-11-20 09:00:00', $this->vl($id)['result_approved_datetime']);
+    }
+
+    /**
+     * The analyzer authorised the first reading itself, after the run. Its correction
+     * of the same run comes without an authorised time, as the Interface API allows.
+     * The earlier approval is the analyzer's, not a person's, so the correction applies.
+     */
+    #[RunInSeparateProcess]
+    public function testAnApiCorrectionWithoutAnAuthorisedTimeIsNotMistakenForALabApproval(): void
+    {
+        $id = $this->seed('form_vl', 'VL-API-FIX');
+        $service = $this->interfacing();
+        $service->importResult(
+            ['authorised_date_time' => '2026-11-13 16:20:00'] + $this->analyzerRun('VL-API-FIX', 'Invalid'),
+            1
+        );
+
+        $correction = ['authorised_date_time' => null] + $this->analyzerRun('VL-API-FIX', '1250');
+
+        self::assertSame('updated', $service->importResult($correction, 1)['reason']);
+        self::assertSame('1250 cp/mL', $this->vl($id)['result']);
+    }
+
+    /** The same correction through bin/interface.php: it reached the tool after the first approval. */
+    #[RunInSeparateProcess]
+    public function testAToolCorrectionReceivedAfterTheAnalyzerApprovalApplies(): void
+    {
+        $id = $this->seed('form_vl', 'VL-TOOL-FIX');
+        $service = $this->interfacing();
+        $service->importResult(
+            ['authorised_date_time' => '2026-11-13 16:20:00', 'added_on' => '2026-11-13 16:21:00']
+                + $this->analyzerRun('VL-TOOL-FIX', 'Invalid'),
+            1
+        );
+
+        $correction = ['authorised_date_time' => null, 'added_on' => '2026-11-13 16:40:00']
+            + $this->analyzerRun('VL-TOOL-FIX', '1250');
+
+        self::assertSame('updated', $service->importResult($correction, 1)['reason']);
+        self::assertSame('1250 cp/mL', $this->vl($id)['result']);
+    }
+
     #[RunInSeparateProcess]
     public function testAReplayedRunDoesNotOverwriteAPrintedResult(): void
     {

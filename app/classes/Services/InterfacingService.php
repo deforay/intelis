@@ -224,7 +224,7 @@ final class InterfacingService
             return $this->outcome(true, false, $table, 'already_up_to_date');
         }
 
-        $keptReason = self::reasonToKeepRecordedResult($existing, $data);
+        $keptReason = self::reasonToKeepRecordedResult($existing, $data, $row['added_on'] ?? null);
         if ($keptReason !== null) {
             LoggerUtility::log('info', 'Analyzer result not applied: the sample keeps the result on record', [
                 'table' => $table,
@@ -488,10 +488,12 @@ final class InterfacingService
      *   no one has acted on the sample since the analyzer wrote it. Once a person has
      *   entered, approved, printed or dispatched the result, the lab owns it.
      *
-     * @param array<string, mixed> $existing The sample as stored.
-     * @param array<string, mixed> $data     What the analyzer row would write.
+     * @param array<string, mixed> $existing   The sample as stored.
+     * @param array<string, mixed> $data       What the analyzer row would write.
+     * @param mixed                $receivedAt When the Interface Tool stored the analyzer
+     *                                         row (`added_on`), if known.
      */
-    public static function reasonToKeepRecordedResult(array $existing, array $data): ?string
+    public static function reasonToKeepRecordedResult(array $existing, array $data, mixed $receivedAt = null): ?string
     {
         $incomingRun = self::moment($data['sample_tested_datetime'] ?? null);
         $recordedRun = self::moment($existing['sample_tested_datetime'] ?? null);
@@ -506,7 +508,7 @@ final class InterfacingService
             return null;
         }
 
-        return self::labActedOnResult($existing, $data) ? 'kept_lab_result' : null;
+        return self::labActedOnResult($existing, $data, $receivedAt) ? 'kept_lab_result' : null;
     }
 
     /**
@@ -517,7 +519,7 @@ final class InterfacingService
      * @param array<string, mixed> $existing
      * @param array<string, mixed> $data
      */
-    private static function labActedOnResult(array $existing, array $data): bool
+    private static function labActedOnResult(array $existing, array $data, mixed $receivedAt): bool
     {
         if (strtolower(trim((string) ($existing['manual_result_entry'] ?? ''))) === 'yes') {
             return true;
@@ -529,18 +531,19 @@ final class InterfacingService
             return true;
         }
 
-        // The analyzer stamps approval with its own authorised time. An approval later
-        // than anything the analyzer reports for this run was given by a person.
+        // The analyzer stamps approval with its own authorised time, and authorises a
+        // run before it sends it, so its approval is never later than its authorised
+        // time or than when the Interface Tool received the row. An approval later than
+        // both was given by a person. The tested time is no bound: the analyzer may
+        // authorise well after the run. With neither time reported there is nothing to
+        // tell the two apart, and approval alone is not taken as a person's act.
         $approvedAt = self::moment($existing['result_approved_datetime'] ?? null);
-        if ($approvedAt === null) {
-            return false;
-        }
         $analyzerTimes = array_filter([
             self::moment($data['result_approved_datetime'] ?? null),
-            self::moment($data['sample_tested_datetime'] ?? null),
+            self::moment($receivedAt),
         ], static fn(?int $time): bool => $time !== null);
 
-        return $analyzerTimes === [] || $approvedAt > max($analyzerTimes);
+        return $approvedAt !== null && $analyzerTimes !== [] && $approvedAt > max($analyzerTimes);
     }
 
     /** A stored or reported date-time as a timestamp, or null when it holds no date. */
