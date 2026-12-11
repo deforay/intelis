@@ -43,7 +43,7 @@ $restage = static function (array $tempSampleIds) use ($db): void {
             'sample_tested_datetime' => $row['sample_tested_datetime'],
         ]);
         unset($staged['sample_code'], $staged['lab_id'], $staged['sample_tested_datetime']);
-        $db->where('temp_sample_id', $row['temp_sample_id']);
+        $db->whereEq('temp_sample_id', $row['temp_sample_id']);
         $db->update('temp_sample_import', $staged);
     }
 };
