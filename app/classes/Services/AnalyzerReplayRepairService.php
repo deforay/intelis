@@ -90,6 +90,8 @@ final class AnalyzerReplayRepairService
         $report = ['restored' => [], 'review' => []];
         // Analyzers write to the lab's own database. An STS only holds what labs send
         // it, and its saved attempts are not the lab's, so it is never repaired here.
+        // This includes an STS with an Interface Tool connected to it directly: kept
+        // out on purpose, and repaired by hand if one ever needs it.
         if ($this->commonService->isSTSInstance() || !$this->tableExists('test_result_attempts')) {
             return $report;
         }
