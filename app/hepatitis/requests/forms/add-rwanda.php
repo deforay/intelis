@@ -409,7 +409,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                         <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
                         <input type="hidden" name="formId" id="formId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
                         <input type="hidden" name="hepatitisSampleId" id="hepatitisSampleId" value="" />
-                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                        <a href="/hepatitis/requests/hepatitis-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

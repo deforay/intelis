@@ -863,7 +863,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, _translate(
 						<input type="hidden" name="sampleCodeTitle" id="sampleCodeTitle"
 							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
 						<input type="hidden" name="provinceId" id="provinceId" />
-						<a href="/eid/requests/eid-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="/eid/requests/eid-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

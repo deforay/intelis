@@ -858,7 +858,7 @@ $rch = '';
                                         <input type="hidden" name="isRemoteSample" value="<?= _escapeRequestValue($cd4QueryInfo['remote_sample']); ?>" />
                                         <input type="hidden" name="provinceId" id="provinceId" />
                                         <input type="hidden" name="oldStatus" id="oldStatus" value="<?= _escapeRequestValue($cd4QueryInfo['result_status']); ?>" />
-                                        <a href="/cd4/requests/cd4-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                                        <a href="/cd4/requests/cd4-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                                    </div>
                                    <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 

@@ -780,7 +780,7 @@ $sFormat = '';
                                              <input type="hidden" name="cd4SampleId" id="cd4SampleId" value="" />
                                              <input type="hidden" name="provinceId" id="provinceId" />
                                              <a class="btn btn-primary btn-disabled" href="javascript:void(0);" onclick="validateNow('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
-                                             <a href="/cd4/requests/cd4-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                                             <a href="/cd4/requests/cd4-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                                         </div>
                                         <input type="hidden" id="selectedSample" value="" name="selectedSample" class="" />
                                         <input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />

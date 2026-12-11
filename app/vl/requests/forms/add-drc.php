@@ -798,7 +798,7 @@ $sFormat = '';
 							value="<?= _escapeRequestValue($arr['sample_code']); ?>" />
 						<input type="hidden" name="countryFormId" id="countryFormId"
 							value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
-						<a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="/vl/requests/vl-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

@@ -729,7 +729,7 @@ $disable = "disabled = 'disabled'";
                                         <input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo['sample_code']); ?>" />
                                         <input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
                                         <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>&nbsp;
-                                        <a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+                                        <a href="vl-test-result.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
                                    </div>
                                    </form>
                               </div>

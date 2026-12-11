@@ -171,7 +171,7 @@ $contentData = $batchService->generateContent($samplesResult, $batchInfo, $batch
 						<input type="hidden" name="batchId" id="batchId" value="<?= htmlspecialchars($id); ?>" />
 						<a class="btn btn-primary" href="javascript:void(0);"
 							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
-						<a href="/batch/batches.php?type=<?= _sanitizeOutput($_GET['type']); ?>" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="/batch/batches.php?type=<?= _sanitizeOutput($_GET['type']); ?>" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 				</form>
 			</div>

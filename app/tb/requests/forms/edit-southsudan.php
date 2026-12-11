@@ -698,7 +698,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="1" />
 						<input type="hidden" name="tbSampleId" id="tbSampleId" value="<?= _escapeRequestValue($id); ?>" />
-						<a href="/tb/requests/tb-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="/tb/requests/tb-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

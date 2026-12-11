@@ -895,7 +895,7 @@ if ($generateAutomatedPatientCode !== '' && $generateAutomatedPatientCode !== '0
                         <input type="hidden" name="covid19SampleId" id="covid19SampleId" value="" />
                         <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
                         <a class="btn btn-primary submitButton btn-disabled" href="javascript:void(0);" onclick="validateNow();$('#saveNext').val('next');return false;"><?= _htmlTranslate("Save and Next"); ?></a>
-                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default submitButton"> <?= _htmlTranslate("Cancel"); ?></a>
+                        <a href="/covid-19/requests/covid-19-requests.php" class="btn btn-default submitButton"><?= _htmlTranslate("Cancel"); ?></a>
                     </div>
                     <!-- /.box-footer -->
                 </form>

@@ -664,7 +664,7 @@ $disable = "disabled = 'disabled'";
 					<input type="hidden" name="vlSampleId" id="vlSampleId" value="<?= _escapeRequestValue($vlQueryInfo['vl_sample_id']); ?>" />
 					<input type="hidden" name="sampleCode" id="sampleCode" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" />
 					<input type="hidden" name="artNo" id="artNo" value="<?= _escapeRequestValue($vlQueryInfo['patient_art_no']); ?>" />
-					<a href="vl-test-result.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+					<a href="vl-test-result.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 				</div>
 				<!-- /.box-footer -->
 				</form>

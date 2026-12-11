@@ -991,7 +991,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 							<input type="hidden" name="oldStatus" value="<?= _escapeRequestValue($vlQueryInfo['result_status']); ?>" />
 							<input type="hidden" name="countryFormId" id="countryFormId" value="<?= _escapeRequestValue($arr['vl_form']); ?>" />
 							<button type="button" class="btn btn-primary" onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></button>&nbsp;
-							<a href="/vl/requests/vl-requests.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+							<a href="/vl/requests/vl-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 						</div>
 				</form>
 			</div>
