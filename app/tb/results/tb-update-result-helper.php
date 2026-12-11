@@ -110,9 +110,9 @@ try {
 
     if ($status === null && $markedNotRejected) {
         // Lab-scoped, so this cannot read a sample belonging to another lab.
-        $db->where('tb_id', $_POST['tbSampleId'] ?? 0);
+        $db->whereEq('tb_id', (int) ($_POST['tbSampleId'] ?? 0));
         if ($labScope = $general->labScopeWhere('form_tb')) {
-            $db->where($labScope);
+            $db->whereRaw($labScope);
         }
         if ((int) $db->getValue($tableName, 'result_status') === REJECTED) {
             $status = ($general->isSTSInstance() && ($_SESSION['accessType'] ?? '') === 'collection-site')
@@ -224,7 +224,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     if (isset($_POST['finalResult']) && !empty($_POST['finalResult'])) {
         $tbData['result'] = $_POST['finalResult'];
     }
-    $db->where('tb_id', $_POST['tbSampleId']);
+    $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
     $getPrevResult = $db->getOne('form_tb');
     if ($getPrevResult['result'] != "" && $getPrevResult['result'] != $_POST['finalResult']) {
         $tbData['result_modified'] = "yes";
@@ -295,7 +295,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     }
 
     if (!empty($_POST['tbSampleId'])) {
-        $db->where('tb_id', $_POST['tbSampleId']);
+        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         // Written only when this save decided a status: a result was entered, or the
         // sample was rejected. Left out otherwise, so a save with no result does not
         // move the sample back down the workflow.

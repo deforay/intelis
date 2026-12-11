@@ -462,7 +462,7 @@ if (!empty($result)) {
           $vlQuery = "SELECT result_printed_datetime FROM $tableName2 as vl WHERE vl.tb_id ='" . $result['tb_id'] . "'";
           $vlResult = $db->query($vlQuery);
           if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-               $db->where('tb_id', $result['tb_id']);
+               $db->whereEq('tb_id', $result['tb_id']);
                $db->update($tableName2, ['result_printed_datetime' => $currentDateTime, 'result_dispatched_datetime' => $currentDateTime]);
           }
      }

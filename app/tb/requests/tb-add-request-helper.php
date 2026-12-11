@@ -364,7 +364,7 @@ try {
     if (!empty($_POST['tbSampleId']) && $hasMultipleTests) {
         // A new sample's cards are all its tests: a form posted twice replaces the
         // tests the first post added rather than adding them again.
-        $db->where('tb_id', $_POST['tbSampleId']);
+        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         $db->delete($testTableName);
         /** @var TbTestsService $tbTests */
         $tbTests = ContainerRegistry::get(TbTestsService::class);
@@ -409,7 +409,7 @@ try {
 
     $id = false;
     if (!empty($_POST['tbSampleId'])) {
-        $db->where('tb_id', $_POST['tbSampleId']);
+        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         $id = $db->update($tableName, $tbData);
     }
     // The tests are kept only with the sample they belong to.

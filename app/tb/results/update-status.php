@@ -41,7 +41,7 @@ try {
     $statusUpdated = 0;
 
     for ($i = 0; $i < $counter; $i++) {
-        $db->where('tb_id', $id[$i]);
+        $db->whereEq('tb_id', (int) $id[$i]);
         $currentRow = $db->getOne($tableName, ['result_approved_by', 'tested_by', 'result_reviewed_by', 'sample_code', 'remote_sample_code', 'result']);
 
         $status = [];
@@ -74,7 +74,7 @@ try {
                 $status['is_sample_rejected'] = 'no';
                 $status['reason_for_sample_rejection'] = null;
             }
-            $db->where('tb_id', $id[$i]);
+            $db->whereEq('tb_id', (int) $id[$i]);
             $db->update($tableName, $status);
             $statusUpdated++;
         }
@@ -84,7 +84,7 @@ try {
             $userData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
             $userData['data_sync'] = 0;
 
-            $db->where('tb_id', $id[$i]);
+            $db->whereEq('tb_id', (int) $id[$i]);
             $db->update($tableName, $userData);
         }
 
