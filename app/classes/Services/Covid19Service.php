@@ -180,7 +180,7 @@ final class Covid19Service extends AbstractTestService
 
         $c19Ids = is_array($c19Ids) ? $c19Ids : [$c19Ids];
         if ($c19Ids !== []) {
-            $this->db->where('covid19_id', $c19Ids, 'IN');
+            $this->db->whereIn('covid19_id', $c19Ids);
             $results = $this->db->get('covid19_tests');
 
             foreach ($results as $row) {
@@ -633,7 +633,7 @@ final class Covid19Service extends AbstractTestService
             $id = (int) $this->db->getInsertId();
         } else {
             $id = $existingId;
-            $this->db->where('covid19_id', $id);
+            $this->db->whereEq('covid19_id', $id);
             $this->db->update($tableName, $data);
         }
 
@@ -641,7 +641,7 @@ final class Covid19Service extends AbstractTestService
             ['testRequest' => $rowData['BC'] ?? null, 'testDate' => $rowData['BD'] ?? null, 'testingPlatform' => $rowData['BE'] ?? null, 'testResult' => $rowData['BF'] ?? null],
             ['testRequest' => $rowData['BG'] ?? null, 'testDate' => $rowData['BH'] ?? null, 'testingPlatform' => $rowData['BI'] ?? null, 'testResult' => $rowData['BJ'] ?? null],
         ];
-        $this->db->where('covid19_id', $id);
+        $this->db->whereEq('covid19_id', $id);
         $this->db->delete($testTableName);
 
         $testedOn = null;
@@ -661,7 +661,7 @@ final class Covid19Service extends AbstractTestService
             ]);
         }
         if ($testedOn !== null) {
-            $this->db->where('covid19_id', $id);
+            $this->db->whereEq('covid19_id', $id);
             $this->db->update($tableName, ['sample_tested_datetime' => $testedOn]);
         }
 

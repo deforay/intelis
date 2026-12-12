@@ -119,8 +119,11 @@ final class ResultsService
                 }
 
                 // manifest_code is required
+                // A code that is not text or a number (JSON true, a list) would
+                // match no manifest or, read loosely, every manifest.
                 $manifestCode = $row['manifest_code'] ?? null;
-                if (empty($manifestCode)) {
+                $manifestCode = is_string($manifestCode) || is_int($manifestCode) ? trim((string) $manifestCode) : '';
+                if ($manifestCode === '') {
                     $stats['skipped']++;
                     LoggerUtility::logWarning("receiveReferralManifests skip: missing manifest_code at index $idx");
                     continue;
@@ -140,7 +143,7 @@ final class ResultsService
 
                 // Find existing by manifest_code
                 $this->db->reset();
-                $this->db->where('manifest_code', $manifestCode);
+                $this->db->whereEq('manifest_code', $manifestCode);
                 $existing = $this->db->getOne('specimen_manifests');
 
                 // Compare ignoring commonly changing timestamps we set locally
@@ -154,7 +157,7 @@ final class ResultsService
 
                     // UPDATE
                     $this->db->reset();
-                    $this->db->where('manifest_code', $manifestCode);
+                    $this->db->whereEq('manifest_code', $manifestCode);
                     if ($this->db->update('specimen_manifests', $incoming) === false) {
                         throw new SystemException('Failed to update specimen_manifests for ' . $manifestCode);
                     }
@@ -389,7 +392,7 @@ final class ResultsService
                                 (int) $primaryKeyValue,
                                 $resultFromLab
                             );
-                            $this->db->where($this->primaryKeyName, $localRecord[$this->primaryKeyName]);
+                            $this->db->whereEq($this->primaryKeyName, $localRecord[$this->primaryKeyName]);
                             $id = $this->db->update($this->tableName, $resultFromLab);
                         }
                     } elseif (!TestRequestsService::hasUsableIdentity($resultFromLab)) {
@@ -545,7 +548,7 @@ final class ResultsService
         }
 
         if ($rows === []) {
-            $this->db->where($foreignKey, $parentId);
+            $this->db->whereEq($foreignKey, $parentId);
             $this->db->delete($table);
             return;
         }

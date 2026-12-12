@@ -413,9 +413,9 @@ final class LabResultsSenderService
 
         // fetch manifests data matching these manifest codes
         $db->reset();
-        $db->where('manifest_type', 'referral');
-        $db->where('module', $testType);
-        $db->where('manifest_code', $codes, 'IN');
+        $db->whereEq('manifest_type', 'referral');
+        $db->whereEq('module', $testType);
+        $db->whereIn('manifest_code', $codes);
 
         $rows = $db->get('specimen_manifests');
         return $rows ?: [];

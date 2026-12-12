@@ -313,11 +313,10 @@ final class GeoLocationsService
             if (is_numeric($selectedProvince)) {
                 $this->db->whereEq('geo_parent', $selectedProvince);
             } else {
-                $ids = $this->db->subQuery();
-                $ids->where("geo_parent", 0);
-                $ids->where("geo_name", $selectedProvince);
-                $ids->get("geographical_divisions", null, "geo_id");
-                $this->db->where("geo_parent", $ids, 'in');
+                $this->db->whereRaw(
+                    "geo_parent IN (SELECT geo_id FROM geographical_divisions WHERE geo_parent = 0 AND geo_name = ?)",
+                    [(string) $selectedProvince]
+                );
             }
 
             $this->db->orderBy("geo_name", "ASC");

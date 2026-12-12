@@ -169,7 +169,7 @@ final class FacilityImportService
                     $data['status'] ??= 'active';
                     $ok = $this->db->insert('facility_details', $data);
                 } else {
-                    $this->db->where('facility_id', $row['facilityId']);
+                    $this->db->whereEq('facility_id', $row['facilityId']);
                     $ok = $this->db->update('facility_details', $data);
                 }
 
