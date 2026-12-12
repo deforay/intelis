@@ -8,6 +8,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\ImportedSampleMatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -379,5 +380,177 @@ final class ResultImportReplayTest extends TestCase
         ]);
 
         self::assertSame(ImportedSampleMatcher::DETAILS_HAS_RESULT, $this->details($tempId));
+    }
+
+    // ---- Each write reaches only its own sample and staged row -------------
+
+    /** @return array<string, array{string, string, string}> module, sample table, primary key */
+    public static function modules(): array
+    {
+        return [
+            'vl' => ['vl', 'form_vl', 'vl_sample_id'],
+            'eid' => ['eid', 'form_eid', 'eid_id'],
+            'covid19' => ['covid19', 'form_covid19', 'covid19_id'],
+            'hepatitis' => ['hepatitis', 'form_hepatitis', 'hepatitis_id'],
+        ];
+    }
+
+    /** A sample of lab 1 waiting for its result. */
+    private function waiting(string $table, string $code): int
+    {
+        LegacyAppHarness::db()->insert($table, [
+            'vlsm_instance_id' => 'test', 'unique_id' => uniqid('u', true), 'sample_code' => $code,
+            'facility_id' => 10, 'lab_id' => 1, 'result_status' => 6,
+        ] + ($table === 'form_hepatitis' ? ['hepatitis_test_type' => 'HCV'] : []));
+        return (int) LegacyAppHarness::db()->getInsertId();
+    }
+
+    private function statusOf(string $table, string $primaryKey, int $id): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT result_status FROM $table WHERE $primaryKey = ?",
+            [$id]
+        )['result_status'];
+    }
+
+    private function stagedStatus(int $tempId): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT temp_sample_status FROM temp_sample_import WHERE temp_sample_id = ?',
+            [$tempId]
+        )['temp_sample_status'];
+    }
+
+    /**
+     * Sample T is staged by the importer. Sample B, sorted first, is staged by
+     * another user, so an update that lost its id would reach B or B's row.
+     *
+     * @return array{int, int, int, int} T, B, T's staged row, the other user's staged row
+     */
+    private function twoSamples(string $module, string $table): array
+    {
+        $bystander = $this->waiting($table, 'BYSTANDER');
+        $target = $this->waiting($table, 'TARGET');
+        $theirs = $this->staged('BYSTANDER', self::RUN, $module);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE temp_sample_import SET imported_by = 'someone-else' WHERE temp_sample_id = ?",
+            [$theirs]
+        );
+        $ours = $this->staged('TARGET', self::RUN, $module);
+
+        return [$target, $bystander, $ours, $theirs];
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testATickedRowWritesOnlyItsOwnSampleAndStagedRow(string $module, string $table, string $key): void
+    {
+        [$target, $bystander, $ours, $theirs] = $this->twoSamples($module, $table);
+
+        $this->process(['module' => $module, 'value' => (string) $ours, 'status' => '7']);
+
+        self::assertSame(7, $this->statusOf($table, $key, $target), 'the ticked sample took the result');
+        self::assertSame(6, $this->statusOf($table, $key, $bystander), 'another sample is not changed');
+        self::assertSame(1, $this->stagedStatus($ours));
+        self::assertSame(0, $this->stagedStatus($theirs), "another user's staged row is not processed");
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testAnAcceptedRowNotTickedWritesOnlyItsOwnSampleAndStagedRow(
+        string $module,
+        string $table,
+        string $key
+    ): void {
+        [$target, $bystander, $ours, $theirs] = $this->twoSamples($module, $table);
+
+        $this->process(['module' => $module]);
+
+        self::assertSame(7, $this->statusOf($table, $key, $target), 'the accepted sample took the result');
+        self::assertSame(6, $this->statusOf($table, $key, $bystander), 'another sample is not changed');
+        self::assertSame(1, $this->stagedStatus($ours));
+        self::assertSame(0, $this->stagedStatus($theirs), "another user's staged row is not processed");
+    }
+
+    #[DataProvider('modules')]
+    #[RunInSeparateProcess]
+    public function testAnotherUsersStagedRowCannotBeProcessed(string $module, string $table, string $key): void
+    {
+        [, $bystander, , $theirs] = $this->twoSamples($module, $table);
+        LegacyAppHarness::db()->rawQuery('DELETE FROM temp_sample_import WHERE temp_sample_id <> ?', [$theirs]);
+
+        $this->process(['module' => $module, 'value' => (string) $theirs, 'status' => '7']);
+
+        self::assertSame(6, $this->statusOf($table, $key, $bystander));
+        self::assertSame(0, $this->stagedStatus($theirs));
+    }
+
+    // ---- Edits on the review screen reach only the user's own row ----------
+
+    /** @return array<string, mixed> */
+    private function stagedRow(int $tempId): array
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            'SELECT sample_code, sample_type, sample_tested_datetime FROM temp_sample_import WHERE temp_sample_id = ?',
+            [$tempId]
+        );
+    }
+
+    /** @return array<string, array{array<string, string>}> what the review screen posts, with {id} for the row */
+    public static function screenEdits(): array
+    {
+        return [
+            'test date' => [['tempsampleId' => '{id}', 'sampleTestDate' => '2026-11-11 11:11:11']],
+            'test date on several rows' => [['tempSampleIds' => '{id}', 'bulkSampleTestDate' => '2026-11-11 11:11:11']],
+            'test date cleared' => [['tempsampleId' => '{id}', 'clearSampleTestDate' => '1']],
+            'sample type' => [['tempsampleId' => '{id}', 'sampleType' => 'C']],
+        ];
+    }
+
+    /** @param array<string, string> $edit */
+    #[DataProvider('screenEdits')]
+    #[RunInSeparateProcess]
+    public function testAnotherUsersStagedRowCannotBeEditedOnTheReviewScreen(array $edit): void
+    {
+        $theirs = $this->staged('THEIRS');
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE temp_sample_import SET imported_by = 'someone-else' WHERE temp_sample_id = ?",
+            [$theirs]
+        );
+        $before = $this->stagedRow($theirs);
+
+        $this->post('/import-result/update-imported-sample.php', str_replace('{id}', (string) $theirs, $edit));
+
+        self::assertSame($before, $this->stagedRow($theirs));
+    }
+
+    /** @param array<string, string> $edit */
+    #[DataProvider('screenEdits')]
+    #[RunInSeparateProcess]
+    public function testAnEditOnTheReviewScreenChangesOnlyThatRow(array $edit): void
+    {
+        $other = $this->staged('OTHER');
+        $ours = $this->staged('OURS');
+        $before = $this->stagedRow($ours);
+        $otherBefore = $this->stagedRow($other);
+
+        $this->post('/import-result/update-imported-sample.php', str_replace('{id}', (string) $ours, $edit));
+
+        self::assertNotSame($before, $this->stagedRow($ours), 'the row was edited');
+        self::assertSame($otherBefore, $this->stagedRow($other), 'another row is not changed');
+    }
+
+    #[RunInSeparateProcess]
+    public function testACodeCorrectedOnScreenChangesOnlyThatRow(): void
+    {
+        $other = $this->staged('OTHER');
+        $ours = $this->staged('TYPO');
+
+        $this->post('/import-result/update-imported-sample.php', [
+            'tempsampleId' => (string) $ours, 'sampleCode' => 'CORRECTED',
+        ]);
+
+        self::assertSame('CORRECTED', $this->stagedRow($ours)['sample_code']);
+        self::assertSame('OTHER', $this->stagedRow($other)['sample_code']);
     }
 }

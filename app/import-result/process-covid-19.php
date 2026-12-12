@@ -68,7 +68,11 @@ try {
             $covid19Id = null;
             $sQuery = "SELECT * FROM temp_sample_import
                         WHERE  imported_by = ? AND temp_sample_id= ?";
-            $rResult = $db->rawQueryOne($sQuery, [$importedBy, $id[$i]]);
+            $rResult = $db->rawQueryOne($sQuery, [$importedBy, (int) $id[$i]]);
+            // An id that is not one of this user's staged rows is not processed.
+            if (empty($rResult)) {
+                continue;
+            }
             $fileName = $rResult['import_machine_file_name'];
 
             if (isset($rResult['lab_tech_comments']) && $rResult['lab_tech_comments'] != "") {
@@ -172,7 +176,7 @@ try {
                         // whatever was there, including a failure.
                         $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
-                        $db->where('covid19_id', $match['id']);
+                        $db->whereEq('covid19_id', $match['id']);
 
                         $result = $db->update($tableName1, $data);
                         $covid19Id = $match['id'];
@@ -198,12 +202,12 @@ try {
             if (isset($covid19Id) && $covid19Id != "") {
                 $db->insert('log_result_updates', ["user_id" => $_SESSION['userId'], "vl_sample_id" => $covid19Id, "test_type" => "covid19", "result_method" => "import", "file_name" => $rResult['import_machine_file_name'], "updated_datetime" => DateUtility::getCurrentDateTime()]);
             }
-            $db->where('temp_sample_id', $id[$i]);
+            $db->whereEq('temp_sample_id', (int) $id[$i]);
             $result = $db->update($tableName, [
                 'temp_sample_status' => 1,
             ] + ($covid19Id !== null ? ['matched_sample_id' => (int) $covid19Id] : []));
         }
-        if (MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'])) {
+        if (!empty($rResult) && MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'])) {
             copy(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name']);
         }
     }
@@ -287,7 +291,7 @@ try {
             // Retain the outgoing result before the import overwrites it.
             $attempts->archive('covid19', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
-            $db->where('covid19_id', $match['id']);
+            $db->whereEq('covid19_id', $match['id']);
             $result = $db->update($tableName1, $data);
 
             $numberOfResults++;
@@ -296,7 +300,7 @@ try {
             if (MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'])) {
                 copy(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name']);
             }
-            $db->where('temp_sample_id', $accResult[$i]['temp_sample_id']);
+            $db->whereEq('temp_sample_id', $accResult[$i]['temp_sample_id']);
             $result = $db->update($tableName, ['temp_sample_status' => 1, 'matched_sample_id' => $match['id']]);
         }
     }

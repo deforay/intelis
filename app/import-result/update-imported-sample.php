@@ -61,9 +61,11 @@ try {
 
         if ($validIds !== []) {
             $placeholders = str_repeat('?,', count($validIds) - 1) . '?';
-            $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = ? WHERE temp_sample_id IN ($placeholders)";
+            // Only this user's staged rows.
+            $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = ?
+                WHERE temp_sample_id IN ($placeholders) AND imported_by = ?";
 
-            $params = array_merge([$sampleTestDate], $validIds);
+            $params = array_merge([$sampleTestDate], array_values($validIds), [$_SESSION['userId'] ?? '']);
             $result = $db->rawQuery($updateQuery, $params);
 
             if ($result !== false && $db->getLastErrno() === 0) {
@@ -84,8 +86,9 @@ try {
     if (isset($_POST['clearSampleTestDate']) && isset($_POST['tempsampleId'])) {
         $tempSampleId = $_POST['tempsampleId'];
 
-        $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = NULL WHERE temp_sample_id = ?";
-        $result = $db->rawQuery($updateQuery, [$tempSampleId]);
+        $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = NULL
+            WHERE temp_sample_id = ? AND imported_by = ?";
+        $result = $db->rawQuery($updateQuery, [$tempSampleId, $_SESSION['userId'] ?? '']);
 
         if ($result !== false && $db->getLastErrno() === 0) {
             $restage([$tempSampleId]);
@@ -101,8 +104,9 @@ try {
         $sampleTestDate = $_POST['sampleTestDate'];
         $tempSampleId = $_POST['tempsampleId'];
 
-        $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = ? WHERE temp_sample_id = ?";
-        $result = $db->rawQuery($updateQuery, [$sampleTestDate, $tempSampleId]);
+        $updateQuery = "UPDATE temp_sample_import SET sample_tested_datetime = ?
+            WHERE temp_sample_id = ? AND imported_by = ?";
+        $result = $db->rawQuery($updateQuery, [$sampleTestDate, $tempSampleId, $_SESSION['userId'] ?? '']);
 
         if ($result !== false && $db->getLastErrno() === 0) {
             $restage([$tempSampleId]);
@@ -128,12 +132,12 @@ try {
                 'sample_tested_datetime' => $staged['sample_tested_datetime'],
                 'facility_id' => null,
             ]);
-            $db->where('temp_sample_id', $_POST['tempsampleId']);
+            $db->whereEq('temp_sample_id', (int) $_POST['tempsampleId']);
             $result = $db->update($tableName, $data);
         }
     } elseif (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
-        $sampleControlResult = $db->rawQuery("SELECT r_sample_control_name from r_sample_controls where r_sample_control_name='" . trim((string) $_POST['sampleType']) . "'");
-        $db->where('temp_sample_id', $_POST['tempsampleId']);
+        $db->whereEq('temp_sample_id', (int) $_POST['tempsampleId']);
+        $db->whereEq('imported_by', (string) ($_SESSION['userId'] ?? ''));
         $result = $db->update($tableName, ['sample_type' => trim((string) $_POST['sampleType'])]);
     }
 
