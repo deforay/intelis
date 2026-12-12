@@ -61,7 +61,7 @@ $terminalStatuses = ['completed', 'failed', 'expired', 'cancelled'];
 
 try {
     $db->reset();
-    $db->where('command_id', $sourceId);
+    $db->whereEq('command_id', (string) $sourceId);
     $source = $db->getOne(
         's_lis_remote_commands',
         'command_id, lab_id, command, params, status, depends_on'
@@ -125,9 +125,9 @@ try {
             exit;
         }
         $db->reset();
-        $db->where('command_id', $source['depends_on']);
-        $db->where('lab_id', $source['lab_id']);
-        $db->where('status', 'prepared');
+        $db->whereEq('command_id', $source['depends_on']);
+        $db->whereEq('lab_id', (int) $source['lab_id']);
+        $db->whereEq('status', 'prepared');
         $prep = $db->getValue('s_lis_remote_commands', 'command_id');
         if (empty($prep)) {
             http_response_code(409);
@@ -141,9 +141,9 @@ try {
 
     // Refuse if a matching command for this lab is already in-flight.
     $db->reset();
-    $db->where('lab_id', (int) $source['lab_id']);
-    $db->where('command', $source['command']);
-    $db->where('status', ['pending', 'picked', 'running', 'preparing', 'applying'], 'IN');
+    $db->whereEq('lab_id', (int) $source['lab_id']);
+    $db->whereEq('command', $source['command']);
+    $db->whereIn('status', ['pending', 'picked', 'running', 'preparing', 'applying']);
     $existing = $db->getValue('s_lis_remote_commands', 'command_id');
     if (!empty($existing)) {
         http_response_code(409);

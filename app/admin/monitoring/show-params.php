@@ -24,12 +24,13 @@ $_GET = _sanitizeInput($request->getQueryParams());
 
 // ---------- Resolve and validate the track row ----------
 $id = isset($_GET['id']) && $_GET['id'] !== '' ? MiscUtility::desqid((string) $_GET['id']) : null;
-if ($id === null) {
+// An id that decodes to no number, or to several, is not a track row.
+if (!is_int($id)) {
     http_response_code(400);
     throw new SystemException(_translate('Invalid or missing id'), 400);
 }
 
-$db->where('api_track_id', $id);
+$db->whereEq('api_track_id', $id);
 $result = $db->getOne('track_api_requests');
 
 if (empty($result)) {
@@ -570,7 +571,7 @@ $jsResponse = JsonUtility::encodeUtf8Json($res['decoded']);
                     </div>
                     <p style="margin-top:20px;font-size:12px;">
                         Transaction: <?= htmlspecialchars($transactionId, ENT_QUOTES, 'UTF-8') ?><br>
-                        Base path: <?= htmlspecialchars($baseFolder, ENT_QUOTES, 'UTF-8') ?>
+                        Base path: <?= htmlspecialchars((string) ($reqDirs[0] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                     </p>
                 </div>
             </div>

@@ -50,17 +50,29 @@ if (empty($commandId) || !preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 }
 
 try {
+    // One conditional update, so a command the courier picks up in the same
+    // moment is not cancelled after it started.
     $db->reset();
-    $db->where('command_id', $commandId);
-    $row = $db->getOne('s_lis_remote_commands', 'command_id, lab_id, command, status');
+    $db->whereEq('command_id', (string) $commandId);
+    $db->whereEq('status', 'pending');
+    $db->update('s_lis_remote_commands', [
+        'status' => 'cancelled',
+        'completed_at' => DateUtility::getCurrentDateTime(),
+        'last_error' => 'Cancelled by user ' . (string) ($_SESSION['userId'] ?? ''),
+    ]);
 
-    if (empty($row)) {
-        http_response_code(404);
-        echo json_encode(['status' => 'error', 'error' => 'Command not found']);
-        exit;
-    }
+    if ($db->count < 1) {
+        // Nothing cancelled: say why.
+        $db->reset();
+        $db->whereEq('command_id', (string) $commandId);
+        $row = $db->getOne('s_lis_remote_commands', 'status');
 
-    if ($row['status'] !== 'pending') {
+        if (empty($row)) {
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'error' => 'Command not found']);
+            exit;
+        }
+
         http_response_code(409);
         echo json_encode([
             'status' => 'error',
@@ -69,15 +81,6 @@ try {
         ]);
         exit;
     }
-
-    $db->reset();
-    $db->where('command_id', $commandId);
-    $db->where('status', 'pending');
-    $db->update('s_lis_remote_commands', [
-        'status' => 'cancelled',
-        'completed_at' => DateUtility::getCurrentDateTime(),
-        'last_error' => 'Cancelled by user ' . (string) ($_SESSION['userId'] ?? ''),
-    ]);
 
     echo json_encode([
         'status' => 'success',

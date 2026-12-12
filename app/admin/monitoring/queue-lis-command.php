@@ -169,10 +169,10 @@ if ($command === 'upgrade-apply') {
         exit;
     }
     $db->reset();
-    $db->where('command_id', $dependsOn);
-    $db->where('lab_id', $labId);
-    $db->where('command', 'upgrade-prepare');
-    $db->where('status', 'prepared');
+    $db->whereEq('command_id', (string) $dependsOn);
+    $db->whereEq('lab_id', $labId);
+    $db->whereEq('command', 'upgrade-prepare');
+    $db->whereEq('status', 'prepared');
     $prepRow = $db->getOne('s_lis_remote_commands', 'command_id');
     if (empty($prepRow)) {
         http_response_code(400);
@@ -212,9 +212,9 @@ if (!empty($post['notBefore'])) {
 // an apply, and operators may legitimately prepare multiple times (e.g.
 // to stage a newer version on top of an existing stage).
 $db->reset();
-$db->where('lab_id', $labId);
-$db->where('command', $command);
-$db->where('status', ['pending', 'picked', 'running', 'preparing', 'applying'], 'IN');
+$db->whereEq('lab_id', $labId);
+$db->whereEq('command', (string) $command);
+$db->whereIn('status', ['pending', 'picked', 'running', 'preparing', 'applying']);
 $existing = $db->getValue('s_lis_remote_commands', 'command_id');
 
 if (!empty($existing)) {
