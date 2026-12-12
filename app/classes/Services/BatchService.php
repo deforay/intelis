@@ -17,7 +17,7 @@ final class BatchService
 
     public function doesBatchCodeExist($code)
     {
-        $this->db->where("batch_code", $code);
+        $this->db->whereEq("batch_code", (string) $code);
         return $this->db->getOne("batch_details");
     }
 

@@ -46,7 +46,10 @@ final class RetestLabScopeTest extends TestCase
 
         LegacyAppHarness::boot(
             TestRun::database(self::DATABASE),
-            ['r_sample_status', 'form_vl', 'test_result_attempts', 'system_config', 'global_config']
+            [
+                'r_sample_status', 'form_vl', 'form_covid19', 'covid19_tests', 'test_result_attempts',
+                'system_config', 'global_config',
+            ]
         );
         LegacyAppHarness::addMigrationColumns('5.7.82', ['form_vl']);
         LegacyAppHarness::addMigrationColumns('5.7.85', ['form_vl']);
@@ -176,5 +179,24 @@ final class RetestLabScopeTest extends TestCase
             [$untouched]
         );
         $this->assertSame(1, (int) $other['data_sync']);
+    }
+
+    /** A COVID-19 retest deletes the sample's own test rows, and no other sample's. */
+    public function testACovid19RetestDeletesOnlyThatSamplesTests(): void
+    {
+        $db = LegacyAppHarness::db();
+        $ids = [];
+        foreach (['C-RETEST', 'C-OTHER'] as $code) {
+            $db->insert('form_covid19', [
+                'sample_code' => $code, 'lab_id' => 5, 'result' => 'Failed', 'result_status' => TEST_FAILED,
+            ]);
+            $ids[$code] = (int) $db->getInsertId();
+            $db->insert('covid19_tests', ['covid19_id' => $ids[$code], 'test_name' => 'PCR', 'result' => 'failed']);
+        }
+
+        (new TestAttemptService($db))->resetForRetest('covid19', [$ids['C-RETEST']], RECEIVED_AT_TESTING_LAB);
+
+        $left = array_map('intval', array_column($db->rawQuery('SELECT covid19_id FROM covid19_tests'), 'covid19_id'));
+        $this->assertSame([$ids['C-OTHER']], $left);
     }
 }

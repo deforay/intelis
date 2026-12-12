@@ -593,11 +593,21 @@ final class StsResultsReceiveTest extends TestCase
         $db = $this->boot();
         self::stsRequest($db, 'form_tb', 't-1', ['tb_id' => 1]);
 
+        self::stsRequest($db, 'form_tb', 't-2', ['tb_id' => 2]);
+        $db->insert('tb_tests', ['tb_id' => 2, 'test_result' => 'Negative']);
+
         self::sts()->receiveResults('tb', self::payload([self::tbRecord([self::tbTest('MTB')])]));
         // The lab deleted its only test.
         self::sts()->receiveResults('tb', self::payload([self::tbRecord([])]));
 
-        self::assertSame(0, (int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM tb_tests')['n']);
+        self::assertSame(
+            [['tb_id' => 2, 'test_result' => 'Negative']],
+            array_map(
+                static fn(array $row): array => ['tb_id' => (int) $row['tb_id'], 'test_result' => $row['test_result']],
+                $db->rawQuery('SELECT tb_id, test_result FROM tb_tests')
+            ),
+            'only the sample the lab sent loses its tests'
+        );
     }
 
     #[RunInSeparateProcess]
@@ -747,6 +757,7 @@ final class StsResultsReceiveTest extends TestCase
     public function testReferralManifestsAreAddedUpdatedAndLeftAloneWhenUnchanged(): void
     {
         $db = $this->boot();
+        self::sts()->receiveReferralManifests('tb', [self::manifest('REF-0')]);
 
         self::assertSame(
             ['inserted' => 1, 'updated' => 0, 'skipped' => 0, 'errors' => 0],
@@ -762,10 +773,13 @@ final class StsResultsReceiveTest extends TestCase
             self::sts()->receiveReferralManifests('tb', [self::manifest('REF-1', ['number_of_samples' => 3])])
         );
 
-        $rows = $db->rawQuery('SELECT * FROM specimen_manifests');
+        $rows = $db->rawQuery("SELECT * FROM specimen_manifests WHERE manifest_code = 'REF-1'");
         self::assertCount(1, $rows);
         self::assertNotSame(77, (int) $rows[0]['manifest_id'], 'the lab row id is not the STS one');
         self::assertSame(3, (int) $rows[0]['number_of_samples']);
+        self::assertSame(2, (int) $db->rawQueryOne(
+            "SELECT number_of_samples FROM specimen_manifests WHERE manifest_code = 'REF-0'"
+        )['number_of_samples'], 'another manifest is not changed');
     }
 
     #[RunInSeparateProcess]
@@ -784,6 +798,27 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame(['inserted' => 1, 'updated' => 0, 'skipped' => 4, 'errors' => 0], $stats);
         $stored = array_column($db->rawQuery('SELECT manifest_code FROM specimen_manifests'), 'manifest_code');
         self::assertSame(['REF-1'], $stored);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAManifestCodeThatIsNotTextLeavesEveryManifestAlone(): void
+    {
+        $db = $this->boot();
+        self::sts()->receiveReferralManifests('tb', [self::manifest('REF-1'), self::manifest('REF-2')]);
+
+        $stats = self::sts()->receiveReferralManifests('tb', [
+            self::manifest('', ['manifest_code' => true, 'number_of_samples' => 9]),
+            self::manifest('', ['manifest_code' => ['REF-1'], 'number_of_samples' => 9]),
+        ]);
+
+        self::assertSame(['inserted' => 0, 'updated' => 0, 'skipped' => 2, 'errors' => 0], $stats);
+        $stored = $db->rawQuery(
+            'SELECT manifest_code, number_of_samples FROM specimen_manifests ORDER BY manifest_code'
+        );
+        self::assertSame(
+            [['REF-1', 2], ['REF-2', 2]],
+            array_map(static fn(array $row): array => [$row['manifest_code'], (int) $row['number_of_samples']], $stored)
+        );
     }
 
     #[RunInSeparateProcess]

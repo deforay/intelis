@@ -187,7 +187,7 @@ final class SampleStatusRepairService
                     }
 
                     $this->db->reset();
-                    $this->db->where($primaryKey, $bucketIds, 'IN');
+                    $this->db->whereIn($primaryKey, $bucketIds);
                     $this->db->update($table, $update);
                 }
 

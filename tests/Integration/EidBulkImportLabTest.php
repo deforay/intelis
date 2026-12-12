@@ -141,10 +141,17 @@ final class EidBulkImportLabTest extends TestCase
 
     public function testReImportingASampleOfTheUsersOwnLabUpdatesItAndKeepsWhenItWasCreated(): void
     {
+        $other = self::saved('EID-OTHER', self::OWN_LAB, 'Other child');
         $eidId = self::saved('EID-4', self::OWN_LAB, 'Before');
         self::signIn(self::OWN_LAB);
 
         self::assertSame($eidId, self::import('EID-4', 'Lab ' . self::OWN_LAB));
+
+        self::assertSame(
+            'Other child',
+            self::sample($other)['child_name'],
+            'the other sample of the lab is not changed'
+        );
 
         $sample = self::sample($eidId);
         self::assertSame('Child', $sample['child_name'], 'the row updated the sample');

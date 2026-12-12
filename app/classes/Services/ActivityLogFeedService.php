@@ -69,7 +69,7 @@ final readonly class ActivityLogFeedService
         $page = max(1, $page);
         $pageSize = ($pageSize < 1 || $pageSize > self::EXPORT_PAGE_SIZE) ? 25 : $pageSize;
         $structured = $this->hasStructuredColumns();
-        [$whereSql, $params] = $this->where($filters, $structured);
+        [$whereSql, $params] = $this->filterClause($filters, $structured);
 
         $from = ' FROM activity_log AS a LEFT JOIN user_details AS ud ON a.user_id = ud.user_id ';
         $total = (int) ($this->db->rawQueryOne("SELECT COUNT(*) AS c $from $whereSql", $params)['c'] ?? 0);
@@ -120,7 +120,7 @@ final readonly class ActivityLogFeedService
      * @param array<string, mixed> $filters
      * @return array{0: string, 1: list<mixed>}
      */
-    private function where(array $filters, bool $structured): array
+    private function filterClause(array $filters, bool $structured): array
     {
         $text = static fn(string $key): string => trim((string) ($filters[$key] ?? ''));
         $where = [];

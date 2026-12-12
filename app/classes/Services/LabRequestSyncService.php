@@ -706,7 +706,7 @@ final class LabRequestSyncService
                         if ($isSilent) {
                             unset($updatePayload['last_modified_datetime']);
                         }
-                        $this->db->where($primaryKeyName, $localRecord[$primaryKeyName]);
+                        $this->db->whereEq($primaryKeyName, $localRecord[$primaryKeyName]);
                         $id = $this->db->update($tableName, $updatePayload);
                     } else {
                         $id = true;
@@ -1194,7 +1194,7 @@ final class LabRequestSyncService
                 if ($testType == 'tb' && self::isReferredHereUndecided($incoming, $localRecord)) {
                     $updatePayload['result_status'] = RECEIVED_AT_TESTING_LAB;
                 }
-                $this->db->where($primaryKeyName, $localRecord[$primaryKeyName]);
+                $this->db->whereEq($primaryKeyName, $localRecord[$primaryKeyName]);
                 $res = $this->db->update($tableName, $updatePayload);
 
                 if ($res === true) {

@@ -249,7 +249,7 @@ final class InterfacingService
             );
         }
 
-        $this->db->connection('default')->where($sample['primaryKey'], $existing[$sample['primaryKey']]);
+        $this->db->connection('default')->whereEq($sample['primaryKey'], $existing[$sample['primaryKey']]);
         $updated = $this->db->connection('default')->update($table, $data) === true;
 
         return $this->outcome($updated, $updated, $table, $updated ? 'updated' : 'update_failed');
@@ -1687,7 +1687,7 @@ final class InterfacingService
             $data['last_modified_datetime'] = DateUtility::getCurrentDateTime();
         }
 
-        $this->db->connection('default')->where('tb_id', $tbId);
+        $this->db->connection('default')->whereEq('tb_id', $tbId);
         $updated = $this->db->connection('default')->update('form_tb', $data) === true;
 
         return $this->outcome($updated, $updated, 'form_tb', $updated ? 'updated' : 'update_failed');
@@ -1844,7 +1844,7 @@ final class InterfacingService
         if ($updateModifiedTime) {
             $sampleData['last_modified_datetime'] = DateUtility::getCurrentDateTime();
         }
-        $db->where('tb_id', $tbId);
+        $db->whereEq('tb_id', $tbId);
         if ($db->update('form_tb', $sampleData) !== true) {
             throw new RuntimeException("Recorded a TB test on sample $tbId but could not update the sample");
         }

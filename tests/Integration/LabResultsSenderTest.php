@@ -558,13 +558,26 @@ final class LabResultsSenderTest extends TestCase
         $db->insert('specimen_manifests', [
             'manifest_code' => 'OTHER', 'manifest_type' => 'referral', 'module' => 'tb', 'lab_id' => self::LAB,
         ]);
+        // The same code on a collection manifest and on another module's referral.
+        $db->insert('specimen_manifests', [
+            'manifest_code' => 'REF-9', 'manifest_type' => 'collection', 'module' => 'tb', 'lab_id' => self::LAB,
+        ]);
+        $db->insert('specimen_manifests', [
+            'manifest_code' => 'REF-9', 'manifest_type' => 'referral', 'module' => 'vl', 'lab_id' => self::LAB,
+        ]);
 
         $this->send('tb', $this->sts());
 
         $post = $this->posts[0];
         $this->assertSame(['tb-1'], array_keys($post['results']));
         $this->assertSame(['positive'], array_column($post['results']['tb-1']['data_from_tests'], 'test_result'));
-        $this->assertSame(['REF-9'], array_column($post['manifests'], 'manifest_code'));
+        $this->assertSame(
+            [['REF-9', 'referral', 'tb']],
+            array_map(
+                static fn(array $m): array => [$m['manifest_code'], $m['manifest_type'], $m['module']],
+                $post['manifests']
+            )
+        );
         $this->assertSame(['tb-1' => 1], $this->dataSync('form_tb'));
     }
 

@@ -296,7 +296,7 @@ class SmartConnectService
         $watermark = $this->db->getValue('s_vlsm_instance', $config['watermark']);
 
         if (!empty($watermark)) {
-            $this->db->where('last_modified_datetime', $watermark, '>');
+            $this->db->whereRaw('last_modified_datetime > ?', [$watermark]);
         }
 
         $this->db->orderBy('last_modified_datetime', 'ASC');
@@ -493,7 +493,7 @@ class SmartConnectService
             $data[$table]['lastModifiedTime'] = $this->general->getLastModifiedDateTime($table);
 
             if (!empty($since)) {
-                $this->db->where('updated_datetime', $since, '>');
+                $this->db->whereRaw('updated_datetime > ?', [$since]);
             }
 
             $this->db->orderBy('updated_datetime', 'ASC');

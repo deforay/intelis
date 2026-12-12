@@ -171,10 +171,21 @@ final class Covid19BulkImportLabTest extends TestCase
 
     public function testReImportingASampleOfTheUsersOwnLabUpdatesItAndKeepsItsSyncIdentity(): void
     {
+        $other = self::saved('C19-OTHER', self::OWN_LAB, 'Other patient');
         $id = self::saved('C19-4', self::OWN_LAB, 'Before');
         self::signIn(self::OWN_LAB);
 
         self::assertSame($id, self::import('C19-4', 'Lab ' . self::OWN_LAB));
+
+        $untouched = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT patient_name, sample_tested_datetime FROM form_covid19 WHERE covid19_id = ?',
+            [$other]
+        );
+        self::assertSame(
+            ['patient_name' => 'Other patient', 'sample_tested_datetime' => null],
+            $untouched,
+            'the other sample of the lab is not changed'
+        );
 
         $sample = self::sample($id);
         self::assertSame('Patient', $sample['patient_name'], 'the row updated the sample');

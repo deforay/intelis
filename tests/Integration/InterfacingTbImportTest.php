@@ -155,6 +155,7 @@ final class InterfacingTbImportTest extends TestCase
     #[RunInSeparateProcess]
     public function testAResultIsAddedAsATestAndNothingIsInterpreted(): void
     {
+        $otherId = $this->seedTb(['lab_assigned_code' => '0999', 'specimen_type' => '2']);
         $tbId = $this->seedTb(['lab_assigned_code' => '0733', 'specimen_type' => '2']);
 
         $outcome = $this->service(RWANDA)->importResult(
@@ -175,6 +176,7 @@ final class InterfacingTbImportTest extends TestCase
         self::assertSame('no', $sample['is_result_finalized']);
         self::assertSame('6', (string) $sample['result_status'], 'the status is left where the lab put it');
         self::assertSame('2026-09-18 19:34:31', $sample['sample_tested_datetime']);
+        self::assertNull($this->sample($otherId)['sample_tested_datetime'], 'another sample is not changed');
     }
 
     #[RunInSeparateProcess]

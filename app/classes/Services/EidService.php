@@ -433,7 +433,7 @@ final class EidService extends AbstractTestService
             $this->db->insert($tableName, $eidData);
             return (int) $this->db->getInsertId();
         }
-        $this->db->where('eid_id', $existingId);
+        $this->db->whereEq('eid_id', $existingId);
         $this->db->update($tableName, $eidData);
         return $existingId;
     }

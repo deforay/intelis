@@ -59,9 +59,9 @@ class TestResultImportService
     {
         $userId = $_SESSION['userId'] ?? null;
         if (!empty($userId)) {
-            $this->db->where('imported_by', $userId);
+            $this->db->whereEq('imported_by', $userId);
             if ($this->testType !== '' && $this->testType !== '0') {
-                $this->db->where('module', $this->testType);
+                $this->db->whereEq('module', $this->testType);
             }
             $this->db->delete('temp_sample_import');
         }

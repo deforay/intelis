@@ -553,6 +553,9 @@ final class LabRequestSyncTest extends TestCase
     public function testTheStsCannotOverwriteACustomTestsResultTheLabHasEntered(): void
     {
         $db = $this->boot();
+        $other = self::stsRow($db, 'form_generic', ['unique_id' => 'g-0', 'remote_sample_code' => 'R-g-0']);
+        self::sync()->saveCustomTests([$other], 'tx-0');
+        $otherBefore = $this->committed('form_generic')['g-0'];
         $request = self::stsRow($db, 'form_generic', ['unique_id' => 'g-1', 'remote_sample_code' => 'R-g-1']);
         self::sync()->saveCustomTests([$request], 'tx-1');
         $db->rawQuery(
@@ -572,6 +575,7 @@ final class LabRequestSyncTest extends TestCase
         self::assertSame('Positive', $row['result']);
         self::assertSame('7', (string) $row['result_status']);
         self::assertSame('LAC-2', $row['lab_assigned_code']);
+        self::assertSame($otherBefore, $this->committed('form_generic')['g-0'], 'another request is not changed');
     }
 
     private static function ownLab($db): void

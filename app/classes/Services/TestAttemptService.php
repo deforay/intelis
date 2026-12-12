@@ -185,7 +185,7 @@ final class TestAttemptService
 
             $child = TestsService::getChildResultTable($testType);
             if ($child !== null && TestsService::deletesChildOnRetest($testType)) {
-                $this->db->where($child['key'], $ids, 'IN');
+                $this->db->whereIn($child['key'], $ids);
                 $this->db->delete($child['table']);
             }
 
@@ -196,7 +196,7 @@ final class TestAttemptService
             $clear['data_sync'] = 0;
             $clear['last_modified_datetime'] = DateUtility::getCurrentDateTime();
 
-            $this->db->where($module['primaryKey'], $ids, 'IN');
+            $this->db->whereIn($module['primaryKey'], $ids);
             $this->db->update($module['tableName'], $clear);
 
             $this->db->commitTransaction();

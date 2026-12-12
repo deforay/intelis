@@ -485,7 +485,10 @@ final class CommonService
             if ($conditions !== '' && ($conditions !== '' && $conditions !== '0' && $conditions !== [])) {
                 $conditions = is_array($conditions) ? $conditions : [$conditions];
                 foreach ($conditions as $where) {
-                    $this->db->where($where);
+                    // Each condition is SQL written by the caller, with no '?' in it.
+                    if ($where !== null && trim((string) $where) !== '') {
+                        $this->db->whereRaw((string) $where);
+                    }
                 }
             }
 
