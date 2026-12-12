@@ -178,4 +178,60 @@ final class Covid19RequestAgeTest extends TestCase
 
         self::assertNull($this->savedAge($id));
     }
+
+    /**
+     * The add page fills in the row it reserved. It deletes that row's symptom,
+     * reason, comorbidity and test rows, then writes the ones posted. Another
+     * sample, seeded first, keeps its rows and its form row.
+     */
+    #[RunInSeparateProcess]
+    public function testAnAddChangesOnlyTheReservedSample(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_covid19', [
+            'vlsm_instance_id' => 'test', 'sample_code' => 'C19-0', 'sample_code_key' => 9,
+            'sample_collection_date' => '2026-09-14 09:00:00', 'facility_id' => 1, 'lab_id' => 1,
+            'patient_age' => '50', 'result_status' => 6, 'data_sync' => 1,
+            'last_modified_datetime' => '2026-01-01 00:00:00',
+        ]);
+        $other = (int) $db->getInsertId();
+        $reserved = $this->seedCovid19(null);
+        $childTables = [
+            'covid19_patient_symptoms' => ['symptom_id' => 1, 'symptom_detected' => 'yes'],
+            'covid19_reasons_for_testing' => ['reasons_id' => 1, 'reasons_detected' => 'yes'],
+            'covid19_patient_comorbidities' => ['comorbidity_id' => 1, 'comorbidity_detected' => 'yes'],
+            'covid19_tests' => [
+                'test_name' => 'PCR', 'result' => 'negative', 'sample_tested_datetime' => '2026-09-15 10:00:00',
+            ],
+        ];
+        foreach ([$other, $reserved] as $id) {
+            foreach ($childTables as $table => $row) {
+                $db->insert($table, ['covid19_id' => $id] + $row);
+            }
+        }
+        $otherBefore = $db->rawQueryOne('SELECT * FROM form_covid19 WHERE covid19_id = ?', [$other]);
+
+        // Rejected, so the page deletes the sample's tests instead of adding to them
+        $this->drive('/covid-19/requests/covid-19-add-request-helper.php', self::requestPost($reserved, [
+            'patientAge' => '30',
+            'isSampleRejected' => 'yes',
+            'sampleRejectionReason' => '1',
+            'rejectionDate' => '15-Sep-2026',
+        ]));
+
+        self::assertSame('30', $this->savedAge($reserved), 'the reserved sample is saved');
+        $count = static fn(string $table, int $id): int => (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM $table WHERE covid19_id = ?",
+            [$id]
+        )['n'];
+        foreach (array_keys($childTables) as $table) {
+            self::assertSame(0, $count($table, $reserved), "the reserved sample's $table rows are replaced");
+            self::assertSame(1, $count($table, $other), "the other sample's $table rows stay");
+        }
+        self::assertEquals(
+            $otherBefore,
+            $db->rawQueryOne('SELECT * FROM form_covid19 WHERE covid19_id = ?', [$other]),
+            'the other sample is not written'
+        );
+    }
 }

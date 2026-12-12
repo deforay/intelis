@@ -182,6 +182,7 @@ final class Covid19ConfirmationManifestTest extends TestCase
     {
         $first = self::seedSample(self::CLINIC);
         $second = self::seedSample(self::CLINIC);
+        $notPosted = self::seedSample(self::CLINIC);
 
         self::assertNull(self::drive(self::ADD, [
             'packageCode' => 'CPM-2', 'sampleCode' => [(string) $first, (string) $second],
@@ -193,6 +194,7 @@ final class Covid19ConfirmationManifestTest extends TestCase
         self::assertGreaterThan(0, $manifestId, 'the manifest is made');
         self::assertSame([$manifestId, 'CPM-2'], self::manifestOf($first));
         self::assertSame([$manifestId, 'CPM-2'], self::manifestOf($second));
+        self::assertSame([null, null], self::manifestOf($notPosted), 'a sample not posted stays off the manifest');
     }
 
     #[RunInSeparateProcess]

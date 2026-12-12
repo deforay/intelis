@@ -167,7 +167,7 @@ if (!empty($requestResult)) {
 			$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_lis_count' => $currentCount + 1]), 'form_attributes');
 			$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 
-			$db->where('covid19_id', $result['covid19_id']);
+			$db->whereEq('covid19_id', $result['covid19_id']);
 			$id = $db->update('form_covid19', $pData);
 		} elseif ($general->isSTSInstance()) {
 			$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
@@ -184,7 +184,7 @@ if (!empty($requestResult)) {
 			$formAttributesStr = JsonUtility::jsonToSetString(json_encode(['result_printed_sts_count' => $currentCount + 1]), 'form_attributes');
 			$pData['form_attributes'] = $formAttributesStr === null || $formAttributesStr === '' || $formAttributesStr === '0' ? null : $db->func($formAttributesStr);
 			
-			$db->where('covid19_id', $result['covid19_id']);
+			$db->whereEq('covid19_id', $result['covid19_id']);
 			$id = $db->update('form_covid19', $pData);
 		}
 

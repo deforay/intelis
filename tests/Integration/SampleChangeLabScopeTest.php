@@ -482,6 +482,9 @@ final class SampleChangeLabScopeTest extends TestCase
         // Both were already sent to the other side. The change must go there too.
         $first = self::seed($testType, self::LAB, ['data_sync' => 1]);
         $second = self::seed($testType, self::LAB, ['data_sync' => 1]);
+        // In the lab too, but not ticked: the change leaves it alone.
+        $notListed = self::seed($testType, self::LAB, ['data_sync' => 1]);
+        $notListedBefore = self::row($testType, $notListed);
         self::signIn();
 
         self::assertNull(self::drive($path, ['id' => "$first,$second", 'status' => (string) ON_HOLD]));
@@ -490,6 +493,28 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertSame(ON_HOLD, (int) self::row($testType, $second)['result_status']);
         self::assertSame(0, (int) self::row($testType, $first)['data_sync'], 'the change is queued to sync');
         self::assertSame(0, (int) self::row($testType, $second)['data_sync'], 'the change is queued to sync');
+        self::assertEquals($notListedBefore, self::row($testType, $notListed), 'a sample not listed is not changed');
+    }
+
+    /**
+     * The COVID-19 bulk status page reads each listed sample's own row to decide
+     * whether the tester is filled in, and writes only that row. A sample not
+     * listed, seeded first and already with a tester, keeps its tester.
+     */
+    #[RunInSeparateProcess]
+    public function testACovid19BulkTesterChangeFillsOnlyTheListedSample(): void
+    {
+        $notListed = self::seed('covid19', self::LAB, ['tested_by' => 'earlier-tester', 'result' => 'negative']);
+        $notListedBefore = self::row('covid19', $notListed);
+        $listed = self::seed('covid19', self::LAB, ['result' => 'negative']);
+        self::signIn();
+
+        self::assertNull(self::drive('/covid-19/results/update-status.php', [
+            'id' => (string) $listed, 'status' => '', 'tester' => 'bulk-tester',
+        ]));
+
+        self::assertSame('bulk-tester', self::row('covid19', $listed)['tested_by'], 'the listed sample had no tester');
+        self::assertEquals($notListedBefore, self::row('covid19', $notListed), 'a sample not listed is not changed');
     }
 
     /**

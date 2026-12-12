@@ -40,7 +40,7 @@ if (count($sampleIds) > 0 && ($_POST['packageCode'] ?? '') != '') {
                 $covid19Data = [];
                 $covid19Data['positive_test_manifest_id']   = $lastConfirmationManifestId;
                 $covid19Data['positive_test_manifest_code'] = $packageNo;
-                $db->where('covid19_id', $sampleResult['covid19_id']);
+                $db->whereEq('covid19_id', $sampleResult['covid19_id']);
                 $db->update($tableName2, $covid19Data);
             }
         }
