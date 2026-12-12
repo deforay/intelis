@@ -63,7 +63,7 @@ try {
     // Single-command detail mode.
     if ($isDetailMode) {
     $db->reset();
-    $db->where('command_id', $post['detailFor']);
+    $db->whereEq('command_id', (string) $post['detailFor']);
     $row = $db->getOne(
         's_lis_remote_commands',
         'command_id, lab_id, command, params, status, requested_by, requested_at, picked_at, picked_by_instance, completed_at, not_before, expires_at, depends_on, result, last_error, nonce'
@@ -73,9 +73,11 @@ try {
         exit;
     }
 
-    $labName = $db->where('facility_id', $row['lab_id'])->getValue('facility_details', 'facility_name');
+    $labName = !empty($row['lab_id'])
+        ? $db->whereEq('facility_id', (int) $row['lab_id'])->getValue('facility_details', 'facility_name')
+        : null;
     $userName = !empty($row['requested_by'])
-        ? $db->where('user_id', $row['requested_by'])->getValue('user_details', 'user_name')
+        ? $db->whereEq('user_id', $row['requested_by'])->getValue('user_details', 'user_name')
         : null;
 
     // The result is a small object — an exit code, a tail of output, sometimes a

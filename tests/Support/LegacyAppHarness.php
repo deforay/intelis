@@ -35,6 +35,9 @@ final class LegacyAppHarness
 
     private static string $database = '';
 
+    /** @var array<string, mixed> */
+    private static array $config = [];
+
     /** Whether a test database is configured, so boot() can run. */
     public static function configured(): bool
     {
@@ -74,6 +77,30 @@ final class LegacyAppHarness
         $bootstrap->close();
 
         self::$database = $database;
+        self::$config = $config;
+
+        return self::connect($database, $config);
+    }
+
+    /**
+     * Connects to a database that boot() created in another process, without
+     * recreating it. tests/Support/run-page.php uses it.
+     *
+     * @param array<string, mixed> $config
+     */
+    public static function attach(string $database, array $config = []): DatabaseService
+    {
+        return self::connect($database, $config);
+    }
+
+    /** @param array<string, mixed> $config */
+    private static function connect(string $database, array $config): DatabaseService
+    {
+        $host = (string) getenv('INTELIS_TEST_DB_HOST');
+        $user = (string) getenv('INTELIS_TEST_DB_USER');
+        $port = (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306);
+        $password = (string) (getenv('INTELIS_TEST_DB_PASS') ?: '');
+
         self::$db = new DatabaseService([
             'host' => $host,
             'username' => $user,
@@ -187,6 +214,53 @@ final class LegacyAppHarness
             ->withHeader('X-Forwarded-For', '127.0.0.1');
     }
 
+    /**
+     * Runs one page in a PHP process of its own and returns what it answered.
+     *
+     * A page that refuses a request often ends with exit, which would end the
+     * test process too. In a separate process, exit only ends that process.
+     * The page sees the database boot() created and the session and POST given.
+     *
+     * @param array<string, mixed> $post
+     * @param array<string, mixed> $session
+     * @param array<string, mixed> $query
+     * @return array{status: int, body: string}
+     */
+    public static function runPageInProcess(string $path, array $post, array $session, array $query = []): array
+    {
+        if (self::$database === '') {
+            throw new RuntimeException('Harness has not been booted.');
+        }
+        $input = json_encode([
+            'database' => self::$database,
+            'config' => self::$config,
+            'path' => $path,
+            'post' => $post,
+            'session' => $session,
+            'query' => $query,
+        ], JSON_THROW_ON_ERROR);
+
+        $process = proc_open(
+            [PHP_BINARY, __DIR__ . '/run-page.php'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        if (!is_resource($process)) {
+            throw new RuntimeException("Could not start a process for $path");
+        }
+        fwrite($pipes[0], $input);
+        fclose($pipes[0]);
+        $body = (string) stream_get_contents($pipes[1]);
+        $errors = (string) stream_get_contents($pipes[2]);
+        proc_close($process);
+
+        if (preg_match('/^status:(\d+)$/m', $errors, $match) !== 1) {
+            throw new RuntimeException("$path ended without a status: $errors");
+        }
+
+        return ['status' => (int) $match[1], 'body' => $body];
+    }
+
     public static function shutdown(): void
     {
         if (self::$database === '' || !self::$db instanceof DatabaseService) {
@@ -196,6 +270,7 @@ final class LegacyAppHarness
         self::$db->disconnect();
         self::$db = null;
         self::$database = '';
+        self::$config = [];
 
         // The next test in this process starts signed out, with nothing cached
         // from this one. A session left behind, such as an STS instance type,

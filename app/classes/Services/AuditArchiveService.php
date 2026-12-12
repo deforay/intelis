@@ -1498,6 +1498,27 @@ final readonly class AuditArchiveService
         return $result[0]['unique_id'] ?? null; // Return unique_id if found, otherwise null
     }
 
+    /**
+     * Whether the signed-in user may read this sample's audit trail.
+     *
+     * A cloud-LIS lab operator reads only samples of their own lab. Everyone
+     * else reads any sample the viewer finds.
+     */
+    public function mayViewSample(
+        DatabaseService $db,
+        CommonService $general,
+        string $tableName,
+        string $uniqueId
+    ): bool {
+        if (!$general->isCloudLisNonAdmin()) {
+            return true;
+        }
+        $myLab = (int) ($_SESSION['labId'] ?? 0);
+        $sampleLab = (int) $db->whereEq('unique_id', $uniqueId)->getValue($tableName, 'lab_id');
+
+        return $myLab > 0 && $sampleLab === $myLab;
+    }
+
     // Function to get column names for a specified table
     public function getColumns($db, $tableName)
     {
