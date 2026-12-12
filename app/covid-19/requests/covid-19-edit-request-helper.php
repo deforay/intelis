@@ -295,7 +295,7 @@ try {
 		'last_modified_datetime' => DateUtility::getCurrentDateTime(),
 	];
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$getPrevResult = $db->getOne('form_covid19');
 	// The request edit is not where a result gets removed. A save that carries no
 	// result while the status still says Accepted leaves a row that every printing,
@@ -349,7 +349,7 @@ try {
 			$db->delete($testTableName);
 		}
 	}
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$sid = $db->delete("covid19_patient_symptoms");
 	//if (isset($_POST['asymptomatic']) && $_POST['asymptomatic'] != "yes") {
 	if (!empty($_POST['symptomDetected']) || (!empty($_POST['symptom']))) {
@@ -366,7 +366,7 @@ try {
 	}
 	//}
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$db->delete("covid19_reasons_for_testing");
 	if (!empty($_POST['reasonDetails'])) {
 		$reasonData = [];
@@ -384,7 +384,7 @@ try {
 		$db->insert("covid19_reasons_for_testing", $reasonData);
 	}
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$pid = $db->delete("covid19_patient_comorbidities");
 	if (!empty($_POST['comorbidityDetected'])) {
 		$counter = count($_POST['comorbidityDetected']);
@@ -427,7 +427,7 @@ try {
 			}
 		}
 	} else {
-		$db->where('covid19_id', $_POST['covid19SampleId']);
+		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 		$db->delete($testTableName);
 		$covid19Data['sample_tested_datetime'] = null;
 	}
@@ -497,7 +497,7 @@ try {
 			);
 		}
 
-		$db->where('covid19_id', $_POST['covid19SampleId']);
+		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 		$id = $db->update($tableName, $covid19Data);
 		if ($db->getLastError() !== '') {
 			error_log(__FILE__ . ":" . __LINE__ . ":" . $db->getLastError());

@@ -495,4 +495,134 @@ final class ResultStatusOnClearTest extends TestCase
             "the other sample's risk factors stay"
         );
     }
+
+    /**
+     * The COVID-19 request edit deletes the sample's symptom, reason and comorbidity
+     * rows, then writes the ones posted. Each delete is scoped to the saved sample:
+     * another sample's rows stay.
+     *
+     * The id posted as true is the case where() got wrong: it dropped the condition,
+     * so each delete emptied its table. The saved sample is id 1, the id true stands for.
+     */
+    #[DataProvider('hepatitisSampleIds')]
+    #[RunInSeparateProcess]
+    public function testACovid19RequestEditReplacesOnlyItsOwnSymptomsReasonsAndComorbidities(bool $idAsTrue): void
+    {
+        $db = LegacyAppHarness::db();
+        $saved = $this->resultedSample('covid19', ACCEPTED);
+        self::assertSame(1, $saved, 'the saved sample is the first one seeded');
+        $other = $this->seed('covid19', ['sample_code' => 'S-2', 'sample_code_key' => 2]);
+        foreach ([$saved, $other] as $id) {
+            $db->insert('covid19_patient_symptoms', [
+                'covid19_id' => $id, 'symptom_id' => 1, 'symptom_detected' => 'yes',
+            ]);
+            $db->insert('covid19_reasons_for_testing', [
+                'covid19_id' => $id, 'reasons_id' => 1, 'reasons_detected' => 'yes',
+            ]);
+            $db->insert('covid19_patient_comorbidities', [
+                'covid19_id' => $id, 'comorbidity_id' => 1, 'comorbidity_detected' => 'yes',
+            ]);
+        }
+
+        $this->drive(self::MODULES['covid19']['edit'], self::post('covid19', $saved, 'edit', [
+            'isSampleRejected' => 'no',
+            'result' => 'negative',
+            'symptomId' => ['2'],
+            'symptomDetected' => ['no'],
+            'reasonForCovid19Test' => '2',
+            'comorbidityId' => ['2'],
+            'comorbidityDetected' => ['no'],
+        ] + ($idAsTrue ? ['covid19SampleId' => true] : [])));
+
+        self::assertWritten($this->saved('covid19', $saved));
+        // What the table holds for a sample: [[id, detected], ...]
+        $rows = static fn(string $table, string $prefix, int $id): array => $db->rawQuery(
+            "SELECT {$prefix}_id AS id, {$prefix}_detected AS detected
+               FROM $table WHERE covid19_id = ? ORDER BY {$prefix}_id",
+            [$id]
+        );
+        $tables = [
+            'covid19_patient_symptoms' => 'symptom',
+            'covid19_reasons_for_testing' => 'reasons',
+            'covid19_patient_comorbidities' => 'comorbidity',
+        ];
+        foreach ($tables as $table => $prefix) {
+            $posted = $table === 'covid19_reasons_for_testing' ? 'yes' : 'no';
+            self::assertSame([['id' => 2, 'detected' => $posted]], $rows($table, $prefix, $saved), $table);
+            self::assertSame(
+                [['id' => 1, 'detected' => 'yes']],
+                $rows($table, $prefix, $other),
+                "the other sample's $table rows stay"
+            );
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function covid19Pages(): array
+    {
+        return ['COVID-19 request edit' => ['edit'], 'COVID-19 result page' => ['result']];
+    }
+
+    /**
+     * A rejected COVID-19 sample has no tests: the page deletes the saved sample's
+     * test rows. Another sample's tests stay.
+     */
+    #[DataProvider('covid19Pages')]
+    #[RunInSeparateProcess]
+    public function testRejectingACovid19SampleRemovesOnlyItsOwnTests(string $page): void
+    {
+        $db = LegacyAppHarness::db();
+        $saved = $this->resultedSample('covid19', ACCEPTED);
+        $other = $this->seed('covid19', ['sample_code' => 'S-2', 'sample_code_key' => 2]);
+        foreach ([$saved, $other] as $id) {
+            $db->insert('covid19_tests', [
+                'covid19_id' => $id, 'test_name' => 'PCR', 'result' => 'negative',
+                'sample_tested_datetime' => '2026-09-27 10:00:00',
+            ]);
+        }
+
+        $this->drive(self::MODULES['covid19'][$page], self::post('covid19', $saved, $page, [
+            'isSampleRejected' => 'yes',
+            'sampleRejectionReason' => '1',
+            'rejectionReason' => '1',
+            'rejectionDate' => '2026-09-27',
+        ]));
+
+        self::assertWritten($this->saved('covid19', $saved));
+        $tests = static fn(int $id): int => (int) $db->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM covid19_tests WHERE covid19_id = ?',
+            [$id]
+        )['n'];
+        self::assertSame(0, $tests($saved), "the rejected sample's tests are gone");
+        self::assertSame(1, $tests($other), "the other sample's tests stay");
+    }
+
+    /**
+     * A save reads the saved sample's stored row, and writes that row only. Another
+     * sample, seeded first with another result, is neither what the page compares
+     * the post with nor a row it changes: the same result posted again is not a
+     * modified result, and the other sample stays as it was.
+     */
+    #[DataProvider('covid19Pages')]
+    #[RunInSeparateProcess]
+    public function testACovid19SaveReadsAndWritesOnlyItsOwnSample(string $page): void
+    {
+        $db = LegacyAppHarness::db();
+        $other = $this->seed('covid19', [
+            'sample_code' => 'S-2', 'sample_code_key' => 2, 'result' => 'positive', 'result_status' => ACCEPTED,
+        ]);
+        $saved = $this->resultedSample('covid19', ACCEPTED);
+
+        $this->drive(self::MODULES['covid19'][$page], self::post('covid19', $saved, $page, [
+            'isSampleRejected' => 'no',
+            'result' => 'negative',
+        ]));
+
+        self::assertWritten($this->saved('covid19', $saved));
+        $modified = $db->rawQueryOne('SELECT result_modified FROM form_covid19 WHERE covid19_id = ?', [$saved]);
+        self::assertSame('no', $modified['result_modified'], 'the saved result is what the post is compared with');
+        $untouched = $this->saved('covid19', $other);
+        self::assertSame('positive', $untouched['result'], "the other sample's result stays");
+        self::assertSame(self::SEEDED_AT, $untouched['last_modified_datetime'], 'the other sample is not written');
+    }
 }

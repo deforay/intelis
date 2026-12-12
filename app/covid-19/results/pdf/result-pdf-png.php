@@ -441,7 +441,7 @@ if (!empty($requestResult)) {
         $vlQuery = "SELECT result_printed_datetime FROM form_covid19 as vl WHERE vl.covid19_id ='" . $result['covid19_id'] . "'";
         $vlResult = $db->query($vlQuery);
         if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-            $db->where('covid19_id', $result['covid19_id']);
+            $db->whereEq('covid19_id', $result['covid19_id']);
             $db->update($tableName2, ['result_printed_datetime' => $currentTime, 'result_dispatched_datetime' => $currentTime]);
         }
     }

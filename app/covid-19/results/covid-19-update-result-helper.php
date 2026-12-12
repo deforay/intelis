@@ -133,7 +133,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 		'last_modified_datetime' => DateUtility::getCurrentDateTime()
 	];
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$getPrevResult = $db->getOne('form_covid19');
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
@@ -214,7 +214,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 			}
 		}
 	} else {
-		$db->where('covid19_id', $_POST['covid19SampleId']);
+		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 		$id = $db->delete($testTableName);
 		$covid19Data['sample_tested_datetime'] = null;
 	}
@@ -250,7 +250,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 	}
 	$covid19Data = SampleStatusUtility::withoutStaleRejection($covid19Data, $_POST);
 
-	$db->where('covid19_id', $_POST['covid19SampleId']);
+	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$id = $db->update($tableName, $covid19Data);
 	if ($id === true) {
 		$_SESSION['alertMsg'] = _translate("Covid-19 result updated successfully");

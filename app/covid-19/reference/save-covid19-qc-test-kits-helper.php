@@ -22,7 +22,7 @@ try {
         $data = ['testkit_name'                  => $_POST['testKitName'], 'status'                        => $_POST['testKitStatus'], 'labels_and_expected_results'   => json_encode(["label" => $_POST['qcTestLable'], 'expected' => $_POST['expectedResult']]), 'updated_datetime'              => DateUtility::getCurrentDateTime()];
 
         if (isset($_POST['qcTestId']) && $_POST['qcTestId'] != "") {
-            $db->where($primaryKey, base64_decode((string) $_POST['qcTestId']));
+            $db->whereEq($primaryKey, $activityId);
             $lastId = $db->update($tableName, $data);
         } else {
             $lastId = $db->insert($tableName, $data);

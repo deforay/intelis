@@ -150,7 +150,7 @@ try {
         foreach ($eventsData as $uniqueID => $singleEventData) {
 
 
-            $db->where('unique_id', $uniqueID);
+            $db->whereEq('unique_id', (string) $uniqueID);
             $c19Result = $db->getOne("form_covid19");
 
             if (!empty($c19Result)) {
@@ -169,7 +169,7 @@ try {
 
             // Reason for Testing
             if (!empty($formData['reason_for_covid19_test'])) {
-                $db->where("test_reason_name", $formData['reason_for_covid19_test']);
+                $db->whereEq("test_reason_name", (string) $formData['reason_for_covid19_test']);
                 $reason = $db->getOne("r_covid19_test_reasons");
                 if (!empty($reason) && $reason) {
                     $formData['reason_for_covid19_test'] = $reason['test_reason_id'];
@@ -181,15 +181,19 @@ try {
 
 
 
-            $db->where("iso3", $formData['patient_nationality']);
-            $country = $db->getOne("r_countries");
-            $formData['patient_nationality'] = $country['id'];
+            // No nationality in the event means no country, as before.
+            $country = null;
+            if (!empty($formData['patient_nationality'])) {
+                $db->whereEq("iso3", (string) $formData['patient_nationality']);
+                $country = $db->getOne("r_countries");
+            }
+            $formData['patient_nationality'] = $country['id'] ?? null;
 
             // Platform
             if (!empty($formData['covid19_test_platform'])) {
-                $db->where("machine_name", $formData['covid19_test_platform']);
+                $db->whereEq("machine_name", (string) $formData['covid19_test_platform']);
                 $testPlatform = $db->getOne("instruments");
-                $formData['covid19_test_platform'] = $testPlatform['instrument_id'];
+                $formData['covid19_test_platform'] = $testPlatform['instrument_id'] ?? null;
             } else {
                 $formData['covid19_test_platform'] = null;
             }
@@ -205,19 +209,25 @@ try {
 
 
             // Facility ID
-            $db->where("other_id", $facility);
-            $fac = $db->getOne("facility_details");
-            $formData['facility_id'] = $fac['facility_id'];
+            $fac = null;
+            if (!empty($facility)) {
+                $db->whereEq("other_id", (string) $facility);
+                $fac = $db->getOne("facility_details");
+            }
+            $formData['facility_id'] = $fac['facility_id'] ?? null;
 
-            $db->where("geo_name", $fac['facility_state']);
-            $prov = $db->getOne("geographical_divisions");
+            $prov = null;
+            if (!empty($fac['facility_state'])) {
+                $db->whereEq("geo_name", (string) $fac['facility_state']);
+                $prov = $db->getOne("geographical_divisions");
+            }
 
             $formData['province_id'] = empty($prov['geo_id']) ? 1 : $prov['geo_id'];
 
 
             //Specimen Type
             if (!empty($formData['specimen_type'])) {
-                $db->where("sample_name", $formData['specimen_type']);
+                $db->whereEq("sample_name", (string) $formData['specimen_type']);
                 $sampleType = $db->getOne("r_covid19_sample_type");
 
                 if (!empty($sampleType) && $sampleType) {

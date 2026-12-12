@@ -25,7 +25,7 @@ try {
     $counter = count($id);
     for ($i = 0; $i < $counter; $i++) {
         $status = ['status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
-        $db->where('result_id', $id[$i]);
+        $db->whereEq('result_id', (string) $id[$i]);
         $db->update($tableName, $status);
         $result = $id[$i];
     }

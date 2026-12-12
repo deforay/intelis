@@ -58,6 +58,7 @@ abstract class PdfOutputTestCase extends TestCase
     private const CLINIC = 11;
     private const BATCH_ID = 3;
     private const MANIFEST_ID = 4;
+    private const COVID19_NOT_PRINTED = 3;
 
     private const TABLES = [
         's_vlsm_instance', 'system_config', 'global_config', 'activity_log',
@@ -457,6 +458,18 @@ abstract class PdfOutputTestCase extends TestCase
         foreach ($samples[1] as $code) {
             self::assertStringContainsString($code, $text, "The $module result print left out '$code'");
         }
+        if ($module === 'covid-19') {
+            $stamps = $db->rawQueryOne(
+                'SELECT result_printed_datetime, result_printed_on_lis_datetime, result_printed_on_sts_datetime
+                   FROM form_covid19 WHERE covid19_id = ?',
+                [self::COVID19_NOT_PRINTED]
+            );
+            self::assertSame(
+                [null, null, null],
+                array_values($stamps),
+                'a sample the print left out is not stamped as printed'
+            );
+        }
         return $pdf;
     }
 
@@ -567,6 +580,13 @@ abstract class PdfOutputTestCase extends TestCase
                 'testing_platform' => 'GeneXpert', 'result' => $result,
             ]);
         }
+        // Never printed: a print stamps the samples it prints and no other.
+        $db->insert('form_covid19', [
+            'covid19_id' => self::COVID19_NOT_PRINTED, 'unique_id' => 'pdf-output-cov-3',
+            'vlsm_instance_id' => 'pdf-output', 'sample_code' => 'COV-TEST-0003', 'facility_id' => self::CLINIC,
+            'lab_id' => self::LAB, 'result' => 'negative', 'result_status' => ACCEPTED,
+            'sample_collection_date' => '2026-09-23 10:00:00',
+        ]);
     }
 
     /**
