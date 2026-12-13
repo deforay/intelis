@@ -223,6 +223,90 @@ final class BasePdfTest extends TestCase
         $this->assertSame(0, self::imageCount($pdf));
     }
 
+    public static function directRemoteImageProvider(): array
+    {
+        $svg = fn (string $address): string => '@<svg xmlns="http://www.w3.org/2000/svg"'
+            . ' xmlns:xlink="http://www.w3.org/1999/xlink" width="10" height="10">'
+            . '<image xlink:href="http://' . $address . '/image.png" x="0" y="0" width="10" height="10"/></svg>';
+
+        return [
+            'Image() with a URL' => [fn (BasePdf $pdf, string $a) => $pdf->Image("http://$a/logo.png", 10, 10, 15)],
+            'Image() with an external stream' => [
+                fn (BasePdf $pdf, string $a) => $pdf->Image("*http://$a/logo.png", 10, 10, 15),
+            ],
+            'Image() with an FTP URL' => [fn (BasePdf $pdf, string $a) => $pdf->Image("ftp://$a/logo.png", 10, 10, 15)],
+            'Image() with a scheme-relative URL' => [
+                fn (BasePdf $pdf, string $a) => $pdf->Image("//$a/logo.png", 10, 10, 15),
+            ],
+            'ImageSVG() with a URL' => [fn (BasePdf $pdf, string $a) => $pdf->ImageSVG("http://$a/logo.svg", 10, 10)],
+            'ImageSVG() with SVG that references a URL' => [fn (BasePdf $pdf, string $a) => $pdf->ImageSVG($svg($a))],
+            'ImageEps() with a URL' => [fn (BasePdf $pdf, string $a) => $pdf->ImageEps("http://$a/logo.eps", 10, 10)],
+        ];
+    }
+
+    /**
+     * Result PDFs draw logos and stamps with Image(). TCPDF 6 fetches a URL
+     * given there and follows its redirects (GHSA-w76r-cf73-c2vx).
+     */
+    #[DataProvider('directRemoteImageProvider')]
+    public function testDirectImageCallNeverFetchesAUrl(callable $draw): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        $address = stream_socket_get_name($server, false);
+
+        $pdf = self::pdfWithPage();
+        $draw($pdf, $address);
+        $connection = @stream_socket_accept($server, 0);
+        fclose($server);
+
+        $this->assertFalse($connection, 'TCPDF tried to fetch the remote URL');
+        $this->assertSame(0, self::imageCount($pdf->Output('', 'S')));
+    }
+
+    public function testEmptyLocalImageFileIsNotRetriedAsAUrl(): void
+    {
+        // TCPDF reads an empty file as unreadable, then tries a URL on the
+        // SCRIPT_URI host, port 80. Its reader stores every file it tries in
+        // fileContentCache, so an empty cache shows it never reached the URL.
+        $empty = WEB_ROOT . '/uploads/base-pdf-test/empty.png';
+        file_put_contents($empty, '');
+
+        $pdf = self::pdfWithPage();
+        $drawn = $pdf->Image($empty, 10, 10, 15, 15);
+
+        $this->assertFalse($drawn);
+        $cache = new \ReflectionProperty(\TCPDF::class, 'fileContentCache');
+        $this->assertSame([], $cache->getValue($pdf));
+    }
+
+    public function testDirectImageCallStillDrawsALocalFileAndData(): void
+    {
+        $pdf = self::pdfWithPage();
+        $pdf->Image($this->insideFile, 10, 10, 15);
+        $pdf->Image($this->outsideFile, 30, 10, 15);
+        $pdf->Image('@' . base64_decode(self::PNG), 50, 10, 15);
+
+        $this->assertSame(3, self::imageCount($pdf->Output('', 'S')));
+    }
+
+    public function testTcpdfFollowsNoRedirects(): void
+    {
+        $this->assertTrue(defined('K_CURLOPTS'));
+        $this->assertFalse(K_CURLOPTS[CURLOPT_FOLLOWLOCATION]);
+        $this->assertSame(0, K_CURLOPTS[CURLOPT_MAXREDIRS]);
+    }
+
+    private static function pdfWithPage(): BasePdf
+    {
+        $pdf = new BasePdf();
+        $pdf->setCompression(false);
+        $pdf->setPrintHeader(false);
+        $pdf->setPrintFooter(false);
+        $pdf->AddPage();
+        return $pdf;
+    }
+
     public function testFormWithoutActionRendersAsText(): void
     {
         // TCPDF throws on a <form> without an action, which stops the whole print run
