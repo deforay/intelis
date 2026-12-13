@@ -65,7 +65,69 @@ class BasePdf extends Fpdi
     {
         return self::isLocalImage($file, 'eps image') ? parent::ImageEps(...func_get_args()) : false;
     }
+
+    /**
+     * A file or sound annotation embeds the file named in $opt['FS']. TCPDF
+     * sends an http(s) request to check that a URL there exists.
+     */
+    #[Override]
+    public function Annotation($x, $y, $w, $h, $text, $opt = ['Subtype' => 'Text'], $spaces = 0)
+    {
+        if (self::isLocalAttachment($opt, 'annotation')) {
+            parent::Annotation(...func_get_args());
+        }
+    }
+
+    #[Override]
+    public function EmbedFile($opt)
+    {
+        if (self::isLocalAttachment($opt, 'embedded file')) {
+            parent::EmbedFile($opt);
+        }
+    }
     // phpcs:enable PSR1.Methods.CamelCapsMethodName
+
+    /**
+     * True when $opt names no file in 'FS', or names a local file.
+     */
+    private static function isLocalAttachment(mixed $opt, string $kind): bool
+    {
+        $file = is_array($opt) ? ($opt['FS'] ?? '') : '';
+        if ($file === '' || (is_string($file) && self::isLocalPath($file) && is_file($file))) {
+            return true;
+        }
+        self::logDropped($kind, is_string($file) ? $file : get_debug_type($file));
+        return false;
+    }
+
+    /**
+     * False for a URL, a "//host" path and a "*" external stream. Checked
+     * before is_file(), which would connect for ftp://.
+     */
+    private static function isLocalPath(string $file): bool
+    {
+        return !str_contains($file, '://') && !str_starts_with($file, '//') && !str_starts_with($file, '*');
+    }
+
+    /**
+     * TCPDF reads every image, embedded file and stylesheet here. Its own
+     * reader treats a failed read, and a file whose content is "0", as
+     * missing, then retries the path under DOCUMENT_ROOT and as a URL on the
+     * SCRIPT_URI host. This reads a local file only: its contents, or false.
+     * A URL, a "//host" path and a "*" external stream give false.
+     */
+    #[Override]
+    protected function getCachedFileContents($file)
+    {
+        if (!is_string($file) || $file === '') {
+            return false;
+        }
+        if (!array_key_exists($file, $this->fileContentCache)) {
+            $readable = self::isLocalPath($file) && is_file($file) && is_readable($file);
+            $this->fileContentCache[$file] = $readable ? @file_get_contents($file) : false;
+        }
+        return $this->fileContentCache[$file];
+    }
 
     /**
      * True for image data ('@...') or a local file that exists and is not
