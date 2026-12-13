@@ -86,25 +86,26 @@ try {
             $userId = base64_decode((string) $userId);
         }
     } else {
-        $userId = empty($post['userId']) ? null : $db->escape($post['userId']);
+        $userId = empty($post['userId']) ? null : $post['userId'];
     }
 
     $aRow = null;
     if (!empty($userId) || !empty($post['email'])) {
         if (!empty($userId)) {
-            $db->where("user_id", $userId);
+            $db->whereEq("user_id", $userId);
         } elseif (!empty($post['email'])) {
-            $db->where("email", $db->escape($post['email']));
+            $db->whereEq("email", $post['email']);
         }
         $aRow = $db->getOne("user_details");
     }
 
     $data = [
-        'user_id' => (!empty($userId) && $userId != "") ? $userId : MiscUtility::generateUUID(),
-        'user_name' => $db->escape($post['userName']),
-        'email' => $db->escape($post['email']),
+        // A user found by email keeps its id.
+        'user_id' => $aRow['user_id'] ?? (empty($userId) ? MiscUtility::generateUUID() : $userId),
+        'user_name' => $post['userName'] ?? null,
+        'email' => $post['email'] ?? null,
         'interface_user_name' => empty($post['interfaceUserName']) ? null : json_encode(array_map('trim', explode(",", (string) $post['interfaceUserName']))),
-        'phone_number' => $db->escape($post['phoneNo']),
+        'phone_number' => $post['phoneNo'] ?? null,
         'updated_datetime' => DateUtility::getCurrentDateTime()
     ];
 
@@ -116,10 +117,10 @@ try {
         $data['password'] = $usersService->passwordHash($post['password']);
     }
     if (!empty($post['role'])) {
-        $data['role_id'] = $db->escape($post['role']);
+        $data['role_id'] = $post['role'];
     }
     if (!empty($post['loginId'])) {
-        $data['login_id'] = $db->escape($post['loginId']);
+        $data['login_id'] = $post['loginId'];
     }
 
     if ($sanitizedSignFile instanceof UploadedFile && $sanitizedSignFile->getError() === UPLOAD_ERR_OK && $sanitizedSignFile->getSize() > 0) {
@@ -177,7 +178,7 @@ try {
 
     if (isset($aRow['user_id']) && !empty($aRow['user_id']) && $aRow['user_id'] != "") {
         unset($data['status']);
-        $db->where('user_id', $aRow['user_id']);
+        $db->whereEq('user_id', $aRow['user_id']);
         $id = $db->update("user_details", $data);
     } else {
         $data['status'] ??= 'inactive';

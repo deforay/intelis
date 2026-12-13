@@ -556,7 +556,7 @@ try {
             $covid19Data['revised_on'] = $data['revisedOn'];
         }
         if (isset($data['asymptomatic']) && $data['asymptomatic'] != "yes") {
-            $db->where('covid19_id', $data['covid19SampleId']);
+            $db->whereEq('covid19_id', $data['covid19SampleId']);
             $db->delete("covid19_patient_symptoms");
             $syptomDetections = $data['covid19PatientSymptomsArray'] ?? $data['symptom'];
             if (!empty($syptomDetections)) {
@@ -590,7 +590,7 @@ try {
                 }
                 $data['reasonDetails'] = $res;
             }
-            $db->where('covid19_id', $data['covid19SampleId']);
+            $db->whereEq('covid19_id', $data['covid19SampleId']);
             $db->delete("covid19_reasons_for_testing");
 
             $reasonData = [];
@@ -603,7 +603,7 @@ try {
 
         // A record without the comorbidities key keeps the saved ones.
         if (array_key_exists('comorbidityDetected', $data)) {
-            $db->where('covid19_id', $data['covid19SampleId']);
+            $db->whereEq('covid19_id', $data['covid19SampleId']);
             $db->delete("covid19_patient_comorbidities");
         }
         if (!empty($data['comorbidityDetected'])) {
@@ -645,13 +645,11 @@ try {
             && ($data['isSampleRejected'] ?? '') !== 'yes');
         if (isset($data['covid19SampleId']) && $data['covid19SampleId'] != '' && ($data['isSampleRejected'] == 'no' || $data['isSampleRejected'] == '')) {
             if (!empty($data['c19Tests']) && !$staleRepost) {
-                $db->where('covid19_id', $data['covid19SampleId']);
+                $db->whereEq('covid19_id', $data['covid19SampleId']);
                 $db->delete($testTableName);
                 foreach ($data['c19Tests'] as $testKey => $test) {
                     if (!empty($test['testName'])) {
-                        if (isset($test['testDate']) && trim((string) $test['testDate']) !== "") {
-                            $data['testDate'] = DateUtility::isoDateFormat($data['testDate'], true);
-                        } else {
+                        if (!isset($test['testDate']) || trim((string) $test['testDate']) === '') {
                             $test['testDate'] = null;
                         }
                         $covid19TestData = [
@@ -670,7 +668,7 @@ try {
                 }
             }
         } elseif (!$staleResult && !$keepsLabFields) {
-            $db->where('covid19_id', $data['covid19SampleId']);
+            $db->whereEq('covid19_id', $data['covid19SampleId']);
             $db->delete($testTableName);
             $covid19Data['sample_tested_datetime'] = null;
         }
@@ -696,7 +694,7 @@ try {
                 $data['resultVersion'] ?? null,
                 $storedTests
             );
-            $db->where('covid19_id', $data['covid19SampleId']);
+            $db->whereEq('covid19_id', $data['covid19SampleId']);
             $id = $db->update($tableName, $covid19Data);
         }
         if ($id === true) {

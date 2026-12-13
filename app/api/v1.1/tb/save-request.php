@@ -558,7 +558,7 @@ try {
                 $data['resultVersion'] ?? null,
                 $storedTests
             );
-            $db->where('tb_id', $data['tbSampleId']);
+            $db->whereEq('tb_id', $data['tbSampleId']);
             $id = $db->update($tableName, $tbData);
         }
         if ($id === true) {

@@ -700,7 +700,7 @@ try {
                 $declaresResultVersion,
                 $data['resultVersion'] ?? null
             );
-            $db->where('eid_id', $data['eidSampleId']);
+            $db->whereEq('eid_id', $data['eidSampleId']);
             $id = $db->update('form_eid', $eidData);
         }
 

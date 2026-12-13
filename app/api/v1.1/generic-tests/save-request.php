@@ -534,7 +534,7 @@ try {
                 && !SavedResultGuard::keepsLabFields($declaresResultVersion, $storedSample, $data['result'] ?? null, 'yes')
             ) {
                 // A rejected sample has no tests, as on the result page.
-                $db->where('generic_id', $data['genericSampleId']);
+                $db->whereEq('generic_id', $data['genericSampleId']);
                 $db->delete($testTableName);
                 $genericData['sample_tested_datetime'] = null;
             }
@@ -560,7 +560,7 @@ try {
                     $data['resultVersion'] ?? null,
                     $storedTests
                 );
-                $db->where('sample_id', $data['genericSampleId']);
+                $db->whereEq('sample_id', $data['genericSampleId']);
                 $id = $db->update($tableName, $genericData);
             }
             if ($id === true) {
