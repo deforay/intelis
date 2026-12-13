@@ -67,15 +67,22 @@ class BasePdf extends Fpdi
     }
 
     /**
-     * A file or sound annotation embeds the file named in $opt['FS']. TCPDF
-     * sends an http(s) request to check that a URL there exists.
+     * A file or sound annotation embeds the file named in $opt['FS'], and a
+     * form field draws the icons named in $opt['mk']['i'], ['ri'] and ['ix'].
+     * TCPDF sends an http(s) request to check that a URL in any of them exists.
      */
     #[Override]
     public function Annotation($x, $y, $w, $h, $text, $opt = ['Subtype' => 'Text'], $spaces = 0)
     {
-        if (self::isLocalAttachment($opt, 'annotation')) {
-            parent::Annotation(...func_get_args());
+        if (!self::isLocalAttachment($opt, 'annotation')) {
+            return;
         }
+        foreach (['i', 'ri', 'ix'] as $icon) {
+            if (!self::isLocalAttachment(['FS' => $opt['mk'][$icon] ?? ''], 'annotation icon')) {
+                return;
+            }
+        }
+        parent::Annotation(...func_get_args());
     }
 
     #[Override]

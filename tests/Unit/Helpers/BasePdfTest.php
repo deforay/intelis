@@ -366,6 +366,30 @@ final class BasePdfTest extends TestCase
         $this->assertStringNotContainsString('/EmbeddedFile', $output);
     }
 
+    public static function annotationIconProvider(): array
+    {
+        return [['i'], ['ri'], ['ix']];
+    }
+
+    /**
+     * A form field draws its icons from $opt['mk'], and TCPDF sends a
+     * request to check that a URL there exists.
+     */
+    #[DataProvider('annotationIconProvider')]
+    public function testAnnotationIconNeverFetchesAUrl(string $icon): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        $address = stream_socket_get_name($server, false);
+
+        $pdf = self::pdfWithPage();
+        $pdf->Annotation(10, 10, 5, 5, 'icon', ['Subtype' => 'Widget', 'mk' => [$icon => "http://$address/i.png"]]);
+        $connection = @stream_socket_accept($server, 0);
+        fclose($server);
+
+        $this->assertFalse($connection, 'TCPDF tried to fetch the remote URL');
+    }
+
     #[DataProvider('attachmentProvider')]
     public function testAttachmentStillEmbedsALocalFile(callable $attach): void
     {
