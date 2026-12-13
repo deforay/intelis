@@ -64,7 +64,11 @@ try {
             // Written in this pass only: a stale id from the row before is no sample of this one.
             $vlSampleId = null;
             $sQuery = "SELECT * FROM temp_sample_import WHERE imported_by =? AND temp_sample_id= ?";
-            $rResult = $db->rawQueryOne($sQuery, [$importedBy, $id[$i]]);
+            $rResult = $db->rawQueryOne($sQuery, [$importedBy, (int) $id[$i]]);
+            // An id that is not one of this user's staged rows is not processed.
+            if (empty($rResult)) {
+                continue;
+            }
             $fileName = $rResult['import_machine_file_name'];
 
             if (isset($rResult['lab_tech_comments']) && $rResult['lab_tech_comments'] != "") {
@@ -226,7 +230,7 @@ try {
                         // Nothing is written when there is no prior result to keep.
                         $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
-                        $db->where('vl_sample_id', $match['id']);
+                        $db->whereEq('vl_sample_id', $match['id']);
                         $db->update('form_vl', $data);
 
                         $vlSampleId = $match['id'];
@@ -256,12 +260,12 @@ try {
                     ]
                 );
             }
-            $db->where('temp_sample_id', $id[$i]);
+            $db->whereEq('temp_sample_id', (int) $id[$i]);
             $db->update('temp_sample_import', [
                 'temp_sample_status' => 1,
             ] + ($vlSampleId !== null ? ['matched_sample_id' => (int) $vlSampleId] : []));
         }
-        if (MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'])) {
+        if (!empty($rResult) && MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'])) {
             copy(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $rResult['import_machine_file_name']);
         }
     }
@@ -370,7 +374,7 @@ try {
             // Retain the outgoing result before the import overwrites it.
             $attempts->archive('vl', $match['id'], TestAttemptService::BY_IMPORT, incomingTestedAt: $data['sample_tested_datetime'] ?? null);
 
-            $db->where('vl_sample_id', $match['id']);
+            $db->whereEq('vl_sample_id', $match['id']);
             $db->update('form_vl', $data);
 
             $numberOfResults++;
@@ -382,7 +386,7 @@ try {
             if (MiscUtility::fileExists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name']) && !is_dir(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'])) {
                 copy(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name'], UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $accResult[$i]['import_machine_file_name']);
             }
-            $db->where('temp_sample_id', $accResult[$i]['temp_sample_id']);
+            $db->whereEq('temp_sample_id', $accResult[$i]['temp_sample_id']);
             $db->update('temp_sample_import', ['temp_sample_status' => 1, 'matched_sample_id' => $match['id']]);
         }
     }

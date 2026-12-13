@@ -75,7 +75,7 @@ foreach ($unmatched as $staged) {
         'lab_id' => $staged['lab_id'],
         'sample_tested_datetime' => $staged['sample_tested_datetime'],
     ]);
-    $db->where('temp_sample_id', $staged['temp_sample_id']);
+    $db->whereEq('temp_sample_id', $staged['temp_sample_id']);
     $db->update('temp_sample_import', $restaged);
 }
 
@@ -112,36 +112,6 @@ $sQuery = "SELECT tsr.temp_sample_id,
                     LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
                     LEFT JOIN $rejectionTableName as rsrr ON rsrr.rejection_reason_id=vl.reason_for_sample_rejection
                     INNER JOIN r_sample_status as ts ON ts.status_id=tsr.result_status";
-
-if (isset($allowImportingNonMatchingSamples) && $allowImportingNonMatchingSamples == 'no') {
-    //check matched samples avaiable or not
-    $sampleQuery = "SELECT tsr.temp_sample_id,vl.sample_collection_date
-    FROM temp_sample_import as tsr
-    LEFT JOIN $mainTableName as vl
-    ON vl.$primaryKey=tsr.matched_sample_id AND tsr.module = '$moduleSql'";
-    $sampleResultResult = $db->rawQuery($sampleQuery);
-    if (empty($sampleResultResult)) {
-        $db->where('sample_type', 'S');
-        $delId = $db->delete('temp_sample_import');
-
-        $sQuery = "SELECT
-                    tsr.temp_sample_id,tsr.sample_code,
-                    tsr.sample_details,tsr.matched_sample_id,
-                    tsr.result_value_absolute,
-                    tsr.result_value_log,tsr.result_value_text,
-                    vl.sample_collection_date,
-                    tsr.sample_tested_datetime,
-                    tsr.lot_number,
-                    tsr.lot_expiration_date,tsr.batch_code,
-                    fd.facility_name,rsrr.rejection_reason_name,tsr.sample_type,
-                    tsr.result,tsr.result_status,ts.status_name
-                    FROM temp_sample_import as tsr
-                    LEFT JOIN $mainTableName as vl ON vl.$primaryKey=tsr.matched_sample_id AND tsr.module = '$moduleSql'
-                    LEFT JOIN facility_details as fd ON fd.facility_id=vl.facility_id
-                    LEFT JOIN $rejectionTableName as rsrr ON rsrr.rejection_reason_id=vl.reason_for_sample_rejection
-                    INNER JOIN r_sample_status as ts ON ts.status_id=tsr.result_status";
-    }
-}
 
 // $rejectionTypeQuery = "SELECT DISTINCT rejection_type FROM $rejectionTableName WHERE rejection_reason_status ='active'";
 // $rejectionTypeResult = $db->rawQuery($rejectionTypeQuery);
