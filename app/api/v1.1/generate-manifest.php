@@ -188,8 +188,8 @@ try {
             // Only a sample still free is taken; the lock above already holds
             // them, this keeps the update honest on its own.
             foreach (array_chunk($selectedSamplesIds, 500) as $batch) {
-                $db->where($testPrimaryKey, $batch, 'IN');
-                $db->where("(sample_package_id IS NULL OR sample_package_id = 0 OR sample_package_code IS NULL OR sample_package_code = '')");
+                $db->whereIn($testPrimaryKey, $batch);
+                $db->whereRaw("sample_package_id IS NULL OR sample_package_id = 0 OR sample_package_code IS NULL OR sample_package_code = ''");
                 $db->update($testTable, [
                     'sample_package_id' => $lastId,
                     'sample_package_code' => $sampleManifestCode,
@@ -214,7 +214,7 @@ try {
                 ];
             }
             if (count($linked) !== count($samplesToAdd)) {
-                $db->where('manifest_id', $lastId);
+                $db->whereEq('manifest_id', $lastId);
                 $db->update('specimen_manifests', ['number_of_samples' => count($linked)]);
             }
         }

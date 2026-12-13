@@ -691,7 +691,7 @@ try {
                     incomingTestedAt: $vlFulldata['sample_tested_datetime'] ?? null
                 );
             }
-            $db->where('vl_sample_id', $data['vlSampleId']);
+            $db->whereEq('vl_sample_id', $data['vlSampleId']);
             $id = $db->update('form_vl', $vlFulldata);
         }
 
