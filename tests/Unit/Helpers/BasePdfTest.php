@@ -280,6 +280,101 @@ final class BasePdfTest extends TestCase
         $this->assertSame([], $cache->getValue($pdf));
     }
 
+    public static function unreadableAsFalseProvider(): array
+    {
+        return [
+            'a file whose content is "0"' => ['0', 0644],
+            'a file PHP cannot read' => [base64_decode(self::PNG), 0],
+        ];
+    }
+
+    /**
+     * TCPDF's reader takes "0" and a failed read as a missing file, and then
+     * retries the path under DOCUMENT_ROOT and on the SCRIPT_URI host. A test
+     * cannot listen on port 80, so a decoy under DOCUMENT_ROOT shows the retry.
+     */
+    #[DataProvider('unreadableAsFalseProvider')]
+    public function testLocalFileReadIsNeverRetriedElsewhere(string $content, int $mode): void
+    {
+        $file = VAR_PATH . '/base-pdf-test-read.png';
+        $decoyRoot = VAR_PATH . '/base-pdf-test-decoy';
+        $decoy = $decoyRoot . $file;
+        if (!is_dir(dirname($decoy))) {
+            mkdir(dirname($decoy), 0777, true);
+        }
+        file_put_contents($decoy, 'DECOY');
+        file_put_contents($file, $content);
+        chmod($file, $mode);
+        $_SERVER['DOCUMENT_ROOT'] = $decoyRoot;
+
+        try {
+            if ($mode === 0 && is_readable($file)) {
+                $this->markTestSkipped('This user can read a file with mode 0');
+            }
+            $this->assertSame('DECOY', \TCPDF_STATIC::fileGetContents($file), 'TCPDF no longer retries the path');
+
+            $read = new \ReflectionMethod(BasePdf::class, 'getCachedFileContents');
+
+            $this->assertSame($mode === 0 ? false : $content, $read->invoke(self::pdfWithPage(), $file));
+        } finally {
+            chmod($file, 0644);
+            unlink($file);
+            unlink($decoy);
+        }
+    }
+
+    public function testFileReaderRefusesUrlsAndStreams(): void
+    {
+        $read = new \ReflectionMethod(BasePdf::class, 'getCachedFileContents');
+        $pdf = self::pdfWithPage();
+
+        $urls = ['http://127.0.0.1:9/a.png', '//127.0.0.1:9/a.png', '*http://127.0.0.1:9/a.png', 'ftp://x/a'];
+        foreach ($urls as $url) {
+            $this->assertFalse($read->invoke($pdf, $url), $url);
+        }
+        $this->assertSame(base64_decode(self::PNG), $read->invoke($pdf, $this->insideFile));
+    }
+
+    public static function attachmentProvider(): array
+    {
+        $file = fn (string $fs): array => ['Subtype' => 'FileAttachment', 'FS' => $fs];
+
+        return [
+            'Annotation()' => [fn (BasePdf $pdf, string $fs) => $pdf->Annotation(10, 10, 5, 5, 'file', $file($fs))],
+            'EmbedFile()' => [fn (BasePdf $pdf, string $fs) => $pdf->EmbedFile($file($fs))],
+        ];
+    }
+
+    /**
+     * TCPDF sends a request to check that an http(s) attachment exists, and
+     * later reads it.
+     */
+    #[DataProvider('attachmentProvider')]
+    public function testAttachmentNeverFetchesAUrl(callable $attach): void
+    {
+        $server = stream_socket_server('tcp://127.0.0.1:0');
+        $this->assertNotFalse($server);
+        $address = stream_socket_get_name($server, false);
+
+        $pdf = self::pdfWithPage();
+        $attach($pdf, "http://$address/report.pdf");
+        $output = $pdf->Output('', 'S');
+        $connection = @stream_socket_accept($server, 0);
+        fclose($server);
+
+        $this->assertFalse($connection, 'TCPDF tried to fetch the remote URL');
+        $this->assertStringNotContainsString('/EmbeddedFile', $output);
+    }
+
+    #[DataProvider('attachmentProvider')]
+    public function testAttachmentStillEmbedsALocalFile(callable $attach): void
+    {
+        $pdf = self::pdfWithPage();
+        $attach($pdf, $this->insideFile);
+
+        $this->assertStringContainsString('/Type /EmbeddedFile', $pdf->Output('', 'S'));
+    }
+
     public function testDirectImageCallStillDrawsALocalFileAndData(): void
     {
         $pdf = self::pdfWithPage();
