@@ -32,6 +32,11 @@ use setasign\Fpdi\Tcpdf\Fpdi;
  *  - on* attributes are removed
  * Anything else is dropped and logged.
  *
+ * Image(), ImageSVG() and ImageEps() load only image data ('@...') or a local
+ * file that exists. TCPDF 6 fetches a URL, or a "*" external stream, and
+ * follows redirects while it does (GHSA-w76r-cf73-c2vx). This also covers the
+ * images an SVG references, because TCPDF loads them through Image().
+ *
  * It extends FPDI's TCPDF class, which itself extends TCPDF, so classes that
  * import pages and classes that do not share this one parent.
  */
@@ -41,6 +46,46 @@ class BasePdf extends Fpdi
 
     /** @var array<string, string|false> real path of an approved image file, or false when refused */
     private static array $imageSources = [];
+
+    // phpcs:disable PSR1.Methods.CamelCapsMethodName -- TCPDF names these methods
+    #[Override]
+    public function Image($file, $x = null, $y = null, $w = 0, $h = 0, $type = '', $link = '', $align = '', $resize = false, $dpi = 300, $palign = '', $ismask = false, $imgmask = false, $border = 0, $fitbox = false, $hidden = false, $fitonpage = false, $alt = false, $altimgs = []) // phpcs:ignore Generic.Files.LineLength
+    {
+        return self::isLocalImage($file, 'image') ? parent::Image(...func_get_args()) : false;
+    }
+
+    #[Override]
+    public function ImageSVG($file, $x = null, $y = null, $w = 0, $h = 0, $link = '', $align = '', $palign = '', $border = 0, $fitonpage = false) // phpcs:ignore Generic.Files.LineLength
+    {
+        return self::isLocalImage($file, 'svg image') ? parent::ImageSVG(...func_get_args()) : false;
+    }
+
+    #[Override]
+    public function ImageEps($file, $x = null, $y = null, $w = 0, $h = 0, $link = '', $useBoundingBox = true, $align = '', $palign = '', $border = 0, $fitonpage = false, $fixoutvals = false) // phpcs:ignore Generic.Files.LineLength
+    {
+        return self::isLocalImage($file, 'eps image') ? parent::ImageEps(...func_get_args()) : false;
+    }
+    // phpcs:enable PSR1.Methods.CamelCapsMethodName
+
+    /**
+     * True for image data ('@...') or a local file that exists and is not
+     * empty. A "scheme://" path is refused before is_file(), which would
+     * connect for ftp://. is_file() is false for http://, for a "*" external
+     * stream and for a path that names no file. TCPDF reads an empty file as
+     * unreadable and then tries a URL on the SCRIPT_URI host.
+     */
+    private static function isLocalImage(mixed $file, string $kind): bool
+    {
+        if (!is_string($file) || $file === '' || $file[0] === '@') {
+            // TCPDF returns false for an empty file name itself
+            return true;
+        }
+        $local = !str_contains($file, '://') && is_file($file) && filesize($file) > 0;
+        if (!$local) {
+            self::logDropped($kind, $file);
+        }
+        return $local;
+    }
 
     #[Override]
     protected function getHtmlDomArray($html)
