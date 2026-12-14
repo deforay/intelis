@@ -261,6 +261,65 @@ final class LegacyAppHarness
         return ['status' => (int) $match[1], 'body' => $body];
     }
 
+    /**
+     * Runs a bin/ script against the booted database, in its own process, through
+     * tests/Support/run-cli.php. A script ends with exit, so it cannot run in the
+     * test's own process.
+     *
+     * @param string $script path from the repository root, such as bin/reset-user-password.php
+     * @param list<string> $args the script's arguments
+     * @param string $stdin what the script reads from standard input, for prompts
+     * @return array{exit: int, output: string}
+     */
+    public static function runCliInProcess(string $script, array $args = [], string $stdin = ''): array
+    {
+        if (self::$database === '') {
+            throw new RuntimeException('Harness has not been booted.');
+        }
+        $env = getenv() + [
+            'INTELIS_CLI_TEST_DB' => self::$database,
+            'INTELIS_CLI_TEST_SCRIPT' => dirname(__DIR__, 2) . '/' . $script,
+            'INTELIS_CLI_TEST_CONFIG' => json_encode(self::$config, JSON_THROW_ON_ERROR),
+        ];
+        $process = proc_open(
+            [PHP_BINARY, __DIR__ . '/run-cli.php', ...$args],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['redirect', 1]],
+            $pipes,
+            null,
+            $env
+        );
+        if (!is_resource($process)) {
+            throw new RuntimeException("Could not start a process for $script");
+        }
+        fwrite($pipes[0], $stdin);
+        fclose($pipes[0]);
+
+        // A script that waits for input it never gets would hang the suite
+        stream_set_blocking($pipes[1], false);
+        $output = '';
+        $deadline = microtime(true) + 60;
+        while (!feof($pipes[1])) {
+            if (microtime(true) > $deadline) {
+                proc_terminate($process, 9);
+                fclose($pipes[1]);
+                proc_close($process);
+                throw new RuntimeException("$script did not finish within 60 seconds: " . substr($output, -2000));
+            }
+            $read = [$pipes[1]];
+            $write = $except = null;
+            if (stream_select($read, $write, $except, 1) > 0) {
+                $output .= (string) fread($pipes[1], 65536);
+                // A script looping on a prompt prints without end. Keep the last megabyte.
+                if (strlen($output) > 2_000_000) {
+                    $output = substr($output, -1_000_000);
+                }
+            }
+        }
+        fclose($pipes[1]);
+
+        return ['exit' => proc_close($process), 'output' => $output];
+    }
+
     public static function shutdown(): void
     {
         if (self::$database === '' || !self::$db instanceof DatabaseService) {

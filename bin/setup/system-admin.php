@@ -32,10 +32,24 @@ if (!$cliMode) {
 function readUserInput($prompt = ''): string
 {
     echo $prompt;
-    $handle = fopen("php://stdin", "r");
-    $input = trim(fgets($handle));
-    fclose($handle);
-    return $input;
+    // STDIN, not a fresh php://stdin per prompt: a new stream reads ahead and drops
+    // what it buffered when closed, so piped answers to later prompts were lost.
+    return trim(readLineOrStop());
+}
+
+/**
+ * One line from standard input. Stops when the input has ended (Ctrl-D, or a
+ * closed pipe): every prompt here loops until it gets an answer, so reading on
+ * would repeat the prompt forever.
+ */
+function readLineOrStop(): string
+{
+    $line = fgets(STDIN);
+    if ($line === false) {
+        echo PHP_EOL . "No input. Nothing was changed." . PHP_EOL;
+        exit(CLI\ERROR);
+    }
+    return $line;
 }
 
 /**
@@ -51,10 +65,16 @@ function readPassword($prompt = ''): string
         $password = rtrim(shell_exec('powershell -Command "$Password = Read-Host -AsSecureString; [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password))"'), "\n");
     } else {
         // Unix/Linux/Mac
-        system('stty -echo');
-        $password = trim(fgets(STDIN));
-        system('stty echo');
+        system('stty -echo 2>/dev/null');
+        $line = fgets(STDIN);
+        // Echo back on before anything else, the early stop included
+        system('stty echo 2>/dev/null');
         echo PHP_EOL; // New line after password input
+        if ($line === false) {
+            echo "No input. Nothing was changed." . PHP_EOL;
+            exit(CLI\ERROR);
+        }
+        $password = trim($line);
     }
 
     return $password;
@@ -173,7 +193,7 @@ try {
     if ($isUpdate) {
         // Update existing admin password
         $data = ['system_admin_password' => $hashedPassword];
-        $db->where('system_admin_login', $loginId);
+        $db->whereEq('system_admin_login', $loginId);
         $result = $db->update('system_admin', $data);
 
         if ($result) {

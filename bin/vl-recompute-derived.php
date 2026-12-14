@@ -221,7 +221,7 @@ try {
                 // Reset the sync flag so the correction reaches STS, exactly as the
                 // migration that cleared the log column does.
                 $update['data_sync'] = 0;
-                $db->where('vl_sample_id', $row['vl_sample_id']);
+                $db->whereEq('vl_sample_id', (int) $row['vl_sample_id']);
                 $db->update('form_vl', $update);
             }
 

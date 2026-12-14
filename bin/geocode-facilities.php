@@ -144,7 +144,7 @@ function importCoordinatesFromCsv(DatabaseService $db, string $path, bool $dryRu
 
     if (!$dryRun) {
         foreach ($updates as $fid => [$lat, $lon]) {
-            $db->where('facility_id', $fid);
+            $db->whereEq('facility_id', $fid);
             $db->update('facility_details', ['latitude' => (string) $lat, 'longitude' => (string) $lon]);
         }
     }
@@ -537,7 +537,7 @@ foreach ($facilities as $f) {
     }
 
     if ($lat !== null && !$dryRun) {
-        $db->where('facility_id', $fid);
+        $db->whereEq('facility_id', $fid);
         $db->update('facility_details', [
             'latitude' => (string) round($lat, 6),
             'longitude' => (string) round($lon, 6),
