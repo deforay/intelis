@@ -76,11 +76,11 @@ try {
                 continue;
             }
 
-            $db->where($primaryKeyColumn, $sampleId);
-            $db->where('referred_to_lab_id', null, 'IS NOT');
-            $db->where('result_status', CANCELLED, '!=');
+            $db->whereEq($primaryKeyColumn, $sampleId);
+            $db->whereNotNull('referred_to_lab_id');
+            $db->whereNotEq('result_status', CANCELLED);
             if ($ownLabId > 0) {
-                $db->where('referred_by_lab_id', $ownLabId);
+                $db->whereEq('referred_by_lab_id', $ownLabId);
             }
             $update = $db->update($table, [
                 'referred_to_lab_id' => $newReferralLabId,
