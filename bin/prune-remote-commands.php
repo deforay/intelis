@@ -43,8 +43,8 @@ if ($retention <= 0) {
 $terminal = ['completed', 'failed', 'expired', 'cancelled'];
 
 try {
-    $db->where('status', $terminal, 'IN');
-    $db->where("requested_at < DATE_SUB(NOW(), INTERVAL $retention DAY)");
+    $db->whereIn('status', $terminal);
+    $db->whereRaw('requested_at < DATE_SUB(NOW(), INTERVAL ? DAY)', [$retention]);
     $deleted = $db->delete('s_lis_remote_commands');
 
     $deletedCount = is_int($deleted) ? $deleted : ($deleted ? (int) $db->count : 0);

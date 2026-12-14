@@ -34,12 +34,15 @@ if ($database === '' || $script === '') {
 // What bootstrap.php defines and the test bootstrap does not
 foreach (
     [
-        'BIN_PATH' => ROOT_PATH . '/bin',
+        // A test may hand a script its own bin folder, for jobs it runs
+        'BIN_PATH' => getenv('INTELIS_CLI_TEST_BIN_PATH') ?: ROOT_PATH . '/bin',
         'CONFIG_PATH' => VAR_PATH . '/configs',
         'BACKUP_PATH' => VAR_PATH . '/backups',
         'UPLOAD_PATH' => VAR_PATH . '/uploads',
         'LOG_LEVEL' => 'INFO',
         'APPLICATION_ENV' => 'testing',
+        // Empty, so a script never runs a real tool such as db-tools on real folders
+        'VENDOR_BIN' => VAR_PATH . '/vendor-bin',
     ] as $name => $value
 ) {
     defined($name) || define($name, $value);
@@ -53,7 +56,7 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $source = (string) file_get_contents($script);
 $source = (string) preg_replace('/^#!.*\n/', '', $source);
 $source = (string) preg_replace(
-    "~^\\s*require(_once)?\\s+__DIR__\\s*\\.\\s*(['\"])/(\\.\\./)+bootstrap\\.php\\2\\s*;~m",
+    "~^\\s*require(_once)?\\s*\\(?\\s*__DIR__\\s*\\.\\s*(['\"])/(\\.\\./)+bootstrap\\.php\\2\\s*\\)?\\s*;~m",
     '',
     $source,
     1,
@@ -61,6 +64,12 @@ $source = (string) preg_replace(
 );
 if ($removed !== 1) {
     fwrite(STDERR, "run-cli.php: $script does not load bootstrap.php as expected\n");
+    exit(1);
+}
+// A script that forks runs its real file again, with the real bootstrap, against
+// the configured database and folders. Only its --child run stays here.
+if (str_contains($source, 'forkToBackground(') && !in_array('--child', $argv, true)) {
+    fwrite(STDERR, "run-cli.php: $script forks into the background. Pass --child to run it here.\n");
     exit(1);
 }
 $source = str_replace(

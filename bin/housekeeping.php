@@ -610,7 +610,7 @@ foreach ($tablesToCleanup as $table => $config) {
         $deleted = 0;
         $failed = false;
         do {
-            $db->where($config['condition']);
+            $db->whereRaw($config['condition']);
             if (!$db->delete($table, $deleteBatch)) {
                 $failed = true;
                 break;
