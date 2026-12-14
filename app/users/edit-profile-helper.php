@@ -109,7 +109,7 @@ try {
             $data['force_password_reset'] = 0;
             unset($_SESSION['forcePasswordReset']);
         }
-        $db->where('user_id', $userId);
+        $db->whereEq('user_id', $userId);
         $data['updated_datetime'] = DateUtility::getCurrentDateTime();
         $wasUpdated = $db->update('user_details', $data);
 

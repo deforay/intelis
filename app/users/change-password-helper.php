@@ -69,7 +69,7 @@ try {
         }
     }
 
-    $db->where('user_id', $userId);
+    $db->whereEq('user_id', $userId);
     $wasUpdated = $db->update('user_details', [
         'password' => $usersService->passwordHash($newPassword),
         'force_password_reset' => 0,

@@ -30,7 +30,8 @@ _requirePrivilege('/users/add-user.php');
 /** @var ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
-$_POST = array_map('trim', $_POST);
+// Trim only strings: a blank field is already null and stays null.
+$_POST = array_map(static fn($value) => is_string($value) ? trim($value) : $value, $_POST);
 
 $uploadedFiles = $request->getUploadedFiles();
 
@@ -119,14 +120,14 @@ try {
 
         // Resolve the user's testing-lab assignment (distinct from facilityMap).
         // The role's access_type is read from the DB, never trusted from POST.
-        $roleAccessType = $db->where('role_id', $_POST['role'])->getValue('roles', 'access_type');
+        $roleAccessType = $db->whereEq('role_id', $_POST['role'])->getValue('roles', 'access_type');
         if ($general->isSTSInstance()) {
             // STS: only a testing-lab user gets a lab, and only a real
             // facility_type=2 facility is accepted; everything else is null.
             $data['testing_lab_id'] = null;
             if ($roleAccessType === 'testing-lab' && !empty($_POST['testingLabId'])) {
-                $validLab = $db->where('facility_id', (int) $_POST['testingLabId'])
-                    ->where('facility_type', 2)
+                $validLab = $db->whereEq('facility_id', (int) $_POST['testingLabId'])
+                    ->whereEq('facility_type', 2)
                     ->getValue('facility_details', 'facility_id');
                 $data['testing_lab_id'] = !empty($validLab) ? (int) $validLab : null;
             }
