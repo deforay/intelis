@@ -1841,7 +1841,7 @@ $implementingPartnerList = $general->getImplementationPartners();
 		if (!basis || field.hasClass("date-entry-invalid")) {
 			return;
 		}
-		$(".stDate[data-date-basis='" + basis + "']").val(field.val());
+		setRangeText($(".stDate[data-date-basis='" + basis + "']"), field.val());
 	}
 
 	function getByProvince(districtId, facilityId, provinceId) {

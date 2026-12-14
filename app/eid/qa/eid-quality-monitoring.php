@@ -1975,18 +1975,11 @@ $currentRole = trim((string) ($_SESSION['roleName'] ?? $_SESSION['roleCode'] ?? 
 
     $(document).ready(function () {
         // A sample that is stuck is old by definition, so the window opens wide.
-        $('#dateRange').daterangepicker({
-            locale: {
-                cancelLabel: "<?= _jsTranslate('Clear'); ?>",
-                format: 'DD-MMM-YYYY',
-                separator: ' to '
-            },
-            showDropdowns: true,
+        initDateRangeFilter('#dateRange', {
             alwaysShowCalendars: true,
             startDate: moment().subtract(6, 'month'),
             endDate: moment(),
             minDate: moment('2013-01-01'),
-            maxDate: moment(),
             ranges: qaDateRanges()
         });
         $('#dateRange').on('cancel.daterangepicker', function () {
