@@ -51,7 +51,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             continue;
         }
 
-        $db->where('facility_id', $facilityId);
+        $db->whereEq('facility_id', $facilityId);
         $db->update('facility_details', ['facility_code' => $code]);
         $updated++;
 

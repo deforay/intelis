@@ -286,7 +286,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             $ids = array_map('intval', array_column($batch, 'id'));
             $lastId = (int) end($ids);
 
-            $db->where($primaryKey, $ids, 'IN');
+            $db->whereIn($primaryKey, $ids);
             $db->update($table, [
                 'result_status' => CANCELLED,
                 // The other side has these copies too, and would otherwise keep

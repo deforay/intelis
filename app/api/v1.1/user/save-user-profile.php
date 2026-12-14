@@ -186,23 +186,6 @@ try {
     }
 
     if ($id != false) {
-        // if (trim((string) $post['selectedFacility']) !== '') {
-        //     $db->where('user_id', $data['user_id']);
-        //     $delId = $db->delete("user_facility_map");
-        //     $selectedFacility = explode(",", (string) $post['selectedFacility']);
-        //     $uniqueFacilityId = array_unique($selectedFacility);
-        //     $counter = count($selectedFacility);
-        //     for ($j = 0; $j <= $counter; $j++) {
-        //         if (isset($uniqueFacilityId[$j])) {
-        //             $insertData = [
-        //                 'facility_id' => $selectedFacility[$j],
-        //                 'user_id' => $data['user_id'],
-        //             ];
-        //             $db->insert("user_facility_map", $insertData);
-        //         }
-        //     }
-        // }
-
         $payload = [
             'status' => 'success',
             'timestamp' => time(),

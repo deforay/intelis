@@ -84,7 +84,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             $config['methods'][$gk] = $methodIds;
         }
 
-        $db->where('test_type_id', $testTypeId);
+        $db->whereEq('test_type_id', $testTypeId);
         $db->update('r_test_types', ['test_results_config' => json_encode($config)]);
         $updated++;
 

@@ -54,14 +54,6 @@ try {
                     $subData = ["qc_id"         => $lastId, "test_label"    => $row, "test_result"   => $_POST['testResults'][$key]];
 
                     $db->insert($tableName1, $subData);
-
-                    /* If ID already exist we can update */
-                    // if (isset($_POST['qcTestId'][$key]) && !empty($_POST['qcTestId'][$key])) {
-                    //     $db->where($primaryKey1, $_POST['qcTestId'][$key]);
-                    //     $db->update($tableName1, $subData);
-                    // } else {
-                    //     $db->insert($tableName1, $subData);
-                    // }
                 }
             }
 

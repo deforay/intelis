@@ -431,7 +431,7 @@ function recoverFromArchives(
             continue;
         }
 
-        $db->where($primaryKey, $candidate['pk']);
+        $db->whereEq($primaryKey, $candidate['pk']);
         if ($db->update($table, $restore)) {
             $recovered++;
         }
