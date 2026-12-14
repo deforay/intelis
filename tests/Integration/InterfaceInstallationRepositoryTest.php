@@ -257,6 +257,68 @@ final class InterfaceInstallationRepositoryTest extends TestCase
         );
     }
 
+    /**
+     * A revoke names one installation or code. The facility's others stay as
+     * they were.
+     */
+    #[RunInSeparateProcess]
+    public function testARevokeLeavesTheFacilitysOtherInstallationsAndCodes(): void
+    {
+        $first = $this->activate(1, 'source-sibling-001');
+        $second = $this->activate(1, 'source-sibling-002');
+        $third = $this->activate(1, 'source-sibling-003');
+        $firstCode = $this->service->createActivationCode(1, 30, 'test', $this->now);
+        $secondCode = $this->service->createActivationCode(1, 30, 'test', $this->now);
+
+        self::assertTrue($this->service->revokeForFacility($first['installationId'], 1, $this->now));
+        self::assertTrue($this->service->revoke($second['installationId'], $this->now));
+        self::assertTrue($this->service->revokeActivationCode($firstCode['activationCodeId'], 1, $this->now));
+
+        self::assertSame(
+            1,
+            (int) $this->service->authenticate($third['credential'], 'connection:read')['facility_id'],
+            'another installation of the facility was revoked'
+        );
+        self::assertSame(
+            0,
+            self::rows(
+                'interface_activation_codes WHERE activation_code_id = ? AND revoked_at IS NOT NULL',
+                [$secondCode['activationCodeId']]
+            ),
+            'another code of the facility was revoked'
+        );
+    }
+
+    /**
+     * A code already used, or already revoked, cannot be revoked. Its revoked
+     * time stays the one it had.
+     */
+    #[RunInSeparateProcess]
+    public function testAUsedOrRevokedCodeIsNotRevokedAgain(): void
+    {
+        $used = $this->service->createActivationCode(1, 30, 'test', $this->now);
+        $this->service->activate($used['activationCode'], 'source-used-001', 'Bench used', $this->now);
+        $revoked = $this->service->createActivationCode(1, 30, 'test', $this->now);
+        self::assertTrue($this->service->revokeActivationCode($revoked['activationCodeId'], 1, $this->now));
+        $revokedAt = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT revoked_at FROM interface_activation_codes WHERE activation_code_id = ?',
+            [$revoked['activationCodeId']]
+        )['revoked_at'];
+
+        $later = $this->now->modify('+1 day');
+        self::assertFalse($this->service->revokeActivationCode($used['activationCodeId'], 1, $later));
+        self::assertFalse($this->service->revokeActivationCode($revoked['activationCodeId'], 1, $later));
+
+        self::assertSame(0, self::rows(
+            'interface_activation_codes WHERE activation_code_id = ? AND revoked_at IS NOT NULL',
+            [$used['activationCodeId']]
+        ));
+        self::assertSame($revokedAt, LegacyAppHarness::db()->rawQueryOne(
+            'SELECT revoked_at FROM interface_activation_codes WHERE activation_code_id = ?',
+            [$revoked['activationCodeId']]
+        )['revoked_at']);
+    }
+
     #[RunInSeparateProcess]
     public function testAFacilityListsOnlyItsOwnInstallationsAndActivity(): void
     {
