@@ -51,7 +51,7 @@ try {
 				$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId;
 				if (move_uploaded_file($_FILES["supportFile"]["tmp_name"], $uploadPath . DIRECTORY_SEPARATOR . $imageName)) {
 					$fData = ['upload_file_name' => $imageName];
-					$db->where('support_id', $supportId);
+					$db->whereEq('support_id', $supportId);
 					$db->update($tableName, $fData);
 					$db->commitTransaction();
 					$response['status'] = 1;

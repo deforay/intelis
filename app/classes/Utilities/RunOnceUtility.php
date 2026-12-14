@@ -65,7 +65,7 @@ final class RunOnceUtility
         $db = ContainerRegistry::get(DatabaseService::class);
 
         if (!$forceRun) {
-            $db->where('script_name', $scriptName);
+            $db->whereEq('script_name', $scriptName);
             if ($db->getOne('s_run_once_scripts_log')) {
                 exit(self::EXIT_SKIPPED);
             }

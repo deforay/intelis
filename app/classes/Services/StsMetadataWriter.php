@@ -45,6 +45,37 @@ final class StsMetadataWriter
         return $tableData;
     }
 
+    /** The facility mappings the STS sends whole for each facility it sends. */
+    private const array FACILITY_ROW_TABLES = ['health_facilities', 'testing_labs'];
+
+    /**
+     * Deletes a facility mapping's rows for the facilities the STS sent, so the
+     * rows that follow replace them. Another facility's rows are kept. A row with
+     * no facility id names no facility.
+     *
+     * @param iterable<mixed> $rows the rows as the STS sent them
+     * @return int the rows deleted
+     */
+    public function clearFacilityRows(string $tableName, iterable $rows): int
+    {
+        if (!in_array($tableName, self::FACILITY_ROW_TABLES, true)) {
+            throw new \InvalidArgumentException("clearFacilityRows(): {$tableName} is not a facility mapping.");
+        }
+        $facilityIds = [];
+        foreach ($rows as $row) {
+            $facilityId = is_array($row) ? ($row['facility_id'] ?? null) : null;
+            if (is_int($facilityId) || (is_string($facilityId) && $facilityId !== '')) {
+                $facilityIds[(string) $facilityId] = $facilityId;
+            }
+        }
+        if ($facilityIds === []) {
+            return 0;
+        }
+        $this->db->whereIn('facility_id', array_values($facilityIds));
+        $this->db->delete($tableName);
+        return $this->db->count;
+    }
+
     /**
      * Replaces each lab's report signatories with the rows the STS sent.
      *

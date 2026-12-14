@@ -478,7 +478,7 @@ try {
         }
         $tFinal = MiscUtility::startTimer();
         $instanceId = $general->getInstanceId();
-        $db->where('vlsm_instance_id', $instanceId);
+        $db->whereEq('vlsm_instance_id', (string) $instanceId);
         $db->update('s_vlsm_instance', ['last_remote_results_sync' => DateUtility::getCurrentDateTime()]);
         if ($cliMode) {
             $io->text("Done in " . MiscUtility::elapsedTime($tFinal) . "s.");

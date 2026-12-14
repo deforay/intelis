@@ -30,14 +30,15 @@ $supportId = '';
 try {
 	// File upload folder
 	$uploadDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . "support";
-	if (isset($_POST['image']) && trim((string) $_POST['image']) !== "" && trim((string) $_POST['supportId']) !== "") {
-		$supportId = base64_decode((string) $_POST['supportId']);
+	if (isset($_POST['image']) && trim((string) $_POST['image']) !== "" && (int) base64_decode((string) ($_POST['supportId'] ?? '')) > 0) {
+		// A support id is a number. It names the ticket's upload folder too.
+		$supportId = (int) base64_decode((string) $_POST['supportId']);
 
 		MiscUtility::makeDirectory($uploadDir . DIRECTORY_SEPARATOR . $supportId);
 
 		$data = $_POST['image'];
 		$fileName = 'screenshot-' . uniqid() . '.png';
-		$uploadPath = realpath($uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $fileName);
+		$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $fileName;
 
 		// remove "data:image/png;base64,"
 		$uri = substr((string) $data, strpos((string) $data, ",", 1));
@@ -45,11 +46,11 @@ try {
 		file_put_contents($uploadPath, base64_decode($uri));
 
 		$fData = ['screenshot_file_name' => $fileName];
-		$db->where('support_id', $supportId);
+		$db->whereEq('support_id', $supportId);
 		$db->update($tableName, $fData);
 		$response['message'] = _translate("Thank you. Your message has been submitted.");
 	} elseif (trim((string) $_POST['supportId']) !== "") {
-		$supportId = base64_decode((string) $_POST['supportId']);
+		$supportId = (int) base64_decode((string) $_POST['supportId']);
 		$response['message'] = _translate("Thank you. Your message has been submitted.");
 	}
 
@@ -112,7 +113,7 @@ try {
 					$sent = false;
 				}
 				if ($sent) {
-					$db->where('support_id', $supportId);
+					$db->whereEq('support_id', $supportId);
 					$db->update($tableName, ['status' => 'sent']);
 					$response['status'] = 1;
 					$response['message'] = _translate("Thank you. Your message has been submitted.");

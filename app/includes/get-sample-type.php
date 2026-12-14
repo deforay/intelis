@@ -17,7 +17,7 @@ if ($_POST === []) {
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$db->where('facility_id', $_POST['facilityId']);
+$db->whereEq('facility_id', (string) ($_POST['facilityId'] ?? ''));
 $facilityDetails = $db->getOne('facility_details', ['facility_attributes']);
 $facilityAttributes = json_decode((string) $facilityDetails['facility_attributes'], true);
 // The test type names the table, so only a known test type may: the pages send

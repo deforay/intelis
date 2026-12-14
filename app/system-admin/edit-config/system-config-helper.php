@@ -38,7 +38,7 @@ try {
     $currentDateTime = DateUtility::getCurrentDateTime();
     foreach ($systemConfigFields as $fieldName) {
         $data = ['value' => $_POST[$fieldName] ?? null];
-        $db->where('name', $fieldName);
+        $db->whereEq('name', $fieldName);
         $db->update('system_config', $data);
     }
 
@@ -51,7 +51,7 @@ try {
             'value' => $_POST[$fieldName] ?? null,
             'updated_datetime' => $currentDateTime
         ];
-        $db->where('name', $fieldName);
+        $db->whereEq('name', $fieldName);
         $db->update('global_config', $data);
     }
 

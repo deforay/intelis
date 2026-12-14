@@ -65,7 +65,7 @@ try {
 
     if ($targetId <= 0) {
         // Cleared.
-        $db->where('external_code', $externalCode);
+        $db->whereEq('external_code', $externalCode);
         $db->delete($tableName);
 
         $general->activityLog(
@@ -109,7 +109,7 @@ try {
         // re-map replaces the row rather than adding a second.
         $existing = $db->rawQueryOne("SELECT alias_id FROM $tableName WHERE external_code = ?", [$externalCode]);
         if (!empty($existing['alias_id'])) {
-            $db->where('alias_id', $existing['alias_id']);
+            $db->whereEq('alias_id', $existing['alias_id']);
             $db->update($tableName, $data);
         } else {
             $db->insert($tableName, $data);

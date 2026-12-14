@@ -154,7 +154,7 @@ try {
         foreach ($configFields as $field) {
             if (isset($_POST[$field]) && !in_array(trim((string) $_POST[$field]), ['', '0'], true)) {
                 $data = ['value' => trim((string) $_POST[$field])];
-                $db->where('name', $field);
+                $db->whereEq('name', $field);
                 $id = $db->update('global_config', $data);
             }
         }

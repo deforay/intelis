@@ -90,7 +90,7 @@ try {
                 'last_modified_by' => $_SESSION['userId'],
                 'last_modified_datetime' => DateUtility::getCurrentDateTime()
             ];
-            $db->where('batch_id', $id);
+            $db->whereEq('batch_id', $id);
             $db->update($tableName1, $data);
             if ($id > 0) {
                 if ($ownSampleIds !== []) {

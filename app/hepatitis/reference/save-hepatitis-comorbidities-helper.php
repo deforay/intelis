@@ -25,7 +25,7 @@ try {
 	if (isset($_POST['comorbidityName']) && trim((string) $_POST['comorbidityName']) !== "") {
 		$data = ['comorbidity_name'         => $_POST['comorbidityName'], 'comorbidity_status'     => $_POST['comorbidityStatus'], 'updated_datetime'     => DateUtility::getCurrentDateTime()];
 		if (isset($_POST['comorbidityId']) && $_POST['comorbidityId'] != "") {
-			$db->where($primaryKey, base64_decode((string) $_POST['comorbidityId']));
+			$db->whereEq($primaryKey, (string) base64_decode((string) $_POST['comorbidityId']));
 			$lastId = $db->update($tableName, $data);
 		} else {
 			$db->insert($tableName, $data);

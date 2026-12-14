@@ -25,7 +25,7 @@ try {
     $counter = count($id);
     for ($i = 0; $i < $counter; $i++) {
         $status = ['riskfactor_status' => $_POST['status'], 'updated_datetime' => DateUtility::getCurrentDateTime()];
-        $db->where('riskfactor_id', $id[$i]);
+        $db->whereEq('riskfactor_id', $id[$i]);
         $db->update($tableName, $status);
         $result = $id[$i];
     }

@@ -59,12 +59,12 @@ $db->beginTransaction();
 try {
 
 
-        $db->where('role_id', $roleId);
+        $db->whereEq('role_id', $roleId);
         $db->delete("roles_privileges_map");
 
         if (isset($_POST['roleName']) && trim((string) $_POST['roleName']) !== "") {
                 $data = ['role_name' => $_POST['roleName'], 'role_code' => $_POST['roleCode'], 'status' => $_POST['status'], 'access_type' => $_POST['accessType'], 'landing_page' => $_POST['landingPage']];
-                $db->where('role_id', $roleId);
+                $db->whereEq('role_id', $roleId);
                 $db->update($tableName1, $data);
         }
         $roleQuery = "SELECT * from roles_privileges_map where role_id=?";

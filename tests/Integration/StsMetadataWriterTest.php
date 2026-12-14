@@ -39,7 +39,7 @@ final class StsMetadataWriterTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 'roles', 'user_details', 'facility_details',
-            'lab_report_signatories',
+            'lab_report_signatories', 'health_facilities', 'testing_labs',
         ]);
         $this->booted = true;
         $db->rawQuery("INSERT INTO roles (role_id, role_name, role_code, status) VALUES
@@ -396,5 +396,57 @@ final class StsMetadataWriterTest extends TestCase
             'uploads/labs/report-template/tb/tb.pdf',
             'uploads/labs/report-template/vl/x.php',
         ], $result['files']);
+    }
+
+    /** @return list<string> each row of the table as test type and facility id */
+    private static function mappings(string $table): array
+    {
+        $rows = LegacyAppHarness::db()->rawQuery(
+            "SELECT test_type, facility_id FROM $table ORDER BY test_type, facility_id"
+        );
+        return array_map(static fn(array $row): string => $row['test_type'] . ':' . $row['facility_id'], $rows);
+    }
+
+    #[RunInSeparateProcess]
+    public function testClearingFacilityRowsKeepsTheFacilitiesTheStsDidNotSend(): void
+    {
+        $db = $this->boot();
+        foreach (['health_facilities', 'testing_labs'] as $table) {
+            foreach ([['vl', 1], ['eid', 1], ['vl', 2], ['vl', 3]] as [$testType, $facilityId]) {
+                $db->insert($table, ['test_type' => $testType, 'facility_id' => $facilityId]);
+            }
+        }
+        $writer = ContainerRegistry::get(StsMetadataWriter::class);
+
+        $sent = [
+            ['facility_id' => 1, 'test_type' => 'vl'],
+            ['facility_id' => '2'],
+            ['facility_id' => null],
+            ['test_type' => 'vl'],
+        ];
+        self::assertSame(3, $writer->clearFacilityRows('health_facilities', $sent));
+
+        self::assertSame(['vl:3'], self::mappings('health_facilities'));
+        self::assertSame(['eid:1', 'vl:1', 'vl:2', 'vl:3'], self::mappings('testing_labs'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testRowsWithNoFacilityIdClearNothing(): void
+    {
+        $db = $this->boot();
+        $db->insert('testing_labs', ['test_type' => 'vl', 'facility_id' => 1]);
+        $writer = ContainerRegistry::get(StsMetadataWriter::class);
+
+        $sent = [['facility_id' => ''], ['facility_id' => null], 'x'];
+        self::assertSame(0, $writer->clearFacilityRows('testing_labs', $sent));
+        self::assertSame(['vl:1'], self::mappings('testing_labs'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testOnlyAFacilityMappingCanBeCleared(): void
+    {
+        $this->boot();
+        $this->expectException(\InvalidArgumentException::class);
+        ContainerRegistry::get(StsMetadataWriter::class)->clearFacilityRows('facility_details', [['facility_id' => 1]]);
     }
 }

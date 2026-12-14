@@ -13,7 +13,7 @@ try {
         $data['password'] = $usersService->passwordHash($_POST['password']);
         $data['status'] = $_POST['status'];
         $data['updated_datetime'] = DateUtility::getCurrentDateTime();
-        $db->where('user_id', $userId);
+        $db->whereEq('user_id', $userId);
         $db->update('user_details', $data);
         $_SESSION['_systemAdmin']['alertMsg'] = _translate("Password updated successfully");
     }

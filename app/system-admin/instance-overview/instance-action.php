@@ -73,7 +73,7 @@ if (($_POST['action'] == 'edit') && !empty($_POST['id'])) {
         'last_remote_results_sync' => $_POST['last_remote_results_sync'],
         'last_remote_reference_data_sync' => $_POST['last_remote_reference_data_sync']
     ];
-    $db->where('vlsm_instance_id', $_POST['id']);
+    $db->whereEq('vlsm_instance_id', $_POST['id']);
     $update = $db->update($tblName, $userData);
     $returnData = ($update) ? [
         'status' => 'ok',

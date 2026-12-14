@@ -118,7 +118,7 @@ try {
             }
             $data['batch_attributes'] = json_encode($batchAttributes, true);
         }
-        $db->where('batch_id', $_POST['batchId']);
+        $db->whereEq('batch_id', (int) $_POST['batchId']);
         $db->update($tableName, $data);
         $_SESSION['alertMsg'] = _translate("Batch Samples Position saved successfully.");
 

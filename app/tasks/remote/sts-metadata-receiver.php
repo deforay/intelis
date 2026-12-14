@@ -583,13 +583,9 @@ try {
 
                     // Before we update/insert data, some tables need to have some related data removed
                     if ($dataType === 'healthFacilities' && !empty($dataValues)) {
-                        $updatedFacilities = array_unique(array_column($dataValues, 'facility_id'));
-                        $db->where('facility_id', $updatedFacilities, 'IN');
-                        $id = $db->delete('health_facilities');
+                        $stsMetadataWriter->clearFacilityRows('health_facilities', $dataValues);
                     } elseif ($dataType === 'testingLabs' && !empty($dataValues)) {
-                        $updatedFacilities = array_unique(array_column($dataValues, 'facility_id'));
-                        $db->where('facility_id', $updatedFacilities, 'IN');
-                        $id = $db->delete('testing_labs');
+                        $stsMetadataWriter->clearFacilityRows('testing_labs', $dataValues);
                     }
 
                     // $emptyTableArray is used to get the table fields as an array

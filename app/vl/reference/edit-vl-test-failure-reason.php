@@ -10,7 +10,7 @@ $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 $id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
-$db->where('failure_id', $id);
+$db->whereEq('failure_id', (string) $id);
 $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
 ?>
 <!-- Content Wrapper. Contains page content -->

@@ -15,7 +15,7 @@ try {
     foreach ($_POST as $fieldName => $fieldValue) {
         if (trim($fieldName) !== '') {
             $data = ['value' => $fieldValue];
-            $db->where('name', $fieldName);
+            $db->whereEq('name', $fieldName);
             $db->update($tableName, $data);
         }
     }

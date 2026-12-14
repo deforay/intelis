@@ -29,7 +29,7 @@ try {
             'status' => $_POST['status'],
             'updated_datetime' => DateUtility::getCurrentDateTime(),
         ];
-        $db->where('result_id', $id[$i]);
+        $db->whereEq('result_id', $id[$i]);
         $db->update($tableName, $status);
         $result = $id[$i];
     }

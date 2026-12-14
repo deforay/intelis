@@ -35,7 +35,7 @@ if ($uniqueId === null) {
     $refuse($invalidRequest);
 }
 
-$db->where("unique_id", $uniqueId);
+$db->whereEq("unique_id", $uniqueId);
 $res = $db->getOne($qrView['table'], $qrView['primaryKey']);
 if (empty($res)) {
     $refuse($invalidRequest);

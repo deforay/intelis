@@ -78,7 +78,7 @@ try {
         // tampered/AJAX POST can't touch another lab's instrument. No-op otherwise.
         if ($general->isCloudLisNonAdmin()) {
             $myLab = (int) ($_SESSION['labId'] ?? 0);
-            $existingLab = (int) $db->where('instrument_id', $configId)->getValue('instruments', 'lab_id');
+            $existingLab = (int) $db->whereEq('instrument_id', $configId)->getValue('instruments', 'lab_id');
             if ($myLab <= 0 || $existingLab !== $myLab) {
                 $_SESSION['alertMsg'] = _translate("You are not allowed to edit this instrument.");
                 header("Location:instruments.php");
@@ -86,7 +86,7 @@ try {
             }
             $importConfigData['lab_id'] = $myLab;
         }
-        $db->where('instrument_id', $configId);
+        $db->whereEq('instrument_id', $configId);
 
         $db->update($tableName, $importConfigData);
         if (!empty($_POST['configMachineName'])) {
@@ -99,7 +99,9 @@ try {
                     }
                     if (isset($_POST['configMachineId'][$c]) && $_POST['configMachineId'][$c] != '') {
                         $configMachineData = ['config_machine_name' => $_POST['configMachineName'][$c], 'date_format' => empty($_POST['dateFormat'][$c]) ? null : $_POST['dateFormat'][$c], 'file_name' => InstrumentsService::knownImportScript($_POST['fileName'][$c] ?? null), 'poc_device' => $pocDev, 'latitude' => $_POST['latitude'][$c], 'longitude' => $_POST['longitude'][$c], 'updated_datetime' => DateUtility::getCurrentDateTime()];
-                        $db->where('config_machine_id', $_POST['configMachineId'][$c]);
+                        // A machine id is only ever this instrument's machine.
+                        $db->whereEq('config_machine_id', (string) $_POST['configMachineId'][$c]);
+                        $db->whereEq('instrument_id', $configId);
                         $db->update($importMachineTable, $configMachineData);
                     } else {
                         $configMachineData = ['instrument_id' => $configId, 'config_machine_name' => $_POST['configMachineName'][$c], 'date_format' => empty($_POST['dateFormat'][$c]) ? null : $_POST['dateFormat'][$c], 'file_name' => InstrumentsService::knownImportScript($_POST['fileName'][$c] ?? null), 'poc_device' => $pocDev, 'latitude' => $_POST['latitude'][$c], 'longitude' => $_POST['longitude'][$c], 'updated_datetime' => DateUtility::getCurrentDateTime()];
@@ -111,7 +113,7 @@ try {
 
         if (!empty($configId) && !empty($_POST['testType'])) {
 
-            $db->where('instrument_id', $configId);
+            $db->whereEq('instrument_id', $configId);
             $db->delete($importControlTable);
 
             foreach ($_POST['testType'] as $key => $val) {

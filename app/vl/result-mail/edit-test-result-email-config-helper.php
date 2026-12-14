@@ -16,7 +16,7 @@ try {
                 $fieldValue = count($fieldValue) > 0 ? implode(',', $fieldValue) : '';
             }
             $data = ['value' => $fieldValue];
-            $db->where('name', $fieldName);
+            $db->whereEq('name', $fieldName);
             $db->update($tableName, $data);
         }
     }
