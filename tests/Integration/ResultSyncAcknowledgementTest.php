@@ -65,9 +65,9 @@ final class ResultSyncAcknowledgementTest extends TestCase
 
         // While the request is out: row 2 is edited, row 3 is printed for the first
         // time. The print, like generate-result-pdf.php, leaves the timestamp alone.
-        $db->where('vl_sample_id', 2);
+        $db->whereEq('vl_sample_id', 2);
         $db->update('form_vl', ['result' => '50', 'data_sync' => 0, 'last_modified_datetime' => '2026-09-01 10:00:05']);
-        $db->where('vl_sample_id', 3);
+        $db->whereEq('vl_sample_id', 3);
         $db->update('form_vl', ['result_printed_on_lis_datetime' => '2026-09-01 10:00:05', 'data_sync' => 0]);
 
         // The STS acknowledged 1, 2 and 3; 4 was not acknowledged.

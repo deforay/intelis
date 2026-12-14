@@ -116,7 +116,7 @@ final class InterfacingReplayTest extends TestCase
     /** What the lab does after the analyzer: change the result, approve it, print it. */
     private function labActs(string $table, string $key, int $id, array $columns): void
     {
-        LegacyAppHarness::db()->where($key, $id);
+        LegacyAppHarness::db()->whereEq($key, $id);
         LegacyAppHarness::db()->update($table, $columns);
     }
 

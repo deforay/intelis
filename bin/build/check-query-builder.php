@@ -9,8 +9,8 @@
  * whereRaw(), leftJoin() and innerJoin(). New code uses them. Old calls move
  * over when a file is changed for other work.
  *
- * The check counts calls to ->where(), ->orWhere() and ->join() in app/ and
- * bin/, using PHP's tokenizer, so a call inside a comment or a string does not
+ * The check counts calls to ->where(), ->orWhere() and ->join() in app/, bin/
+ * and tests/, using PHP's tokenizer, so a call inside a comment or a string does not
  * count. It fails when the count is above BASELINE. It also fails when the count
  * is below BASELINE, so that the commit that removes calls lowers BASELINE too
  * and the removed calls cannot quietly come back.
@@ -30,10 +30,15 @@ const BASELINE = [
     'join' => 0,
 ];
 
-/** Files that define the methods rather than call them. */
+/**
+ * Files that define the methods rather than call them, and the tests of where()
+ * itself, which call it on purpose.
+ */
 const EXEMPT = [
     'app/classes/Services/Database/MysqliDb.php',
     'app/classes/Services/DatabaseService.php',
+    'tests/Integration/DatabaseConditionBuildersTest.php',
+    'tests/Integration/DatabaseReconnectTest.php',
 ];
 
 $root = dirname(__DIR__, 2);
@@ -43,7 +48,7 @@ $counts = array_fill_keys(array_keys(BASELINE), 0);
 $names = array_combine(array_map('strtolower', array_keys(BASELINE)), array_keys(BASELINE));
 $operators = [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR];
 
-foreach (['app', 'bin'] as $dir) {
+foreach (['app', 'bin', 'tests'] as $dir) {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
         $path = str_replace('\\', '/', $file->getPathname());

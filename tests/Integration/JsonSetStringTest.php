@@ -91,7 +91,7 @@ final class JsonSetStringTest extends TestCase
         $expression = JsonUtility::jsonToSetString(json_encode($data), $column);
         self::assertNotNull($expression);
 
-        self::$db->where('id', 1);
+        self::$db->whereEq('id', 1);
         self::$db->update('samples', [$column => self::$db->func($expression)]);
 
         $row = self::$db->rawQueryOne('SELECT attrs FROM samples WHERE id = 1');

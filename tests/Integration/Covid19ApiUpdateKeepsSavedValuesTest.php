@@ -154,7 +154,7 @@ final class Covid19ApiUpdateKeepsSavedValuesTest extends TestCase
     public function testABlankRevisedOnIsSavedAsNull(): void
     {
         $db = LegacyAppHarness::db();
-        $db->where('covid19_id', 40);
+        $db->whereEq('covid19_id', 40);
         $db->update('form_covid19', ['revised_on' => '2026-09-22 10:00:00']);
 
         // Spaces used to reach revised_on as they were, which strict MySQL rejects.
@@ -169,7 +169,7 @@ final class Covid19ApiUpdateKeepsSavedValuesTest extends TestCase
     public function testAnUpdateWithoutTheKeysKeepsTheSavedValues(): void
     {
         $db = LegacyAppHarness::db();
-        $db->where('covid19_id', 40);
+        $db->whereEq('covid19_id', 40);
         $db->update('form_covid19', ['revised_by' => 'reviser-user', 'revised_on' => '2026-09-22 10:00:00']);
         $db->insert('covid19_patient_comorbidities', [
             'covid19_id' => 40, 'comorbidity_id' => 1, 'comorbidity_detected' => 'yes',

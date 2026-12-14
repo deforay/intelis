@@ -151,7 +151,7 @@ final class ApiLoginEndpointTest extends TestCase
     #[DataProvider('accountsWithoutAppLogin')]
     public function testAccountWithoutAppLoginIsRefusedLikeAWrongPassword(array $change): void
     {
-        LegacyAppHarness::db()->where('user_id', 'user-1')->update('user_details', $change);
+        LegacyAppHarness::db()->whereEq('user_id', 'user-1')->update('user_details', $change);
 
         $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
 
