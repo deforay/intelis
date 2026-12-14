@@ -81,8 +81,9 @@ try {
 
         // Select samples that have been referred to a different lab.
         $db->reset();
-        $db->where("lab_id != referred_to_lab_id");
-        $db->where("referred_to_lab_id IS NOT NULL");
+        // != is never true when either side is NULL, so a sample with no
+        // referred-to lab is left out without its own condition.
+        $db->whereRaw('lab_id != referred_to_lab_id');
         $samplesToUpdate = $db->get($tableName);
 
         if (empty($samplesToUpdate)) {
@@ -103,7 +104,7 @@ try {
             ];
 
             $db->reset();
-            $db->where($primaryKey, $sampleId);
+            $db->whereEq($primaryKey, (int) $sampleId);
             $updated = $db->update($tableName, $updateData);
 
             if ($updated) {

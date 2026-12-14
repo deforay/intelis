@@ -269,14 +269,15 @@ final class LegacyAppHarness
      * @param string $script path from the repository root, such as bin/reset-user-password.php
      * @param list<string> $args the script's arguments
      * @param string $stdin what the script reads from standard input, for prompts
+     * @param array<string, string> $env more environment, such as INTELIS_CLI_TEST_BIN_PATH
      * @return array{exit: int, output: string}
      */
-    public static function runCliInProcess(string $script, array $args = [], string $stdin = ''): array
+    public static function runCliInProcess(string $script, array $args = [], string $stdin = '', array $env = []): array
     {
         if (self::$database === '') {
             throw new RuntimeException('Harness has not been booted.');
         }
-        $env = getenv() + [
+        $env = $env + getenv() + [
             'INTELIS_CLI_TEST_DB' => self::$database,
             'INTELIS_CLI_TEST_SCRIPT' => dirname(__DIR__, 2) . '/' . $script,
             'INTELIS_CLI_TEST_CONFIG' => json_encode(self::$config, JSON_THROW_ON_ERROR),

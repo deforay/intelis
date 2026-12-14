@@ -19,14 +19,21 @@ try {
     /** @var DatabaseService $db */
     $db = ContainerRegistry::get(DatabaseService::class);
 
-    $db->where("status = 'pending'");
-    $db->where("IFNULL(scheduled_on, now()) <= now() OR IFNULL(run_once, 'no') = 'yes'");
+    // In parentheses: without them the OR matched a run-once job of any status,
+    // so a job still running was started again.
+    $db->whereEq('status', 'pending');
+    $db->whereRaw("IFNULL(scheduled_on, now()) <= now() OR IFNULL(run_once, 'no') = 'yes'");
     $scheduledJobs = $db->get('scheduled_jobs');
 
     if (!empty($scheduledJobs)) {
         $binPath = realpath(BIN_PATH);
         foreach ($scheduledJobs as $job) {
-            $db->update('scheduled_jobs', ['status' => "processing"], "job_id = " . $job['job_id']);
+            $jobId = (int) $job['job_id'];
+            // Marked first, so the next run does not start it again while it runs.
+            // update()'s third argument is a row limit: given "job_id = N" it
+            // became LIMIT 0, and no job was ever marked.
+            $db->whereEq('job_id', $jobId);
+            $db->update('scheduled_jobs', ['status' => "processing"]);
 
             // Resolve and validate the job script stays within BIN_PATH, and pass
             // every argument through escapeshellarg() so a tampered scheduled_jobs
@@ -34,10 +41,12 @@ try {
             $jobScript = ($binPath !== false) ? realpath($binPath . DIRECTORY_SEPARATOR . $job['job']) : false;
             if ($jobScript === false || !str_starts_with($jobScript, $binPath . DIRECTORY_SEPARATOR) || !is_file($jobScript)) {
                 LoggerUtility::logError("Skipping scheduled job with invalid script path: " . ($job['job'] ?? ''));
+                $db->whereEq('job_id', $jobId);
+                $db->update('scheduled_jobs', ['status' => 'failed']);
                 continue;
             }
             exec(escapeshellarg($phpPath) . " " . escapeshellarg($jobScript));
-            $db->where("job_id = " . $job['job_id']);
+            $db->whereEq('job_id', $jobId);
             $db->update('scheduled_jobs', [
                 "completed_on" => DateUtility::getCurrentDateTime(),
                 'run_once' => 'no',
