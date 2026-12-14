@@ -3,6 +3,7 @@
 // this file is included in /vl/interop/fhir/vl-receive.php
 use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use App\Interop\Fhir;
+use App\Interop\RwandaVlFhirStore;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -31,6 +32,9 @@ $vlService = ContainerRegistry::get(VlService::class);
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
+
+/** @var RwandaVlFhirStore $store */
+$store = ContainerRegistry::get(RwandaVlFhirStore::class);
 
 try {
 
@@ -113,11 +117,6 @@ try {
                 $orgFhirId = (string) $orgParsed->getId()->getValue();
                 $formData[$basedOnServiceRequest]['unique_id'] = $uniqueId;
                 $taskAttributes[$basedOnServiceRequest] = ['task' => $taskId, 'bundle' => $bundleId, 'serviceRequest' => $basedOnServiceRequest, 'taskStatus' => $status];
-                // $facilityName = (string) $orgParsed->getName();
-                // $facilityCode = (string) $orgParsed->getIdentifier()[0]->getValue();
-                // $db->where("other_id", $facilityCode);
-                // $db->orWhere("facility_name", $facilityName);
-                // $fac = $db->get("facility_details");
                 $facilityRow = $facilitiesService->getFacilityByAttribute('facility_fhir_id', $orgFhirId);
                 $formData[$basedOnServiceRequest]['facility_id'] = $facilityRow['facility_id'];
                 if (empty($resource->getIdentifier()) || empty($resource->getIdentifier()[0]->getValue())) {
@@ -190,10 +189,9 @@ try {
 
                     $patientNationality = (string) $patientParsed->getAddress()[0]->getCountry();
                     if ($patientNationality !== '' && $patientNationality !== '0') {
-                        $db->where("iso3", $patientNationality);
-                        $country = $db->getOne("r_countries");
-                        if (!empty($country)) {
-                            $formData[$basedOnServiceRequest]['patient_nationality'] = $country['id'];
+                        $countryId = $store->countryId($patientNationality);
+                        if ($countryId !== null) {
+                            $formData[$basedOnServiceRequest]['patient_nationality'] = $countryId;
                         }
                     }
                 }
@@ -206,10 +204,9 @@ try {
                     $specimenCode = (string) $specimenParsed->getType()->getCoding()[0]->getCode();
                 }
                 if (!empty($specimenCode)) {
-                    $db->where("sample_name", $specimenCode);
-                    $sampleTypeResult = $db->getOne("r_vl_sample_type");
-                    if (!empty($sampleTypeResult)) {
-                        $formData[$basedOnServiceRequest]['sample_type'] = $sampleTypeResult['sample_id'];
+                    $sampleTypeId = $store->sampleTypeId($specimenCode);
+                    if ($sampleTypeId !== null) {
+                        $formData[$basedOnServiceRequest]['sample_type'] = $sampleTypeId;
                     }
                 }
                 $formData[$basedOnServiceRequest]['form_attributes']['applicationVersion'] = $version;
@@ -252,10 +249,7 @@ try {
     //die;
 
     foreach ($formData as $serviceRequest => $data) {
-        $db->where('unique_id', $data['unique_id']);
-        $vlResult = $db->getOne("form_vl");
-
-        if (!empty($vlResult)) {
+        if ($store->hasSample($data['unique_id'])) {
             continue;
         }
 
