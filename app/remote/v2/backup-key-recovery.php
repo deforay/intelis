@@ -100,8 +100,8 @@ try {
     $encryptedKey = CryptoUtility::encrypt($backupKey);
     $now = DateUtility::getCurrentDateTime();
 
-    $db->where('facility_id', $labId);
-    $db->where('key_version', $keyVersion);
+    $db->whereEq('facility_id', $labId);
+    $db->whereEq('key_version', $keyVersion);
     $existing = $db->getOne('s_lis_backup_key_recovery', ['id']);
 
     $row = [
@@ -114,7 +114,7 @@ try {
     ];
 
     if (!empty($existing['id'])) {
-        $db->where('id', (int) $existing['id']);
+        $db->whereEq('id', (int) $existing['id']);
         $db->update('s_lis_backup_key_recovery', $row);
     } else {
         $row['saved_at'] = $now;
