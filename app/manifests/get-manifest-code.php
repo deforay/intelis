@@ -20,13 +20,13 @@ $search = trim((string) ($_POST['search'] ?? ''));
 $module = trim((string) ($_POST['module'] ?? ''));
 $manifestType = trim((string) ($_POST['manifestType'] ?? ''));
 
-$db->where('manifest_code', '%' . $search . '%', 'LIKE');
+$db->whereRaw('manifest_code LIKE ?', ['%' . $search . '%']);
 
 if ($module !== '') {
-    $db->where('module', $module);
+    $db->whereEq('module', $module);
 }
 if ($manifestType !== '') {
-    $db->where('manifest_type', $manifestType);
+    $db->whereEq('manifest_type', $manifestType);
 }
 
 $db->orderBy('last_modified_datetime', 'DESC');
