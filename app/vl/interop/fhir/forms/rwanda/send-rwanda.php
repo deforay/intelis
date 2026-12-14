@@ -5,6 +5,7 @@ header('Content-Type: application/json');
 
 use App\Interop\Fhir;
 use App\Interop\RwandaVlFhirSend;
+use App\Interop\RwandaVlFhirStore;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
@@ -46,6 +47,9 @@ $vlService = ContainerRegistry::get(VlService::class);
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
+
+/** @var RwandaVlFhirStore $store */
+$store = ContainerRegistry::get(RwandaVlFhirStore::class);
 
 $vlsmSystemConfig = $general->getSystemConfig();
 
@@ -100,15 +104,8 @@ foreach ($formResults as $row) {
     $formAttributes = json_decode((string) $row['form_attributes'], true);
 
 
-    $db->where("facility_id", $row['facility_id']);
-    $facilityRow = $db->getOne("facility_details");
-    $facilityAttributes = json_decode((string) $facilityRow['facility_attributes'], true);
-    $fhirFacilityId = $facilityAttributes['facility_fhir_id'];
-
-    $db->where("facility_id", $row['lab_id']);
-    $labRow = $db->getOne("facility_details");
-    $labAttributes = json_decode((string) $labRow['facility_attributes'], true);
-    $fhirLabId = $labAttributes['facility_fhir_id'];
+    $fhirFacilityId = $store->facilityFhirId($row['facility_id']);
+    $fhirLabId = $store->facilityFhirId($row['lab_id']);
 
     $formatFile = RwandaVlFhirSend::formatFile($row);
     if ($formatFile === null) {
@@ -133,8 +130,7 @@ foreach ($formResults as $row) {
         'result_dispatched_datetime' => DateUtility::getCurrentDateTime(),
         'result_sent_to_source_datetime' => DateUtility::getCurrentDateTime()
     ];
-    $db->where('vl_sample_id', $row['vl_sample_id']);
-    $db->update('form_vl', $updateData);
+    $store->updateSample((int) $row['vl_sample_id'], $updateData);
     $counter++;
 }
 

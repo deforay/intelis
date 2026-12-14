@@ -3,6 +3,7 @@
 // this file is included in /vl/interop/fhir/vl-receive.php
 
 use App\Interop\Fhir;
+use App\Interop\RwandaVlFhirStore;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
@@ -52,6 +53,9 @@ $entries = $metaResource->getEntry();
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
+/** @var RwandaVlFhirStore $store */
+$store = ContainerRegistry::get(RwandaVlFhirStore::class);
+
 foreach ($entries as $entry) {
     $resource = $entry->getResource();
 
@@ -61,23 +65,15 @@ foreach ($entries as $entry) {
     $facilityCode = ((string) $resource->getIdentifier()[0]->getValue()) . "-$facilityFHIRId";
     $facilityState = ((string) $resource->getAddress()[0]->getState());
 
-    $db->where("geo_name", $facilityState);
-    $db->where("geo_parent", 0);
-    $facilityStateRow = $db->getOne('geographical_divisions', ["geo_id", "geo_name"]);
-    if (!empty($facilityStateRow)) {
-        $facilityStateId = $facilityStateRow['geo_id'];
-    } else {
+    $facilityStateId = $store->divisionId($facilityState, 0);
+    if ($facilityStateId === null) {
         $facilityStateId = $db->insert('geographical_divisions', ['geo_name' => $facilityState, 'geo_parent' => 0, 'geo_status' => 'active']);
     }
 
 
     $facilityDistrict = ((string) $resource->getAddress()[0]->getDistrict());
-    $db->where("geo_name", $facilityDistrict);
-    $db->where("geo_parent", $facilityStateId);
-    $facilityStateRow = $db->getOne('geographical_divisions', ["geo_id", "geo_name"]);
-    if (!empty($facilityStateRow)) {
-        $facilityDistrictId = $facilityStateRow['geo_id'];
-    } else {
+    $facilityDistrictId = $store->divisionId($facilityDistrict, (int) $facilityStateId);
+    if ($facilityDistrictId === null) {
         $facilityDistrictId = $db->insert('geographical_divisions', ['geo_name' => $facilityDistrict, 'geo_parent' => $facilityStateId, 'geo_status' => 'active']);
     }
 
@@ -92,12 +88,9 @@ foreach ($entries as $entry) {
     $instanceId = $instanceResult['vlsm_instance_id'];
 
     // looks like the FHIR Facility ID is not in db, let us add/insert new facility
-    $db->where("facility_name", $facilityCode);
-    $facilityRow = $db->getOne("facility_details");
-
-
-    $facilityId = $facilityRow['facility_id'];
-    $facilityAttributes = json_decode((string) $facilityRow['facility_attributes'], true);
+    $facilityRow = $store->facilityByName($facilityCode);
+    $facilityId = $facilityRow['facility_id'] ?? null;
+    $facilityAttributes = json_decode((string) ($facilityRow['facility_attributes'] ?? ''), true) ?: [];
     $facilityAttributes['facility_fhir_id'] = $facilityFHIRId;
 
     $data['facility_attributes'] = json_encode($facilityAttributes);
@@ -113,8 +106,7 @@ foreach ($entries as $entry) {
     $data['status'] = 'active';
 
     if (!empty($facilityRow)) {
-        $db->where("facility_id", $facilityId);
-        $db->update("facility_details", $data);
+        $store->updateFacility((int) $facilityId, $data);
         $id = $facilityId;
     } else {
         $id = $db->insert("facility_details", $data);
