@@ -471,7 +471,7 @@ final class LabRequestSyncTest extends TestCase
             'unique_id' => $uniqueId, 'remote_sample_code' => "R-$uniqueId", 'result_status' => 9,
         ]);
         self::sync()->saveModule('tb', [$request], 'tx-1');
-        $db->where('unique_id', $uniqueId);
+        $db->whereEq('unique_id', $uniqueId);
         $db->update('form_tb', ['result_status' => $localStatus] + $local);
 
         $request = $referral + ['referred_to_lab_id' => self::LAB, 'referred_by_lab_id' => 3] + $request;

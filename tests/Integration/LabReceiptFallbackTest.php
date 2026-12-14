@@ -200,7 +200,7 @@ final class LabReceiptFallbackTest extends TestCase
         $id = $this->seed('form_eid', 'moves', ['yes', RECEIVED_AT_CLINIC, self::COLLECTED, null]);
         $this->assertNull($this->receptionDates('form_eid')['moves']);
 
-        self::$db->where('eid_id', $id);
+        self::$db->whereEq('eid_id', $id);
         self::$db->update('form_eid', ['result_status' => RECEIVED_AT_TESTING_LAB]);
 
         $this->assertSame(self::COLLECTED, $this->receptionDates('form_eid')['moves']);
@@ -211,7 +211,7 @@ final class LabReceiptFallbackTest extends TestCase
         $id = $this->seed('form_eid', 'corrected', ['no', RECEIVED_AT_TESTING_LAB, self::COLLECTED, null]);
         $this->assertSame(self::COLLECTED, $this->receptionDates('form_eid')['corrected']);
 
-        self::$db->where('eid_id', $id);
+        self::$db->whereEq('eid_id', $id);
         self::$db->update('form_eid', ['sample_received_at_lab_datetime' => self::ENTERED]);
 
         $this->assertSame(self::ENTERED, $this->receptionDates('form_eid')['corrected']);

@@ -298,7 +298,7 @@ final class SampleCodeCounterRecoveryTest extends TestCase
             ]), true);
 
             self::$db->reset();
-            self::$db->where('unique_id', $uniqueId);
+            self::$db->whereEq('unique_id', $uniqueId);
             self::$db->update('form_vl', [
                 'sample_code' => $decoded['sampleCode'],
                 'sample_code_format' => $decoded['sampleCodeFormat'],

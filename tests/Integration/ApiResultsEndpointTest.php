@@ -652,7 +652,7 @@ final class ApiResultsEndpointTest extends TestCase
         }
         $db = LegacyAppHarness::db();
         $db->insert('geographical_divisions', ['geo_id' => 1, 'geo_name' => 'North', 'geo_status' => 'active']);
-        $db->where('facility_id', 1);
+        $db->whereEq('facility_id', 1);
         $db->update('facility_details', [
             'facility_name' => 'R&amp;D Clinic',
             'facility_type' => 1,

@@ -76,7 +76,7 @@ final class AnalyzerReplayRepairTest extends TestCase
     {
         ContainerRegistry::get(TestAttemptService::class)
             ->archive('vl', $id, TestAttemptService::BY_INTERFACE, incomingTestedAt: $testedAt);
-        LegacyAppHarness::db()->where('vl_sample_id', $id);
+        LegacyAppHarness::db()->whereEq('vl_sample_id', $id);
         LegacyAppHarness::db()->update('form_vl', [
             'result' => $result,
             'result_value_log' => null,

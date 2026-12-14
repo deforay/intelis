@@ -182,7 +182,7 @@ final class RwandaVlFhirSendTest extends TestCase
         $db = $this->boot();
         foreach (['R1' => null, 'R2' => '', 'R3' => '1200'] as $code => $result) {
             $id = self::request($db, $code, $result);
-            $db->where('vl_sample_id', $id);
+            $db->whereEq('vl_sample_id', $id);
             $db->update('form_vl', ['is_sample_rejected' => 'yes', 'result_status' => 4]);
         }
 
@@ -198,7 +198,7 @@ final class RwandaVlFhirSendTest extends TestCase
     {
         $db = $this->boot();
         $id = self::request($db, 'S4', null);
-        $db->where('vl_sample_id', $id);
+        $db->whereEq('vl_sample_id', $id);
         $db->update('form_vl', ['is_sample_rejected' => 'no', 'result_status' => 4]);
 
         $this->runSend();

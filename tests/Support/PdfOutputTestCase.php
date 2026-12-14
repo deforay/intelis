@@ -618,7 +618,7 @@ abstract class PdfOutputTestCase extends TestCase
                 ? ['referral_manifest_code' => $code, 'referred_by_lab_id' => self::LAB,
                     'referred_to_lab_id' => self::REFERENCE_LAB]
                 : ['sample_package_id' => $id, 'sample_package_code' => $code];
-            $db->where($key, $samples, 'IN');
+            $db->whereIn($key, $samples);
             $db->update($table, $sample);
         }
     }
