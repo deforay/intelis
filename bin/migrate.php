@@ -259,7 +259,7 @@ function restore_sc_version(DatabaseService $db, ?string $scVersionBefore): bool
         return false;
     }
 
-    $db->where('name', 'sc_version');
+    $db->whereEq('name', 'sc_version');
     $db->update('system_config', ['value' => $scVersionBefore]);
 
     return true;
@@ -1085,7 +1085,7 @@ function migration_statements(string $sqlContents): array
 
 /* ---------------------- End helpers ---------------------- */
 
-$db->where('name', 'sc_version');
+$db->whereEq('name', 'sc_version');
 $currentVersion = $db->getValue('system_config', 'value');
 $migrationFiles = (array) glob(ROOT_PATH . '/sys/migrations/*.sql');
 
@@ -1170,7 +1170,7 @@ foreach ($versions as $version) {
         // the run failed -- the file then reports itself done while missing schema
         // (exactly the silent drift the withheld runner-bump below is meant to stop).
         // Snapshot the version now so a failed run can be put back to it.
-        $db->where('name', 'sc_version');
+        $db->whereEq('name', 'sc_version');
         $scVersionBefore = $db->getValue('system_config', 'value');
 
         // Parse and pre-build statements, filtering out empties, so we know the total
@@ -1400,7 +1400,7 @@ foreach ($versions as $version) {
             // did succeed lands, but only advance sc_version on a clean run.
             $shouldBumpVersion = $versionErrors === 0;
             if ($shouldBumpVersion) {
-                $db->where('name', 'sc_version');
+                $db->whereEq('name', 'sc_version');
                 $db->update('system_config', ['value' => $version]);
                 $lastVersion = $version;
             } else {
