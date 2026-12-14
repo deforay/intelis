@@ -25,7 +25,7 @@ bin_help_if_requested(__FILE__);
 
 /** The number of old-style calls on master. Lower it when you remove calls. */
 const BASELINE = [
-    'where' => 71,
+    'where' => 62,
     'orWhere' => 0,
     'join' => 0,
 ];

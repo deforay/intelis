@@ -23,7 +23,7 @@ if ($cliMode) {
 }
 
 
-$configFile = APPLICATION_PATH . '/../configs/config.interop.php';
+$configFile = CONFIG_PATH . '/config.interop.php';
 if (file_exists($configFile)) {
     require_once $configFile;
 } else {
@@ -94,11 +94,10 @@ try {
         ACCEPTED
     ];
 
-    $db->where("((result IS NOT NULL AND result != '')
-                    OR IFNULL(is_sample_rejected, 'no') = 'yes')");
-    $db->where("app_sample_code IS NOT NULL");
-    $db->where("(IFNULL(result_sent_to_source, 'pending') = 'pending')");
-    $db->where("result_status", $resultStatus, 'IN');
+    $db->whereRaw("(result IS NOT NULL AND result != '') OR IFNULL(is_sample_rejected, 'no') = 'yes'");
+    $db->whereNotNull('app_sample_code');
+    $db->whereRaw("IFNULL(result_sent_to_source, 'pending') = 'pending'");
+    $db->whereIn('result_status', $resultStatus);
     $resultSet = $db->get($tableName, 100);
     $numberOfResults = count($resultSet ?? []);
     $numberSent = 0;
@@ -220,7 +219,7 @@ try {
     }
     if ($resultsSentSuccesfully !== []) {
         $numberSent = count($resultsSentSuccesfully);
-        $db->where('unique_id', $resultsSentSuccesfully, 'IN');
+        $db->whereIn('unique_id', $resultsSentSuccesfully);
         $db->update($tableName, [
             'result_sent_to_external' => 'yes',
             'result_sent_to_external_datetime' => DateUtility::getCurrentDateTime(),
