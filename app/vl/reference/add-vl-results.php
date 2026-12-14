@@ -144,12 +144,8 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 					<div class="box-footer">
 						<input type="hidden" name="selectedInstruments" id="selectedInstruments" />
 
-						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;">
-							<?php echo _translate("Submit"); ?>
-						</a>
-						<a href="vl-results.php" class="btn btn-default">
-							<?php echo _translate("Cancel"); ?>
-						</a>
+						<a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?php echo _htmlTranslate("Submit"); ?></a>
+						<a href="vl-results.php" class="btn btn-default"><?php echo _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>
