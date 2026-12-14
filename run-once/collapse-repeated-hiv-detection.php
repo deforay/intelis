@@ -62,7 +62,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             $update['data_sync'] = 0;
         }
 
-        $db->where('vl_sample_id', $row['vl_sample_id']);
+        $db->whereEq('vl_sample_id', $row['vl_sample_id']);
         if ($db->update('form_vl', $update)) {
             $repaired++;
         }

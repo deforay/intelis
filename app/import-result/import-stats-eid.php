@@ -57,11 +57,6 @@ $samplePrintQuery .= ' where vl.eid_id IN (' . ($sampleIdList ?: '0') . ')';
 $_SESSION['eidPrintSearchResultQuery'] = $samplePrintQuery;
 
 
-// We can clear the temp sample import table
-// $db->where('imported_by', $_SESSION['userId']);
-// $db->delete('temp_sample_import');
-// unset($_SESSION['controllertrack']);
-
 ?>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">

@@ -37,11 +37,6 @@ $codeId = base64_decode((string) $_GET['code']);
 if (!is_numeric($id)) {
     $id = '';
 }
-/*$db->where('referral_manifest_code', $codeId);
-$db->where('reason_for_referral != ""');
-$db->where('reason_for_referral IS NOT NULL');
-$genericResult = $db->getOne('form_generic');*/
-
 /* Testing lab list */
 $testingLabs = $facilitiesService->getTestingLabs('generic-tests');
 // "Receiving Lab" is deliberately EVERY active testing lab, not only those

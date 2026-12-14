@@ -125,7 +125,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
                 );
             }
 
-            $db->where($primaryKey, $row[$primaryKey]);
+            $db->whereEq($primaryKey, $row[$primaryKey]);
             if ($db->update($table, $update)) {
                 $totalCaseA++;
             }
@@ -146,7 +146,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
         if ($caseB !== []) {
             $ids = array_column($caseB, $primaryKey);
-            $db->where($primaryKey, $ids, 'IN');
+            $db->whereIn($primaryKey, $ids);
             if ($db->update($table, [
                 'is_sample_rejected' => 'no',
                 'reason_for_sample_rejection' => null,

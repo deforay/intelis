@@ -70,7 +70,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
                 // Rewrite only rows that aren't already in canonical form.
                 if ((string) $normalized !== (string) $row['val']) {
-                    $db->where($t['pk'], $row['id']);
+                    $db->whereEq($t['pk'], $row['id']);
                     $db->update($t['table'], [$t['col'] => $normalized]);
                     $updated++;
                 }

@@ -799,7 +799,6 @@ final class FacilitiesService
                     $this->db->whereEq("f.facility_district", $districtRequested);
                 }
             }
-            //$db->where("f.facility_type", $facilityTypeRequested);
             $this->db->leftJoin("user_details u", "u.user_id=f.contact_person");
             $this->db->innerJoin("$facilityTypeTable h", "h.facility_id=f.facility_id");
             $this->db->joinWhere("$facilityTypeTable h", "h.test_type", $testType);

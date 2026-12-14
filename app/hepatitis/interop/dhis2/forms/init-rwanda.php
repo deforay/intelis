@@ -107,10 +107,6 @@ try {
         );
         foreach ($facilities as $facility) {
 
-            // $db->where("other_id", $facility['id']);
-            // $db->orWhere("facility_name", $facility['name']);
-            // $facilityResult = $db->getOne("facility_details");
-
             $facilityData = ['facility_name' => $facility['name'], 'vlsm_instance_id' => $instanceId, 'other_id' => $facility['id'], 'facility_type' => 1, 'test_type' => 'hepatitis', 'updated_datetime' => DateUtility::getCurrentDateTime(), 'status' => 'active'];
             $updateColumns = ["other_id", "updated_datetime"];
             $db->upsert('facility_details', $facilityData, $updateColumns);

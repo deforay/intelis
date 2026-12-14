@@ -75,7 +75,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             continue;
         }
 
-        $db->where('facility_id', $item['id']);
+        $db->whereEq('facility_id', $item['id']);
         $db->update('facility_details', ['facility_code' => $item['normalized']]);
         $taken[$key] = true;
         $updated++;

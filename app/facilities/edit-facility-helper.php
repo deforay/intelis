@@ -253,14 +253,6 @@ try {
 		}
 
 		// Mapping facility as a Testing Lab
-		// if (isset($_POST['testType']) && !empty($_POST['testType'])) {
-		// 	$db->where('test_type NOT IN(' . sprintf("'%s'", implode("', '", $_POST['testType'])) . ')');
-		// 	$db->where('facility_id', $facilityId);
-		// 	$delId = $db->delete($testingLabsTable);
-		// } else {
-		// 	$db->where('facility_id', $facilityId);
-		// 	$delId = $db->delete($testingLabsTable);
-		// }
 		if ($facilityId > 0) {
 
 			if (!empty($_POST['testType'])) {
@@ -327,8 +319,6 @@ try {
 			];
 			MiscUtility::deleteFile($filesToDelete);
 			$data['facility_logo'] = null;
-			// $db->where('facility_id', $facilityId);
-			// $db->update('facility_details',  $data);
 		}
 
 
