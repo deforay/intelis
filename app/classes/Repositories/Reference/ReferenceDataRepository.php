@@ -261,7 +261,7 @@ final readonly class ReferenceDataRepository
                 throw new SystemException("Invalid $entity id");
             }
             $before = $this->findRow($spec, $table, $rowId);
-            $this->db->where($spec['id'], $rowId);
+            $this->db->whereEq($spec['id'], $rowId);
             $this->db->update($table, $data);
             $this->invalidateCaches($spec);
             $this->logSave($entity, $testType, $spec, $table, $rowId, $before);
@@ -316,7 +316,7 @@ final readonly class ReferenceDataRepository
             $ids
         ) ?: [];
 
-        $this->db->where($spec['id'], $ids, 'IN');
+        $this->db->whereIn($spec['id'], $ids);
         $this->db->update($table, [
             $spec['status'] => $status,
             'updated_datetime' => DateUtility::getCurrentDateTime(),

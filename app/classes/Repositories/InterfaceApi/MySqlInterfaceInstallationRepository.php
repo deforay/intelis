@@ -71,10 +71,10 @@ final readonly class MySqlInterfaceInstallationRepository implements InterfaceIn
         int $facilityId,
         DateTimeImmutable $revokedAt
     ): bool {
-        $this->db->where('activation_code_id', $activationCodeId);
-        $this->db->where('facility_id', $facilityId);
-        $this->db->where('used_at', null, 'IS');
-        $this->db->where('revoked_at', null, 'IS');
+        $this->db->whereEq('activation_code_id', $activationCodeId);
+        $this->db->whereEq('facility_id', $facilityId);
+        $this->db->whereNull('used_at');
+        $this->db->whereNull('revoked_at');
         $updated = $this->db->update('interface_activation_codes', [
             'revoked_at' => $this->formatDate($revokedAt),
         ]);
@@ -317,7 +317,7 @@ final readonly class MySqlInterfaceInstallationRepository implements InterfaceIn
             return false;
         }
 
-        $this->db->where('installation_id', $installationId);
+        $this->db->whereEq('installation_id', $installationId);
         $updated = $this->db->update('interface_installations', [
             'status' => 'revoked',
             'revoked_at' => $this->formatDate($revokedAt),
@@ -331,8 +331,8 @@ final readonly class MySqlInterfaceInstallationRepository implements InterfaceIn
         int $facilityId,
         DateTimeImmutable $revokedAt
     ): bool {
-        $this->db->where('installation_id', $installationId);
-        $this->db->where('facility_id', $facilityId);
+        $this->db->whereEq('installation_id', $installationId);
+        $this->db->whereEq('facility_id', $facilityId);
         $updated = $this->db->update('interface_installations', [
             'status' => 'revoked',
             'revoked_at' => $this->formatDate($revokedAt),
