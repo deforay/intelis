@@ -62,6 +62,14 @@ final class EditProfilePasswordTest extends TestCase
             'force_password_reset' => 1,
             'status' => 'active',
         ]);
+        // A neighbour the save must not reach
+        $db->insert('user_details', [
+            'user_id' => 'u-other',
+            'user_name' => 'Other Name',
+            'login_id' => 'other',
+            'role_id' => 2,
+            'status' => 'active',
+        ]);
         LegacyAppHarness::withSession(['userId' => 'u-self', 'loginId' => 'self', 'roleId' => 2]);
     }
 
@@ -165,6 +173,9 @@ final class EditProfilePasswordTest extends TestCase
         self::assertSame('edit-profile.php', $url);
         self::assertSame('New Name', self::stored()['user_name']);
         self::assertTrue(password_verify(self::CURRENT, self::stored()['password']));
+        self::assertSame('Other Name', LegacyAppHarness::db()->rawQueryOne(
+            "SELECT user_name FROM user_details WHERE user_id = 'u-other'"
+        )['user_name']);
     }
 
     #[RunInSeparateProcess]

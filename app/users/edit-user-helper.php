@@ -163,14 +163,14 @@ try {
 
         // Resolve the user's testing-lab assignment (distinct from facilityMap).
         // The role's access_type is read from the DB, never trusted from POST.
-        $roleAccessType = $db->where('role_id', $_POST['role'])->getValue('roles', 'access_type');
+        $roleAccessType = $db->whereEq('role_id', $_POST['role'])->getValue('roles', 'access_type');
         if ($general->isSTSInstance()) {
             // STS: only a testing-lab user gets a lab, and only a real
             // facility_type=2 facility is accepted; everything else is null.
             $data['testing_lab_id'] = null;
             if ($roleAccessType === 'testing-lab' && !empty($_POST['testingLabId'])) {
-                $validLab = $db->where('facility_id', (int) $_POST['testingLabId'])
-                    ->where('facility_type', 2)
+                $validLab = $db->whereEq('facility_id', (int) $_POST['testingLabId'])
+                    ->whereEq('facility_type', 2)
                     ->getValue('facility_details', 'facility_id');
                 $data['testing_lab_id'] = !empty($validLab) ? (int) $validLab : null;
             }
@@ -187,7 +187,7 @@ try {
         // escalate one to Admin. No-op for everyone else.
         if ($general->isCloudLisNonAdmin()) {
             $myLab = (int) ($_SESSION['labId'] ?? 0);
-            $targetLab = (int) $db->where('user_id', $userId)->getValue('user_details', 'testing_lab_id');
+            $targetLab = (int) $db->whereEq('user_id', $userId)->getValue('user_details', 'testing_lab_id');
             if ($myLab <= 0 || $targetLab !== $myLab) {
                 $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
                 header("Location:users.php");
@@ -215,7 +215,7 @@ try {
         // trigger on user_details rejecting the row) must NOT be swallowed by the
         // outer catch and then fall through to a "success" redirect — surface it
         // to the operator and return them to the edit page.
-        $db->where('user_id', $userId);
+        $db->whereEq('user_id', $userId);
         try {
             $db->update("user_details", $data);
         } catch (Throwable $e) {
@@ -234,7 +234,7 @@ try {
         }
 
         // Deleting old mapping of user to facilities
-        $db->where('user_id', $userId);
+        $db->whereEq('user_id', $userId);
         $delId = $db->delete("user_facility_map");
 
         // A lab user is scoped by lab, not by facility, on the web. The map still
