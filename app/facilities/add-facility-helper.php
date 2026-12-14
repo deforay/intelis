@@ -211,7 +211,7 @@ try {
 					}
 				}
 				$reportFormatJson = JsonUtility::jsonToSetString(json_encode($fileResponse), 'report_format');
-				$db->where('facility_id', $lastId);
+				$db->whereEq('facility_id', $lastId);
 				$db->update('facility_details', ['report_format' => json_encode($fileResponse)]);
 			}
 		}
@@ -278,7 +278,7 @@ try {
 			$data['facility_logo'] = $imageName;
 		}
 
-		$db->where('facility_id', $lastId);
+		$db->whereEq('facility_id', $lastId);
 		$db->update('facility_details', $data);
 
 		if ($lastId > 0 && !empty($_POST['testType'])) {
