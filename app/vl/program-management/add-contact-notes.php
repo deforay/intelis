@@ -96,7 +96,7 @@ if (isset($vlResult[0]['sample_collection_date']) && trim((string) $vlResult[0][
           </div>
           <div class="box-footer">
             <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
-            <a href="javascript:void(0)" class="btn btn-default" onclick="window.parent.closeModal()"> <?= _htmlTranslate("Cancel"); ?></a>
+            <a href="javascript:void(0)" class="btn btn-default" onclick="window.parent.closeModal()"><?= _htmlTranslate("Cancel"); ?></a>
           </div>
         </div>
         <hr />

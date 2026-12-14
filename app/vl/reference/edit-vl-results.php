@@ -177,7 +177,7 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 
 						<a class="btn btn-primary" href="javascript:void(0);"
 							onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
-						<a href="vl-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="vl-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

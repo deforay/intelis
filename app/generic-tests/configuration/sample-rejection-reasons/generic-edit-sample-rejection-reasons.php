@@ -118,7 +118,7 @@ $rsnInfo = $db->query($rsnQuery);
 					<div class="box-footer">
 						<a class="btn btn-primary" href="javascript:void(0);"
 							onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
-						<a href="generic-sample-rejection-reasons.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>
+						<a href="generic-sample-rejection-reasons.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->
 				</form>

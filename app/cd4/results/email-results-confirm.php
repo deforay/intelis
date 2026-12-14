@@ -98,7 +98,7 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                   <input type="hidden" id="pdfFile2" name="pdfFile2" value="<?php ?>" />
                   <input type="hidden" id="storeFile" name="storeFile" value="no" />
                   <div class="col-lg-12" style="text-align:center;padding-left:0;">
-                     <a href="../results/email-results.php" class="btn btn-default"> <?= _htmlTranslate("Cancel"); ?></a>&nbsp;
+                     <a href="../results/email-results.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>&nbsp;
                      <a class="btn btn-primary" href="javascript:void(0);" onclick="confirmResultMail();"><em
                            class="fa-solid fa-paper-plane"></em> <?= _htmlTranslate("Send"); ?></a>
                      <p style="margin-top:10px;"><a class="send-mail" href="#"
