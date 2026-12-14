@@ -21,16 +21,17 @@ $db = ContainerRegistry::get(DatabaseService::class);
 // its only legitimate caller (map-test-type.php) is shared under addFacility.
 _requirePrivilege('/facilities/add-facility.php');
 
-$mappingType = $_POST['mappingType'];
-$testType = $_POST['testType'];
+$mappingType = $_POST['mappingType'] ?? '';
+$testType = (string) ($_POST['testType'] ?? '');
 
 $tableName = $mappingType == "testing-labs" ? "testing_labs" : "health_facilities";
 
 try {
-    if ($_POST !== []) {
-        $db->where('test_type', $testType);
+    if ($testType !== '') {
+        $db->whereEq('test_type', $testType);
         $db->delete($tableName);
-        $mappedFacilities = MiscUtility::desqid($_POST['selectedFacilities']);
+        // A list even for one facility: desqid() returns a single id as a scalar.
+        $mappedFacilities = MiscUtility::desqid((string) ($_POST['selectedFacilities'] ?? ''), returnArray: true);
         if (!empty($mappedFacilities)) {
 
             foreach ($mappedFacilities as $facility) {
@@ -46,10 +47,10 @@ try {
             // Issue : When one test type was updated, the other test types for those same facilities don't get synced
             // To overcome this, we update the datetime of all test types for those facilities
 
-            $db->where('facility_id', $mappedFacilities, 'IN');
+            $db->whereIn('facility_id', $mappedFacilities);
             $db->update($tableName, ['updated_datetime' => $currentDateTime]);
 
-            $db->where('facility_id', $mappedFacilities, 'IN');
+            $db->whereIn('facility_id', $mappedFacilities);
             $db->update('facility_details', ['updated_datetime' => $currentDateTime]);
 
             $alertMessage = _translate("Facility Mapped to Selected Test Type successfully");
@@ -62,4 +63,4 @@ try {
     error_log($exc->getMessage());
 }
 
-header("Location:/facilities/map-test-type.php?type=$mappingType&test=$testType");
+header('Location:/facilities/map-test-type.php?type=' . rawurlencode((string) $mappingType) . '&test=' . rawurlencode($testType));

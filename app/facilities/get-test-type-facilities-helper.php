@@ -15,8 +15,11 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-$mappingType = $_POST['mappingType'];
-$testType = $_POST['testType'];
+// Lists the mapping that map-test-type-helper.php saves, for the same page.
+_requirePrivilege('/facilities/add-facility.php');
+
+$mappingType = $_POST['mappingType'] ?? '';
+$testType = (string) ($_POST['testType'] ?? '');
 
 $isTestingLab = $mappingType == "testing-labs";
 
@@ -30,7 +33,7 @@ if (empty($facilityResult)) {
 }
 
 $tableName = $isTestingLab ? "testing_labs" : "health_facilities";
-$db->where("test_type", $testType);
+$db->whereEq("test_type", $testType);
 $mapResult = $db->get($tableName, null, "facility_id");
 
 
@@ -40,6 +43,7 @@ $mapResult = array_column($mapResult ?? [], 'facility_id'); // Convert the resul
 $response = '';
 foreach ($facilityResult as $row) {
     $selectedText = in_array($row['facility_id'], $mapResult) ? "selected='selected'" : '';
-    $response .= "<option value='" . $row['facility_id'] . "' $selectedText>" . $row['facility_name'] . "</option>";
+    $response .= "<option value='" . (int) $row['facility_id'] . "' $selectedText>"
+        . _escapeRequestValue($row['facility_name']) . "</option>";
 }
 echo $response;

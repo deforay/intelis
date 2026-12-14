@@ -23,7 +23,7 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 $selectedSamplesTypes = [];
 if (!empty($_POST['facilityId'])) {
-    $db->where('facility_id', base64_decode((string) $_POST['facilityId']));
+    $db->whereEq('facility_id', base64_decode((string) $_POST['facilityId']));
     $facility = $db->getOne('facility_details', ['facility_attributes']);
     $selectedSamplesTypes = json_decode((string) $facility['facility_attributes'], true);
 }
