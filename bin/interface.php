@@ -201,7 +201,7 @@ $updateSyncStatus = function (array $ids, int $status) use ($db, &$sqliteDb, $my
     foreach (array_chunk($ids, 1000) as $batchIds) {
         if ($mysqlConnected) {
             $db->connection('interface')->reset();
-            $db->connection('interface')->where('id', $batchIds, 'IN');
+            $db->connection('interface')->whereIn('id', $batchIds);
             $db->connection('interface')->update('orders', [
                 'lims_sync_status' => $status,
                 'lims_sync_date_time' => $currentDateTime,
@@ -275,15 +275,15 @@ try {
 
         if (!empty($lastInterfaceSync)) {
             $db->connection('interface')
-                ->where(" (added_on > '$lastInterfaceSync' OR lims_sync_status = 0) ");
+                ->whereRaw('added_on > ? OR lims_sync_status = 0', [$lastInterfaceSync]);
         } else {
             $db->connection('interface')
-                ->where(" lims_sync_status = 0 ");
+                ->whereEq('lims_sync_status', 0);
         }
         // result_status = 1 means Final (F). Failed runs (ASTM 'X') are stored with
         // result_status = 0 by vlsm-interfacing but carry results = 'Failed' — pull
         // those in too so the VL/EID/Hepatitis branches can mark them TEST_FAILED.
-        $db->connection('interface')->where(
+        $db->connection('interface')->whereRaw(
             "(result_status = 1 OR LOWER(TRIM(IFNULL(results,''))) IN ('failed','fail','failure','invalid','inconclusive','error','err'))"
         );
         $db->connection('interface')->orderBy('analysed_date_time', 'asc');

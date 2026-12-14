@@ -36,7 +36,8 @@ foreach (
     [
         // A test may hand a script its own bin folder, for jobs it runs
         'BIN_PATH' => getenv('INTELIS_CLI_TEST_BIN_PATH') ?: ROOT_PATH . '/bin',
-        'CONFIG_PATH' => VAR_PATH . '/configs',
+        // A test may hand a script a configs folder, such as one with config.interop.php
+        'CONFIG_PATH' => getenv('INTELIS_CLI_TEST_CONFIG_PATH') ?: VAR_PATH . '/configs',
         'BACKUP_PATH' => VAR_PATH . '/backups',
         'UPLOAD_PATH' => VAR_PATH . '/uploads',
         'LOG_LEVEL' => 'INFO',
