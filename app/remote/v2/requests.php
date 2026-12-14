@@ -211,7 +211,7 @@ try {
             $attempt = 0;
 
             while (true) {
-                $db->where($primaryKeyName, $batch, 'IN');
+                $db->whereIn($primaryKeyName, $batch);
                 // In flight until the lab's receipt confirms it; 1 for labs without receipts.
                 $updateResult = $db->update(
                     $tableName,

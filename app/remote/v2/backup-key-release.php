@@ -75,8 +75,8 @@ try {
 
     $tokenHash = hash('sha256', $normalized);
 
-    $db->where('release_token_hash', $tokenHash);
-    $db->where('release_status', 'release_approved');
+    $db->whereEq('release_token_hash', $tokenHash);
+    $db->whereEq('release_status', 'release_approved');
     $row = $db->getOne('s_lis_backup_key_recovery');
 
     if (empty($row)) {
@@ -99,7 +99,7 @@ try {
     }
 
     // Single use: consume the token and stamp the release before returning the key.
-    $db->where('id', (int) $row['id']);
+    $db->whereEq('id', (int) $row['id']);
     $db->update('s_lis_backup_key_recovery', [
         'release_status'        => 'released',
         'released_at'           => DateUtility::getCurrentDateTime(),
