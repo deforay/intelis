@@ -227,7 +227,7 @@ $pResult = $general->fetchDataFromTable('geographical_divisions', "geo_parent = 
           <!-- /.box-body -->
           <div class="box-footer">
             <a class="btn btn-primary" href="javascript:void(0);" onclick="validateNow();return false;"><?= _htmlTranslate("Submit"); ?></a>
-            <a href="javascript:void(0);" class="btn btn-default" onclick="goBack();"> <?= _htmlTranslate("Cancel"); ?></a>
+            <a href="javascript:void(0);" class="btn btn-default" onclick="goBack();"><?= _htmlTranslate("Cancel"); ?></a>
           </div>
           <!-- /.box-footer -->
         </form>
