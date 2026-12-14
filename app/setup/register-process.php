@@ -84,11 +84,11 @@ try {
 
         // UPDATING SYSTEM CONFIG TABLE
         $instanceType = $_POST['instanceType'];
-        $db->where('name', 'sc_user_type');
+        $db->whereEq('name', 'sc_user_type');
         $db->update("system_config", ['value' => $instanceType]);
 
         if (isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
-            $db->where('name', 'sc_testing_lab_id');
+            $db->whereEq('name', 'sc_testing_lab_id');
             $db->update("system_config", ['value' => $_POST['testingLab']]);
         }
 
