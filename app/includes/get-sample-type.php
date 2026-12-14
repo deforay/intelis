@@ -28,11 +28,24 @@ $sampleTypes = [];
 if ($knownTestType) {
     $testType = $_POST['testType'];
     $table = 'r_' . $testType . '_sample_type';
-    if (!empty($facilityAttributes['sampleType'])) {
-        $db->where("sample_id IN(" . $facilityAttributes['sampleType'][$testType] . ")");
+    // The facility form saves the chosen sample types as a comma-separated
+    // list. Only whole numbers are sample ids. A list with none of them lists
+    // nothing, so a damaged list never widens to every sample type.
+    $facilityList = (string) ($facilityAttributes['sampleType'][$testType] ?? '');
+    $sampleIds = [];
+    foreach (explode(',', $facilityList) as $sampleId) {
+        $sampleId = trim($sampleId);
+        if (ctype_digit($sampleId)) {
+            $sampleIds[] = (int) $sampleId;
+        }
     }
-    $db->where("status = 'active'");
-    $sampleTypes = $db->get($table);
+    if (trim($facilityList) === '' || $sampleIds !== []) {
+        if ($sampleIds !== []) {
+            $db->whereIn('sample_id', $sampleIds);
+        }
+        $db->whereEq('status', 'active');
+        $sampleTypes = $db->get($table);
+    }
 }
 ?>
 <?php if (!empty($sampleTypes)) { ?>

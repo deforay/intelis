@@ -278,7 +278,7 @@ $response['partners'] = $general->fetchDataFromTable('r_implementation_partners'
 // Geographical Divisions
 
 // Set all geo_parent to 0 where geo_parent is NULL or empty
-$db->where("geo_parent is NULL OR geo_parent like ''");
+$db->whereRaw("geo_parent IS NULL OR geo_parent LIKE ''");
 $db->update('geographical_divisions', ['geo_parent' => 0]);
 
 $condition = $sinceCondition('geoDivisionsLastModified');

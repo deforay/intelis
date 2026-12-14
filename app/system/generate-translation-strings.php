@@ -105,7 +105,7 @@ function generateTranslationFile($tablesToTranslate, $filePath, $countryId = nul
     $translatableStrings = [];
     foreach ($tablesToTranslate as $tableName => $tableInfo) {
         if (!empty($tableInfo['where_condition'])) {
-            $db->where($tableInfo['where_condition']);
+            $db->whereRaw($tableInfo['where_condition']);
         }
         $result = $db->setQueryOption('DISTINCT')->getValue($tableName, $tableInfo['name_column'], null);
         foreach ($result as $string) {

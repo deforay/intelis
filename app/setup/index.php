@@ -32,7 +32,7 @@ $formResult = $db->query($formQuery);
 
 $globalConfig = $general->getGlobalConfig();
 
-$db->where("role_id=1");
+$db->whereEq('role_id', 1);
 $count = $db->getValue("user_details", "count(*)");
 if ($count != 0) {
   header("Location:/login/login.php");

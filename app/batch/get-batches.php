@@ -41,7 +41,7 @@ try {
     $formId = (int) $general->getGlobalConfig('vl_form');
 
     // Check if test type is not set for any batch
-    $db->where("IFNULL(test_type, '') = ''");
+    $db->whereRaw("IFNULL(test_type, '') = ''");
     $incompleteBatches = $db->getValue("batch_details", "batch_id", null);
 
     // Update test type for all batches in the current test type
