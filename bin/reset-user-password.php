@@ -274,7 +274,7 @@ if (isset($options['force-reset'])) {
     $data['force_password_reset'] = 1;
 }
 
-$db->where('user_id', $user['user_id']);
+$db->whereEq('user_id', (string) $user['user_id']);
 $db->update('user_details', $data);
 
 if ($db->getLastErrno() > 0) {

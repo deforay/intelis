@@ -116,7 +116,7 @@ try {
     }
 
     // ---- write the new mode ------------------------------------------------
-    $db->where('name', 'sc_user_type');
+    $db->whereEq('name', 'sc_user_type');
     $db->update('system_config', ['value' => $target]);
 
     $io->text("Updated <info>sc_user_type</info> → <info>$target</info>");

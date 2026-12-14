@@ -403,7 +403,7 @@ try {
         $io->text('Updating lab configuration…');
 
         try {
-            $db->where('name', 'sc_testing_lab_id');
+            $db->whereEq('name', 'sc_testing_lab_id');
             $ok = $db->update('system_config', ['value' => $selectedLab['facility_id']]);
             if ($ok) {
                 $io->success('Lab ID updated successfully.');

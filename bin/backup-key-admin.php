@@ -103,7 +103,7 @@ function bka_format_token(string $t): string
 /** Latest escrowed row for a lab (highest key_version). */
 function bka_latest_row(DatabaseService $db, int $lab): ?array
 {
-    $db->where('facility_id', $lab);
+    $db->whereEq('facility_id', $lab);
     $db->orderBy('key_version', 'DESC');
     $row = $db->getOne('s_lis_backup_key_recovery');
     return $row ?: null;
@@ -113,7 +113,7 @@ switch ($cmd) {
     case 'status':
     case 'list':
         if ($lab !== null) {
-            $db->where('facility_id', $lab);
+            $db->whereEq('facility_id', $lab);
         }
         $db->orderBy('facility_id', 'ASC');
         $db->orderBy('key_version', 'DESC');
@@ -153,7 +153,7 @@ switch ($cmd) {
         $token = bka_generate_token();
         $expires = date('Y-m-d H:i:s', strtotime(DateUtility::getCurrentDateTime() . " +{$ttlMin} minutes"));
 
-        $db->where('id', (int) $row['id']);
+        $db->whereEq('id', (int) $row['id']);
         $db->update('s_lis_backup_key_recovery', [
             'release_status'        => 'release_approved',
             'release_token_hash'    => hash('sha256', bka_normalize_token($token)),
@@ -221,7 +221,7 @@ switch ($cmd) {
             $io->error("No escrowed key for lab {$lab}.");
             exit(CLI\ERROR);
         }
-        $db->where('id', (int) $row['id']);
+        $db->whereEq('id', (int) $row['id']);
         $db->update('s_lis_backup_key_recovery', [
             'release_status'        => 'stored',
             'release_token_hash'    => null,
