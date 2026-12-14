@@ -667,6 +667,18 @@ test('typed text that is not a date stays, is flagged, and is not read by the pa
     assert.equal(env.$.valHooks.text.get(el), undefined);
 });
 
+test('a range copied over text that is not a date clears the flag, so the page reads it', () => {
+    const env = rangeFilter('');
+    const el = env.element('sampleCollectionDate');
+    env.typeRange('sampleCollectionDate', 'abc');
+
+    env.context.setRangeText(env.$('#sampleCollectionDate'), '01-Nov-2026 to 30-Nov-2026');
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+    assert.equal(el.classList.contains('date-entry-invalid'), false);
+    assert.equal(env.$.valHooks.text.get(el), undefined);
+});
+
 test('a range typed into the future stops at today, as the calendar does', () => {
     const env = rangeFilter('');
 

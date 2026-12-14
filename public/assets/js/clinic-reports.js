@@ -166,11 +166,13 @@
     function applyValue(target, value) {
         var picker = target.data('daterangepicker');
         if (picker) {
-            target.val(value);
+            setRangeText(target, value);
             var parts = String(value || '').split(' to ');
             if (parts.length === 2 && window.moment) {
-                picker.setStartDate(window.moment(parts[0], 'DD-MMM-YYYY'));
-                picker.setEndDate(window.moment(parts[1], 'DD-MMM-YYYY'));
+                /* The text is in the picker's own format, which follows the
+                   instance's date format. */
+                picker.setStartDate(window.moment(parts[0], picker.locale.format));
+                picker.setEndDate(window.moment(parts[1], picker.locale.format));
             }
             return;
         }

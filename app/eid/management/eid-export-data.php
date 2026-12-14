@@ -82,7 +82,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 							<td><strong><?= _htmlTranslate("Sample Test Date"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleTestDate" name="sampleTestDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 
 							<td><strong><?php echo _translate("Sample Received at Lab Date"); ?>&nbsp;:</strong></td>
@@ -133,7 +133,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 							</td>
 							<td><strong><?= _htmlTranslate("Sample Collection Date"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 						</tr>
 						<tr>
@@ -149,7 +149,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 							<td><strong><?= _htmlTranslate("Last Print Date"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="printDate" name="printDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="printDate" name="printDate" class="form-control daterangefield" placeholder="<?php echo _htmlTranslate('Select Print Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 							<td><strong><?= _htmlTranslate("Status"); ?>&nbsp;:</strong></td>
 							<td>
@@ -392,75 +392,16 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		$("#testingLab").select2({
 			placeholder: "<?php echo _jsTranslate("Select Testing Lab"); ?>"
 		});
-		$('#sampleCollectionDate,#sampleTestDate,#printDate').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _translate("Clear", true); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				showDropdowns: true,
-				alwaysShowCalendars: true,
-				startDate: moment().subtract(28, 'days'),
-				endDate: moment(),
-				minDate: moment('2013-01-01'),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-					'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-					'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-					'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-					'Last 18 Months': [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')],
-					'Last 24 Months': [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')],
-					'Last 30 Months': [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')],
-					'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-					'Current Year To Date': [moment().startOf('year'), moment()]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
-
-		$('.daterangefield').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _translate("Clear", true); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				showDropdowns: true,
-				alwaysShowCalendars: true,
-				startDate: moment().subtract(28, 'days'),
-				endDate: moment(),
-				minDate: moment('2013-01-01'),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-					'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-					'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-					'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-					'Last 18 Months': [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')],
-					'Last 24 Months': [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')],
-					'Last 30 Months': [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')],
-					'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-					'Current Year To Date': [moment().startOf('year'), moment()]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+		initDateRangeFilter('.daterangefield', {
+			alwaysShowCalendars: true,
+			startDate: moment().subtract(28, 'days'),
+			endDate: moment(),
+			minDate: moment('2013-01-01'),
+			presets: ['today', 'yesterday', 'last7Days', 'thisMonth', 'lastMonth', 'last30Days', 'last90Days', 'last120Days', 'last180Days', 'last12Months', 'last18Months', 'last24Months', 'last30Months', 'previousYear', 'currentYearToDate']
+		}, function(start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 
 		$('.daterangefield').on('cancel.daterangepicker', function(ev, picker) {
 			$(this).val('');

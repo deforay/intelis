@@ -95,7 +95,7 @@ foreach ($rejectionTypeResult as $type) {
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="hvlSampleTestDate"><?php echo _translate("Sample Test Date"); ?></label>
-															<input type="text" id="hvlSampleTestDate" name="hvlSampleTestDate" class="form-control stDate" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" readonly style="background:#fff;" data-date-basis="tested" onchange="syncDateFilters(this)" />
+															<input type="text" id="hvlSampleTestDate" name="hvlSampleTestDate" class="form-control stDate" placeholder="<?php echo _htmlTranslate('Select Sample Test Date'); ?>" style="background:#fff;" data-date-basis="tested" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -228,7 +228,7 @@ foreach ($rejectionTypeResult as $type) {
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="rjtSampleCollectionDate"><?php echo _translate("Sample Collection Date"); ?></label>
-															<input type="text" id="rjtSampleCollectionDate" name="rjtSampleCollectionDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" readonly style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
+															<input type="text" id="rjtSampleCollectionDate" name="rjtSampleCollectionDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -356,7 +356,7 @@ foreach ($rejectionTypeResult as $type) {
 													<div class="col-md-4 col-sm-6">
 														<div class="form-group">
 															<label class="control-label" for="noResultSampleTestDate"><?php echo _translate("Sample Collection Date"); ?></label>
-															<input type="text" id="noResultSampleTestDate" name="noResultSampleTestDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" readonly style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
+															<input type="text" id="noResultSampleTestDate" name="noResultSampleTestDate" class="form-control stDate daterange" placeholder="<?php echo _htmlTranslate('Select Sample Collection Date'); ?>" style="background:#fff;" data-date-basis="collected" onchange="syncDateFilters(this)" />
 														</div>
 													</div>
 													<div class="col-md-4 col-sm-6">
@@ -584,40 +584,16 @@ foreach ($rejectionTypeResult as $type) {
 		$("#hvlFacilityName,#rjtFacilityName,#noResultFacilityName,#stfacilityName").select2({
 			placeholder: "<?php echo _jsTranslate("Select Facilities"); ?>"
 		});
-		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#stSampleCollectionDate').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _jsTranslate("Clear"); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				showDropdowns: true,
-				alwaysShowCalendars: true,
-				startDate: moment().subtract(28, 'days'),
-				endDate: moment(),
-				minDate: moment('2013-01-01'),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-					'Last 120 Days': [moment().subtract(119, 'days'), moment()],
-					'Last 180 Days': [moment().subtract(179, 'days'), moment()],
-					'Last 12 Months': [moment().subtract(12, 'month').startOf('month'), moment().endOf('month')],
-					'Last 18 Months': [moment().subtract(18, 'month').startOf('month'), moment().endOf('month')],
-					'Last 24 Months': [moment().subtract(24, 'month').startOf('month'), moment().endOf('month')],
-					'Last 30 Months': [moment().subtract(30, 'month').startOf('month'), moment().endOf('month')],
-					'Previous Year': [moment().subtract(1, 'year').startOf('year'), moment().subtract(1, 'year').endOf('year')],
-					'Current Year To Date': [moment().startOf('year'), moment()]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+		initDateRangeFilter('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#stSampleCollectionDate', {
+			alwaysShowCalendars: true,
+			startDate: moment().subtract(28, 'days'),
+			endDate: moment(),
+			minDate: moment('2013-01-01'),
+			presets: ['today', 'yesterday', 'last7Days', 'thisMonth', 'lastMonth', 'last30Days', 'last90Days', 'last120Days', 'last180Days', 'last12Months', 'last18Months', 'last24Months', 'last30Months', 'previousYear', 'currentYearToDate']
+		}, function(start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$('#hvlSampleTestDate,#rjtSampleCollectionDate,#noResultSampleTestDate,#sampleCollectionDate').val('');
 		ClinicReports.registerTab('highViralLoadReport', { init: highViralLoadReport, table: function () { return oTableViralLoad; } });
 		ClinicReports.registerTab('sampleRjtReport', { init: sampleRjtReport, table: function () { return oTableRjtReport; } });
@@ -1000,10 +976,13 @@ foreach ($rejectionTypeResult as $type) {
 	function syncDateFilters(obj) {
 		var field = $("#" + obj.id);
 		var basis = field.attr("data-date-basis");
-		if (!basis) {
+		/* A range that is not a date stays in its field for the user to fix.
+		   Its val() is '', so copying it would empty the field and the other
+		   tabs' filters. */
+		if (!basis || field.hasClass("date-entry-invalid")) {
 			return;
 		}
-		$(".stDate[data-date-basis='" + basis + "']").val(field.val());
+		setRangeText($(".stDate[data-date-basis='" + basis + "']"), field.val());
 	}
 
 	function getByProvince(districtId, facilityId, provinceId) {

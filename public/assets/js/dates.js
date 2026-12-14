@@ -395,6 +395,16 @@ function clearRangeInvalid(el) {
     }
 }
 
+// Write a range over what the fields hold, such as one copied from another
+// tab. It replaces any text flagged as not a date, so the flag goes too: with
+// it, .val() would give '' for the range the field now shows.
+function setRangeText($fields, text) {
+    $fields.each(function () {
+        clearRangeInvalid(this);
+    });
+    return $fields.val(text);
+}
+
 function isUnreadRange(elem) {
     return Boolean(elem.intelisRange) && elem.classList.contains('date-entry-invalid');
 }

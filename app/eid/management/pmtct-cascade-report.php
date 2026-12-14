@@ -415,8 +415,7 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
                             <td>
                                 <input type="text" id="sampleCollectionDate" name="sampleCollectionDate"
                                     class="form-control daterangefield"
-                                    placeholder="<?= _htmlTranslate('Select Collection Date'); ?>" readonly
-                                    style="background:#fff;" />
+                                    placeholder="<?= _htmlTranslate('Select Collection Date'); ?>" style="background:#fff;" />
                             </td>
                             <td><strong><?= _htmlTranslate("Province"); ?>&nbsp;:</strong></td>
                             <td>
@@ -1282,27 +1281,22 @@ $provinces = $db->rawQuery("SELECT province_id, province_name FROM province_deta
         IntelisExport.start("/eid/management/pmtct-cascade-report-export.php", readFilters(), <?= json_encode(_translate("PMTCT Cascade Report")) ?>);
     }
 
+    // "Last 12 Months" here is the report's own default period: this month and
+    // the eleven before it, up to today.
+    function pmtctDateRanges() {
+        var ranges = dateRangePresets(['today', 'last7Days', 'last30Days', 'last90Days', 'last12Months', 'currentYearToDate']);
+        ranges[intelisSettings.dates.messages.rangePresets.last12Months] = [moment().subtract(11, 'months').startOf('month'), moment()];
+        return ranges;
+    }
+
     $(function () {
         $("#labName, #provinceId, #matchStatus").select2({
             placeholder: "<?= _jsTranslate('Select'); ?>"
         });
-        $('#sampleCollectionDate').daterangepicker({
-            locale: {
-                cancelLabel: "<?= _jsTranslate('Clear'); ?>",
-                format: 'DD-MMM-YYYY',
-                separator: ' to '
-            },
+        initDateRangeFilter('#sampleCollectionDate', {
             startDate: moment().subtract(11, 'months').startOf('month'),
             endDate: moment(),
-            maxDate: moment(),
-            ranges: {
-                'Today': [moment(), moment()],
-                'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-                'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-                'Last 90 Days': [moment().subtract(89, 'days'), moment()],
-                'Last 12 Months': [moment().subtract(11, 'months').startOf('month'), moment()],
-                'Current Year To Date': [moment().startOf('year'), moment()]
-            }
+            ranges: pmtctDateRanges()
         });
         $(document).on('keydown', '.pmtct-clickable', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
