@@ -25,7 +25,7 @@ try {
 	if (isset($_POST['resultName']) && trim((string) $_POST['resultName']) !== "") {
 		$data = ['result' 		=> ($_POST['resultName']), 'status' 	    => $_POST['resultStatus'], 'updated_datetime' 	=> DateUtility::getCurrentDateTime()];
 		if (isset($_POST['resultId']) && $_POST['resultId'] != "") {
-			$db->where($primaryKey, base64_decode((string) $_POST['resultId']));
+			$db->whereEq($primaryKey, (string) base64_decode((string) $_POST['resultId']));
 			$lastId = $db->update($tableName, $data);
 		} else {
 			$db->insert($tableName, $data);

@@ -17,7 +17,7 @@ try {
     $general = ContainerRegistry::get(CommonService::class);
 
 
-    $vlTestResultQuery = "SELECT remote_sample_code,
+    $vlTestResultQuery = "SELECT vl_sample_id, remote_sample_code,
                             result,sample_tested_datetime,
                             recency_vl,recency_sync
                             FROM form_vl
@@ -44,9 +44,9 @@ try {
             $responseCart = $resultCart->getBody()->getContents();
             $response = json_decode($responseCart);
             if (isset($response->status) && $response->status == "success") {
-                $data['recency_sync'] = '1';
-                $db->update('form_vl', $data);
-                $db->where('remote_sample_code', $result['remote_sample_code']);
+                // Only the row that was sent is marked as sent.
+                $db->whereEq('vl_sample_id', (int) $result['vl_sample_id']);
+                $db->update('form_vl', ['recency_sync' => '1']);
             }
         }
     }

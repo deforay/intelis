@@ -10,7 +10,7 @@ if ($_POST === []) {
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$db->where('facility_id', $_POST['facilityId']);
+$db->whereEq('facility_id', (string) ($_POST['facilityId'] ?? ''));
 $facilityDetails = $db->getOne('facility_details', ['testing_points']);
 $testingPoints = json_decode((string) $facilityDetails['testing_points'], true);
 ?>

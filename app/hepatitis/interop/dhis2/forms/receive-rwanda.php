@@ -204,7 +204,7 @@ try {
 
         foreach ($eventsData as $uniqueID => $singleEventData) {
 
-            $db->where('unique_id', $uniqueID);
+            $db->whereEq('unique_id', $uniqueID);
             $hepResult = $db->getOne("form_hepatitis");
 
             if (!empty($hepResult)) {
@@ -235,7 +235,7 @@ try {
             $formData['source_data_dump'] = json_encode($tracker);
 
             if (!empty($formData['patient_nationality'])) {
-                $db->where("iso3", $formData['patient_nationality']);
+                $db->whereEq('iso3', (string) $formData['patient_nationality']);
                 $country = $db->getOne("r_countries");
                 $formData['patient_nationality'] = $country['id'];
             }
@@ -259,7 +259,7 @@ try {
             $formData['facility_id'] = $fac['facility_id'] ?? null;
 
             if (!empty($fac['facility_state'])) {
-                $db->where("geo_name", $fac['facility_state']);
+                $db->whereEq("geo_name", $fac['facility_state']);
                 $prov = $db->getOne("geographical_divisions");
             }
 

@@ -56,7 +56,7 @@ try {
     $id = 0;
 
     if (isset($_POST['patientId'])) {
-        $db->where('system_patient_code', $_POST['patientId']);
+        $db->whereEq('system_patient_code', $_POST['patientId']);
         $id = $db->update($tableName, $patientData);
     } else {
         // system_patient_code is the table's key and has no default, as in

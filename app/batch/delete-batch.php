@@ -57,12 +57,12 @@ if (!isset($_POST['type']) || in_array(trim((string) $_POST['type']), ['', '0'],
     if (!empty($vlInfo)) {
 
         $value = ['sample_batch_id' => null];
-        $db->where('sample_batch_id', $batchId);
+        $db->whereEq('sample_batch_id', (int) $batchId);
 
         $db->update($testTable, $value);
     }
 
-    $db->where('batch_id', $batchId);
+    $db->whereEq('batch_id', (int) $batchId);
     $delId = $db->delete("batch_details");
 
     echo ($delId > 0) ? '1' : '0';

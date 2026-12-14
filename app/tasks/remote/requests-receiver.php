@@ -883,7 +883,7 @@ if ($timeLimited && $pullModules !== []) {
 
 // Final sync timestamp update
 if (!$isDryRun) {
-    $db->where('vlsm_instance_id', $general->getInstanceId());
+    $db->whereEq('vlsm_instance_id', (string) $general->getInstanceId());
     $db->update('s_vlsm_instance', ['last_remote_requests_sync' => DateUtility::getCurrentDateTime()]);
 } elseif ($cliMode) {
     $io->success('Dry run complete. Nothing was saved.');
@@ -895,7 +895,7 @@ if (
 ) {
     $formTable = TestsService::getTestTableName($forceSyncModule);
     $primaryKey = TestsService::getPrimaryColumn($forceSyncModule);
-    $db->where("sample_package_code", $manifestCode);
+    $db->whereEq('sample_package_code', (string) $manifestCode);
     $sampleData = $db->getValue($formTable, $primaryKey, null);
     echo JsonUtility::encodeUtf8Json($sampleData);
 }
