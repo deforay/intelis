@@ -96,35 +96,56 @@ try {
 
     $responseData = [];
     $dataCounter = 0;
+    // A facility type must be one the instance knows, or the facility appears
+    // in no facility list.
+    $facilityTypes = array_map('intval', array_column($db->rawQuery('SELECT facility_type_id FROM facility_type'), 'facility_type_id'));
     foreach ($input as $rootKey => $data) {
         $dataCounter++;
 
-        $mandatoryFields = [
-            'facility_name',
-            'facility_code',
-            'facility_type'
-        ];
+        $data = MiscUtility::arrayEmptyStringsToNull((array) $data);
 
-        $data = MiscUtility::arrayEmptyStringsToNull($data);
+        // Each required field is checked by its own key, so a field left out of
+        // the record fails the same way as one sent empty.
+        $skipReason = null;
+        foreach (['facilityName', 'facilityCode', 'facilityType'] as $field) {
+            // A list or a true/false is not a name, code or type, and a list
+            // would fail the insert and roll back the whole batch.
+            $value = $data[$field] ?? null;
+            if ((!is_string($value) && !is_int($value)) || trim((string) $value) === '') {
+                $skipReason = _translate("Missing required fields");
+                break;
+            }
+        }
 
-        if (MiscUtility::hasEmpty(array_intersect_key($data, array_flip($mandatoryFields)))) {
+        if ($skipReason === null) {
+            $facilityType = trim((string) $data['facilityType']);
+            if (!ctype_digit($facilityType) || !in_array((int) $facilityType, $facilityTypes, true)) {
+                $skipReason = _translate("Unknown facility type");
+            }
+        }
+
+        if ($skipReason !== null) {
             $noOfFailedRecords++;
             $responseData[$rootKey] = [
                 'transactionId' => $transactionId,
                 'status' => 'failed',
                 'action' => 'skipped',
-                'message' => _translate("Missing required fields")
+                'message' => $skipReason
             ];
             continue;
         }
 
+        // A number sent as the name or code is stored and answered as text.
+        $data['facilityName'] = (string) $data['facilityName'];
+        $data['facilityCode'] = (string) $data['facilityCode'];
+
         $stateCheckQuery = "SELECT geo_id,geo_name FROM geographical_divisions WHERE geo_name= ?";
-        $stateInfo = $db->rawQueryOne($stateCheckQuery, [$data['state']]);
+        $stateInfo = $db->rawQueryOne($stateCheckQuery, [($data['state'] ?? null)]);
         if (isset($stateInfo['geo_name']) && !empty($stateInfo['geo_name'])) {
             $data['facilityStateId'] = $stateInfo['geo_id'];
         } else {
             $stateData = [
-                'geo_name' => $data['state'],
+                'geo_name' => ($data['state'] ?? null),
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
             ];
             $db->insert("geographical_divisions", $stateData);
@@ -133,12 +154,12 @@ try {
         }
 
         $districtCheckQuery = "SELECT geo_id,geo_name FROM geographical_divisions WHERE geo_name = ? AND geo_parent = ?";
-        $districtInfo = $db->rawQueryOne($districtCheckQuery, [$data['state'], $data['facilityStateId']]);
+        $districtInfo = $db->rawQueryOne($districtCheckQuery, [($data['state'] ?? null), $data['facilityStateId']]);
         if (isset($districtInfo['geo_name']) && !empty($districtInfo['geo_name'])) {
             $data['facilityDistrictId'] = $districtInfo['geo_id'];
         } else {
             $districtData = [
-                'geo_name' => $data['state'],
+                'geo_name' => ($data['state'] ?? null),
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
             ];
             $db->insert("geographical_divisions", $districtData);
@@ -146,6 +167,8 @@ try {
             $data['facilityDistrictId'] = $lastDistrictId;
         }
 
+        // Each facility starts with no report email, not the previous record's.
+        $email = '';
         if (isset($data['reportEmail']) && trim((string) $data['reportEmail']) !== '') {
             $expEmail = explode(",", (string) $data['reportEmail']);
             $counter = count($expEmail);
@@ -178,26 +201,26 @@ try {
             'facility_name' => $data['facilityName'],
             'facility_code' => $data['facilityCode'],
             'facility_type' => $data['facilityType'],
-            'facility_emails' => $data['facilityEmails'],
+            'facility_emails' => $data['facilityEmails'] ?? null,
             'report_email' => $email,
-            'contact_person' => $data['contactPerson'],
-            'facility_mobile_numbers' => $data['facilityMobileNumbers'],
-            'address' => $data['address'],
-            'country' => $data['country'],
-            'facility_state_id' => $data['facilityStateId'],
-            'facility_district_id' => $data['facilityDistrictId'],
-            'facility_state' => $data['facilityState'],
-            'facility_district' => $data['facilityDistrict'],
-            'facility_hub_name' => $data['facilityHubName'],
-            'latitude' => $data['latitude'],
-            'longitude' => $data['longitude'],
+            'contact_person' => $data['contactPerson'] ?? null,
+            'facility_mobile_numbers' => $data['facilityMobileNumbers'] ?? null,
+            'address' => $data['address'] ?? null,
+            'country' => $data['country'] ?? null,
+            'facility_state_id' => $data['facilityStateId'] ?? null,
+            'facility_district_id' => $data['facilityDistrictId'] ?? null,
+            'facility_state' => $data['facilityState'] ?? null,
+            'facility_district' => $data['facilityDistrict'] ?? null,
+            'facility_hub_name' => $data['facilityHubName'] ?? null,
+            'latitude' => $data['latitude'] ?? null,
+            'longitude' => $data['longitude'] ?? null,
             //  'facility_attributes'  => $data['facilityAttributes'],
-            'testing_points' => $data['testingPoints'],
-            'facility_logo' => $data['facilityLogo'],
-            'header_text' => $data['headerText'],
-            'status' => $data['status'],
-            'test_type' => $data['testType'],
-            'report_format' => $data['reportFormat']
+            'testing_points' => $data['testingPoints'] ?? null,
+            'facility_logo' => $data['facilityLogo'] ?? null,
+            'header_text' => $data['headerText'] ?? null,
+            'status' => $data['status'] ?? null,
+            'test_type' => $data['testType'] ?? null,
+            'report_format' => $data['reportFormat'] ?? null
         ];
 
 
@@ -234,6 +257,16 @@ try {
         }
     }
 
+
+    // The response carries every record's outcome, so a skipped record is
+    // reported even when others in the batch were saved. With every record
+    // skipped, no branch above built a response at all.
+    $payload ??= [
+        'status' => 'failed',
+        'timestamp' => time(),
+        'transactionId' => $transactionId,
+    ];
+    $payload['data'] = $responseData;
 
     $db->commitTransaction();
     http_response_code(200);
