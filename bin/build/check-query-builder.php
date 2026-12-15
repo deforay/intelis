@@ -9,8 +9,8 @@
  * whereRaw(), leftJoin() and innerJoin(). New code uses them. Old calls move
  * over when a file is changed for other work.
  *
- * The check counts calls to ->where(), ->orWhere() and ->join() in every source
- * folder (SOURCE_DIRS), using PHP's tokenizer, so a call inside a comment or a
+ * The check counts calls to ->where(), ->orWhere(), ->join() and ->joinWhere()
+ * in every source folder (SOURCE_DIRS), using PHP's tokenizer, so a call inside a comment or a
  * string does not count. It fails when the count is above BASELINE. It also fails when the count
  * is below BASELINE, so that the commit that removes calls lowers BASELINE too
  * and the removed calls cannot quietly come back.
@@ -28,6 +28,7 @@ const BASELINE = [
     'where' => 0,
     'orWhere' => 0,
     'join' => 0,
+    'joinWhere' => 0,
 ];
 
 /**
@@ -38,7 +39,6 @@ const EXEMPT = [
     'app/classes/Services/Database/MysqliDb.php',
     'app/classes/Services/DatabaseService.php',
     'tests/Integration/DatabaseConditionBuildersTest.php',
-    'tests/Integration/DatabaseReconnectTest.php',
 ];
 
 /** Every folder that holds the application's own PHP. */
