@@ -1061,7 +1061,7 @@ if (isset($treatmentInd[1]) && $treatmentInd[1] === "Other") {
 				$('#sampleReceivedAtHubOn').val($('#sampleCollectionDate').val());
 			}
 			if ($("#labId").val() != "") {
-				$.post("/includes/get-sample-type.php", {
+				$.post("/internal/sample-types", {
 						facilityId: $('#labId').val(),
 						testType: 'vl',
 						sampleId: '<?php echo _jsStringEscape($vlQueryInfo['specimen_type']); ?>'

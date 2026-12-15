@@ -878,7 +878,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 			}
 
 			if ($("#labId").val() != "") {
-				$.post("/includes/get-sample-type.php", {
+				$.post("/internal/sample-types", {
 					facilityId: $('#labId').val(),
 					testType: 'tb',
 					sampleId: '<?php echo _jsStringEscape($tbInfo['specimen_type']); ?>'

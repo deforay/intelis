@@ -223,7 +223,6 @@ const COVERED_FILES = [
     'app/import-result/imported-results.php',
     'app/includes/get-data-list-for-generic.php',
     'app/includes/get-data-list.php',
-    'app/includes/get-sample-type.php',
     'app/includes/write-samples-storage-template.php',
     'app/instruments/get-instruments.php',
     'app/patients/get-patients-helper.php',
