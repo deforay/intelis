@@ -64,8 +64,9 @@ try {
     $sQuery = "SELECT ts.status_name as resultStatus, sample_code as sampleCode, remote_sample_code as remoteSampleCode, app_sample_code as appSampleCode, unique_id as uniqueId, '" . $transactionId . "' as transactionId  FROM $tableName as vl
     LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status ";
 
-    // The same scope as the result APIs: the facilities the user is mapped to,
-    // or with no map, only the requests the user created.
+    // A user mapped to facilities sees only those facilities. A user with no
+    // map sees every facility: a single integration account, such as an EMR's,
+    // works for every site it serves.
     $where = [];
     $scopeParams = [];
     $userId = (string) ($user['user_id'] ?? '');
@@ -76,9 +77,6 @@ try {
         $facilityIds = array_map('intval', explode(',', $facilityMap));
         $where[] = " vl.facility_id IN (" . implode(', ', array_fill(0, count($facilityIds), '?')) . ") ";
         $scopeParams = $facilityIds;
-    } else {
-        $where[] = " vl.request_created_by = ? ";
-        $scopeParams[] = $userId;
     }
 
     /* To check the uniqueId filter */
