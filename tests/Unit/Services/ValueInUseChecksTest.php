@@ -322,6 +322,14 @@ final class ValueInUseChecksTest extends TestCase
         }
     }
 
+    public function testNoPageStillCallsTheOldSampleTypeScript(): void
+    {
+        self::assertFileDoesNotExist(self::root() . '/app/includes/get-sample-type.php');
+        foreach (self::sources(['php', 'js']) as $path => $source) {
+            self::assertStringNotContainsString('includes/get-sample-type.php', $source, $path);
+        }
+    }
+
     public function testValuesAreComparedTrimmedAndOtherwiseAsTyped(): void
     {
         self::assertSame('Lab  A', ValueInUseService::normalize("  Lab  A \n"));

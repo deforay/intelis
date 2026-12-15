@@ -801,7 +801,7 @@ $aResult = $db->query($aQuery);
         $("#labId").on('change', function() {
             var labId = $("#labId").val();
             if (labId != "") {
-                $.post("/includes/get-sample-type.php", {
+                $.post("/internal/sample-types", {
                         facilityId: labId,
                         testType: 'eid'
                     },

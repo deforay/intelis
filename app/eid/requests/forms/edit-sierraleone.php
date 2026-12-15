@@ -809,7 +809,7 @@ $aResult = $db->query($aQuery);
         });
         $("#labId").on('change', function() {
             if ($("#labId").val() != "") {
-                $.post("/includes/get-sample-type.php", {
+                $.post("/internal/sample-types", {
                         facilityId: $('#labId').val(),
                         testType: 'eid',
                         sampleId: '<?php echo _jsStringEscape($eidInfo['specimen_type']); ?>'

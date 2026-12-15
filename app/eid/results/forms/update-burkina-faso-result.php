@@ -646,7 +646,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
             }
 
             if ($("#labId").val() != "") {
-                $.post("/includes/get-sample-type.php", {
+                $.post("/internal/sample-types", {
                         facilityId: $('#labId').val(),
                         testType: 'eid'
                     },

@@ -18,8 +18,7 @@ use Tests\Support\TestRun;
  *
  * The two select2 lookups took their table and column names from the query
  * string and put them into SQL as identifiers, so any table could be read
- * through them; the sample-type dropdown built its table name from the test
- * type. Those now answer only for the tables and columns their pages ask for.
+ * through them. Those now answer only for the tables and columns their pages ask for.
  * The admin listings concatenated a filter or the search box straight into the
  * WHERE clause.
  *
@@ -51,7 +50,7 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'facility_details', 'user_details', 'user_login_history', 'r_generic_test_methods',
-            'lab_storage', 'r_vl_sample_type', 'r_funding_sources', 'global_config', 'system_config',
+            'lab_storage', 'r_funding_sources', 'global_config', 'system_config',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
 
@@ -75,7 +74,6 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
             "INSERT INTO lab_storage (storage_id, storage_code, lab_id)
              VALUES ('s1', 'FRIDGE-A', 11), ('s2', 'FRIDGE-B', 12)"
         );
-        $db->rawQuery("INSERT INTO r_vl_sample_type (sample_id, sample_name, status) VALUES (1, 'Plasma', 'active')");
         $db->rawQuery(
             "INSERT INTO r_funding_sources (funding_source_id, funding_source_name, funding_source_status)
              VALUES (1, 'Global Fund', 'active'), (2, 'PEPFAR', 'active')"
@@ -174,25 +172,6 @@ final class SharedEndpointsSqlEncodingTest extends TestCase
         self::assertSame([], $this->lookedUp('/includes/get-data-list.php', [
             'tableName' => 'user_details', 'fieldName' => 'password',
         ]));
-    }
-
-    #[RunInSeparateProcess]
-    public function testSampleTypesStillListForAKnownTestType(): void
-    {
-        self::assertStringContainsString('Plasma', $this->drive('/includes/get-sample-type.php', [
-            'facilityId' => 11, 'testType' => 'vl',
-        ]));
-    }
-
-    #[RunInSeparateProcess]
-    public function testSampleTypesDoNotReadAnotherTableThroughTheTestType(): void
-    {
-        $body = $this->drive('/includes/get-sample-type.php', [
-            'facilityId' => 11,
-            'testType' => "vl_sample_type UNION SELECT 9, password, 'active', NULL, 0 FROM user_details #",
-        ]);
-        self::assertStringNotContainsString(self::SECRET, $body);
-        self::assertStringNotContainsString('Plasma', $body);
     }
 
     #[RunInSeparateProcess]

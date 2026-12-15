@@ -975,7 +975,7 @@ $sFormat = '';
                     $('#sampleReceivedAtHubOn').val($('#sampleCollectionDate').val());
                }
                if ($("#labId").val() != "") {
-                    $.post("/includes/get-sample-type.php", {
+                    $.post("/internal/sample-types", {
                               facilityId: $('#labId').val(),
                               testType: 'vl'
                          },

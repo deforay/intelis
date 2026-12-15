@@ -674,7 +674,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             }
 
             if ($("#labId").val() != "") {
-                $.post("/includes/get-sample-type.php", {
+                $.post("/internal/sample-types", {
                         facilityId: $('#labId').val(),
                         testType: 'eid'
                     },

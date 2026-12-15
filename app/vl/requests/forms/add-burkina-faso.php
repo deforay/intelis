@@ -746,7 +746,7 @@ foreach ($testReasonsResultDetails as $row) {
 
           $("#labId").on('change', function() {
                if ($("#labId").val() != "") {
-                    $.post("/includes/get-sample-type.php", {
+                    $.post("/internal/sample-types", {
                               facilityId: $('#labId').val(),
                               testType: 'vl'
                          },

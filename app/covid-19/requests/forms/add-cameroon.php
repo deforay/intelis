@@ -1015,7 +1015,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
             }
 
             if ($("#labId").val() != "") {
-                $.post("/includes/get-sample-type.php", {
+                $.post("/internal/sample-types", {
                         facilityId: $('#labId').val(),
                         testType: 'covid19'
                     },
