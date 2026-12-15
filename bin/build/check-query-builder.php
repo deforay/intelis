@@ -1,19 +1,20 @@
 <?php
 
 /**
- * Static check: the number of old-style where(), orWhere() and join() calls only
- * goes down.
+ * Static check: no where(), orWhere(), join() or joinWhere() call outside the
+ * database classes.
  *
- * DatabaseService has strict condition builders: whereEq(), whereNotEq(),
- * whereIn(), whereNotIn(), whereNull(), whereNotNull(), whereBetween(),
- * whereRaw(), leftJoin() and innerJoin(). New code uses them. Old calls move
- * over when a file is changed for other work.
+ * These four methods on MysqliDb are protected, so PHP refuses a call from
+ * outside the class. That refusal comes only when the page runs. This check
+ * finds the call at build time instead. Outside the database classes, use the
+ * strict builders on DatabaseService: whereEq(), whereNotEq(), whereIn(),
+ * whereNotIn(), whereNull(), whereNotNull(), whereBetween(), whereRaw(),
+ * leftJoin() and innerJoin().
  *
  * The check counts calls to ->where(), ->orWhere(), ->join() and ->joinWhere()
- * in every source folder (SOURCE_DIRS), using PHP's tokenizer, so a call inside a comment or a
- * string does not count. It fails when the count is above BASELINE. It also fails when the count
- * is below BASELINE, so that the commit that removes calls lowers BASELINE too
- * and the removed calls cannot quietly come back.
+ * in every source folder (SOURCE_DIRS), using PHP's tokenizer, so a call inside
+ * a comment or a string does not count. It fails when a count is above BASELINE,
+ * which is 0 for each method.
  *
  * Usage: php bin/build/check-query-builder.php
  */
@@ -23,7 +24,7 @@ declare(strict_types=1);
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);
 
-/** The number of old-style calls on master. Lower it when you remove calls. */
+/** No call is allowed outside the database classes, so each stays 0. */
 const BASELINE = [
     'where' => 0,
     'orWhere' => 0,
@@ -31,14 +32,10 @@ const BASELINE = [
     'joinWhere' => 0,
 ];
 
-/**
- * Files that define the methods rather than call them, and the tests of where()
- * itself, which call it on purpose.
- */
+/** The database classes: they define the methods and may call them. */
 const EXEMPT = [
     'app/classes/Services/Database/MysqliDb.php',
     'app/classes/Services/DatabaseService.php',
-    'tests/Integration/DatabaseConditionBuildersTest.php',
 ];
 
 /** Every folder that holds the application's own PHP. */
