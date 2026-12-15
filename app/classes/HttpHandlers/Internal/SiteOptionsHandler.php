@@ -68,7 +68,8 @@ final readonly class SiteOptionsHandler
         $facilityId = self::field($body, 'cName');
         $province = self::field($body, 'pName');
         $district = self::field($body, 'dName');
-        $facilityType = self::field($body, 'fType');
+        // Only a missing or empty fType means the default. An array is refused below.
+        $facilityType = isset($body['fType']) && !is_scalar($body['fType']) ? 'array' : self::field($body, 'fType');
         $facilityType = $facilityType === '' ? '1' : $facilityType;
         $testType = self::field($body, 'testType') ?: 'vl';
         $comingFromUser = self::field($body, 'comingFromUser') ?: null;
@@ -82,13 +83,15 @@ final readonly class SiteOptionsHandler
         $provinceName = explode('##', $province)[0];
 
         if ($facilityId !== '') {
+            // First: the lab scope reads the instance type through the same query builder
+            $contactJoin = $this->facilities->contactPersonJoin();
             $this->db->reset();
             $this->db->whereEq('f.facility_id', $facilityId);
             // Only a facility the user is mapped to, as in the facility drop-down
             if (!empty($_SESSION['facilityMap'])) {
                 $this->db->whereIn('f.facility_id', array_map('intval', explode(',', (string) $_SESSION['facilityMap'])));
             }
-            $this->db->leftJoin('user_details u', 'u.user_id=f.contact_person');
+            $this->db->leftJoin('user_details u', $contactJoin);
             $facility = $this->db->getOne('facility_details f', 'f.facility_state_id, f.facility_district_id, u.user_name as contact_person') ?: [];
 
             $text = $this->geoLocations->getProvinceDropdown(selectedProvince: $facility['facility_state_id'] ?? null, option: $option)

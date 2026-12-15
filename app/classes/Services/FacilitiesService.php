@@ -795,15 +795,27 @@ final class FacilitiesService
         return array_values(array_unique($ids));
     }
 
+    /**
+     * The ON clause that joins a facility (alias f) to its contact person (alias u).
+     * The contact is a user, so the lab scope for users applies: a cloud-LIS
+     * operator gets no name for another lab's user. The facility still matches.
+     */
+    public function contactPersonJoin(): string
+    {
+        $scope = trim(ContainerRegistry::get(CommonService::class)->labAdminScopeWhere('testing_lab_id', 'u'));
+        return 'u.user_id=f.contact_person' . ($scope === '' ? '' : " AND $scope");
+    }
+
     public function getFacilitiesDropdown($testType, $facilityType, $provinceName = null, $districtRequested = null, $option = null, $comingFromUser = null): string
     {
         // The list is cached across requests, keyed by what the closure uses. The
-        // user's facility map is one of those, so users mapped to different
-        // facilities never share a cached list.
+        // user's facility map and lab scope are among those, so users mapped to
+        // different facilities or labs never share a cached list.
         $facilityMap = $_SESSION['facilityMap'] ?? null;
         $facilityIds = empty($facilityMap) ? null : self::facilityMapIds($facilityMap);
+        $contactJoin = $this->contactPersonJoin();
 
-        return MemoUtility::remember(function () use ($testType, $facilityType, $provinceName, $districtRequested, $option, $comingFromUser, $facilityIds) {
+        return MemoUtility::remember(function () use ($testType, $facilityType, $provinceName, $districtRequested, $option, $comingFromUser, $facilityIds, $contactJoin) {
             $facilityTypeTable = $this->facilityTypeTableList[$facilityType];
 
             $this->db->whereEq("f.status", 'active');
@@ -824,7 +836,7 @@ final class FacilitiesService
                     $this->db->whereEq("f.facility_district", $districtRequested);
                 }
             }
-            $this->db->leftJoin("user_details u", "u.user_id=f.contact_person");
+            $this->db->leftJoin("user_details u", $contactJoin);
             $this->db->innerJoin("$facilityTypeTable h", "h.facility_id=f.facility_id");
             $this->db->whereEq("h.test_type", (string) $testType);
 
