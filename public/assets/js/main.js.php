@@ -343,11 +343,13 @@ $remoteURL = $general->getRemoteURL();
         clearTimeout(state.timer);
         state.xhr = null;
         state.owner = null;
-        // The next instance on this <table> starts with its own first load.
-        state.loaded = false;
         if (xhr && xhr.dtSettings === settings && typeof xhr.abort === 'function') {
             xhr.abort();
         }
+        // The next instance on this <table> starts with its own first load.
+        // The abort above ends processing at once, which sets the flag, so
+        // the reset comes after it.
+        state.loaded = false;
     });
 
     // An ended session gets no failure row: the page goes to the login page.
