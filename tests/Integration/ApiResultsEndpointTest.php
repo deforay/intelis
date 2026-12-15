@@ -766,6 +766,53 @@ final class ApiResultsEndpointTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testVlRecencyResultsSortByLastModifiedInTheAskedDirection(): void
+    {
+        $this->seedVl('ART-1', 1, [
+            'external_sample_code' => 'REC-1',
+            'last_modified_datetime' => '2026-08-01 09:00:00',
+        ]);
+        $this->seedVl('ART-2', 1, [
+            'external_sample_code' => 'REC-2',
+            'last_modified_datetime' => '2026-08-03 09:00:00',
+        ]);
+
+        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', [
+            'r' => 'REC-1,REC-2',
+            'orderSortType' => 'desc',
+        ]);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['REC-2', 'REC-1'], array_column($payload['data'], 'recency_id'));
+    }
+
+    /**
+     * The sort direction is written into ORDER BY, where escaping protects
+     * nothing. Anything but DESC sorts ascending, and no SQL in it runs.
+     */
+    #[RunInSeparateProcess]
+    public function testVlRecencyResultsRunNoSqlSentAsTheSortDirection(): void
+    {
+        $this->seedVl('ART-1', 1, [
+            'external_sample_code' => 'REC-1',
+            'last_modified_datetime' => '2026-08-01 09:00:00',
+        ]);
+        $this->seedVl('ART-2', 1, [
+            'external_sample_code' => 'REC-2',
+            'last_modified_datetime' => '2026-08-03 09:00:00',
+        ]);
+
+        // Run as SQL, the subquery fails with "Subquery returns more than 1 row".
+        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', [
+            'r' => 'REC-1,REC-2',
+            'orderSortType' => 'DESC, (SELECT 1 UNION SELECT 2)',
+        ]);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
+    }
+
+    #[RunInSeparateProcess]
     public function testTbFetchResultsReturnsStoredTextAsTyped(): void
     {
         $this->seedTb('PT-1', 1, ['result' => '&lt; 40', 'lab_tech_comments' => self::STORED]);

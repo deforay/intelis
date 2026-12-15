@@ -58,7 +58,10 @@ $sampleCode = empty($_REQUEST['s']) ? null : explode(",", $db->escape($_REQUEST[
 $recencyId = empty($_REQUEST['r']) ? null : explode(",", $db->escape($_REQUEST['r']));
 $from = empty($_REQUEST['f']) ? null : $db->escape($_REQUEST['f']);
 $to = empty($_REQUEST['t']) ? null : $db->escape($_REQUEST['t']);
-$orderSortType = empty($_REQUEST['orderSortType']) ? null : $db->escape($_REQUEST['orderSortType']);
+// The sort direction goes into ORDER BY, which cannot take a bound value, so
+// only ASC or DESC is ever written there. escape() does not protect a value
+// outside quotes.
+$orderSortType = strtoupper(trim((string) ($_REQUEST['orderSortType'] ?? ''))) === 'DESC' ? 'DESC' : 'ASC';
 
 if (!$sampleCode && !$recencyId && (!$from || !$to)) {
     http_response_code(400);
@@ -107,10 +110,6 @@ try {
         // Datetime comparison, not DATE(): the wrapper made the index on this
         // column unreachable and read the whole table.
         $sQuery .= " AND last_modified_datetime BETWEEN '$from 00:00:00' AND '$to 23:59:59' ";
-    }
-
-    if (empty($orderSortType)) {
-        $orderSortType = 'ASC'; // if Order Sort Type is not defined we treat it as ASC by default
     }
 
     $sQuery .= " ORDER BY last_modified_datetime $orderSortType ";
