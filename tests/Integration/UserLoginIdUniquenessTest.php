@@ -9,6 +9,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\UsersService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -249,6 +250,24 @@ final class UserLoginIdUniquenessTest extends TestCase
         self::assertSame('renamed', self::loginOf('u-lab'), (string) ($_SESSION['alertMsg'] ?? ''));
     }
 
+    /**
+     * The user is read for this save, not from a copy kept from before the
+     * last one: changed and changed back within seconds, the second change is
+     * saved too.
+     */
+    #[RunInSeparateProcess]
+    public function testALoginIdChangedAndChangedBackIsSavedBothTimes(): void
+    {
+        // Read while the login ID is still "lab", as pages do, which keeps a copy.
+        self::assertSame('lab', ContainerRegistry::get(UsersService::class)->getUserByID('u-lab')['login_id']);
+        // An earlier save changed it, seconds ago.
+        LegacyAppHarness::db()->rawQuery("UPDATE user_details SET login_id = 'renamed' WHERE user_id = 'u-lab'");
+
+        self::editUser('u-lab', 'lab');
+
+        self::assertSame('lab', self::loginOf('u-lab'), (string) ($_SESSION['alertMsg'] ?? ''));
+    }
+
     #[RunInSeparateProcess]
     public function testAUserWhoAlreadySharesALoginIdCanStillBeEdited(): void
     {
@@ -300,6 +319,33 @@ final class UserLoginIdUniquenessTest extends TestCase
 
         self::assertSame(0, self::newUserCount());
         self::assertSame('You are not allowed to assign this role.', $_SESSION['alertMsg'] ?? null);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function guessesAtAnotherLabsLoginId(): array
+    {
+        return ['the right one' => ['old lab'], 'a wrong one' => ['wrong guess']];
+    }
+
+    /**
+     * A lab operator who sends another lab's user is refused before the login
+     * ID is compared with that user's: an older login ID that breaks today's
+     * rule would otherwise tell a right guess from a wrong one.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('guessesAtAnotherLabsLoginId')]
+    public function testALabOperatorSendingAnotherLabsUserLearnsNothingOfItsLoginId(string $guess): void
+    {
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'u-legacy', 'user_name' => 'Legacy', 'login_id' => 'old lab', 'role_id' => 3,
+            'status' => 'active', 'force_password_reset' => 0, 'testing_lab_id' => 10,
+        ]);
+        self::signInAsLabOperator();
+
+        self::editUser('u-legacy', $guess);
+
+        self::assertSame('old lab', self::loginOf('u-legacy'));
+        self::assertSame('You are not allowed to edit this user.', $_SESSION['alertMsg'] ?? null);
     }
 
     /** A refused edit must not tell a lab operator whether a login ID exists. */
