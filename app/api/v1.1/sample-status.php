@@ -10,6 +10,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\FacilitiesService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
 use App\Utilities\OutputEscapeUtility;
@@ -25,6 +26,9 @@ $apiService = ContainerRegistry::get(ApiService::class);
 
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
+
+/** @var FacilitiesService $facilitiesService */
+$facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
 /** @var Request $request */
 $request = AppRegistry::get('request');
@@ -60,7 +64,23 @@ try {
     $sQuery = "SELECT ts.status_name as resultStatus, sample_code as sampleCode, remote_sample_code as remoteSampleCode, app_sample_code as appSampleCode, unique_id as uniqueId, '" . $transactionId . "' as transactionId  FROM $tableName as vl
     LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status ";
 
+    // The same scope as the result APIs: the facilities the user is mapped to,
+    // or with no map, only the requests the user created.
     $where = [];
+    $scopeParams = [];
+    $userId = (string) ($user['user_id'] ?? '');
+    $facilityMap = $userId === '' ? null : $facilitiesService->getStoredFacilityMap($userId);
+    if ($userId === '') {
+        $where[] = " 1 = 0 ";
+    } elseif ($facilityMap !== null) {
+        $facilityIds = array_map('intval', explode(',', $facilityMap));
+        $where[] = " vl.facility_id IN (" . implode(', ', array_fill(0, count($facilityIds), '?')) . ") ";
+        $scopeParams = $facilityIds;
+    } else {
+        $where[] = " vl.request_created_by = ? ";
+        $scopeParams[] = $userId;
+    }
+
     /* To check the uniqueId filter */
     $uniqueId = $input['uniqueId'] ?? [];
     if (!empty($uniqueId)) {
@@ -82,7 +102,7 @@ try {
     }
     $sQuery .= $whereString;
     // die($sQuery);
-    $rowData = $db->rawQuery($sQuery);
+    $rowData = $db->rawQuery($sQuery, $scopeParams);
     $payload = [
         'status' => 'success',
         'timestamp' => time(),
