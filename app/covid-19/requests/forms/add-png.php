@@ -94,7 +94,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                         <?php } else { ?>
                                             <td><label for="sampleCode">EPID</label><span class="mandatory">*</span></td>
                                             <td>
-                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="<?= _htmlTranslate("Select the facility and the sample collection date first"); ?>" style="width:100%;" onchange="checkSampleNameValidation('form_covid19','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This EPID already exists. Enter a different EPID."); ?>',null);" />
+                                                <input type="text" class="form-control isRequired" id="sampleCode" name="sampleCode" readonly="readonly" placeholder="<?= _htmlTranslate("EPID number"); ?>" title="<?= _htmlTranslate("Select the facility and the sample collection date first"); ?>" style="width:100%;" />
                                             </td>
                                         <?php } ?>
                                         <td></td>

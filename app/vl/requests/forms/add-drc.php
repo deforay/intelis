@@ -91,8 +91,7 @@ $sFormat = '';
 											<td>
 												<input type="text" class="form-control isRequired" id="sampleCode"
 													name="sampleCode" readonly placeholder="<?= _htmlTranslate("Sample ID"); ?>"
-													title="<?= _htmlTranslate("Enter the sample ID"); ?>" style="width:100%;"
-													onchange="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" />
+													title="<?= _htmlTranslate("Enter the sample ID"); ?>" style="width:100%;" />
 											</td>
 										<?php } ?>
 										<td><label for="serialNo">

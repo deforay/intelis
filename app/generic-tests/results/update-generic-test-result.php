@@ -710,23 +710,6 @@ $latestChangeReason = !empty($resultChangeHistory) ? (string) (end($resultChange
 		$('.disabledForm input, .disabledForm select , .disabledForm textarea').removeClass("isRequired");
 	});
 
-	function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
-		if ($.trim($("#" + id).val()) != '') {
-			$.blockUI();
-			$.post("/generic-tests/requests/check-sample-duplicate.php", {
-					tableName: tableName,
-					fieldName: fieldName,
-					value: $("#" + id).val(),
-					fnct: fnct,
-					format: "html"
-				},
-				function(data) {
-					if (data != 0) {}
-				});
-			$.unblockUI();
-		}
-	}
-
 	function clearDOB(val) {
 		if ($.trim(val) != "") {
 			$("#dob").val("");
