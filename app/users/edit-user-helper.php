@@ -44,7 +44,32 @@ $sanitizedUserSignature = ($uploadedSignature instanceof UploadedFile && $upload
 
 $userId = base64_decode((string) $_POST['userId']);
 
-$userInfo = $usersService->getUserByID($userId);
+// Read for this save, not through getUserByID(): it keeps a copy for 20
+// seconds across requests, and a login ID changed and changed back within
+// them would be taken as unchanged and not saved.
+//
+// A cloud-LIS lab operator may edit only their own lab's users, so for them
+// only those are read, and any other user is refused before anything about
+// it is read or compared with what was posted.
+$ownLabOnly = $general->isCloudLisNonAdmin();
+$myLab = (int) ($_SESSION['labId'] ?? 0);
+if ($ownLabOnly && $myLab <= 0) {
+    $userInfo = null;
+} elseif ($ownLabOnly) {
+    $userInfo = $db->rawQueryOne(
+        'SELECT login_id, user_signature FROM user_details WHERE user_id = ? AND testing_lab_id = ?',
+        [(string) $userId, $myLab]
+    );
+} else {
+    $userInfo = $db->rawQueryOne(
+        'SELECT login_id, user_signature FROM user_details WHERE user_id = ?',
+        [(string) $userId]
+    );
+}
+if ($ownLabOnly && empty($userInfo)) {
+    $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
+    MiscUtility::redirect('users.php');
+}
 // Compared after the save, so the activity log lists what changed.
 $activityBefore = $usersService->activitySnapshot((string) $userId);
 
@@ -130,17 +155,12 @@ try {
             $data['testing_lab_id'] = $scLab > 0 ? $scLab : null;
         }
 
-        // Cloud-LIS lab operators: may only edit users that already belong to their
-        // OWN lab, and may only assign non-admin, non-API testing-lab roles. Enforced
-        // server-side so a tampered/AJAX POST can never edit another lab's user or
-        // escalate one to Admin. No-op for everyone else.
+        // Cloud-LIS lab operators may only assign non-admin, non-API testing-lab
+        // roles (that the user is in their lab was checked on reading it). Enforced
+        // server-side so a tampered/AJAX POST can never escalate one to Admin.
+        // No-op for everyone else.
         if ($general->isCloudLisNonAdmin()) {
             $myLab = (int) ($_SESSION['labId'] ?? 0);
-            $targetLab = (int) $db->whereEq('user_id', $userId)->getValue('user_details', 'testing_lab_id');
-            if ($myLab <= 0 || $targetLab !== $myLab) {
-                $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
-                MiscUtility::redirect('users.php');
-            }
             $role = $db->rawQueryOne(
                 "SELECT role_id, access_type, role_code, status FROM roles WHERE role_id = ?",
                 [(int) ($_POST['role'] ?? 0)]
