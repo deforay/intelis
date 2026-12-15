@@ -17504,6 +17504,9 @@ paths:
                       facilityCode:
                         type: string
                         description: TAF001
+                      facilityType:
+                        type: integer
+                        description: 1 for a health facility, 2 for a testing lab, 3 for a collection site
                       facilityEmails:
                         type: string
                         description: ''
@@ -17558,6 +17561,7 @@ paths:
                     required:
                     - facilityName
                     - facilityCode
+                    - facilityType
                     - country
                     - facilityState
                     - facilityDistrict
@@ -17599,11 +17603,9 @@ paths:
                 type: object
                 properties:
                   facilityName:
-                    type: object
-                    additionalProperties: true
+                    type: string
                   facilityCode:
-                    type: object
-                    additionalProperties: true
+                    type: string
                   status:
                     type: string
                   timestamp:
@@ -17611,12 +17613,42 @@ paths:
                   transactionId:
                     type: string
                   data:
-                    type: object
-                    additionalProperties: true
+                    type: array
+                    description: One entry per record sent, in the same order.
+                      A record without facilityName, facilityCode or a known
+                      facilityType is skipped and reported here.
+                    items:
+                      type: object
+                      properties:
+                        transactionId:
+                          type: string
+                        status:
+                          type: string
+                          enum:
+                          - success
+                          - failed
+                        action:
+                          type: string
+                          description: skipped when the record was not saved
+                        message:
+                          type: string
+                        facilityName:
+                          type: string
+                        facilityCode:
+                          type: string
               example:
+                facilityName: Test API facility
+                facilityCode: TAF001
                 status: success
                 timestamp: 1711539838
                 transactionId: 4c1a9e21-19d3-43d7-8484-6621b74c3116-569944
+                data:
+                - transactionId: 4c1a9e21-19d3-43d7-8484-6621b74c3116-569944
+                  status: failed
+                  action: skipped
+                  message: Missing required fields
+                - transactionId: 4c1a9e21-19d3-43d7-8484-6621b74c3116-569944
+                  status: success
         '500':
           description: Response 500
           content:

@@ -53,7 +53,7 @@ final class ApiResultsEndpointTest extends TestCase
         'r_covid19_sample_type', 'r_countries', 'health_facilities', 'testing_labs',
         'form_tb', 'tb_tests', 'r_tb_sample_type', 'r_tb_sample_rejection_reasons',
         'form_generic', 'generic_test_results', 'r_generic_sample_types',
-        'r_generic_sample_rejection_reasons', 'specimen_manifests',
+        'r_generic_sample_rejection_reasons', 'specimen_manifests', 'facility_type',
     ];
 
     private static function booted(): bool
@@ -125,6 +125,11 @@ final class ApiResultsEndpointTest extends TestCase
             'role_id' => 1,
             'app_access' => 'yes',
         ]);
+        // The facility types a new install ships with.
+        $db->rawQuery(
+            "INSERT INTO facility_type (facility_type_id, facility_type_name)
+             VALUES (1, 'Health Facility'), (2, 'Testing Lab'), (3, 'Collection Site')"
+        );
         // The user sees facility 1 only; a row at facility 2 must never come back.
         $db->insert('user_facility_map', ['user_id' => self::USER, 'facility_id' => 1]);
         foreach ([1, 2] as $facilityId) {
@@ -874,6 +879,120 @@ final class ApiResultsEndpointTest extends TestCase
 
         self::assertSame('success', $payload['status'], (string) json_encode($payload));
         self::assertEqualsCanonicalizing(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
+    }
+
+    /** @return array<string, mixed> A facility record with every required field. */
+    private static function facilityRecord(string $code, array $overrides = []): array
+    {
+        return $overrides + [
+            'facilityName' => "API Facility $code",
+            'facilityCode' => $code,
+            'facilityType' => 1,
+        ];
+    }
+
+    /**
+     * The codes of every facility the API saved: all but the two seeded ones, so
+     * a facility saved with no code still shows up, as null.
+     *
+     * @return list<string|null>
+     */
+    private static function savedFacilityCodes(): array
+    {
+        $rows = LegacyAppHarness::db()->rawQuery(
+            'SELECT facility_code FROM facility_details WHERE facility_id NOT IN (1, 2) ORDER BY facility_id'
+        );
+        return array_column($rows, 'facility_code');
+    }
+
+    /**
+     * A record without its name, code or a known type is skipped, whether the
+     * field is left out, empty or only spaces. Only the complete record is saved.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsARecordMissingARequiredField(): void
+    {
+        $noName = self::facilityRecord('API-1');
+        unset($noName['facilityName']);
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            $noName,
+            self::facilityRecord('API-2', ['facilityCode' => '']),
+            self::facilityRecord('API-3', ['facilityType' => null]),
+            self::facilityRecord('API-5', ['facilityName' => '   ']),
+            self::facilityRecord('API-6', ['facilityType' => 99]),
+            self::facilityRecord('API-7', ['facilityType' => '1.5']),
+            self::facilityRecord('API-8', ['facilityType' => true]),
+            self::facilityRecord('API-9', ['facilityName' => ['Clinic']]),
+            self::facilityRecord('API-10', ['facilityType' => [1]]),
+            self::facilityRecord('API-4', ['facilityType' => 2]),
+        ]]);
+
+        self::assertSame(['API-4'], self::savedFacilityCodes());
+        // An unknown type is reported as such, not as a missing field.
+        self::assertSame('Unknown facility type', $payload['data'][5]['message'] ?? null);
+        self::assertSame('Missing required fields', $payload['data'][0]['message'] ?? null);
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT facility_name, facility_code, facility_type FROM facility_details WHERE facility_code = 'API-4'"
+        );
+        self::assertSame(
+            ['facility_name' => 'API Facility API-4', 'facility_code' => 'API-4', 'facility_type' => 2],
+            ['facility_name' => $saved['facility_name'], 'facility_code' => $saved['facility_code'],
+                'facility_type' => (int) $saved['facility_type']]
+        );
+        // The response reports each record, the skipped ones included.
+        self::assertSame(
+            ['failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'failed', 'success'],
+            array_column($payload['data'] ?? [], 'status'),
+            (string) json_encode($payload)
+        );
+    }
+
+    /** With every record skipped, the answer says so for each record. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAnswersWhenEveryRecordIsSkipped(): void
+    {
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityType' => '']),
+        ]]);
+
+        self::assertSame('failed', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertSame('skipped', $payload['data'][0]['action'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /** A number sent as the facility name or code is saved and answered as text. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAnswersANumericNameAndCodeAsText(): void
+    {
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityName' => 5678, 'facilityCode' => 1234]),
+        ]]);
+
+        self::assertSame('5678', $payload['facilityName'] ?? null, (string) json_encode($payload));
+        self::assertSame('1234', $payload['facilityCode'] ?? null);
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_name, facility_code FROM facility_details WHERE facility_id NOT IN (1, 2)'
+        );
+        self::assertSame(['facility_name' => '5678', 'facility_code' => '1234'], $saved);
+    }
+
+    /** A facility sent without a report email does not get the previous record's. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesGivesEachFacilityOnlyItsOwnReportEmail(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['reportEmail' => 'lab-one@example.org']),
+            self::facilityRecord('API-2'),
+        ]]);
+
+        $emails = LegacyAppHarness::db()->rawQuery(
+            'SELECT facility_code, report_email FROM facility_details WHERE facility_id NOT IN (1, 2)'
+        );
+        self::assertSame(
+            ['API-1' => 'lab-one@example.org', 'API-2' => ''],
+            array_column($emails, 'report_email', 'facility_code')
+        );
     }
 
     #[RunInSeparateProcess]
