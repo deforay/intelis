@@ -145,94 +145,229 @@ $remoteURL = $general->getRemoteURL();
         "pageLength": 10
     });
 
-    // DataTables loading (styles in style.css). While a table reloads, a bar
-    // slides under its header and its rows fade. While it has no rows yet,
-    // grey rows shimmer in their place. If the request fails, the table's
-    // own row comes back.
-    $(document).on('processing.dt', function(e, settings, loading) {
-        var $table = $(settings.nTable);
-        var $body = $table.children('tbody');
-        $(settings.nTableWrapper).toggleClass('dt-loading', loading);
-        $table.attr('aria-busy', loading ? 'true' : 'false');
-        $body.children('tr.dt-skel').remove();
-        if (!loading) {
-            $body.children('tr.dt-skel-hidden').removeClass('dt-skel-hidden').show();
-            return;
+    // DataTables loading (styles in style.css). DataTables' own "Loading" box
+    // is hidden. A table that answers within DT_LOADING_DELAY ms looks as it
+    // did before, so fast tables never flash.
+    // - No rows yet: after the delay, five grey rows shimmer in place of the
+    //   empty row. On the first load the empty row is a grey line at once, so
+    //   its "Loading" text never shows.
+    // - Rows already shown (page, sort, search): after the delay, a thin bar
+    //   slides under the header and the rows fade.
+    // If the request fails, the failure row below takes the table's body.
+    // A table with its own loading display carries the class dt-own-loading
+    // and is left alone here, failures included.
+    var DT_LOADING_DELAY = 200;
+
+    // What each table's loading code tracks: the instance that owns its
+    // loading state, its latest request, its delay timer, and whether it has
+    // loaded once. Not kept in jQuery data: DataTables reads a table's jQuery
+    // data as init options and deep-copies them, and a settings object or a
+    // request refers back to itself.
+    var dtTables = new WeakMap();
+
+    function dtState(table) {
+        var state = dtTables.get(table);
+        if (!state) {
+            state = {};
+            dtTables.set(table, state);
         }
-        var $rows = $body.children('tr');
-        if ($rows.length > 1 || ($rows.length === 1 && $rows.find('td.dataTables_empty').length === 0)) {
-            return;
-        }
-        var cols = $.grep(settings.aoColumns, function(col) {
+        return state;
+    }
+
+    function dtOwnLoading(settings) {
+        return $(settings.nTable).hasClass('dt-own-loading');
+    }
+
+    function dtVisibleColumns(settings) {
+        return $.grep(settings.aoColumns, function(col) {
             return col.bVisible;
         }).length || 1;
-        $rows.addClass('dt-skel-hidden').hide();
-        var html = '';
-        for (var r = 0; r < 5; r++) {
-            html += '<tr class="dt-skel" aria-hidden="true">';
-            for (var c = 0; c < cols; c++) {
-                html += '<td><span class="dt-skel-line" style="width:' + (55 + ((r * 7 + c * 13) % 40)) + '%"></span></td>';
-            }
-            html += '</tr>';
+    }
+
+    function dtClearLoading(settings) {
+        var $table = $(settings.nTable);
+        var $body = $table.children('tbody');
+        clearTimeout(dtState(settings.nTable).timer);
+        $(settings.nTableWrapper).removeClass('dt-loading dt-waiting');
+        $table.attr('aria-busy', 'false');
+        $body.children('tr.dt-skel').remove();
+        $body.children('tr.dt-skel-hidden').removeClass('dt-skel-hidden').show();
+    }
+
+    $(document).on('processing.dt', function(e, settings, loading) {
+        if (dtOwnLoading(settings)) {
+            return;
         }
-        $body.append(html);
+        var $table = $(settings.nTable);
+        var state = dtState(settings.nTable);
+        // A table rebuilt with bDestroy keeps its <table> element. A request
+        // from the old instance that ends late must not clear the new one.
+        if (!loading && state.owner && state.owner !== settings) {
+            return;
+        }
+        // DataTables' own error callback ends processing for a stale request
+        // too. While the table's latest request is still out, the table is
+        // still loading.
+        if (!loading && state.xhr && state.xhr.readyState > 0 && state.xhr.readyState < 4) {
+            return;
+        }
+        dtClearLoading(settings);
+        if (!loading) {
+            state.owner = null;
+            state.loaded = true;
+            return;
+        }
+        state.owner = settings;
+        $table.attr('aria-busy', 'true');
+        var $wrapper = $(settings.nTableWrapper);
+        var $body = $table.children('tbody');
+        var $rows = $body.children('tr');
+        var hasRows = $rows.length > 1 ||
+            ($rows.length === 1 && $rows.find('td.dataTables_empty').length === 0);
+        if (!hasRows && !state.loaded) {
+            $wrapper.addClass('dt-waiting');
+        }
+        state.timer = setTimeout(function() {
+            $wrapper.removeClass('dt-waiting').addClass('dt-loading');
+            if (hasRows) {
+                return;
+            }
+            var cols = dtVisibleColumns(settings);
+            $body.children('tr').addClass('dt-skel-hidden').hide();
+            var html = '';
+            for (var r = 0; r < 5; r++) {
+                html += '<tr class="dt-skel" aria-hidden="true">';
+                for (var c = 0; c < cols; c++) {
+                    html += '<td><span class="dt-skel-line" style="width:' + (55 + ((r * 7 + c * 13) % 40)) + '%"></span></td>';
+                }
+                html += '</tr>';
+            }
+            $body.append(html);
+        }, DT_LOADING_DELAY);
     });
 
     // A table whose request fails says so in its body and offers to try
-    // again. Most grids send their own $.ajax with only a success handler,
-    // so the failure is caught here, by the URL the table loads from. A
-    // table counts as waiting from 'preXhr' (sent before every request,
-    // including a grid's own fnServerData) until 'xhr' brings data. On a
-    // failed request DataTables sends 'xhr' with no data: still waiting.
+    // again. Most grids send their own $.ajax from fnServerData with only a
+    // success handler, so the failure is caught globally. Each request is
+    // tied to the table that sent it: DataTables fires 'preXhr' just before
+    // the grid's $.ajax call, and jQuery's 'ajaxSend' for that call follows
+    // in the same tick. Only a table's latest request can fail it, so a stale
+    // request, or another table's request to the same URL, never shows the
+    // failure row.
+    var dtSending = null;
+
     $(document).on('preXhr.dt', function(e, settings) {
-        $(settings.nTable).data('dtWaiting', true);
+        if (dtOwnLoading(settings)) {
+            return;
+        }
+        dtSending = settings;
+        setTimeout(function() {
+            if (dtSending === settings) {
+                dtSending = null;
+            }
+        }, 0);
     });
-    $(document).on('xhr.dt', function(e, settings, json) {
-        if (json !== null && json !== undefined) {
-            $(settings.nTable).data('dtWaiting', false);
+
+    // Whether an answer can fill the table. With the standard data property
+    // the rows must be an array. A table with its own dataSrc only needs an
+    // object.
+    function dtUsable(settings, json) {
+        if (json === null || typeof json !== 'object') {
+            return false;
+        }
+        var src = $.isPlainObject(settings.ajax) && settings.ajax.dataSrc !== undefined ?
+            settings.ajax.dataSrc : settings.sAjaxDataProp;
+        if (src !== 'data' && src !== 'aaData') {
+            return true;
+        }
+        return Array.isArray(json.aaData) || Array.isArray(json.data);
+    }
+
+    $(document).ajaxSend(function(e, xhr, options) {
+        if (dtSending === null) {
+            return;
+        }
+        var settings = dtSending;
+        dtSending = null;
+        xhr.dtSettings = settings;
+        dtState(settings.nTable).xhr = xhr;
+        // An answer the table cannot use (JSON null, a bare string, an error
+        // object with no rows) must not reach the grid's success code. That
+        // code or DataTables would throw before the loading state ends, or
+        // draw an empty table over newer rows when the answer is stale.
+        // Failing the JSON conversion sends it to ajaxError instead, where
+        // only the table's latest request shows the failure row.
+        var toJson = options.converters && options.converters['text json'];
+        if (typeof toJson === 'function') {
+            options.converters['text json'] = function(text) {
+                var json = toJson(text);
+                if (!dtUsable(settings, json)) {
+                    throw new Error('The answer has no rows for the table');
+                }
+                return json;
+            };
+        }
+        // A grid that asks for text and parses it itself never reaches that
+        // conversion. If its answer is unusable and is still the table's
+        // latest request once the grid's code has run, the table gets the
+        // failure row, whether that code threw or drew an empty table.
+        var filter = options.dataFilter;
+        options.dataFilter = function(data, type) {
+            var out = filter ? filter.call(this, data, type) : data;
+            if ($.inArray('json', options.dataTypes) !== -1) {
+                return out;
+            }
+            var parsed;
+            try {
+                parsed = typeof out === 'string' ? JSON.parse(out) : out;
+            } catch (_) {
+                return out;
+            }
+            if (!dtUsable(settings, parsed)) {
+                setTimeout(function() {
+                    if (dtState(settings.nTable).xhr === xhr && document.body.contains(settings.nTable)) {
+                        dtShowFailure(settings, null);
+                    }
+                }, 0);
+            }
+            return out;
+        };
+    });
+
+    // A table rebuilt with bDestroy keeps its <table> element. Its old
+    // request is aborted, so a late answer cannot draw stale rows into the
+    // new table or replace its failure row.
+    $(document).on('destroy.dt', function(e, settings) {
+        var state = dtState(settings.nTable);
+        var xhr = state.xhr;
+        clearTimeout(state.timer);
+        state.xhr = null;
+        state.owner = null;
+        if (xhr && xhr.dtSettings === settings && typeof xhr.abort === 'function') {
+            xhr.abort();
         }
     });
 
-    function dtPath(url) {
+    // An ended session gets no failure row: the page goes to the login page.
+    // The complete handler in $.ajaxSetup below does that for most requests,
+    // but a grid that passes its own complete replaces that handler, so the
+    // failure handler sends the page there too.
+    function dtSessionExpired(xhr) {
+        if (!xhr || (xhr.status !== 401 && xhr.status !== 440)) {
+            return false;
+        }
         try {
-            return new URL(url, window.location.href).pathname;
+            var body = JSON.parse(xhr.responseText);
+            return !!body && (body.error === 'session_expired' ||
+                (!!body.error && body.error.code === 'session_expired'));
         } catch (_) {
-            return '';
+            return false;
         }
     }
 
-    $(document).ajaxError(function(e, xhr, request, thrown) {
-        if (thrown === 'abort' || (xhr && xhr.statusText === 'abort')) {
-            return;
-        }
-        var failedPath = dtPath(request && request.url);
-        if (failedPath === '') {
-            return;
-        }
-        $.each($.fn.dataTable.tables(), function(i, table) {
-            var settings = $(table).DataTable().settings()[0];
-            var source = settings.sAjaxSource || settings.ajax;
-            if (source && typeof source === 'object') {
-                source = source.url;
-            }
-            if (!$(table).data('dtWaiting') || typeof source !== 'string' || dtPath(source) !== failedPath) {
-                return;
-            }
-            $(table).data('dtWaiting', false);
-            settings.oApi._fnProcessingDisplay(settings, false);
-            $(table).children('tbody').empty().append(dtFailedRow(settings, xhr));
-        });
-    });
-
     function dtFailedRow(settings, xhr) {
-        var cols = $.grep(settings.aoColumns, function(col) {
-            return col.bVisible;
-        }).length || 1;
-        var $td = $('<td class="dataTables_empty">').attr('colspan', cols);
-        var status = xhr ? xhr.status : 0;
-        if (status === 401 || status === 440) {
-            $td.text("<?= _jsTranslate("Your session has ended. Reload the page to log in again."); ?>");
-        } else if (status === 403) {
+        var $td = $('<td class="dataTables_empty">').attr('colspan', dtVisibleColumns(settings));
+        if (xhr && xhr.status === 403) {
             $td.text("<?= _jsTranslate("You do not have access to this data."); ?>");
         } else {
             $td.text("<?= _jsTranslate("Could not load the data."); ?> ");
@@ -240,6 +375,27 @@ $remoteURL = $general->getRemoteURL();
         }
         return $('<tr class="dt-error">').append($td);
     }
+
+    function dtShowFailure(settings, xhr) {
+        settings.oApi._fnProcessingDisplay(settings, false);
+        $(settings.nTable).children('tbody').empty().append(dtFailedRow(settings, xhr));
+    }
+
+    $(document).ajaxError(function(e, xhr, request, thrown) {
+        var settings = xhr && xhr.dtSettings;
+        // An abort is a newer request or a rebuild replacing this one.
+        if (!settings || thrown === 'abort' || xhr.statusText === 'abort') {
+            return;
+        }
+        if (dtSessionExpired(xhr)) {
+            window.location.href = '/login/login.php?e=timeout';
+            return;
+        }
+        if (dtState(settings.nTable).xhr !== xhr || !document.body.contains(settings.nTable)) {
+            return;
+        }
+        dtShowFailure(settings, xhr);
+    });
 
     $(document).on('click', 'table.dataTable tr.dt-error a.dt-retry', function(e) {
         e.preventDefault();

@@ -49,10 +49,10 @@ $skin = "skin-blue";
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery.min.js') ?>"></script>
 	<script type="text/javascript">
 		// Until the page's tables start, an empty table shows a grey line instead
-		// of its "Loading" text (style.css). The class goes one tick after
-		// jQuery's ready, so after every page's own ready code has set up its tables.
+		// of its "Loading" text (style.css). Some grids start on window load, not
+		// on ready, so the class goes one tick after the page has loaded.
 		document.documentElement.classList.add('dt-booting');
-		jQuery(function() {
+		window.addEventListener('load', function() {
 			setTimeout(function() {
 				document.documentElement.classList.remove('dt-booting');
 			}, 0);

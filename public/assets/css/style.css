@@ -690,11 +690,15 @@ select,
     }
 }
 
-/* DataTables loading. Before a table's first rows arrive, grey rows shimmer
-   where the data will appear. While a table reloads (page, sort, search),
-   a thin bar slides under its header and the current rows fade.
-   main.js.php adds .dt-loading and the shimmer rows on 'processing.dt'.
-   DataTables' own "Loading" box is not shown. */
+/* DataTables loading (main.js.php). DataTables' own "Loading" box is not
+   shown. A table that answers within 200 ms looks as it did before.
+   - .dt-waiting: a table's first load. Its empty row is a grey line.
+   - .dt-loading: a request still out after 200 ms. A table with no rows shows
+     shimmering grey rows. A table with rows gets a bar under its header, and
+     its rows fade.
+   - html.dt-booting: before the page's tables start, an empty row is a grey
+     line, not its "Loading data from server" text (header.php).
+   A card inside the empty row (class dt-zero-state) always shows. */
 .dataTables_wrapper div.dataTables_processing {
     display: none !important;
 }
@@ -732,7 +736,9 @@ table.dataTable > tbody > tr.dt-skel > td {
     background: transparent;
 }
 
-.dt-skel-line {
+.dt-skel-line,
+.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after,
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after {
     display: block;
     height: 11px;
     border-radius: 6px;
@@ -741,25 +747,18 @@ table.dataTable > tbody > tr.dt-skel > td {
     animation: dt-shimmer 1.2s linear infinite;
 }
 
-/* Before DataTables starts, the empty row shows a grey line, not its
-   "Loading data from server" text. header.php sets html.dt-booting until the
-   page's ready code has run, so a plain table's own message shows after that. */
-html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty {
+.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)),
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)) {
     font-size: 0;
     color: transparent;
     padding: 12px 8px;
 }
 
-html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after {
+.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after,
+html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after {
     content: "";
-    display: block;
     width: 60%;
-    height: 11px;
     margin: 0 auto;
-    border-radius: 6px;
-    background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 50%, #eceff3 75%);
-    background-size: 200% 100%;
-    animation: dt-shimmer 1.2s linear infinite;
 }
 
 table.dataTable > tbody > tr.dt-error > td {
@@ -784,8 +783,9 @@ table.dataTable > tbody > tr.dt-error a.dt-retry {
 
 @media (prefers-reduced-motion: reduce) {
     .dataTables_wrapper.dt-loading table.dataTable > thead::after,
-    html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after,
-    .dt-skel-line {
+    .dt-skel-line,
+    .dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty::after,
+    html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty::after {
         animation-duration: 3s;
     }
 }
