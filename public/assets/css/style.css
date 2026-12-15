@@ -736,9 +736,7 @@ table.dataTable > tbody > tr.dt-skel > td {
     background: transparent;
 }
 
-.dt-skel-line,
-.dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after,
-html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after {
+.dt-skel-line {
     display: block;
     height: 11px;
     border-radius: 6px;
@@ -746,6 +744,10 @@ html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:ha
     background-size: 200% 100%;
     animation: dt-shimmer 1.2s linear infinite;
 }
+
+/* The rules below need :has(). A browser without it drops each of them
+   whole, and an empty row then shows its text, so .dt-skel-line above stays
+   in a rule of its own. */
 
 .dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)),
 html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state)) {
@@ -757,8 +759,14 @@ html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:ha
 .dataTables_wrapper.dt-waiting table.dataTable > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after,
 html.dt-booting table:not(.dataTable) > tbody > tr > td.dataTables_empty:not(:has(.dt-zero-state))::after {
     content: "";
+    display: block;
     width: 60%;
+    height: 11px;
     margin: 0 auto;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eceff3 25%, #f7f8fa 50%, #eceff3 75%);
+    background-size: 200% 100%;
+    animation: dt-shimmer 1.2s linear infinite;
 }
 
 table.dataTable > tbody > tr.dt-error > td {
