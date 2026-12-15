@@ -754,6 +754,37 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(self::TYPED, $row['remoteSampleCode']);
     }
 
+    /** A sample at a facility the user is not mapped to is not reported. */
+    #[RunInSeparateProcess]
+    public function testSampleStatusReturnsOnlyTheUsersMappedFacilities(): void
+    {
+        $this->seedVl('ART-1', 1, ['unique_id' => 'uid-1']);
+        $this->seedVl('ART-2', 2, ['unique_id' => 'uid-2']);
+
+        $payload = $this->drive('/api/v1.1/sample-status.php', [
+            'testType' => 'vl', 'uniqueId' => ['uid-1', 'uid-2'],
+        ]);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['uid-1'], array_column($payload['data'], 'uniqueId'));
+    }
+
+    /** A user with no facility map gets only the requests they created. */
+    #[RunInSeparateProcess]
+    public function testSampleStatusForAnUnmappedUserReturnsOnlyTheirOwnRequests(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
+        $this->seedVl('ART-1', 1, ['unique_id' => 'uid-1']);
+        $this->seedVl('ART-2', 2, ['unique_id' => 'uid-2', 'request_created_by' => 'someone-else']);
+
+        $payload = $this->drive('/api/v1.1/sample-status.php', [
+            'testType' => 'vl', 'uniqueId' => ['uid-1', 'uid-2'],
+        ]);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['uid-1'], array_column($payload['data'], 'uniqueId'));
+    }
+
     #[RunInSeparateProcess]
     public function testVlRecencyResultsReturnStoredTextAsTyped(): void
     {
