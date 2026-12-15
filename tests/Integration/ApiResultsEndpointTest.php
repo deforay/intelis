@@ -8,6 +8,7 @@ use App\Middlewares\Api\ApiLegacyFallbackMiddleware;
 use App\Registries\AppRegistry;
 use App\Utilities\ApiTrackingStorageUtility;
 use App\Utilities\ArchiveUtility;
+use App\Utilities\RenamedPages;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -2003,7 +2004,7 @@ final class ApiResultsEndpointTest extends TestCase
         return [
             'full path' => ['/facilities/add-facility.php'],
             'file name' => ['add-facility.php'],
-            'old full path' => ['/facilities/addFacility.php'],
+            'old full path' => [RenamedPages::previousPaths('/facilities/add-facility.php')[0] ?? 'none'],
         ];
     }
 

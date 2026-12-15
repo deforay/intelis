@@ -9,6 +9,7 @@ use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\RenamedPages;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -97,15 +98,17 @@ try {
     // Creating a facility needs the privilege the web form needs, read from the
     // token user's role alone. A browser session sent with the request does not
     // count: the bearer token decides. As in the web ACL, the privilege can be
-    // stored as the full path or as the file name alone. The old page's full
-    // path is the same privilege on an install that has not renamed it yet;
-    // the web ACL maps only that full path, so the old file name alone does
-    // not count.
+    // stored as the full path or as the file name alone. A full path the page
+    // had before it was renamed is the same privilege on an install whose
+    // privileges still hold it. The web ACL maps only those full paths, so an
+    // old file name alone does not count.
     $roleId = (int) ($user['role_id'] ?? 0);
     $rolePrivileges = $roleId > 0 ? $usersService->getAllPrivileges((string) $roleId)[1] : [];
     $canAddFacility = $roleId === 1;
     $addFacilityPrivileges = [
-        '/facilities/add-facility.php', 'add-facility.php', '/facilities/addFacility.php',
+        '/facilities/add-facility.php',
+        'add-facility.php',
+        ...RenamedPages::previousPaths('/facilities/add-facility.php'),
     ];
     foreach ($addFacilityPrivileges as $privilege) {
         $canAddFacility = $canAddFacility || isset($rolePrivileges[$privilege]);
