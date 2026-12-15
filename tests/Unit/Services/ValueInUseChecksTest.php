@@ -297,6 +297,22 @@ final class ValueInUseChecksTest extends TestCase
         }
     }
 
+    /**
+     * The per-module check-sample-duplicate.php scripts named any sample of
+     * any lab without checking access, and no page used their answer. The
+     * server generates the sample ID, so nothing replaces them.
+     */
+    public function testNoPageStillAsksWhetherASampleIdIsTaken(): void
+    {
+        foreach (['vl', 'eid', 'covid-19', 'generic-tests'] as $module) {
+            self::assertFileDoesNotExist(self::root() . "/app/$module/requests/check-sample-duplicate.php");
+        }
+        foreach (self::sources(['php', 'js']) as $path => $source) {
+            self::assertStringNotContainsString('check-sample-duplicate.php', $source, $path);
+            self::assertDoesNotMatchRegularExpression('/\bcheckSampleNameValidation\(/', $source, $path);
+        }
+    }
+
     public function testValuesAreComparedTrimmedAndOtherwiseAsTyped(): void
     {
         self::assertSame('Lab  A', ValueInUseService::normalize("  Lab  A \n"));

@@ -1282,11 +1282,6 @@ return [
     '/covid-19/reference/update-covid19-test-reason-status.php' => [
         '/covid-19/reference/covid19-test-reasons.php',
     ],
-    '/covid-19/requests/check-sample-duplicate.php' => [
-        '/covid-19/requests/covid-19-add-request.php',
-        '/covid-19/requests/covid-19-edit-request.php',
-        '/covid-19/requests/covid-19-quick-add.php',
-    ],
     '/covid-19/requests/covid-19-add-request.php' => [
         '/covid-19/requests/covid-19-dhis2.php',
         '/covid-19/requests/covid-19-requests.php',
@@ -2601,11 +2596,6 @@ return [
     ],
     '/generic-tests/requests/add-request.php' => [
         '/generic-tests/requests/view-requests.php',
-    ],
-    '/generic-tests/requests/check-sample-duplicate.php' => [
-        '/generic-tests/requests/add-request.php',
-        '/generic-tests/requests/edit-request.php',
-        '/generic-tests/results/update-generic-test-result.php',
     ],
     '/generic-tests/requests/edit-request-helper.php' => [
         '/generic-tests/requests/edit-request.php',
@@ -4745,9 +4735,6 @@ return [
         '/roles/_role-details.php',
         '/vl/requests/add-vl-request-helper.php',
         '/vl/requests/vl-requests.php',
-    ],
-    '/vl/requests/check-sample-duplicate.php' => [
-        '/assets/js/test-specific/vl.js.php',
     ],
     '/vl/requests/edit-vl-request.php' => [
         '/admin/api-dashboard/get-missing-samples-detail.php',

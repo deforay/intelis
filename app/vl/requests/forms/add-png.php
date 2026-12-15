@@ -50,7 +50,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 									<div class="col-xs-3 col-md-3">
 										<div class="form-group">
 											<label for="sampleCode" class="labels">Laboratory ID <span class="mandatory">*</span></label>
-											<input type="text" class="form-control sampleCode isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _htmlTranslate("Laboratory ID"); ?>" title="<?= _htmlTranslate("Enter the laboratory ID"); ?>" style="width:100%;" onblur="checkSampleNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this.id,null,'<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>',null)" readonly="readonly" />
+											<input type="text" class="form-control sampleCode isRequired" id="sampleCode" name="sampleCode" placeholder="<?= _htmlTranslate("Laboratory ID"); ?>" title="<?= _htmlTranslate("Enter the laboratory ID"); ?>" style="width:100%;" readonly="readonly" />
 										</div>
 									</div>
 

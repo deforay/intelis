@@ -504,7 +504,6 @@ $multiTestResults = $general->treatAsLIS();
                          $("#sampleCodeInText").html(sCodeKey.sampleCode);
                          $("#sampleCodeFormat").val(sCodeKey.sampleCodeFormat);
                          $("#sampleCodeKey").val(sCodeKey.maxId);
-                         checkSampleNameValidation('form_generic', '<?php echo _jsStringEscape($sampleCode); ?>', 'sampleCode', null, '<?= _jsTranslate("This sample ID already exists. Enter a different sample ID."); ?>', null)
                     });
           }
      }
@@ -832,25 +831,6 @@ $multiTestResults = $general->treatAsLIS();
                               $("#showEmptyResult").show();
                          }
                     });
-          }
-     }
-
-     function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
-          if ($.trim($("#" + id).val()) != '') {
-               //$.blockUI();
-               $.post("/generic-tests/requests/check-sample-duplicate.php", {
-                    tableName: tableName,
-                    fieldName: fieldName,
-                    value: $("#" + id).val(),
-                    fnct: fnct,
-                    format: "html"
-               },
-                    function (data) {
-                         if (data != 0) {
-
-                         }
-                    });
-               $.unblockUI();
           }
      }
 
