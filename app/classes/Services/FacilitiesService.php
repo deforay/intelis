@@ -776,9 +776,34 @@ final class FacilitiesService
         return $names;
     }
 
+    /**
+     * The facility ids in a user's facility map: a comma-separated string or a
+     * list. Anything that is not a whole number is dropped.
+     *
+     * @return list<int>
+     */
+    private static function facilityMapIds(string|int|array $facilityMap): array
+    {
+        $values = is_array($facilityMap) ? $facilityMap : explode(',', (string) $facilityMap);
+        $ids = [];
+        foreach ($values as $value) {
+            $value = trim((string) $value);
+            if (ctype_digit($value) && (int) $value > 0) {
+                $ids[] = (int) $value;
+            }
+        }
+        return array_values(array_unique($ids));
+    }
+
     public function getFacilitiesDropdown($testType, $facilityType, $provinceName = null, $districtRequested = null, $option = null, $comingFromUser = null): string
     {
-        return MemoUtility::remember(function () use ($testType, $facilityType, $provinceName, $districtRequested, $option, $comingFromUser) {
+        // The list is cached across requests, keyed by what the closure uses. The
+        // user's facility map is one of those, so users mapped to different
+        // facilities never share a cached list.
+        $facilityMap = $_SESSION['facilityMap'] ?? null;
+        $facilityIds = empty($facilityMap) ? null : self::facilityMapIds($facilityMap);
+
+        return MemoUtility::remember(function () use ($testType, $facilityType, $provinceName, $districtRequested, $option, $comingFromUser, $facilityIds) {
             $facilityTypeTable = $this->facilityTypeTableList[$facilityType];
 
             $this->db->whereEq("f.status", 'active');
@@ -801,10 +826,15 @@ final class FacilitiesService
             }
             $this->db->leftJoin("user_details u", "u.user_id=f.contact_person");
             $this->db->innerJoin("$facilityTypeTable h", "h.facility_id=f.facility_id");
-            $this->db->joinWhere("$facilityTypeTable h", "h.test_type", $testType);
+            $this->db->whereEq("h.test_type", (string) $testType);
 
-            if (!empty($_SESSION['facilityMap'])) {
-                $this->db->whereRaw("f.facility_id IN (" . $_SESSION['facilityMap'] . ")");
+            if ($facilityIds !== null) {
+                // A map with no valid facility id lists no facility.
+                if ($facilityIds === []) {
+                    $this->db->whereRaw('1 = 0');
+                } else {
+                    $this->db->whereIn('f.facility_id', $facilityIds);
+                }
             }
 
             $facilityInfo = $this->db->get('facility_details f', null, 'f.* , u.user_name as contact_person');

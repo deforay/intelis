@@ -122,7 +122,7 @@ final class DatabaseReconnectTest extends TestCase
         $this->killConnection();
 
         // Sent again without its WHERE, this would rename every row.
-        self::$db->where('tag', 'b')->update('samples', ['tag' => 'x']);
+        self::$db->whereEq('tag', 'b')->update('samples', ['tag' => 'x']);
 
         $this->assertSame(['a', 'x', 'c'], $this->tags());
     }
@@ -132,7 +132,7 @@ final class DatabaseReconnectTest extends TestCase
         self::$killer->query("INSERT INTO samples (tag) VALUES ('a'), ('b')");
         $this->killConnection();
 
-        $rows = self::$db->where('tag', 'b')->get('samples');
+        $rows = self::$db->whereEq('tag', 'b')->get('samples');
 
         $this->assertSame(['b'], array_column($rows, 'tag'));
     }

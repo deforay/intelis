@@ -1807,6 +1807,10 @@ class MysqliDb
      * @param string $cond
      *
      * @return $this
+     *
+     * @deprecated Do not add new calls, for the reasons given on where(). On an
+     *             INNER JOIN, put the condition in the WHERE with the strict
+     *             builders. On a LEFT JOIN, write it into the ON of leftJoin().
      */
     public function joinWhere($whereJoin, $whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
     {
