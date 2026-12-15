@@ -9,6 +9,7 @@ use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\SampleAccessService;
+use App\Utilities\DateUtility;
 use mysqli;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -152,7 +153,7 @@ final class EidResultPlatformTest extends TestCase
         );
         $statement = $mysqli->prepare(
             'SELECT result, result_status, is_sample_rejected, eid_test_platform, child_id, result_approved_by,
-                    data_sync
+                    data_sync, sample_received_at_lab_datetime
                FROM form_eid WHERE eid_id = ?'
         );
         $statement->bind_param('i', $id);
@@ -380,6 +381,43 @@ final class EidResultPlatformTest extends TestCase
         self::assertSame('positive', $row['result']);
         self::assertSame(PENDING_APPROVAL, (int) $row['result_status']);
         self::assertSame(0, (int) $row['data_sync'], 'the saved result is queued to sync');
+    }
+
+    /**
+     * Some result forms post only a hidden copy of the received date, printed
+     * from the saved value. The save writes it back unchanged, to the second.
+     */
+    #[RunInSeparateProcess]
+    public function testResultPageKeepsTheReceivedTimeItWasGiven(): void
+    {
+        $id = $this->seed(['sample_received_at_lab_datetime' => '2026-09-26 14:37:52']);
+
+        $this->drive(self::RESULT, self::resultPost($id, [
+            'sampleReceivedDate' => DateUtility::humanReadableDateFormat('2026-09-26 14:37:52', true, null, true),
+            'isSampleRejected' => 'no',
+            'eidPlatform' => self::PLATFORM,
+            'result' => 'positive',
+        ]));
+
+        $row = $this->saved($id);
+        self::assertSame('positive', $row['result'], 'the result was saved');
+        self::assertSame('2026-09-26 14:37:52', $row['sample_received_at_lab_datetime']);
+    }
+
+    /** A received time the user changed is saved, to the second. */
+    #[RunInSeparateProcess]
+    public function testResultPageSavesAChangedReceivedTime(): void
+    {
+        $id = $this->seed(['sample_received_at_lab_datetime' => '2026-09-26 14:37:52']);
+
+        $this->drive(self::RESULT, self::resultPost($id, [
+            'sampleReceivedDate' => DateUtility::humanReadableDateFormat('2026-09-26 15:10:05', true, null, true),
+            'isSampleRejected' => 'no',
+            'eidPlatform' => self::PLATFORM,
+            'result' => 'positive',
+        ]));
+
+        self::assertSame('2026-09-26 15:10:05', $this->saved($id)['sample_received_at_lab_datetime']);
     }
 
     /** The sample the redirect opens, read the way the page reads it. */
