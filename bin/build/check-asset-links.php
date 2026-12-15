@@ -14,10 +14,15 @@
  *     <script src="/assets/js/example.js"></script>             fails
  *     <script src="<?= _asset('/assets/js/example.js') ?>"></script>   passes
  *
+ * The attribute name can be in any case, and whitespace, line breaks included,
+ * can stand around the =, as browsers allow. The quotes can be left out.
+ * data-src and data-href do not count.
+ *
  * It prints the file and line of each link it finds and exits 1. No file is
  * allowed to keep such a link.
  *
- * Usage: php bin/build/check-asset-links.php
+ * Usage: php bin/build/check-asset-links.php [<dir>...]
+ *   <dir>  folders to read in place of app/ and public/
  */
 
 declare(strict_types=1);
@@ -25,24 +30,62 @@ declare(strict_types=1);
 require __DIR__ . '/../lib/help.php';
 bin_help_if_requested(__FILE__);
 
-$root = dirname(__DIR__, 2);
-chdir($root);
+// Folders named on the command line are read from where the command runs.
+$dirs = [];
+foreach (array_slice($argv, 1) as $arg) {
+    $dir = realpath($arg);
+    if ($dir === false || !is_dir($dir)) {
+        fwrite(STDERR, "check-asset-links: {$arg} is not a folder.\n");
+        exit(2);
+    }
+    $dirs[] = $dir;
+}
 
-const PATTERN = '#(src|href)=(["\'])/assets/[^"\'?]+\.(js|css)\2#';
+// CHECK_ASSET_LINKS_ROOT stands in for the repository, for this check's test.
+$root = getenv('CHECK_ASSET_LINKS_ROOT') ?: dirname(__DIR__, 2);
+if (!is_dir($root) || !@chdir($root)) {
+    fwrite(STDERR, "check-asset-links: {$root} is not a folder.\n");
+    exit(2);
+}
+
+// src or href, not part of a longer name such as data-src. Whatever stands
+// before it (whitespace, a quote, PHP that may print nothing) can end up next
+// to it in the page, so the check does not try to tell an attribute from text
+// inside another attribute's value: such text fails too, and is rare. The path
+// must end in .js or .css before any # (the browser does not send the
+// fragment after it), and the link must close there: at its closing quote,
+// spaces the browser strips allowed (around the URL and before the fragment,
+// not inside the path), or, with no quotes, at whitespace or >.
+// A link with ?v= never matches. The source is read as written: character
+// references such as &#35; are not decoded. Asset links here are written
+// plainly, and a path that needs them should go through _asset() anyway.
+// One branch for each way of quoting, each without backtracking into the
+// fragment, so a long fragment cannot exhaust the regular expression engine.
+const PATTERN = '#(?<![\\w-])(?:src|href)\\s*=\\s*(?:'
+    . '"\\s*/assets/[^"?\\#]+\\.(?:js|css)\\s*(?:\\#[^"]*+)?"'
+    . "|'\\s*/assets/[^'?\\#]+\\.(?:js|css)\\s*(?:\\#[^']*+)?'"
+    . '|/assets/[^?\\#\\s>]+\\.(?:js|css)(?:\\#[^\\s>]*+)?(?=[\\s>]|$))#i';
 
 $problems = [];
-foreach (['app', 'public'] as $dir) {
+$dirs = $dirs ?: ['app', 'public'];
+foreach ($dirs as $dir) {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
         if ($file->getExtension() !== 'php') {
             continue;
         }
         $path = str_replace('\\', '/', $file->getPathname());
-        $lines = file($path) ?: [];
-        foreach ($lines as $index => $line) {
-            if (preg_match(PATTERN, $line, $match)) {
-                $problems[] = sprintf('%s:%d', $path, $index + 1);
-            }
+        $source = file_get_contents($path);
+        if ($source === false) {
+            fwrite(STDERR, "check-asset-links: {$path} could not be read.\n");
+            exit(2);
+        }
+        if (preg_match_all(PATTERN, $source, $matches, PREG_OFFSET_CAPTURE) === false) {
+            fwrite(STDERR, "check-asset-links: {$path} could not be read: " . preg_last_error_msg() . ".\n");
+            exit(2);
+        }
+        foreach ($matches[0] as [, $offset]) {
+            $problems[] = sprintf('%s:%d', $path, substr_count($source, "\n", 0, $offset) + 1);
         }
     }
 }
