@@ -313,6 +313,15 @@ final class ValueInUseChecksTest extends TestCase
         }
     }
 
+    /** The site drop-downs moved to POST /internal/site-options. */
+    public function testNoPageStillCallsTheOldSiteOptionsScript(): void
+    {
+        self::assertFileDoesNotExist(self::root() . '/app/includes/site-information-dropdown-options.php');
+        foreach (self::sources(['php', 'js']) as $path => $source) {
+            self::assertStringNotContainsString('includes/site-information-dropdown-options.php', $source, $path);
+        }
+    }
+
     public function testValuesAreComparedTrimmedAndOtherwiseAsTyped(): void
     {
         self::assertSame('Lab  A', ValueInUseService::normalize("  Lab  A \n"));

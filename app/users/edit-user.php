@@ -740,7 +740,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                $.blockUI();
                var pName = $(this).val();
                if ($.trim(pName) != '') {
-                    $.post("/includes/site-information-dropdown-options.php", {
+                    $.post("/internal/site-options", {
                          pName: pName,
                     },
                          function (data) {
@@ -825,7 +825,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.blockUI();
           var pName = $("#province").val();
           if (pName != '') {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                     pName: pName,
                     fType: $("#facilityType").val(),
                     comingFromUser: 'yes'
@@ -845,7 +845,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           $.blockUI();
           var dName = $("#district").val();
           if (dName != '') {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                     dName: dName,
                     fType: $("#facilityType").val(),
                     comingFromUser: 'yes'
@@ -870,7 +870,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
           } else if (pName != '') {
                getProvinceDistricts();
           } else if (fType != '') {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                     fType: fType,
                     comingFromUser: 'yes'
                },

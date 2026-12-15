@@ -922,7 +922,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			facilityName = false;
 		}
 		if ($.trim(pName) != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 				pName: pName,
 				testType: 'tb'
 			},
@@ -950,7 +950,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		$.blockUI();
 		var pName = obj.value;
 		if ($.trim(pName) != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 				pName: pName,
 				testType: 'tb'
 			},
@@ -1003,7 +1003,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 		var dName = $("#district").val();
 		var cName = $("#facilityId").val();
 		if (dName != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 				dName: dName,
 				cliName: cName,
 				testType: 'tb'
@@ -1029,7 +1029,7 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
 			provinceName = false;
 		}
 		if (cName != '' && facilityName) {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 				cName: cName,
 				testType: 'tb'
 			},

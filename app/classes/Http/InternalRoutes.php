@@ -7,6 +7,7 @@ namespace App\Http;
 use Slim\App;
 use Psr\Http\Message\ResponseInterface;
 use Slim\Routing\RouteCollectorProxy;
+use App\HttpHandlers\Internal\SiteOptionsHandler;
 use App\HttpHandlers\Internal\ValueInUseHandler;
 use App\Middlewares\App\InternalRequestGuardMiddleware;
 
@@ -29,6 +30,7 @@ final class InternalRoutes
     {
         $app->group(self::PREFIX, function (RouteCollectorProxy $group): void {
             $group->post('/value-in-use', ValueInUseHandler::class);
+            $group->post('/site-options', SiteOptionsHandler::class);
 
             // Anything else under /internal is not found. It must never fall
             // through to the catch-all: the ACL middleware skips /internal.
