@@ -100,8 +100,9 @@ try {
 
 
 
-    // The same scope as the other result APIs: the facilities the user is
-    // mapped to, or with no map, only the requests the user created.
+    // A user mapped to facilities sees only those facilities. A user with no
+    // map sees every facility: a single integration account, such as an EMR's,
+    // works for every site it serves.
     $scopeParams = [];
     $userId = (string) ($user['user_id'] ?? '');
     $facilityMap = $userId === '' ? null : $facilitiesService->getStoredFacilityMap($userId);
@@ -111,9 +112,6 @@ try {
         $facilityIds = array_map('intval', explode(',', $facilityMap));
         $sQuery .= " AND vl.facility_id IN (" . implode(', ', array_fill(0, count($facilityIds), '?')) . ") ";
         $scopeParams = $facilityIds;
-    } else {
-        $sQuery .= " AND vl.request_created_by = ? ";
-        $scopeParams[] = $userId;
     }
 
     if ($recencyId !== null && $recencyId !== []) {

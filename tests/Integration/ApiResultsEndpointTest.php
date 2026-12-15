@@ -769,9 +769,12 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(['uid-1'], array_column($payload['data'], 'uniqueId'));
     }
 
-    /** A user with no facility map gets only the requests they created. */
+    /**
+     * A user with no facility map sees every facility, including requests
+     * other users created: one integration account serves many sites.
+     */
     #[RunInSeparateProcess]
-    public function testSampleStatusForAnUnmappedUserReturnsOnlyTheirOwnRequests(): void
+    public function testSampleStatusForAnUnmappedUserReturnsEveryFacility(): void
     {
         LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
         $this->seedVl('ART-1', 1, ['unique_id' => 'uid-1']);
@@ -782,7 +785,7 @@ final class ApiResultsEndpointTest extends TestCase
         ]);
 
         self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertSame(['uid-1'], array_column($payload['data'], 'uniqueId'));
+        self::assertEqualsCanonicalizing(['uid-1', 'uid-2'], array_column($payload['data'], 'uniqueId'));
     }
 
     #[RunInSeparateProcess]
@@ -856,9 +859,12 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(['REC-1'], array_column($payload['data'], 'recency_id'));
     }
 
-    /** A user with no facility map gets only the requests they created. */
+    /**
+     * A user with no facility map sees every facility, including requests
+     * other users created: one integration account serves many sites.
+     */
     #[RunInSeparateProcess]
-    public function testVlRecencyResultsForAnUnmappedUserReturnOnlyTheirOwnRequests(): void
+    public function testVlRecencyResultsForAnUnmappedUserReturnEveryFacility(): void
     {
         LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
         $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
@@ -867,7 +873,7 @@ final class ApiResultsEndpointTest extends TestCase
         $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1,REC-2']);
 
         self::assertSame('success', $payload['status'], (string) json_encode($payload));
-        self::assertSame(['REC-1'], array_column($payload['data'], 'recency_id'));
+        self::assertEqualsCanonicalizing(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
     }
 
     #[RunInSeparateProcess]
