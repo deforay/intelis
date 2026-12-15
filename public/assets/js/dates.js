@@ -375,9 +375,36 @@ function readTypedRange(text, now) {
 // removes the field's jQuery data with the old picker.
 function rangeState(el) {
     if (!el.intelisRange) {
-        el.intelisRange = { typed: false, title: '', listening: false };
+        el.intelisRange = { typed: false, emptied: null, title: '', listening: false };
     }
     return el.intelisRange;
+}
+
+// The user emptied the field. Remember the range its picker held then: the
+// picker writes that range back when it closes, and a field the user emptied
+// must stay empty until they choose a range: a different one, or any range
+// they apply (Apply or a preset).
+function markRangeEmptied(el) {
+    var picker = $(el).data('daterangepicker');
+    if (!picker) {
+        rangeState(el).emptied = null;
+        return;
+    }
+    // Midway through picking days the picker has a start day only. Closing
+    // then puts back the range it held when it opened, so remember that one.
+    var start = picker.endDate ? picker.startDate : picker.oldStartDate;
+    var end = picker.endDate ? picker.endDate : picker.oldEndDate;
+    rangeState(el).emptied = start && end ? { start: start.clone(), end: end.clone() } : null;
+}
+
+// The picker still holds the range it held when the user emptied the field,
+// and it closes without Apply: nothing was chosen, only shown (Custom Range,
+// the month arrows) or started and dropped (a start day with no end day).
+function keepsEmptiedRange(el, picker) {
+    var emptied = rangeState(el).emptied;
+    return Boolean(emptied) && el.value.trim() === ''
+        && Boolean(picker.startDate) && Boolean(picker.endDate)
+        && picker.startDate.isSame(emptied.start) && picker.endDate.isSame(emptied.end);
 }
 
 function markRangeInvalid(el) {
@@ -401,6 +428,10 @@ function clearRangeInvalid(el) {
 function setRangeText($fields, text) {
     $fields.each(function () {
         clearRangeInvalid(this);
+        // A range written in: no longer the field the user emptied.
+        if (String(text || '').trim() !== '') {
+            rangeState(this).emptied = null;
+        }
     });
     return $fields.val(text);
 }
@@ -446,6 +477,11 @@ function readTypedIntoPicker(el) {
     var range = readTypedRange(el.value);
     if (range.empty) {
         clearRangeInvalid(el);
+        // Typing recorded the range the picker held before. Days picked since
+        // have moved the picker, so do not record over it.
+        if (!state.emptied) {
+            markRangeEmptied(el);
+        }
         return false;
     }
     if (range.invalid) {
@@ -503,6 +539,11 @@ function watchTypedRange(el) {
         if (el.classList.contains('date-entry-invalid')) {
             return;
         }
+        if (keepsEmptiedRange(el, this)) {
+            return;
+        }
+        // A range is written: the field is no longer the one the user emptied.
+        state.emptied = null;
         return updateElement.apply(this, arguments);
     };
     // Picking in the picker (a preset, a day, Clear) replaces what was typed.
@@ -514,6 +555,17 @@ function watchTypedRange(el) {
         }
     });
 
+    // Apply, and a preset, which applies itself, choose the range the picker
+    // shows, even the one the field held before. The picker closes first, so
+    // write it now. Bound with each picker: setting one up again removes the
+    // old picker's .daterangepicker handlers from the field.
+    $(el).on('apply.daterangepicker', function () {
+        if (state.emptied) {
+            state.emptied = null;
+            picker.updateElement();
+        }
+    });
+
     if (state.listening) {
         return;
     }
@@ -521,6 +573,13 @@ function watchTypedRange(el) {
     el.addEventListener('input', function () {
         state.typed = true;
         clearRangeInvalid(el);
+        // Recorded now, not on leaving: clicking in the picker before leaving
+        // drops the typed text unread.
+        if (el.value.trim() === '') {
+            markRangeEmptied(el);
+        } else {
+            state.emptied = null;
+        }
     });
     el.addEventListener('change', function () {
         readTypedWhileClosed(el);

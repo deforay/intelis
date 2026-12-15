@@ -62,6 +62,8 @@ const MESSAGES = {
 function fakeRangePicker(fields, id, options, callback) {
     const picker = {
         options,
+        // The plugin keeps its labels and format here as well.
+        locale: options.locale,
         callback: callback || (() => {}),
         startDate: moment(options.startDate || undefined).startOf('day'),
         endDate: moment(options.endDate || undefined).endOf('day'),
@@ -80,6 +82,11 @@ function fakeRangePicker(fields, id, options, callback) {
         hide() {
             if (!picker.isShowing) {
                 return;
+            }
+            // A start day with no end day is dropped, as in the plugin.
+            if (!picker.endDate) {
+                picker.startDate = picker.oldStartDate.clone();
+                picker.endDate = picker.oldEndDate.clone();
             }
             if (!picker.startDate.isSame(picker.oldStartDate) || !picker.endDate.isSame(picker.oldEndDate)) {
                 picker.callback(picker.startDate.clone(), picker.endDate.clone(), null);
@@ -116,6 +123,8 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
     // document-ready callbacks and the change handlers dates.js registers, by field id.
     const readyCallbacks = [];
     const changeHandlers = {};
+    // Other handlers pages and dates.js bind with .on(), by field id and event.
+    const handlers = {};
     const options = {};
     const document = {};
     // Range pickers set up by initDateRangeFilter, and each field's data.
@@ -226,6 +235,8 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
                     if (event === 'change') {
                         changeHandlers[id].push(fn);
                     }
+                    handlers[id] = handlers[id] || {};
+                    (handlers[id][event] = handlers[id][event] || []).push(fn);
                 });
                 return set;
             },
@@ -287,7 +298,21 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
         }
         element(id).fire('change');
     };
-    return { context, fields, alerts, ready, change, options, changeHandlers, pickers, element, typeRange, $ };
+    // Apply, or a preset (it applies itself): the picker closes, then tells
+    // the field.
+    const apply = (id) => {
+        pickers[id].hide();
+        ((handlers[id] || {})['apply.daterangepicker'] || []).forEach((fn) => fn.call(element(id), {}, pickers[id]));
+    };
+    const clearHandlers = (id, event) => {
+        if (handlers[id]) {
+            delete handlers[id][event];
+        }
+    };
+    return {
+        context, fields, alerts, ready, change, options, changeHandlers, pickers, element, typeRange, apply,
+        clearHandlers, $,
+    };
 }
 
 const checks = [
@@ -694,6 +719,185 @@ test('emptying the field is left to the page', () => {
 
     assert.equal(env.fields.sampleCollectionDate, '');
     assert.equal(env.element('sampleCollectionDate').classList.contains('date-entry-invalid'), false);
+});
+
+// Pages leave automatic updates on, so closing the picker writes its range
+// into the field. A field the user emptied must stay empty.
+test('a range emptied with the keyboard stays empty when the picker closes', () => {
+    const env = rangeFilter('');
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+
+    env.typeRange('sampleCollectionDate', '');
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+});
+
+// A filter that held November, emptied with the keyboard and left.
+function emptiedFilter() {
+    const env = rangeFilter('');
+    const picker = env.pickers.sampleCollectionDate;
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+    env.typeRange('sampleCollectionDate', '');
+    const pick = (start, end) => {
+        picker.setStartDate(moment(start));
+        picker.setEndDate(moment(end));
+    };
+    return { env, picker, pick };
+}
+
+test('after emptying it, closing the picker after Custom Range or the month arrows leaves the field empty', () => {
+    const { env, picker } = emptiedFilter();
+
+    // Neither moves the range the picker holds.
+    picker.show();
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+});
+
+test('emptying the field and clicking in the open picker before leaving keeps it empty', () => {
+    const env = rangeFilter('');
+    const picker = env.pickers.sampleCollectionDate;
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+
+    picker.show();
+    env.fields.sampleCollectionDate = '';
+    env.element('sampleCollectionDate').fire('input');
+    picker.container.handlers.filter(([event]) => event === 'mousedown').forEach(([, fn]) => fn({ target: {} }));
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+});
+
+test('after emptying it, a start day with no end day leaves the field empty', () => {
+    const { env, picker } = emptiedFilter();
+
+    picker.show();
+    picker.setStartDate(moment('2026-09-03'));
+    picker.endDate = null;
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+});
+
+test('emptying the field midway through picking days keeps it empty', () => {
+    const env = rangeFilter('');
+    const picker = env.pickers.sampleCollectionDate;
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+
+    picker.show();
+    picker.setStartDate(moment('2026-09-03'));
+    picker.endDate = null;
+    env.fields.sampleCollectionDate = '';
+    env.element('sampleCollectionDate').fire('input');
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '');
+});
+
+test('after emptying it, other days picked in the calendar are written', () => {
+    const { env, picker, pick } = emptiedFilter();
+
+    picker.show();
+    pick('2026-09-01', '2026-09-30');
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Sep-2026 to 30-Sep-2026');
+});
+
+for (const [what, start, end, shown] of [
+    ['the start', '2026-10-15', '2026-11-30', '15-Oct-2026 to 30-Nov-2026'],
+    ['the end', '2026-11-01', '2026-11-20', '01-Nov-2026 to 20-Nov-2026'],
+]) {
+    test(`after emptying it, days that change only ${what} are written`, () => {
+        const { env, picker, pick } = emptiedFilter();
+
+        picker.show();
+        pick(start, end);
+        picker.hide();
+
+        assert.equal(env.fields.sampleCollectionDate, shown);
+    });
+}
+
+test('emptying the field and picking days before leaving writes the days', () => {
+    const env = rangeFilter('');
+    const picker = env.pickers.sampleCollectionDate;
+    env.typeRange('sampleCollectionDate', '01112026 to 30112026');
+
+    picker.show();
+    env.fields.sampleCollectionDate = '';
+    env.element('sampleCollectionDate').fire('input');
+    picker.setStartDate(moment('2026-09-01'));
+    picker.setEndDate(moment('2026-09-30'));
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Sep-2026 to 30-Sep-2026');
+});
+
+test('after emptying it, the range the field had is written when the user applies it', () => {
+    const { env, picker, pick } = emptiedFilter();
+
+    // Apply, or a preset giving those days: the user chose them.
+    picker.show();
+    pick('2026-11-01', '2026-11-30');
+    env.apply('sampleCollectionDate');
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+});
+
+test('after emptying it and picking other days, picking the old range again is written', () => {
+    const { env, picker, pick } = emptiedFilter();
+
+    picker.show();
+    pick('2026-09-01', '2026-09-30');
+    picker.hide();
+    // Starting a selection clears the field, as the plugin does.
+    picker.show();
+    env.fields.sampleCollectionDate = '';
+    pick('2026-11-01', '2026-11-30');
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+});
+
+test('a page that sets up the picker again still writes an applied range after emptying', () => {
+    const { env } = emptiedFilter();
+    // Setting the picker up again removes the old picker's handlers, as the
+    // plugin does with .off('.daterangepicker').
+    env.clearHandlers('sampleCollectionDate', 'apply.daterangepicker');
+    env.context.initDateRangeFilter('#sampleCollectionDate', {});
+    const picker = env.pickers.sampleCollectionDate;
+    picker.setStartDate(moment('2026-11-01'));
+    picker.setEndDate(moment('2026-11-30'));
+    env.typeRange('sampleCollectionDate', '');
+    assert.equal(env.fields.sampleCollectionDate, '', 'the new picker keeps the emptied field empty');
+
+    picker.show();
+    env.apply('sampleCollectionDate');
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+});
+
+test('after emptying it and another tab copying a range in, the old range picked again is written', () => {
+    const { env, picker, pick } = emptiedFilter();
+
+    env.context.setRangeText(env.$('#sampleCollectionDate'), '01-Sep-2026 to 30-Sep-2026');
+    picker.show();
+    // Starting a selection clears the field, as the plugin does.
+    env.fields.sampleCollectionDate = '';
+    pick('2026-11-01', '2026-11-30');
+    picker.hide();
+
+    assert.equal(env.fields.sampleCollectionDate, '01-Nov-2026 to 30-Nov-2026');
+});
+
+test('after emptying it, a typed range is written', () => {
+    const { env } = emptiedFilter();
+
+    env.typeRange('sampleCollectionDate', '05112026 to 06112026');
+
+    assert.equal(env.fields.sampleCollectionDate, '05-Nov-2026 to 06-Nov-2026');
 });
 
 test('a field whose picker a page sets up twice reads a typed range once, into the new picker', () => {
