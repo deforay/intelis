@@ -808,8 +808,6 @@ class MysqliDb
     /**
      * This method allows you to specify multiple (method chaining optional) AND WHERE statements for SQL queries.
      *
-     * @uses $MySqliDb->where('id', 7)->where('title', 'MyTitle');
-     *
      * @param string $whereProp  The name of the database field.
      * @param mixed  $whereValue The value of the database field.
      * @param string $operator   Comparison operator. Default is =
@@ -817,16 +815,16 @@ class MysqliDb
      *
      * @return static
      *
-     * @deprecated Do not add new calls. Use the strict builders on DatabaseService:
-     *             whereEq(), whereNotEq(), whereIn(), whereNotIn(), whereNull(),
-     *             whereNotNull(), whereBetween() and whereRaw(). This method drops the
-     *             condition when the value is true or 'DBNULL', so an UPDATE or DELETE
-     *             then changes every row. A null value gives `= NULL`, which matches
-     *             no row. The column name and the operator go into the SQL unchecked.
-     *             bin/build/check-query-builder.php fails the build when the number
-     *             of calls goes up. Convert old calls when you work on their file.
+     * Protected: only the database classes call it. Outside them, use the strict
+     * builders on DatabaseService: whereEq(), whereNotEq(), whereIn(), whereNotIn(),
+     * whereNull(), whereNotNull(), whereBetween() and whereRaw(). This method drops
+     * the condition when the value is true or 'DBNULL', so an UPDATE or DELETE then
+     * changes every row. A null value gives `= NULL`, which matches no row. The
+     * column name and the operator go into the SQL unchecked.
+     * bin/build/check-query-builder.php fails the build on any call outside the
+     * database classes.
      */
-    public function where($whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
+    protected function where($whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
     {
         if (count($this->_where) == 0) {
             $cond = '';
@@ -839,19 +837,16 @@ class MysqliDb
     /**
      * This method allows you to specify multiple (method chaining optional) OR WHERE statements for SQL queries.
      *
-     * @uses $MySqliDb->orWhere('id', 7)->orWhere('title', 'MyTitle');
-     *
      * @param string $whereProp  The name of the database field.
      * @param mixed  $whereValue The value of the database field.
      * @param string $operator   Comparison operator. Default is =
      *
      * @return static
      *
-     * @deprecated Do not add new calls, for the reasons given on where(). The strict
-     *             builders have no OR form: write the OR group in whereRaw() with
-     *             placeholders.
+     * Protected, for the reasons given on where(). The strict builders have no OR
+     * form: write the OR group in whereRaw() with placeholders.
      */
-    public function orWhere($whereProp, $whereValue = 'DBNULL', $operator = '=')
+    protected function orWhere($whereProp, $whereValue = 'DBNULL', $operator = '=')
     {
         return $this->where($whereProp, $whereValue, $operator, 'OR');
     }
@@ -859,16 +854,17 @@ class MysqliDb
     /**
      * This method allows you to concatenate joins for the final SQL statement.
      *
-     * @uses $MySqliDb->join('table1', 'field1 <> field2', 'LEFT')
-     *
      * @param string $joinTable     The name of the table.
      * @param string $joinCondition the condition.
      * @param string $joinType      'LEFT', 'INNER' etc.
      *
+     * Protected: the join condition goes into the SQL unchecked. Outside the
+     * database classes, use leftJoin() or innerJoin() on DatabaseService.
+     *
      * @throws Exception
      * @return static
      */
-    public function join($joinTable, $joinCondition, $joinType = '')
+    protected function join($joinTable, $joinCondition, $joinType = '')
     {
         $allowedTypes = array('LEFT', 'RIGHT', 'OUTER', 'INNER', 'LEFT OUTER', 'RIGHT OUTER', 'NATURAL');
         $joinType = strtoupper(trim($joinType));
@@ -1797,8 +1793,6 @@ class MysqliDb
     /**
      * This method allows you to specify multiple (method chaining optional) AND WHERE statements for the join table on part of the SQL query.
      *
-     * @uses $dbWrapper->joinWhere('user u', 'u.id', 7)->where('user u', 'u.title', 'MyTitle');
-     *
      * @param string $whereJoin  The name of the table followed by its prefix.
      * @param string $whereProp  The name of the database field.
      * @param mixed  $whereValue The value of the database field.
@@ -1808,11 +1802,11 @@ class MysqliDb
      *
      * @return $this
      *
-     * @deprecated Do not add new calls, for the reasons given on where(). On an
-     *             INNER JOIN, put the condition in the WHERE with the strict
-     *             builders. On a LEFT JOIN, write it into the ON of leftJoin().
+     * Protected, for the reasons given on where(). On an INNER JOIN, put the
+     * condition in the WHERE with the strict builders. On a LEFT JOIN, write it
+     * into the ON of leftJoin().
      */
-    public function joinWhere($whereJoin, $whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
+    protected function joinWhere($whereJoin, $whereProp, $whereValue = 'DBNULL', $operator = '=', $cond = 'AND')
     {
         $this->_joinAnd[self::$prefix . $whereJoin][] = Array ($cond, $whereProp, $operator, $whereValue);
         return $this;

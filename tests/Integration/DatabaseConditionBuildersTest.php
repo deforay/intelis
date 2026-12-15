@@ -14,10 +14,10 @@ use Tests\Support\TestRun;
  * The strict condition builders on DatabaseService (whereEq() to whereRaw(),
  * leftJoin(), innerJoin()), against a real server.
  *
- * Each builder adds to the same condition list as where(). The tests check the
- * rows a query returns, the SQL it ran, that old and new calls mix in one chain
+ * The tests check the rows a query returns, the SQL it ran, that builders chain
  * with their values bound in order, and that each refusal leaves no condition
- * behind for the next query.
+ * behind for the next query. The old where(), orWhere(), join() and joinWhere()
+ * are protected, so code outside the database classes cannot call them.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run. Without them the suite skips.
  */
@@ -217,17 +217,25 @@ final class DatabaseConditionBuildersTest extends TestCase
         $this->assertSame([1, 2, 3, 4, 5], $this->sampleIds());
     }
 
-    public function testOldAndNewCallsMixWithTheirValuesInOrder(): void
+    public function testChainedBuildersBindTheirValuesInOrder(): void
     {
-        self::$db->where('facility_id', 1)
+        self::$db->whereEq('facility_id', 1)
             ->whereIn('sample_id', [1, 2, 3])
-            ->where('status', 'active')
+            ->whereEq('status', 'active')
             ->whereNull('result');
         $this->assertSame([1], $this->sampleIds());
         $this->assertStringContainsString(
-            "facility_id = '1'  AND sample_id IN ('1', '2', '3') AND status = 'active'  AND result IS NULL",
+            "facility_id = '1' AND sample_id IN ('1', '2', '3') AND status = 'active' AND result IS NULL",
             self::$db->getLastQuery()
         );
+    }
+
+    public function testTheOldConditionMethodsCannotBeCalledFromOutside(): void
+    {
+        foreach (['where', 'orWhere', 'join', 'joinWhere'] as $method) {
+            $this->assertFalse(is_callable([self::$db, $method]), $method);
+            $this->assertTrue((new \ReflectionMethod(self::$db, $method))->isProtected(), $method);
+        }
     }
 
     public function testTheBuildersNarrowAnUpdateAndADelete(): void

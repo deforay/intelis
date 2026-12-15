@@ -280,7 +280,7 @@
         "check-debug-leftovers": "Check no line added since origin/master, committed or not, leaves a die, var_dump or print_r in app/ or public/",
         "check-sync-ownership": "Check an incoming sync cannot overwrite a column the lab owns, such as a sample it has cancelled",
         "check-page-callers": "Check app/system/page-callers.php matches the pages that name each helper; rebuild with php bin/build/generate-page-callers.php",
-        "check-query-builder": "Check the number of old-style where(), orWhere() and join() calls in app/ and bin/ only goes down",
+        "check-query-builder": "Fail on any where(), orWhere(), join() or joinWhere() call outside the database classes",
         "check-shell-loaders": "Check every script in scripts/ loads shared-functions.sh from the same commit and at the version it was written for, and that a change to shared-functions.sh raises that version",
         "check-versions": "Check composer.json, VERSION and the newest migration agree, and that no migration on the stable branch changed",
         "check-counts": "Check every surface that counts rejected samples also excludes cancelled ones, so two screens cannot disagree",
