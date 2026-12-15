@@ -32,7 +32,7 @@ final class FacilitiesDropdownScopeTest extends TestCase
         }
 
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
-            'facility_details', 'health_facilities', 'testing_labs', 'roles', 'user_details',
+            'facility_details', 'health_facilities', 'testing_labs', 'roles', 'user_details', 'system_config',
         ]);
         LegacyAppHarness::withSession(['instanceId' => 'test-instance']);
         AppRegistry::set('request', LegacyAppHarness::withPost([]));

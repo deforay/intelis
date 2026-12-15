@@ -35,7 +35,7 @@ final class FacilityOptionDataTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
-            'facility_details', 'roles', 'user_details', 'health_facilities',
+            'facility_details', 'roles', 'user_details', 'health_facilities', 'system_config',
         ]);
         LegacyAppHarness::withSession(['userId' => 'u1', 'roleId' => 1]);
         $db->rawQuery("INSERT INTO roles (role_id, role_name, status) VALUES (4, 'Clinician', 'active')");

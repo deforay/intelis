@@ -121,7 +121,7 @@ final class SiteOptionsEndpointTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $body
+     * @param array<string, mixed> $body
      * @param array<string, string> $headers replace the same-origin and CSRF headers a page sends
      * @return array{code: int, body: string}
      */
@@ -191,6 +191,42 @@ final class SiteOptionsEndpointTest extends TestCase
         self::assertStringNotContainsString('selected', $provinces . $districts);
         self::assertSame('', $contact);
         self::assertSame('Dr Contact', $this->parts(['cName' => '200'])[2]);
+    }
+
+    /**
+     * On an STS, a testing-lab operator works as one lab. A facility's contact
+     * person is a user, so another lab's user is not named, though the facility
+     * is still listed.
+     */
+    #[RunInSeparateProcess]
+    public function testACloudLisOperatorIsNotToldAnotherLabsContactPerson(): void
+    {
+        $this->start();
+        $db = LegacyAppHarness::db();
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->rawQuery("UPDATE user_details SET testing_lab_id = 20 WHERE user_id = 'u-contact'");
+        $db->insert('user_details', [
+            'user_id' => 'u-own', 'user_name' => 'Dr Own Lab', 'login_id' => 'own', 'password' => 'x',
+            'role_id' => 2, 'status' => 'active', 'testing_lab_id' => 10,
+        ]);
+        $db->rawQuery("UPDATE facility_details SET contact_person = 'u-own' WHERE facility_id = 201");
+        self::signIn(['instance' => ['type' => 'remoteuser'], 'accessType' => 'testing-lab', 'labId' => 10]);
+
+        self::assertSame('', $this->parts(['cName' => '100'])[2]);
+        self::assertSame('Dr Own Lab', $this->parts(['cName' => '201'])[2]);
+
+        [$facilities] = $this->parts(['testType' => 'vl']);
+        self::assertStringContainsString("data-contact-person='' value='100'>Clinic North", $facilities);
+        self::assertStringContainsString("data-contact-person='Dr Own Lab' value='201'", $facilities);
+        self::assertStringNotContainsString('Dr Contact', $facilities);
+
+        // The same request from lab 20, cache untouched: lab 10's list is not reused
+        self::signIn(['instance' => ['type' => 'remoteuser'], 'accessType' => 'testing-lab', 'labId' => 20]);
+        [$facilities] = $this->parts(['testType' => 'vl']);
+        self::assertStringContainsString("data-contact-person='Dr Contact' value='100'", $facilities);
+        self::assertStringNotContainsString('Dr Own Lab', $facilities);
     }
 
     #[RunInSeparateProcess]
@@ -283,6 +319,8 @@ final class SiteOptionsEndpointTest extends TestCase
         foreach (['0', '4', '-1', 'health_facilities', '1 OR 1=1'] as $type) {
             self::assertSame(400, $this->post(['pName' => 'North', 'fType' => $type])['code'], $type);
         }
+        // fType[]=4: an array is refused, not read as "no type given"
+        self::assertSame(400, $this->post(['pName' => 'North', 'fType' => ['4']])['code']);
     }
 
     #[RunInSeparateProcess]
