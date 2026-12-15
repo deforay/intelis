@@ -69,7 +69,7 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 										<input type="text" class="form-control isRequired" id="resultName"
 											name="resultName" value="<?php echo _sanitizeOutput($resultInfo[0]['result']); ?>"
 											placeholder="<?= _htmlTranslate("Viral Load Result"); ?>" title="<?= _htmlTranslate("Enter Result name"); ?>" readonly
-											onblur="checkNameValidation('r_vl_results','result',this,<?= _jsAttributeEscape("result_id##" . $id); ?>,'<?= _jsTranslate("This result already exists. Enter a different result."); ?>',null)" />
+											onblur="warnIfValueInUse('vl-results.result', this, <?= _jsAttributeEscape((string) $id); ?>,'<?= _jsTranslate("This result already exists. Enter a different result."); ?>',null)" />
 										<input type="hidden" class="form-control" id="resultId" name="resultId"
 											value="<?php echo _sanitizeOutput(base64_encode((string) $id)); ?>" />
 										<input type="hidden" class="form-control" id="oldResultName"
@@ -229,26 +229,6 @@ $selectedInstruments = json_decode((string) $resultInfo[0]['available_for_instru
 		}
 	}
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: removeDots.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 </script>
 
 <?php

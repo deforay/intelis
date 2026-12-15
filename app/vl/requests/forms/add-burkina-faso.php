@@ -213,7 +213,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group" style=" width: 100%; ">
                                                        <label for="artNo"><?= _translate("Patient ID"); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
+                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>

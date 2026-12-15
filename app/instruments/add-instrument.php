@@ -102,7 +102,7 @@ sort($fileList);
 										<?php echo _translate("Instrument Name"); ?> <span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _htmlTranslate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Enter instrument name"); ?>' onblur="checkNameValidation('instruments','machine_name',this,null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
+										<input type="text" class="form-control isRequired" id="configurationName" name="configurationName" placeholder='<?php echo _htmlTranslate("eg. Roche or Abbott"); ?>' title='<?php echo _htmlTranslate("Enter instrument name"); ?>' onblur="warnIfValueInUse('instruments.machine-name', this, null,'<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
 								</div>
 							</div>
@@ -1050,21 +1050,6 @@ require_once APPLICATION_PATH . '/footer.php';
 	}
 
 	// Existing functions remain the same
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: obj.value.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 
 	$("input[type='radio']").click(function() {
 		var id = $(this).attr('id');

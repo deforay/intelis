@@ -61,7 +61,7 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 										<?php echo _translate("Viral Load Result"); ?><span class="mandatory">*</span>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _htmlTranslate('Viral Load Result'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='checkNameValidation("r_vl_results","result",this,null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="resultName" name="resultName" placeholder="<?php echo _htmlTranslate('Viral Load Result'); ?>" title="<?php echo _htmlTranslate('Enter Result name'); ?>" onblur='warnIfValueInUse("vl-results.result", this, null,"<?= _jsTranslate("This result already exists. Enter a different result."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -201,26 +201,6 @@ $instrumentsDropdown = $general->generateSelectOptions($activeInstruments, null)
 		}
 	}
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: removeDots.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 </script>
 
 <?php

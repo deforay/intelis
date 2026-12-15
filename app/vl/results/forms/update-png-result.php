@@ -30,6 +30,8 @@ if ($general->isSTSInstance()) {
 		$sampleCode = 'sample_code';
 	}
 }
+// form-vl.sample-code or form-vl.remote-sample-code: the check of the column the ID is in
+$sampleCodeCheck = 'form-vl.' . str_replace('_', '-', $sampleCode);
 //sample rejection reason
 $rejectionQuery = "SELECT * FROM r_vl_sample_rejection_reasons";
 $rejectionResult = $db->rawQuery($rejectionQuery);
@@ -170,7 +172,7 @@ $disable = "disabled = 'disabled'";
 								<div class="col-xs-3 col-md-3">
 									<div class="form-group">
 										<label for="sampleCode" class="labels">Laboratory ID </label>
-										<input type="text" class="form-control sampleCode" id="sampleCode" name="sampleCode" <?php echo $disable; ?> placeholder="<?= _htmlTranslate("Enter Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" onblur="checkNameValidation('form_vl','<?= _jsStringEscape($sampleCode); ?>',this,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This laboratory ID already exists. Enter a different laboratory ID."); ?>',null)" />
+										<input type="text" class="form-control sampleCode" id="sampleCode" name="sampleCode" <?php echo $disable; ?> placeholder="<?= _htmlTranslate("Enter Sample ID"); ?>" title="<?= _htmlTranslate("Select the sample collection date and the requesting facility first"); ?>" style="width:100%;" value="<?= _escapeRequestValue($vlQueryInfo[$sampleCode]); ?>" onblur="warnIfValueInUse('<?= _jsStringEscape($sampleCodeCheck); ?>', this, '<?= _jsStringEscape((string) $vlQueryInfo["vl_sample_id"]); ?>','<?= _jsTranslate("This laboratory ID already exists. Enter a different laboratory ID."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -872,27 +874,6 @@ $disable = "disabled = 'disabled'";
 			$(".newArtRegimen").hide();
 			$("#newArtRegimen").removeClass("isRequired");
 		}
-	}
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: removeDots.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					$('#' + obj.id).val('');
-					duplicateName = false;
-				}
-			});
 	}
 
 	$("input:radio[name=isSampleRejected]").on("change", function() {

@@ -74,6 +74,11 @@ try {
             exit;
         }
 
+        if ($submittedLoginId !== $existingLoginId && strlen($submittedLoginId) > UsersService::LOGIN_ID_MAX_LENGTH) {
+            $_SESSION['alertMsg'] = _translate("Login ID can be at most 255 characters long.");
+            MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) $_POST['userId']));
+        }
+
         $_POST['loginId'] = $submittedLoginId;
 
         $data = [
@@ -104,6 +109,75 @@ try {
             $data['api_token'] = ApiService::generateAuthToken();
             $data['api_token_generated_datetime'] = DateUtility::getCurrentDateTime();
         }
+
+        // Resolve the user's testing-lab assignment (distinct from facilityMap).
+        // The role's access_type is read from the DB, never trusted from POST.
+        $roleAccessType = $db->whereEq('role_id', $_POST['role'])->getValue('roles', 'access_type');
+        if ($general->isSTSInstance()) {
+            // STS: only a testing-lab user gets a lab, and only a real
+            // facility_type=2 facility is accepted; everything else is null.
+            $data['testing_lab_id'] = null;
+            if ($roleAccessType === 'testing-lab' && !empty($_POST['testingLabId'])) {
+                $validLab = $db->whereEq('facility_id', (int) $_POST['testingLabId'])
+                    ->whereEq('facility_type', 2)
+                    ->getValue('facility_details', 'facility_id');
+                $data['testing_lab_id'] = !empty($validLab) ? (int) $validLab : null;
+            }
+        } else {
+            // LIS / standalone: single-lab install. Force the install's lab
+            // server-side so the form cannot spoof a different lab.
+            $scLab = (int) ($general->getSystemConfig('sc_testing_lab_id') ?? 0);
+            $data['testing_lab_id'] = $scLab > 0 ? $scLab : null;
+        }
+
+        // Cloud-LIS lab operators: may only edit users that already belong to their
+        // OWN lab, and may only assign non-admin, non-API testing-lab roles. Enforced
+        // server-side so a tampered/AJAX POST can never edit another lab's user or
+        // escalate one to Admin. No-op for everyone else.
+        if ($general->isCloudLisNonAdmin()) {
+            $myLab = (int) ($_SESSION['labId'] ?? 0);
+            $targetLab = (int) $db->whereEq('user_id', $userId)->getValue('user_details', 'testing_lab_id');
+            if ($myLab <= 0 || $targetLab !== $myLab) {
+                $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
+                MiscUtility::redirect('users.php');
+            }
+            $role = $db->rawQueryOne(
+                "SELECT role_id, access_type, role_code, status FROM roles WHERE role_id = ?",
+                [(int) ($_POST['role'] ?? 0)]
+            );
+            $roleOk = !empty($role)
+                && $role['status'] === 'active'
+                && $role['access_type'] === 'testing-lab'
+                && (int) $role['role_id'] !== 1
+                && strtoupper((string) ($role['role_code'] ?? '')) !== 'API';
+            if (!$roleOk) {
+                $_SESSION['alertMsg'] = _translate("You are not allowed to assign this role.");
+                MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) ($_POST['userId'] ?? '')));
+            }
+            // Force the operator's own lab; ignore any posted lab.
+            $data['testing_lab_id'] = $myLab ?: null;
+        }
+
+        // Sign-in finds a user by login ID alone, so no two users may share one.
+        // Only a changed login ID is checked, and only a changed one is written:
+        // two older users who already share one can still be edited, and either
+        // can be given a new login ID. The check comes after every permission
+        // check, so a refused save never tells the operator whether a login ID
+        // exists, and before any file or remote change, so a refused save
+        // changes nothing. The lock stops two saves from both finding one login
+        // ID free; exit or a redirect releases it with the connection.
+        $loginIdChanged = $submittedLoginId !== $existingLoginId;
+        if (!$loginIdChanged) {
+            unset($data['login_id']);
+        } elseif (!$usersService->lockLoginIds()) {
+            $_SESSION['alertMsg'] = _translate("Another user is being saved. Try again in a moment.");
+            MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) $_POST['userId']));
+        } elseif ($usersService->isLoginIdTaken($submittedLoginId, (string) $userId)) {
+            $usersService->unlockLoginIds();
+            $_SESSION['alertMsg'] = _translate("This login ID is already in use. Enter a different login ID.");
+            MiscUtility::redirect('edit-user.php?id=' . rawurlencode((string) $_POST['userId']));
+        }
+
         if (isset($_POST['removedSignatureImage']) && trim((string) $_POST['removedSignatureImage']) !== "") {
             // basename() pins the delete inside the signature folder; a
             // crafted ../ path must not reach any other file.
@@ -138,77 +212,9 @@ try {
         // user never typed and can never log in with. See _rawInput().
         $newPassword = _rawInput('password');
         if (isset($newPassword) && trim((string) $newPassword) !== "") {
-
-            /* Recency cross login block */
-            if (SYSTEM_CONFIG['recency']['crosslogin'] && !empty(SYSTEM_CONFIG['recency']['url'])) {
-                $client = new Client();
-                $url = rtrim((string) SYSTEM_CONFIG['recency']['url'], "/");
-                $newCrossLoginPassword = CommonService::encrypt($newPassword, base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']));
-                $result = $client->post($url . '/api/update-password', [
-                    'form_params' => [
-                        'u' => $_POST['loginId'],
-                        't' => $newCrossLoginPassword
-                    ]
-                ]);
-                $response = json_decode($result->getBody()->getContents());
-                if (($response->status ?? null) !== 'success') {
-                    LoggerUtility::logError('Recency profile not updated! for the user ' . $_POST['userName']);
-                }
-            }
-
             $password = $usersService->passwordHash($newPassword);
             $data['password'] = $password;
             $data['force_password_reset'] = 1;
-        }
-
-        // Resolve the user's testing-lab assignment (distinct from facilityMap).
-        // The role's access_type is read from the DB, never trusted from POST.
-        $roleAccessType = $db->whereEq('role_id', $_POST['role'])->getValue('roles', 'access_type');
-        if ($general->isSTSInstance()) {
-            // STS: only a testing-lab user gets a lab, and only a real
-            // facility_type=2 facility is accepted; everything else is null.
-            $data['testing_lab_id'] = null;
-            if ($roleAccessType === 'testing-lab' && !empty($_POST['testingLabId'])) {
-                $validLab = $db->whereEq('facility_id', (int) $_POST['testingLabId'])
-                    ->whereEq('facility_type', 2)
-                    ->getValue('facility_details', 'facility_id');
-                $data['testing_lab_id'] = !empty($validLab) ? (int) $validLab : null;
-            }
-        } else {
-            // LIS / standalone: single-lab install. Force the install's lab
-            // server-side so the form cannot spoof a different lab.
-            $scLab = (int) ($general->getSystemConfig('sc_testing_lab_id') ?? 0);
-            $data['testing_lab_id'] = $scLab > 0 ? $scLab : null;
-        }
-
-        // Cloud-LIS lab operators: may only edit users that already belong to their
-        // OWN lab, and may only assign non-admin, non-API testing-lab roles. Enforced
-        // server-side so a tampered/AJAX POST can never edit another lab's user or
-        // escalate one to Admin. No-op for everyone else.
-        if ($general->isCloudLisNonAdmin()) {
-            $myLab = (int) ($_SESSION['labId'] ?? 0);
-            $targetLab = (int) $db->whereEq('user_id', $userId)->getValue('user_details', 'testing_lab_id');
-            if ($myLab <= 0 || $targetLab !== $myLab) {
-                $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
-                header("Location:users.php");
-                exit;
-            }
-            $role = $db->rawQueryOne(
-                "SELECT role_id, access_type, role_code, status FROM roles WHERE role_id = ?",
-                [(int) ($_POST['role'] ?? 0)]
-            );
-            $roleOk = !empty($role)
-                && $role['status'] === 'active'
-                && $role['access_type'] === 'testing-lab'
-                && (int) $role['role_id'] !== 1
-                && strtoupper((string) ($role['role_code'] ?? '')) !== 'API';
-            if (!$roleOk) {
-                $_SESSION['alertMsg'] = _translate("You are not allowed to assign this role.");
-                header("Location:edit-user.php?id=" . rawurlencode((string) ($_POST['userId'] ?? '')));
-                exit;
-            }
-            // Force the operator's own lab; ignore any posted lab.
-            $data['testing_lab_id'] = $myLab ?: null;
         }
 
         // Persist the core user record. A database-level failure here (e.g. a
@@ -216,8 +222,16 @@ try {
         // outer catch and then fall through to a "success" redirect — surface it
         // to the operator and return them to the edit page.
         $db->whereEq('user_id', $userId);
+        if ($general->isCloudLisNonAdmin()) {
+            // Checked again at the write: a user moved to another lab since
+            // the check above is left out of the update.
+            $db->whereEq('testing_lab_id', (int) ($_SESSION['labId'] ?? 0));
+        }
         try {
             $db->update("user_details", $data);
+            if ($loginIdChanged) {
+                $usersService->unlockLoginIds();
+            }
         } catch (Throwable $e) {
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
                 $_SESSION['alertMsg'] = _translate("A user with this full name, login ID or email address already exists. Enter different details.");
@@ -231,6 +245,43 @@ try {
             }
             header("Location:edit-user.php?id=" . rawurlencode((string) $_POST['userId']));
             exit;
+        }
+
+        // The write above leaves out a user who is no longer in the operator's
+        // lab. If it did, stop here rather than replace that user's facility map
+        // or send their password to Recency.
+        if (
+            $general->isCloudLisNonAdmin()
+            && (int) $db->whereEq('user_id', $userId)->getValue('user_details', 'testing_lab_id') !== (int) ($_SESSION['labId'] ?? 0)
+        ) {
+            $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
+            MiscUtility::redirect('users.php');
+        }
+
+        // Recency keeps its own copy of the password. Sent only once the local
+        // save has succeeded, so a refused or failed edit changes nothing there,
+        // and a Recency error is logged without undoing the save.
+        if (
+            isset($newPassword) && trim((string) $newPassword) !== ""
+            && SYSTEM_CONFIG['recency']['crosslogin'] && !empty(SYSTEM_CONFIG['recency']['url'])
+        ) {
+            try {
+                $client = new Client();
+                $url = rtrim((string) SYSTEM_CONFIG['recency']['url'], "/");
+                $newCrossLoginPassword = CommonService::encrypt($newPassword, base64_decode((string) SYSTEM_CONFIG['recency']['crossloginSalt']));
+                $result = $client->post($url . '/api/update-password', [
+                    'form_params' => [
+                        'u' => $_POST['loginId'],
+                        't' => $newCrossLoginPassword
+                    ]
+                ]);
+                $response = json_decode($result->getBody()->getContents());
+                if (($response->status ?? null) !== 'success') {
+                    LoggerUtility::logError('Recency profile not updated! for the user ' . $_POST['userName']);
+                }
+            } catch (Throwable $e) {
+                LoggerUtility::logError('Recency password update failed for the user ' . $_POST['userName'] . ': ' . $e->getMessage());
+            }
         }
 
         // Deleting old mapping of user to facilities

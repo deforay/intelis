@@ -300,7 +300,7 @@ foreach ($testReasonsResultDetails as $row) {
 								<div class="row">
 									<div class="col-md-3">
 										<label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-										<input <?php echo $disable; ?> name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['lab_assigned_code']); ?>" <?php echo $labFieldDisabled; ?> onblur="checkNameValidation('form_vl','lab_assigned_code',this,'<?= _jsStringEscape("vl_sample_id##" . $vlQueryInfo['vl_sample_id']); ?>','<?= _jsTranslate('This lab assigned code already exists. Enter a different code.'); ?>',null)">
+										<input <?php echo $disable; ?> name="labAssignedCode" id="labAssignedCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" value="<?= _escapeRequestValue($vlQueryInfo['lab_assigned_code']); ?>" <?php echo $labFieldDisabled; ?> onblur="warnIfValueInUse('form-vl.lab-assigned-code', this, '<?= _jsStringEscape((string) $vlQueryInfo['vl_sample_id']); ?>','<?= _jsTranslate('This lab assigned code already exists. Enter a different code.'); ?>',null)">
 									</div>
 								</div>
 						</div>
@@ -1042,25 +1042,6 @@ foreach ($testReasonsResultDetails as $row) {
 	// Duplicate check for the Lab Assigned Code. Catches a code that was typed
 	// incorrectly and collides with one already used on another sample; excludes
 	// the current sample via the vl_sample_id##<id> filter.
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var cleaned = obj.value.replace(/\./g, "").replace(/\,/g, "").replace(/\s{2,}/g, ' ').trim();
-		if (cleaned === '') {
-			return;
-		}
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: cleaned,
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 	$('#vlRequestFormSudan').keypress((e) => {
 		// Enter key corresponds to number 13
 		if (e.which === 13) {

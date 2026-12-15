@@ -142,7 +142,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['user_name']); ?>"
-                                                       onblur="checkNameValidation('user_details','user_name',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>',null)" />
+                                                       onblur="warnIfValueInUse('user-details.user-name', this, '<?= _jsStringEscape((string) $userInfo['user_id']); ?>','<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>',null)" />
                                                   <input type="hidden" name="userId" id="userId"
                                                        value="<?php echo base64_encode((string) $userInfo['user_id']); ?>" />
                                              </div>
@@ -158,7 +158,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _htmlTranslate('Email'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter email'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['email']); ?>"
-                                                       onblur="checkNameValidation('user_details','email',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
+                                                       onblur="warnIfValueInUse('user-details.email', this, '<?= _jsStringEscape((string) $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
                                              </div>
                                         </div>
                                    </div>
@@ -368,7 +368,7 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                                                        placeholder="<?php echo _htmlTranslate('Login ID'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter Login ID'); ?>"
                                                        value="<?= _escapeRequestValue($userInfo['login_id']); ?>"
-                                                       onblur="checkNameValidation('user_details','login_id',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>',null)" />
+                                                       onblur="warnIfValueInUse('user-details.login-id', this, '<?= _jsStringEscape((string) $userInfo['user_id']); ?>','<?php echo _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>',null)" />
                                                   <input type="hidden" id="originalLoginId"
                                                        value="<?php echo htmlspecialchars((string) $userInfo['login_id'], ENT_QUOTES); ?>" />
                                                   <small class="form-text text-muted">
@@ -809,25 +809,6 @@ $geoLocationParentArray = $geolocationService->fetchActiveGeolocations();
                     document.getElementById('userEditForm').submit();
                }
           }
-     }
-
-     function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-          var removeDots = obj.value.replace(/\,/g, "");
-          //str=obj.value;
-          removeDots = removeDots.replace(/\s{2,}/g, ' ');
-          $.post("/includes/check-duplicate.php", {
-               tableName: tableName,
-               fieldName: fieldName,
-               value: removeDots.trim(),
-               fnct: fnct,
-               format: "html"
-          },
-               function (data) {
-                    if (data === '1') {
-                         alert(alrt);
-                         document.getElementById(obj.id).value = "";
-                    }
-               });
      }
 
      function checkPasswordLength() {

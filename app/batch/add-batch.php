@@ -353,7 +353,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                                             placeholder="<?php echo _htmlTranslate('Batch Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter batch code'); ?>"
                                             value="<?= _sanitizeOutput($batchCode); ?>"
-                                            onblur='checkNameValidation("batch_details","batch_code",this,null,"<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>",null)' />
+                                            onblur='warnIfValueInUse("batch-details.batch-code", this, null,"<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>",null)' />
                                         <input type="hidden" name="batchCodeKey" id="batchCodeKey"
                                             value="<?php echo _sanitizeOutput($maxId); ?>" />
                                         <input type="hidden" name="platform" id="platform" value="" />
@@ -505,27 +505,6 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
             $.blockUI();
             document.getElementById('addBatchForm').submit();
         }
-    }
-
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    duplicateName = false;
-                    document.getElementById(obj.id).value = "";
-                }
-            });
     }
 
     function getSampleCodeDetails() {

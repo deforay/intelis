@@ -37,7 +37,7 @@ require_once APPLICATION_PATH . '/header.php';
                     <input type="text" class="form-control isRequired" id="sampleName" name="sampleName"
                       placeholder="<?php echo _htmlTranslate('Sample Name'); ?>"
                       title="<?php echo _htmlTranslate('Enter Sample name'); ?>"
-                      onblur='checkNameValidation("r_hepatitis_sample_type","sample_name",this,null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
+                      onblur='warnIfValueInUse("hepatitis-sample-type.sample-name", this, null,"<?= _jsTranslate("This sample type already exists. Enter a different sample type."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -91,26 +91,6 @@ require_once APPLICATION_PATH . '/header.php';
     }
   }
 
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    let removeDots = obj.value.replace(/\./g, "");
-    removeDots = removeDots.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-    $.post("/includes/check-duplicate.php", {
-      tableName: tableName,
-      fieldName: fieldName,
-      value: removeDots.trim(),
-      fnct: fnct,
-      format: "html"
-    },
-      function (data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
-  }
 </script>
 
 <?php

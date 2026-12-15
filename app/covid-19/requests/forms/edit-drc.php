@@ -1404,7 +1404,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                         <input type="text" class="form-control isRequired" id="facilityName"
                                             name="facilityName" placeholder="<?= _htmlTranslate("Facility Name"); ?>"
                                             title="<?= _htmlTranslate("Enter facility name"); ?>"
-                                            onblur="checkNameValidation('facility_details','facility_name',this,null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
+                                            onblur="warnIfValueInUse('facility-details.facility-name', this, null,'<?= _jsTranslate("This facility name already exists. Enter a different name."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -1414,7 +1414,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control" id="facilityCode" name="facilityCode"
                                             placeholder="<?= _htmlTranslate("Facility Code"); ?>" title="<?= _htmlTranslate("Enter facility code"); ?>"
-                                            onblur="checkNameValidation('facility_details','facility_code',this,null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
+                                            onblur="warnIfValueInUse('facility-details.facility-code', this, null,'<?= _jsTranslate("This facility code already exists. Enter a different code."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>
@@ -1489,7 +1489,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
                                     <div class="col-lg-7">
                                         <input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo"
                                             placeholder="<?= _htmlTranslate("Phone Number"); ?>"
-                                            onblur="checkNameValidation('facility_details','facility_mobile_numbers',this,null,'<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>',null)" />
+                                            onblur="warnIfValueInUse('facility-details.facility-mobile-numbers', this, null,'<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>',null)" />
                                     </div>
                                 </div>
                             </div>

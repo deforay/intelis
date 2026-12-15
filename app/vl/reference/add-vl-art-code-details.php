@@ -44,7 +44,7 @@ foreach ($categoryInfo as $category) {
 								<div class="form-group">
 									<label for="artCode" class="col-lg-4 control-label"><?php echo _translate("ART Code"); ?> <span class="mandatory">*</span></label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control isRequired" id="artCode" name="artCode" placeholder="<?php echo _htmlTranslate('Enter art code'); ?>" title="<?php echo _htmlTranslate('Enter art code'); ?>" onblur='checkNameValidation("r_vl_art_regimen","art_code",this,null,"<?= _jsTranslate("This ART code already exists. Enter a different code."); ?>",null)' />
+										<input type="text" class="form-control isRequired" id="artCode" name="artCode" placeholder="<?php echo _htmlTranslate('Enter art code'); ?>" title="<?php echo _htmlTranslate('Enter art code'); ?>" onblur='warnIfValueInUse("vl-art-regimen.art-code", this, null,"<?= _jsTranslate("This ART code already exists. Enter a different code."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -120,26 +120,6 @@ foreach ($categoryInfo as $category) {
 		}
 	}
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: removeDots.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 </script>
 
 <?php

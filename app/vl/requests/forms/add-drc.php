@@ -243,7 +243,7 @@ $sFormat = '';
 											<input type="text" class="form-control isRequired patientId" id="artNo"
 												name="artNo" placeholder="<?= _htmlTranslate("Patient code"); ?>"
 												title="<?= _htmlTranslate("Enter the Patient ID"); ?>"
-												onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
+												onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
 											<span class="artNoGroup" id="artNoGroup"></span>
 										</td>
 										<td style="width: 15% !important;"><label for="">Date de naissance <span

@@ -124,31 +124,6 @@ $takenRoleCodes = array_values(array_unique(array_merge(
 		}
 	}
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		if (removeDots.trim() == "") {
-			return;
-		}
-
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: removeDots.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
-
 	// Role Code: made from the role name as it is typed ("TB Monitoring" ->
 	// TB-MON), until the user types a code of their own. Same rule as
 	// RoleCodeRule on the server, which applies it again on save.

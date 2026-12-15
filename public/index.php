@@ -41,6 +41,7 @@ use App\Middlewares\RenamedPageMiddleware;
 use App\Middlewares\App\AclMiddleware;
 use App\Middlewares\App\CSRFMiddleware;
 use App\Middlewares\App\AppAuthMiddleware;
+use App\Http\InternalRoutes;
 use App\Middlewares\SystemAdminAuthMiddleware;
 use App\Middlewares\ErrorHandlerMiddleware;
 use App\HttpHandlers\LegacyRequestHandler;
@@ -123,7 +124,15 @@ $csp = "default-src 'self'; "
 // Create Slim App
 // ---------------------------------------------------------------------
 
+AppFactory::setContainer(ContainerRegistry::getContainer());
 $app = AppFactory::create();
+
+// ---------------------------------------------------------------------
+// Routes: /internal, the endpoints this application's own pages call.
+// Before the catch-all, so a path under /internal never reaches a file.
+// ---------------------------------------------------------------------
+
+InternalRoutes::register($app);
 
 // ---------------------------------------------------------------------
 // Routes: catch-all that delegates to LegacyRequestHandler

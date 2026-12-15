@@ -69,7 +69,7 @@ $prefillStandardName = $prefillStandardName ?? ($testTypeInfo['test_standard_nam
 $prefillGenericName  = $prefillGenericName ?? ($testTypeInfo['test_generic_name'] ?? '');
 $prefillShortCode    = $prefillShortCode ?? ($testTypeInfo['test_short_code'] ?? '');
 $prefillLoincCode    = $prefillLoincCode ?? ($testTypeInfo['test_loinc_code'] ?? '');
-$uniqueExclusion     = $uniqueExclusion ?? ('test_type_id##' . ($testTypeInfo['test_type_id'] ?? ''));
+$uniqueExclusion     = $uniqueExclusion ?? (string) ($testTypeInfo['test_type_id'] ?? '');
 
 // Lookup lists / selected ids. edit/clone/import preload these; add leaves the
 // AJAX-driven ones empty. Default everything so the body never warns.
@@ -271,7 +271,7 @@ $i = 1;
 											placeholder='<?php echo _htmlTranslate("Test Standard Name"); ?>'
 											title='<?php echo _htmlTranslate("Enter standard name"); ?>'
 											value="<?php echo $esc($prefillStandardName); ?>"
-											onblur="checkNameValidation('r_test_types','test_standard_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name already exists. Enter a different name."); ?>',null)" />
+											onblur="warnIfValueInUse('test-types.test-standard-name', this, '<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This test standard name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" name="testTypeId" id="testTypeId"
 											value="<?php echo base64_encode((string) $testTypeInfo['test_type_id']); ?>" />
 											<input type="hidden" name="testTypeUuid" id="testTypeUuid" value="<?php echo $esc($testTypeInfo['test_type_uuid'] ?? ''); ?>" />
@@ -290,7 +290,7 @@ $i = 1;
 											placeholder='<?php echo _htmlTranslate("Test Generic Name"); ?>'
 											title='<?php echo _htmlTranslate("Enter the test generic name"); ?>'
 											value="<?php echo $esc($prefillGenericName); ?>"
-											onblur="checkNameValidation('r_test_types','test_generic_name',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This generic name already exists. Enter a different name."); ?>',null)" />
+											onblur="warnIfValueInUse('test-types.test-generic-name', this, '<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This generic name already exists. Enter a different name."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -307,7 +307,7 @@ $i = 1;
 											name="testShortCode"
 											placeholder='<?php echo _htmlTranslate("Test Short Code"); ?>'
 											title='<?php echo _htmlTranslate("Enter short code"); ?>'
-											onblur="checkNameValidation('r_test_types','test_short_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This short code already exists. Enter a different code."); ?>',null)"
+											onblur="warnIfValueInUse('test-types.test-short-code', this, '<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This short code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillShortCode); ?>"
 											onchange="alphanumericValidation(this.value);" />
 									</div>
@@ -323,7 +323,7 @@ $i = 1;
 											placeholder='<?php echo _htmlTranslate("Test LOINC Code"); ?>'
 											title='<?php echo _htmlTranslate("Enter test loinc code"); ?>'
 											value="<?php echo $esc($prefillLoincCode); ?>"
-											onblur="checkNameValidation('r_test_types','test_loinc_code',this,'<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This LOINC code already exists. Enter a different code."); ?>',null)"
+											onblur="warnIfValueInUse('test-types.test-loinc-code', this, '<?= _jsStringEscape($uniqueExclusion); ?>','<?= _jsTranslate("This LOINC code already exists. Enter a different code."); ?>',null)"
 											value="<?php echo $esc($prefillLoincCode); ?>" />
 									</div>
 								</div>
@@ -1098,24 +1098,6 @@ $i = 1;
 			document.getElementById('testTypeForm').submit();
 		}
 	}
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: obj.value.trim(),
-			fnct: fnct,
-			type: (fieldName == 'test_loinc_code') ? 'multiple' : '',
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
-
 
 	function insRow() {
 		rl = document.getElementById("attributeTable").rows.length;

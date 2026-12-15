@@ -62,6 +62,10 @@ try {
             header("Location:add-user.php");
             exit;
         }
+        if (strlen((string) $_POST['loginId']) > UsersService::LOGIN_ID_MAX_LENGTH) {
+            $_SESSION['alertMsg'] = _translate("Login ID can be at most 255 characters long.");
+            MiscUtility::redirect('add-user.php');
+        }
 
         $data = [
             'user_id' => $userId,
@@ -82,23 +86,6 @@ try {
         // log in to (the login form reads $_POST directly). See _rawInput().
         $password = $usersService->passwordHash(_rawInput('password'));
         $data['password'] = $password;
-
-        $signatureImagePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature";
-        if ($sanitizedUserSignature instanceof UploadedFile && $sanitizedUserSignature->getError() === UPLOAD_ERR_OK) {
-            MiscUtility::makeDirectory($signatureImagePath);
-            $extension = MiscUtility::getFileExtension($sanitizedUserSignature->getClientFilename());
-            $signatureImage = "usign-" . $userId . "." . $extension;
-            $signatureImagePath = $signatureImagePath . DIRECTORY_SEPARATOR . $signatureImage;
-
-            // Move the uploaded file to the desired location
-            $sanitizedUserSignature->moveTo($signatureImagePath);
-
-            $resizeObj = new ImageResizeUtility($signatureImagePath);
-            $resizeObj->resizeToWidth(250);
-            $resizeObj->save($signatureImagePath);
-
-            $data['user_signature'] = basename($signatureImagePath);
-        }
 
         if ($_POST['status'] == 'inactive') {
             unset($_POST['password']);
@@ -154,20 +141,53 @@ try {
                 && strtoupper((string) ($role['role_code'] ?? '')) !== 'API';
             if (!$roleOk) {
                 $_SESSION['alertMsg'] = _translate("You are not allowed to assign this role.");
-                header("Location:add-user.php");
-                exit;
+                MiscUtility::redirect('add-user.php');
             }
             // Force the operator's own lab; ignore any posted lab.
             $data['testing_lab_id'] = (int) ($_SESSION['labId'] ?? 0) ?: null;
         }
 
-        // user_name, login_id and email each carry a UNIQUE index. A collision
-        // throws a duplicate-key error that the outer catch would otherwise
-        // swallow, leaving the operator with a silent no-op. Surface it clearly
-        // and send them back to the form (the on-blur checks catch most of these
-        // first, but an AJAX/bypassed submit still lands here).
+        // Sign-in finds a user by login ID alone, so no two users may share one.
+        // Checked after every permission check, so a refused save never tells
+        // the operator whether a login ID exists. The lock stops two saves
+        // from both finding one login ID free; exit or a redirect releases it
+        // with the connection.
+        if (!$usersService->lockLoginIds()) {
+            $_SESSION['alertMsg'] = _translate("Another user is being saved. Try again in a moment.");
+            MiscUtility::redirect('add-user.php');
+        }
+        if ($usersService->isLoginIdTaken($_POST['loginId'])) {
+            $usersService->unlockLoginIds();
+            $_SESSION['alertMsg'] = _translate("This login ID is already in use. Enter a different login ID.");
+            MiscUtility::redirect('add-user.php');
+        }
+
+        // The signature is stored only once nothing can refuse the save.
+        $signatureImagePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature";
+        if ($sanitizedUserSignature instanceof UploadedFile && $sanitizedUserSignature->getError() === UPLOAD_ERR_OK) {
+            MiscUtility::makeDirectory($signatureImagePath);
+            $extension = MiscUtility::getFileExtension($sanitizedUserSignature->getClientFilename());
+            $signatureImage = "usign-" . $userId . "." . $extension;
+            $signatureImagePath = $signatureImagePath . DIRECTORY_SEPARATOR . $signatureImage;
+
+            // Move the uploaded file to the desired location
+            $sanitizedUserSignature->moveTo($signatureImagePath);
+
+            $resizeObj = new ImageResizeUtility($signatureImagePath);
+            $resizeObj->resizeToWidth(250);
+            $resizeObj->save($signatureImagePath);
+
+            $data['user_signature'] = basename($signatureImagePath);
+        }
+
+        // user_details has no unique index on user_name, login_id or email
+        // today: the login ID is checked above. A duplicate-key error can still
+        // come from an instance that kept an old index, and the outer catch
+        // would swallow it, leaving the operator with a silent no-op. Surface it
+        // clearly and send them back to the form.
         try {
             $id = $db->insert('user_details', $data);
+            $usersService->unlockLoginIds();
         } catch (Throwable $e) {
             if (str_contains($e->getMessage(), 'Duplicate entry')) {
                 $_SESSION['alertMsg'] = _translate("A user with this full name, login ID or email address already exists. Enter different details.");

@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionReasonName" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Name"); ?><span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _htmlTranslate('Rejection Reason Name'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason name'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_name",this,null,"<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="rejectionReasonName" name="rejectionReasonName" placeholder="<?php echo _htmlTranslate('Rejection Reason Name'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason name'); ?>" onblur='warnIfValueInUse("hepatitis-sample-rejection-reasons.rejection-reason-name", this, null,"<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -50,7 +50,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="rejectionReasonCode" class="col-lg-4 control-label"><?php echo _translate("Rejection Reason Code"); ?><span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _htmlTranslate('Rejection Reason Code'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Code'); ?>" onblur='checkNameValidation("r_hepatitis_sample_rejection_reasons","rejection_reason_code",this,null,"<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="rejectionReasonCode" name="rejectionReasonCode" placeholder="<?php echo _htmlTranslate('Rejection Reason Code'); ?>" title="<?php echo _htmlTranslate('Enter Rejection Reason Code'); ?>" onblur='warnIfValueInUse("hepatitis-sample-rejection-reasons.rejection-reason-code", this, null,"<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -104,27 +104,6 @@ require_once APPLICATION_PATH . '/header.php';
       $.blockUI();
       document.getElementById('addSampleRejcForm').submit();
     }
-  }
-
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    let removeDots = obj.value.replace(/\./g, "");
-    removeDots = removeDots.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-    $.post("/includes/check-duplicate.php", {
-        tableName: tableName,
-        fieldName: fieldName,
-        value: removeDots.trim(),
-        fnct: fnct,
-        format: "html"
-      },
-      function(data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
   }
 
   function addNewRejectionType(id) {

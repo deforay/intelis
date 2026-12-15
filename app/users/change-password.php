@@ -125,25 +125,6 @@ require_once APPLICATION_PATH . '/header.php';
     return true;
   }
 
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    var removeDots = obj.value.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-    $.post("/includes/check-duplicate.php", {
-        tableName: tableName,
-        fieldName: fieldName,
-        value: removeDots.trim(),
-        fnct: fnct,
-        format: "html"
-      },
-      function(data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
-  }
-
   function checkPasswordLength() {
     var pwd = $('#confirmPassword').val();
     var regex = /^(?=.*[0-9])(?=.*[a-zA-Z])([a-zA-Z0-9!@#\$%\^\&*\)\(+=. _-]+){8,}$/;

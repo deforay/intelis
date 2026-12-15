@@ -318,7 +318,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											placeholder="<?php echo _htmlTranslate('Batch Code'); ?>"
 											title="<?php echo _htmlTranslate('Enter batch code'); ?>"
 											value="<?php echo _sanitizeOutput($batchInfo[0]['batch_code']); ?>"
-											onblur="checkNameValidation('batch_details','batch_code',this,<?= _jsAttributeEscape("batch_id##" . $id); ?>,'<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>',null)" />
+											onblur="warnIfValueInUse('batch-details.batch-code', this, <?= _jsAttributeEscape((string) $id); ?>,'<?= _jsTranslate("This batch code already exists. Enter a different code."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -520,28 +520,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		?>
 		getSampleCodeDetails();
 	});
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: removeDots.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					duplicateName = false;
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 
 	function getSampleCodeDetails() {
 

@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="testCategory" class="col-lg-4 control-label"><?php echo _translate("Test Category"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="testCategory" name="testCategory" placeholder="<?php echo _htmlTranslate('Test Category'); ?>" title="<?php echo _htmlTranslate('Enter test Category'); ?>" onblur='checkNameValidation("r_generic_test_categories","test_category_name",this,null,"<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="testCategory" name="testCategory" placeholder="<?php echo _htmlTranslate('Test Category'); ?>" title="<?php echo _htmlTranslate('Enter test Category'); ?>" onblur='warnIfValueInUse("generic-test-categories.test-category-name", this, null,"<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -80,26 +80,6 @@ require_once APPLICATION_PATH . '/header.php';
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: removeDots.trim(),
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

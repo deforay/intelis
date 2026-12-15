@@ -46,6 +46,14 @@ $usersService = ContainerRegistry::get(UsersService::class);
 /** @var ConfigService $configService */
 $configService = ContainerRegistry::get(ConfigService::class);
 
+// Two setup submissions at once must not both find no admin and a free login
+// ID: hold the login ID lock from these checks until the admin is saved. The
+// end of the request releases it with the connection.
+if (!$usersService->lockLoginIds()) {
+    $_SESSION['alertMsg'] = _translate("Another user is being saved. Try again in a moment.");
+    MiscUtility::redirect('/setup/index.php');
+}
+
 // Refuse to (re)run setup once an admin account already exists. This guard
 // mirrors the one on the setup landing page (app/setup/index.php) and prevents
 // the unauthenticated processor from being replayed to create a new admin.
@@ -53,6 +61,17 @@ $db->whereEq('role_id', 1);
 if ((int) $db->getValue("user_details", "count(*)") !== 0) {
     header("Location:/login/login.php");
     exit;
+}
+
+// Sign-in finds a user by login ID alone. A user made before setup, such as
+// an API user, may already hold this one. Refuse before anything is written.
+if (strlen((string) $loginId) > UsersService::LOGIN_ID_MAX_LENGTH) {
+    $_SESSION['alertMsg'] = _translate("Login ID can be at most 255 characters long.");
+    MiscUtility::redirect('/setup/index.php');
+}
+if ($usersService->isLoginIdTaken((string) $loginId)) {
+    $_SESSION['alertMsg'] = _translate("This login ID is already in use. Enter a different login ID.");
+    MiscUtility::redirect('/setup/index.php');
 }
 
 $activeModulesArr = SystemService::getActiveModules();
@@ -144,6 +163,7 @@ try {
             'status' => 'active'
         ];
         $db->insert('user_details', $insertData);
+        $usersService->unlockLoginIds();
 
         $configFields = [
             'vl_form',

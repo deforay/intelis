@@ -226,7 +226,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 										<?php echo _translate("Phone Number"); ?>
 									</label>
 									<div class="col-lg-7">
-										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _htmlTranslate('Phone Number'); ?>" onblur='checkNameValidation("facility_details","facility_mobile_numbers",this,null,"<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>",null)' />
+										<input type="text" class="form-control phone-number" id="phoneNo" name="phoneNo" placeholder="<?php echo _htmlTranslate('Phone Number'); ?>" onblur='warnIfValueInUse("facility-details.facility-mobile-numbers", this, null,"<?= _jsTranslate("This mobile number is already in use. Enter a different mobile number."); ?>",null)' />
 									</div>
 								</div>
 							</div>
@@ -983,28 +983,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			}
 		}, 'json');
 	}
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-				tableName: tableName,
-				fieldName: fieldName,
-				value: removeDots.trim(),
-				fnct: fnct,
-				format: "html"
-			},
-			function(data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
-
 
 	$('#facilityType').on('change', function() {
 		if (this.value == '2') {

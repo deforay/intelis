@@ -28,6 +28,9 @@ class AclMiddleware implements MiddlewareInterface
         '/remote/*',
         '/system-admin/*',
         '/includes/captcha.php',
+        // The routes this application's own pages call. Each handler checks the
+        // privilege it needs, behind InternalRequestGuardMiddleware.
+        '/internal/*',
         // download.php authorizes itself: a signed grant from the endpoint that
         // produced the file, or -- for a legacy unsigned request -- the very
         // same Referer check this middleware applies below. Keeping the check

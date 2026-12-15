@@ -189,7 +189,7 @@ if ($isLisInstance) {
                                                 value="<?= _sanitizeOutput($tbInfo['lab_assigned_code'] ?? ''); ?>"
                                                 placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                 title="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
-                                                onblur="checkNameValidation('form_tb', 'lab_assigned_code', this, 'tb_id##<?= (int) $tbInfo['tb_id']; ?>', '<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>', null)" />
+                                                onblur="warnIfValueInUse('form-tb.lab-assigned-code', this, '<?= (int) $tbInfo['tb_id']; ?>', '<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>', null)" />
                                         <?php } ?>
                                     </td>
                                     <td style="width: 33.33%;"></td>
@@ -1617,22 +1617,6 @@ if ($isLisInstance) {
     }
 
     // Other utility functions (keeping existing ones for compatibility)
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        var removeDots = obj.value.replace(/\./g, "").replace(/\,/g, "").replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        }, function (data) {
-            if (data === '1') {
-                alert(alrt);
-                document.getElementById(obj.id).value = "";
-            }
-        });
-    }
 
     function getfacilityDetails(obj) {
         $.blockUI();

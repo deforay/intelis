@@ -452,7 +452,7 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     <tr>
                                         <th scope="row"><label for=""><?= _translate('Lab Assigned Code'); ?> </label></th>
                                         <td>
-                                            <input type="text" class="form-control" id="labAssignedCode" name="labAssignedCode" placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>" title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?= _jsStringEscape("eid_id##" . $eidInfo['eid_id']); ?>','<?= _jsTranslate('This lab assigned code already exists. Enter a different code.'); ?>',null)" style="width:100%;" />
+                                            <input type="text" class="form-control" id="labAssignedCode" name="labAssignedCode" placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>" title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?> value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onblur="warnIfValueInUse('form-eid.lab-assigned-code', this, '<?= _jsStringEscape((string) $eidInfo['eid_id']); ?>','<?= _jsTranslate('This lab assigned code already exists. Enter a different code.'); ?>',null)" style="width:100%;" />
                                         </td>
                                     </tr>
                             </table>
@@ -819,25 +819,6 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
     // Duplicate check for the Lab Assigned Code. Catches a code that was typed
     // incorrectly and collides with one already used on another sample; excludes
     // the current sample via the eid_id##<id> filter.
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        var cleaned = obj.value.replace(/\./g, "").replace(/\,/g, "").replace(/\s{2,}/g, ' ').trim();
-        if (cleaned === '') {
-            return;
-        }
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: cleaned,
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
     $('#editEIDRequestForm').keypress((e) => {
         // Enter key corresponds to number 13
         if (e.which === 13) {

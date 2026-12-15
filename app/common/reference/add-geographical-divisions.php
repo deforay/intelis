@@ -59,7 +59,7 @@ foreach ($geoParentInfo as $type) {
                                         <input type="text" class="form-control isRequired" id="geoName" name="geoName"
                                             placeholder="<?php echo _htmlTranslate('Geographical Division Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter Geographical Division name'); ?>"
-                                            onblur='checkNameValidation("geographical_divisions","geo_name",this,null,"<?= _jsTranslate("This geographical division name already exists. Enter a different name."); ?>",null)' />
+                                            onblur='warnIfValueInUse("geographical-divisions.geo-name", this, null,"<?= _jsTranslate("This geographical division name already exists. Enter a different name."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -72,7 +72,7 @@ foreach ($geoParentInfo as $type) {
                                         <input type="text" class="form-control isRequired" id="geoCode" name="geoCode"
                                             placeholder="<?php echo _htmlTranslate('Geographical Division code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter Geographical Division code'); ?>"
-                                            onblur='checkNameValidation("geographical_divisions","geo_code",this,null,"<?= _jsTranslate("This geographical division code already exists. Enter a different code."); ?>",null)' />
+                                            onblur='warnIfValueInUse("geographical-divisions.geo-code", this, null,"<?= _jsTranslate("This geographical division code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -150,26 +150,6 @@ foreach ($geoParentInfo as $type) {
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

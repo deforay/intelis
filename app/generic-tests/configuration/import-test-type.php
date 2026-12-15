@@ -668,12 +668,12 @@ if ($isUpdate) {
     $formHeading = _translate("Update Test Type");
     $formAction = 'edit-test-type-helper.php';
     // Exclude the row being updated from the name-uniqueness check.
-    $uniqueExclusion = 'test_type_id##' . (int) $existingTest['test_type_id'];
+    $uniqueExclusion = (string) (int) $existingTest['test_type_id'];
 } else {
     $formHeading = _translate("Import Test Type");
     $formAction = 'add-test-type-helper.php';
     // No local source row to exclude from the uniqueness check on import.
-    $uniqueExclusion = 'null';
+    $uniqueExclusion = '';
 }
 
 if (!empty($importNotices)) {

@@ -461,28 +461,6 @@ if ($module == 'generic-tests') {
 		}); */
 	});
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: removeDots.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					duplicateName = false;
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
-
 	function getSamplesForManifest() {
 		if ($("#module").val() == 'generic-tests' && $("#testType").val() == "") {
 			alert('Please select the Test type');

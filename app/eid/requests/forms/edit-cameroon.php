@@ -753,7 +753,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     value="<?= _escapeRequestValue($eidInfo['lab_assigned_code']); ?>" onchange=""
                                                     style="width:100%;"
-                                                    onblur="checkNameValidation('form_eid','lab_assigned_code',this,'<?= _jsStringEscape("eid_id##" . $id); ?>','<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>',null)" />
+                                                    onblur="warnIfValueInUse('form-eid.lab-assigned-code', this, '<?= _jsStringEscape((string) $id); ?>','<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>',null)" />
                                             </td>
                                         </tr>
                                 </table>
@@ -1345,27 +1345,6 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
                 return select2Text(markup);
             }
         });
-    }
-
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        var removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
     }
 
     $('#editEIDRequestForm').keypress((e) => {

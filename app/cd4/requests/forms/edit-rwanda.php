@@ -256,7 +256,7 @@ $rch = '';
                                         <div class="col-xs-3 col-md-3">
                                              <div class="form-group">
                                                   <label for="artNo">Unique ART No. <span class="mandatory">*</span></label>
-                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="checkPatientDetails('form_cd4','patient_art_no',this,null)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
+                                                  <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate("Enter ART Number"); ?>" title="Enter art number" onchange="showPatientIfKnown('form-cd4.patient-art-no', this)" value="<?= _escapeRequestValue($cd4QueryInfo['patient_art_no']); ?>" />
                                                   <span class="artNoGroup" id="artNoGroup"></span>
                                              </div>
                                         </div>

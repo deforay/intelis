@@ -33,7 +33,7 @@ $rejInfo = $db->query($rejQuery);
                 <div class="form-group">
                   <label for="symptomsName" class="col-lg-4 control-label"><?php echo _translate("Symptom Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="symptomsName" name="symptomsName" placeholder="<?php echo _htmlTranslate('Symptom Name'); ?>" title="<?php echo _htmlTranslate('Enter Symptom name'); ?>" onblur='checkNameValidation("r_covid19_symptoms","symptom_name",this,null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="symptomsName" name="symptomsName" placeholder="<?php echo _htmlTranslate('Symptom Name'); ?>" title="<?php echo _htmlTranslate('Enter Symptom name'); ?>" onblur='warnIfValueInUse("covid19-symptoms.symptom-name", this, null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -99,26 +99,6 @@ $rejInfo = $db->query($rejQuery);
     }
   }
 
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    let removeDots = obj.value.replace(/\./g, "");
-    removeDots = removeDots.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-    $.post("/includes/check-duplicate.php", {
-        tableName: tableName,
-        fieldName: fieldName,
-        value: removeDots.trim(),
-        fnct: fnct,
-        format: "html"
-      },
-      function(data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
-  }
 </script>
 
 <?php

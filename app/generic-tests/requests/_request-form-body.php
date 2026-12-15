@@ -385,7 +385,7 @@ if ($general->hasNoAssignedLab()) {
                                                             class="form-control <?= $mandatoryClass; ?> patientId"
                                                             placeholder="<?php echo _htmlTranslate('Enter Patient Identifier'); ?>"
                                                             title="<?php echo _htmlTranslate('Enter Patient Identifier'); ?>"
-                                                            onchange="checkPatientDetails('form_generic','patient_id',this,null)" />
+                                                            onchange="showPatientIfKnown('form-generic.patient-id', this, {testType: $.trim($('#testType').val())})" />
                                                   </div>
                                              </div>
                                              <div class="col-md-4">
