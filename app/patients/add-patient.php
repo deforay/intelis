@@ -77,7 +77,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
                                     <div class="form-group">
                                         <label for="patientCodePrefix" class="col-lg-4 control-label"><?php echo _translate("Patient Code Prefix"); ?><span class="mandatory">*</span></label>
                                         <div class="col-lg-7">
-                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _htmlTranslate('Patient Code Prefix'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code Prefix'); ?>" onblur='checkNameValidation("patients","patient_code_prefix",this,null,"<?= _jsTranslate("This patient code prefix already exists. Enter a different prefix."); ?>",null)' />
+                                            <input type="text" class="form-control isRequired" id="patientCodePrefix" name="patientCodePrefix" placeholder="<?php echo _htmlTranslate('Patient Code Prefix'); ?>" title="<?php echo _htmlTranslate('Enter Patient Code Prefix'); ?>" />
                                         </div>
                                     </div>
                                 </div>
@@ -285,27 +285,6 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: removeDots.trim(),
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
-
     function getfacilityDetails(obj) {
 
         $.blockUI();
@@ -331,26 +310,6 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         $.unblockUI();
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: removeDots.trim(),
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    duplicateName = false;
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

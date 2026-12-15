@@ -181,14 +181,14 @@ class AppAuthMiddleware implements MiddlewareInterface
     /**
      * What a user who has to change their password may still open. Everything else
      * goes back to edit-profile, AJAX or not; these are what that page itself needs:
-     * its save, the password generator and the duplicate check. Without them the new
+     * its save, the password generator and the value-in-use check. Without them the new
      * password cannot be saved and those buttons silently fail.
      */
     public static function allowedDuringPasswordReset(string $path): bool
     {
-        return in_array(
+        return $path === '/internal/value-in-use' || in_array(
             basename($path),
-            ['edit-profile.php', 'edit-profile-helper.php', 'generate-password.php', 'check-duplicate.php'],
+            ['edit-profile.php', 'edit-profile-helper.php', 'generate-password.php'],
             true
         );
     }

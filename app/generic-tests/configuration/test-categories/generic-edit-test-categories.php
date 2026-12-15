@@ -51,7 +51,7 @@ $testCategoryInfo = $db->query($tQuery);
                                             name="testCategory"
                                             placeholder="<?php echo _htmlTranslate('Test Categories'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test category'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_categories','test_category_name',this,'<?= _jsStringEscape("test_category_id##" . $testCategoryInfo[0]['test_category_id']); ?>','<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-test-categories.test-category-name', this, '<?= _jsStringEscape((string) $testCategoryInfo[0]['test_category_id']); ?>','<?= _jsTranslate("This test category already exists. Enter a different test category."); ?>',null)"
                                             value="<?= _escapeRequestValue($testCategoryInfo[0]['test_category_name']); ?>" />
                                         <input type="hidden" name="testCategoryId" id="testCategoryId"
                                             value="<?php echo base64_encode((string) $testCategoryInfo[0]['test_category_id']); ?>" />
@@ -111,26 +111,6 @@ $testCategoryInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

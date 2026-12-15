@@ -50,7 +50,7 @@ $symptomInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="symptomName"
                                             name="symptomName" placeholder="<?php echo _htmlTranslate('Symptom Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter symptom name'); ?>"
-                                            onblur="checkNameValidation('r_generic_symptoms','symptom_name',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-symptoms.symptom-name', this, '<?= _jsStringEscape((string) $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_name']); ?>" />
                                         <input type="hidden" name="symptomId" id="symptomId"
                                             value="<?php echo base64_encode((string) $symptomInfo[0]['symptom_id']); ?>" />
@@ -66,7 +66,7 @@ $symptomInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="symptomCode"
                                             name="symptomCode" placeholder="<?php echo _htmlTranslate('Symptom Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter symptom code'); ?>"
-                                            onblur="checkNameValidation('r_generic_symptoms','symptom_code',this,'<?= _jsStringEscape("symptom_id##" . $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom code already exists. Enter a different code."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-symptoms.symptom-code', this, '<?= _jsStringEscape((string) $symptomInfo[0]['symptom_id']); ?>','<?= _jsTranslate("This symptom code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($symptomInfo[0]['symptom_code']); ?>" />
                                     </div>
                                 </div>
@@ -119,26 +119,6 @@ $symptomInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

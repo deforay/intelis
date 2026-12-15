@@ -74,7 +74,7 @@ if ($general->isSTSInstance()) {
                                                        name="userName"
                                                        placeholder="<?php echo _htmlTranslate('Full Name'); ?>"
                                                        title="<?php echo _htmlTranslate('Your Full Name'); ?>"
-                                                       onblur='checkNameValidation("user_details","user_name",this,null,"<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>",null)' />
+                                                       onblur='warnIfValueInUse("user-details.user-name", this, null,"<?= _jsTranslate("A user with this full name already exists. Enter a different name."); ?>",null)' />
                                              </div>
                                         </div>
                                    </div>
@@ -87,7 +87,7 @@ if ($general->isSTSInstance()) {
                                                   <input type="text" class="form-control" id="email" data-clean="single-line" name="email"
                                                        placeholder="<?php echo _htmlTranslate('Email'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter email'); ?>"
-                                                       onblur='checkNameValidation("user_details","email",this,null,"<?= _jsTranslate("This email address is already in use. Enter a different email address."); ?>",null)' />
+                                                       onblur='warnIfValueInUse("user-details.email", this, null,"<?= _jsTranslate("This email address is already in use. Enter a different email address."); ?>",null)' />
                                              </div>
                                         </div>
                                    </div>
@@ -256,7 +256,7 @@ if ($general->isSTSInstance()) {
                                                        name="loginId"
                                                        placeholder="<?php echo _htmlTranslate('Login ID'); ?>"
                                                        title="<?php echo _htmlTranslate('Enter login id'); ?>"
-                                                       onblur='checkNameValidation("user_details","login_id",this,null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
+                                                       onblur='warnIfValueInUse("user-details.login-id", this, null,"<?= _jsTranslate("This login ID is already in use. Enter a different login ID."); ?>",null)' />
                                                   <small class="form-text text-muted">
                                                        <?php echo _translate("Only lowercase letters, numbers, hyphens (-), and underscores (_) are allowed. No spaces."); ?>
                                                   </small>
@@ -449,25 +449,6 @@ if ($general->isSTSInstance()) {
                     document.getElementById('userForm').submit();
                }
           }
-     }
-
-     function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-          var removeDots = obj.value.replace(/\,/g, "");
-          //str=obj.value;
-          removeDots = removeDots.replace(/\s{2,}/g, ' ');
-          $.post("/includes/check-duplicate.php", {
-               tableName: tableName,
-               fieldName: fieldName,
-               value: removeDots.trim(),
-               fnct: fnct,
-               format: "html"
-          },
-               function (data) {
-                    if (data === '1') {
-                         alert(alrt);
-                         document.getElementById(obj.id).value = "";
-                    }
-               });
      }
 
      function checkPasswordLength() {

@@ -24,15 +24,15 @@ $roleId = $isEdit ? (string) $roleInfo['role_id'] : '';
 $status = $isEdit ? (string) $roleInfo['status'] : 'active';
 $accessType = $isEdit ? (string) ($roleInfo['access_type'] ?? '') : '';
 $landingPage = $isEdit ? (string) ($roleInfo['landing_page'] ?? '') : '';
-$duplicateScope = $isEdit ? "role_id##$roleId" : '';
+$duplicateScope = $isEdit ? (string) $roleId : '';
 $codeHint = $isEdit
     ? _translate('Letters, numbers and hyphens.')
     : _translate('Filled in from the role name. You can change it. Use letters, numbers and hyphens.');
 // Edit checks the code is free on blur; Add makes a free one from the name.
-$nameCheck = "onblur=\"checkNameValidation('roles','role_name',this," . _jsAttributeEscape($duplicateScope) . ",'"
+$nameCheck = "onblur=\"warnIfValueInUse('roles.role-name', this, " . _jsAttributeEscape($duplicateScope) . ",'"
     . _jsTranslate('This role name already exists. Enter a different name.') . "',null)\"";
 $codeCheck = $isEdit
-    ? "onblur=\"checkNameValidation('roles','role_code',this," . _jsAttributeEscape($duplicateScope) . ",'"
+    ? "onblur=\"warnIfValueInUse('roles.role-code', this, " . _jsAttributeEscape($duplicateScope) . ",'"
         . _jsTranslate('This role code already exists. Enter a different code.') . "',null)\""
     : '';
 

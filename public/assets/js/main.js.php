@@ -1065,22 +1065,70 @@ $remoteURL = $general->getRemoteURL();
         $.unblockUI();
     }
 
-    function checkPatientDetails(tableName, fieldName, obj, fnct) {
-        //if ($.trim(obj.value).length == 10) {
-        if ($.trim(obj.value) != '') {
-            $.post("/includes/check-duplicate.php", {
-                    tableName: tableName,
-                    fieldName: fieldName,
-                    value: obj.value,
-                    fnct: fnct,
-                    format: "html"
-                },
-                function(data) {
-                    if (data === '1') {
-                        showModal('patient-modal.php?artNo=' + obj.value, 900, 520);
-                    }
-                });
+    /*
+     * Whether another record already holds a value: POST /internal/value-in-use.
+     * check names one of ValueInUseService::CHECKS. excludeId is the key of the
+     * record being edited, so its own value does not count. scope is sent only
+     * for a check that needs one. Resolves to true or false; a refused or
+     * failed check resolves to false, so the save's own check still decides.
+     */
+    function isValueInUse(check, value, excludeId, scope) {
+        value = $.trim(String(value == null ? '' : value));
+        if (value === '') {
+            return $.Deferred().resolve(false).promise();
         }
+        var data = {
+            check: check,
+            value: value
+        };
+        if (excludeId !== undefined && excludeId !== null && excludeId !== '') {
+            data.excludeId = excludeId;
+        }
+        if (scope !== undefined && scope !== null && scope !== '') {
+            data.scope = scope;
+        }
+        return $.post('/internal/value-in-use', data, null, 'json').then(
+            function(response) {
+                return !!(response && response.data && response.data.inUse);
+            },
+            function() {
+                return $.Deferred().resolve(false).promise();
+            }
+        );
+    }
+
+    /*
+     * On a field's blur: when another record already holds what was typed,
+     * says so and clears the field. callback, if given, runs after that.
+     */
+    function warnIfValueInUse(check, input, excludeId, message, callback, scope) {
+        var asked = $.trim(input.value);
+        isValueInUse(check, asked, excludeId, scope).then(function(inUse) {
+            // The field changed while the check ran: this answer is not about it
+            if (!inUse || $.trim(input.value) !== asked) {
+                return;
+            }
+            alert(message);
+            input.value = '';
+            if (typeof callback === 'function') {
+                callback(input);
+            }
+        });
+    }
+
+    /*
+     * On a patient ID field's blur: when the ID is already on a sample, opens
+     * that patient so their details can be reused. query adds to the modal's
+     * address, such as {testType: ...} for Custom Tests.
+     */
+    function showPatientIfKnown(check, input, query) {
+        var value = $.trim(input.value);
+        isValueInUse(check, value).then(function(inUse) {
+            if (inUse && $.trim(input.value) === value) {
+                var params = $.extend({ artNo: value }, query || {});
+                showModal('patient-modal.php?' + $.param(params), 900, 520);
+            }
+        });
     }
 
     /*

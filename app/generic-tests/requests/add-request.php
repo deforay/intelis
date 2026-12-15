@@ -835,24 +835,6 @@ $multiTestResults = $general->treatAsLIS();
           }
      }
 
-     function checkPatientDetails(tableName, fieldName, obj, fnct) {
-          //if ($.trim(obj.value).length == 10) {
-          if ($.trim(obj.value) != '') {
-               $.post("/includes/check-duplicate.php", {
-                    tableName: tableName,
-                    fieldName: fieldName,
-                    value: obj.value,
-                    fnct: fnct,
-                    format: "html"
-               },
-                    function (data) {
-                         if (data === '1') {
-                              showModal('patient-modal.php?artNo=' + obj.value + '&testType=' + $.trim($("#testType").val()), 900, 520);
-                         }
-                    });
-          }
-     }
-
      function checkSampleNameValidation(tableName, fieldName, id, fnct, alrt) {
           if ($.trim($("#" + id).val()) != '') {
                //$.blockUI();

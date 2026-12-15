@@ -85,7 +85,7 @@ $data = $usersService->getLoginHistory((string) ($_SESSION['loginId'] ?? ''), (s
                 <div class="form-group">
                   <label for="email" class="col-lg-4 control-label"><?php echo _translate("Official Email"); ?> </label>
                   <div class="col-lg-8">
-                    <input type="text" class="form-control" id="email" data-clean="single-line" name="email" placeholder="<?php echo _htmlTranslate('Official Email'); ?>" title="<?php echo _htmlTranslate('Enter email'); ?>" value="<?= _escapeRequestValue($userInfo['email']); ?>" onblur="checkNameValidation('user_details','email',this,'<?= _jsStringEscape("user_id##" . $userInfo['user_id']); ?>','<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
+                    <input type="text" class="form-control" id="email" data-clean="single-line" name="email" placeholder="<?php echo _htmlTranslate('Official Email'); ?>" title="<?php echo _htmlTranslate('Enter email'); ?>" value="<?= _escapeRequestValue($userInfo['email']); ?>" onblur="warnIfValueInUse('my-profile.email', this, null,'<?php echo _jsTranslate("This email address is already in use. Enter a different email address."); ?>',null)" />
                   </div>
                 </div>
               </div>
@@ -246,25 +246,6 @@ responsive: true
       return false;
     }
     return true;
-  }
-
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    var removeDots = obj.value.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-    $.post("/includes/check-duplicate.php", {
-        tableName: tableName,
-        fieldName: fieldName,
-        value: removeDots.trim(),
-        fnct: fnct,
-        format: "html"
-      },
-      function(data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
   }
 
   function checkPasswordLength() {

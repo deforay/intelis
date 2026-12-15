@@ -50,7 +50,7 @@ $unitInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="unitName" name="unitName"
                                             placeholder="<?php echo _htmlTranslate('Unit Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter unit name'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_result_units','unit_name',this,'<?= _jsStringEscape("unit_id##" . $unitInfo[0]['unit_id']); ?>','<?php echo _jsTranslate("This unit name already exists. Enter a different name."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-test-result-units.unit-name', this, '<?= _jsStringEscape((string) $unitInfo[0]['unit_id']); ?>','<?php echo _jsTranslate("This unit name already exists. Enter a different name."); ?>',null)"
                                             value="<?= _escapeRequestValue($unitInfo[0]['unit_name']); ?>" />
                                         <input type="hidden" name="unitId" id="unitId"
                                             value="<?php echo base64_encode((string) $unitInfo[0]['unit_id']); ?>" />
@@ -108,26 +108,6 @@ $unitInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

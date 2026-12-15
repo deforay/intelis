@@ -699,7 +699,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                                                     placeholder="<?= _htmlTranslate("Enter Lab Assigned Code"); ?>"
                                                     title="Enter Lab Assigned Code" <?php echo $labFieldDisabled; ?>
                                                     onchange="" style="width:100%;"
-                                                    onblur='checkNameValidation("form_eid","lab_assigned_code",this,null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)' />
+                                                    onblur='warnIfValueInUse("form-eid.lab-assigned-code", this, null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)' />
                                             </td>
                                         </tr>
                                 </table>
@@ -926,24 +926,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
     provinceName = true;
     facilityName = true;
     machineName = true;
-
-    function checkPatientDetails(tableName, fieldName, obj, fnct) {
-        //if ($.trim(obj.value).length == 10) {
-        if ($.trim(obj.value) != '') {
-            $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: obj.value,
-                fnct: fnct,
-                format: "html"
-            },
-                function (data) {
-                    if (data === '1') {
-                        showModal('patient-modal.php?artNo=' + obj.value, 900, 520);
-                    }
-                });
-        }
-    }
 
     function getfacilityDetails(obj) {
 
@@ -1300,27 +1282,6 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
                 return select2Text(markup);
             }
         });
-    }
-
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        var removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
     }
 
 

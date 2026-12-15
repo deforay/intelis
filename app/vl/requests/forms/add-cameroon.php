@@ -213,7 +213,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="row">
                                                   <div class="col-xs-3 col-md-3">
                                                        <label for="labAssignedCode"><?= _translate('Lab Assigned Code'); ?> </label>
-                                                       <input name="labAssignedCode" value="<?= _escapeRequestValue($_SESSION['vlData']['lab_assigned_code'] ?? null); ?>" id="labAssignedCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" onblur='checkNameValidation("form_vl","lab_assigned_code",this,null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)'>
+                                                       <input name="labAssignedCode" value="<?= _escapeRequestValue($_SESSION['vlData']['lab_assigned_code'] ?? null); ?>" id="labAssignedCode" class="form-control" placeholder="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" title="<?= _htmlTranslate('Enter Lab Assigned Code'); ?>" onblur='warnIfValueInUse("form-vl.lab-assigned-code", this, null,"<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>",null)'>
                                                   </div>
                                              </div>
                                    </div>
@@ -244,7 +244,7 @@ foreach ($testReasonsResultDetails as $row) {
                                              <div class="col-xs-3 col-md-3">
                                                   <div class="form-group">
                                                        <label for="artNo"><?= _translate('Patient ID'); ?> <span class="mandatory">*</span></label>
-                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter art number'); ?>" onchange="checkPatientDetails('form_vl','patient_art_no',this,null)" />
+                                                       <input type="text" name="artNo" id="artNo" class="form-control isRequired patientId" placeholder="<?= _htmlTranslate('Enter ART Number'); ?>" title="<?= _htmlTranslate('Enter art number'); ?>" onchange="showPatientIfKnown('form-vl.patient-art-no', this)" />
                                                        <span class="artNoGroup" id="artNoGroup"></span>
                                                   </div>
                                              </div>
@@ -1301,27 +1301,6 @@ foreach ($testReasonsResultDetails as $row) {
           } else {
                $("#newreasonForVLTesting").hide().removeClass("isRequired");
           }
-     }
-
-     function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-          var removeDots = obj.value.replace(/\./g, "");
-          removeDots = removeDots.replace(/\,/g, "");
-          //str=obj.value;
-          removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-          $.post("/includes/check-duplicate.php", {
-                    tableName: tableName,
-                    fieldName: fieldName,
-                    value: removeDots.trim(),
-                    fnct: fnct,
-                    format: "html"
-               },
-               function(data) {
-                    if (data === '1') {
-                         alert(alrt);
-                         document.getElementById(obj.id).value = "";
-                    }
-               });
      }
 
 

@@ -32,7 +32,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="partnerName" class="col-lg-4 control-label"><?php echo _translate("Partner Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="partnerName" name="partnerName" placeholder="<?php echo _htmlTranslate('Partner Name'); ?>" title="<?php echo _htmlTranslate('Enter Partner name'); ?>" onblur='checkNameValidation("r_implementation_partners","i_partner_name",this,null,"<?= _jsTranslate("This partner name already exists. Enter a different name."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="partnerName" name="partnerName" placeholder="<?php echo _htmlTranslate('Partner Name'); ?>" title="<?php echo _htmlTranslate('Enter Partner name'); ?>" onblur='warnIfValueInUse("implementation-partners.i-partner-name", this, null,"<?= _jsTranslate("This partner name already exists. Enter a different name."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -80,26 +80,6 @@ require_once APPLICATION_PATH . '/header.php';
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: removeDots.trim(),
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

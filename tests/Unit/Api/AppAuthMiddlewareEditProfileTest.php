@@ -98,6 +98,15 @@ final class AppAuthMiddlewareEditProfileTest extends TestCase
         $this->assertArrayNotHasKey('alertMsg', $_SESSION);
     }
 
+    public function testAUserWhoMustChangeTheirPasswordCanStillCheckTheirEmail(): void
+    {
+        self::signedIn(['forcePasswordReset' => 1]);
+
+        // edit-profile.php warns on blur when the email is another user's
+        $this->assertTrue(self::post('/internal/value-in-use')['reached']);
+        $this->assertFalse(self::post('/internal/other')['reached']);
+    }
+
     public function testAUserWhoMustChangeTheirPasswordIsSentBackFromOtherPages(): void
     {
         self::signedIn(['forcePasswordReset' => 1]);

@@ -259,26 +259,6 @@ $result = $db->rawQuery($query, [$id]);
     });
   });
 
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    let removeDots = obj.value.replace(/\./g, "");
-    removeDots = removeDots.replace(/\,/g, "");
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-    $.post("/includes/check-duplicate.php", {
-      tableName: tableName,
-      fieldName: fieldName,
-      value: removeDots.trim(),
-      fnct: fnct,
-      format: "html"
-    },
-      function (data) {
-        if (data === '1') {
-          alert(alrt);
-          duplicateName = false;
-          document.getElementById(obj.id).value = "";
-        }
-      });
-  }
-
   function getSampleCodeDetails() {
     $.blockUI();
 

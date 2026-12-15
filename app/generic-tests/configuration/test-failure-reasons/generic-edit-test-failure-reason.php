@@ -51,7 +51,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                             name="testFailureReason"
                                             placeholder="<?php echo _htmlTranslate('Test Failure Reason'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test failure reason'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-test-failure-reasons.test-failure-reason', this, '<?= _jsStringEscape((string) $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason']); ?>" />
                                         <input type="hidden" name="testFailureReasonId" id="testFailureReasonId"
                                             value="<?php echo base64_encode((string) $testFailureReasonInfo[0]['test_failure_reason_id']); ?>" />
@@ -68,7 +68,7 @@ $testFailureReasonInfo = $db->query($tQuery);
                                             name="testFailureReasonCode"
                                             placeholder="<?php echo _htmlTranslate('Test Failure Reason Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test failure reason code'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_failure_reasons','test_failure_reason_code',this,'<?= _jsStringEscape("test_failure_reason_id##" . $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason code already exists. Enter a different code."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-test-failure-reasons.test-failure-reason-code', this, '<?= _jsStringEscape((string) $testFailureReasonInfo[0]['test_failure_reason_id']); ?>','<?= _jsTranslate("This test failure reason code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($testFailureReasonInfo[0]['test_failure_reason_code']); ?>" />
                                     </div>
                                 </div>
@@ -125,26 +125,6 @@ $testFailureReasonInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

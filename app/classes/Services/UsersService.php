@@ -786,6 +786,61 @@ final class UsersService
         return $this->db->get('user_login_history', $limit) ?: [];
     }
 
+    /**
+     * Whether another user on this instance already signs in with this login ID.
+     *
+     * The check is instance-wide, whatever the user's lab: sign-in looks a user
+     * up by login ID alone, so two users with one login ID would collide there.
+     * user_details has no unique key on login_id, so the saves must ask this
+     * first. The column's collation ignores case, and so does this check.
+     *
+     * @param ?string $exceptUserId the user being edited, who may keep their own login ID
+     */
+    public function isLoginIdTaken(string $loginId, ?string $exceptUserId = null): bool
+    {
+        $loginId = trim($loginId);
+        if ($loginId === '') {
+            return false;
+        }
+
+        $this->db->reset();
+        $this->db->whereEq('login_id', $loginId);
+        if ($exceptUserId !== null && $exceptUserId !== '') {
+            $this->db->whereNotEq('user_id', $exceptUserId);
+        }
+
+        return $this->db->getValue('user_details', '1') !== null;
+    }
+
+    /** The longest login ID user_details.login_id holds. */
+    public const int LOGIN_ID_MAX_LENGTH = 255;
+
+    /** How long a save waits for another save's login ID lock before it gives up. */
+    public const int LOGIN_ID_LOCK_WAIT_SECONDS = 5;
+
+    /**
+     * Holds this database's login ID lock, so two saves cannot both find a login
+     * ID free and both write it. Take it before isLoginIdTaken() and release it
+     * after the write. MySQL also releases it when the connection closes. The
+     * lock is named by a checksum of the database name, which keeps the name
+     * under MySQL's 64-character limit whatever the database is called.
+     *
+     * @return bool false if another save held the lock for the whole wait; the
+     *              caller must then refuse its save, not go on without the lock
+     */
+    public function lockLoginIds(int $waitSeconds = self::LOGIN_ID_LOCK_WAIT_SECONDS): bool
+    {
+        return (int) $this->db->rawQueryValue(
+            "SELECT GET_LOCK(CONCAT('intelis-login-id:', CRC32(DATABASE())), ?) LIMIT 1",
+            [$waitSeconds]
+        ) === 1;
+    }
+
+    public function unlockLoginIds(): void
+    {
+        $this->db->rawQueryValue("SELECT RELEASE_LOCK(CONCAT('intelis-login-id:', CRC32(DATABASE()))) LIMIT 1");
+    }
+
     public function passwordHash($password): ?string
     {
         if (empty($password)) {

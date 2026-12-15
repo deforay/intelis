@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                 <div class="form-group">
                   <label for="comorbidityName" class="col-lg-4 control-label"><?php echo _translate("Comorbidity Name"); ?> <span class="mandatory">*</span></label>
                   <div class="col-lg-7">
-                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _htmlTranslate('Comorbidity Name'); ?>" title="<?php echo _htmlTranslate('Enter Comorbidity name'); ?>" onblur='checkNameValidation("r_hepatitis_comorbidities","comorbidity_name",this,null,"<?= _jsTranslate("This comorbidity already exists. Enter a different comorbidity."); ?>",null)' />
+                    <input type="text" class="form-control isRequired" id="comorbidityName" name="comorbidityName" placeholder="<?php echo _htmlTranslate('Comorbidity Name'); ?>" title="<?php echo _htmlTranslate('Enter Comorbidity name'); ?>" onblur='warnIfValueInUse("hepatitis-comorbidities.comorbidity-name", this, null,"<?= _jsTranslate("This comorbidity already exists. Enter a different comorbidity."); ?>",null)' />
                   </div>
                 </div>
               </div>
@@ -80,26 +80,6 @@ require_once APPLICATION_PATH . '/header.php';
     }
   }
 
-  function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-    let removeDots = obj.value.replace(/\./g, "");
-    removeDots = removeDots.replace(/\,/g, "");
-    //str=obj.value;
-    removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-    $.post("/includes/check-duplicate.php", {
-        tableName: tableName,
-        fieldName: fieldName,
-        value: removeDots.trim(),
-        fnct: fnct,
-        format: "html"
-      },
-      function(data) {
-        if (data === '1') {
-          alert(alrt);
-          document.getElementById(obj.id).value = "";
-        }
-      });
-  }
 </script>
 
 <?php

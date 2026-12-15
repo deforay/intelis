@@ -52,7 +52,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                             name="sampleTypeName"
                                             placeholder="<?php echo _htmlTranslate('Sample Type Name'); ?>"
                                             title="<?php echo _htmlTranslate('Enter sample type name'); ?>"
-                                            onblur="checkNameValidation('r_generic_sample_types','sample_type_name',this,'<?= _jsStringEscape("sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type already exists. Enter a different sample type."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-sample-types.sample-type-name', this, '<?= _jsStringEscape((string) $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type already exists. Enter a different sample type."); ?>',null)"
                                             value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_name']); ?>" />
                                         <input type="hidden" name="sampleTypeId" id="sampleTypeId"
                                             value="<?php echo base64_encode((string) $sampleTypeInfo[0]['sample_type_id']); ?>" />
@@ -69,7 +69,7 @@ $sampleTypeInfo = $db->query($tQuery);
                                             name="sampleTypeCode"
                                             placeholder="<?php echo _htmlTranslate('Sample Type Code'); ?>"
                                             title="<?php echo _htmlTranslate('Enter sample type code'); ?>"
-                                            onblur="checkNameValidation('r_generic_sample_types','sample_type_code',this,'<?= _jsStringEscape("sample_type_id##" . $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type code already exists. Enter a different code."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-sample-types.sample-type-code', this, '<?= _jsStringEscape((string) $sampleTypeInfo[0]['sample_type_id']); ?>','<?php echo _jsTranslate("This sample type code already exists. Enter a different code."); ?>',null)"
                                             value="<?= _escapeRequestValue($sampleTypeInfo[0]['sample_type_code']); ?>" />
                                     </div>
                                 </div>
@@ -126,26 +126,6 @@ $sampleTypeInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

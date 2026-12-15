@@ -51,7 +51,7 @@ $testMethodInfo = $db->query($tQuery);
                                         <input type="text" class="form-control isRequired" id="testMethod"
                                             name="testMethod" placeholder="<?php echo _htmlTranslate('Test Methods'); ?>"
                                             title="<?php echo _htmlTranslate('Enter test method'); ?>"
-                                            onblur="checkNameValidation('r_generic_test_methods','test_method_name',this,'<?= _jsStringEscape("test_method_id##" . $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method already exists. Enter a different test method."); ?>',null)"
+                                            onblur="warnIfValueInUse('generic-test-methods.test-method-name', this, '<?= _jsStringEscape((string) $testMethodInfo[0]['test_method_id']); ?>','<?= _jsTranslate("This test method already exists. Enter a different test method."); ?>',null)"
                                             value="<?= _escapeRequestValue($testMethodInfo[0]['test_method_name']); ?>" />
                                         <input type="hidden" name="testMethodId" id="testMethodId"
                                             value="<?php echo base64_encode((string) $testMethodInfo[0]['test_method_id']); ?>" />
@@ -111,26 +111,6 @@ $testMethodInfo = $db->query($tQuery);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

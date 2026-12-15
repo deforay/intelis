@@ -31,7 +31,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="symptomName" class="col-lg-4 control-label"><?php echo _translate("Symptom Name"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="symptomName" name="symptomName" placeholder="<?php echo _htmlTranslate('Symptom Name'); ?>" title="<?php echo _htmlTranslate('Enter symptom name'); ?>" onblur='checkNameValidation("r_generic_symptoms","symptom_name",this,null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="symptomName" name="symptomName" placeholder="<?php echo _htmlTranslate('Symptom Name'); ?>" title="<?php echo _htmlTranslate('Enter symptom name'); ?>" onblur='warnIfValueInUse("generic-symptoms.symptom-name", this, null,"<?= _jsTranslate("This symptom already exists. Enter a different symptom."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -40,7 +40,7 @@ require_once APPLICATION_PATH . '/header.php';
                                 <div class="form-group">
                                     <label for="symptomCode" class="col-lg-4 control-label"><?php echo _translate("Symptom Code"); ?><span class="mandatory">*</span></label>
                                     <div class="col-lg-7">
-                                        <input type="text" class="form-control isRequired" id="symptomCode" name="symptomCode" placeholder="<?php echo _htmlTranslate('Symptom Code'); ?>" title="<?php echo _htmlTranslate('Enter symptom code'); ?>" onblur='checkNameValidation("r_generic_symptoms","symptom_code",this,null,"<?= _jsTranslate("This symptom code already exists. Enter a different code."); ?>",null)' />
+                                        <input type="text" class="form-control isRequired" id="symptomCode" name="symptomCode" placeholder="<?php echo _htmlTranslate('Symptom Code'); ?>" title="<?php echo _htmlTranslate('Enter symptom code'); ?>" onblur='warnIfValueInUse("generic-symptoms.symptom-code", this, null,"<?= _jsTranslate("This symptom code already exists. Enter a different code."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -89,26 +89,6 @@ require_once APPLICATION_PATH . '/header.php';
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-                tableName: tableName,
-                fieldName: fieldName,
-                value: removeDots.trim(),
-                fnct: fnct,
-                format: "html"
-            },
-            function(data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

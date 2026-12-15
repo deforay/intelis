@@ -62,7 +62,7 @@ $rsnInfo = $db->query($rsnQuery);
 											value="<?= _escapeRequestValue($rsnInfo[0]['rejection_reason_name']); ?>"
 											placeholder="<?= _htmlTranslate("Rejection Reason Name"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Reason name"); ?>"
-											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_name',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>',null)" />
+											onblur="warnIfValueInUse('generic-sample-rejection-reasons.rejection-reason-name', this, <?= _jsAttributeEscape((string) $id); ?>,'<?= _jsTranslate("This rejection reason name already exists. Enter a different name."); ?>',null)" />
 										<input type="hidden" class="form-control isRequired" id="rejectionReasonId"
 											name="rejectionReasonId" value="<?= _escapeRequestValue($_GET['id'] ?? ''); ?>" />
 									</div>
@@ -92,7 +92,7 @@ $rsnInfo = $db->query($rsnQuery);
 											id="rejectionReasonCode" name="rejectionReasonCode"
 											placeholder="<?= _htmlTranslate("Rejection Reason Code"); ?>"
 											title="<?= _htmlTranslate("Enter Rejection Reason Code"); ?>"
-											onblur="checkNameValidation('r_generic_sample_rejection_reasons','rejection_reason_code',this,<?= _jsAttributeEscape("rejection_reason_id##" . $id); ?>,'<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>',null)" />
+											onblur="warnIfValueInUse('generic-sample-rejection-reasons.rejection-reason-code', this, <?= _jsAttributeEscape((string) $id); ?>,'<?= _jsTranslate("This rejection reason code already exists. Enter a different code."); ?>',null)" />
 									</div>
 								</div>
 							</div>
@@ -150,27 +150,6 @@ $rsnInfo = $db->query($rsnQuery);
 			$.blockUI();
 			document.getElementById('addSampleRejcForm').submit();
 		}
-	}
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		var removeDots = obj.value.replace(/\./g, "");
-		removeDots = removeDots.replace(/\,/g, "");
-		//str=obj.value;
-		removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: removeDots.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
 	}
 
 	function addNewRejectionType(id) {

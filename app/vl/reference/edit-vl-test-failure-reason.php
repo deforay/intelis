@@ -49,7 +49,7 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
                                             class="form-control isRequired" id="failureReason" name="failureReason"
                                             placeholder="<?php echo _htmlTranslate('Enter Test Failure Reason'); ?>"
                                             title="<?php echo _htmlTranslate('Enter Test Failure Reason'); ?>"
-                                            onblur='checkNameValidation("r_vl_test_failure_reasons","failure_reason",this,<?= _jsAttributeEscape("failure_id##" . $id); ?>,"<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>",null)' />
+                                            onblur='warnIfValueInUse("vl-test-failure-reasons.failure-reason", this, <?= _jsAttributeEscape((string) $id); ?>,"<?= _jsTranslate("This test failure reason already exists. Enter a different test failure reason."); ?>",null)' />
                                     </div>
                                 </div>
                             </div>
@@ -108,26 +108,6 @@ $failureReasonInfo = $db->getOne('r_vl_test_failure_reasons');
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php

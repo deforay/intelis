@@ -183,7 +183,7 @@ $activeTests = TestsService::getActiveTests();
 											placeholder="<?php echo _htmlTranslate('eg. Roche or Abbott'); ?>"
 											title="<?php echo _htmlTranslate('Enter instrument name'); ?>"
 											value="<?= _escapeRequestValue($sInfo['machine_name']); ?>"
-											onblur="checkNameValidation('instruments','machine_name',this,'<?= _jsStringEscape("instrument_id##" . $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
+											onblur="warnIfValueInUse('instruments.machine-name', this, '<?= _jsStringEscape((string) $sInfo['instrument_id']); ?>','<?php echo _jsTranslate('This instrument name already exists. Enter a different name.'); ?>',null);" />
 									</div>
 								</div>
 							</div>
@@ -1121,21 +1121,6 @@ $activeTests = TestsService::getActiveTests();
 		});
 	});
 
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: obj.value.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 </script>
 
 <?php
@@ -1494,22 +1479,6 @@ require_once APPLICATION_PATH . '/footer.php';
 	}
 
 	// Rest of your existing functions remain the same...
-
-	function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-		$.post("/includes/check-duplicate.php", {
-			tableName: tableName,
-			fieldName: fieldName,
-			value: obj.value.trim(),
-			fnct: fnct,
-			format: "html"
-		},
-			function (data) {
-				if (data === '1') {
-					alert(alrt);
-					document.getElementById(obj.id).value = "";
-				}
-			});
-	}
 
 	<?php
 	$fileOptions = '';

@@ -71,7 +71,7 @@ $correctiveInfo = $db->rawQuery($query, [$id]);
                                             placeholder="<?php echo _htmlTranslate('Recommended Corrective Action Name'); ?>"
                                             value="<?php echo _sanitizeOutput($correctiveInfo[0]['recommended_corrective_action_name']); ?>"
                                             title="<?php echo _htmlTranslate('Enter Recommended Corrective Action'); ?>"
-                                            onblur='checkNameValidation("r_recommended_corrective_actions","recommended_corrective_action_name",this,<?= _jsAttributeEscape("test_type##" . $testType); ?>,"<?= _jsTranslate("This corrective action already exists. Enter a different corrective action."); ?>",null)' />
+                                            onblur='warnIfValueInUse("recommended-corrective-actions.recommended-corrective-action-name", this, <?= _jsAttributeEscape((string) $id); ?>, "<?= _jsTranslate("This corrective action already exists. Enter a different corrective action."); ?>", null, <?= _jsAttributeEscape((string) $testType); ?>)' />
                                     </div>
                                 </div>
                             </div>
@@ -131,27 +131,6 @@ $correctiveInfo = $db->rawQuery($query, [$id]);
         }
     }
 
-    function checkNameValidation(tableName, fieldName, obj, fnct, alrt, callback) {
-        let removeDots = obj.value.replace(/\./g, "");
-        removeDots = removeDots.replace(/\,/g, "");
-        //str=obj.value;
-        removeDots = removeDots.replace(/\s{2,}/g, ' ');
-
-        $.post("/includes/check-duplicate.php", {
-            tableName: tableName,
-            fieldName: fieldName,
-            testType: <?= _jsEscape((string) $testType); ?>,
-            value: removeDots.trim(),
-            fnct: fnct,
-            format: "html"
-        },
-            function (data) {
-                if (data === '1') {
-                    alert(alrt);
-                    document.getElementById(obj.id).value = "";
-                }
-            });
-    }
 </script>
 
 <?php
