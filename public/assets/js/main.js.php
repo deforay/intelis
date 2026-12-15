@@ -343,6 +343,8 @@ $remoteURL = $general->getRemoteURL();
         clearTimeout(state.timer);
         state.xhr = null;
         state.owner = null;
+        // The next instance on this <table> starts with its own first load.
+        state.loaded = false;
         if (xhr && xhr.dtSettings === settings && typeof xhr.abort === 'function') {
             xhr.abort();
         }
