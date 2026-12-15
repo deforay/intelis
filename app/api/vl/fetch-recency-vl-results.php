@@ -9,6 +9,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\FacilitiesService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
 use App\Utilities\OutputEscapeUtility;
@@ -45,6 +46,9 @@ $general = ContainerRegistry::get(CommonService::class);
 
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
+
+/** @var FacilitiesService $facilitiesService */
+$facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
 $requestUrl = $_SERVER['HTTP_HOST'];
 $requestUrl .= $_SERVER['REQUEST_URI'];
@@ -96,6 +100,22 @@ try {
 
 
 
+    // The same scope as the other result APIs: the facilities the user is
+    // mapped to, or with no map, only the requests the user created.
+    $scopeParams = [];
+    $userId = (string) ($user['user_id'] ?? '');
+    $facilityMap = $userId === '' ? null : $facilitiesService->getStoredFacilityMap($userId);
+    if ($userId === '') {
+        $sQuery .= " AND 1 = 0 ";
+    } elseif ($facilityMap !== null) {
+        $facilityIds = array_map('intval', explode(',', $facilityMap));
+        $sQuery .= " AND vl.facility_id IN (" . implode(', ', array_fill(0, count($facilityIds), '?')) . ") ";
+        $scopeParams = $facilityIds;
+    } else {
+        $sQuery .= " AND vl.request_created_by = ? ";
+        $scopeParams[] = $userId;
+    }
+
     if ($recencyId !== null && $recencyId !== []) {
         $recencyId = implode("','", $recencyId);
         $sQuery .= " AND external_sample_code IN ('$recencyId') ";
@@ -113,7 +133,7 @@ try {
     }
 
     $sQuery .= " ORDER BY last_modified_datetime $orderSortType ";
-    $rowData = $db->rawQuery($sQuery);
+    $rowData = $db->rawQuery($sQuery, $scopeParams);
 
     http_response_code(200);
     $payload = [

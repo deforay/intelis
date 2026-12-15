@@ -812,6 +812,33 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame(['REC-1', 'REC-2'], array_column($payload['data'], 'recency_id'));
     }
 
+    /** A recency ID from a facility the user is not mapped to returns nothing. */
+    #[RunInSeparateProcess]
+    public function testVlRecencyResultsReturnOnlyTheUsersMappedFacilities(): void
+    {
+        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
+        $this->seedVl('ART-2', 2, ['external_sample_code' => 'REC-2']);
+
+        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1,REC-2']);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['REC-1'], array_column($payload['data'], 'recency_id'));
+    }
+
+    /** A user with no facility map gets only the requests they created. */
+    #[RunInSeparateProcess]
+    public function testVlRecencyResultsForAnUnmappedUserReturnOnlyTheirOwnRequests(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM user_facility_map WHERE user_id = ?', [self::USER]);
+        $this->seedVl('ART-1', 1, ['external_sample_code' => 'REC-1']);
+        $this->seedVl('ART-2', 2, ['external_sample_code' => 'REC-2', 'request_created_by' => 'someone-else']);
+
+        $payload = $this->drive('/api/vl/fetch-recency-vl-results.php', ['r' => 'REC-1,REC-2']);
+
+        self::assertSame('success', $payload['status'], (string) json_encode($payload));
+        self::assertSame(['REC-1'], array_column($payload['data'], 'recency_id'));
+    }
+
     #[RunInSeparateProcess]
     public function testTbFetchResultsReturnsStoredTextAsTyped(): void
     {
