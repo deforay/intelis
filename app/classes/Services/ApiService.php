@@ -398,35 +398,57 @@ final class ApiService
     public function getJsonFromRequest(ServerRequestInterface $request, bool $decode = false): string|array
     {
         try {
-            $encoding = strtolower(trim($request->getHeaderLine('Content-Encoding')));
-            $body = (string) $request->getBody(); // reads full stream; OK for your sizes
-
-            // normalize common tokens
-            if (str_contains($encoding, 'gzip') || str_contains($encoding, 'application/gzip')) {
-                $decoded = @gzdecode($body);
-                if ($decoded !== false) {
-                    $body = $decoded;
-                } else {
-                    LoggerUtility::logError('Gzip decompression failed; treating as raw JSON');
-                }
-            } elseif (str_contains($encoding, 'deflate') || str_contains($encoding, 'application/deflate')) {
-                // try both possibilities (zlib-wrapped vs raw)
-                $decoded = @gzuncompress($body);
-                if ($decoded === false) {
-                    $decoded = @gzinflate($body);
-                }
-                if ($decoded !== false) {
-                    $body = $decoded;
-                } else {
-                    LoggerUtility::logError('Deflate decompression failed; treating as raw JSON');
-                }
-            }
-
+            $body = $this->decodedBody($request);
             return $decode ? _sanitizeJson($body, true, true) : _sanitizeJson($body);
         } catch (Throwable $e) {
             $this->logError($e, "Unable to retrieve json");
             return $decode ? [] : '{}';
         }
+    }
+
+    /**
+     * The request body, decompressed but not cleaned. For a field the input
+     * cleaner would damage, read again here and cleaned by the caller. Never
+     * use it uncleaned.
+     */
+    public function getUncleanedJsonFromRequest(ServerRequestInterface $request): string
+    {
+        try {
+            return $this->decodedBody($request);
+        } catch (Throwable $e) {
+            $this->logError($e, "Unable to retrieve json");
+            return '{}';
+        }
+    }
+
+    /** The request body, gzip or deflate decompressed when it says so. */
+    private function decodedBody(ServerRequestInterface $request): string
+    {
+        $encoding = strtolower(trim($request->getHeaderLine('Content-Encoding')));
+        $body = (string) $request->getBody(); // reads full stream; OK for your sizes
+
+        // normalize common tokens
+        if (str_contains($encoding, 'gzip') || str_contains($encoding, 'application/gzip')) {
+            $decoded = @gzdecode($body);
+            if ($decoded !== false) {
+                $body = $decoded;
+            } else {
+                LoggerUtility::logError('Gzip decompression failed; treating as raw JSON');
+            }
+        } elseif (str_contains($encoding, 'deflate') || str_contains($encoding, 'application/deflate')) {
+            // try both possibilities (zlib-wrapped vs raw)
+            $decoded = @gzuncompress($body);
+            if ($decoded === false) {
+                $decoded = @gzinflate($body);
+            }
+            if ($decoded !== false) {
+                $body = $decoded;
+            } else {
+                LoggerUtility::logError('Deflate decompression failed; treating as raw JSON');
+            }
+        }
+
+        return $body;
     }
 
 

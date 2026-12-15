@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\HttpHandlers\LegacyRequestHandler;
-use App\Registries\ContainerRegistry;
-use App\Services\CommonService;
+use App\Middlewares\Api\ApiLegacyFallbackMiddleware;
+use App\Registries\AppRegistry;
+use App\Utilities\ApiTrackingStorageUtility;
+use App\Utilities\ArchiveUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Factory\StreamFactory;
 use Tests\Support\LegacyAppHarness;
@@ -19,11 +25,12 @@ use Tests\Support\TestRun;
  *
  * These are the calls the app makes on every poll and every search, and until now
  * nothing ran them. They are procedural files, so the only way to run one is the
- * way the API runs it: LegacyRequestHandler requires the file with the request in
- * AppRegistry and output buffered. This drives that handler against a real
- * database built from sql/init.sql, with a bearer token the file resolves itself.
+ * way the API runs it: ApiLegacyFallbackMiddleware requires the file with the
+ * request in AppRegistry and output buffered, and sets the response status. This
+ * drives that fallback against a real database built from sql/init.sql, with a
+ * bearer token the file resolves itself.
  *
- * One drive per test: the handler uses require_once, so a second drive of the
+ * One drive per test: the fallback uses require_once, so a second drive of the
  * same file in one process silently does nothing.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
@@ -54,6 +61,7 @@ final class ApiResultsEndpointTest extends TestCase
         'form_tb', 'tb_tests', 'r_tb_sample_type', 'r_tb_sample_rejection_reasons',
         'form_generic', 'generic_test_results', 'r_generic_sample_types',
         'r_generic_sample_rejection_reasons', 'specimen_manifests', 'facility_type',
+        'privileges', 'resources', 'roles_privileges_map', 'activity_log',
     ];
 
     private static function booted(): bool
@@ -255,6 +263,9 @@ final class ApiResultsEndpointTest extends TestCase
      * @param array<string, mixed> $body
      * @return array<string, mixed>
      */
+    /** The HTTP status of the last drive() response. */
+    private int $lastStatus = 0;
+
     private function drive(string $path, array $body): array
     {
         $_SERVER['HTTP_HOST'] = 'tests.local';
@@ -267,8 +278,17 @@ final class ApiResultsEndpointTest extends TestCase
             ->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)))
             ->withParsedBody($body);
 
-        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
-        $response = $handler->handle($request);
+        // The API's own path: the router finds no route for a legacy endpoint,
+        // and the fallback runs the file and sets the response status.
+        AppRegistry::set('request', $request);
+        $noRoute = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                throw new HttpNotFoundException($request);
+            }
+        };
+        $response = (new ApiLegacyFallbackMiddleware())->process($request, $noRoute);
+        $this->lastStatus = $response->getStatusCode();
 
         return json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
     }
@@ -959,6 +979,1134 @@ final class ApiResultsEndpointTest extends TestCase
         self::assertSame('failed', $payload['status'] ?? null, (string) json_encode($payload));
         self::assertSame('skipped', $payload['data'][0]['action'] ?? null);
         self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /** @return list<array<string, mixed>> */
+    private static function geoRows(): array
+    {
+        return LegacyAppHarness::db()->rawQuery(
+            'SELECT geo_id, geo_name, geo_parent FROM geographical_divisions ORDER BY geo_id'
+        );
+    }
+
+    /**
+     * The documented facilityState and facilityDistrict are found or added: the
+     * state at the top level, the district under it. A second facility in the
+     * same state reuses the state.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAddsTheStateAndTheDistrictUnderIt(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North', 'facilityDistrict' => 'Hillside']),
+            self::facilityRecord('API-2', ['facilityState' => 'North', 'facilityDistrict' => 'Riverside']),
+        ]]);
+
+        $geo = array_column(self::geoRows(), null, 'geo_name');
+        self::assertSame(['North', 'Hillside', 'Riverside'], array_keys($geo));
+        // Added states and districts are active, so the lists show them.
+        self::assertSame(['active', 'active', 'active'], array_column(
+            LegacyAppHarness::db()->rawQuery('SELECT geo_status FROM geographical_divisions ORDER BY geo_id'),
+            'geo_status'
+        ));
+        // Each division added is logged under the token user who added it.
+        $logged = LegacyAppHarness::db()->rawQuery(
+            "SELECT event_type, user_id FROM activity_log
+              WHERE event_type IN ('add-province', 'add-district') ORDER BY 1"
+        );
+        self::assertSame(
+            [['add-district', self::USER], ['add-district', self::USER], ['add-province', self::USER]],
+            array_map(static fn(array $row): array => [$row['event_type'], $row['user_id']], $logged)
+        );
+        $northId = (int) $geo['North']['geo_id'];
+        self::assertSame('0', (string) $geo['North']['geo_parent']);
+        self::assertSame((string) $northId, (string) $geo['Hillside']['geo_parent']);
+        self::assertSame((string) $northId, (string) $geo['Riverside']['geo_parent']);
+
+        $saved = LegacyAppHarness::db()->rawQuery(
+            'SELECT facility_code, facility_state, facility_district, facility_state_id, facility_district_id
+               FROM facility_details WHERE facility_id NOT IN (1, 2) ORDER BY facility_code'
+        );
+        self::assertSame(
+            [
+                ['API-1', 'North', 'Hillside', $northId, (int) $geo['Hillside']['geo_id']],
+                ['API-2', 'North', 'Riverside', $northId, (int) $geo['Riverside']['geo_id']],
+            ],
+            array_map(static fn(array $row): array => [
+                $row['facility_code'], $row['facility_state'], $row['facility_district'],
+                (int) $row['facility_state_id'], (int) $row['facility_district_id'],
+            ], $saved)
+        );
+    }
+
+    /**
+     * A district name used in two states is two districts, and a state may
+     * share its name with a district elsewhere: each is matched by its parent.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesMatchesDivisionsByParentAsWellAsName(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North', 'facilityDistrict' => 'Central']),
+            self::facilityRecord('API-2', ['facilityState' => 'South', 'facilityDistrict' => 'Central']),
+            self::facilityRecord('API-3', ['facilityState' => 'Central', 'facilityDistrict' => 'Lakeside']),
+            self::facilityRecord('API-4', ['facilityState' => 'North', 'facilityDistrict' => 'Central']),
+        ]]);
+
+        $geo = self::geoRows();
+        $idOf = static function (string $name, int $parent) use ($geo): int {
+            $matches = array_values(array_filter(
+                $geo,
+                static fn(array $row): bool => $row['geo_name'] === $name && (int) $row['geo_parent'] === $parent
+            ));
+            self::assertCount(1, $matches, "$name under $parent");
+            return (int) $matches[0]['geo_id'];
+        };
+        $north = $idOf('North', 0);
+        $south = $idOf('South', 0);
+        $centralState = $idOf('Central', 0);
+        $centralNorth = $idOf('Central', $north);
+        $centralSouth = $idOf('Central', $south);
+        $idOf('Lakeside', $centralState);
+        self::assertCount(6, $geo);
+        self::assertCount(5, array_unique([$north, $south, $centralState, $centralNorth, $centralSouth]));
+
+        $saved = LegacyAppHarness::db()->rawQuery(
+            'SELECT facility_code, facility_state_id, facility_district_id FROM facility_details
+              WHERE facility_id NOT IN (1, 2) ORDER BY facility_code'
+        );
+        self::assertSame(
+            [[$north, $centralNorth], [$south, $centralSouth], [$centralState, $idOf('Lakeside', $centralState)],
+                [$north, $centralNorth]],
+            array_map(
+                static fn(array $row): array => [(int) $row['facility_state_id'], (int) $row['facility_district_id']],
+                $saved
+            )
+        );
+    }
+
+    /** @return array{0: ?string, 1: int} the facility's saved state name and id */
+    private static function savedState(string $code): array
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_state, facility_state_id FROM facility_details WHERE facility_code = ?',
+            [$code]
+        );
+        return [$row['facility_state'] ?? null, (int) ($row['facility_state_id'] ?? 0)];
+    }
+
+    /** A stored name with a run of spaces matches the same name sent with one. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesMatchesADivisionStoredWithExtraSpaces(): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'Green  Valley', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'Green  Valley']),
+            self::facilityRecord('API-2', ['facilityState' => 'Green Valley']),
+        ]]);
+
+        self::assertCount(1, self::geoRows());
+        self::assertSame(['Green  Valley', 7], self::savedState('API-1'));
+        self::assertSame(['Green  Valley', 7], self::savedState('API-2'));
+    }
+
+    /**
+     * When an inactive and an active division match the same name, as a merge
+     * leaves them, the facility goes to the active one and the old one stays
+     * inactive.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesPrefersTheActiveDivisionOfTwoThatMatch(): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([[7, 'Green  Valley', 'inactive'], [8, 'Green Valley', 'active']] as [$id, $name, $status]) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => '0', 'geo_status' => $status,
+            ]);
+        }
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'Green Valley']),
+        ]]);
+
+        self::assertSame(['Green Valley', 8], self::savedState('API-1'));
+        $old = $db->rawQueryOne('SELECT geo_status FROM geographical_divisions WHERE geo_id = 7');
+        self::assertSame('inactive', $old['geo_status']);
+    }
+
+    /**
+     * Starts another user's work in its own process. It runs $before in a
+     * transaction and keeps the transaction open until this test's request
+     * waits on one of its locks in this database, so the request meets the
+     * change uncommitted.
+     * It then runs $after and commits, or rolls back when $commit is false.
+     *
+     * @param list<string> $before
+     * @param list<string> $after
+     * @return array{0: resource, 1: array<int, resource>, 2: int} the process, its pipes and the insert id
+     */
+    private static function startOtherBatch(
+        array $before,
+        array $after = [],
+        bool $commit = true,
+        ?string $probe = null
+    ): array {
+        $database = (string) LegacyAppHarness::db()->rawQueryOne('SELECT DATABASE() AS d')['d'];
+        $otherBatch = <<<'PHP'
+            [, $database, $json] = $argv;
+            $work = json_decode($json, true);
+            $db = new mysqli(
+                (string) getenv('INTELIS_TEST_DB_HOST'),
+                (string) getenv('INTELIS_TEST_DB_USER'),
+                (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+                $database,
+                (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+            );
+            // The locks these tests rely on, gap locks among them, are those
+            // of REPEATABLE READ, whatever level the server defaults to.
+            $db->query('SET SESSION TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            $db->begin_transaction();
+            $insertId = 0;
+            foreach ($work['before'] as $sql) {
+                $db->query($sql);
+                $insertId = $insertId ?: (int) $db->insert_id;
+            }
+            echo $insertId, "\n";
+            fflush(STDOUT);
+            $waited = false;
+            for ($try = 0; $try < 400 && !$waited; $try++) {
+                usleep(50000);
+                $waited = (int) $db->query(
+                    "SELECT COUNT(*) FROM performance_schema.data_lock_waits w
+                       JOIN performance_schema.data_locks l
+                         ON l.ENGINE_LOCK_ID = w.REQUESTING_ENGINE_LOCK_ID
+                      WHERE l.OBJECT_SCHEMA = DATABASE()"
+                )->fetch_row()[0] > 0;
+            }
+            if ($work['probe'] !== null) {
+                echo (string) $db->query($work['probe'])->fetch_row()[0], "\n";
+            }
+            foreach ($work['after'] as $sql) {
+                $db->query($sql);
+            }
+            $work['commit'] ? $db->commit() : $db->rollback();
+            echo $waited ? 'waited' : 'not waited', "\n";
+            PHP;
+        $work = json_encode(
+            ['before' => $before, 'after' => $after, 'commit' => $commit, 'probe' => $probe],
+            JSON_THROW_ON_ERROR
+        );
+        $process = proc_open([PHP_BINARY, '-r', $otherBatch, $database, $work], [1 => ['pipe', 'w']], $pipes);
+        self::assertIsResource($process);
+        $insertId = (int) trim((string) fgets($pipes[1]));
+        return [$process, $pipes, $insertId];
+    }
+
+    /**
+     * Waits for the other batch to commit and checks that the request did wait
+     * on its lock. Returns what the probe printed, if one was given.
+     *
+     * @param resource $process
+     * @param array<int, resource> $pipes
+     * @return list<string>
+     */
+    private static function finishOtherBatch($process, array $pipes): array
+    {
+        $lines = [];
+        while (($line = fgets($pipes[1])) !== false) {
+            $lines[] = trim($line);
+        }
+        fclose($pipes[1]);
+        proc_close($process);
+        $outcome = array_pop($lines);
+        self::assertSame('waited', $outcome, 'the request never met the uncommitted change');
+        return $lines;
+    }
+
+    /**
+     * The lookup's guard against an equivalent name added meanwhile is the
+     * gap lock of REPEATABLE READ. The batch asks for that level, so a
+     * connection set to READ COMMITTED still takes next-key locks on the rows
+     * it scanned, not locks on the rows alone.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesLocksTheGapsItScansUnderReadCommittedToo(): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([[5, 'East'], [6, 'West'], [7, 'North']] as [$id, $name]) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => '0', 'geo_status' => 'active',
+            ]);
+        }
+        $db->rawQuery('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
+        // Holding North makes the request's scan wait there, holding the rows
+        // before it. The probe counts the request's locks on those rows that
+        // cover the gap before the row as well.
+        [$process, $pipes] = self::startOtherBatch(
+            ['SELECT geo_id FROM geographical_divisions WHERE geo_id = 7 FOR UPDATE'],
+            [],
+            true,
+            "SELECT COUNT(*) FROM performance_schema.data_locks
+              WHERE OBJECT_SCHEMA = DATABASE() AND OBJECT_NAME = 'geographical_divisions'
+                AND LOCK_TYPE = 'RECORD' AND LOCK_MODE NOT LIKE '%REC_NOT_GAP%'
+                AND THREAD_ID <> PS_CURRENT_THREAD_ID()"
+        );
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'South']),
+        ]]);
+        [$gapLocks] = self::finishOtherBatch($process, $pipes);
+
+        self::assertGreaterThan(0, (int) $gapLocks, 'the lookup took no gap locks');
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+    }
+
+    /**
+     * A merge another user saves while this batch runs makes the state this
+     * batch found inactive. The batch reads the status under the row's lock,
+     * so it sees the merge and skips that record. The other record saves.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsAStateMergedAwayWhileItSaves(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'North', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+        [$process, $pipes] = self::startOtherBatch(
+            ["UPDATE geographical_divisions SET geo_status = 'inactive' WHERE geo_id = 7"]
+        );
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-0', ['facilityState' => 'West']),
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame('skipped', $payload['data'][1]['action'] ?? null, (string) json_encode($payload));
+        self::assertSame('Inactive province or district', $payload['data'][1]['message'] ?? null);
+        self::assertSame(['API-0'], self::savedFacilityCodes());
+        $state = $db->rawQueryOne('SELECT geo_status FROM geographical_divisions WHERE geo_id = 7');
+        self::assertSame('inactive', $state['geo_status']);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function districtEdits(): array
+    {
+        return [
+            'moved to another state' => ['UPDATE geographical_divisions SET geo_parent = 9 WHERE geo_id = 8'],
+            'renamed' => ["UPDATE geographical_divisions SET geo_name = 'Hillside West' WHERE geo_id = 8"],
+        ];
+    }
+
+    /**
+     * Another user moves the district to another state, or renames it, while
+     * this batch runs. The batch waits for that change and reads the district
+     * as it now is: no Hillside is left under North, so it adds one there rather
+     * than pair North with another state's district. The earlier record
+     * saves as usual.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('districtEdits')]
+    public function testSaveFacilitiesReadsADistrictEditedWhileItSavesAsItNowIs(string $edit): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([[7, 'North', '0'], [8, 'Hillside', '7'], [9, 'South', '0']] as [$id, $name, $parent]) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => $parent, 'geo_status' => 'active',
+            ]);
+        }
+        [$process, $pipes] = self::startOtherBatch([$edit]);
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-0', ['facilityState' => 'West']),
+            self::facilityRecord('API-1', ['facilityState' => 'North', 'facilityDistrict' => 'Hillside']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertSame(['API-0', 'API-1'], self::savedFacilityCodes());
+        $saved = $db->rawQueryOne(
+            'SELECT facility_state_id, facility_district_id FROM facility_details WHERE facility_code = ?',
+            ['API-1']
+        );
+        $district = $db->rawQueryOne(
+            'SELECT geo_name, geo_parent FROM geographical_divisions WHERE geo_id = ?',
+            [(int) $saved['facility_district_id']]
+        );
+        self::assertSame(7, (int) $saved['facility_state_id']);
+        self::assertNotSame(8, (int) $saved['facility_district_id']);
+        self::assertSame(['Hillside', '7'], [$district['geo_name'], (string) $district['geo_parent']]);
+    }
+
+    /**
+     * Another user adds "New  Town" (two spaces) while this batch adds "New
+     * Town". The unique key tells the two spellings apart, so only the
+     * locking lookup keeps them from becoming two divisions: the batch waits
+     * for that insert and reuses the row.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesReusesAnEquivalentNameAnotherUserAddsAtTheSameTime(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'North', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+        [$process, $pipes, $otherId] = self::startOtherBatch(
+            [
+                "INSERT INTO geographical_divisions (geo_name, geo_parent, geo_status)
+                 VALUES ('New  Town', '7', 'active')",
+            ]
+        );
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North', 'facilityDistrict' => 'New Town']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertCount(2, self::geoRows());
+        $saved = $db->rawQueryOne(
+            'SELECT facility_district, facility_district_id FROM facility_details WHERE facility_code = ?',
+            ['API-1']
+        );
+        self::assertSame(['New  Town', $otherId], [$saved['facility_district'], (int) $saved['facility_district_id']]);
+    }
+
+    /**
+     * A lock wait that times out fails one statement, not the transaction, so
+     * the batch rolls itself back. Nothing it did before survives: not the
+     * earlier facility, nor the state it added, nor that state's log entry.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesRollsBackTheBatchAfterALockWaitTimeout(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        // The other user's uncommitted facility holds the code the second
+        // record uses, so that record's insert waits until it times out.
+        [$process, $pipes] = self::startOtherBatch(
+            [
+                "INSERT INTO facility_details (facility_name, facility_code, facility_type, status)
+                 VALUES ('Other', 'API-1', 1, 'active')",
+            ],
+            ['SELECT SLEEP(3)'],
+            false
+        );
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-0', ['facilityState' => 'West']),
+            self::facilityRecord('API-1'),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame(200, $this->lastStatus);
+        self::assertSame(
+            'Another change was being saved at the same time, so nothing was saved. Send the request again.',
+            $payload['error'] ?? null,
+            (string) json_encode($payload)
+        );
+        self::assertSame([], self::savedFacilityCodes());
+        self::assertSame([], self::geoRows());
+        self::assertSame(0, (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'add-province'"
+        )['n']);
+    }
+
+    /**
+     * The activity log entry for a division added is part of the batch. When
+     * its insert times out on another user's lock, the batch rolls back with
+     * it rather than save the division and facility without their entry.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesRollsBackWhenTheDivisionLogEntryTimesOut(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        [$process, $pipes] = self::startOtherBatch(
+            ['SELECT COUNT(*) FROM activity_log FOR UPDATE'],
+            ['SELECT SLEEP(3)'],
+            false
+        );
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'West']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame(
+            'Another change was being saved at the same time, so nothing was saved. Send the request again.',
+            $payload['error'] ?? null,
+            (string) json_encode($payload)
+        );
+        self::assertSame([], self::savedFacilityCodes());
+        self::assertSame([], self::geoRows());
+    }
+
+    /**
+     * A deadlock with another user's change, such as a merge that locks the
+     * divisions in another order, saves nothing. The answer, still HTTP 200,
+     * asks for the request to be sent again.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAsksForARetryAfterADeadlock(): void
+    {
+        $db = LegacyAppHarness::db();
+        foreach ([[7, 'North'], [8, 'South']] as [$id, $name]) {
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => '0', 'geo_status' => 'active',
+            ]);
+        }
+        // The other user's transaction writes more rows, so MySQL ends this
+        // request's transaction, the smaller one, to break the deadlock.
+        $before = [];
+        for ($n = 1; $n <= 200; $n++) {
+            $before[] = "INSERT INTO geographical_divisions (geo_name, geo_parent, geo_status)
+                         VALUES ('Filler $n', '999', 'active')";
+        }
+        $before[] = 'SELECT geo_id FROM geographical_divisions WHERE geo_id = 8 FOR UPDATE';
+        [$process, $pipes] = self::startOtherBatch(
+            $before,
+            ['SELECT geo_id FROM geographical_divisions WHERE geo_id = 7 FOR UPDATE'],
+            false
+        );
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame(200, $this->lastStatus);
+        self::assertSame('failed', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertSame(
+            'Another change was being saved at the same time, so nothing was saved. Send the request again.',
+            $payload['error'] ?? null
+        );
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /**
+     * Another batch adds the same new state while this one runs. Its insert is
+     * not yet committed, so this batch's lookup misses it and its insert waits
+     * on the row. The batch then reuses that row instead of failing on the
+     * unique name and parent, keeps that row's spelling, and logs no addition
+     * of its own.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesReusesAStateAnotherBatchAddsAtTheSameTime(): void
+    {
+        [$process, $pipes, $otherId] = self::startOtherBatch(
+            ["INSERT INTO geographical_divisions (geo_name, geo_parent, geo_status) VALUES ('Côte', '0', 'active')"]
+        );
+        self::assertGreaterThan(0, $otherId, 'the other batch added no row');
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'cote']),
+        ]]);
+        self::finishOtherBatch($process, $pipes);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertCount(1, self::geoRows());
+        self::assertSame(['Côte', $otherId], self::savedState('API-1'));
+        self::assertSame(0, (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'add-province'"
+        )['n']);
+    }
+
+    /**
+     * Names arrive HTML-encoded. A division stored before that, in plain text,
+     * is still matched, not added again with the encoded spelling.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesMatchesADivisionStoredAsPlainText(): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'A & B', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'A & B']),
+        ]]);
+
+        self::assertCount(1, self::geoRows());
+        self::assertSame(['A & B', 7], self::savedState('API-1'));
+    }
+
+    /** A state of no-break spaces alone is no state: no unnamed division is added. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAddsNoDivisionForAStateOfSpacesAlone(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => '&nbsp;', 'facilityDistrict' => "\u{00A0}"]),
+        ]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+        self::assertSame([], self::geoRows());
+    }
+
+    /** A district id sent with a state but no district does not survive. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesDropsADistrictIdSentWithoutADistrict(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', [
+                'facilityState' => 'North', 'facilityStateId' => 99, 'facilityDistrictId' => 98,
+            ]),
+        ]]);
+
+        $north = (int) self::geoRows()[0]['geo_id'];
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_state_id, facility_district_id FROM facility_details WHERE facility_code = ?',
+            ['API-1']
+        );
+        self::assertSame([$north, null], [(int) $saved['facility_state_id'], $saved['facility_district_id']]);
+    }
+
+    /**
+     * A name longer than the 255 characters its columns hold is not cut short
+     * into another division's name: the record is skipped.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsADivisionNameTooLongToStore(): void
+    {
+        $long = str_repeat('a', 256);
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => $long . 'x']),
+            self::facilityRecord('API-2', ['facilityState' => 'North', 'facilityDistrict' => $long . 'y']),
+            self::facilityRecord('API-3', ['facilityState' => str_repeat('b', 255)]),
+        ]]);
+
+        foreach ([0, 1] as $index) {
+            self::assertSame('Province or district name is too long', $payload['data'][$index]['message'] ?? null);
+        }
+        self::assertSame(['API-3'], self::savedFacilityCodes());
+        self::assertSame([str_repeat('b', 255)], array_column(self::geoRows(), 'geo_name'));
+    }
+
+    /**
+     * A stored name with a double space matches the same name sent with one,
+     * but its spelling is a character longer. When that spelling cannot fit
+     * the facility's column, the record is skipped, not saved cut short.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsAStoredSpellingTooLongForTheFacility(): void
+    {
+        $half = str_repeat('a', 127);
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => $half . '  ' . $half, 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => $half . ' ' . $half, 'facilityDistrict' => 'Hillside']),
+        ]]);
+
+        self::assertSame('Province or district name is too long', $payload['data'][0]['message'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+        self::assertCount(1, self::geoRows());
+        self::assertSame(0, (int) LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type IN ('add-province', 'add-district')"
+        )['n']);
+    }
+
+    /**
+     * A skipped record leaves nothing behind: the state it added before its
+     * district was found too long is undone, with that state's log entry.
+     * What the records before and after it saved is kept: their facilities,
+     * the states they added and those states' log entries.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesUndoesTheDivisionsOfASkippedRecord(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'North', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+        $db->insert('geographical_divisions', [
+            'geo_id' => 8, 'geo_name' => 'Hillside', 'geo_parent' => '7', 'geo_status' => 'inactive',
+        ]);
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-0', ['facilityState' => 'East']),
+            self::facilityRecord('API-1', ['facilityState' => 'West', 'facilityDistrict' => str_repeat('d', 256)]),
+            self::facilityRecord('API-2', ['facilityState' => 'South']),
+        ]]);
+
+        self::assertSame('Province or district name is too long', $payload['data'][1]['message'] ?? null);
+        self::assertSame(['API-0', 'API-2'], self::savedFacilityCodes());
+        self::assertSame(['North', 'Hillside', 'East', 'South'], array_column(self::geoRows(), 'geo_name'));
+        self::assertSame(2, (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type IN ('add-province', 'add-district')"
+        )['n']);
+    }
+
+    /**
+     * A name stored in plain text matches even when the encoded name sent is
+     * over 255 characters: only the stored spelling has to fit.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesMatchesAPlainTextNameWhoseEncodedFormIsLonger(): void
+    {
+        $name = str_repeat('a', 250) . ' & B';
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => $name, 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => $name]),
+        ]]);
+
+        self::assertSame([$name, 7], self::savedState('API-1'));
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function legacyTopLevelStatuses(): array
+    {
+        return ['active' => ['active', true], 'inactive' => ['inactive', false]];
+    }
+
+    /**
+     * A province saved with an empty parent, the form from before the parent
+     * defaulted to 0, is still a top-level province. It is reused when active
+     * and skips the record when inactive, never added a second time.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('legacyTopLevelStatuses')]
+    public function testSaveFacilitiesMatchesAProvinceStoredWithAnEmptyParent(string $status, bool $saved): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'North', 'geo_parent' => '', 'geo_status' => $status,
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+
+        self::assertCount(1, self::geoRows());
+        self::assertSame($saved ? ['API-1'] : [], self::savedFacilityCodes());
+        if ($saved) {
+            self::assertSame(['North', 7], self::savedState('API-1'));
+        }
+    }
+
+    /**
+     * A no-break space between the words of a division name is a space, not
+     * deleted as the input cleaner deletes it elsewhere: "Green Valley" sent
+     * with one still matches the stored "Green Valley", active or inactive.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('legacyTopLevelStatuses')]
+    public function testSaveFacilitiesMatchesANameSentWithANoBreakSpace(string $status, bool $saved): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'Green Valley', 'geo_parent' => '0', 'geo_status' => $status,
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => "Green\u{00A0}Valley"]),
+        ]]);
+
+        self::assertSame(['Green Valley'], array_column(self::geoRows(), 'geo_name'));
+        self::assertSame($saved ? ['API-1'] : [], self::savedFacilityCodes());
+    }
+
+    /**
+     * The tracked request records the division name this request used, not
+     * the one the input cleaner joined.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesTracksTheCorrectedDivisionName(): void
+    {
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => "Green\u{00A0}Valley"]),
+        ]]);
+
+        $transactionId = (string) ($payload['transactionId'] ?? '');
+        self::assertNotSame('', $transactionId);
+        $directory = ApiTrackingStorageUtility::dayDirectory('requests', date('Y-m-d H:i:s'));
+        try {
+            $tracked = json_decode(ArchiveUtility::findAndDecompressArchive($directory, "$transactionId.json"), true);
+        } finally {
+            foreach (glob("$directory/$transactionId.json*") ?: [] as $file) {
+                unlink($file);
+            }
+        }
+        self::assertSame('Green Valley', $tracked['data'][0]['facilityState'] ?? null);
+    }
+
+    /**
+     * The facility keeps a matched division's name exactly as stored, a
+     * leading space included, so pages that compare it with the division's
+     * own name character for character still find it.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesKeepsTheStoredNameUntrimmed(): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => ' North', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+
+        self::assertSame([' North', 7], self::savedState('API-1'));
+    }
+
+    /** A stored status in another case counts as active, as it does in the lists. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesTreatsAStatusInAnotherCaseAsActive(): void
+    {
+        LegacyAppHarness::db()->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'North', 'geo_parent' => '0', 'geo_status' => 'Active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+
+        self::assertSame(['North', 7], self::savedState('API-1'));
+    }
+
+    /** A district of no-break spaces alone, under a real state, is no district. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAddsNoDistrictOfSpacesAlone(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North', 'facilityDistrict' => '&nbsp;']),
+        ]]);
+
+        self::assertSame(['North'], array_column(self::geoRows(), 'geo_name'));
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_district, facility_district_id FROM facility_details WHERE facility_code = ?',
+            ['API-1']
+        );
+        self::assertSame([null, null], [$saved['facility_district'], $saved['facility_district_id']]);
+    }
+
+    /**
+     * A district sent without a state is kept as text, so it too must fit
+     * its column. An over-long one skips its record. The next record saves.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsAnOverLongDistrictWithoutAState(): void
+    {
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityDistrict' => str_repeat('d', 256)]),
+            self::facilityRecord('API-2', ['facilityDistrict' => str_repeat('d', 255)]),
+        ]]);
+
+        self::assertSame('Province or district name is too long', $payload['data'][0]['message'] ?? null);
+        self::assertSame(['API-2'], self::savedFacilityCodes());
+    }
+
+    /** A district sent without a state is kept as text, with no division added. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesKeepsADistrictWithoutAStateAsText(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', [
+                'facilityDistrict' => 'Hillside', 'facilityStateId' => 99, 'facilityDistrictId' => 98,
+            ]),
+        ]]);
+
+        self::assertSame([], self::geoRows());
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_district, facility_district_id, facility_state_id FROM facility_details
+              WHERE facility_code = ?',
+            ['API-1']
+        );
+        self::assertSame(
+            ['Hillside', null, null],
+            [$saved['facility_district'], $saved['facility_district_id'], $saved['facility_state_id']]
+        );
+    }
+
+    /** A state named "0" is a name, not a missing value. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesKeepsAStateNamedZero(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => '0', 'state' => 'North']),
+        ]]);
+
+        $geo = self::geoRows();
+        self::assertSame(['0'], array_column($geo, 'geo_name'));
+        self::assertSame(['0', (int) $geo[0]['geo_id']], self::savedState('API-1'));
+    }
+
+    /** A caller that sends the old state key is saved, not refused with an error. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesStillReadsTheOldStateKey(): void
+    {
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['state' => 'North']),
+        ]]);
+
+        self::assertSame('success', $payload['status'] ?? null, (string) json_encode($payload));
+        $geo = self::geoRows();
+        self::assertSame([['North', '0']], array_map(
+            static fn(array $row): array => [$row['geo_name'], (string) $row['geo_parent']],
+            $geo
+        ));
+        self::assertSame(['North', (int) $geo[0]['geo_id']], self::savedState('API-1'));
+    }
+
+    /** A facility sent without a state adds no unnamed state or district. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesWithoutAStateAddsNoDivision(): void
+    {
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+        self::assertSame([], self::geoRows());
+    }
+
+    /** A user whose role lacks the add-facility privilege saves nothing. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesRefusesAUserWithoutTheAddFacilityPrivilege(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('roles', [
+            'role_id' => 4, 'role_name' => 'API User', 'role_code' => 'API', 'access_type' => 'testing-lab',
+        ]);
+        $db->rawQuery('UPDATE user_details SET role_id = 4 WHERE user_id = ?', [self::USER]);
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(200, $this->lastStatus);
+        self::assertSame('failed', $payload['status'] ?? null, (string) json_encode($payload));
+        self::assertSame('You do not have permission to perform this action.', $payload['error'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /** @return array<string, array{string}> both instance types the app treats as an STS */
+    public static function stsInstanceTypes(): array
+    {
+        return ['remoteuser' => ['remoteuser'], 'stsmode' => ['stsmode']];
+    }
+
+    /** Gives role 4 the add-facility privilege and moves the test user to it. */
+    private static function grantAddFacilityToRole(
+        string $roleCode,
+        ?string $accessType,
+        string $privilegeName = '/facilities/add-facility.php'
+    ): void {
+        $db = LegacyAppHarness::db();
+        $db->insert('roles', [
+            'role_id' => 4, 'role_name' => 'Role 4', 'role_code' => $roleCode, 'access_type' => $accessType,
+        ]);
+        $db->insert('resources', ['resource_id' => 'facilities', 'module' => 'admin', 'display_name' => 'Facilities']);
+        $db->insert('privileges', [
+            'privilege_id' => 5, 'resource_id' => 'facilities',
+            'privilege_name' => $privilegeName, 'display_name' => 'Add',
+        ]);
+        $db->insert('roles_privileges_map', ['role_id' => 4, 'privilege_id' => 5]);
+        $db->rawQuery('UPDATE user_details SET role_id = 4 WHERE user_id = ?', [self::USER]);
+    }
+
+    /**
+     * On an STS working as a lab, a lab operator may not add facilities even
+     * when their role grants the page: the web app limits them to users and
+     * instruments.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('stsInstanceTypes')]
+    public function testSaveFacilitiesRefusesALabOperatorOnAnSts(string $stsType): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = ? WHERE name = 'sc_user_type'", [$stsType]);
+        self::grantAddFacilityToRole('LABTECH', 'testing-lab');
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame('You do not have permission to perform this action.', $payload['error'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /** An API account granted the privilege is not a lab operator, on an STS too. */
+    #[RunInSeparateProcess]
+    #[DataProvider('stsInstanceTypes')]
+    public function testSaveFacilitiesAllowsAnApiAccountOnAnSts(string $stsType): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = ? WHERE name = 'sc_user_type'", [$stsType]);
+        self::grantAddFacilityToRole('API', 'testing-lab');
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+    }
+
+    /**
+     * The bearer token decides, not a browser session sent along with it: an
+     * admin's session does not lend its access to a token without the privilege.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesIgnoresAnAdminSessionSentWithTheToken(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('roles', [
+            'role_id' => 4, 'role_name' => 'API User', 'role_code' => 'API', 'access_type' => 'testing-lab',
+        ]);
+        $db->rawQuery('UPDATE user_details SET role_id = 4 WHERE user_id = ?', [self::USER]);
+        $_SESSION['roleId'] = 1;
+        $_SESSION['privileges'] = ['/facilities/add-facility.php' => '/facilities/add-facility.php'];
+        $_SESSION['acl'][hash('sha256', '/facilities/add-facility.php')] = true;
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame('You do not have permission to perform this action.', $payload['error'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /**
+     * The STS check reads the instance type from the system config. A session
+     * made before the instance became an STS does not let a lab operator in.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('stsInstanceTypes')]
+    public function testSaveFacilitiesRefusesALabOperatorWhoseSessionPredatesTheSts(string $stsType): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = ? WHERE name = 'sc_user_type'", [$stsType]);
+        self::grantAddFacilityToRole('LABTECH', 'testing-lab');
+        $_SESSION['instance']['type'] = 'lismode';
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+        ]]);
+
+        self::assertSame('You do not have permission to perform this action.', $payload['error'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+        self::assertSame([], self::geoRows());
+    }
+
+    /**
+     * A role with no access type takes the default the system config gives,
+     * not the one a session made before the instance became an STS gives.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('stsInstanceTypes')]
+    public function testSaveFacilitiesReadsAMissingAccessTypeFromTheConfig(string $stsType): void
+    {
+        LegacyAppHarness::db()->rawQuery("UPDATE system_config SET value = ? WHERE name = 'sc_user_type'", [$stsType]);
+        self::grantAddFacilityToRole('LABTECH', null);
+        $_SESSION['instance']['type'] = 'lismode';
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function addFacilityPrivilegeNames(): array
+    {
+        return [
+            'full path' => ['/facilities/add-facility.php'],
+            'file name' => ['add-facility.php'],
+            'old full path' => ['/facilities/addFacility.php'],
+        ];
+    }
+
+    /**
+     * The web ACL maps the old page's full path to the new page, not its file
+     * name alone, so that spelling grants nothing here either.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesRefusesTheOldFileNameAlone(): void
+    {
+        self::grantAddFacilityToRole('LABTECH', 'testing-lab', 'addFacility.php');
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame('You do not have permission to perform this action.', $payload['error'] ?? null);
+        self::assertSame([], self::savedFacilityCodes());
+    }
+
+    /**
+     * As in the web ACL, the privilege counts stored as the full path or the
+     * file name, or as the old page's full path.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('addFacilityPrivilegeNames')]
+    public function testSaveFacilitiesAllowsEachStoredFormOfThePrivilege(string $privilegeName): void
+    {
+        self::grantAddFacilityToRole('LABTECH', 'testing-lab', $privilegeName);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
+    }
+
+    /**
+     * A record that names an inactive state, or an inactive district of an
+     * active state, is skipped and the division stays inactive: an admin
+     * turned it off or merged it away. The other records save.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSkipsARecordThatNamesAnInactiveDivision(): void
+    {
+        $db = LegacyAppHarness::db();
+        $rows = [[7, 'North', '0', 'inactive'], [8, 'South', '0', 'active'], [9, 'Hillside', '8', 'inactive']];
+        foreach ($rows as $row) {
+            [$id, $name, $parent, $status] = $row;
+            $db->insert('geographical_divisions', [
+                'geo_id' => $id, 'geo_name' => $name, 'geo_parent' => $parent, 'geo_status' => $status,
+            ]);
+        }
+
+        $payload = $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'North']),
+            self::facilityRecord('API-2', ['facilityState' => 'South', 'facilityDistrict' => 'Hillside']),
+            self::facilityRecord('API-3', ['facilityState' => 'South']),
+        ]]);
+
+        foreach ([0, 1] as $index) {
+            self::assertSame('skipped', $payload['data'][$index]['action'] ?? null, (string) json_encode($payload));
+            self::assertSame('Inactive province or district', $payload['data'][$index]['message'] ?? null);
+        }
+        self::assertSame(['API-3'], self::savedFacilityCodes());
+        self::assertSame(
+            [['7', 'inactive'], ['8', 'active'], ['9', 'inactive']],
+            array_map(
+                static fn(array $row): array => [(string) $row['geo_id'], $row['geo_status']],
+                $db->rawQuery('SELECT geo_id, geo_status FROM geographical_divisions ORDER BY geo_id')
+            )
+        );
+    }
+
+    /**
+     * When the collation matches a stored name spelt differently, the facility
+     * keeps the stored name, so its name and id agree.
+     */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesSavesTheStoredSpellingOfADivision(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('geographical_divisions', [
+            'geo_id' => 7, 'geo_name' => 'Côte', 'geo_parent' => '0', 'geo_status' => 'active',
+        ]);
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [
+            self::facilityRecord('API-1', ['facilityState' => 'cote']),
+        ]]);
+
+        self::assertCount(1, self::geoRows());
+        $saved = $db->rawQueryOne(
+            'SELECT facility_state, facility_state_id FROM facility_details WHERE facility_code = ?',
+            ['API-1']
+        );
+        self::assertSame(['Côte', 7], [$saved['facility_state'], (int) $saved['facility_state_id']]);
+    }
+
+    /** A user whose role has the add-facility privilege saves the facility. */
+    #[RunInSeparateProcess]
+    public function testSaveFacilitiesAllowsAUserWithTheAddFacilityPrivilege(): void
+    {
+        self::grantAddFacilityToRole('LABTECH', 'testing-lab');
+
+        $this->drive('/api/v1.1/save-facilities.php', ['data' => [self::facilityRecord('API-1')]]);
+
+        self::assertSame(['API-1'], self::savedFacilityCodes());
     }
 
     /** A number sent as the facility name or code is saved and answered as text. */

@@ -17483,7 +17483,16 @@ paths:
       - Core API
       summary: Create New Facility Details
       description: "- This API provides the service of creating the facility. You
-        need to call this API when you need to create a new facility."
+        need to call this API when you need to create a new facility. The token
+        user's role needs the add-facility privilege (/facilities/add-facility.php).
+        Without it nothing is saved, and the response, still HTTP 200 like every
+        API response, has status failed and the error You do not have permission
+        to perform this action. A record that names an inactive province or
+        district is skipped with the message Inactive province or district, and
+        one whose province or district name is over 255 characters with the
+        message Province or district name is too long. If the request
+        deadlocks with another change, or waits too long for one, nothing is
+        saved and the error asks for the request to be sent again."
       requestBody:
         required: true
         content:
@@ -17527,10 +17536,10 @@ paths:
                         description: ''
                       facilityState:
                         type: string
-                        description: ''
+                        description: The province or state. An existing one is matched by name and reused, and the facility keeps its stored spelling. A missing one is added. A record that names an inactive one is skipped.
                       facilityDistrict:
                         type: string
-                        description: ''
+                        description: The district, matched under its facilityState in the same way. Without a facilityState, it is saved as text only.
                       facilityHubName:
                         type: string
                         description: ''
