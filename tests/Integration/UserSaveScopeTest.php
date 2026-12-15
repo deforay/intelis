@@ -45,6 +45,7 @@ final class UserSaveScopeTest extends TestCase
                 'recency' => ['crosslogin' => false, 'url' => ''],
                 'system' => ['debug_mode' => false],
                 'remoteURL' => '',
+                'instance-name' => '',
             ]);
         }
         if (!defined('UPLOAD_PATH')) {
@@ -55,7 +56,7 @@ final class UserSaveScopeTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             's_vlsm_instance', 'system_config', 'global_config',
             'resources', 'privileges', 'roles', 'roles_privileges_map', 'user_details',
-            'facility_details', 'user_facility_map', 'activity_log',
+            'facility_details', 'user_facility_map', 'activity_log', 'geographical_divisions', 'track_api_requests',
         ]);
         $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'test-instance']);
         $db->insert('system_config', [
@@ -241,6 +242,71 @@ final class UserSaveScopeTest extends TestCase
 
         self::assertSame('Renamed Other', self::user('user_id = ?', ['u-other'])['user_name']);
         self::assertSame(11, self::labOf('u-other'));
+    }
+
+    /**
+     * Opens the edit page of $userId as a cloud-LIS lab operator in lab 11, and
+     * returns what the page shows, or "redirect:<url>" when it sends the
+     * operator elsewhere.
+     */
+    private static function openEditPageAsLabOperator(string $userId): string
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u-lab',
+            'loginId' => 'lab',
+            'roleId' => 3,
+            'accessType' => 'testing-lab',
+            'labId' => 11,
+            'privileges' => ['/users/edit-user.php' => true],
+            // The menu is built from the configured modules, and none are configured.
+            'menuItems' => [],
+            'landingPage' => '/dashboard/index.php',
+        ]);
+        $request = LegacyAppHarness::withPost([], '/users/edit-user.php')
+            ->withQueryParams(['id' => base64_encode($userId)]);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        // The footer includes this script, which the test's web root lacks.
+        MiscUtility::makeDirectory(WEB_ROOT . '/assets/js');
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+        ob_start();
+        try {
+            $response = $handler->handle($request);
+        } catch (Throwable $e) {
+            ob_end_clean();
+            for ($cause = $e; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
+                if ($cause instanceof RedirectException) {
+                    return 'redirect:' . $cause->getUrl();
+                }
+            }
+            throw $e;
+        }
+        return ob_get_clean() . $response->getBody();
+    }
+
+    /**
+     * A cloud-LIS lab operator in lab 11 opens the edit page of a user of lab 11.
+     * The page shows that user, not the first user, who is in lab 10.
+     */
+    #[RunInSeparateProcess]
+    public function testALabOperatorSeesAUserOfTheirOwnLabOnTheEditPage(): void
+    {
+        $page = self::openEditPageAsLabOperator('u-other');
+
+        self::assertMatchesRegularExpression('/id="originalLoginId"\s+value="other"/', $page);
+    }
+
+    /**
+     * A cloud-LIS lab operator in lab 11 opens the edit page of the Admin, who is
+     * in lab 10. The page sends the operator back to the user list and shows
+     * nothing of the Admin, such as the login ID.
+     */
+    #[RunInSeparateProcess]
+    public function testALabOperatorIsSentBackFromAnotherLabsUsersEditPage(): void
+    {
+        self::assertSame('redirect:users.php', self::openEditPageAsLabOperator('u-admin'));
+        self::assertSame('You are not allowed to edit this user.', $_SESSION['alertMsg'] ?? null);
     }
 
     #[RunInSeparateProcess]
