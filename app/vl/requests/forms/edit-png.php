@@ -952,7 +952,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/site-information-dropdown-options.php", {
+				$.post("/internal/site-options", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -980,7 +980,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		var cName = $("#facilityId").val();
 		$('#reqClinicianPhoneNumber').val('');
 		if (dName != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -1006,7 +1006,7 @@ if (isset($vlQueryInfo['clinic_date']) && trim((string) $vlQueryInfo['clinic_dat
 		//      provinceName = false;
 		//    }
 		//    if(cName!='' && facilityName){
-		//      $.post("/includes/site-information-dropdown-options.php", { cName : cName},
+		//      $.post("/internal/site-options", { cName : cName},
 		//      function(data){
 		//	  if(data != ""){
 		//            details = data.split("###");

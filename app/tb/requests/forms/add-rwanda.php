@@ -1164,7 +1164,7 @@ if ($isLisInstance) {
         }
 
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'tb'
                 },
@@ -1193,7 +1193,7 @@ if ($isLisInstance) {
         var cName = $("#facilityId").val();
 
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     dName: dName,
                     cliName: cName,
                     testType: 'tb'
@@ -1219,7 +1219,7 @@ if ($isLisInstance) {
         }
 
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     cName: cName,
                     testType: 'tb'
                 },

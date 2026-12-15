@@ -544,7 +544,7 @@ $batchResult = $db->rawQuery($batchQuery);
 	function getProvinceDistricts() {
 		var pName = $("#state").val();
 		if ($.trim(pName) != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 					pName: pName,
 					testType: 'eid'
 				},

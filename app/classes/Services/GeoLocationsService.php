@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Utilities\DateUtility;
 use App\Utilities\MemoUtility;
+use App\Utilities\OutputEscapeUtility;
 use App\Services\DatabaseService;
 
 final class GeoLocationsService
@@ -329,7 +330,7 @@ final class GeoLocationsService
                 if ($selectedDistrict == $dRow['geo_id']) {
                     $selected = "selected='selected'";
                 }
-                $district .= "<option $selected value='" . $dRow['geo_id'] . "'>" . ($dRow['geo_name']) . "</option>";
+                $district .= "<option $selected value='" . (int) $dRow['geo_id'] . "'>" . OutputEscapeUtility::requestValue($dRow['geo_name']) . "</option>";
             }
             return $district;
         }
@@ -347,7 +348,7 @@ final class GeoLocationsService
             if ($selectedDistrict == $fRow['facility_district']) {
                 $selected = "selected='selected'";
             }
-            $district .= "<option $selected value='" . $fRow['facility_district_id'] . "'>" . $fRow['facility_district'] . "</option>";
+            $district .= "<option $selected value='" . OutputEscapeUtility::requestValue($fRow['facility_district_id']) . "'>" . OutputEscapeUtility::requestValue($fRow['facility_district']) . "</option>";
         }
         return $district;
     }
@@ -369,7 +370,9 @@ final class GeoLocationsService
             if ($selectedProvince == $pRow['geo_id']) {
                 $selected = "selected='selected'";
             }
-            $state .= "<option data-code='" . $pRow['geo_code'] . "' data-province-id='" . $pRow['geo_id'] . "' data-name='" . $pRow['geo_name'] . "' value='" . $pRow['geo_id'] . "##" . $pRow['geo_code'] . "' $selected>" . ($pRow['geo_name']) . "</option>";
+            $code = OutputEscapeUtility::requestValue($pRow['geo_code']);
+            $name = OutputEscapeUtility::requestValue($pRow['geo_name']);
+            $state .= "<option data-code='$code' data-province-id='" . (int) $pRow['geo_id'] . "' data-name='$name' value='" . (int) $pRow['geo_id'] . "##$code' $selected>$name</option>";
         }
         return $state;
     }

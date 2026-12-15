@@ -1619,7 +1619,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 testType: 'covid19'
             },
@@ -1669,7 +1669,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 dName: dName,
                 cliName: cName,
                 testType: 'covid19'
@@ -1695,7 +1695,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 cName: cName,
                 testType: 'covid19'
             },
@@ -1837,7 +1837,7 @@ if (!empty($generateAutomatedPatientCode) && $generateAutomatedPatientCode == 'y
             $.blockUI();
             var pName = $(this).val();
             if ($.trim(pName) != '') {
-                $.post("/includes/site-information-dropdown-options.php", {
+                $.post("/internal/site-options", {
                     pName: pName,
                 },
                     function (data) {

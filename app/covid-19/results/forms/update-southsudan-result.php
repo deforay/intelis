@@ -778,7 +778,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 cName: cName,
                 testType: 'covid19'
             },
@@ -821,7 +821,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
         $.blockUI();
         var pName = val;
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 requestType: 'patient',
                 dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',

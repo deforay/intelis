@@ -400,7 +400,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         // $.blockUI();
         var pName = $("#province").val();
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 fType: 2,
                 testType: 'covid19'
@@ -425,7 +425,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         // $.blockUI();
         var dName = $("#district").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 dName: dName,
                 fType: 2,
                 testType: 'covid19'

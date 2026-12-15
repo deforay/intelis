@@ -912,7 +912,7 @@ foreach ($testReasonsResultDetails as $row) {
           }
           if ($.trim(pName) != '') {
                //if (provinceName) {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          pName: pName,
                          testType: 'vl'
                     },
@@ -943,7 +943,7 @@ foreach ($testReasonsResultDetails as $row) {
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          dName: dName,
                          cliName: cName,
                          testType: 'vl'
@@ -974,7 +974,7 @@ foreach ($testReasonsResultDetails as $row) {
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          cName: cName,
                          testType: 'vl'
                     },

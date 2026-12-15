@@ -639,7 +639,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'covid19'
                 },
@@ -691,7 +691,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         $.blockUI();
         var pName = val;
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     requestType: 'patient',
                     dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
@@ -716,7 +716,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     dName: dName,
                     cliName: cName,
                     testType: 'covid19'
@@ -742,7 +742,7 @@ if (empty($covid19Info['patient_dob']) && empty($covid19Info['patient_age'])) {
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     cName: cName,
                     testType: 'covid19'
                 },

@@ -958,7 +958,7 @@ $rch = '';
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          cName: cName,
                          testType: 'cd4'
                     },
@@ -1011,7 +1011,7 @@ $rch = '';
           }
           if (pName != '') {
                //if (provinceName) {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          pName: pName,
                          testType: 'cd4'
                     },
@@ -1044,7 +1044,7 @@ $rch = '';
           var dName = $("#district").val();
           var cName = $("#facilityId").val();
           if (dName != '') {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          dName: dName,
                          cliName: cName,
                          testType: 'cd4'
@@ -1073,7 +1073,7 @@ $rch = '';
                provinceName = false;
           }
           if (cName != '' && facilityName) {
-               $.post("/includes/site-information-dropdown-options.php", {
+               $.post("/internal/site-options", {
                          cName: cName,
                          testType: 'cd4'
                     },

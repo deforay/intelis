@@ -1204,7 +1204,7 @@ if ($showInterfaceConnections) {
 			$.blockUI();
 			var pName = $(this).val();
 			if ($.trim(pName) != '') {
-				$.post("/includes/site-information-dropdown-options.php", {
+				$.post("/internal/site-options", {
 					pName: pName,
 					dName: '<?php echo _jsStringEscape((isset($facilityInfo['facility_district_id']) && $facilityInfo['facility_district_id'] != "") ? trim((string) $facilityInfo['facility_district_id']) : trim((string) $facilityInfo['facility_district'])); ?>'
 				},

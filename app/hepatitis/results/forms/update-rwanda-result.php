@@ -402,7 +402,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'hepatitis'
                 },
@@ -431,7 +431,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     dName: dName,
                     cliName: cName,
                     testType: 'hepatitis'
@@ -457,7 +457,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $hepatitisInfo['f
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     cName: cName,
                     testType: 'hepatitis'
                 },

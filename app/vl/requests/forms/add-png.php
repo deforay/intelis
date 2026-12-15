@@ -843,7 +843,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/site-information-dropdown-options.php", {
+				$.post("/internal/site-options", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -871,7 +871,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 		var cName = $("#facilityId").val();
 		$('#reqClinicianPhoneNumber').val('');
 		if (dName != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
