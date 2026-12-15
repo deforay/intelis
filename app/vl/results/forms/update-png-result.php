@@ -794,7 +794,7 @@ $disable = "disabled = 'disabled'";
 		}
 		if (pName != '') {
 			if (provinceName) {
-				$.post("/includes/site-information-dropdown-options.php", {
+				$.post("/internal/site-options", {
 						pName: pName,
 						testType: 'vl'
 					},
@@ -822,7 +822,7 @@ $disable = "disabled = 'disabled'";
 		var cName = $("#clinicName").val();
 		$('#telephone').val('');
 		if (dName != '') {
-			$.post("/includes/site-information-dropdown-options.php", {
+			$.post("/internal/site-options", {
 					dName: dName,
 					cliName: cName,
 					testType: 'vl'
@@ -848,7 +848,7 @@ $disable = "disabled = 'disabled'";
 		//  provinceName = false;
 		//}
 		//if(cName!='' && facilityName){
-		//  $.post("/includes/site-information-dropdown-options.php", { cName : cName,testType: 'vl'},
+		//  $.post("/internal/site-options", { cName : cName,testType: 'vl'},
 		//  function(data){
 		//    if(data != ""){
 		//      details = data.split("###");

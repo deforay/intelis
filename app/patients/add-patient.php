@@ -292,7 +292,7 @@ $state = $geolocationService->getProvinces("yes", true, $_SESSION['facilityMap']
         var pName = $("#province").val();
 
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'vl'
                 },

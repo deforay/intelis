@@ -1023,7 +1023,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 testType: 'eid'
             },
@@ -1052,7 +1052,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 dName: dName,
                 cliName: cName,
                 testType: 'eid'
@@ -1078,7 +1078,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 cName: cName,
                 testType: 'eid'
             },

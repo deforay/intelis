@@ -1204,7 +1204,7 @@ $remoteURL = $general->getRemoteURL();
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     cName: cName,
                     testType: 'vl'
                 },

@@ -102,7 +102,6 @@ return [
     '/import-result/updateImportedSample.php' => '/import-result/update-imported-sample.php',
     '/includes/addNewField.php' => '/includes/add-new-field.php',
     '/includes/getTestingPoints.php' => '/includes/get-lab-testing-points.php',
-    '/includes/siteInformationDropdownOptions.php' => '/includes/site-information-dropdown-options.php',
     '/includes/validatePhoneNumber.php' => '/includes/validate-phone-number.php',
     '/login/loginProcess.php' => '/login/login-process.php',
     '/other-config/editOtherConfig.php' => '/other-config/edit-other-config.php',

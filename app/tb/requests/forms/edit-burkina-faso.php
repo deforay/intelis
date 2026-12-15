@@ -609,7 +609,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
             facilityName = false;
         }
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'tb'
                 },
@@ -636,7 +636,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
         $.blockUI();
         var pName = obj.value;
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     pName: pName,
                     testType: 'tb'
                 },
@@ -668,7 +668,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     dName: dName,
                     cliName: cName,
                     testType: 'tb'
@@ -694,7 +694,7 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                     cName: cName,
                     testType: 'tb'
                 },

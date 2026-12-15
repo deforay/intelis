@@ -688,7 +688,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 testType: 'eid'
             },
@@ -752,7 +752,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 dName: dName,
                 cliName: cName,
                 testType: 'eid'
@@ -778,7 +778,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 cName: cName,
                 testType: 'eid'
             },

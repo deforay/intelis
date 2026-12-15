@@ -877,7 +877,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 			$.blockUI();
 			var pName = $(this).val();
 			if ($.trim(pName) != '') {
-				$.post("/includes/site-information-dropdown-options.php", {
+				$.post("/internal/site-options", {
 						pName: pName,
 					},
 					function(data) {

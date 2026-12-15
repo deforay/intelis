@@ -871,7 +871,7 @@ $patientProvince = $patientProvinceInfo[0];
         }
         if ($.trim(pName) != '') {
             //if (provinceName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 testType: 'covid19'
             },
@@ -923,7 +923,7 @@ $patientProvince = $patientProvinceInfo[0];
         $.blockUI();
         var pName = val;
         if ($.trim(pName) != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 pName: pName,
                 requestType: 'patient',
                 dName: '<?php echo _jsStringEscape($covid19Info['patient_district']); ?>',
@@ -949,7 +949,7 @@ $patientProvince = $patientProvinceInfo[0];
         var dName = $("#district").val();
         var cName = $("#facilityId").val();
         if (dName != '') {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 dName: dName,
                 cliName: cName,
                 testType: 'covid19'
@@ -975,7 +975,7 @@ $patientProvince = $patientProvinceInfo[0];
             provinceName = false;
         }
         if (cName != '' && facilityName) {
-            $.post("/includes/site-information-dropdown-options.php", {
+            $.post("/internal/site-options", {
                 cName: cName,
                 testType: 'covid19'
             },
