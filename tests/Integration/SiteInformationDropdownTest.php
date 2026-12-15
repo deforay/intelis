@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\HttpHandlers\LegacyRequestHandler;
+use App\Http\InternalRoutes;
 use App\Registries\ContainerRegistry;
-use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Slim\Factory\AppFactory;
+use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * site-information-dropdown-options.php fills the province, district and contact
- * person on a request form after the user picks a facility.
+ * POST /internal/site-options fills the province, district and contact
+ * person on a request form after the user picks a facility. The facility
+ * list it sends keeps quotes inside its attributes.
+ *
+ * The other cases are in SiteOptionsEndpointTest.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -69,11 +73,22 @@ final class SiteInformationDropdownTest extends TestCase
     {
         LegacyAppHarness::withSession([
             'userId' => 'admin', 'userName' => 'Admin', 'roleId' => 1, 'instance' => ['type' => 'vluser'],
+            'csrf_token' => 'csrf-token-for-tests',
         ] + ($facilityMap === null ? [] : ['facilityMap' => $facilityMap]));
-        $request = LegacyAppHarness::withPost($post, '/includes/site-information-dropdown-options.php');
-        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $request = (new ServerRequestFactory())
+            ->createServerRequest('POST', 'http://localhost/internal/site-options')
+            ->withParsedBody($post)
+            ->withHeader('Host', 'localhost')
+            ->withHeader('Origin', 'http://localhost')
+            ->withHeader('X-CSRF-Token', 'csrf-token-for-tests');
 
-        return (string) $handler->handle($request)->getBody();
+        AppFactory::setContainer(ContainerRegistry::getContainer());
+        $app = AppFactory::create();
+        InternalRoutes::register($app);
+        $response = $app->handle($request);
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+
+        return (string) $response->getBody();
     }
 
     private static function pick(string $facilityId, ?string $facilityMap = null): string
