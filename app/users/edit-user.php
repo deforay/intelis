@@ -6,6 +6,7 @@ use App\Registries\AppRegistry;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Services\UsersService;
+use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
 
@@ -15,22 +16,34 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var GeoLocationsService $geolocationService */
 $geolocationService = ContainerRegistry::get(GeoLocationsService::class);
 
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+
 $title = _translate("Edit User");
 
-require_once APPLICATION_PATH . '/header.php';
 // Sanitized values from $request object
 /** @var Psr\Http\Message\ServerRequestInterface $request */
 $request = AppRegistry::get('request');
 $_GET = _sanitizeInput($request->getQueryParams());
 $id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
-
-$userInfo = $db->rawQueryOne(
+// A cloud-LIS lab operator may edit only their own lab's users, so for them
+// only those are read. Any other user is refused before the page shows
+// anything about it, such as its login ID.
+$ownLabOnly = $general->isCloudLisNonAdmin();
+$myLab = (int) ($_SESSION['labId'] ?? 0);
+$userInfo = ($ownLabOnly && $myLab <= 0) ? null : $db->rawQueryOne(
      'SELECT ud.*, r.role_id, r.role_name, r.role_code, r.access_type
           FROM user_details as ud LEFT JOIN roles as r ON ud.role_id=r.role_id
-          WHERE user_id= ?',
-     [$id]
+          WHERE user_id= ?' . ($ownLabOnly ? ' AND ud.testing_lab_id = ?' : ''),
+     $ownLabOnly ? [$id, $myLab] : [$id]
 );
+if ($ownLabOnly && empty($userInfo)) {
+     $_SESSION['alertMsg'] = _translate("You are not allowed to edit this user.");
+     MiscUtility::redirect('users.php');
+}
+
+require_once APPLICATION_PATH . '/header.php';
 
 $interfaceUsers = "";
 if (!empty($userInfo['interface_user_name'])) {
