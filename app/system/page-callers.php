@@ -2030,6 +2030,7 @@ return [
         '/facilities/add-facility.php',
     ],
     '/facilities/add-facility.php' => [
+        '/api/v1.1/save-facilities.php',
         '/facilities/add-facility-helper.php',
         '/facilities/facilities.php',
         '/facilities/get-test-type-facilities-helper.php',

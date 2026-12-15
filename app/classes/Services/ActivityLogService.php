@@ -72,12 +72,30 @@ final class ActivityLogService
         try {
             $this->write($eventType, $action, $resource, $extra, $userId);
         } catch (Throwable $e) {
+            // Inside a transaction a lock conflict is the caller's to handle.
+            // After a deadlock the server has discarded the whole transaction,
+            // and after a lock wait timeout the caller would commit its work
+            // without this entry. Every other failure stays best-effort.
+            if ($this->db->isTransactionActive() && self::isLockConflict($e)) {
+                throw $e;
+            }
             LoggerUtility::logWarning('Activity log entry not written: ' . $e->getMessage(), [
                 'event_type' => $eventType,
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
             ]);
         }
+    }
+
+    /** A deadlock (1213) or a lock wait timeout (1205), here or in a cause. */
+    private static function isLockConflict(Throwable $e): bool
+    {
+        for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+            if (in_array((int) $cause->getCode(), [1205, 1213], true)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @param array<string, mixed> $extra */

@@ -40,8 +40,18 @@ $vlService = ContainerRegistry::get(VlService::class);
 /** @var ApiService $apiService */
 $apiService = ContainerRegistry::get(ApiService::class);
 
+$dataCounter = 0;
+// The division names corrected from the request as sent, by record, so the
+// tracked request records the names this request actually used.
+$correctedDivisionNames = [];
+
 try {
 
+    // The division lookup relies on the gap locks of REPEATABLE READ, MySQL's
+    // default, to keep another user from adding an equivalent name while this
+    // batch runs. A server set to another level would lose them, so this
+    // transaction asks for that level.
+    $db->rawQuery('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     $db->beginTransaction();
 
     /** @var Request $request */
@@ -84,6 +94,45 @@ try {
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
 
+    // Creating a facility needs the privilege the web form needs, read from the
+    // token user's role alone. A browser session sent with the request does not
+    // count: the bearer token decides. As in the web ACL, the privilege can be
+    // stored as the full path or as the file name alone. The old page's full
+    // path is the same privilege on an install that has not renamed it yet;
+    // the web ACL maps only that full path, so the old file name alone does
+    // not count.
+    $roleId = (int) ($user['role_id'] ?? 0);
+    $rolePrivileges = $roleId > 0 ? $usersService->getAllPrivileges((string) $roleId)[1] : [];
+    $canAddFacility = $roleId === 1;
+    $addFacilityPrivileges = [
+        '/facilities/add-facility.php', 'add-facility.php', '/facilities/addFacility.php',
+    ];
+    foreach ($addFacilityPrivileges as $privilege) {
+        $canAddFacility = $canAddFacility || isset($rolePrivileges[$privilege]);
+    }
+    // On an STS working as a lab, a lab operator who is not the admin may not
+    // add facilities, whatever the role grants: the web app limits them to
+    // users and instruments. An API account is not a lab operator. The
+    // instance type comes from the system config, not from a session that may
+    // predate a change of type. The token lookup fills a role's missing access
+    // type from that session, so the role's own value is read here and a
+    // missing one takes the default the config gives.
+    $instanceType = (string) $general->getSystemConfig('sc_user_type');
+    $isSts = in_array($instanceType, ['remoteuser', 'stsmode'], true);
+    $roleAccessType = trim((string) ($roleId > 0
+        ? ($db->rawQueryOne('SELECT access_type FROM roles WHERE role_id = ?', [$roleId])['access_type'] ?? '')
+        : ''));
+    if ($roleAccessType === '') {
+        $roleAccessType = $isSts ? 'collection-site' : 'testing-lab';
+    }
+    $isLabOperator = $isSts
+        && $roleAccessType === 'testing-lab'
+        && $roleId !== 1
+        && strtoupper(trim((string) ($user['role_code'] ?? ''))) !== 'API';
+    if (!$canAddFacility || $isLabOperator) {
+        throw new SystemException(_translate('You do not have permission to perform this action.'), 403);
+    }
+
     $instanceId = $general->getInstanceId();
 
     /* To save the user attributes from API */
@@ -93,6 +142,102 @@ try {
     }
     $userAttributes = JsonUtility::jsonToSetString(json_encode($userAttributes), 'user_attributes');
     $usersService->saveUserAttributes($userAttributes, $user['user_id']);
+
+    // A state (parent 0) or a district (parent: its state) by name, added when
+    // missing. Returns the id, the stored name, so the facility's name and id
+    // agree when the collation matches a different spelling, and a reason to
+    // skip the record, if any. An inactive division stays inactive: an admin
+    // turned it off or merged it away, and the API does not undo that. The
+    // activity log names the token user who added it.
+    $findOrAddDivision = static function (string $name, int $parentId) use ($db, $general, $user): array {
+        // The request sanitizer stores & < > HTML-encoded, as the web forms
+        // do, but rows saved before it hold the plain text. Either spelling
+        // matches. A new division is stored as the request gave it.
+        $plainName = html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $now = DateUtility::getCurrentDateTime();
+        $parent = (string) $parentId;
+        // A locking read, not a plain one. It reads the rows as they are now,
+        // waiting for a change another user has not committed yet, and holds
+        // what it read until this request commits: no edit or merge can land
+        // between this lookup and the facility's save. Under the REPEATABLE
+        // READ level the batch sets, it also locks the gaps it scanned, so no
+        // one adds an equivalent name meanwhile. The normalized match cannot
+        // use an index, so the scan locks the whole table: a batch can wait
+        // for an admin's edit to another division. That is accepted. The
+        // table is small, facility imports are rare, and a wait that times
+        // out answers that the request can be sent again.
+        // Runs of spaces are collapsed on both sides, so a stored name with a
+        // double space still matches. When two stored names match, the active
+        // one wins: a merge leaves the old row inactive. The status is
+        // compared in SQL, under the table's collation, as the lists do. A
+        // province saved before the parent defaulted to 0 can have an empty
+        // parent, and the metadata sync still treats it as top level.
+        $row = $db->rawQueryOne(
+            "SELECT geo_id, geo_name, (geo_status = 'active') AS is_active FROM geographical_divisions
+              WHERE TRIM(REGEXP_REPLACE(geo_name, '[[:space:]]+', ' ')) IN (?, ?)
+                AND (geo_parent = ? OR (? = '0' AND geo_parent = ''))
+              ORDER BY geo_status = 'active' DESC, geo_id LIMIT 1
+              FOR UPDATE",
+            [$name, $plainName, $parent, $parent]
+        );
+        $added = false;
+        if (!empty($row['geo_id'])) {
+            $geoId = (int) $row['geo_id'];
+            // As stored, untrimmed: other pages compare the facility's
+            // division name with the division's own, character for character.
+            $storedName = (string) $row['geo_name'];
+            $active = (int) $row['is_active'] === 1;
+        } else {
+            // A name longer than the facility's columns would be cut short,
+            // and two names that differ only past the cut would become one
+            // division. Nothing is added for it.
+            if (mb_strlen($name) > 255) {
+                return ['id' => 0, 'name' => $name, 'skip' => _translate('Province or district name is too long')];
+            }
+            $db->insert('geographical_divisions', [
+                'geo_name' => $name,
+                'geo_parent' => $parent,
+                'geo_status' => 'active',
+                'created_by' => isset($user['user_id']) ? (string) $user['user_id'] : null,
+                'created_on' => $now,
+                'updated_datetime' => $now,
+                'data_sync' => 0,
+            ]);
+            $added = true;
+            // Read the id before activityLog() inserts its own row and replaces it.
+            $geoId = (int) $db->getInsertId();
+            $storedName = $name;
+            $active = true;
+        }
+        if ($added) {
+            $general->activityLog(
+                $parentId === 0 ? 'add-province' : 'add-district',
+                sprintf(
+                    $parentId === 0
+                        ? _translate('%s added a new province %s')
+                        : _translate('%s added a new district %s'),
+                    (string) ($user['user_name'] ?? ''),
+                    $storedName
+                ),
+                'geographical-divisions',
+                isset($user['user_id']) ? (string) $user['user_id'] : null
+            );
+        }
+        // The stored spelling of a matched division can be longer than the
+        // name sent, and it too must fit the facility's columns.
+        $skip = null;
+        if (mb_strlen($storedName) > 255) {
+            $skip = _translate('Province or district name is too long');
+        } elseif (!$active) {
+            $skip = _translate('Inactive province or district');
+        }
+        return ['id' => $geoId, 'name' => $storedName, 'skip' => $skip];
+    };
+
+    // The request as sent, for the division names the input cleaner would
+    // damage. Every value read from it is cleaned before use.
+    $uncleaned = json_decode($apiService->getUncleanedJsonFromRequest($request), true);
+    $uncleanedRecords = is_array($uncleaned['data'] ?? null) ? $uncleaned['data'] : [];
 
     $responseData = [];
     $dataCounter = 0;
@@ -139,33 +284,79 @@ try {
         $data['facilityName'] = (string) $data['facilityName'];
         $data['facilityCode'] = (string) $data['facilityCode'];
 
-        $stateCheckQuery = "SELECT geo_id,geo_name FROM geographical_divisions WHERE geo_name= ?";
-        $stateInfo = $db->rawQueryOne($stateCheckQuery, [($data['state'] ?? null)]);
-        if (isset($stateInfo['geo_name']) && !empty($stateInfo['geo_name'])) {
-            $data['facilityStateId'] = $stateInfo['geo_id'];
-        } else {
-            $stateData = [
-                'geo_name' => ($data['state'] ?? null),
-                'updated_datetime' => DateUtility::getCurrentDateTime(),
-            ];
-            $db->insert("geographical_divisions", $stateData);
-            $lastStateId = $db->getInsertId();
-            $data['facilityStateId'] = $lastStateId;
+        // The state is found or added at the top level and the district under
+        // that state. Looked up here, inside this request's transaction, rather
+        // than through the cached helpers: a rolled-back batch must not leave a
+        // cached id for a division that was never saved. facilityState is the
+        // documented field; state is still read for a caller that sends the old
+        // name.
+        // The input cleaner deletes a no-break space, as it does in every
+        // field so a pasted thousands separator keeps a number numeric. In a
+        // division name that joins the words around it, and "Green Valley"
+        // would no longer match. These fields are read again from the request
+        // as sent, their no-break spaces made ordinary spaces, and cleaned
+        // like any other input.
+        $sent = is_array($uncleanedRecords[$rootKey] ?? null) ? $uncleanedRecords[$rootKey] : [];
+        foreach (['facilityState', 'state', 'facilityDistrict'] as $geoField) {
+            if (is_string($sent[$geoField] ?? null)) {
+                $spaced = preg_replace('/[\x{00A0}\x{202F}]/u', ' ', $sent[$geoField]) ?? $sent[$geoField];
+                $corrected = _sanitizeInput($spaced);
+                if ($corrected !== ($data[$geoField] ?? null)) {
+                    $correctedDivisionNames[$rootKey][$geoField] = $corrected;
+                }
+                $data[$geoField] = $corrected;
+            }
         }
-
-        $districtCheckQuery = "SELECT geo_id,geo_name FROM geographical_divisions WHERE geo_name = ? AND geo_parent = ?";
-        $districtInfo = $db->rawQueryOne($districtCheckQuery, [($data['state'] ?? null), $data['facilityStateId']]);
-        if (isset($districtInfo['geo_name']) && !empty($districtInfo['geo_name'])) {
-            $data['facilityDistrictId'] = $districtInfo['geo_id'];
-        } else {
-            $districtData = [
-                'geo_name' => ($data['state'] ?? null),
-                'updated_datetime' => DateUtility::getCurrentDateTime(),
-            ];
-            $db->insert("geographical_divisions", $districtData);
-            $lastDistrictId = $db->getInsertId();
-            $data['facilityDistrictId'] = $lastDistrictId;
+        // Runs of whitespace, a no-break space among them, become one space
+        // before the empty check, so a name of spaces alone adds nothing.
+        $geoText = static fn(mixed $value): string => is_string($value) || is_int($value)
+            ? trim(preg_replace('/\s+/u', ' ', (string) $value) ?? (string) $value)
+            : '';
+        $stateName = $geoText($data['facilityState'] ?? null);
+        if ($stateName === '') {
+            $stateName = $geoText($data['state'] ?? null);
         }
+        $districtName = $geoText($data['facilityDistrict'] ?? null);
+        $data['facilityState'] = $stateName !== '' ? $stateName : null;
+        $data['facilityDistrict'] = $districtName !== '' ? $districtName : null;
+        $data['facilityStateId'] = null;
+        $data['facilityDistrictId'] = null;
+        // A record is skipped when it names an inactive state or district,
+        // whose facility no list would show, or a name too long for the
+        // facility's columns. Its division work is undone with it, back to a
+        // savepoint, so the rest of the batch is kept. An error here rolls
+        // the whole batch back, as anywhere else.
+        $db->createSavepoint('facility_record');
+        $skipReason = null;
+        if ($stateName !== '') {
+            $state = $findOrAddDivision($stateName, 0);
+            $skipReason = $state['skip'];
+            if ($skipReason === null) {
+                $data['facilityStateId'] = $state['id'];
+                $data['facilityState'] = $state['name'];
+                if ($districtName !== '') {
+                    $district = $findOrAddDivision($districtName, $state['id']);
+                    $skipReason = $district['skip'];
+                    $data['facilityDistrictId'] = $district['id'];
+                    $data['facilityDistrict'] = $district['name'];
+                }
+            }
+        } elseif (mb_strlen($districtName) > 255) {
+            // Without a state the district is kept as text only.
+            $skipReason = _translate('Province or district name is too long');
+        }
+        if ($skipReason !== null) {
+            $db->rollbackToSavepoint('facility_record');
+            $noOfFailedRecords++;
+            $responseData[$rootKey] = [
+                'transactionId' => $transactionId,
+                'status' => 'failed',
+                'action' => 'skipped',
+                'message' => $skipReason,
+            ];
+            continue;
+        }
+        $db->releaseSavepoint('facility_record');
 
         // Each facility starts with no report email, not the previous record's.
         $email = '';
@@ -270,29 +461,83 @@ try {
 
     $db->commitTransaction();
     http_response_code(200);
-} catch (Throwable $exc) {
+} catch (SystemException $exc) {
+    // A request the endpoint refuses, such as one from a user without the
+    // privilege, gets its own message rather than the server-error text. The
+    // API answers HTTP 200 for every endpoint; the outcome is in status.
     $db->rollbackTransaction();
-    http_response_code(500);
+    $statusCode = (int) $exc->getCode();
     $payload = [
         'status' => 'failed',
         'timestamp' => time(),
-        'transactionId' => $transactionId,
-        'error' => _translate('Failed to process this request. Please contact the system administrator if the problem persists'),
+        'transactionId' => $transactionId ?? null,
+        'error' => $statusCode >= 400 && $statusCode < 500
+            ? $exc->getMessage()
+            : _translate('Failed to process this request. Please contact the system administrator if the problem persists'),
         'data' => []
     ];
-    if (!empty($db->getLastError())) {
-        LoggerUtility::logError($exc->getFile() . ':' . $exc->getLine() . ":" . $db->getLastError());
+} catch (Throwable $exc) {
+    $db->rollbackTransaction();
+    // A deadlock with another user's change to the divisions, such as a
+    // merge, or a lock wait that timed out, saved nothing. The request can be
+    // sent again, and the answer says so, still with HTTP 200.
+    $lockConflict = false;
+    for ($cause = $exc; $cause !== null && !$lockConflict; $cause = $cause->getPrevious()) {
+        $lockConflict = in_array((int) $cause->getCode(), [1205, 1213], true);
     }
-    LoggerUtility::logError($exc->getMessage(), [
-        'file' => $exc->getFile(),
-        'line' => $exc->getLine(),
-        'transactionId' => $transactionId,
-        'stacktrace' => $exc->getTraceAsString()
-    ]);
+    $lockConflict = $lockConflict || in_array((int) $db->getLastErrno(), [1205, 1213], true);
+    if ($lockConflict) {
+        LoggerUtility::logWarning('save-facilities: lock conflict, nothing saved: ' . $exc->getMessage(), [
+            'transactionId' => $transactionId,
+        ]);
+        $payload = [
+            'status' => 'failed',
+            'timestamp' => time(),
+            'transactionId' => $transactionId,
+            'error' => _translate(
+                'Another change was being saved at the same time, so nothing was saved. Send the request again.'
+            ),
+            'data' => []
+        ];
+    } else {
+        http_response_code(500);
+        $payload = [
+            'status' => 'failed',
+            'timestamp' => time(),
+            'transactionId' => $transactionId,
+            'error' => _translate('Failed to process this request. Please contact the system administrator if the problem persists'),
+            'data' => []
+        ];
+        if (!empty($db->getLastError())) {
+            LoggerUtility::logError($exc->getFile() . ':' . $exc->getLine() . ":" . $db->getLastError());
+        }
+        LoggerUtility::logError($exc->getMessage(), [
+            'file' => $exc->getFile(),
+            'line' => $exc->getLine(),
+            'transactionId' => $transactionId,
+            'stacktrace' => $exc->getTraceAsString()
+        ]);
+    }
 }
 
 
 $payload = JsonUtility::encodeUtf8Json($payload);
+// The tracked request is the cleaned one, with the division names this
+// request corrected put back, so it matches what was saved. Nothing uncleaned
+// is kept.
+if ($correctedDivisionNames !== []) {
+    $tracked = json_decode((string) $origJson, true);
+    if (is_array($tracked['data'] ?? null)) {
+        foreach ($correctedDivisionNames as $recordKey => $fields) {
+            foreach ($fields as $field => $value) {
+                if (is_array($tracked['data'][$recordKey] ?? null)) {
+                    $tracked['data'][$recordKey][$field] = $value;
+                }
+            }
+        }
+        $origJson = json_encode($tracked);
+    }
+}
 $general->addApiTracking($transactionId, $user['user_id'], $dataCounter, 'save-request', 'facility', $_SERVER['REQUEST_URI'], $origJson, $payload, 'json', null, null, $authToken);
 
 //echo $payload
