@@ -74,7 +74,7 @@ final class TestModuleUtilityTest extends TestCase
     public function testEachAddPageLoadsTheFormSignInChecks(): void
     {
         foreach (self::ADD_PAGES as $module => $page) {
-            $source = (string) file_get_contents(APPLICATION_PATH . '/' . $page);
+            $source = self::codeWithoutComments((string) file_get_contents(APPLICATION_PATH . '/' . $page));
             $pageForms = [];
             $mapPattern = "/COUNTRY\\\\([A-Z_]+)\\s*=>\\s*'(forms\\/[^']+)'/";
             if (preg_match_all($mapPattern, $source, $matches, PREG_SET_ORDER) > 0) {
@@ -102,9 +102,28 @@ final class TestModuleUtilityTest extends TestCase
         }
     }
 
-    /** The page includes the form its map gives for the instance's country (vl_form). */
+    /** A page's PHP source with its comments taken out, so a commented-out line does not count. */
+    private static function codeWithoutComments(string $source): string
+    {
+        $code = '';
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+        return $code;
+    }
+
+    /**
+     * The page includes the form its map gives for the instance's country
+     * (vl_form), and no form file by name.
+     */
     private static function loadsTheCountryForm(string $module, string $source): bool
     {
+        if (preg_match('/require(_once)?\s*\(?\s*[\'"]forms\//', $source) === 1) {
+            return false;
+        }
         if ($module === 'cd4') {
             return str_contains($source, 'require_once($cd4Form);');
         }
@@ -170,5 +189,10 @@ final class TestModuleUtilityTest extends TestCase
         $sameProvince = '/covid-19/requests/../requests/get-province-district-list.php';
         $this->assertTrue(TestModuleUtility::isPathAvailable($sameProvince, []));
         $this->assertFalse(TestModuleUtility::isPathAvailable('/covid-19/requests/covid-19-add-request.php', ['vl']));
+        // The result import pages name their test in ?t=
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb', ['vl']));
+        $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=vl', ['vl']));
+        $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php', ['vl']));
+        $this->assertTrue(TestModuleUtility::isPathAvailable('/dashboard/index.php?t=tb', ['vl']));
     }
 }

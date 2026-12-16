@@ -6,6 +6,8 @@ namespace Tests\Unit\Middlewares;
 
 use App\Exceptions\SystemException;
 use App\Middlewares\App\ActiveModuleMiddleware;
+use App\Services\SystemService;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -70,6 +72,42 @@ final class ActiveModuleMiddlewareTest extends TestCase
 
         $this->expectException(SystemException::class);
         $this->passes(['vl'], '/covid-19/requests/covid-19-add-request.php');
+    }
+
+    public function testTheResultImportPageOfATestThatIsOffAnswers404(): void
+    {
+        $this->assertTrue($this->passes(['vl'], '/import-result/import-file.php?t=vl'));
+        $this->expectException(SystemException::class);
+        $this->passes(['vl'], '/import-result/import-file.php?t=tb');
+    }
+
+    /**
+     * The real list: TB is on in the config but turned off at sign-in. Its
+     * pages answer 404, and settings pages still see TB as active. In its
+     * own process, as it defines SYSTEM_CONFIG.
+     */
+    #[RunInSeparateProcess]
+    public function testATestTurnedOffAtSignInAnswers404AndStaysInTheSettingsList(): void
+    {
+        define('SYSTEM_CONFIG', ['modules' => ['vl' => true, 'tb' => true, 'cd4' => false]]);
+        $_SESSION['modulesWithoutForm'] = ['tb'];
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Response();
+            }
+        };
+        $factory = new ServerRequestFactory();
+        $middleware = new ActiveModuleMiddleware();
+
+        $vlPage = $factory->createServerRequest('GET', 'https://lis.test/vl/requests/vl-requests.php');
+        $middleware->process($vlPage, $handler);
+        $this->assertSame(['vl', 'tb'], SystemService::getActiveModules(onlyTests: true));
+        $this->assertSame(['vl'], SystemService::getAvailableModules(onlyTests: true));
+
+        $this->expectException(SystemException::class);
+        $tbPage = $factory->createServerRequest('GET', 'https://lis.test/tb/requests/tb-requests.php');
+        $middleware->process($tbPage, $handler);
     }
 
     /** @param string[] $activeTests */

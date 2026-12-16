@@ -208,10 +208,10 @@ try {
         if (!empty($_SESSION['forcePasswordReset']) && $_SESSION['forcePasswordReset'] == 1) {
             $redirect = "/users/edit-profile.php";
         } elseif (isset($_SESSION['requestedURI'])) {
-            if (
-                _isAllowed($_SESSION['requestedURI'])
-                && TestModuleUtility::isPathAvailable($_SESSION['requestedURI'], $availableTests)
-            ) {
+            if (!TestModuleUtility::isPathAvailable($_SESSION['requestedURI'], $availableTests)) {
+                // A page in a test that is off would answer 404
+                $redirect = '/dashboard/index.php';
+            } elseif (_isAllowed($_SESSION['requestedURI'])) {
                 $redirect = $_SESSION['requestedURI'];
             }
             unset($_SESSION['requestedURI']);

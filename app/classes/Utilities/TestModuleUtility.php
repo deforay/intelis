@@ -119,14 +119,23 @@ final class TestModuleUtility
     }
 
     /**
-     * Whether a user can open a request path while only $activeTests are on:
-     * a path outside every test folder, a page of an active test, or a page
-     * other tests use.
+     * Whether a user can open a request path, with its query, while only
+     * $activeTests are on: a path outside every test folder, a page of an
+     * active test, or a page other tests use.
      *
      * @param string[] $activeTests
      */
     public static function isPathAvailable(string $path, array $activeTests): bool
     {
+        // The result import pages name their test in ?t=, as in
+        // /import-result/import-file.php?t=vl
+        if (str_starts_with(self::normalizePath($path), '/import-result/')) {
+            parse_str((string) parse_url($path, PHP_URL_QUERY), $query);
+            $test = $query['t'] ?? null;
+            if (is_string($test) && isset(self::FOLDERS[$test]) && !in_array($test, $activeTests, true)) {
+                return false;
+            }
+        }
         $module = self::moduleForPath($path);
         return $module === null
             || in_array($module, $activeTests, true)

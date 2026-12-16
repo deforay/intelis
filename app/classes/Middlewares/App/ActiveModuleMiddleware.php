@@ -34,7 +34,9 @@ final class ActiveModuleMiddleware implements MiddlewareInterface
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (!TestModuleUtility::isPathAvailable($request->getUri()->getPath(), ($this->activeTests)())) {
+        $uri = $request->getUri();
+        $target = $uri->getPath() . ($uri->getQuery() !== '' ? '?' . $uri->getQuery() : '');
+        if (!TestModuleUtility::isPathAvailable($target, ($this->activeTests)())) {
             $message = _translate('This test is not available on this system.');
             // Shown in production too, in place of the general "not found" text
             $_SESSION['errorDisplayMessage'] = $message;
