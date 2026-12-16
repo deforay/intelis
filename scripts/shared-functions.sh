@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=18
+SHARED_FN_VERSION=19
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -385,30 +385,18 @@ check_ubuntu_version() {
     print success "Ubuntu version check passed: Running Ubuntu ${current_version} LTS."
 }
 
-# Pick the default PHP major.minor for the running OS.
-# Before 26.04 the default is PHP 8.4, our well-tested baseline. On 26.04+ it
-# is PHP 8.5: that is the PHP Ubuntu 26.04 itself ships, and the one new
-# machines are set up on. packages.sury.org builds 8.4 for 26.04 too, so an
-# operator can still pin 8.4 there. The app itself supports
-# PHP 8.4 from 8.4.27 and PHP 8.5 from 8.5.12 (see composer.json and
-# php_security_floor), so both are safe; this only chooses the default
-# when the operator hasn't pinned one with --php.
+# The PHP major.minor a new machine is set up on, when the operator has not
+# pinned one with --php: PHP 8.5 on every supported Ubuntu. PHP 8.4 gets bug
+# fixes only until the end of 2026, and 8.5 until the end of 2027 (security
+# fixes until 2029). Ubuntu 26.04 ships 8.5 itself, and packages.sury.org
+# builds it for 22.04 and 24.04. The app supports PHP 8.4 from 8.4.27 and
+# PHP 8.5 from 8.5.12 (see composer.json and php_security_floor), so an
+# operator can still pin 8.4.
+#
+# upgrade.sh keeps a server that already runs 8.4 or 8.5 on it. Only a
+# server on another PHP moves, and it moves to this version.
 default_php_version_for_os() {
-    local ubuntu_version
-    ubuntu_version=$(lsb_release -rs 2>/dev/null || echo "")
-
-    # Can't detect the release -> stick with the current baseline.
-    if [[ -z "$ubuntu_version" ]]; then
-        echo "8.4"
-        return
-    fi
-
-    # 26.04 and newer default to the PHP 8.5 that Ubuntu itself ships.
-    if [[ "$(printf '%s\n' "26.04" "$ubuntu_version" | sort -V | head -n1)" == "26.04" ]]; then
-        echo "8.5"
-    else
-        echo "8.4"
-    fi
+    echo "8.5"
 }
 
 # Oldest patch release InteLIS accepts on each supported PHP branch. These are
