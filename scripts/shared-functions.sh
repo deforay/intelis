@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=15
+SHARED_FN_VERSION=16
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -460,16 +460,16 @@ php_web_handler() {
 }
 
 # The PHP branches that enabled sites hand PHP to themselves, one per line:
-# a SetHandler, ProxyPass or ProxyPassMatch to a unix:/run/php/...fpm.sock
-# socket. The unversioned php-fpm.sock link counts as the branch it points
+# a SetHandler, ProxyPass or ProxyPassMatch (any case) to a
+# unix:/run/php/...fpm.sock or /var/run/php/...fpm.sock socket. The unversioned php-fpm.sock link counts as the branch it points
 # to. Other lines that mention a socket (ErrorLog, comments) do not count.
 # No match is an empty answer, never an error.
 php_fpm_site_branches() {
     local sock target
     {
-        grep -hoE '^[[:space:]]*(SetHandler|ProxyPass|ProxyPassMatch)[[:space:]].*unix:/run/php/php[0-9.]*-?fpm\.sock' \
+        grep -hiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:(/var)?/run/php/php[0-9.]*-?fpm\.sock([|"[:space:]]|$)' \
             /etc/apache2/sites-enabled/*.conf 2>/dev/null |
-            grep -oE '/run/php/php[0-9.]*-?fpm\.sock$' |
+            sed -nE 's#.*unix:((/var)?/run/php/php[0-9.]*-?fpm\.sock)([|"[:space:]].*)?$#\1#p' |
             while read -r sock; do
                 target="$(readlink -f "$sock" 2>/dev/null)" || target="$sock"
                 basename "${target:-$sock}" | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm\.sock$/\1/p'

@@ -160,7 +160,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 15
+intelis_require_shared_fn_version 16
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.

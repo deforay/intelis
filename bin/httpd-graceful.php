@@ -49,7 +49,7 @@ function fpm_branches(): array
     }
     // A site's own SetHandler, ProxyPass or ProxyPassMatch to a php-fpm
     // socket. The unversioned php-fpm.sock counts as the branch it points to.
-    $directive = '~^\s*(?:SetHandler|ProxyPass|ProxyPassMatch)\s.*unix:(/run/php/php[0-9.]*-?fpm\.sock)~i';
+    $directive = '~^\s*(?:SetHandler|ProxyPass|ProxyPassMatch)\s.*unix:((?:/var)?/run/php/php[0-9.]*-?fpm\.sock)(?:[|"\s]|$)~i';
     foreach ((array) glob('/etc/apache2/sites-enabled/*.conf') as $site) {
         foreach ((array) @file((string) $site) as $line) {
             if (preg_match($directive, (string) $line, $m) !== 1) {

@@ -556,20 +556,30 @@ fpm_php_versions() {
 }
 
 # The PHP branches enabled sites hand PHP to themselves: a SetHandler,
-# ProxyPass or ProxyPassMatch to a unix:/run/php/...fpm.sock socket, the
-# unversioned php-fpm.sock counted as the branch it points to. No match is an
-# empty answer, never an error: this runs under set -e with an ERR trap.
+# ProxyPass or ProxyPassMatch (any case) to a unix:/run/php/...fpm.sock or
+# /var/run/php/...fpm.sock socket, the unversioned php-fpm.sock counted as the
+# branch it points to. No match is an empty answer, never an error: this runs
+# under set -e with an ERR trap.
 fpm_site_php_versions() {
   local sock target
   {
-    grep -hoE '^[[:space:]]*(SetHandler|ProxyPass|ProxyPassMatch)[[:space:]].*unix:/run/php/php[0-9.]*-?fpm\.sock' \
+    grep -hiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:(/var)?/run/php/php[0-9.]*-?fpm\.sock([|"[:space:]]|$)' \
       /etc/apache2/sites-enabled/*.conf 2>/dev/null |
-      grep -oE '/run/php/php[0-9.]*-?fpm\.sock$' |
+      sed -nE 's#.*unix:((/var)?/run/php/php[0-9.]*-?fpm\.sock)([|"[:space:]].*)?$#\1#p' |
       while read -r sock; do
         target="$(readlink -f "$sock" 2>/dev/null)" || target="$sock"
         basename "${target:-$sock}" | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm\.sock$/\1/p'
       done | sort -u
   } || true
+}
+
+# The one PHP branch sites hand PHP to, when there is exactly one and no
+# server-wide php-fpm conf named it. Fails when there are none or several.
+fpm_single_site_version() {
+  local versions
+  versions="$(fpm_site_php_versions)"
+  [ -n "$versions" ] && [ "$(printf '%s\n' "$versions" | wc -l)" -eq 1 ] || return 1
+  printf '%s\n' "$versions"
 }
 
 # How Apache runs PHP: mod_php, fpm or none. An enabled php<version>.load means
@@ -826,7 +836,7 @@ INSTALL_PATH="$(find_install_path || true)"
 DOC_ROOT="$(apache_doc_root || true)"
 [ -z "$DOC_ROOT" ] && [ -n "$INSTALL_PATH" ] && DOC_ROOT="${INSTALL_PATH}/public"
 WEB_USER="$(web_user)"
-TARGET_PHP="$(apache_php_module_version || fpm_php_version || cli_php_version || default_php_version)"
+TARGET_PHP="$(apache_php_module_version || fpm_php_version || fpm_single_site_version || cli_php_version || default_php_version)"
 MPM="$(active_mpm || echo none)"
 HANDLER="$(web_handler)"
 DB_UNIT="$(mysql_unit_name)"
