@@ -552,6 +552,12 @@ web_handler() {
   fi
 }
 
+# True when a package is installed. dpkg -s also succeeds for one that was
+# removed but not purged (its config files are left), which is not installed.
+pkg_installed() {
+  [ "$(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null)" = "installed" ]
+}
+
 # The way to repair a server Apache cannot run PHP on. A repair never changes
 # how a server runs PHP: it restores the mode the server runs now. With
 # neither enabled (an Ubuntu upgrade switches the MPM and leaves mod_php off)
@@ -561,8 +567,8 @@ handler_to_repair() {
   case "$HANDLER" in
     mod_php|fpm) echo "$HANDLER" ;;
     *)
-      if dpkg -s "php${TARGET_PHP}-fpm" >/dev/null 2>&1 &&
-        ! dpkg -s "libapache2-mod-php${TARGET_PHP}" >/dev/null 2>&1; then
+      if pkg_installed "php${TARGET_PHP}-fpm" &&
+        ! pkg_installed "libapache2-mod-php${TARGET_PHP}"; then
         echo fpm
       else
         echo mod_php
@@ -968,7 +974,7 @@ check_php_packages() {
   else
     pkg="libapache2-mod-php${TARGET_PHP}"
   fi
-  dpkg -s "$pkg" >/dev/null 2>&1 && return 0
+  pkg_installed "$pkg" && return 0
 
   candidate="$(apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2}' || true)"
   if [ -z "$candidate" ] || [ "$candidate" = "(none)" ]; then
@@ -1651,14 +1657,26 @@ fix_php_extensions() {
   done
 
   apache2ctl -t >/dev/null 2>&1 || return 1
+  restart_fpm_if_used || return 1
   systemctl restart apache2 >/dev/null 2>&1 || return 1
   sleep 2
   systemctl is-active --quiet apache2
 }
 
+# Under PHP-FPM the PHP workers are php-fpm's, not Apache's, so a new PHP
+# build or a newly enabled extension needs php-fpm restarted. Nothing to do
+# under mod_php.
+restart_fpm_if_used() {
+  [ "$HANDLER" = "fpm" ] || return 0
+  systemctl restart "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
+  sleep 1
+  systemctl is-active --quiet "php${TARGET_PHP}-fpm"
+}
+
 # Deliberately a restart and not a reload: a reload keeps existing worker
 # processes, and those are the ones running without PHP.
 fix_stale() {
+  restart_fpm_if_used || return 1
   systemctl restart apache2 >/dev/null 2>&1 || return 1
   sleep 2
   systemctl is-active --quiet apache2

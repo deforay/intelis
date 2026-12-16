@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=12
+SHARED_FN_VERSION=13
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -484,23 +484,25 @@ php_fpm_branches() {
     done
 }
 
-# Reload every running php*-fpm service. PHP-FPM keeps its own OPcache and
-# reads php.ini only when it starts or reloads, so an Apache reload alone
-# leaves it serving the old code and the old settings. Does nothing where no
-# php-fpm runs, as under mod_php. Returns 1 when a service could not be
-# reloaded or restarted.
+# Reload the php-fpm services Apache hands PHP to. PHP-FPM keeps its own
+# OPcache and reads php.ini only when it starts or reloads, so an Apache reload
+# alone leaves it serving the old code and the old settings. Under mod_php, or
+# with no PHP in Apache, nothing is reloaded: a php-fpm that something else on
+# the server uses is left alone. A stopped service is started. Returns 1, after
+# a warning, when a service could not be reloaded or started.
 reload_php_fpm() {
-    local unit rc=0
-    while read -r unit; do
-        [ -n "$unit" ] || continue
+    local ver unit rc=0
+    while read -r ver; do
+        [ -n "$ver" ] || continue
+        unit="php${ver}-fpm"
         if systemctl reload "$unit" 2>/dev/null || systemctl restart "$unit" 2>/dev/null; then
             log_action "Reloaded ${unit}"
         else
-            print warning "Could not reload ${unit}. Run: sudo systemctl restart ${unit}"
+            print warning "Could not reload ${unit}, so PHP may still run the old code and settings. Run: sudo systemctl restart ${unit}"
             log_action "Reload of ${unit} failed"
             rc=1
         fi
-    done < <(systemctl list-units --type=service --state=running --no-legend --plain 'php*-fpm.service' 2>/dev/null | awk '{print $1}')
+    done < <(php_fpm_branches)
     return "$rc"
 }
 
@@ -3151,46 +3153,46 @@ ensure_composer() {
 }
 
 # --- Ensure OPcache is installed and enabled for the web PHP (don't rely on php -m) ---
-# The web PHP is mod_php (the apache2 SAPI) or PHP-FPM (the fpm SAPI), and each
-# reads its own conf.d. Both are enabled where both are installed, so a later
-# move between them keeps OPcache.
+# The web PHP is mod_php (the apache2 SAPI, desired_php_version, as always) or,
+# where Apache runs PHP through PHP-FPM, the fpm SAPI of each branch it hands
+# requests to. Each SAPI reads its own conf.d.
 ensure_opcache() {
-    local ver="${desired_php_version:-8.4}"
-    local pkg="php${ver}-opcache"
-    local sapi missing=() installed
+    local ver="${desired_php_version:-8.4}" target sapi pkg
+    local -a targets=()
 
-    # Is the package installed? On PHP 8.5 OPcache is built in and there is no
-    # package, which the enable step below still handles.
-    if dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
-        installed=true
+    if [ "$(php_web_handler)" = "fpm" ]; then
+        while read -r target; do
+            [ -n "$target" ] && targets+=("${target} fpm")
+        done < <(php_fpm_branches)
     else
-        installed=false
+        targets+=("${ver} apache2")
     fi
 
-    for sapi in apache2 fpm; do
-        [ -d "/etc/php/${ver}/${sapi}" ] || continue
-        if ! ls /etc/php/"${ver}"/"${sapi}"/conf.d/*opcache.ini >/dev/null 2>&1; then
-            missing+=("$sapi")
+    for target in "${targets[@]}"; do
+        ver="${target% *}"
+        sapi="${target#* }"
+        pkg="php${ver}-opcache"
+        if ls /etc/php/"${ver}"/"${sapi}"/conf.d/*opcache.ini >/dev/null 2>&1 &&
+            dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+            print success "OPcache already installed and enabled for PHP ${ver} (${sapi}); skipping."
+            continue
         fi
+
+        # On PHP 8.5 OPcache is built in and there is no package; the enable
+        # step still applies.
+        if ! dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+            print info "Installing OPcache for PHP ${ver}…"
+            apt-get update -y
+            apt-get install -y "$pkg" || true
+        fi
+
+        if ! ls /etc/php/"${ver}"/"${sapi}"/conf.d/*opcache.ini >/dev/null 2>&1; then
+            print info "Enabling OPcache for PHP ${ver} (${sapi})…"
+            phpenmod -v "$ver" -s "$sapi" opcache 2>/dev/null || phpenmod opcache 2>/dev/null || true
+        fi
+
+        print success "OPcache is ready for PHP ${ver} (${sapi})."
     done
-
-    if $installed && [ "${#missing[@]}" -eq 0 ]; then
-        print success "OPcache already installed and enabled for PHP ${ver}; skipping."
-        return 0
-    fi
-
-    if ! $installed; then
-        print info "Installing OPcache for PHP ${ver}…"
-        apt-get update -y
-        apt-get install -y "$pkg" || true
-    fi
-
-    for sapi in "${missing[@]}"; do
-        print info "Enabling OPcache for PHP ${ver} (${sapi})…"
-        phpenmod -v "$ver" -s "$sapi" opcache 2>/dev/null || phpenmod opcache 2>/dev/null || true
-    done
-
-    print success "OPcache is ready for PHP ${ver}."
 }
 
 
@@ -3619,20 +3621,25 @@ configure_php_ini() {
         fi
     }
 
-    # Apply changes to PHP configuration files. The web PHP reads apache2/
-    # under mod_php and fpm/ under PHP-FPM. Both are written where both exist,
-    # so a server moved from one to the other keeps these settings. A missing
-    # one is only reported when Apache runs PHP through it.
-    local handler sapi_dir phpini
+    # Apply changes to PHP configuration files: the CLI's, and the web PHP's.
+    # Under mod_php that is apache2/php.ini of this version, as it always was.
+    # Under PHP-FPM it is fpm/php.ini of each branch Apache hands requests to,
+    # which can differ from the CLI's. An fpm/php.ini that Apache does not use
+    # is left alone.
+    local handler phpini fpm_ver
+    local -a ini_files=()
     handler="$(php_web_handler)"
-    for sapi_dir in apache2 fpm cli; do
-        phpini="/etc/php/${php_version}/${sapi_dir}/php.ini"
+    if [ "$handler" = "fpm" ]; then
+        while read -r fpm_ver; do
+            [ -n "$fpm_ver" ] && ini_files+=("/etc/php/${fpm_ver}/fpm/php.ini")
+        done < <(php_fpm_branches)
+    else
+        ini_files+=("/etc/php/${php_version}/apache2/php.ini")
+    fi
+    ini_files+=("/etc/php/${php_version}/cli/php.ini")
+    for phpini in "${ini_files[@]}"; do
         if [ ! -f "$phpini" ]; then
-            case "$sapi_dir:$handler" in
-            apache2:mod_php | fpm:fpm | cli:*)
-                print warning "PHP configuration file not found: $phpini"
-                ;;
-            esac
+            print warning "PHP configuration file not found: $phpini"
             continue
         fi
         # Repair a box the old mv already narrowed to 0600. The rewrite below
