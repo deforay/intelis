@@ -34,6 +34,13 @@
 #       Defaults to the OS baseline: 8.4 on Ubuntu <=24.04, 8.5 on 26.04+
 #       (which no longer ships 8.4). Equivalent long form: --php <version>
 #
+#   --fpm | --mod-php
+#       How Apache runs PHP. A new machine gets PHP-FPM unless --mod-php is
+#       given. A machine that already runs PHP keeps how it runs it, unless
+#       --fpm or --mod-php is given. Switching a machine that serves other
+#       sites covers all of them: each one is tested before and after, and
+#       Apache goes back to mod_php if any of them stops working.
+#
 #   --server-name=<name>
 #       Serve this installation under the given hostname instead of the default
 #       'intelis'. Setup only asks for a web address on a central server (STS);
@@ -153,7 +160,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 11
+intelis_require_shared_fn_version 12
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1246,6 +1253,9 @@ remote_sts_url=""
 # OS-aware default: 8.4 on Ubuntu <=24.04, 8.5 on 26.04+ (which dropped 8.4).
 # Overridable with --php. See default_php_version_for_os in shared-functions.sh.
 PHP_VERSION="$(default_php_version_for_os)"
+# How Apache runs PHP: --fpm, --mod-php, or empty to let new_install_handler_flag
+# decide (PHP-FPM on a new machine, otherwise what the machine runs now).
+WEB_HANDLER_FLAG=""
 
 # Decryption inputs for encrypted (.gpg) backups. Both optional and never
 # persisted to the saved-answers file. --encryption-password is the full
@@ -1335,6 +1345,14 @@ while [[ $# -gt 0 ]]; do
         resume_setup=true
         shift
         ;;
+        --mod-php)
+        WEB_HANDLER_FLAG="--mod-php"
+        shift
+        ;;
+        --fpm)
+        WEB_HANDLER_FLAG="--fpm"
+        shift
+        ;;
         *)
         # unrecognized -> discard
         shift
@@ -1367,7 +1385,11 @@ chmod u+x ./lamp-setup.sh
 # Hand lamp-setup the MySQL root password we already collected so it doesn't
 # prompt a second time. lamp-setup falls back to its own prompt if this is empty
 # or an older lamp-setup that ignores the variable.
-if ! MYSQL_ROOT_PASSWORD="${mysql_root_password}" ./lamp-setup.sh $PHP_VERSION; then
+[ -n "$WEB_HANDLER_FLAG" ] || WEB_HANDLER_FLAG="$(new_install_handler_flag)"
+lamp_setup_args=("$PHP_VERSION")
+[ -n "$WEB_HANDLER_FLAG" ] && lamp_setup_args+=("$WEB_HANDLER_FLAG")
+log_action "lamp-setup.sh ${lamp_setup_args[*]} (Apache runs PHP as: $(php_web_handler) before setup)"
+if ! MYSQL_ROOT_PASSWORD="${mysql_root_password}" ./lamp-setup.sh "${lamp_setup_args[@]}"; then
     rm -f ./lamp-setup.sh
     print error "Installing the web server, database or PHP (lamp-setup.sh) failed."
     print info "The messages just above this one show which step failed and how to fix it."
@@ -1683,6 +1705,9 @@ restart_service apache || {
     log_action "Failed to restart Apache. Please check the configuration."
     exit 1
 }
+# Under PHP-FPM, PHP reads the php.ini written above only when php-fpm
+# starts or reloads.
+reload_php_fpm || true
 
 # Cron job setup
 setup_intelis_cron "${lis_path}"

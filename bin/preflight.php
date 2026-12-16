@@ -230,7 +230,7 @@ if ($cliIni === false && is_file($expectedIni)) {
 $webIni = pf_apache_ini_path();
 
 if ($webIni === null) {
-    check('Web SAPI php.ini', PF_SKIP, 'no Apache mod_php config found (Docker, php-fpm, or dev machine)');
+    check('Web SAPI php.ini', PF_SKIP, 'no Apache mod_php or PHP-FPM config found (Docker or dev machine)');
 } else {
     check('Web SAPI php.ini', PF_OK, $webIni);
 
@@ -275,7 +275,7 @@ if ($webIni === null) {
     // spend an afternoon on.
     $validate = $ini['opcache.validate_timestamps'] ?? null;
     if ($validate === null) {
-        check('OPcache revalidation', PF_SKIP, 'opcache.validate_timestamps not set in the Apache ini');
+        check('OPcache revalidation', PF_SKIP, 'opcache.validate_timestamps not set in the web PHP ini');
     } else {
         $on = pf_ini_bool($validate);
         check(
@@ -284,7 +284,7 @@ if ($webIni === null) {
             $on
                 ? 'opcache.validate_timestamps=1'
                 : "opcache.validate_timestamps={$validate} — hand-edited config and code "
-                    . "will not apply until Apache is restarted\n"
+                    . "will not apply until Apache or PHP-FPM is restarted\n"
                     . '  set opcache.validate_timestamps=1 in ' . $webIni,
         );
     }
@@ -1564,11 +1564,14 @@ function pf_compare_lock_to_vendor(string $root): ?array
 }
 
 /**
- * The php.ini mod_php loads, which is not the one this script is running under.
+ * The php.ini the web PHP loads, which is not the one this script is running
+ * under: apache2/php.ini under mod_php, fpm/php.ini under PHP-FPM.
  *
- * The enabled Apache module is the authority — /etc/php can hold several
- * versions at once and only one of them is serving. Falls back to a lone
- * apache2 ini when the module layout is not Debian's.
+ * The enabled Apache module or php<version>-fpm conf is the authority —
+ * /etc/php can hold several versions at once and only one of them is serving.
+ * An enabled mod_php wins over an enabled FPM conf, the rule setup and
+ * upgrade use. Falls back to a lone apache2 ini when the layout is not
+ * Debian's.
  */
 function pf_apache_ini_path(): ?string
 {
@@ -1580,6 +1583,15 @@ function pf_apache_ini_path(): ?string
     foreach ((array) glob('/etc/apache2/mods-enabled/php*.load') as $module) {
         if (preg_match('/php([0-9]+\.[0-9]+)\.load$/', (string) $module, $m) === 1) {
             $ini = "/etc/php/{$m[1]}/apache2/php.ini";
+            if (is_file($ini)) {
+                return $ini;
+            }
+        }
+    }
+
+    foreach ((array) glob('/etc/apache2/conf-enabled/php*-fpm.conf') as $conf) {
+        if (preg_match('/php([0-9]+\.[0-9]+)-fpm\.conf$/', (string) $conf, $m) === 1) {
+            $ini = "/etc/php/{$m[1]}/fpm/php.ini";
             if (is_file($ini)) {
                 return $ini;
             }

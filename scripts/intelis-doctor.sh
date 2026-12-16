@@ -529,6 +529,48 @@ apache_php_module_version() {
   return 1
 }
 
+# The PHP branch Apache hands requests to through PHP-FPM, from the enabled
+# php<version>-fpm conf.
+fpm_php_version() {
+  local f
+  for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
+    [ -e "$f" ] || continue
+    basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
+    return 0
+  done
+  return 1
+}
+
+# How Apache runs PHP: mod_php, fpm or none. An enabled php<version>.load means
+# mod_php, an enabled php<version>-fpm conf means fpm, and a server with both
+# reports mod_php. The same rule as php_web_handler in shared-functions.sh,
+# kept here because the doctor has to run with an older copy of that file.
+web_handler() {
+  if apache_php_module_version >/dev/null; then echo mod_php
+  elif fpm_php_version >/dev/null; then echo fpm
+  else echo none
+  fi
+}
+
+# The way to repair a server Apache cannot run PHP on. A repair never changes
+# how a server runs PHP: it restores the mode the server runs now. With
+# neither enabled (an Ubuntu upgrade switches the MPM and leaves mod_php off)
+# it is mod_php, as it always was, unless php-fpm is installed and mod_php is
+# not, which only a server that ran PHP-FPM has.
+handler_to_repair() {
+  case "$HANDLER" in
+    mod_php|fpm) echo "$HANDLER" ;;
+    *)
+      if dpkg -s "php${TARGET_PHP}-fpm" >/dev/null 2>&1 &&
+        ! dpkg -s "libapache2-mod-php${TARGET_PHP}" >/dev/null 2>&1; then
+        echo fpm
+      else
+        echo mod_php
+      fi
+      ;;
+  esac
+}
+
 cli_php_version() { php -r 'echo PHP_MAJOR_VERSION,".",PHP_MINOR_VERSION;' 2>/dev/null || return 1; }
 
 # What InteLIS cannot run without, as extension:package, where the package is
@@ -746,12 +788,13 @@ INSTALL_PATH="$(find_install_path || true)"
 DOC_ROOT="$(apache_doc_root || true)"
 [ -z "$DOC_ROOT" ] && [ -n "$INSTALL_PATH" ] && DOC_ROOT="${INSTALL_PATH}/public"
 WEB_USER="$(web_user)"
-TARGET_PHP="$(apache_php_module_version || cli_php_version || default_php_version)"
+TARGET_PHP="$(apache_php_module_version || fpm_php_version || cli_php_version || default_php_version)"
 MPM="$(active_mpm || echo none)"
+HANDLER="$(web_handler)"
 DB_UNIT="$(mysql_unit_name)"
 
 report "=== InteLIS doctor: $(date +'%F %T') ==="
-report "install=${INSTALL_PATH:-none} docroot=${DOC_ROOT:-none} php=${TARGET_PHP} mpm=${MPM} webuser=${WEB_USER} mode=${MODE} gum=$(ui_renderer || echo plain)"
+report "install=${INSTALL_PATH:-none} docroot=${DOC_ROOT:-none} php=${TARGET_PHP} handler=${HANDLER} mpm=${MPM} webuser=${WEB_USER} mode=${MODE} gum=$(ui_renderer || echo plain)"
 report_cmd "host" uname -a
 report_cmd "os" lsb_release -a
 report_cmd "php cli" php -v
@@ -763,7 +806,8 @@ report_cmd "apache error log (120 lines)" tail -n 120 /var/log/apache2/error.log
 report_cmd "mods-enabled" ls -l /etc/apache2/mods-enabled
 report_cmd "conf-enabled" ls -l /etc/apache2/conf-enabled
 report_cmd "sites-enabled" ls -l /etc/apache2/sites-enabled
-report_cmd "php packages" dpkg -l "libapache2-mod-php*" "php*-cli"
+report_cmd "php packages" dpkg -l "libapache2-mod-php*" "php*-cli" "php*-fpm"
+report_cmd "php-fpm status" systemctl status "php${TARGET_PHP}-fpm" --no-pager -l
 report_cmd "php-switch log (40 lines)" tail -n 40 /var/log/php-switch.log
 report_cmd "listening sockets" ss -lntp
 report_cmd "database service" systemctl is-active "$DB_UNIT"
@@ -878,6 +922,21 @@ check_php_handler() {
   local mods
   mods="$(apache2ctl -M 2>/dev/null || true)"
 
+  # Under PHP-FPM, Apache hands PHP to the php-fpm service through
+  # proxy_fcgi. No PHP module is loaded, and that is correct.
+  if [ "$HANDLER" = "fpm" ]; then
+    if ! grep -q 'proxy_fcgi_module' <<<"$mods"; then
+      finding critical handler \
+        "Apache is not able to run PHP, so it sends the page's code to the browser instead." \
+        "PHP-FPM is set up, but the Apache module that passes requests to it (proxy_fcgi) is not loaded."
+    elif ! systemctl is-active --quiet "php${TARGET_PHP}-fpm" 2>/dev/null; then
+      finding critical fpm \
+        "PHP is not running, so every page fails." \
+        "Apache passes pages to the php${TARGET_PHP}-fpm service, and that service is stopped."
+    fi
+    return
+  fi
+
   if printf '%s' "$mods" | grep -q 'php[0-9._]*_module'; then
     return
   fi
@@ -886,7 +945,11 @@ check_php_handler() {
   # as the default. The .load file is not even created while one of those is
   # active, so enabling the PHP module first quietly does nothing — which is why
   # this is checked and repaired as one thing rather than two.
-  if [ "$MPM" != "mpm_prefork" ]; then
+  if [ "$(handler_to_repair)" = "fpm" ]; then
+    finding critical handler \
+      "Apache is not able to run PHP, so it sends the page's code to the browser instead." \
+      "PHP-FPM is installed, but Apache is not set up to pass pages to it."
+  elif [ "$MPM" != "mpm_prefork" ]; then
     finding critical handler \
       "Apache is not able to run PHP, so it sends the page's code to the browser instead." \
       "The ${MPM} worker is in use, and PHP can only run under mpm_prefork. This is the usual state after an Ubuntu upgrade."
@@ -898,8 +961,13 @@ check_php_handler() {
 }
 
 check_php_packages() {
-  local pkg="libapache2-mod-php${TARGET_PHP}" candidate
+  local pkg candidate
 
+  if [ "$(handler_to_repair)" = "fpm" ]; then
+    pkg="php${TARGET_PHP}-fpm"
+  else
+    pkg="libapache2-mod-php${TARGET_PHP}"
+  fi
   dpkg -s "$pkg" >/dev/null 2>&1 && return 0
 
   candidate="$(apt-cache policy "$pkg" 2>/dev/null | awk '/Candidate:/ {print $2}' || true)"
@@ -909,7 +977,7 @@ check_php_packages() {
       "apt has no ${pkg}. An Ubuntu release upgrade switches off the PHP repository. Then there is nothing to install, and every repair looks like it failed. The repair below switches it back on."
   else
     finding critical handler \
-      "The PHP module for Apache is not installed." \
+      "The PHP the web server runs is not installed." \
       "${pkg} is missing. It is available and can be installed now."
   fi
 }
@@ -1374,6 +1442,7 @@ render_checks() {
   fi
 
   if has_finding php_repo || has_finding handler; then row bad "PHP" "the web server cannot run it"
+  elif has_finding fpm; then row bad "PHP" "php${TARGET_PHP}-fpm is stopped"
   elif [ "$PROBE_RESULT" = source-served ]; then row bad "PHP" "shown as code instead of run"
   elif has_finding stale; then row bad "PHP" "updated, the web server still runs the old copy"
   elif [ -n "$PROBE_MISSING" ]; then row bad "PHP" "missing ${PROBE_MISSING//,/, }"
@@ -1493,6 +1562,11 @@ fix_php_repo() {
 # worker MPM is active — which is what makes the same commands in the other
 # order appear to succeed and change nothing.
 fix_php_handler() {
+  if [ "$(handler_to_repair)" = "fpm" ]; then
+    fix_php_fpm_handler
+    return
+  fi
+
   spin "Installing PHP ${TARGET_PHP} for the web server..." \
     apt-get install -y "libapache2-mod-php${TARGET_PHP}" || true
 
@@ -1508,6 +1582,42 @@ fix_php_handler() {
   systemctl restart apache2 >/dev/null 2>&1 || return 1
   sleep 2
   apache2ctl -M 2>/dev/null | grep -q 'php[0-9._]*_module'
+}
+
+# Apache runs PHP through PHP-FPM: the php-fpm service, the proxy_fcgi and
+# setenvif modules, and the php<version>-fpm conf that hands .php files to
+# the service. mpm_event is used where no PHP module is enabled, because
+# mod_php does not load under it.
+fix_php_fpm_handler() {
+  local i sock="/run/php/php${TARGET_PHP}-fpm.sock"
+  spin "Installing PHP ${TARGET_PHP} for the web server..." \
+    apt-get install -y "php${TARGET_PHP}-fpm" || true
+
+  systemctl enable "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || true
+  systemctl restart "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    [ -S "$sock" ] && break
+    sleep 1
+  done
+  [ -S "$sock" ] || return 1
+
+  a2enmod proxy_fcgi setenvif >/dev/null 2>&1 || return 1
+  a2enconf "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
+  if ! apache_php_module_version >/dev/null && [ "$(active_mpm || echo none)" != "mpm_event" ]; then
+    a2dismod -f mpm_prefork mpm_worker >/dev/null 2>&1 || true
+    a2enmod mpm_event >/dev/null 2>&1 || return 1
+  fi
+
+  apache2ctl -t >/dev/null 2>&1 || return 1
+  systemctl restart apache2 >/dev/null 2>&1 || return 1
+  sleep 2
+  grep -q 'proxy_fcgi_module' < <(apache2ctl -M 2>/dev/null)
+}
+
+fix_php_fpm() {
+  systemctl restart "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
+  sleep 2
+  systemctl is-active --quiet "php${TARGET_PHP}-fpm"
 }
 
 # Install what is absent, then switch each module on for every SAPI. The switch
@@ -1717,6 +1827,7 @@ if [ ${#FINDING_TITLES[@]} -gt 0 ] && ! only_database_finding; then
   has_finding stale       && { run_fix "Restart the web server so it picks up its settings." fix_stale || true; }
   has_finding php_repo    && { run_fix "Restore the PHP repository so the packages can be installed." fix_php_repo || true; }
   has_finding handler     && { run_fix "Make Apache able to run PHP again." fix_php_handler || true; }
+  has_finding fpm         && { run_fix "Start PHP (php${TARGET_PHP}-fpm) again." fix_php_fpm || true; }
   has_finding extensions  && { run_fix "Install and switch on the parts of PHP that are missing, then restart the web server." fix_php_extensions || true; }
   has_finding permissions && { run_fix "Give the web server access to the folders it needs." fix_permissions || true; }
   has_finding start       && { run_fix "Start the web server." fix_start_apache || true; }
