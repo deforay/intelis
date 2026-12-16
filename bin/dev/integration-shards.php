@@ -96,9 +96,7 @@ $readReports = static function (array $paths) use ($root, $fail): array {
                 : IntegrationShards::timingsFromJunit(
                     [$content],
                     $root,
-                    static fn(string $file): string => (string) @file_get_contents(
-                        str_starts_with($file, '/') ? $file : "$root/$file"
-                    )
+                    IntegrationShards::runsInSeparateProcess(...)
                 );
         } catch (Throwable $e) {
             $fail("$path is not a JUnit report or measured times: " . $e->getMessage());
