@@ -368,6 +368,12 @@ try {
 
 	$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 	$getPrevResult = $db->getOne('form_eid');
+	// A form without the lab field leaves the sample's lab as it is. The lab
+	// rules gave no lab for it, so the save would otherwise erase it.
+	if (!$labSent && $_POST['labId'] === null) {
+		unset($eidData['lab_id']);
+	}
+
 	// The point the form sent is for the lab it sent. When the save keeps
 	// another lab, such as a manifest's, the point is not that lab's. Only one
 	// form lists the lab's points: another form's point of entry is a fixed

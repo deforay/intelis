@@ -339,6 +339,12 @@ try {
 		}
 	}
 
+	// A form without the lab field leaves the sample's lab as it is. The lab
+	// rules gave no lab for it, so the save would otherwise erase it.
+	if (!$labSent && $_POST['labId'] === null) {
+		unset($covid19Data['lab_id']);
+	}
+
 	// The point the form sent is for the lab it sent. When the save keeps
 	// another lab, such as a manifest's, the point is not that lab's.
 	$pointForLab = !$labSent || (int) $labAsked === (int) ($covid19Data['lab_id'] ?? 0);

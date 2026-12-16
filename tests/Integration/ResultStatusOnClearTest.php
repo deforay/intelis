@@ -879,4 +879,97 @@ final class ResultStatusOnClearTest extends TestCase
         self::assertSame(1, (int) $row['lab_id'], 'the manifest keeps the lab');
         self::assertSame('CPN', $row['point']);
     }
+
+    /** @return array<string, string|null> */
+    private function savedColumns(string $module, int $id, array $columns): array
+    {
+        $mysqli = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            self::database(),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $table = self::MODULES[$module]['table'];
+        $key = self::MODULES[$module]['key'];
+        $statement = $mysqli->prepare('SELECT ' . implode(', ', $columns) . " FROM $table WHERE $key = ?");
+        $statement->bind_param('i', $id);
+        $statement->execute();
+        $row = $statement->get_result()->fetch_assoc();
+        $mysqli->close();
+        return $row;
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function pagesThatSaveTheLab(): array
+    {
+        return array_map(static fn(array $page): array => [$page[0], $page[1]], self::pagesWithATestingPoint());
+    }
+
+    /**
+     * A user who may not enter results, and does not work at a collection site, gets
+     * no lab field on the request edit form. The save keeps the sample's lab, and the
+     * lab manager recorded for it, though the lab's contact has changed since.
+     */
+    #[DataProvider('pagesThatSaveTheLab')]
+    #[RunInSeparateProcess]
+    public function testASaveWithoutTheLabKeepsTheLab(string $module, string $page): void
+    {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 3,
+            'facility_name' => 'Lab 3',
+            'contact_person' => 'Bob',
+        ]);
+        $recorded = $module === 'covid19' ? ['lab_manager' => 'Alice'] : [];
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, 'lab_id' => 3] + $recorded);
+
+        $post = self::post($module, $id, $page, ['isSampleRejected' => 'no']);
+        unset($post['labId']);
+        $this->drive(self::MODULES[$module][$page], $post);
+
+        $columns = ['lab_id', 'last_modified_datetime', ...array_keys($recorded)];
+        $row = $this->savedColumns($module, $id, $columns);
+        self::assertWritten($row);
+        self::assertSame(3, (int) $row['lab_id']);
+        if ($recorded !== []) {
+            self::assertSame('Alice', $row['lab_manager']);
+        }
+    }
+
+    /** A lab field sent empty still clears the lab, as the user chose */
+    #[DataProvider('pagesThatSaveTheLab')]
+    #[RunInSeparateProcess]
+    public function testALabSentEmptyIsCleared(string $module, string $page): void
+    {
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, 'lab_id' => 3]);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            'labId' => '',
+        ]));
+
+        $row = $this->savedColumns($module, $id, ['lab_id', 'last_modified_datetime']);
+        self::assertWritten($row);
+        self::assertNull($row['lab_id']);
+    }
+
+    /**
+     * On a LIS, a sample with no lab gets this instance's lab, as the lab rules give
+     * it, also when the form sends no lab field.
+     */
+    #[DataProvider('pagesThatSaveTheLab')]
+    #[RunInSeparateProcess]
+    public function testOnALisASaveWithoutTheLabGivesTheSampleTheLisLab(string $module, string $page): void
+    {
+        LegacyAppHarness::withSession(['instance' => ['type' => 'vluser'], 'labId' => 4]);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, 'lab_id' => null]);
+
+        $post = self::post($module, $id, $page, ['isSampleRejected' => 'no']);
+        unset($post['labId']);
+        $this->drive(self::MODULES[$module][$page], $post);
+
+        $row = $this->savedColumns($module, $id, ['lab_id', 'last_modified_datetime']);
+        self::assertWritten($row);
+        self::assertSame(4, (int) $row['lab_id']);
+    }
 }
