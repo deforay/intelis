@@ -33,7 +33,7 @@ on:
   workflow_dispatch:
     inputs:
       sha:
-        description: 'Commit to check (default: the tip of stable)'
+        description: 'The stable commit Publish moved to, for the checkout (default: the tip of stable). The recorder always updates to the current stable.'
         required: false
         type: string
       before:
@@ -75,9 +75,16 @@ jobs:
           SHA: ${{ inputs.sha }}
         run: |
           git diff --quiet "$BEFORE" "$SHA" -- composer.lock && exit 0
+          # The build ran for the push that changed the lock, which can be an
+          # earlier commit in the range than $SHA (one held back, then
+          # published with the next). Take the newest build of any commit in it.
+          range=$(git rev-list "$BEFORE..$SHA")
           for _ in $(seq 1 60); do
-            run=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build Vendor Package" --commit "$SHA" \
-              --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null || true)
+            run=""
+            while read -r head status conclusion; do
+              if grep -qx "$head" <<<"$range"; then run="$status $conclusion"; break; fi
+            done < <(gh run list -R "$GITHUB_REPOSITORY" -w "Build Vendor Package" -L 30 \
+              --json headSha,status,conclusion --jq '.[] | "\(.headSha) \(.status) \(.conclusion)"' 2>/dev/null || true)
             case "$run" in
               "completed success") exit 0 ;;
               completed*) echo "::error::The vendor package for ${SHA:0:12} did not build: ${run}"; exit 1 ;;
