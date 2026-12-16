@@ -70,7 +70,7 @@ final class IntegrationShards
      * Every integration test file under $root/tests/Integration, found the way
      * PHPUnit's <directory> finds them.
      *
-     * @return list<string> paths relative to $root
+     * @return list<string> paths relative to $root, or absolute outside it
      */
     public static function testFiles(string $root): array
     {
@@ -78,8 +78,12 @@ final class IntegrationShards
         $root = rtrim(realpath($root) ?: $root, '/');
         // PHPUnit's own iterator, so hidden folders and linked ones are
         // treated exactly as a local run treats them.
+        // A linked folder can resolve outside the root. Its files keep their
+        // absolute path, which PHPUnit's <file> accepts too.
         $files = array_map(
-            static fn(string $path): string => substr($path, strlen($root) + 1),
+            static fn(string $path): string => str_starts_with($path, "$root/")
+                ? substr($path, strlen($root) + 1)
+                : $path,
             (new Facade())->getFilesAsArray("$root/tests/Integration", 'Test.php')
         );
         sort($files);
