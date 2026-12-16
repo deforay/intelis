@@ -300,8 +300,9 @@ mettre d'abord la machine à jour avec la seconde situation ci-dessus.
         remis la machine sur le PHP qu'elle utilisait, et s'est terminée avec
         ce PHP. Ouvrir InteLIS dans un navigateur pour vérifier qu'il
         fonctionne. Si la sortie contient aussi la ligne
-        `Apache is not running`, les sites sont arrêtés. Envoyer toute la
-        sortie au support.
+        `Apache is not running`, lancer `sudo systemctl status apache2` après
+        la mise à jour. S'il n'affiche pas `active (running)`, les sites sont
+        arrêtés. Envoyer toute la sortie au support.
 
     ??? info "Si elle affiche `The sites on this server name their own PHP-FPM sockets`"
 

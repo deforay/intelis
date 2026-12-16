@@ -282,8 +282,9 @@ update the machine first with the second situation above.
         The sites did not run PHP 8.5, so the update switched the machine back
         to the PHP it ran, and finished on that PHP. Open InteLIS in a browser
         to confirm that it works. If the output also has the line
-        `Apache is not running`, the sites are down. Send the whole output to
-        support.
+        `Apache is not running`, run `sudo systemctl status apache2` after
+        the update. If it does not show `active (running)`, the sites are
+        down. Send the whole output to support.
 
     ??? info "If it prints `The sites on this server name their own PHP-FPM sockets`"
 
