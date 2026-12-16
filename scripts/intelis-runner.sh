@@ -227,9 +227,9 @@ dispatch_marker() {
                     for fpm_conf in /etc/apache2/conf-enabled/php*-fpm.conf; do
                         [ -e "$fpm_conf" ] && basename "$fpm_conf" .conf | sed -n 's/^php\(.*\)-fpm$/\1/p'
                     done
-                    grep -hiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:(/var)?/run/php/php[0-9.]*-?fpm\.sock([|"[:space:]]|$)' \
+                    grep -hiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:(/var)?/run/php/php[0-9.]*-?fpm\.sock([|"[:space:]\]|$)' \
                         /etc/apache2/sites-enabled/*.conf 2>/dev/null |
-                        sed -nE 's#.*unix:((/var)?/run/php/php[0-9.]*-?fpm\.sock)([|"[:space:]].*)?$#\1#p' |
+                        sed -nE 's#.*unix:((/var)?/run/php/php[0-9.]*-?fpm\.sock)([|"[:space:]\].*)?$#\1#p' |
                         while read -r fpm_sock; do
                             basename "$(readlink -f "$fpm_sock" 2>/dev/null || echo "$fpm_sock")" |
                                 sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm\.sock$/\1/p'
