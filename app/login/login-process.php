@@ -184,7 +184,7 @@ try {
         // off for this session: no menu, no dashboard tab, and its pages answer
         // 404 (ActiveModuleMiddleware). Checked once here, not on every page.
         $_SESSION['modulesWithoutForm'] = TestModuleUtility::modulesWithoutRequestForm(
-            array_keys(array_filter(SYSTEM_CONFIG['modules'])),
+            array_keys(array_filter((array) (SYSTEM_CONFIG['modules'] ?? []))),
             $_SESSION['formId'],
             APPLICATION_PATH
         );
