@@ -194,6 +194,14 @@ final class IntegrationShardsTest extends TestCase
         );
     }
 
+    public function testAFileSplitAcrossReportsAddsUp(): void
+    {
+        self::assertSame(
+            ['a' => 5.0],
+            IntegrationShards::mergeTimings(['a' => 9.0], [['a' => 2.0], ['a' => 3.0]], ['a'])
+        );
+    }
+
     public function testMeasuredTimesAreReadBackFromJson(): void
     {
         self::assertSame(
