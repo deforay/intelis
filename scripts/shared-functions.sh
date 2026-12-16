@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=26
+SHARED_FN_VERSION=27
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -550,11 +550,11 @@ apache_php_branches() {
 }
 
 # Whether an enabled site hands PHP to a socket it names itself: a
-# SetHandler, ProxyPass or ProxyPassMatch to any unix: socket, whatever the
-# socket is called. switch-php does not read the sites, so such a site keeps
-# its PHP whatever switch-php does.
+# SetHandler, ProxyPass or ProxyPassMatch to a unix: socket over FastCGI,
+# whatever the socket is called. switch-php does not read the sites, so such
+# a site keeps its PHP whatever switch-php does.
 sites_name_own_php_socket() {
-    grep -qiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:' \
+    grep -qiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:[^|"[:space:]]+\|fcgi://' \
         /etc/apache2/sites-enabled/*.conf 2>/dev/null
 }
 
