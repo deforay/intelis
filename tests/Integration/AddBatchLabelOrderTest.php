@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Registries\AppRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use Slim\Psr7\Factory\ServerRequestFactory;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * The Add Batch page reads the label order of each instrument's last batch. An
+ * order that cannot be read used to stop the page from opening.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class AddBatchLabelOrderTest extends TestCase
+{
+    private const DATABASE = 'intelis_add_batch_label_order_test';
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $database = TestRun::database(self::DATABASE);
+        if (!defined('SYSTEM_CONFIG')) {
+            define('SYSTEM_CONFIG', [
+                'database' => ['db' => $database], 'modules' => ['vl' => true], 'instance-name' => 'Test',
+            ]);
+        }
+        require_once APPLICATION_PATH . '/system/version.php';
+        // The footer loads the shared scripts from WEB_ROOT, which is empty in tests.
+        if (!is_dir(WEB_ROOT . '/assets/js')) {
+            mkdir(WEB_ROOT . '/assets/js', 0777, true);
+        }
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+        $db = LegacyAppHarness::boot($database, [
+            's_vlsm_instance', 'system_config', 'global_config', 'facility_details', 'health_facilities',
+            'roles', 'user_details', 'user_facility_map', 'instruments', 'batch_details',
+            'r_test_types', 'r_vl_sample_type', 'r_funding_sources', 's_app_menu', 'activity_log',
+        ]);
+        foreach (['inst-bad' => 'Analyzer Bad', 'inst-good' => 'Analyzer Good'] as $id => $name) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => $name, 'max_no_of_samples_in_a_batch' => 94,
+                'status' => 'active',
+            ]);
+        }
+        self::saveBatch('inst-good', '["s_1","no_of_in_house_controls_1","s_2"]');
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    private static function saveBatch(string $instrument, string $labelOrder): void
+    {
+        LegacyAppHarness::db()->insert('batch_details', [
+            'machine' => $instrument, 'batch_code' => "B-$instrument", 'batch_code_key' => 1, 'test_type' => 'vl',
+            'label_order' => $labelOrder, 'request_created_datetime' => '2026-12-01 10:00:00',
+        ]);
+    }
+
+    /**
+     * Required here rather than run by LegacyRequestHandler, because the page
+     * prints nothing of $machinesLabelOrder.
+     *
+     * @return array{string, array<string, string>, list<string>} the page, its
+     *     $machinesLabelOrder, and the PHP warnings add-batch.php raised
+     */
+    private static function openPage(): array
+    {
+        LegacyAppHarness::withSession([
+            'userId' => 'u', 'userName' => 'User', 'roleId' => 1, 'privileges' => [], 'menuItems' => [],
+            'landingPage' => '/dashboard/index.php',
+        ]);
+        AppRegistry::set('request', (new ServerRequestFactory())
+            ->createServerRequest('GET', '/batch/add-batch.php')
+            ->withQueryParams(['type' => 'vl']));
+        $machinesLabelOrder = [];
+        $warnings = [];
+        set_error_handler(static function (int $level, string $message, string $file) use (&$warnings): bool {
+            if (basename($file) === 'add-batch.php') {
+                $warnings[] = $message;
+            }
+            return true;
+        });
+        ob_start();
+        try {
+            require APPLICATION_PATH . '/batch/add-batch.php';
+        } finally {
+            $page = (string) ob_get_clean();
+            restore_error_handler();
+        }
+        return [$page, $machinesLabelOrder, $warnings];
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unreadableOrders(): iterable
+    {
+        yield 'not JSON' => ['{not json'];
+        yield 'JSON, but not a list' => ['5'];
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('unreadableOrders')]
+    public function testAnUnreadableLastOrderDoesNotStopThePage(string $labelOrder): void
+    {
+        self::saveBatch('inst-bad', $labelOrder);
+
+        [$page, $orders, $warnings] = self::openPage();
+
+        self::assertStringContainsString('Analyzer Bad', $page);
+        self::assertStringContainsString('Analyzer Good', $page);
+        self::assertStringContainsString('</html>', $page, 'the whole page is there');
+        self::assertSame(['inst-good' => 's_1,no_of_in_house_controls_1,s_2'], $orders);
+        self::assertSame([], $warnings);
+    }
+}
