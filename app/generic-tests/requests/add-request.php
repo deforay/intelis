@@ -236,6 +236,7 @@ $multiTestResults = $general->treatAsLIS();
 <script type="text/javascript"
      src="<?= _asset('/assets/js/datalist-css.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/moment.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/test-type-url.js') ?>"></script>
 <script>
      let provinceName = true;
      let facilityName = true;
@@ -273,12 +274,15 @@ $multiTestResults = $general->treatAsLIS();
                placeholder: "<?php echo _translate("Select Test Type", true); ?>"
           });
 
-          // Restore the test type selection from the URL so a page refresh keeps the chosen test.
-          var urlTestType = new URLSearchParams(window.location.search).get('testType');
-          if (urlTestType && $("#testType option[value='" + urlTestType + "']").length > 0) {
+          // Restore the test type selection from the URL so a page refresh keeps the chosen test
+          // (?test=<short code>, or the older ?testType=<id>). See test-type-url.js.
+          var urlTestTypeId = TestTypeUrl.pick($("#testType option").map(function () {
+               return { value: this.value, short: $(this).attr('data-short') };
+          }).get(), window.location.search);
+          if (urlTestTypeId !== '') {
                // Triggering 'change' updates the select2 display and runs the dropdown's
                // onchange handler (getSubTestList -> getTestTypeForm) exactly once.
-               $("#testType").val(urlTestType).trigger('change');
+               $("#testType").val(urlTestTypeId).trigger('change');
           }
           $('#labId').select2({
                width: '100%',
@@ -893,14 +897,10 @@ $multiTestResults = $general->treatAsLIS();
      }
 
      function updateTestTypeUrl(testType) {
-          // Keep the chosen test type in the URL so the selection survives a page refresh.
-          var url = new URL(window.location.href);
-          if (testType != "" && testType != null) {
-               url.searchParams.set('testType', testType);
-          } else {
-               url.searchParams.delete('testType');
-          }
-          window.history.replaceState({}, '', url.toString());
+          // Keep the chosen test type in the URL, by its short code, so the selection survives
+          // a page refresh and the link names the same test on any instance.
+          var shortCode = $("#testType").find(':selected').attr('data-short');
+          window.history.replaceState({}, '', TestTypeUrl.update(window.location.href, testType, shortCode));
      }
 
      // Apply a test type's optional "Advanced Configuration" (from get-test-type-form.php):

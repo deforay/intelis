@@ -232,6 +232,17 @@ final class GenericTestsService extends AbstractTestService
      * results; the result PDF flags them.
      *   unitOptions   => [['id' => .., 'name' => ..], ...]
      */
+    /**
+     * A test type's name as the test pickers show it: "Name (LOINC code)", or the
+     * name alone when the test has no LOINC code. Plain text: escape it to print.
+     */
+    public static function testTypeLabel(array $testType): string
+    {
+        $name = trim((string) ($testType['test_standard_name'] ?? ''));
+        $loinc = trim((string) ($testType['test_loinc_code'] ?? ''));
+        return $loinc === '' ? $name : $name . ' (' . $loinc . ')';
+    }
+
     public function getMultiTestConfig(int $testTypeId): array
     {
         $testMethods = $this->getTestMethod($testTypeId);

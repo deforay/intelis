@@ -155,8 +155,8 @@ if ($general->hasNoAssignedLab()) {
                                                        <option value=""> <?= _translate("-- Select --"); ?> </option>
                                                        <?php foreach ($testTypeResult as $testType) { ?>
                                                             <option value="<?= _escapeRequestValue($testType['test_type_id']); ?>" <?= $pfSel('test_type', $testType['test_type_id']) ?>
-                                                                 data-short="<?php echo $testType['test_short_code']; ?>">
-                                                                 <?= $e($testType['test_standard_name'] . ' (' . $testType['test_loinc_code'] . ')') ?>
+                                                                 data-short="<?= _escapeRequestValue($testType['test_short_code']); ?>">
+                                                                 <?= $e(\App\Services\GenericTestsService::testTypeLabel($testType)) ?>
                                                             </option>
                                                        <?php } ?>
                                                   </select>

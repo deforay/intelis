@@ -136,7 +136,7 @@ $sampleStatusData = $general->getSampleStatus();
 									<?php foreach ($testTypeResult as $testType) { ?>
 										<option value="<?= _escapeRequestValue($testType['test_type_id']); ?>"
 											data-short="<?php echo $testType['test_short_code']; ?>">
-											<?php echo $testType['test_standard_name'] . ' (' . $testType['test_loinc_code'] . ')' ?>
+											<?= _escapeRequestValue(\App\Services\GenericTestsService::testTypeLabel($testType)) ?>
 										</option>
 									<?php } ?>
 								</select>

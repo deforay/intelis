@@ -72,7 +72,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 											<option value=""> -- Select -- </option>
 											<?php foreach ($testTypeResult as $testType) { ?>
 												<option value="<?php echo _sanitizeOutput($testType['test_type_id']); ?>">
-													<?php echo $testType['test_standard_name'] . ' (' . $testType['test_loinc_code'] . ')' ?>
+													<?= _escapeRequestValue(\App\Services\GenericTestsService::testTypeLabel($testType)) ?>
 												</option>
 											<?php } ?>
 										</select>
