@@ -382,7 +382,6 @@ $sampleStatusData = $general->getSampleStatus();
 	});
 
 	function loadRequestData() {
-		$.blockUI();
 		oTable = $('#RequestDataTable').dataTable({
 			"bJQueryUI": false,
 			"bAutoWidth": false,
@@ -479,14 +478,11 @@ $sampleStatusData = $general->getSampleStatus();
 				});
 			}
 		});
-		$.unblockUI();
 	}
 
 	function searchVlRequestData() {
 		searchExecuted = true;
-		$.blockUI();
 		oTable.fnDraw();
-		$.unblockUI();
 	}
 
 	function loadVlRequestStateDistrict() {
@@ -560,11 +556,9 @@ $sampleStatusData = $general->getSampleStatus();
 							oTable.fnDraw();
 							alert(data.message);
 						} else {
-							$.unblockUI();
 							alert((data && data.message) || "<?= _jsTranslate('The change could not be saved.'); ?>");
 						}
 					}).fail(function (xhr) {
-						$.unblockUI();
 						alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('The change could not be saved.'); ?>"));
 					});
 			}
