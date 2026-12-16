@@ -76,10 +76,18 @@ try {
     if (!empty($id)) {
 
 
-        $bQuery = "SELECT * FROM batch_details as b_d
-                    LEFT JOIN instruments as i_c ON i_c.instrument_id=b_d.machine
-                    LEFT JOIN user_details as u ON u.user_id=b_d.created_by
-                    WHERE batch_id=?";
+        // Only what the worksheet uses. Its header does not name the creator.
+        $bQuery = "SELECT b_d.batch_code,
+                        b_d.lab_assigned_batch_code,
+                        b_d.request_created_datetime,
+                        b_d.machine,
+                        b_d.position_type,
+                        b_d.label_order,
+                        b_d.control_names,
+                        b_d.batch_attributes,
+                        b_d.printed_datetime
+                    FROM batch_details as b_d
+                    WHERE b_d.batch_id=?";
         $bResult = $db->rawQueryOne($bQuery, [$id]);
 
         if (isset($_GET['type']) && $_GET['type'] == 'covid19') {
