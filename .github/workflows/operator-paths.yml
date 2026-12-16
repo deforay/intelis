@@ -77,10 +77,12 @@ jobs:
           git diff --quiet "$BEFORE" "$SHA" -- composer.json composer.lock && exit 0
           # The build ran for the push that changed the Composer files, which
           # can be earlier than $SHA (a commit held back, then published with
-          # the next). Any commit from the last such change up to $SHA has the
-          # same Composer files, so a build of any of them is the right one.
-          changed=$(git log -1 --format=%H "$BEFORE..$SHA" -- composer.json composer.lock)
-          candidates=$(git rev-list --ancestry-path "$changed^..$SHA")
+          # the next). A build of any commit in the range with the same
+          # Composer files as $SHA is the right one.
+          candidates=""
+          for commit in $(git rev-list "$BEFORE..$SHA"); do
+            git diff --quiet "$commit" "$SHA" -- composer.json composer.lock && candidates+="$commit "
+          done
           for _ in $(seq 1 60); do
             run=""
             for commit in $candidates; do
