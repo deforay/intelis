@@ -972,4 +972,30 @@ final class ResultStatusOnClearTest extends TestCase
         self::assertWritten($row);
         self::assertSame(4, (int) $row['lab_id']);
     }
+
+    /**
+     * Every save stores the point through the input purifier, as the request forms
+     * do, so every page reads it back the same way. The result page stored it as
+     * sent, so the column held "A & B" from one page and "A &amp; B" from another.
+     */
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testEverySaveStoresThePointTheSameWay(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            $field => 'A & B',
+        ]));
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('A &amp; B', $row['point']);
+    }
 }

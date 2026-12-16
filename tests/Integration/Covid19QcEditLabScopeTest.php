@@ -240,4 +240,36 @@ final class Covid19QcEditLabScopeTest extends TestCase
         self::assertStringContainsString("Row of lab $lab", $answer['body']);
         self::assertStringNotContainsString("Row of lab $other", $answer['body']);
     }
+
+    /**
+     * The QC save stores the point through the input purifier, as the request forms
+     * do. The edit page then sends it back as the plain text the options carry.
+     */
+    public function testTheQcSaveStoresThePointAsTheRequestFormsDo(): void
+    {
+        $qcId = self::RECORD_OF[self::LAB];
+        LegacyAppHarness::runPageInProcess('/covid-19/results/save-covid-19-qc-data.php', [
+            'qcDataId' => base64_encode((string) $qcId),
+            'qcCode' => 'QC-CODE-' . self::LAB,
+            'testKit' => base64_encode('1'),
+            'lotNo' => 'L1',
+            'expiryDate' => '2030-01-01',
+            'labName' => (string) self::LAB,
+            'testingPoint' => 'A & B',
+            'testerName' => 'a-user',
+            'receivedOn' => '2026-01-01 09:00',
+            'testedOn' => '2026-01-01 10:00',
+            'testLabel' => [],
+        ], ['userId' => 'a-user', 'userName' => 'User', 'roleId' => 1, 'accessType' => 'testing-lab']);
+
+        $saved = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT testing_point FROM qc_covid19 WHERE qc_id = ?',
+            [$qcId]
+        );
+        self::assertSame('A &amp; B', $saved['testing_point']);
+
+        $page = self::open(self::LAB, ['roleId' => 1, 'accessType' => 'testing-lab'])['body'];
+        // The script escape writes "&" as \u0026, which the browser reads as "&"
+        self::assertStringContainsString("var savedPoint = 'A \\u0026 B';", $page);
+    }
 }

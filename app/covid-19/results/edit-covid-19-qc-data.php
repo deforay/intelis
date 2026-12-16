@@ -395,8 +395,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
         // The last lab's points are not this lab's
         $("#testingPoint").html('');
         var savedLab = '<?php echo _jsStringEscape((string) ($qcDataInfo['lab_id'] ?? '')); ?>';
-        // The QC save stores the point as the browser sent it, already plain text
-        var savedPoint = '<?php echo _jsStringEscape((string) ($qcDataInfo['testing_point'] ?? '')); ?>';
+        var savedPoint = '<?php echo _jsStringEscape((string) _plainText($qcDataInfo['testing_point'] ?? '')); ?>';
         var selectedTestingPoint = labId == savedLab ? savedPoint : null;
         // Until the answer comes, a save keeps the saved point of the saved lab
         if (selectedTestingPoint) {
