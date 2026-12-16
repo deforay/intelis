@@ -188,9 +188,9 @@ final class IntegrationShards
     }
 
     /**
-     * The timings file after a run: each measured file gets its new time, a
-     * file not measured keeps its old one, and a file that no longer exists is
-     * dropped.
+     * The timings file after a run: each measured file gets its new time,
+     * summed over the reports, a file not measured keeps its old one, and a
+     * file that no longer exists is dropped.
      *
      * @param array<string, float|int> $existing
      * @param list<array<string, float>> $measured
@@ -199,11 +199,16 @@ final class IntegrationShards
      */
     public static function mergeTimings(array $existing, array $measured, array $files): array
     {
-        $timings = array_map('floatval', $existing);
+        // One file's cases can be split across reports, so they add up.
+        $fresh = [];
         foreach ($measured as $times) {
             foreach ($times as $file => $seconds) {
-                $timings[$file] = round((float) $seconds, 1);
+                $fresh[$file] = ($fresh[$file] ?? 0.0) + (float) $seconds;
             }
+        }
+        $timings = array_map('floatval', $existing);
+        foreach ($fresh as $file => $seconds) {
+            $timings[$file] = round($seconds, 1);
         }
         $timings = array_intersect_key($timings, array_flip($files));
         ksort($timings);

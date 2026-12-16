@@ -103,9 +103,18 @@ $readReports = static function (array $paths) use ($root, $fail): array {
 /** @param list<array<string, float>> $measured */
 $writeTimings = static function (array $measured) use ($root, $fail): never {
     $target = "$root/" . TIMINGS;
-    $existing = json_decode((string) @file_get_contents($target), true);
+    $existing = [];
+    if (file_exists($target)) {
+        // Unmeasured files keep their old times, so an old file that cannot be
+        // read must stop the refresh rather than count as empty.
+        try {
+            $existing = IntegrationShards::timingsFromJson((string) file_get_contents($target));
+        } catch (Throwable $e) {
+            $fail("Cannot read the current $target: " . $e->getMessage());
+        }
+    }
     $timings = IntegrationShards::mergeTimings(
-        is_array($existing) ? $existing : [],
+        $existing,
         $measured,
         IntegrationShards::testFiles($root)
     );
