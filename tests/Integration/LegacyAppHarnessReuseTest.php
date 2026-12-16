@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Services\DatabaseService;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -21,8 +20,6 @@ final class LegacyAppHarnessReuseTest extends TestCase
 {
     /** roles starts its ids where sql/init.sql says. r_generic_test_categories has no start, so 1. */
     private const array TABLES = ['roles', 'user_details', 'r_generic_test_categories'];
-
-    private const string MARK = 'utf8mb4_bin';
 
     private string $database = '';
 
@@ -53,13 +50,12 @@ final class LegacyAppHarnessReuseTest extends TestCase
             'user_name' => 'One',
             'role_id' => self::firstIdOnAFreshBuild('roles'),
         ]);
-        $this->mark();
         LegacyAppHarness::shutdown();
 
         $db = LegacyAppHarness::boot($this->database, self::TABLES);
 
-        // Still marked, so this checks emptying, not a rebuild.
-        self::assertTrue($this->stillMarked($db), 'The database was rebuilt, not reused.');
+        // So this checks emptying, not a rebuild.
+        self::assertTrue(LegacyAppHarness::lastBootReused(), 'The database was rebuilt, not reused.');
         self::assertSame(0, (int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM roles')['n']);
         self::assertSame(0, (int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM user_details')['n']);
         self::assertSame(0, (int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM r_generic_test_categories')['n']);
@@ -112,6 +108,44 @@ final class LegacyAppHarnessReuseTest extends TestCase
         self::assertNotSame('varchar(7)', strtolower((string) $column['Type']));
     }
 
+    public function testAChangedForeignKeyActionIsNotKept(): void
+    {
+        $this->assertRebuiltAfter(
+            'ALTER TABLE user_details DROP FOREIGN KEY user_details_ibfk_1',
+            'ALTER TABLE user_details ADD CONSTRAINT user_details_ibfk_1'
+                . ' FOREIGN KEY (role_id) REFERENCES roles (role_id) ON DELETE CASCADE'
+        );
+
+        $rule = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT DELETE_RULE AS r FROM information_schema.REFERENTIAL_CONSTRAINTS'
+                . " WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'user_details_ibfk_1'"
+        );
+        self::assertNotSame('CASCADE', $rule['r'] ?? null);
+    }
+
+    public function testAHiddenIndexIsNotKept(): void
+    {
+        $index = $this->anyIndexOf('user_details');
+        $this->assertRebuiltAfter("ALTER TABLE user_details ALTER INDEX `$index` INVISIBLE");
+
+        $visible = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT IS_VISIBLE AS v FROM information_schema.STATISTICS'
+                . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_details' AND INDEX_NAME = ?",
+            [$index]
+        );
+        self::assertSame('YES', $visible['v'] ?? null);
+    }
+
+    public function testAChangedDatabaseCollationIsNotKept(): void
+    {
+        $this->assertRebuiltAfter('ALTER DATABASE `' . $this->database . '` COLLATE utf8mb4_bin');
+
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT DEFAULT_COLLATION_NAME AS c FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()'
+        );
+        self::assertNotSame('utf8mb4_bin', $row['c'] ?? null);
+    }
+
     public function testADroppedTableIsBuiltAgain(): void
     {
         $this->assertRebuiltAfter('DROP TABLE user_details');
@@ -130,16 +164,17 @@ final class LegacyAppHarnessReuseTest extends TestCase
     }
 
     /** Boots, changes the structure, then boots again and checks it was rebuilt. */
-    private function assertRebuiltAfter(string $change): void
+    private function assertRebuiltAfter(string ...$changes): void
     {
-        $db = LegacyAppHarness::boot($this->database, self::TABLES);
-        $this->ddl($change);
-        $this->mark();
+        LegacyAppHarness::boot($this->database, self::TABLES);
+        foreach ($changes as $change) {
+            $this->ddl($change);
+        }
         LegacyAppHarness::shutdown();
 
-        $db = LegacyAppHarness::boot($this->database, self::TABLES);
+        LegacyAppHarness::boot($this->database, self::TABLES);
 
-        self::assertFalse($this->stillMarked($db), 'The database was reused, not rebuilt.');
+        self::assertFalse(LegacyAppHarness::lastBootReused(), 'The database was reused, not rebuilt.');
     }
 
     /**
@@ -159,6 +194,20 @@ final class LegacyAppHarnessReuseTest extends TestCase
         $mysqli->close();
     }
 
+    /** A secondary index the table is built with. */
+    private function anyIndexOf(string $table): string
+    {
+        LegacyAppHarness::boot($this->database, self::TABLES);
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT INDEX_NAME AS i FROM information_schema.STATISTICS'
+                . " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME <> 'PRIMARY' ORDER BY 1 LIMIT 1",
+            [$table]
+        );
+        LegacyAppHarness::shutdown();
+        self::assertNotEmpty($row['i'] ?? '', "$table has no secondary index to hide");
+        return (string) $row['i'];
+    }
+
     /** Where sql/init.sql starts the table's counter, which is not always 1. */
     private static function firstIdOnAFreshBuild(string $table): int
     {
@@ -166,24 +215,5 @@ final class LegacyAppHarnessReuseTest extends TestCase
         preg_match('/^CREATE TABLE `' . preg_quote($table, '/') . '` \(.*?^\) ENGINE=([^;]*);/ms', $initSql, $create);
         self::assertNotEmpty($create, "sql/init.sql has no CREATE TABLE for $table");
         return preg_match('/AUTO_INCREMENT=(\d+)/', $create[1], $start) === 1 ? (int) $start[1] : 1;
-    }
-
-    /**
-     * Marks the database in a way only a rebuild undoes: a default collation no
-     * test database is created with. Emptying the tables leaves it. DROP and
-     * CREATE DATABASE reset it.
-     */
-    private function mark(): void
-    {
-        $this->ddl('ALTER DATABASE `' . $this->database . '` COLLATE ' . self::MARK);
-    }
-
-    private function stillMarked(DatabaseService $db): bool
-    {
-        $row = $db->rawQueryOne(
-            'SELECT DEFAULT_COLLATION_NAME AS c FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?',
-            [$this->database]
-        );
-        return ($row['c'] ?? '') === self::MARK;
     }
 }

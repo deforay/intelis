@@ -38,6 +38,14 @@ final class LegacyAppHarness
     /** @var array<string, mixed> */
     private static array $config = [];
 
+    private static bool $reused = false;
+
+    /** Whether the last boot() emptied the database an earlier test left, rather than building it. */
+    public static function lastBootReused(): bool
+    {
+        return self::$reused;
+    }
+
     /** Whether a test database is configured, so boot() can run. */
     public static function configured(): bool
     {
@@ -67,7 +75,8 @@ final class LegacyAppHarness
         $wanted = sha1(implode("\n", $schemas));
 
         $bootstrap = new mysqli($host, $user, $password, null, $port);
-        if (!self::emptyIfUnchanged($bootstrap, $database, $wanted)) {
+        self::$reused = self::emptyIfUnchanged($bootstrap, $database, $wanted);
+        if (!self::$reused) {
             $bootstrap->query("DROP DATABASE IF EXISTS `$database`");
             $bootstrap->query("CREATE DATABASE `$database`");
             $bootstrap->select_db($database);
@@ -375,6 +384,9 @@ final class LegacyAppHarness
             return false;
         }
 
+        // A server can default to autocommit=0, and closing the connection
+        // would then roll the deletes back.
+        $mysqli->autocommit(true);
         $mysqli->query('SET FOREIGN_KEY_CHECKS = 0');
         foreach (self::autoIncrements($mysqli, $database) as $table => $next) {
             $mysqli->query("DELETE FROM `$table`");
@@ -444,15 +456,22 @@ final class LegacyAppHarness
         $mysqli->query('SET SESSION information_schema_stats_expiry = 0');
         $schema = "'" . $mysqli->real_escape_string($database) . "'";
         $queries = [
+            // A table created without its own collation takes the database's.
+            'SELECT DEFAULT_CHARACTER_SET_NAME, DEFAULT_COLLATION_NAME'
+                . " FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = $schema",
             'SELECT TABLE_NAME, TABLE_TYPE, ENGINE, TABLE_COLLATION, CREATE_OPTIONS'
                 . " FROM information_schema.TABLES WHERE TABLE_SCHEMA = $schema ORDER BY 1",
             'SELECT TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, COLUMN_TYPE,'
                 . ' COLLATION_NAME, EXTRA, GENERATION_EXPRESSION'
                 . " FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = $schema ORDER BY 1, 3",
-            'SELECT TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX, COLUMN_NAME, NON_UNIQUE, SUB_PART, EXPRESSION'
+            'SELECT TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX, COLUMN_NAME, NON_UNIQUE, SUB_PART, EXPRESSION,'
+                . ' COLLATION, INDEX_TYPE, IS_VISIBLE'
                 . " FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = $schema ORDER BY 1, 2, 3",
-            'SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME'
-                . " FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = $schema ORDER BY 1, 2, 3",
+            'SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME,'
+                . ' REFERENCED_COLUMN_NAME, ORDINAL_POSITION'
+                . " FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = $schema ORDER BY 1, 2, 7",
+            'SELECT CONSTRAINT_NAME, TABLE_NAME, UPDATE_RULE, DELETE_RULE, MATCH_OPTION'
+                . " FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = $schema ORDER BY 1, 2",
             'SELECT CONSTRAINT_NAME, CHECK_CLAUSE'
                 . " FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = $schema ORDER BY 1",
             'SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, ACTION_STATEMENT'
