@@ -1,0 +1,60 @@
+# Browser smoke checks
+
+Run these checks by hand to confirm that nothing major broke. They are not part of CI.
+
+The checks sign in, open the request grid of each module, and sign out. A grid page fails when:
+
+- the page answers with an HTTP error, or shows a PHP error;
+- the grid shows its failure row, or is still loading after the timeout;
+- a script on the page throws an error;
+- any request from the page gets an answer of 500 or above;
+- the app log gains a line at WARNING or above while the page loads.
+
+A module that is switched off is reported as `SKIP`.
+
+## Run the checks
+
+1. Install the browser driver once:
+
+   ```sh
+   cd tests/Smoke
+   npm install
+   ```
+
+2. Run the checks with a user that can open every module:
+
+   ```sh
+   SMOKE_LOGIN=<login id> SMOKE_PASSWORD=<password> node smoke.cjs
+   ```
+
+The script starts PHP's built-in server on port 8765 and stops it at the end. The server uses
+`configs/config.production.php`, so it reads the same database as your local instance.
+
+The last line says `ALL PASSED`, or how many checks failed. The exit code is 0 when all checks pass.
+
+## Settings
+
+| Name | Description | Default |
+|---|---|---|
+| `SMOKE_LOGIN` | Login ID of the user to sign in as. | Required |
+| `SMOKE_PASSWORD` | Password of that user. | Required |
+| `SMOKE_BASE_URL` | URL of a running instance, such as `https://vlsm.test`. When set, the script does not start a server and does not read the app log. | Unset |
+| `SMOKE_PORT` | Port for the built-in server. | `8765` |
+| `APPLICATION_ENV` | Passed to the built-in server, which reads `configs/config.<APPLICATION_ENV>.php`. | `production` |
+| `SMOKE_CHROME` | Path to the Chrome binary. | The macOS Google Chrome app |
+| `SMOKE_SCREENSHOTS` | Folder for a screenshot of each grid page. | Unset (no screenshots) |
+| `SMOKE_TIMEOUT_MS` | Longest wait for one grid to load, in milliseconds. | `120000` |
+
+## Limits
+
+- PHP warnings and notices are not caught. `SystemService::debug()` removes them from
+  `error_reporting()`, so they never reach the log.
+- The app log in `var/logs/` is shared with your local instance. A request to that instance
+  during a run can show up as a failure.
+- The built-in server's log is written to `tests/Smoke/server.log`.
+
+## Add a check
+
+Add a page to the `GRIDS` list in `smoke.cjs` to check another request grid. For a new kind of
+check, add a block in the main function. Use `settledGrid()` to wait for a grid, and never wait a
+fixed time: a grid request on a large database can take 50 seconds.

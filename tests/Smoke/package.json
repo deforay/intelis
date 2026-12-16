@@ -1,0 +1,11 @@
+{
+  "name": "intelis-smoke",
+  "private": true,
+  "description": "Browser smoke checks run by hand against a local instance. Not part of CI.",
+  "scripts": {
+    "smoke": "node smoke.cjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
