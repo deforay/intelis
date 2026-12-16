@@ -126,6 +126,18 @@ find_install() {
     return 1
 }
 
+# Every installation on this machine, one per line. A machine can host more
+# than one (a training copy next to the real one), and /usr/local/bin/intelis
+# then points into only one of them.
+all_installs() {
+    local candidate
+    for candidate in /var/www/*/; do
+        candidate="${candidate%/}"
+        looks_like_install "$candidate" && printf '%s\n' "$candidate"
+    done
+    return 0
+}
+
 if [ -f "composer.json" ]; then
     APP_DIR="$(pwd)"
 else
@@ -338,6 +350,22 @@ cmd_update() {
     # which is the worst possible way for this one to fail: an operator pinning a
     # lab to master for a hotfix would be told nothing and quietly get the latest
     # release instead, which is the exact opposite of what they asked for.
+    # A machine with more than one installation updates only this one unless
+    # -A is given. Say so, so a training copy is not updated in place of the
+    # real one without anyone noticing.
+    local arg all=false
+    local -a installs=()
+    for arg in "$@"; do
+        [ "$arg" = "-A" ] && all=true
+    done
+    while read -r arg; do
+        [ -n "$arg" ] && installs+=("$arg")
+    done < <(all_installs)
+    if [ "$all" = false ] && [ "${#installs[@]}" -gt 1 ]; then
+        info "This machine has ${#installs[@]} InteLIS installations: ${installs[*]}"
+        info "This updates ${APP_DIR} only. To update them all, run: intelis update -A"
+    fi
+
     if [ -n "${INTELIS_TRACK:-}" ]; then
         as_root env "INTELIS_TRACK=$INTELIS_TRACK" bash "$updater" -p "$APP_DIR" "$@"
     else
@@ -376,8 +404,22 @@ backup_now() {
     fi
 
     say "Step 1 of 2 — saving a fresh copy of the database and settings on this machine"
-    if ! run_app_composer backup; then
-        error "The local backup did not finish. Nothing has been sent off this machine."
+    # Every installation here, not only the one this command belongs to: a lab
+    # that asks for a backup means all of its data.
+    local install own_dir="$APP_DIR" failed=""
+    local -a installs=()
+    while read -r install; do
+        [ -n "$install" ] && installs+=("$install")
+    done < <(all_installs)
+    [ "${#installs[@]}" -gt 0 ] || installs=("$APP_DIR")
+    for install in "${installs[@]}"; do
+        [ "${#installs[@]}" -gt 1 ] && say "Backing up ${install}"
+        APP_DIR="$install"
+        run_app_composer backup || failed="${failed} ${install}"
+    done
+    APP_DIR="$own_dir"
+    if [ -n "$failed" ]; then
+        error "The local backup did not finish for:${failed}. Nothing has been sent off this machine."
         return 1
     fi
     success "Database and settings saved on this machine"
