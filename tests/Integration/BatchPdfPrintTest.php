@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
+use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\BatchService;
 use App\Services\CommonService;
@@ -83,6 +84,63 @@ final class BatchPdfPrintTest extends TestCase
             [self::BATCH_ID]
         );
         self::assertNotEmpty($printed['printed_datetime']);
+    }
+
+    /**
+     * The header is printed from the batch, and the creator's name on the full
+     * worksheet. Nothing else of the creator's row is read, least of all the
+     * password hash.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('headerProvider')]
+    public function testOnlyTheColumnsTheWorksheetUsesAreRead(string $path, array $printed, array $joined): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->insert('user_details', [
+            'user_id' => 'creator-1', 'user_name' => 'Asha Creator', 'email' => 'asha@example.org',
+            'login_id' => 'asha', 'password' => 'a-password-hash', 'status' => 'active',
+        ]);
+        $db->insert('instruments', [
+            'instrument_id' => '1', 'machine_name' => 'Analyser', 'max_no_of_samples_in_a_batch' => 96,
+            'status' => 'active',
+        ]);
+        // Printed before: a first print puts the result of its UPDATE in $bResult.
+        $db->whereEq('batch_id', self::BATCH_ID);
+        $db->update('batch_details', [
+            'created_by' => 'creator-1', 'lab_assigned_batch_code' => 'LAB-0003',
+            'printed_datetime' => '2026-10-02 09:00:00',
+        ]);
+
+        [$body, $batch] = self::printAndReadBatch($path);
+
+        self::assertSame(self::BATCH_CODE, $batch['batch_code'] ?? null);
+        self::assertArrayNotHasKey('password', $batch);
+        $ofBatch = array_column($db->rawQuery('SHOW COLUMNS FROM batch_details'), 'Field');
+        self::assertSame($joined, array_values(array_diff(array_keys($batch), $ofBatch)));
+        $text = self::pdfText($body);
+        if ($text !== null) {
+            foreach ($printed as $item) {
+                self::assertStringContainsString($item, $text);
+            }
+        }
+    }
+
+    public static function headerProvider(): array
+    {
+        return [
+            'the worksheet' => [
+                '/batch/generate-batch-pdf.php',
+                [self::BATCH_CODE, 'Created By : Asha Creator', 'Result On : 01-Oct-2026 10:00'],
+                ['user_name'],
+            ],
+            // The compact header names no creator.
+            'the compact worksheet' => [
+                '/batch/generate-compact-batch-pdf.php',
+                [self::BATCH_CODE . ' (01-Oct-2026 09:00', 'Lab Assigned Batch Code: LAB-0003'],
+                [],
+            ],
+        ];
     }
 
     public static function staleOrderProvider(): array
@@ -550,6 +608,26 @@ final class BatchPdfPrintTest extends TestCase
         $text = shell_exec('pdftotext ' . ($layout ? '-layout ' : '') . escapeshellarg($file) . ' -');
         unlink($file);
         return (string) $text;
+    }
+
+    /**
+     * Prints a worksheet by requiring the page here, so its $bResult can be read.
+     *
+     * @return array{string, array<string, mixed>} the PDF, and the batch row the page read
+     */
+    private static function printAndReadBatch(string $path): array
+    {
+        AppRegistry::set('request', (new ServerRequestFactory())
+            ->createServerRequest('GET', $path)
+            ->withQueryParams(['type' => 'vl', 'id' => MiscUtility::sqid(self::BATCH_ID)]));
+        $bResult = [];
+        ob_start();
+        try {
+            require APPLICATION_PATH . $path;
+        } finally {
+            $body = (string) ob_get_clean();
+        }
+        return [$body, $bResult];
     }
 
     private function print(string $path, string $id, string $type = 'vl'): string
