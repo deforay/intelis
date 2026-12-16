@@ -55,6 +55,10 @@ final class CustomTestResultMpdf
             'margin_header' => 4,
             'margin_footer' => 8,
             'tempDir' => (defined('TEMP_PATH') ? TEMP_PATH : sys_get_temp_dir()) . DIRECTORY_SEPARATOR . 'mpdf',
+            // An <annotation file="..."> tag can attach a server file to the PDF.
+            // The report never writes one and escapes stored values, and this
+            // keeps attachments off even if a later mPDF turns them on.
+            'allowAnnotationFiles' => false,
         ]);
         $mpdf->SetCreator('InteLIS');
         $mpdf->SetTitle($report['title']);

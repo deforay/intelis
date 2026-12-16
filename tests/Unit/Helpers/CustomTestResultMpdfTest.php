@@ -52,6 +52,27 @@ final class CustomTestResultMpdfTest extends TestCase
     }
 
     /**
+     * mPDF's <annotation file="..."> tag attaches a server file to the PDF. A
+     * stored value that holds one prints as text and attaches nothing.
+     */
+    public function testAStoredAnnotationTagPrintsAsTextAndAttachesNoFile(): void
+    {
+        $tag = '<annotation file="' . __FILE__ . '" content="x" icon="Paperclip" />';
+        $report = [
+            'headerText' => 'HQ ' . $tag,
+            'finalResult' => 'Negative ' . $tag,
+            'sections' => [['title' => 'Sample Information', 'fields' => [
+                ['label' => 'Patient ID', 'value' => 'P1 ' . $tag],
+            ]]],
+        ];
+
+        $pdf = $this->render($report);
+        self::assertStringNotContainsString('/EmbeddedFile', $pdf, 'no file is attached');
+        self::assertStringNotContainsString('/FileAttachment', $pdf, 'no attachment annotation is drawn');
+        self::assertStringContainsString('P1 <annotation ', $this->printedText($report));
+    }
+
+    /**
      * The logo and the signatures follow BasePdf's rule: a raster file inside
      * WEB_ROOT. An SVG, which can make mPDF fetch the files it names, or a file
      * outside WEB_ROOT, is left out. Each is checked on its own: the logo is
