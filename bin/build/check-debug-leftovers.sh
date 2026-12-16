@@ -35,7 +35,8 @@ added_lines() {
     git rev-parse --verify --quiet refs/remotes/origin/master >/dev/null || return 0
     git diff -U0 --no-color --diff-filter=AMR "$(git merge-base origin/master HEAD)" -- 'app/*.php' 'public/*.php'
     git ls-files --others --exclude-standard -- 'app/*.php' 'public/*.php' | while IFS= read -r f; do
-        git diff -U0 --no-color --no-index /dev/null "$f"
+        # --no-index exits 1 when the files differ, which a new file always does.
+        git diff -U0 --no-color --no-index /dev/null "$f" || [ $? -eq 1 ]
     done
 }
 
@@ -63,6 +64,15 @@ hits="$(added_lines "$@" | awk '
         }
     }
 ')"
+status=$?
+
+# A partial clone fetches file contents as the diff reads them. When git
+# fails, for a fetch or anything else, there are no lines to read, and the
+# check must not pass on that.
+if [ "$status" -ne 0 ]; then
+    echo "check-debug-leftovers: git could not list the added lines (exit $status)." >&2
+    exit 2
+fi
 
 if [ -n "$hits" ]; then
     printf '\n\033[31mThese added lines look like debugging left in:\033[0m\n%s\n\n' "$hits" >&2
