@@ -6,6 +6,6 @@
     "smoke": "node smoke.cjs"
   },
   "devDependencies": {
-    "puppeteer-core": "^24.0.0"
+    "puppeteer-core": "^26.2.0"
   }
 }
