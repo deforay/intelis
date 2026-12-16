@@ -48,6 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # To start Operator paths. A push made with this job's token starts no
+      # workflow, so a push trigger on stable would never fire; a dispatch does.
+      actions: write
     # workflow_run's branch filter matches the head branch NAME, so a fork PR
     # from its own `master` would also arrive here. Only a push to this
     # repository's master is a candidate; the ancestry check below is the
@@ -65,6 +68,7 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || inputs.sha || 'master' }}
 
       - name: Publish it
+        id: publish
         run: |
           sha=$(git rev-parse HEAD)
           subject=$(git log -1 --format='%s' "$sha")
@@ -81,7 +85,9 @@ jobs:
           # Verify runs on every push, so a run that finishes after a newer one
           # would otherwise try to move stable backwards and fail as a
           # non-fast-forward. Already-published is a normal outcome, not a fault.
+          old=""
           if git fetch --no-tags --quiet origin stable 2>/dev/null; then
+            old=$(git rev-parse FETCH_HEAD)
             if git merge-base --is-ancestor "$sha" FETCH_HEAD; then
               echo "Already published — stable is at or ahead of this commit."
               exit 0
@@ -105,6 +111,32 @@ jobs:
           # No --force, ever. A rejection here means stable and master have
           # diverged, which is worth a red run and a person looking at it.
           git push origin "${sha}:refs/heads/stable"
+          {
+            echo "published=true"
+            echo "old=${old}"
+            echo "sha=${sha}"
+          } >> "$GITHUB_OUTPUT"
 
           echo "Published \`${sha:0:9}\` — ${subject}" >> "$GITHUB_STEP_SUMMARY"
           echo "Installations tracking stable pick this up on their next upgrade."
+
+      # Operator paths installs from stable, as a lab does, so it starts here,
+      # once stable holds the commit. Only when something an operator runs
+      # changed. It never gates anything, so a failure to start it does not fail
+      # the publish.
+      - name: Start the operator paths check
+        if: steps.publish.outputs.published == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD: ${{ steps.publish.outputs.old }}
+          SHA: ${{ steps.publish.outputs.sha }}
+        run: |
+          paths=(scripts intelis bin/backup-configs.php sys/migrations composer.lock
+                 bin/dev/record-casts bin/dev/casts .github/workflows/operator-paths.yml)
+          if [ -n "$OLD" ] && git diff --quiet "$OLD" "$SHA" -- "${paths[@]}"; then
+            echo "Nothing an operator runs changed: no operator paths check."
+            exit 0
+          fi
+          gh workflow run operator-paths.yml --ref master -f before="$OLD" -f sha="$SHA"
+          echo "Started the operator paths check for ${SHA:0:9}."
