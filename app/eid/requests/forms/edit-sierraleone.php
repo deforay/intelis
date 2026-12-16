@@ -750,12 +750,29 @@ $aResult = $db->query($aQuery);
     }
 
     function getTestingPoint() {
-        $.post("/includes/get-testing-points.php", {
-                facilityId: $("#labId").val(),
-                testType: 'eid',
-                oldTestingPoint: $("#oldLabTestingPoint").val()
+        var labId = $("#labId").val();
+        // The last lab's points are not this lab's
+        $("#labTestingPoint").html('');
+        var savedLab = '<?php echo _jsStringEscape((string) ($eidInfo['lab_id'] ?? '')); ?>';
+        var savedPoint = '<?php echo _jsStringEscape((string) _plainText($eidInfo['lab_testing_point'] ?? '')); ?>';
+        var selectedTestingPoint = labId == savedLab ? savedPoint : null;
+        // Until the answer comes, a save keeps the saved point of the saved lab
+        if (selectedTestingPoint) {
+            var kept = $("<option>", { value: selectedTestingPoint, selected: true });
+            $("#labTestingPoint").append(kept.text(selectedTestingPoint));
+        }
+        // Only the newest request may fill the drop-down
+        window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+        var request = window.testingPointRequest;
+        $.post("/internal/testing-points", {
+                labId: labId,
+                selectedTestingPoint: selectedTestingPoint
             },
             function(data) {
+                // A newer request answers, or the lab is no longer chosen
+                if (request !== window.testingPointRequest || $("#labId").val() != labId) {
+                    return;
+                }
                 if (data != 0) {
                     $('.testingPoint').show();
                     $("#labTestingPoint").addClass("isRequired");

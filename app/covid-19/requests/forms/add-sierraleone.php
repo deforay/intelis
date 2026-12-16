@@ -788,13 +788,22 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
 
     function getTestingPoints() {
         var labId = $("#labId").val();
+        // The last lab's points are not this lab's
+        $("#testingPoint").html('');
         var selectedTestingPoint = null;
         if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
+            // Only the newest request may fill the drop-down
+            window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+            var request = window.testingPointRequest;
+            $.post("/internal/testing-points", {
                     labId: labId,
                     selectedTestingPoint: selectedTestingPoint
                 },
                 function(data) {
+                    // A newer request answers, or the lab is no longer chosen
+                    if (request !== window.testingPointRequest || $("#labId").val() != labId) {
+                        return;
+                    }
                     if (data != "") {
                         $(".testingPointField").show();
                         $("#testingPoint").html(data);

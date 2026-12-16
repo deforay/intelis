@@ -751,13 +751,29 @@ $facility = $general->generateSelectOptions($healthFacilities, $covid19Info['fac
 
     function getTestingPoints() {
         var labId = $("#labId").val();
-        var selectedTestingPoint = '<?php echo _jsStringEscape($covid19Info['covid19_id']); ?>';
+        // The last lab's points are not this lab's
+        $("#testingPoint").html('');
+        var savedLab = '<?php echo _jsStringEscape((string) ($covid19Info['lab_id'] ?? '')); ?>';
+        var savedPoint = '<?php echo _jsStringEscape((string) _plainText($covid19Info['testing_point'] ?? '')); ?>';
+        var selectedTestingPoint = labId == savedLab ? savedPoint : null;
+        // Until the answer comes, a save keeps the saved point of the saved lab
+        if (selectedTestingPoint) {
+            var kept = $("<option>", { value: selectedTestingPoint, selected: true });
+            $("#testingPoint").append(kept.text(selectedTestingPoint));
+        }
         if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
+            // Only the newest request may fill the drop-down
+            window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+            var request = window.testingPointRequest;
+            $.post("/internal/testing-points", {
                 labId: labId,
                 selectedTestingPoint: selectedTestingPoint
             },
                 function (data) {
+                    // A newer request answers, or the lab is no longer chosen
+                    if (request !== window.testingPointRequest || $("#labId").val() != labId) {
+                        return;
+                    }
                     if (data != "") {
                         $(".testingPointField").show();
                         $("#testingPoint").html(data);

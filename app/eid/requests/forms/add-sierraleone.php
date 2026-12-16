@@ -800,6 +800,8 @@ $aResult = $db->query($aQuery);
 
         $("#labId").on('change', function() {
             var labId = $("#labId").val();
+            // The last lab's points are not this lab's
+            $("#labTestingPoint").html('');
             if (labId != "") {
                 $.post("/internal/sample-types", {
                         facilityId: labId,
@@ -812,11 +814,17 @@ $aResult = $db->query($aQuery);
                     });
             }
 
-            $.post("/includes/get-testing-points.php", {
-                    facilityId: labId,
-                    testType: 'eid'
+            // Only the newest request may fill the drop-down
+            window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+            var request = window.testingPointRequest;
+            $.post("/internal/testing-points", {
+                    labId: labId
                 },
                 function(data) {
+                    // A newer request answers, or the lab is no longer chosen
+                    if (request !== window.testingPointRequest || $("#labId").val() != labId) {
+                        return;
+                    }
                     if (data != 0) {
                         $('.testingPoint').css('display', 'block');
                         $("#labTestingPoint").addClass("isRequired");

@@ -73,6 +73,9 @@ try {
 	// choice. The forms already constrain the dropdown, but AJAX endpoints
 	// bypass ACL, so the rule only holds if it holds here. No-op on STS and
 	// standalone installs, and on any LIS session with no resolved lab.
+	// Read before the lab is resolved, which always sets it
+	$labSent = array_key_exists('labId', $_POST);
+	$labAsked = $_POST['labId'] ?? null;
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
 
 	// The sample id is posted, so the save checks it again: the user's
@@ -203,7 +206,6 @@ try {
 		'province_id' => empty($_POST['provinceId']) ? null : $_POST['provinceId'],
 		'lab_id' => empty($_POST['labId']) ? null : $_POST['labId'],
 		//'system_patient_code' => $systemPatientCode,
-		'testing_point' => empty($_POST['testingPoint']) ? null : $_POST['testingPoint'],
 		'funding_source' => (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') ? base64_decode((string) $_POST['fundingSource']) : null,
 		'implementing_partner' => (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') ? base64_decode((string) $_POST['implementingPartner']) : null,
 		'source_of_alert' => empty($_POST['sourceOfAlertPOE']) ? null : $_POST['sourceOfAlertPOE'],
@@ -335,6 +337,19 @@ try {
 		if (isset($facility['contact_person']) && $facility['contact_person'] != "") {
 			$covid19Data['lab_manager'] = $facility['contact_person'];
 		}
+	}
+
+	// The point the form sent is for the lab it sent. When the save keeps
+	// another lab, such as a manifest's, the point is not that lab's.
+	$pointForLab = !$labSent || (int) $labAsked === (int) ($covid19Data['lab_id'] ?? 0);
+	if (array_key_exists('testingPoint', $_POST) && $pointForLab) {
+		// A point named "0" is a point
+		$covid19Data['testing_point'] = $_POST['testingPoint'] === '' ? null : $_POST['testingPoint'];
+	} elseif ($labSent && (string) ($getPrevResult['lab_id'] ?? '') !== (string) ($covid19Data['lab_id'] ?? '')) {
+		// A form without the field, or a point for a lab not saved: the saved
+		// point stays, unless the sample moves to another lab, whose list
+		// does not have it
+		$covid19Data['testing_point'] = null;
 	}
 
 	$covid19Data['last_modified_by'] = $_SESSION['userId'];

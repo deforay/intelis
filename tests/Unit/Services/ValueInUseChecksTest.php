@@ -315,6 +315,352 @@ final class ValueInUseChecksTest extends TestCase
         }
     }
 
+    public function testNoPageStillCallsTheOldTestingPointScripts(): void
+    {
+        foreach (['get-lab-testing-points.php', 'get-testing-points.php'] as $script) {
+            self::assertFileDoesNotExist(self::root() . "/app/includes/$script");
+            foreach (self::sources(['php', 'js']) as $path => $source) {
+                self::assertStringNotContainsString("includes/$script", $source, $path);
+            }
+        }
+    }
+
+    /**
+     * /internal/testing-points reads labId. A page that still sends the old
+     * script's facilityId, or no lab, would get no testing points, and hide
+     * the field. Each page sends the lab chosen in its lab drop-down.
+     */
+    public function testEveryPageAsksForTestingPointsByLabId(): void
+    {
+        $pages = 0;
+        foreach (self::sources(['php', 'js']) as $path => $source) {
+            $pattern = '#\$\.post\(\s*["\']/internal/testing-points["\']\s*,\s*\{([^}]*)\}'
+                . '\s*,\s*function\s*\(data\)\s*\{#';
+            $calls = preg_match_all($pattern, $source, $bodies, PREG_OFFSET_CAPTURE);
+            // Every quoted mention of the path, as a page script writes it
+            $named = preg_match_all('#["\']/internal/testing-points["\']#', $source);
+            self::assertSame($named, $calls, "$path: a call this test cannot read");
+            foreach ($bodies[1] as $n => [$body, $at]) {
+                preg_match_all('/(\w+)\s*:/', $body, $fields);
+                self::assertContains('labId', $fields[1], $path);
+                self::assertSame([], array_values(array_diff($fields[1], ['labId', 'selectedTestingPoint'])), $path);
+                preg_match('/\blabId\s*:\s*([^,]+)/', $body, $lab);
+                self::assertSame('labId', trim($lab[1]), $path);
+                // The variable as set last before the call
+                preg_match_all('/\bvar labId = (.+?);/', substr($source, 0, $at), $set);
+                // The testing lab drop-down: labName on the QC pages
+                $id = str_contains($path, '-qc-data') ? 'labName' : 'labId';
+                self::assertSame("$(\"#$id\").val()", trim((string) end($set[1])), $path);
+                // One page draws one of two lab drop-downs, by who signs in
+                $labTags = '/<select\b(?=[^>]*\bid="' . $id . '")(?:\?>|[^>])*>/';
+                self::assertGreaterThan(0, preg_match_all($labTags, $source, $labTag), $path);
+                // Each lab drop-down is sent under the name the save reads
+                foreach ($labTag[0] as $tag) {
+                    self::assertMatchesRegularExpression('/\sname="' . $id . '"/', $tag, "$path: lab not sent");
+                    self::assertDoesNotMatchRegularExpression('/\s(disabled|form)(?=[\s=>])/', $tag, $path);
+                }
+                // A change of lab asks again: through the drop-down's onchange,
+                // or a change handler that asks or calls the function that does
+                $asker = self::enclosingFunction($source, $at);
+                $onchange = "onchange=\"$asker();\"";
+                $asksOnChange = $asker !== null && str_contains(implode(' ', $labTag[0]), $onchange);
+                $handler = '/\$\(["\']#' . $id . '["\']\)\.(?:on\(["\']change["\']\s*,|change\()'
+                    . '\s*function\s*\(\)\s*\{/';
+                preg_match_all($handler, $source, $handlers, PREG_OFFSET_CAPTURE);
+                foreach ($handlers[0] as [$opening, $from]) {
+                    $start = $from + strlen($opening);
+                    [$block, $end] = self::scanBlock($source, $start);
+                    $asksOnChange = $asksOnChange
+                        || ($at > $start && $at < $end)
+                        || ($asker !== null && preg_match('/\b' . $asker . '\(\);/', $block) === 1);
+                }
+                self::assertTrue($asksOnChange, "$path does not ask again when the lab changes");
+
+                // Each request is counted as it is sent
+                $counted = '/window\.testingPointRequest = \(window\.testingPointRequest \|\| 0\) \+ 1;\s*'
+                    . 'var request = window\.testingPointRequest;\s*$/';
+                self::assertMatchesRegularExpression($counted, substr($source, 0, $bodies[0][$n][1]), $path);
+                $answer = self::blockFrom($source, $bodies[0][$n][1] + strlen($bodies[0][$n][0]));
+                // An answer to an older request, or for a lab no longer chosen,
+                // is dropped. A late one would replace the user's choice.
+                $guard = '/^\s*(\/\/[^\n]*\n\s*)?if \(request !== window\.testingPointRequest'
+                    . ' \|\| \$\("#' . $id . '"\)\.val\(\) != labId\) \{\s*return;\s*\}/';
+                self::assertMatchesRegularExpression($guard, $answer, "$path: a late answer is not dropped");
+                // The answer fills the drop-down the form submits
+                preg_match_all('/\$\(["\']#(\w+)["\']\)\.html\(data\)/', $answer, $filled);
+                self::assertCount(1, array_unique($filled[1]), "$path: the drop-down the answer fills");
+                $point = $filled[1][0];
+                // The field the module's save helpers read
+                $key = str_starts_with($path, '/app/eid/') ? 'labTestingPoint' : 'testingPoint';
+                self::assertSame($key, $point, "$path fills a field the save does not read");
+                // One control by that name, or PHP keeps the last and drops the point
+                $named = preg_match_all('/\bname=["\']' . $key . '["\']/', $source);
+                self::assertSame(1, $named, "$path: two $key fields");
+                // One element by that id, or the answer may fill another one
+                self::assertSame(1, preg_match_all('/\bid=["\']' . $key . '["\']/', $source), "$path: two #$key");
+                // The drop-down is emptied once the lab is read. Saved before the
+                // answer comes, the form then sends no point of the last lab.
+                $read = (int) strrpos(substr($source, 0, $at), 'var labId = ');
+                $cleared = self::withoutComments(substr($source, $read, $bodies[0][$n][1] - $read));
+                self::assertStringContainsString("$(\"#$point\").html('');", $cleared, "$path keeps old points");
+                $submitted = '/<select\b(?=[^>]*\bname="' . $point . '")(?=[^>]*\bid="' . $point . '")(?:\?>|[^>])*>/';
+                self::assertSame(1, preg_match_all($submitted, $source, $select, PREG_OFFSET_CAPTURE), $path);
+                // A disabled control, or one outside the form, is not sent
+                self::assertDoesNotMatchRegularExpression('/\s(disabled|form)(?=[\s=>])/', $select[0][0][0], $path);
+                $before = substr($source, 0, $select[0][0][1]);
+                $opened = (int) strrpos($before, '<form');
+                self::assertGreaterThan((int) strrpos($before, '</form'), $opened, "$path: outside the form");
+                self::assertMatchesRegularExpression('#</form#', substr($source, $select[0][0][1]), $path);
+                // A field drawn hidden is shown when the lab has points, and
+                // hidden again when it has none
+                $wrapper = '/class="([\w-]+)" style="display:\s*none;?"/';
+                preg_match_all($wrapper, substr($before, -600), $hidden);
+                self::assertTrue(
+                    preg_match('/if \(data != (?:""|0)\) \{/', $answer, $test, PREG_OFFSET_CAPTURE) === 1,
+                    "$path: the answer is not tested for points"
+                );
+                [$filled, $end] = self::scanBlock($answer, $test[0][1] + strlen($test[0][0]));
+                self::assertMatchesRegularExpression('/^\s*else\s*\{/', substr($answer, $end + 1), $path);
+                $emptied = self::blockFrom($answer, $end + 1 + strpos(substr($answer, $end + 1), '{') + 1);
+                self::assertStringContainsString("$(\"#$point\").html(data);", $filled, $path);
+                foreach (array_unique($hidden[1]) as $class) {
+                    $show = '/\$\(["\']\.' . $class . '["\']\)\.(show\(\)|css\(["\']display["\'], ["\']block["\']\))/';
+                    $hide = '/\$\(["\']\.' . $class . '["\']\)\.(hide\(\)|css\(["\']display["\'], ["\']none["\']\))/';
+                    self::assertMatchesRegularExpression($show, $filled, "$path: .$class stays hidden");
+                    self::assertMatchesRegularExpression($hide, $emptied, "$path: .$class stays shown");
+                }
+            }
+            $pages += $calls > 0 ? 1 : 0;
+        }
+        self::assertSame(14, $pages, 'the pages with a testing point drop-down');
+    }
+
+    /**
+     * A page that saves the testing point must send the saved one back, or a
+     * save without reselecting erases it. The COVID-19 result forms once sent
+     * the sample id, and the QC edit page null. It sends the saved point only
+     * while the saved lab is chosen, so another lab's point of the same name
+     * is not chosen for the user. A page that starts with nothing saved
+     * sends null.
+     */
+    /**
+     * The code of a script block, from just after its opening brace to its
+     * closing brace, without its comments, and the offset of that closing
+     * brace. Braces in quoted strings and comments are not counted.
+     *
+     * @return array{string, int}
+     */
+    private static function scanBlock(string $source, int $start): array
+    {
+        $depth = 1;
+        $code = '';
+        $length = strlen($source);
+        for ($i = $start; $i < $length; $i++) {
+            $char = $source[$i];
+            $next = $source[$i + 1] ?? '';
+            if ($char === '/' && ($next === '/' || $next === '*')) {
+                // A comment is left out. A line comment keeps its line break.
+                $end = strpos($source, $next === '/' ? "\n" : '*/', $i + 2);
+                $i = $end === false ? $length : ($next === '/' ? $end - 1 : $end + 1);
+            } elseif ($char === '"' || $char === "'") {
+                $from = $i;
+                for ($i++; $i < $length && $source[$i] !== $char; $i++) {
+                    $i += $source[$i] === '\\' ? 1 : 0;
+                }
+                $code .= substr($source, $from, $i - $from + 1);
+            } else {
+                $depth += $char === '{' ? 1 : ($char === '}' ? -1 : 0);
+                if ($depth === 0) {
+                    return [$code, $i];
+                }
+                $code .= $char;
+            }
+        }
+        return [$code, $length];
+    }
+
+    /** Script code without its comments. Quoted strings are kept as they are. */
+    private static function withoutComments(string $code): string
+    {
+        $kept = '';
+        $length = strlen($code);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $code[$i];
+            $next = $code[$i + 1] ?? '';
+            if ($char === '/' && ($next === '/' || $next === '*')) {
+                $end = strpos($code, $next === '/' ? "\n" : '*/', $i + 2);
+                $i = $end === false ? $length : ($next === '/' ? $end - 1 : $end + 1);
+            } elseif ($char === '"' || $char === "'") {
+                $from = $i;
+                for ($i++; $i < $length && $code[$i] !== $char; $i++) {
+                    $i += $code[$i] === '\\' ? 1 : 0;
+                }
+                $kept .= substr($code, $from, $i - $from + 1);
+            } else {
+                $kept .= $char;
+            }
+        }
+        return $kept;
+    }
+
+    /** The code of a script block, without its comments: see scanBlock(). */
+    private static function blockFrom(string $source, int $start): string
+    {
+        return self::scanBlock($source, $start)[0];
+    }
+
+    /** The name of the innermost named function around an offset, if any. */
+    private static function enclosingFunction(string $source, int $at): ?string
+    {
+        $name = null;
+        $named = '/function\s+(\w+)\s*\(\)\s*\{/';
+        preg_match_all($named, substr($source, 0, $at), $functions, PREG_OFFSET_CAPTURE);
+        foreach ($functions[0] as $i => [$opening, $from]) {
+            $start = $from + strlen($opening);
+            if (self::scanBlock($source, $start)[1] > $at) {
+                $name = $functions[1][$i][0];
+            }
+        }
+        return $name;
+    }
+
+    /**
+     * Whether a $(document).ready block calls the function itself, outside
+     * any function nested in the block, such as a change handler, and
+     * outside a comment.
+     */
+    private static function readyCalls(string $source, string $function): bool
+    {
+        $offset = 0;
+        $ready = '/\$\(document\)\.ready\(\s*function\s*\(\)\s*\{/';
+        while (preg_match($ready, $source, $m, PREG_OFFSET_CAPTURE, $offset)) {
+            $depth = 1;
+            $i = $m[0][1] + strlen($m[0][0]);
+            $offset = $i;
+            for ($length = strlen($source); $i < $length && $depth > 0; $i++) {
+                $char = $source[$i];
+                $next = $source[$i + 1] ?? '';
+                if ($char === '/' && ($next === '/' || $next === '*')) {
+                    // Skip a comment to its end
+                    $end = strpos($source, $next === '/' ? "\n" : '*/', $i + 2);
+                    $i = $end === false ? $length : $end;
+                } elseif ($char === '"' || $char === "'") {
+                    // Skip a quoted string, so a brace inside it is not counted
+                    for ($i++; $i < $length && $source[$i] !== $char; $i++) {
+                        $i += $source[$i] === '\\' ? 1 : 0;
+                    }
+                } elseif ($char === '{' || $char === '}') {
+                    $depth += $char === '{' ? 1 : -1;
+                } elseif ($depth === 1 && preg_match('/\G\b' . $function . '\(\);/', $source, $call, 0, $i)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public function testEveryPageSendsTheSavedTestingPointOrNone(): void
+    {
+        $savedPages = 0;
+        foreach (self::sources(['php', 'js']) as $path => $source) {
+            preg_match_all('#\$\.post\(\s*["\']/internal/testing-points["\']\s*,\s*\{([^}]*)\}#', $source, $bodies);
+            if ($bodies[1] === []) {
+                continue;
+            }
+            preg_match_all('/\bselectedTestingPoint\s*=\s*(.+?);\s*$/m', $source, $values);
+            // COVID-19 and EID save the testing point, so their edit and result
+            // pages open a saved one.
+            $opensASavedPoint = (bool) preg_match('#^/app/(covid-19/.*/(edit|update)|eid/.*/edit)-[^/]+$#', $path);
+            $savedPages += $opensASavedPoint ? 1 : 0;
+            if ($opensASavedPoint) {
+                // The saved point shows only once the page asks, so the page
+                // asks when it opens, not first when the user changes the lab
+                $asks = '#function\s+(\w+)\s*\(\)\s*\{(?:(?!function\b).)*?\$\.post\(\s*"/internal/testing-points"#s';
+                self::assertSame(1, preg_match_all($asks, $source, $loader), "$path: the function that asks");
+                $opens = self::readyCalls($source, $loader[1][0]);
+                self::assertTrue($opens, "$path does not call {$loader[1][0]}() when it opens");
+            }
+            // The record the page opens: the QC record or the COVID-19 sample
+            // The record the page opens: the EID sample, the QC record or the
+            // COVID-19 sample
+            $eid = str_starts_with($path, '/app/eid/');
+            $record = $eid ? '$eidInfo' : (str_contains($path, '-qc-data') ? '$qcDataInfo' : '$covid19Info');
+            $expected = $opensASavedPoint
+                ? 'labId == savedLab ? savedPoint : null'
+                : 'null';
+            if ($opensASavedPoint) {
+                self::assertCount(1, $values[1], "$path sets the selected testing point once");
+                $savedLab = "var savedLab = '<?php echo _jsStringEscape((string) ({$record}['lab_id'] ?? '')); ?>';";
+                self::assertSame(1, substr_count($source, $savedLab), $path);
+                // The lab drop-down opens on the saved lab, or the saved point is
+                // not asked for. Each lab drop-down the page may draw.
+                $labId = str_contains($path, '-qc-data') ? 'labName' : 'labId';
+                preg_match_all('/<select\b(?=[^>]*\bid="' . $labId . '")/', $source, $labs, PREG_OFFSET_CAPTURE);
+                self::assertNotSame([], $labs[0], $path);
+                foreach ($labs[0] as [, $from]) {
+                    $options = '/^(?:(?!<\/select>).)*generateSelectOptions\(\$testingLabs, '
+                        . preg_quote($record, '/') . '\[\'lab_id\'\],/s';
+                    self::assertMatchesRegularExpression($options, substr($source, $from), "$path: no saved lab");
+                }
+                // As plain text, as the answer's options post it. "A &amp; B"
+                // posted back would be saved as "A &amp;amp; B".
+                // The QC save stores what the browser sent, which is plain text
+                // already: decoding it would turn "Ward &lt;" into "Ward <".
+                $savedPoint = match (true) {
+                    str_contains($path, '-qc-data') => "var savedPoint = '<?php echo _jsStringEscape((string) "
+                        . "({$record}['testing_point'] ?? '')); ?>';",
+                    default => "var savedPoint = '<?php echo _jsStringEscape((string) _plainText("
+                        . $record . "['" . ($eid ? 'lab_testing_point' : 'testing_point') . "'] ?? '')); ?>';",
+                };
+                self::assertSame(1, substr_count($source, $savedPoint), $path);
+                // Emptied for the new lab, the drop-down keeps the saved point
+                // until the answer comes, so a save then does not erase it
+                $point = $eid ? 'labTestingPoint' : 'testingPoint';
+                $kept = '/var selectedTestingPoint = [^;]+;\s*(?:\/\/[^\n]*\n\s*)?if \(selectedTestingPoint\) \{\s*'
+                    . 'var kept = \$\("<option>", \{ value: selectedTestingPoint, selected: true \}\);\s*'
+                    . '\$\("#' . $point . '"\)\.append\(kept\.text\(selectedTestingPoint\)\);\s*\}/';
+                // The code from reading the lab to sending the request, as it runs
+                $post = (int) strpos($source, '$.post("/internal/testing-points"');
+                $read = (int) strrpos(substr($source, 0, $post), 'var labId = ');
+                $loader = self::withoutComments(substr($source, $read, $post - $read));
+                self::assertMatchesRegularExpression($kept, $loader, "$path: an early save erases the point");
+                // The saved lab and point are set before the choice reads them
+                $chooses = (int) strpos($loader, 'var selectedTestingPoint = ');
+                foreach (['var savedLab = ', 'var savedPoint = '] as $set) {
+                    $at = strpos($loader, $set);
+                    self::assertNotFalse($at, "$path: $set is not in the loader");
+                    self::assertLessThan($chooses, $at, "$path: $set comes after the choice");
+                }
+                // Emptied first, then the saved point put back, and left there
+                // until the request is sent
+                $append = strpos($loader, "$(\"#$point\").append(kept");
+                $cleared = strpos($loader, "$(\"#$point\").html('');");
+                self::assertNotFalse($cleared, "$path: the old points stay");
+                self::assertLessThan((int) $append, $cleared, "$path: the saved point is put back first");
+                $after = substr($loader, (int) $append + 1);
+                self::assertDoesNotMatchRegularExpression('/#' . $point . '["\']\)\.(html|empty)\(/', $after, $path);
+            }
+            foreach ($values[1] as $value) {
+                self::assertSame($expected, trim($value), "$path sends $value as the selected testing point");
+            }
+            foreach ($bodies[1] as $body) {
+                preg_match_all('/(\w+)\s*:\s*([^,]+)/', $body, $pairs);
+                $sent = array_map('trim', array_combine($pairs[1], $pairs[2]));
+                if ($opensASavedPoint) {
+                    self::assertArrayHasKey('selectedTestingPoint', $sent, "$path sends no saved testing point");
+                }
+                if ($values[1] !== [] || isset($sent['selectedTestingPoint'])) {
+                    // The page sets the selected point, so every request sends it
+                    self::assertNotSame([], $values[1], "$path: $body");
+                    self::assertSame('selectedTestingPoint', $sent['selectedTestingPoint'] ?? null, "$path: $body");
+                }
+            }
+        }
+        // Three COVID-19 edit forms, three result forms, the QC edit page and
+        // the EID edit form
+        self::assertSame(8, $savedPages);
+    }
+
     public function testValuesAreComparedTrimmedAndOtherwiseAsTyped(): void
     {
         self::assertSame('Lab  A', ValueInUseService::normalize("  Lab  A \n"));

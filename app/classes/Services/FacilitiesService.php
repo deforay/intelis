@@ -348,25 +348,6 @@ final class FacilitiesService
         return !empty($this->db->rawQueryOne($sql, $params));
     }
 
-    public function getTestingPoints($facilityId)
-    {
-
-        if (empty($facilityId)) {
-            return null;
-        }
-
-        return MemoUtility::remember(function () use ($facilityId) {
-
-            $response = null;
-            $this->db->whereEq("facility_id", $facilityId);
-            $testingPointsJson = $this->db->getValue($this->table, 'testing_points');
-            if ($testingPointsJson) {
-                $response = json_decode($testingPointsJson, true);
-            }
-            return $response;
-        });
-    }
-
     public function getUserFacilityMap($userId): mixed
     {
         if (empty($userId)) {
