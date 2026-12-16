@@ -33,10 +33,14 @@ added_lines() {
         return
     fi
     git rev-parse --verify --quiet refs/remotes/origin/master >/dev/null || return 0
-    git diff -U0 --no-color --diff-filter=AMR "$(git merge-base origin/master HEAD)" -- 'app/*.php' 'public/*.php'
-    git ls-files --others --exclude-standard -- 'app/*.php' 'public/*.php' | while IFS= read -r f; do
+    local base
+    base="$(git merge-base origin/master HEAD)" || return
+    git diff -U0 --no-color --diff-filter=AMR "$base" -- 'app/*.php' 'public/*.php' || return
+    # NUL-separated, so a name git would quote reaches the diff as it is.
+    git ls-files -z --others --exclude-standard -- 'app/*.php' 'public/*.php' | while IFS= read -r -d '' f; do
+        [ -r "$f" ] || { echo "check-debug-leftovers: cannot read $f" >&2; exit 2; }
         # --no-index exits 1 when the files differ, which a new file always does.
-        git diff -U0 --no-color --no-index /dev/null "$f" || [ $? -eq 1 ]
+        git diff -U0 --no-color --no-index /dev/null "$f" || [ $? -eq 1 ] || exit
     done
 }
 
