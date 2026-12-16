@@ -1400,13 +1400,20 @@ ensure_switch_php
 # the branch Apache ran, which is what the sites were working on.
 previous_php_version="${php_version}"
 if [ -n "$requested_php_version" ] && apache_fpm_from_sites_only; then
-    print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on with the PHP the server runs now."
+    print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on as it does without --php."
     log_action "--php ${requested_php_version} skipped: sites name their own PHP-FPM sockets"
     requested_php_version=""
-    desired_php_version="${php_version}"
+    desired_php_version="$(default_php_version_for_os)"
+    if [[ "${php_version}" == "8.4" || "${php_version}" == "8.5" ]]; then
+        desired_php_version="${php_version}"
+    fi
 fi
-web_php_version="$(apache_php_branches | grep -vx "${desired_php_version}" | head -n 1)"
-[ -n "$web_php_version" ] || web_php_version="$(apache_php_branches | head -n 1)"
+# The PHP that switch-php itself sets for Apache: the enabled mod_php, else
+# the enabled php<ver>-fpm conf. Sockets the sites name are not switch-php's
+# and are never the branch to go back to.
+web_php_version="$(for f in /etc/apache2/mods-enabled/php*.load /etc/apache2/conf-enabled/php*-fpm.conf; do
+    [ -e "$f" ] && basename "$f" | sed -nE 's/^php([0-9]+\.[0-9]+)(\.load|-fpm\.conf)$/\1/p'
+done | head -n 1)"
 if [ -n "$requested_php_version" ] && [ -n "$web_php_version" ]; then
     previous_php_version="${web_php_version}"
 fi
