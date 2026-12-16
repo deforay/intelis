@@ -33,6 +33,9 @@ try {
 	// Acting as a LIS: a result can only be recorded for this install's own lab.
 	// A sample already saved against another lab (referred in) keeps that lab, so
 	// this never reassigns someone else's sample. No-op on STS and standalone.
+	// Read before the lab is resolved, which always sets it
+	$labSent = array_key_exists('labId', $_POST);
+	$labAsked = $_POST['labId'] ?? null;
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'covid19_id', $_POST['covid19SampleId'] ?? null);
 
 	// The sample id is posted, so the save checks it again: the user's
@@ -106,7 +109,6 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 		'lab_id' => $_POST['labId'] ?? null,
 		'sample_condition' => $_POST['specimenQuality'] ?? ($_POST['specimenQuality'] ?? null),
 		'lab_technician' => (isset($_POST['labTechnician']) && $_POST['labTechnician'] != '') ? $_POST['labTechnician'] : null,
-		'testing_point' => $_POST['testingPoint'] ?? null,
 		'is_sample_rejected' => ($_POST['isSampleRejected'] ?? null),
 		'result' => $_POST['result'] ?? null,
 		'result_sent_to_source' => $resultSentToSource,
@@ -135,6 +137,18 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 
 	$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 	$getPrevResult = $db->getOne('form_covid19');
+	// The point the form sent is for the lab it sent. When the save keeps
+	// another lab, such as a manifest's, the point is not that lab's.
+	$pointForLab = !$labSent || (int) $labAsked === (int) ($covid19Data['lab_id'] ?? 0);
+	if (array_key_exists('testingPoint', $_POST) && $pointForLab) {
+		$covid19Data['testing_point'] = $_POST['testingPoint'];
+	} elseif ($labSent && (string) ($getPrevResult['lab_id'] ?? '') !== (string) ($covid19Data['lab_id'] ?? '')) {
+		// A form without the field, or a point for a lab not saved: the saved
+		// point stays, unless the sample moves to another lab, whose list
+		// does not have it
+		$covid19Data['testing_point'] = null;
+	}
+
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
 	$previousState = ['result' => $getPrevResult['result'], 'result_status' => $getPrevResult['result_status'], 'is_sample_rejected' => $getPrevResult['is_sample_rejected'] ?? null];
