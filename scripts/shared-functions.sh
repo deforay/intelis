@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=19
+SHARED_FN_VERSION=20
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -397,6 +397,19 @@ check_ubuntu_version() {
 # server on another PHP moves, and it moves to this version.
 default_php_version_for_os() {
     echo "8.5"
+}
+
+# The PHP major.minor the php command runs now, else the default. A helper
+# that was not told which version to use takes this one, so it never moves
+# the machine to another PHP.
+current_php_branch() {
+    local ver
+    ver="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;' 2>/dev/null || true)"
+    if [[ "$ver" =~ ^[0-9]+\.[0-9]+$ ]]; then
+        echo "$ver"
+    else
+        default_php_version_for_os
+    fi
 }
 
 # Oldest patch release InteLIS accepts on each supported PHP branch. These are
@@ -3139,7 +3152,7 @@ ensure_composer() {
         echo "Composer not on PATH. Using switch-php to install it…"
         ensure_switch_php
 
-        TARGET_PHP="${TARGET_PHP:-8.4}"
+        TARGET_PHP="${TARGET_PHP:-$(current_php_branch)}"
         switch-php "$TARGET_PHP"
         hash -r 2>/dev/null || true
 
@@ -3174,7 +3187,7 @@ ensure_composer() {
 # where Apache runs PHP through PHP-FPM, the fpm SAPI of each branch it hands
 # requests to. Each SAPI reads its own conf.d.
 ensure_opcache() {
-    local ver="${desired_php_version:-8.4}" target sapi pkg
+    local ver="${desired_php_version:-$(current_php_branch)}" target sapi pkg
     local -a targets=()
 
     if [ "$(php_web_handler)" = "fpm" ]; then
@@ -3310,7 +3323,7 @@ EOF
 # Returns 0 when all required extensions are loaded, 1 (after attempting a fix)
 # when "phar" still cannot be loaded — callers should treat that as fatal.
 ensure_php_cli_extensions() {
-    local php_version="${1:-8.4}"
+    local php_version="${1:-$(current_php_branch)}"
     # Extensions Composer + VLSM need at the CLI. "phar" is the one Composer
     # itself refuses to start without; the rest fail later and more obscurely.
     local required=(phar mbstring openssl curl json zip)
@@ -3390,7 +3403,7 @@ ensure_php_cli_extensions() {
 # Usage: configure_php_ini <php_version>
 # Example: configure_php_ini 8.4
 configure_php_ini() {
-    local php_version="${1:-8.4}"
+    local php_version="${1:-$(current_php_branch)}"
 
     print header "Configuring PHP ${php_version}"
 
