@@ -324,12 +324,21 @@ final class IntegrationShardsTest extends TestCase
                 <testcase name="testInherited" file="/r/tests/Support/BaseCase.php" time="1"/>
                 <testcase name="testOwn" file="/r/tests/Integration/ChildTest.php" time="1"/>
               </testsuite>
+              <testsuite name="HeirTest" file="/r/tests/Integration/HeirTest.php">
+                <testcase name="testOwn" file="/r/tests/Integration/HeirTest.php" time="1"/>
+              </testsuite>
               <testsuite name="WholeChildTest" file="/r/tests/Integration/WholeChildTest.php">
                 <testcase name="testPlain" file="/r/tests/Support/BaseCase.php" time="1"/>
               </testsuite>
             </testsuite></testsuites>
             XML;
         $sources = [
+            'tests/Integration/HeirTest.php' =>
+                "<?php\nnamespace Tests\\Integration;\nuse Tests\\Support\\WholeBase;\n"
+                . 'final class HeirTest extends WholeBase {}',
+            'tests/Support/WholeBase.php' =>
+                "<?php\nnamespace Tests\\Support;\n#[RunTestsInSeparateProcesses]\n"
+                . 'abstract class WholeBase extends \\Base {}',
             'tests/Integration/WholeChildTest.php' =>
                 "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeChildTest extends BaseCase {}",
             'tests/Integration/WholeTest.php' => "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeTest {}",
@@ -344,11 +353,31 @@ final class IntegrationShardsTest extends TestCase
         self::assertSame(
             [
                 'tests/Integration/ChildTest.php' => round(2 + $start, 1),
+                'tests/Integration/HeirTest.php' => round(1 + $start, 1),
                 'tests/Integration/WholeChildTest.php' => round(1 + $start, 1),
                 'tests/Integration/WholeTest.php' => round(2 + 2 * $start, 1),
             ],
             $timings
         );
+    }
+
+    public function testAParentClassIsFoundTheWayPhpResolvesItsName(): void
+    {
+        $head = "<?php\nnamespace Tests\\Integration;\n";
+        $cases = [
+            'use import' => ["use Tests\\Support\\Base;\nfinal class A extends Base {}", 'tests/Support/Base.php'],
+            'use alias' => [
+                "use Tests\\Support as Sup;\nclass A extends Sup\\Deep\\Base {}",
+                'tests/Support/Deep/Base.php',
+            ],
+            'same namespace' => ['final class A extends Base {}', 'tests/Integration/Base.php'],
+            'fully qualified' => ['final class A extends \\Tests\\Support\\Base {}', 'tests/Support/Base.php'],
+            'outside Tests' => ["use PHPUnit\\Framework\\TestCase;\nfinal class A extends TestCase {}", null],
+            'no parent' => ['final class A {}', null],
+        ];
+        foreach ($cases as $label => [$body, $expected]) {
+            self::assertSame($expected, IntegrationShards::parentTestFile($head . $body), $label);
+        }
     }
 
     public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
