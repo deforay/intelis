@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=23
+SHARED_FN_VERSION=24
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -531,17 +531,21 @@ php_fpm_branches() {
     } | sort -u || true
 }
 
-# The PHP branches Apache runs, one per line: each enabled mod_php, or the
-# PHP-FPM branches it hands requests to. Not the php command, which can be on
-# another branch.
+# The PHP branches Apache runs, one per line: each enabled mod_php, each
+# enabled php<ver>-fpm conf, and each php-fpm socket a site names itself.
+# A server can mix them. Not the php command, which can be on another branch.
 apache_php_branches() {
-    local load
+    local f
     {
-        for load in /etc/apache2/mods-enabled/php*.load; do
-            [ -e "$load" ] || continue
-            basename "$load" .load | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)$/\1/p'
+        for f in /etc/apache2/mods-enabled/php*.load; do
+            [ -e "$f" ] || continue
+            basename "$f" .load | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)$/\1/p'
         done
-        php_fpm_branches
+        for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
+            [ -e "$f" ] || continue
+            basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
+        done
+        php_fpm_site_branches
     } | sort -u || true
 }
 
