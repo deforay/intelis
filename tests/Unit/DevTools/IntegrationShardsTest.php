@@ -233,10 +233,15 @@ final class IntegrationShardsTest extends TestCase
     {
         $root = realpath(self::ROOT);
         $report = tempnam(sys_get_temp_dir(), 'junit-');
+        $heir = Heir::class;
+        $child = MethodChild::class;
+        // Heir::testOwn runs in its own process, so it also counts the start.
         file_put_contents($report, <<<XML
             <testsuites><testsuite name="all">
               <testsuite name="ATest" file="$root/tests/Integration/AcceptAllImportedResultsTest.php">
                 <testcase name="one" file="$root/tests/Integration/AcceptAllImportedResultsTest.php" time="1.25"/>
+                <testcase name="testOwn" class="{$heir}" time="1"/>
+                <testcase name="testPlain" class="{$child}" time="1"/>
               </testsuite>
             </testsuite></testsuites>
             XML);
@@ -253,7 +258,10 @@ final class IntegrationShardsTest extends TestCase
 
         self::assertSame(0, $status, implode("\n", $output));
         self::assertSame(
-            ['tests/Integration/AcceptAllImportedResultsTest.php' => 1.3],
+            [
+                'tests/Integration/AcceptAllImportedResultsTest.php' =>
+                    round(3.25 + IntegrationShards::ISOLATED_START, 1),
+            ],
             json_decode(implode("\n", $output), true)
         );
     }
