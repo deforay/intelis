@@ -1577,6 +1577,17 @@ if ! $QUIET || [ ${#FINDING_TITLES[@]} -gt 0 ]; then
     print info "An update is available."
     print_update_advice
   fi
+  # PHP 8.4 still works, so this is a suggestion, not a problem. The move is
+  # the operator's choice, made with --php 8.5.
+  if [[ "${PROBE_PHP_VERSION:-}" == 8.4.* ]] && declare -F php_84_support_notice >/dev/null; then
+    printf '\n'
+    print info "$(php_84_support_notice)"
+    if has_dispatcher; then
+      print plain "     Move this server to PHP 8.5 with: intelis update --php 8.5"
+    else
+      print plain "     Move this server to PHP 8.5 with: sudo intelis-update --php 8.5"
+    fi
+  fi
 fi
 
 # --- repairs ------------------------------------------------------------------
