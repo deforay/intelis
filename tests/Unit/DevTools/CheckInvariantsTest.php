@@ -125,7 +125,12 @@ final class CheckInvariantsTest extends TestCase
         preg_match_all("/'([\\w-]+)'/", $list[1], $names);
         $scripts = json_decode((string) file_get_contents(__DIR__ . '/../../../composer.json'), true)['scripts'];
 
-        self::assertCount(11, $names[1]);
+        // The eleven composer used to run one after another, each exactly once.
+        self::assertSame([
+            'check-counts', 'check-sync-ownership', 'check-sql-value-safety', 'check-repository-boundaries',
+            'check-request-output-escaping', 'check-query-builder', 'check-sample-links', 'check-asset-links',
+            'check-shell-loaders', 'check-versions', 'check-page-callers',
+        ], $names[1]);
         foreach ($names[1] as $name) {
             self::assertStringStartsWith('@php ', $scripts[$name] ?? '', $name);
         }
