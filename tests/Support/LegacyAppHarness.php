@@ -72,7 +72,7 @@ final class LegacyAppHarness
         $password = (string) (getenv('INTELIS_TEST_DB_PASS') ?: '');
 
         $schemas = array_map(self::schemaFor(...), $tables);
-        $wanted = sha1(implode("\n", $schemas));
+        $wanted = hash('xxh128', implode("\n", $schemas));
 
         $bootstrap = new mysqli($host, $user, $password, null, $port);
         self::$reused = self::emptyIfUnchanged($bootstrap, $database, $wanted);
@@ -483,7 +483,7 @@ final class LegacyAppHarness
             'SELECT EVENT_NAME, EVENT_DEFINITION'
                 . " FROM information_schema.EVENTS WHERE EVENT_SCHEMA = $schema ORDER BY 1",
         ];
-        $hash = hash_init('sha1');
+        $hash = hash_init('xxh128');
         foreach ($queries as $query) {
             hash_update($hash, json_encode($mysqli->query($query)->fetch_all(), JSON_THROW_ON_ERROR) . "\n");
         }

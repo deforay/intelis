@@ -86,10 +86,16 @@ if ($command === 'timings' && count($argv) >= 3) {
     // Written beside the file and moved over it, so a failed write leaves the
     // old timings in place rather than half a file.
     $target = "$root/" . TIMINGS;
-    $temporary = $target . '.tmp';
+    $temporary = tempnam(dirname($target), 'timings-');
     $json = json_encode($timings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
-    if (file_put_contents($temporary, $json) !== strlen($json) || !rename($temporary, $target)) {
-        @unlink($temporary);
+    if (
+        $temporary === false
+        || file_put_contents($temporary, $json) !== strlen($json)
+        || !rename($temporary, $target)
+    ) {
+        if ($temporary !== false) {
+            @unlink($temporary);
+        }
         $fail("Could not write $target.");
     }
     echo count($timings), ' files written to ', TIMINGS, PHP_EOL;

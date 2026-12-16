@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use RuntimeException;
+use SebastianBergmann\FileIterator\Facade;
 use SimpleXMLElement;
 
 /**
@@ -66,23 +67,21 @@ final class IntegrationShards
     }
 
     /**
-     * Every integration test file under $root/tests/Integration, subfolders
-     * included, as PHPUnit's <directory> finds them.
+     * Every integration test file under $root/tests/Integration, found the way
+     * PHPUnit's <directory> finds them.
      *
      * @return list<string> paths relative to $root
      */
     public static function testFiles(string $root): array
     {
-        $root = rtrim($root, '/');
-        $files = [];
-        $items = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator("$root/tests/Integration", \FilesystemIterator::SKIP_DOTS)
+        // PHPUnit's iterator returns resolved paths, so the root must be too.
+        $root = rtrim(realpath($root) ?: $root, '/');
+        // PHPUnit's own iterator, so hidden folders and linked ones are
+        // treated exactly as a local run treats them.
+        $files = array_map(
+            static fn(string $path): string => substr($path, strlen($root) + 1),
+            (new Facade())->getFilesAsArray("$root/tests/Integration", 'Test.php')
         );
-        foreach ($items as $item) {
-            if ($item->isFile() && str_ends_with($item->getFilename(), 'Test.php')) {
-                $files[] = substr($item->getPathname(), strlen($root) + 1);
-            }
-        }
         sort($files);
         return $files;
     }
