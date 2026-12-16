@@ -286,6 +286,7 @@ function bin_help_category_map(): array
         'dev/regenerate-init-sql.php' => 'Dev tools',
         'dev/bump-shared-fn-version.php' => 'Dev tools',
         'dev/rename-pages.php' => 'Dev tools',
+        'dev/integration-shards.php' => 'Dev tools',
 
         // Help.
         'help.php' => 'Help',
