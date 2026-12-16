@@ -122,8 +122,8 @@ final class TestModuleUtilityTest extends TestCase
     private static function loadsTheCountryForm(string $module, string $source): bool
     {
         // Any include or require of a form file named in the code, as in
-        // include 'forms/add-rwanda.php' or require_once(__DIR__ . '/forms/add-rwanda.php')
-        if (preg_match('/\b(require|include)(_once)?\b[^;]*[\'"]\/?forms\//', $source) === 1) {
+        // include 'forms/add-rwanda.php' or require_once APPLICATION_PATH . '/tb/requests/forms/add-rwanda.php'
+        if (preg_match('/\b(require|include)(_once)?\b[^;]*[\'"][^\'"]*\bforms\//', $source) === 1) {
             return false;
         }
         if ($module === 'cd4') {
@@ -195,6 +195,7 @@ final class TestModuleUtilityTest extends TestCase
         $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb', ['vl']));
         $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=vl', ['vl']));
         $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb%20', ['vl']));
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb%C2%A0', ['vl']));
         $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php', ['vl']));
         $this->assertTrue(TestModuleUtility::isPathAvailable('/dashboard/index.php?t=tb', ['vl']));
     }
