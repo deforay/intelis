@@ -1395,8 +1395,18 @@ fi
 ensure_path
 ensure_switch_php
 
+# --php asks for the whole server, so Apache's PHP counts as well as the php
+# command: the two can be on different branches. When the php command is
+# already on the version asked for, the branch Apache runs is the one to
+# move from, and to go back to.
+if [ -n "$requested_php_version" ] && [[ "${php_version}" == "${desired_php_version}" ]] &&
+    php_branches_in_use | grep -qvx "${desired_php_version}"; then
+    php_version="$(php_branches_in_use | grep -vx "${desired_php_version}" | head -n 1)"
+fi
+
 if [[ "${php_version}" != "${desired_php_version}" ]]; then
     print info "Current PHP version is ${php_version}. Switching to PHP ${desired_php_version}."
+    switch_failed=false
 
     # Switch to the target PHP
     # WHY: switch-php can exit non-zero even after doing useful work; don't let the ERR trap abort the upgrade.
@@ -1406,6 +1416,7 @@ if [[ "${php_version}" != "${desired_php_version}" ]]; then
         print warning "switch-php --fast failed; retrying without --fast."
         log_action "switch-php --fast failed: ${switch_out}"
         if ! switch_out=$(switch-php "${desired_php_version}" 2>&1); then
+            switch_failed=true
             print warning "Failed to switch to PHP ${desired_php_version}: ${switch_out}"
             log_action "switch-php failed: ${switch_out}"
         fi
@@ -1413,15 +1424,21 @@ if [[ "${php_version}" != "${desired_php_version}" ]]; then
 
     # --php was asked for, so the sites must still work on the new PHP. Under
     # PHP-FPM, switch-php goes back to the previous PHP itself when they do
-    # not. Under mod_php it only warns, and the previous PHP is still
-    # installed, so it is switched back here.
+    # not. Under mod_php it only warns when the test page fails, and it stops
+    # with an error when Apache does not restart, after the php command has
+    # already moved. The previous PHP is still installed, so both cases are
+    # switched back here.
     if [ -n "$requested_php_version" ] && [ "$(php_web_handler)" != "fpm" ] &&
-        [ "$(current_php_branch)" = "${desired_php_version}" ] &&
-        grep -q 'PHP verification: FAILED' <<<"${switch_out}"; then
+        [ "${php_version}" != "${desired_php_version}" ] &&
+        { [ "$switch_failed" = true ] || grep -q 'PHP verification: FAILED' <<<"${switch_out}"; }; then
         print warning "The sites did not run PHP ${desired_php_version}. Going back to PHP ${php_version}."
-        log_action "--php ${desired_php_version}: sites failed the test page; going back to ${php_version}"
+        log_action "--php ${desired_php_version}: switch failed or sites failed the test page; going back to ${php_version}"
         if ! back_out=$(switch-php "${php_version}" 2>&1); then
             log_action "switch-php ${php_version} failed: ${back_out}"
+        fi
+        if ! systemctl is-active --quiet apache2; then
+            print error "Apache is not running after going back to PHP ${php_version}. Check: sudo systemctl status apache2"
+            log_action "Apache not running after going back to PHP ${php_version}"
         fi
     fi
     if [ -n "${previous_err_trap}" ]; then
