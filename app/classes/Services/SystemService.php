@@ -185,7 +185,7 @@ final class SystemService
      */
     public static function getAvailableModules(bool $onlyTests = false): array
     {
-        $tests = TestModuleUtility::activeTests(SYSTEM_CONFIG['modules'], $_SESSION['modulesWithoutForm'] ?? null);
+        $tests = TestModuleUtility::activeTests((array) (SYSTEM_CONFIG['modules'] ?? []), $_SESSION['modulesWithoutForm'] ?? null);
         return $onlyTests ? $tests : array_merge(['admin', 'dashboard', 'common', 'reports'], $tests);
     }
 
