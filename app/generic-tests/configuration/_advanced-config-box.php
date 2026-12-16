@@ -4,12 +4,13 @@
  * Optional "Advanced Configuration" for a Custom Test type. Collapsed by default.
  *
  * Toggles a few NON-dynamic (hard-coded) fields on the request form and overrides
- * the Patient ID field label. Stored under test_results_config['advancedFormConfig'].
+ * the Patient ID field label, and holds the interpretation note the result PDF
+ * prints under the result (resultPdfNote). Stored under test_results_config['advancedFormConfig'].
  * The inputs POST as resultConfig[advancedFormConfig][...], so the existing save
  * helpers (which json_encode $_POST['resultConfig'] into test_results_config) and
  * export/import carry it with NO extra wiring.
  *
- * Defaults (no saved config): every field shown, Patient ID label unchanged -- so an
+ * Defaults (no saved config): every field shown, Patient ID label unchanged, no note -- so an
  * existing test type with no advancedFormConfig behaves exactly as before.
  *
  * Expects (optional): $testResultAttribute = json_decode(test_results_config) of the
@@ -24,6 +25,8 @@ $advChecked = static fn(string $k): string => (($advCfg[$k] ?? 'yes') !== 'no') 
 // value here relabels the Patient ID field.
 $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientIdLabel']) !== '')
     ? (string) $advCfg['patientIdLabel'] : '';
+// Free text printed under the result on the result PDF; empty prints nothing.
+$advNote = (string) ($advCfg['resultPdfNote'] ?? '');
 ?>
 <style>
     #advancedConfigBox .box-body {
@@ -132,7 +135,7 @@ $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientI
                 <label class="adv-toggle">
                     <input type="hidden" name="resultConfig[advancedFormConfig][showLaboratoryNumber]" value="no">
                     <input type="checkbox" name="resultConfig[advancedFormConfig][showLaboratoryNumber]" value="yes" <?= $advChecked('showLaboratoryNumber') ?>>
-                    <span class="adv-toggle-text"><?= _translate("Capture Laboratory Number"); ?></span>
+                    <span class="adv-toggle-text"><?= _translate("Capture Lab Assigned Code"); ?></span>
                 </label>
                 <label class="adv-toggle">
                     <input type="hidden" name="resultConfig[advancedFormConfig][showPregnancy]" value="no">
@@ -164,6 +167,18 @@ $advLabel = (isset($advCfg['patientIdLabel']) && trim((string) $advCfg['patientI
                             <option value="Patient ART">Patient ART</option>
                         </datalist>
                     </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="adv-section-title" style="margin-top:20px;"><?= _translate("Result PDF"); ?></div>
+                <div class="adv-field" style="max-width:none;margin-top:0;">
+                    <label for="advResultPdfNote"><?= _translate("Interpretation note"); ?></label>
+                    <textarea class="form-control input-sm" id="advResultPdfNote" rows="3"
+                        name="resultConfig[advancedFormConfig][resultPdfNote]"
+                        placeholder="<?= _htmlTranslate('For example: what a positive or negative result means, and the recommended next step.'); ?>"
+                        title="<?= _htmlTranslate('Printed under the result on every result PDF of this test. Leave blank to print nothing.'); ?>"><?= _escapeRequestValue($advNote) ?></textarea>
                 </div>
             </div>
         </div>

@@ -53,6 +53,22 @@ $gtRenderMethodPicker = function ($groupKey, $selected) use ($testMethodInfo) {
     </div>
 <?php return ob_get_clean();
 };
+
+/**
+ * Yes/No select that marks one qualitative answer of a Result Group as a critical
+ * result. The result PDF flags a sample whose result is a critical answer. Posts
+ * as resultConfig[qualitative][critical][<groupKey>][<optionKey>]; the JS twin
+ * gtCriticalSelect() builds the same markup for rows added in the browser.
+ */
+$gtCriticalSelect = static function ($groupKey, $optionKey, $selected): string {
+    $isYes = ((string) $selected) === 'yes';
+    return '<select name="resultConfig[qualitative][critical][' . (int) $groupKey . '][' . (int) $optionKey . ']"'
+        . ' class="form-control input-sm"'
+        . ' title="' . _htmlTranslate('Mark this answer as a critical result. The result PDF flags it.') . '">'
+        . '<option value="no"' . ($isYes ? '' : ' selected="selected"') . '>' . _translate('No') . '</option>'
+        . '<option value="yes"' . ($isYes ? ' selected="selected"' : '') . '>' . _translate('Yes') . '</option>'
+        . '</select>';
+};
 $formMode            = $formMode ?? 'edit';
 $formHeading         = $formHeading ?? _translate("Edit Test Type");
 $formAction          = $formAction ?? 'edit-test-type-helper.php';
@@ -680,6 +696,7 @@ $i = 1;
 																		<th>Expected Result</th>
 																		<th>Result Code</th>
 																		<th>Sort Order</th>
+																		<th><?php echo _translate("Critical"); ?></th>
 																		<th>Action</th>
 																	</tr>
 																	<?php
@@ -706,6 +723,7 @@ $i = 1;
 																						class="form-control qualitative-input-<?php echo $key; ?><?php echo $ikey; ?> input-sm"
 																						placeholder="<?= _htmlTranslate("Enter the sort order"); ?>"
 																						title="<?= _htmlTranslate("Enter the sort order"); ?>" /></td>
+																				<td><?= $gtCriticalSelect($key, $ikey, $resultsInnerList['critical'][$key][$ikey] ?? 'no') ?></td>
 																				<td style="text-align:center;"><a
 																						href="javascript:void(0);"
 																						onclick="addQualitativeRow(this, <?= (int) $key; ?>,<?= (int) ($ikey + 1); ?>);"
@@ -822,6 +840,7 @@ $i = 1;
 															<th>Expected Result</th>
 															<th>Result Code</th>
 															<th>Sort Order</th>
+															<th><?php echo _translate("Critical"); ?></th>
 															<th>Action</th>
 														</tr>
 														<tr>
@@ -846,6 +865,7 @@ $i = 1;
 																	placeholder="<?= _htmlTranslate("Enter the sort order"); ?>"
 																	title="<?= _htmlTranslate("Enter the sort order"); ?>" />
 															</td>
+															<td><?= $gtCriticalSelect(1, 1, 'no') ?></td>
 															<td style="text-align:center;">
 																<a href="javascript:void(0);"
 																	onclick="addQualitativeRow(this, 1,2);"
@@ -1215,6 +1235,13 @@ $i = 1;
 		$('#testShortCode').val(shortCode);
 	}
 
+	// Yes/No select that marks a qualitative answer as a critical result (flagged on the result PDF).
+	function gtCriticalSelect(group, option) {
+		return '<select name="resultConfig[qualitative][critical][' + group + '][' + option + ']" class="form-control input-sm" title="<?= _jsTranslate("Mark this answer as a critical result. The result PDF flags it."); ?>">' +
+			'<option value="no" selected="selected"><?= _jsTranslate("No"); ?></option>' +
+			'<option value="yes"><?= _jsTranslate("Yes"); ?></option></select>';
+	}
+
 	function addQualitativeRow(obj, row1, row2) {
 		$(obj).attr('disabled', true);
 		var html = '<tr align="center"> \
@@ -1227,6 +1254,7 @@ $i = 1;
 			<td>\
 				<input type="text" name="resultConfig[qualitative][sortOrder][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 			</td>\
+			<td>' + gtCriticalSelect(row1, row2) + '</td>\
 			<td><a href="javascript:void(0);" onclick="addQualitativeRow(this, ' + row1 + ',' + (row2 + 1) + ');" class="btn btn-xs btn-info qualitative-insrow-' + row1 + row2 + '"><i class="fa-solid fa-plus"></i></a>&nbsp;&nbsp;<a  href="javascript:void(0);" onclick="removeQualitativeRow(this, ' + row1 + ', ' + (row2 - 1) + ')" class="btn btn-xs btn-danger"  title="Remove this row completely" alt="Remove this row completely"><i class="fa-solid fa-minus"></i></a></td> \
 		</tr>'
 		$(obj.parentNode.parentNode).after(html);
@@ -1265,6 +1293,7 @@ $i = 1;
 										<th>Expected Result</th>\
 										<th>Result Code</th>\
 										<th>Sort Order</th>\
+										<th><?= _jsTranslate("Critical"); ?></th>\
 										<th>Action</th>\
 									</tr>\
 									<tr>\
@@ -1277,6 +1306,7 @@ $i = 1;
 										<td>\
 											<input type="text" name="resultConfig[qualitative][sortOrder][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 										</td>\
+										<td>' + gtCriticalSelect(sampleCounter, 1) + '</td>\
 										<td style="text-align:center;">\
 											<a href="javascript:void(0);" onclick="addQualitativeRow(this, ' + sampleCounter + ', 2);" class="btn btn-xs btn-info qualitative-insrow-' + sampleCounter + '1"><i class="fa-solid fa-plus"></i></a>\
 										</td>\

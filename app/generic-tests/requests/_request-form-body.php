@@ -389,14 +389,14 @@ if ($general->hasNoAssignedLab()) {
                                              </div>
                                              <div class="col-md-4">
                                                   <label class="col-lg-5"
-                                                       for="laboratoryNumber"><?= _translate("Laboratory Number"); ?>
+                                                       for="laboratoryNumber"><?= _translate("Lab Assigned Code"); ?>
                                                        <?php if ($general->isLISInstance()) { ?><span
                                                                  class="mandatory">*</span><?php } ?></label>
                                                   <div class="col-lg-7">
                                                        <input type="text" name="laboratoryNumber" id="laboratoryNumber" value="<?= $pf('laboratory_number') ?>"
                                                             class="form-control <?= $mandatoryClass; ?>"
-                                                            placeholder="<?php echo _htmlTranslate('Enter Laboratory Number'); ?>"
-                                                            title="<?php echo _htmlTranslate('Enter Laboratory Number'); ?>" />
+                                                            placeholder="<?php echo _htmlTranslate('Enter Lab Assigned Code'); ?>"
+                                                            title="<?php echo _htmlTranslate('Enter Lab Assigned Code'); ?>" />
                                                   </div>
                                              </div>
                                         </div>
