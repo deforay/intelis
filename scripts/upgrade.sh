@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 23
+intelis_require_shared_fn_version 24
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1403,13 +1403,11 @@ if [ -n "$requested_php_version" ] && apache_fpm_from_sites_only; then
     print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on with the PHP the server runs now."
     log_action "--php ${requested_php_version} skipped: sites name their own PHP-FPM sockets"
     requested_php_version=""
-    desired_php_version="$(default_php_version_for_os)"
-    if [[ "${php_version}" == "8.4" || "${php_version}" == "8.5" ]]; then
-        desired_php_version="${php_version}"
-    fi
+    desired_php_version="${php_version}"
 fi
-web_php_version="$(apache_php_branches | head -n 1)"
-if [ -n "$requested_php_version" ] && [[ "${web_php_version}" =~ ^8\.[45]$ ]]; then
+web_php_version="$(apache_php_branches | grep -vx "${desired_php_version}" | head -n 1)"
+[ -n "$web_php_version" ] || web_php_version="$(apache_php_branches | head -n 1)"
+if [ -n "$requested_php_version" ] && [ -n "$web_php_version" ]; then
     previous_php_version="${web_php_version}"
 fi
 needs_php_switch=false
@@ -1420,9 +1418,11 @@ elif [ -n "$requested_php_version" ] && apache_php_branches | grep -qvx "${desir
 fi
 
 # The server runs the version asked for when the php command and every PHP
-# Apache runs are on it.
+# Apache runs are on it, and Apache runs a PHP at all.
 server_runs_php() {
-    [ "$(current_php_branch)" = "$1" ] && ! apache_php_branches | grep -qvx "$1"
+    [ "$(current_php_branch)" = "$1" ] &&
+        [ -n "$(apache_php_branches)" ] &&
+        ! apache_php_branches | grep -qvx "$1"
 }
 
 if [ "$needs_php_switch" = true ]; then
