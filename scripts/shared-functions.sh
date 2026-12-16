@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=20
+SHARED_FN_VERSION=21
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -404,7 +404,9 @@ default_php_version_for_os() {
 # the machine to another PHP.
 current_php_branch() {
     local ver
-    ver="$(php -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;' 2>/dev/null || true)"
+    # -n skips php.ini, so a startup warning (a missing extension, with
+    # display_startup_errors on) cannot end up in the answer.
+    ver="$(php -n -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;' 2>/dev/null || true)"
     if [[ "$ver" =~ ^[0-9]+\.[0-9]+$ ]]; then
         echo "$ver"
     else
