@@ -31,6 +31,29 @@ final class CheckDebugLeftoversTest extends TestCase
         self::assertSame(0, $status, $output);
     }
 
+    public function testAnUntrackedFileWithAnUnusualNameIsStillRead(): void
+    {
+        // A repository of its own, so no other test sees the file.
+        $repo = sys_get_temp_dir() . '/debug-check-' . bin2hex(random_bytes(4));
+        mkdir("$repo/app", 0777, true);
+        $git = 'cd ' . escapeshellarg($repo) . ' && git -c user.name=t -c user.email=t@example.invalid';
+        exec("$git init -q && touch app/.keep && git add app && $git commit -qm base"
+            . ' && git update-ref refs/remotes/origin/master HEAD 2>&1', $setup, $setupStatus);
+        self::assertSame(0, $setupStatus, implode("\n", $setup));
+        // Built from pieces, or the pre-commit hook would flag this test itself.
+        $stop = 'di' . "e('left in');";
+        file_put_contents("$repo/app/é-left.php", "<?php\n$stop\n");
+        try {
+            $check = 'bash ' . escapeshellarg((string) realpath(self::SCRIPT));
+            exec('cd ' . escapeshellarg($repo) . " && $check 2>&1", $lines, $status);
+        } finally {
+            exec('rm -rf ' . escapeshellarg($repo));
+        }
+
+        self::assertSame(1, $status, implode("\n", $lines));
+        self::assertStringContainsString($stop, implode("\n", $lines));
+    }
+
     /** @return array{int, string} */
     private function runCheck(string $base, string $head): array
     {
