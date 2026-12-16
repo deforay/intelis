@@ -9,6 +9,7 @@ use App\Utilities\LoggerUtility;
 use App\Utilities\TestModuleUtility;
 use App\Services\DatabaseService;
 use App\Services\SecurityService;
+use App\Services\SystemService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use Psr\Http\Message\ServerRequestInterface;
@@ -195,12 +196,22 @@ try {
                 ['formId' => $_SESSION['formId']]
             );
         }
-        $redirect = $_SESSION['landingPage'] = empty($userRow['landing_page']) ? '/dashboard/index.php' : $userRow['landing_page'];
+        $availableTests = SystemService::getAvailableModules(onlyTests: true);
+        $landingPage = empty($userRow['landing_page']) ? '/dashboard/index.php' : $userRow['landing_page'];
+        // A landing page in a test that is off would answer 404: use the dashboard
+        // for this session. The role's saved landing page stays as it is.
+        if (!TestModuleUtility::isPathAvailable($landingPage, $availableTests)) {
+            $landingPage = '/dashboard/index.php';
+        }
+        $redirect = $_SESSION['landingPage'] = $landingPage;
 
         if (!empty($_SESSION['forcePasswordReset']) && $_SESSION['forcePasswordReset'] == 1) {
             $redirect = "/users/edit-profile.php";
         } elseif (isset($_SESSION['requestedURI'])) {
-            if (_isAllowed($_SESSION['requestedURI'])) {
+            if (
+                _isAllowed($_SESSION['requestedURI'])
+                && TestModuleUtility::isPathAvailable($_SESSION['requestedURI'], $availableTests)
+            ) {
                 $redirect = $_SESSION['requestedURI'];
             }
             unset($_SESSION['requestedURI']);

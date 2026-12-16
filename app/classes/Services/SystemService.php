@@ -173,10 +173,20 @@ final class SystemService
         if ($onlyTests === false) {
             $activeModules = ['admin', 'dashboard', 'common', 'reports'];
         }
-        // Less any test sign-in turned off for this session (see login-process.php)
-        $tests = TestModuleUtility::activeTests(SYSTEM_CONFIG['modules'], $_SESSION['modulesWithoutForm'] ?? null);
+        return array_merge($activeModules, array_keys(array_filter(SYSTEM_CONFIG['modules'])));
+    }
 
-        return array_merge($activeModules, $tests);
+    /**
+     * The active modules less any test sign-in turned off for this session
+     * because it has no request form for this country (see login-process.php).
+     * For what a user can open: the menu, the landing page and
+     * ActiveModuleMiddleware. Settings pages keep getActiveModules(), so
+     * saving one never drops a test's settings.
+     */
+    public static function getAvailableModules(bool $onlyTests = false): array
+    {
+        $tests = TestModuleUtility::activeTests(SYSTEM_CONFIG['modules'], $_SESSION['modulesWithoutForm'] ?? null);
+        return $onlyTests ? $tests : array_merge(['admin', 'dashboard', 'common', 'reports'], $tests);
     }
 
     public function getServerSettings(): array

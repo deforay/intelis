@@ -33,7 +33,11 @@ final class ActiveModuleMiddlewareTest extends TestCase
 
     public function testAPageOfATestThatIsOffAnswers404(): void
     {
-        $paths = ['/tb/requests/tb-requests.php', '//tb/requests/tb-requests.php', '/t%62/requests/tb-requests.php'];
+        $paths = [
+            '/tb/requests/tb-requests.php',
+            '/vl/../tb/requests/tb-requests.php',
+            '/./tb/requests/tb-requests.php',
+        ];
         foreach ($paths as $path) {
             try {
                 $this->passes(['vl', 'eid'], $path);

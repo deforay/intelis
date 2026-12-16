@@ -22,44 +22,19 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 final class ActiveModuleMiddleware implements MiddlewareInterface
 {
-    /**
-     * Pages in one test's folder that other tests use. Each one is allowed
-     * while its own test is off.
-     */
-    private const array SHARED_PAGES = [
-        // The Burkina Faso VL request and result forms load provinces and districts from here.
-        '/covid-19/requests/get-province-district-list.php',
-        // The CD4 and TB email-results pages link to the result email settings.
-        '/vl/result-mail/test-result-email-config.php',
-        '/vl/result-mail/edit-test-result-email-config.php',
-        '/vl/result-mail/edit-test-result-email-config-helper.php',
-        '/vl/result-mail/get-result-email-config-details.php',
-        // The CD4 request list sends and receives through VL's FHIR pages.
-        '/vl/interop/fhir/vl-receive.php',
-        '/vl/interop/fhir/vl-send.php',
-    ];
-
     /** @var Closure(): string[] */
     private readonly Closure $activeTests;
 
     /** @param (Closure(): string[])|null $activeTests a test replaces the active list */
     public function __construct(?Closure $activeTests = null)
     {
-        $this->activeTests = $activeTests ?? static fn(): array => SystemService::getActiveModules(onlyTests: true);
+        $this->activeTests = $activeTests ?? static fn(): array => SystemService::getAvailableModules(onlyTests: true);
     }
 
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $rawPath = $request->getUri()->getPath();
-        $path = TestModuleUtility::normalizePath($rawPath);
-        $module = TestModuleUtility::moduleForPath($rawPath);
-
-        if (
-            $module !== null
-            && !in_array($path, self::SHARED_PAGES, true)
-            && !in_array($module, ($this->activeTests)(), true)
-        ) {
+        if (!TestModuleUtility::isPathAvailable($request->getUri()->getPath(), ($this->activeTests)())) {
             $message = _translate('This test is not available on this system.');
             // Shown in production too, in place of the general "not found" text
             $_SESSION['errorDisplayMessage'] = $message;
