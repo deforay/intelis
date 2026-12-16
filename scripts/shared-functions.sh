@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=17
+SHARED_FN_VERSION=18
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3415,6 +3415,11 @@ configure_php_ini() {
     local desired_log_errors="log_errors = On"
     local desired_post_max_size="post_max_size = 1G"
     local desired_upload_max_filesize="upload_max_filesize = 1G"
+    # The limit web pages ran with under switch-php's 99-custom-tuning.ini,
+    # which this function now switches off. PHP's own default is 30s, and
+    # exports and imports that never call set_time_limit() need longer.
+    # The command-line PHP ignores it.
+    local desired_max_execution_time="max_execution_time = 300"
     # preflight.php warns below 256M because exports and imports run out of memory
     # there, and Debian ships 128M, so without this the warning is permanent on
     # every box.
@@ -3494,7 +3499,7 @@ configure_php_ini() {
         local er_set de_set le_set pms_set umf_set ml_set sm_set sid_len_set sid_bits_set gc_maxlifetime_set expose_set
         local opcache_enable_set opcache_enable_cli_set opcache_memory_set opcache_max_files_set
         local opcache_validate_set opcache_revalidate_freq_set opcache_save_comments_set opcache_jit_set opcache_interned_set opcache_override_set
-        local pcre_jit_set ob_set zlib_set upload_progress_set
+        local pcre_jit_set ob_set zlib_set upload_progress_set met_set
 
         er_set=$(grep -q "^${desired_error_reporting}$" "$ini_file" && echo true || echo false)
         de_set=$(grep -q "^${desired_display_errors}$" "$ini_file" && echo true || echo false)
@@ -3521,6 +3526,7 @@ configure_php_ini() {
         ob_set=$(grep -q "^${desired_output_buffering}$" "$ini_file" && echo true || echo false)
         zlib_set=$(grep -q "^${desired_zlib_compression}$" "$ini_file" && echo true || echo false)
         upload_progress_set=$(grep -q "^${desired_upload_progress}$" "$ini_file" && echo true || echo false)
+        met_set=$(grep -q "^${desired_max_execution_time}$" "$ini_file" && echo true || echo false)
 
         # If ANY are missing, we need to rewrite
         if [ "$er_set" = false ] || [ "$de_set" = false ] || [ "$le_set" = false ] || [ "$pms_set" = false ] || [ "$umf_set" = false ] || [ "$ml_set" = false ] || [ "$sm_set" = false ] \
@@ -3530,7 +3536,7 @@ configure_php_ini() {
             || [ "$opcache_max_files_set" = false ] || [ "$opcache_validate_set" = false ] || [ "$opcache_revalidate_freq_set" = false ] || [ "$opcache_save_comments_set" = false ] || [ "$opcache_jit_set" = false ] \
             || [ "$opcache_interned_set" = false ] || [ "$opcache_override_set" = false ] \
             || [ "$pcre_jit_set" = false ] || [ "$ob_set" = false ] || [ "$zlib_set" = false ] \
-            || [ "$upload_progress_set" = false ]; then
+            || [ "$upload_progress_set" = false ] || [ "$met_set" = false ]; then
             changes_needed=true
             cp "$ini_file" "$backup_file"
             print info "Changes needed. Backup created at $backup_file"
@@ -3592,6 +3598,8 @@ configure_php_ini() {
                     echo ";$line" >>"$temp_file"; echo "$desired_zlib_compression" >>"$temp_file"; zlib_set=true
                 elif [[ "$line" =~ ^[[:space:]]*session\.upload_progress\.enabled[[:space:]]*= ]] && [ "$upload_progress_set" = false ]; then
                     echo ";$line" >>"$temp_file"; echo "$desired_upload_progress" >>"$temp_file"; upload_progress_set=true
+                elif [[ "$line" =~ ^[[:space:]]*max_execution_time[[:space:]]*= ]] && [ "$met_set" = false ]; then
+                    echo ";$line" >>"$temp_file"; echo "$desired_max_execution_time" >>"$temp_file"; met_set=true
                 else
                     echo "$line" >>"$temp_file"
                 fi
@@ -3623,6 +3631,7 @@ configure_php_ini() {
             [ "$ob_set" = true ] || echo "$desired_output_buffering" >>"$temp_file"
             [ "$zlib_set" = true ] || echo "$desired_zlib_compression" >>"$temp_file"
             [ "$upload_progress_set" = true ] || echo "$desired_upload_progress" >>"$temp_file"
+            [ "$met_set" = true ] || echo "$desired_max_execution_time" >>"$temp_file"
 
             # mktemp creates its file 0600 root:root, and mv carries those bits
             # onto the destination — so a plain mv here quietly turns a 0644
@@ -3655,7 +3664,7 @@ configure_php_ini() {
     # Under PHP-FPM it is fpm/php.ini of each branch Apache hands requests to,
     # which can differ from the CLI's. An fpm/php.ini that Apache does not use
     # is left alone.
-    local handler phpini fpm_ver
+    local handler phpini fpm_ver ini_ver ini_sapi
     local -a ini_files=()
     handler="$(php_web_handler)"
     if [ "$handler" = "fpm" ]; then
@@ -3670,6 +3679,21 @@ configure_php_ini() {
         if [ ! -f "$phpini" ]; then
             print warning "PHP configuration file not found: $phpini"
             continue
+        fi
+        # switch-php writes mods-available/99-custom-tuning.ini and enables it
+        # for every SAPI. conf.d is read after php.ini, so its values (4000
+        # OPcache files, 128 MB OPcache, 100M uploads, 512M memory) override
+        # the ones set here. Switch it off for each php.ini this writes. A
+        # later switch-php run turns it on again, and the next upgrade
+        # switches it off. ePT does the same.
+        ini_ver="${phpini#/etc/php/}"; ini_ver="${ini_ver%%/*}"
+        ini_sapi="${phpini%/php.ini}"; ini_sapi="${ini_sapi##*/}"
+        if compgen -G "/etc/php/${ini_ver}/${ini_sapi}/conf.d/*99-custom-tuning.ini" >/dev/null; then
+            if phpdismod -v "$ini_ver" -s "$ini_sapi" 99-custom-tuning 2>/dev/null; then
+                print info "Switched off switch-php's 99-custom-tuning.ini for PHP ${ini_ver} (${ini_sapi}): its values overrode ${phpini}."
+            else
+                print warning "Could not switch off 99-custom-tuning.ini for PHP ${ini_ver} (${ini_sapi}). Run: sudo phpdismod -v ${ini_ver} -s ${ini_sapi} 99-custom-tuning"
+            fi
         fi
         # Repair a box the old mv already narrowed to 0600. The rewrite below
         # is skipped entirely once every setting is correct, so without this
