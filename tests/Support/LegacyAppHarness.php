@@ -63,16 +63,22 @@ final class LegacyAppHarness
         $port = (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306);
         $password = (string) (getenv('INTELIS_TEST_DB_PASS') ?: '');
 
-        $bootstrap = new mysqli($host, $user, $password, null, $port);
-        $bootstrap->query("DROP DATABASE IF EXISTS `$database`");
-        $bootstrap->query("CREATE DATABASE `$database`");
-        $bootstrap->select_db($database);
+        $schemas = array_map(self::schemaFor(...), $tables);
+        $wanted = sha1(implode("\n", $schemas));
 
-        foreach ($tables as $table) {
-            $bootstrap->query(self::schemaFor($table));
-            if ($bootstrap->error !== '') {
-                throw new RuntimeException("Could not create $table: " . $bootstrap->error);
+        $bootstrap = new mysqli($host, $user, $password, null, $port);
+        if (!self::emptyIfUnchanged($bootstrap, $database, $wanted)) {
+            $bootstrap->query("DROP DATABASE IF EXISTS `$database`");
+            $bootstrap->query("CREATE DATABASE `$database`");
+            $bootstrap->select_db($database);
+
+            foreach ($schemas as $i => $schema) {
+                $bootstrap->query($schema);
+                if ($bootstrap->error !== '') {
+                    throw new RuntimeException("Could not create {$tables[$i]}: " . $bootstrap->error);
+                }
             }
+            self::rememberStructure($bootstrap, $database, $wanted);
         }
         $bootstrap->close();
 
@@ -326,7 +332,8 @@ final class LegacyAppHarness
         if (self::$database === '' || !self::$db instanceof DatabaseService) {
             return;
         }
-        self::$db->rawQuery('DROP DATABASE `' . self::$database . '`');
+        // Left for the next boot() to empty, which is much faster than building
+        // it again. TestRun drops it when the run ends.
         self::$db->disconnect();
         self::$db = null;
         self::$database = '';
@@ -338,6 +345,130 @@ final class LegacyAppHarness
         $_SESSION = [];
         MemoUtility::clear();
         ContainerRegistry::get(FileCacheUtility::class)->clear();
+    }
+
+    /**
+     * Empties the database an earlier test built, when its structure is exactly
+     * what boot() would build now. Returns false when it must be built again.
+     *
+     * Building a database takes a CREATE TABLE per table, which MySQL makes slow:
+     * about 0.4 seconds for forty tables, against 0.01 to empty them. But a test
+     * may change the structure (add a column, a trigger, a table, an index), and
+     * the next test must not see that. So the structure is fingerprinted right
+     * after building, and an exact match is the only case that reuses it.
+     */
+    private static function emptyIfUnchanged(mysqli $mysqli, string $database, string $wanted): bool
+    {
+        $saved = @file_get_contents(self::structureFile($database));
+        $saved = $saved === false ? null : json_decode($saved, true);
+        if (!is_array($saved) || ($saved['wanted'] ?? null) !== $wanted) {
+            return false;
+        }
+        try {
+            if (!$mysqli->select_db($database)) {
+                return false;
+            }
+        } catch (\mysqli_sql_exception) {
+            return false;
+        }
+        if (($saved['structure'] ?? null) !== self::structure($mysqli, $database)) {
+            return false;
+        }
+
+        $mysqli->query('SET FOREIGN_KEY_CHECKS = 0');
+        foreach (self::autoIncrements($mysqli, $database) as $table => $next) {
+            $mysqli->query("DELETE FROM `$table`");
+            // A fresh build starts each counter where sql/init.sql says, which
+            // is not always 1, and a test can depend on the id it gets.
+            $start = $saved['autoIncrement'][$table] ?? null;
+            if ($start !== null && $next !== $start) {
+                $mysqli->query("ALTER TABLE `$table` AUTO_INCREMENT = " . (int) $start);
+            }
+        }
+        $mysqli->query('SET FOREIGN_KEY_CHECKS = 1');
+        return true;
+    }
+
+    private static function rememberStructure(mysqli $mysqli, string $database, string $wanted): void
+    {
+        $file = self::structureFile($database);
+        if (!is_dir(dirname($file))) {
+            mkdir(dirname($file), 0777, true);
+        }
+        file_put_contents($file, json_encode([
+            'wanted' => $wanted,
+            'structure' => self::structure($mysqli, $database),
+            'autoIncrement' => self::autoIncrements($mysqli, $database),
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Each table's next AUTO_INCREMENT value, null for a table without one.
+     *
+     * @return array<string, int|null>
+     */
+    private static function autoIncrements(mysqli $mysqli, string $database): array
+    {
+        // Without this, information_schema answers from statistics cached for
+        // up to a day, and would miss rows inserted a moment ago.
+        $mysqli->query('SET SESSION information_schema_stats_expiry = 0');
+        $schema = "'" . $mysqli->real_escape_string($database) . "'";
+        // A table that has never had a row reports NULL even when it has a
+        // counter, which then starts at 1.
+        $rows = $mysqli->query(
+            'SELECT t.TABLE_NAME, t.AUTO_INCREMENT, EXISTS ('
+                . ' SELECT 1 FROM information_schema.COLUMNS c'
+                . ' WHERE c.TABLE_SCHEMA = t.TABLE_SCHEMA AND c.TABLE_NAME = t.TABLE_NAME'
+                . " AND c.EXTRA LIKE '%auto_increment%'"
+                . ") FROM information_schema.TABLES t WHERE t.TABLE_SCHEMA = $schema ORDER BY t.TABLE_NAME"
+        )->fetch_all();
+        $next = [];
+        foreach ($rows as [$table, $autoIncrement, $hasCounter]) {
+            $next[$table] = match (true) {
+                $autoIncrement !== null => (int) $autoIncrement,
+                (int) $hasCounter === 1 => 1,
+                default => null,
+            };
+        }
+        return $next;
+    }
+
+    private static function structureFile(string $database): string
+    {
+        return TestRun::varPath() . DIRECTORY_SEPARATOR . 'db-structure' . DIRECTORY_SEPARATOR . $database;
+    }
+
+    /** A hash of everything about the database's structure a test could change. */
+    private static function structure(mysqli $mysqli, string $database): string
+    {
+        $mysqli->query('SET SESSION information_schema_stats_expiry = 0');
+        $schema = "'" . $mysqli->real_escape_string($database) . "'";
+        $queries = [
+            'SELECT TABLE_NAME, TABLE_TYPE, ENGINE, TABLE_COLLATION, CREATE_OPTIONS'
+                . " FROM information_schema.TABLES WHERE TABLE_SCHEMA = $schema ORDER BY 1",
+            'SELECT TABLE_NAME, COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, COLUMN_TYPE,'
+                . ' COLLATION_NAME, EXTRA, GENERATION_EXPRESSION'
+                . " FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = $schema ORDER BY 1, 3",
+            'SELECT TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX, COLUMN_NAME, NON_UNIQUE, SUB_PART, EXPRESSION'
+                . " FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = $schema ORDER BY 1, 2, 3",
+            'SELECT CONSTRAINT_NAME, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME'
+                . " FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = $schema ORDER BY 1, 2, 3",
+            'SELECT CONSTRAINT_NAME, CHECK_CLAUSE'
+                . " FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = $schema ORDER BY 1",
+            'SELECT TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, ACTION_STATEMENT'
+                . " FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = $schema ORDER BY 1",
+            'SELECT TABLE_NAME, VIEW_DEFINITION'
+                . " FROM information_schema.VIEWS WHERE TABLE_SCHEMA = $schema ORDER BY 1",
+            'SELECT ROUTINE_NAME, ROUTINE_TYPE, ROUTINE_DEFINITION'
+                . " FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = $schema ORDER BY 1",
+            'SELECT EVENT_NAME, EVENT_DEFINITION'
+                . " FROM information_schema.EVENTS WHERE EVENT_SCHEMA = $schema ORDER BY 1",
+        ];
+        $hash = hash_init('sha1');
+        foreach ($queries as $query) {
+            hash_update($hash, json_encode($mysqli->query($query)->fetch_all(), JSON_THROW_ON_ERROR) . "\n");
+        }
+        return hash_final($hash);
     }
 
     /** Pull one CREATE TABLE out of sql/init.sql verbatim. */
