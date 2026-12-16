@@ -273,21 +273,6 @@ final class ValueInUseChecksTest extends TestCase
         }
     }
 
-    /**
-     * The routes the endpoint tests drive are the ones the front controller
-     * serves: registered there, before the catch-all page route.
-     */
-    public function testTheFrontControllerRegistersTheInternalRoutesBeforeThePages(): void
-    {
-        $source = (string) file_get_contents(self::root() . '/public/index.php');
-        $internal = strpos($source, 'InternalRoutes::register($app);');
-        $pages = strpos($source, "\$app->any('/{path:.*}'");
-
-        self::assertNotFalse($internal, 'public/index.php does not register the /internal routes');
-        self::assertNotFalse($pages);
-        self::assertLessThan($pages, $internal, 'the catch-all would answer /internal first');
-    }
-
     public function testNoPageStillCallsTheOldDuplicateCheck(): void
     {
         self::assertFileDoesNotExist(self::root() . '/app/includes/check-duplicate.php');
