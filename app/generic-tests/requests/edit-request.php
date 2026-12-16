@@ -384,19 +384,6 @@ if (!SampleAccessService::canEdit('generic-tests', $genericResultInfo, "/generic
 		width: 100%;
 	}
 
-	.facilitySectionInput,
-	.patientSectionInput,
-	.caseInformationInput,
-	#otherSection .col-md-6 {
-		margin: 3px 0px;
-	}
-
-	.facilitySectionInput,
-	.patientSectionInput .select2,
-	.caseInformationInput .select2,
-	#otherSection .col-md-6 .select2 {
-		margin: 3px 0px;
-	}
 
 	.table>tbody>tr>td {
 		border-top: none;

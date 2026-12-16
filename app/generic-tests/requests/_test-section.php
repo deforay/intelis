@@ -295,28 +295,23 @@ $gtRenderCard = function (int $n, array $row) use ($general, $testingLabs, $gtAl
 	}
 </style>
 
-<?php // No box framing here: this section is rendered INSIDE the result page's
-// Laboratory Information box, so its own box-primary would be a redundant
-// nested box. Keep the id (JS hook) and box-body padding only. ?>
+<?php // No box framing, heading or padding here: this section renders inside the
+// "Test Results Information" box of _request-form-body.php, which draws the
+// heading and pads its body. A second box-body would indent this section past
+// the fields around it. Keep the id (JS hook). ?>
 <div id="genericTestSectionBox">
-	<div class="box-body">
-		<div class="box-header with-border">
-			<h3 class="box-title"><?= _translate("TEST RESULTS INFORMATION"); ?></h3>
-		</div>
+	<div>
 		<?php if ($gtOptionalEntry) { // add/edit request forms: result entry is opt-in ?>
-			<table class="table" style="width:100%;margin-bottom:0;">
-				<tr>
-					<td style="width:33.33%;">
-						<label class="label-control" for="gtEnterResults"><?= _translate("Enter test results now?"); ?></label>
-						<select class="form-control" id="gtEnterResults" onchange="gtToggleEntry();"
-							title="<?= _htmlTranslate("Choose Yes to record test results with this request"); ?>">
-							<option value="no" <?= $gtEntryOn ? '' : 'selected'; ?>><?= _translate("No"); ?></option>
-							<option value="yes" <?= $gtEntryOn ? 'selected' : ''; ?>><?= _translate("Yes"); ?></option>
-						</select>
-					</td>
-					<td style="width:66.66%;"></td>
-				</tr>
-			</table>
+			<div class="row">
+				<div class="col-md-4">
+					<label class="label-control" for="gtEnterResults"><?= _translate("Enter test results now?"); ?></label>
+					<select class="form-control" id="gtEnterResults" onchange="gtToggleEntry();"
+						title="<?= _htmlTranslate("Choose Yes to record test results with this request"); ?>">
+						<option value="no" <?= $gtEntryOn ? '' : 'selected'; ?>><?= _translate("No"); ?></option>
+						<option value="yes" <?= $gtEntryOn ? 'selected' : ''; ?>><?= _translate("Yes"); ?></option>
+					</select>
+				</div>
+			</div>
 		<?php } ?>
 		<div id="gtEntryBody" style="<?= $gtEntryOn ? '' : 'display:none;'; ?>">
 		<div class="box-header with-border">

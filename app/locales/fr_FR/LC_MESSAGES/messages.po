@@ -46233,6 +46233,15 @@ msgstr "Impossible de charger les données."
 msgid "Try again"
 msgstr "Réessayer"
 
+msgid "Test Results Information"
+msgstr "Informations sur les résultats des tests"
+
+msgid "Generated automatically"
+msgstr "Généré automatiquement"
+
+msgid "The system generates the Sample ID. It cannot be typed in."
+msgstr "Le système génère l'ID de l'échantillon. Il ne peut pas être saisi."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
