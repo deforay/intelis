@@ -30,7 +30,8 @@ final class RunHistorySampleTest extends TestCase
             'Hepatitis' => ['app/hepatitis/results/hepatitis-update-result.php', '$hepatitisInfo', $form],
             'COVID-19' => ['app/covid-19/results/covid-19-update-result.php', '$covid19Info', $form],
             'TB' => ['app/tb/results/tb-update-result.php', '$tbInfo', $form],
-            'CD4' => ['app/cd4/results/cd4-update-result.php', '$cd4QueryInfo', $form],
+            // CD4 has one result form for every country
+            'CD4' => ['app/cd4/results/cd4-update-result.php', '$cd4QueryInfo', 'require_once($cd4Form'],
             'Custom Tests' => [
                 'app/generic-tests/results/update-generic-test-result.php',
                 '$genericResultInfo',
