@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 24
+intelis_require_shared_fn_version 25
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1399,7 +1399,10 @@ ensure_switch_php
 # command: the two can be on different branches. A failed move goes back to
 # the branch Apache ran, which is what the sites were working on.
 previous_php_version="${php_version}"
-if [ -n "$requested_php_version" ] && apache_fpm_from_sites_only; then
+# A site that names its own PHP-FPM socket keeps that PHP whatever
+# switch-php does, because switch-php does not read the sites. Such a server
+# cannot be moved as a whole, so --php leaves it alone.
+if [ -n "$requested_php_version" ] && [ -n "$(php_fpm_site_branches)" ]; then
     print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on as it does without --php."
     log_action "--php ${requested_php_version} skipped: sites name their own PHP-FPM sockets"
     requested_php_version=""
@@ -1425,15 +1428,20 @@ elif [ -n "$requested_php_version" ] && apache_php_branches | grep -qvx "${desir
 fi
 
 # The server runs the version asked for when the php command and every PHP
-# Apache runs are on it, and Apache runs a PHP at all.
+# Apache runs are on it, Apache runs a PHP at all, and Apache is running.
 server_runs_php() {
-    [ "$(current_php_branch)" = "$1" ] &&
+    systemctl is-active --quiet apache2 &&
+        [ "$(current_php_branch)" = "$1" ] &&
         [ -n "$(apache_php_branches)" ] &&
         ! apache_php_branches | grep -qvx "$1"
 }
 
 if [ "$needs_php_switch" = true ]; then
-    print info "Current PHP version is ${previous_php_version}. Switching to PHP ${desired_php_version}."
+    if [ "${previous_php_version}" = "${php_version}" ]; then
+        print info "Current PHP version is ${php_version}. Switching to PHP ${desired_php_version}."
+    else
+        print info "The php command runs PHP ${php_version} and Apache runs PHP ${previous_php_version}. Switching the server to PHP ${desired_php_version}."
+    fi
     switch_failed=false
 
     # Switch to the target PHP
@@ -1464,10 +1472,6 @@ if [ "$needs_php_switch" = true ]; then
         if ! back_out=$(switch-php "${previous_php_version}" 2>&1); then
             log_action "switch-php ${previous_php_version} failed: ${back_out}"
         fi
-        if ! systemctl is-active --quiet apache2; then
-            print error "Apache is not running after going back to PHP ${previous_php_version}. Check: sudo systemctl status apache2"
-            log_action "Apache not running after going back to PHP ${previous_php_version}"
-        fi
     fi
     if [ -n "${previous_err_trap}" ]; then
         eval "${previous_err_trap}"
@@ -1481,6 +1485,10 @@ if [ "$needs_php_switch" = true ]; then
         print success "The server now runs PHP ${desired_php_version}."
         log_action "Switched PHP ${php_version} -> ${desired_php_version}"
     else
+        if ! systemctl is-active --quiet apache2; then
+            print error "Apache is not running. Check: sudo systemctl status apache2"
+            log_action "Apache not running after the PHP switch"
+        fi
         print warning "The server does not run PHP ${desired_php_version}: the php command is ${actual_php_version}, and Apache runs $(apache_php_branches | paste -sd, - | sed 's/,/, /g' | grep . || echo 'no PHP'). The upgrade carries on with PHP ${actual_php_version}. Details: ${log_file}"
         log_action "PHP switch to ${desired_php_version} failed; server runs ${actual_php_version}: ${switch_out}"
         desired_php_version="${actual_php_version}"
