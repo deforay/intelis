@@ -1,0 +1,14 @@
+# Snyk (https://snyk.io) policy file
+version: v1.25.0
+ignore:
+  SNYK-PHP-MPDFMPDF-14927583:
+    - '*':
+        reason: >-
+          mPDF <annotation file> can attach a server file to the PDF. No fixed
+          version exists. App\Helpers\ResultPDFHelpers\CustomTestResultMpdf
+          escapes every stored value, writes no annotation tag, and sets
+          allowAnnotationFiles to false. CustomTestResultMpdfTest proves a
+          stored annotation tag attaches nothing.
+        expires: 2027-06-16T00:00:00.000Z
+        created: 2026-12-16T00:00:00.000Z
+patch: {}
