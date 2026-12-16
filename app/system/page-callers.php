@@ -557,6 +557,9 @@ return [
         '/vl/requests/edit-vl-request.php',
         '/vl/results/update-vl-test-result.php',
     ],
+    '/assets/js/test-type-url.js' => [
+        '/generic-tests/requests/add-request.php',
+    ],
     '/assets/js/toastify.js' => [
         '/assets/js/main.js.php',
     ],
