@@ -176,7 +176,8 @@ try {
 		'test_number' => empty($_POST['testNumber']) ? null : $_POST['testNumber'],
 		'province_id' => empty($_POST['provinceId']) ? null : $_POST['provinceId'],
 		'lab_id' => empty($_POST['labId']) ? null : $_POST['labId'],
-		'testing_point' => empty($_POST['testingPoint']) ? null : $_POST['testingPoint'],
+		// Empty is null already; a point named "0" is a point
+		'testing_point' => $_POST['testingPoint'] ?? null,
 		'implementing_partner' => (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') ? base64_decode((string) $_POST['implementingPartner']) : null,
 		'source_of_alert' => empty($_POST['sourceOfAlertPOE']) ? null : $_POST['sourceOfAlertPOE'],
 		'source_of_alert_other' => (!empty($_POST['sourceOfAlertPOE']) && $_POST['sourceOfAlertPOE'] == 'others') ? $_POST['alertPoeOthers'] : null,
