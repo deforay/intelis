@@ -6,6 +6,7 @@ use App\Utilities\CaptchaUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\TestModuleUtility;
 use App\Services\DatabaseService;
 use App\Services\SecurityService;
 use App\Exceptions\SystemException;
@@ -176,10 +177,24 @@ try {
         $resource = 'user-login';
         $general->activityLog($eventType, $action, $resource);
 
-        $modules = $privileges = [];
-
-
         [$_SESSION['modules'], $_SESSION['privileges']] = $usersService->getAllPrivileges($userRow['role_id']);
+
+        // A test with no request form for this country cannot be used, so it is
+        // off for this session: no menu, no dashboard tab, and its pages answer
+        // 404 (ActiveModuleMiddleware). Checked once here, not on every page.
+        $_SESSION['modulesWithoutForm'] = TestModuleUtility::modulesWithoutRequestForm(
+            array_keys(array_filter(SYSTEM_CONFIG['modules'])),
+            $_SESSION['formId'],
+            APPLICATION_PATH
+        );
+        if ($_SESSION['modulesWithoutForm'] !== []) {
+            $_SESSION['modules'] = array_diff_key($_SESSION['modules'], array_flip($_SESSION['modulesWithoutForm']));
+            LoggerUtility::logWarning(
+                'Tests turned off for this session because they have no request form for this country: '
+                    . implode(', ', $_SESSION['modulesWithoutForm']),
+                ['formId' => $_SESSION['formId']]
+            );
+        }
         $redirect = $_SESSION['landingPage'] = empty($userRow['landing_page']) ? '/dashboard/index.php' : $userRow['landing_page'];
 
         if (!empty($_SESSION['forcePasswordReset']) && $_SESSION['forcePasswordReset'] == 1) {
