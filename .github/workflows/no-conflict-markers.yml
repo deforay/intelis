@@ -266,10 +266,12 @@ jobs:
       fail-fast: false
       matrix:
         # The PDF tests are the only ones that need poppler, so they get a shard
-        # of their own. The rest are dealt out round-robin.
-        shard: [pdf, 1, 2, 3, 4, 5, 6, 7, 8]
+        # of their own. The rest are split by how long each file takes, so the
+        # shards finish together. Six keep a whole run under the account's limit
+        # of jobs at once, with room for a second run beside it.
+        shard: [pdf, 1, 2, 3, 4, 5, 6]
     env:
-      SHARDS: 8
+      SHARDS: 6
     steps:
       # Started by hand rather than as a `services:` container because the
       # server needs two flags a service block cannot pass. setup.sh writes both
@@ -419,27 +421,18 @@ jobs:
           done
 
       # PHPUnit 11 cannot shard on its own, so each shard writes a configuration
-      # that lists its own files. The split is deterministic, so the shards
-      # together always cover every file exactly once.
+      # that lists its own files. bin/dev/integration-shards.php hands the
+      # longest files out first, using tests/integration-timings.json, and every
+      # shard works out the same split. So the shards together always cover
+      # every file exactly once.
       - name: Pick this shard's test files
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          # Picked by what a test calls rather than by name: a PDF test that
-          # lands in a shard without poppler skips its text checks and still
-          # passes.
-          # The PDF output tests reach poppler through their base class.
-          poppler='pdftotext|pdfinfo|pdfimages|PdfFingerprint|PdfOutputTestCase'
-          files=()
-          i=0
-          while IFS= read -r f; do
-            if grep -qE "$poppler" "$f"; then
-              [ "$SHARD" = pdf ] && files+=("$f")
-              continue
-            fi
-            [ "$SHARD" != pdf ] && [ $((i % SHARDS)) -eq $((SHARD - 1)) ] && files+=("$f")
-            i=$((i + 1))
-          done < <(find tests/Integration -name '*Test.php' | sort)
+          # Assigned first, so a failing script fails the step. Read straight
+          # from a process substitution, its exit status would be lost.
+          picked=$(php bin/dev/integration-shards.php files "$SHARD" "$SHARDS")
+          mapfile -t files <<< "$picked"
           {
             echo '<?xml version="1.0" encoding="UTF-8"?>'
             echo '<phpunit bootstrap="tests/bootstrap.php" cacheDirectory="var/phpunit-cache">'
@@ -450,8 +443,9 @@ jobs:
           echo "${#files[@]} files in shard ${SHARD}:"
           printf '  %s\n' "${files[@]}"
           # ParaTest has no --fail-on-empty-test-suite, so an empty shard is
-          # caught here instead.
-          if [ "${#files[@]}" -eq 0 ]; then
+          # caught here instead. Empty output still reads as one empty line, so
+          # the output is what is checked.
+          if [ -z "$picked" ]; then
             echo "::error::shard ${SHARD} has no test files"
             exit 1
           fi

@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support;
+
+use RuntimeException;
+use SimpleXMLElement;
+
+/**
+ * Splits the integration test files into CI shards of about equal run time.
+ *
+ * A shard ends when its slowest file does, and the CI run ends when its slowest
+ * shard does. Dealing the files out in turn left one shard with three times the
+ * work of another. This class hands the longest files out first, each to the
+ * shard with the least work so far, using the times in tests/integration-timings.json.
+ *
+ * A file with no recorded time counts as the median of the recorded ones, so a
+ * new test file still lands in a shard. The times only decide the balance. Every
+ * file runs in exactly one shard whatever the times say.
+ *
+ * The PDF tests need poppler, which only the pdf shard installs, so they go there
+ * and nowhere else.
+ */
+final class IntegrationShards
+{
+    public const string PDF_SHARD = 'pdf';
+
+    /** What a test calls when it reads a PDF through poppler. */
+    private const string POPPLER = '/pdftotext|pdfinfo|pdfimages|PdfFingerprint|PdfOutputTestCase/';
+
+    /**
+     * The files one shard runs, in a fixed order.
+     *
+     * @param list<string> $files every integration test file, as a path
+     * @param array<string, float> $timings seconds per file, keyed by path
+     * @param callable(string): string $read returns a file's source
+     * @return list<string>
+     */
+    public static function filesFor(string $shard, int $shardCount, array $files, array $timings, callable $read): array
+    {
+        sort($files);
+        $pdf = [];
+        $rest = [];
+        foreach ($files as $file) {
+            if (preg_match(self::POPPLER, $read($file)) === 1) {
+                $pdf[] = $file;
+            } else {
+                $rest[] = $file;
+            }
+        }
+
+        if ($shard === self::PDF_SHARD) {
+            return $pdf;
+        }
+
+        $range = ['options' => ['min_range' => 1, 'max_range' => $shardCount]];
+        $index = filter_var($shard, FILTER_VALIDATE_INT, $range);
+        if ($index === false) {
+            throw new RuntimeException(
+                "Shard must be '" . self::PDF_SHARD . "' or a number from 1 to $shardCount, not '$shard'."
+            );
+        }
+
+        return self::split($rest, $timings, $shardCount)[$index - 1];
+    }
+
+    /**
+     * Deals the files into $shardCount lists of about equal total time.
+     *
+     * @param list<string> $files
+     * @param array<string, float> $timings
+     * @return list<list<string>>
+     */
+    public static function split(array $files, array $timings, int $shardCount): array
+    {
+        if ($shardCount < 1) {
+            throw new RuntimeException('There must be at least one shard.');
+        }
+
+        $default = self::median(array_values($timings));
+        $time = [];
+        foreach ($files as $file) {
+            $time[$file] = (float) ($timings[$file] ?? $default);
+        }
+
+        // Longest first, and by name between equal times, so every shard
+        // works out the same split.
+        uksort($time, static fn(string $a, string $b): int => [$time[$b], $a] <=> [$time[$a], $b]);
+
+        $shards = array_fill(0, $shardCount, []);
+        $load = array_fill(0, $shardCount, 0.0);
+        foreach ($time as $file => $seconds) {
+            // The first shard among the least loaded.
+            $least = array_keys($load, min($load), true)[0];
+            $shards[$least][] = $file;
+            $load[$least] += $seconds;
+        }
+
+        foreach ($shards as &$shardFiles) {
+            sort($shardFiles);
+        }
+        unset($shardFiles);
+
+        return $shards;
+    }
+
+    /**
+     * Seconds per test file, read from PHPUnit or ParaTest JUnit reports.
+     *
+     * @param list<string> $junitXml the reports' contents
+     * @return array<string, float> keyed by the path relative to $root, sorted by path
+     */
+    public static function timingsFromJunit(array $junitXml, string $root): array
+    {
+        $root = rtrim($root, '/') . '/';
+        $timings = [];
+        foreach ($junitXml as $xml) {
+            $report = new SimpleXMLElement($xml);
+            // A case's own file is where its method is written, which for an
+            // inherited test is the base class. The shard runs the test class,
+            // so the time belongs to the class's suite.
+            foreach ($report->xpath('//testcase[ancestor::testsuite[@file]]') ?: [] as $case) {
+                $suite = $case->xpath('ancestor::testsuite[@file][1]');
+                $file = (string) $suite[0]['file'];
+                if (str_starts_with($file, $root)) {
+                    $file = substr($file, strlen($root));
+                }
+                $timings[$file] = ($timings[$file] ?? 0.0) + (float) $case['time'];
+            }
+        }
+
+        ksort($timings);
+        return array_map(static fn(float $seconds): float => round($seconds, 1), $timings);
+    }
+
+    /** @param list<float> $values */
+    private static function median(array $values): float
+    {
+        if ($values === []) {
+            return 1.0;
+        }
+        sort($values);
+        $middle = intdiv(count($values), 2);
+        return count($values) % 2 === 1
+            ? (float) $values[$middle]
+            : ((float) $values[$middle - 1] + (float) $values[$middle]) / 2;
+    }
+}

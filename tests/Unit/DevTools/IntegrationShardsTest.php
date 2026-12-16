@@ -1,0 +1,148 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\DevTools;
+
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Tests\Support\IntegrationShards;
+
+final class IntegrationShardsTest extends TestCase
+{
+    private const string ROOT = __DIR__ . '/../../..';
+
+    public function testEveryFileRunsInExactlyOneShard(): void
+    {
+        $files = array_map(static fn(int $i): string => "tests/Integration/F{$i}Test.php", range(1, 40));
+        $timings = [];
+        foreach ($files as $i => $file) {
+            $timings[$file] = ($i * 7) % 13 + 0.5;
+        }
+
+        $shards = IntegrationShards::split($files, $timings, 6);
+
+        self::assertCount(6, $shards);
+        $all = array_merge(...$shards);
+        sort($all);
+        $expected = $files;
+        sort($expected);
+        self::assertSame($expected, $all);
+    }
+
+    public function testLongestFilesAreSpreadSoShardsFinishTogether(): void
+    {
+        // Round-robin would put both 10s files in shard 1 (20s) and leave
+        // shard 2 with 2s.
+        $timings = ['a' => 10.0, 'b' => 1.0, 'c' => 10.0, 'd' => 1.0];
+
+        $shards = IntegrationShards::split(array_keys($timings), $timings, 2);
+
+        self::assertSame([['a', 'b'], ['c', 'd']], $shards);
+    }
+
+    public function testAFileWithNoTimeCountsAsTheMedian(): void
+    {
+        // The median of 7, 6 and 1 is 6, so 'new' gets a shard of its own.
+        // Counted as 0, 1, the mean or the longest time, it would share one.
+        $timings = ['a' => 7.0, 'b' => 6.0, 'c' => 1.0];
+
+        $shards = IntegrationShards::split(['a', 'b', 'c', 'new'], $timings, 3);
+
+        self::assertSame([['a'], ['b', 'c'], ['new']], $shards);
+    }
+
+    public function testTheSplitDoesNotDependOnTheOrderFilesAreListedIn(): void
+    {
+        $timings = ['a' => 3.0, 'b' => 3.0, 'c' => 3.0, 'd' => 1.0, 'e' => 2.0];
+        $files = array_keys($timings);
+
+        $forward = IntegrationShards::split($files, $timings, 3);
+        $reversed = IntegrationShards::split(array_reverse($files), $timings, 3);
+
+        self::assertSame($forward, $reversed);
+    }
+
+    public function testPdfTestsGoOnlyToThePdfShard(): void
+    {
+        $source = [
+            'tests/Integration/APdfTest.php' => '<?php class APdfTest extends PdfOutputTestCase {}',
+            'tests/Integration/BTest.php' => '<?php class BTest {}',
+            'tests/Integration/CTest.php' => '<?php exec("pdftotext x");',
+            'tests/Integration/DTest.php' => '<?php class DTest {}',
+        ];
+        $read = static fn(string $file): string => $source[$file];
+        $files = array_keys($source);
+
+        self::assertSame(
+            ['tests/Integration/APdfTest.php', 'tests/Integration/CTest.php'],
+            IntegrationShards::filesFor('pdf', 2, $files, [], $read)
+        );
+        $numbered = array_merge(
+            IntegrationShards::filesFor('1', 2, $files, [], $read),
+            IntegrationShards::filesFor('2', 2, $files, [], $read)
+        );
+        sort($numbered);
+        self::assertSame(['tests/Integration/BTest.php', 'tests/Integration/DTest.php'], $numbered);
+    }
+
+    public function testAShardOutsideTheCountIsRefused(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        IntegrationShards::filesFor('7', 6, ['a'], [], static fn(): string => '');
+    }
+
+    public function testTimingsAddUpEveryCaseInAFileIncludingInheritedOnes(): void
+    {
+        $root = '/work/repo';
+        $xml = <<<XML
+            <testsuites><testsuite name="all">
+              <testsuite name="ATest" file="/work/repo/tests/Integration/ATest.php">
+                <testcase name="one" file="/work/repo/tests/Integration/ATest.php" time="1.25"/>
+                <testcase name="inherited" file="/work/repo/tests/Support/BaseCase.php" time="3"/>
+                <testsuite name="ATest::provided">
+                  <testcase name="two" file="/work/repo/tests/Integration/ATest.php" time="0.5"/>
+                </testsuite>
+              </testsuite>
+              <testsuite name="BTest" file="/work/repo/tests/Integration/BTest.php">
+                <testcase name="one" file="/work/repo/tests/Integration/BTest.php" time="2"/>
+              </testsuite>
+            </testsuite></testsuites>
+            XML;
+
+        self::assertSame(
+            ['tests/Integration/ATest.php' => 4.8, 'tests/Integration/BTest.php' => 2.0],
+            IntegrationShards::timingsFromJunit([$xml], $root)
+        );
+    }
+
+    public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
+    {
+        $timings = json_decode(
+            (string) file_get_contents(self::ROOT . '/tests/integration-timings.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+
+        self::assertNotEmpty($timings);
+        foreach ($timings as $file => $seconds) {
+            self::assertFileExists(self::ROOT . '/' . $file);
+            self::assertIsNumeric($seconds);
+        }
+    }
+
+    public function testTheWorkflowShardsMatchTheShardCount(): void
+    {
+        $workflow = (string) file_get_contents(self::ROOT . '/.github/workflows/no-conflict-markers.yml');
+
+        self::assertMatchesRegularExpression('/^\s+SHARDS: (\d+)$/m', $workflow);
+        preg_match('/^\s+SHARDS: (\d+)$/m', $workflow, $count);
+        preg_match('/^\s+shard: \[pdf, ([\d, ]+)\]$/m', $workflow, $matrix);
+        self::assertSame(
+            range(1, (int) $count[1]),
+            array_map('intval', explode(', ', $matrix[1] ?? '')),
+            'The matrix must list every shard from 1 to SHARDS, or some test files never run.'
+        );
+    }
+}
