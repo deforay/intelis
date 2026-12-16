@@ -16,11 +16,11 @@ access. The run fails when no grid is checked at all.
 
 ## Run the checks
 
-1. Install the browser driver once:
+1. Install the browser driver once, at the versions in `package-lock.json`:
 
    ```sh
    cd tests/Smoke
-   npm install
+   npm ci
    ```
 
 2. Run the checks with a user that can open every module:
