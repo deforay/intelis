@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 25
+intelis_require_shared_fn_version 26
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1402,7 +1402,7 @@ previous_php_version="${php_version}"
 # A site that names its own PHP-FPM socket keeps that PHP whatever
 # switch-php does, because switch-php does not read the sites. Such a server
 # cannot be moved as a whole, so --php leaves it alone.
-if [ -n "$requested_php_version" ] && [ -n "$(php_fpm_site_branches)" ]; then
+if [ -n "$requested_php_version" ] && sites_name_own_php_socket; then
     print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on as it does without --php."
     log_action "--php ${requested_php_version} skipped: sites name their own PHP-FPM sockets"
     requested_php_version=""
