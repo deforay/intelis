@@ -187,8 +187,8 @@ if ($general->hasNoAssignedLab()) {
                                                   <input type="text"
                                                        class="form-control isRequired <?php echo $sampleClass; ?>"
                                                        id="sampleCode" name="sampleCode" value="<?= $pf($sampleCode) ?>" <?php echo $maxLength; ?>
-                                                       placeholder="<?php echo _htmlTranslate('Enter Sample ID'); ?>"
-                                                       title="<?php echo _htmlTranslate('Enter sample id'); ?>"
+                                                       placeholder="<?php echo _htmlTranslate('Generated automatically'); ?>"
+                                                       title="<?php echo _htmlTranslate('The system generates the Sample ID. It cannot be typed in.'); ?>"
                                                        style="width:100%;" readonly />
                                              </div>
                                         </div>
@@ -643,13 +643,10 @@ if ($general->hasNoAssignedLab()) {
                                    // result mode without multi-test.
                                    if ($formMode === 'result' || !empty($multiTestResults)) { ?>
                                         <div class="box box-primary<?= ($formMode === 'add') ? ' requestForm' : '' ?>" <?= ($formMode === 'add') ? 'style="display:none;"' : '' ?>>
-                                             <?php // Multi-test mode supplies its own "TEST RESULTS INFORMATION" heading
-                                             // via _test-section.php, so the box title would be a redundant second heading.
-                                             if (empty($multiTestResults)) { ?>
-                                                  <div class="box-header with-border">
-                                                       <h3 class="box-title"><?= _translate("Laboratory Information"); ?></h3>
-                                                  </div>
-                                             <?php } ?>
+                                             <?php // Same header as the boxes above. _test-section.php draws no heading of its own. ?>
+                                             <div class="box-header with-border">
+                                                  <h3 class="box-title"><?= empty($multiTestResults) ? _translate("Laboratory Information") : _translate("Test Results Information"); ?></h3>
+                                             </div>
                                              <div class="box-body">
                                                   <?php
                                                   // These are the legacy SINGLE-RESULT sample-level fields. They are still
