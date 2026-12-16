@@ -74,7 +74,7 @@ abstract class PdfOutputTestCase extends TestCase
         'r_hepatitis_sample_type',
         'r_test_types', 'form_generic', 'generic_test_results', 'r_generic_test_reasons', 'r_generic_sample_types',
         'r_generic_sample_rejection_reasons', 'r_generic_test_methods', 'r_generic_test_result_units',
-        'generic_test_result_units_map',
+        'generic_test_result_units_map', 'generic_test_methods_map',
         'form_covid19', 'covid19_tests', 'r_covid19_results', 'r_covid19_test_reasons',
         'r_covid19_sample_rejection_reasons', 'r_covid19_sample_type',
     ];
@@ -553,6 +553,39 @@ abstract class PdfOutputTestCase extends TestCase
                 ]);
             }
         }
+    }
+
+    /**
+     * Prints Custom Tests samples 1 and 2 after changing the test type's result
+     * config and the samples, and returns the text of each page: sample 1, then 2.
+     *
+     * @param array<string, mixed> $resultsConfig merged over the test's result config
+     * @param array<int, array<string, mixed>> $sampleChanges form_generic columns, by sample id
+     * @param array<int, string> $testResult the result every test row of a sample gets, by sample id
+     * @return list<string>
+     */
+    protected function customTestsPageTexts(
+        array $resultsConfig,
+        array $sampleChanges = [],
+        array $testResult = []
+    ): array {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE r_test_types SET test_results_config = ? WHERE test_type_id = 1', [
+            json_encode(array_replace_recursive(self::CUSTOM_TEST_RESULTS_CONFIG, $resultsConfig)),
+        ]);
+        foreach ($sampleChanges as $id => $columns) {
+            $db->whereEq('sample_id', $id);
+            $db->update('form_generic', $columns);
+        }
+        foreach ($testResult as $id => $result) {
+            $db->rawQuery(
+                'UPDATE generic_test_results SET result = ?, final_result = ? WHERE generic_id = ?',
+                [$result, $result, $id]
+            );
+        }
+        $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
+        return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
     }
 
     /** Two COVID-19 samples, a positive and a negative, with one test each. */

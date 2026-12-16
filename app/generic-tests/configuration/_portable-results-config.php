@@ -5,7 +5,7 @@
  *
  * The DB column (and all ~21 runtime readers) store the "result group" as a
  * struct-of-parallel-arrays keyed by sub-test index: sub_test_name[k], methods[k],
- * result_type[k], qualitative.{expectedResult,resultCode,sortOrder}[k], and
+ * result_type[k], qualitative.{expectedResult,resultCode,sortOrder,critical}[k], and
  * quantitative.{high,threshold,low}_range[k]. That shape is hard to read in an
  * exported file, so the portable format (version 2) collapses each sub-test into
  * one self-contained object under `sub_tests`, with a test-level `units` list.
@@ -63,15 +63,22 @@ if (!function_exists('portableResultsConfigToV2')) {
                 $vals  = (array) ($qual['expectedResult'][$k] ?? []);
                 $codes = (array) ($qual['resultCode'][$k] ?? []);
                 $sorts = (array) ($qual['sortOrder'][$k] ?? []);
+                $crits = (array) ($qual['critical'][$k] ?? []);
                 $optKeys = array_keys($vals);
                 sort($optKeys, SORT_NATURAL);
                 $options = [];
                 foreach ($optKeys as $ok) {
-                    $options[] = [
+                    $option = [
                         'value' => (string) ($vals[$ok] ?? ''),
                         'code'  => (string) ($codes[$ok] ?? ''),
                         'sort'  => (string) ($sorts[$ok] ?? ''),
                     ];
+                    // Only a critical answer carries the key, so files of tests
+                    // that mark nothing stay as they were.
+                    if (($crits[$ok] ?? 'no') === 'yes') {
+                        $option['critical'] = 'yes';
+                    }
+                    $options[] = $option;
                 }
                 $st['options'] = $options;
             }
@@ -100,7 +107,7 @@ if (!function_exists('portableResultsConfigFromV2')) {
         $out['test_result_unit'] = array_values((array) ($cfg['units'] ?? []));
 
         $methods = $subTestName = $resultType = [];
-        $qualExpected = $qualCode = $qualSort = [];
+        $qualExpected = $qualCode = $qualSort = $qualCritical = [];
         $quantHigh = $quantThreshold = $quantLow = [];
 
         $i = 1;
@@ -125,6 +132,7 @@ if (!function_exists('portableResultsConfigFromV2')) {
                     $qualExpected[$key][$ok] = (string) ($opt['value'] ?? '');
                     $qualCode[$key][$ok]     = (string) ($opt['code'] ?? '');
                     $qualSort[$key][$ok]     = (string) ($opt['sort'] ?? $j);
+                    $qualCritical[$key][$ok] = (($opt['critical'] ?? 'no') === 'yes') ? 'yes' : 'no';
                     $j++;
                 }
             }
@@ -138,6 +146,7 @@ if (!function_exists('portableResultsConfigFromV2')) {
             'expectedResult' => $qualExpected,
             'resultCode'     => $qualCode,
             'sortOrder'      => $qualSort,
+            'critical'       => $qualCritical,
         ];
         $out['quantitative'] = [
             'high_range'      => $quantHigh,

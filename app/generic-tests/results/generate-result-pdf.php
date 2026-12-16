@@ -14,6 +14,7 @@ use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
 use App\Helpers\PdfWatermarkHelper;
 use App\Helpers\PdfConcatenateHelper;
@@ -199,6 +200,33 @@ if (!empty($requestResult)) {
 		$showBreastfeeding    = $advShown('showBreastfeeding');
 		$patientIdLabel = (!empty($advancedFormConfig['patientIdLabel']))
 			? mb_strtoupper(trim((string) $advancedFormConfig['patientIdLabel']), 'UTF-8') : 'EPID NUMBER';
+		// Interpretation note the test type prints under the result (empty prints nothing).
+		$resultPdfNote = trim((string) ($advancedFormConfig['resultPdfNote'] ?? ''));
+
+		// Critical answers, per result group and for the test as a whole. A test result
+		// is critical when it equals an answer its group marks critical. Compared
+		// decoded and case-insensitively: stored values may carry HTML entities.
+		$multiTestConfig = $genericTestsService->getMultiTestConfig((int) $result['testType']);
+		$normResult = static fn($v): string => mb_strtolower(trim(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8')), 'UTF-8');
+		$criticalOf = static fn(array $group): array => array_map($normResult, (array) ($group['critical'] ?? []));
+		$allCritical = [];
+		foreach ((array) ($testResultsAttribute['qualitative']['critical'] ?? []) as $groupKey => $flags) {
+			foreach ((array) $flags as $optKey => $flag) {
+				if ($flag === 'yes') {
+					$allCritical[] = $normResult($testResultsAttribute['qualitative']['expectedResult'][$groupKey][$optKey] ?? '');
+				}
+			}
+		}
+		$allCritical = array_values(array_unique(array_filter($allCritical, static fn($v): bool => $v !== '')));
+		// A card's result is judged against its method's group, else the first group.
+		$isCriticalRow = static function (array $row) use ($multiTestConfig, $criticalOf, $normResult): bool {
+			if (($row['is_sample_rejected'] ?? '') === 'yes') {
+				return false;
+			}
+			$group = $multiTestConfig['methodGroups'][trim((string) ($row['test_name'] ?? ''))] ?? $multiTestConfig['defaultGroup'];
+			$value = $normResult(trim((string) ($row['result'] ?? '')) !== '' ? $row['result'] : ($row['final_result'] ?? ''));
+			return $value !== '' && in_array($value, $criticalOf($group), true);
+		};
 
 		$subTestKey = [];
 		foreach ($testResultsAttribute['result_type'] as $key => $resultType) {
@@ -498,6 +526,30 @@ if (!empty($requestResult)) {
 			return $out;
 		};
 
+		// A boxed notice above the report: bold title, one line of explanation. Text and a
+		// border only, so it reads the same printed in black and white.
+		$renderNotice = static function (string $title, string $text): string {
+			return '<table cellpadding="0" cellspacing="0" style="width:100%;"><tr><td style="font-size:4px;line-height:6px;">&nbsp;</td></tr></table>'
+				. '<table cellpadding="5" cellspacing="0" style="width:100%;border:1.2px solid #000000;"><tr>'
+				. '<td style="font-size:11px;color:#000000;line-height:15px;"><b>' . mb_strtoupper($title, 'UTF-8') . '</b>&nbsp;&nbsp;' . $text . '</td>'
+				. '</tr></table>';
+		};
+
+		// ISO 15189 7.4.1.6: mark a result that is not yet approved as preliminary, and
+		// make a critical result impossible to miss.
+		$isPreliminary = $vlResult !== '' && !in_array((int) $result['result_status'], [ACCEPTED, REJECTED], true);
+		$sampleResultCritical = $vlResult !== '' && in_array($normResult($vlResult), $allCritical, true);
+		$criticalRows = [];
+		foreach (($genericTestInfo ?: []) as $rowIndex => $row) {
+			// Legacy sub-test rows name their group by sub-test, not by method: judge them
+			// against every critical answer of the test.
+			$criticalRows[$rowIndex] = !empty($row['sub_test_name'])
+				? (($row['is_sample_rejected'] ?? '') !== 'yes' && in_array($normResult($row['final_result'] ?? ''), $allCritical, true))
+				: $isCriticalRow($row);
+		}
+		$hasCriticalResult = $result['result_status'] != REJECTED && ($sampleResultCritical || in_array(true, $criticalRows, true));
+		$criticalMark = ' (' . _translate('Critical') . ')';
+
 		$patientName = implode(' ', array_filter(
 			[$result['patient_first_name'], $result['patient_middle_name'], $result['patient_last_name']],
 			static fn($part): bool => trim((string) $part) !== ''
@@ -533,7 +585,7 @@ if (!empty($requestResult)) {
 		$rejectedStatus = (!empty($result['is_sample_rejected']) && $result['is_sample_rejected'] == 'yes') ? _translate('Rejected') : _translate('Not Rejected');
 		$sec2 = [
 			$f(_translate('Sample ID'), $result['sample_code']),
-			$showLaboratoryNumber ? $f(_translate('Laboratory Number'), $result['laboratory_number']) : null,
+			$showLaboratoryNumber ? $f(_translate('Lab Assigned Code'), $result['laboratory_number']) : null,
 			$f(_translate('Sample Type'), $result['sample_type_name']),
 			$f(_translate('Collection Date'), trim($result['sample_collection_date'] . ' ' . $sampleCollectionTime)),
 			$f(_translate('Receipt Date'), trim($sampleReceivedDate . ' ' . $sampleReceivedTime)),
@@ -542,7 +594,14 @@ if (!empty($requestResult)) {
 			$f(_translate('Result Release Date'), trim($sampleDispatchDate . ' ' . $sampleDispatchTime)),
 		];
 
-		$html = $renderSection(_translate('Requesting Facility & Patient Information'), $sec1);
+		$html = '';
+		if ($isPreliminary) {
+			$html .= $renderNotice(_translate('Preliminary report'), _translate('This result is not approved yet. A final report will follow.'));
+		}
+		if ($hasCriticalResult) {
+			$html .= $renderNotice(_translate('Critical result'), _translate('This report contains a result marked as critical.'));
+		}
+		$html .= $renderSection(_translate('Requesting Facility & Patient Information'), $sec1);
 		$html .= '<br>' . $renderSection(_translate('Sample Information'), $sec2);
 
 		// --- Opt-in custom (dynamic) fields ---
@@ -612,7 +671,7 @@ if (!empty($requestResult)) {
 			$gtFmt = static fn($d): string => (!empty($d) && trim((string) $d) !== '' && $d != '0000-00-00 00:00:00')
 				? DateUtility::humanReadableDateFormat((string) $d, true) : '';
 			$n = 1;
-			foreach ($genericTestInfo as $row) {
+			foreach ($genericTestInfo as $rowIndex => $row) {
 				$card = [
 					$f(_translate('Laboratory'), $row['lab_name'] ?? ''),
 					$f(_translate('Date of Reception'), $gtFmt($row['sample_received_at_lab_datetime'])),
@@ -623,7 +682,8 @@ if (!empty($requestResult)) {
 				} else {
 					$resultUnitName = (isset($row['result_unit']) && isset($testUnits[$row['result_unit']])) ? ' ' . $testUnits[$row['result_unit']] : '';
 					$card[] = $f(_translate('Test'), $row['test_name'] ?? '');
-					$card[] = $f(_translate('Result'), '<b>' . ucwords((string) $row['result']) . $resultUnitName . '</b>');
+					$card[] = $f(_translate('Result'), '<b>' . ucwords((string) $row['result']) . $resultUnitName
+						. (!empty($criticalRows[$rowIndex]) ? $criticalMark : '') . '</b>');
 				}
 				$card[] = $f(_translate('Tested By'), $row['testedByName'] ?? '');
 				$card[] = $f(_translate('Date Tested'), $gtFmt($row['sample_tested_datetime']));
@@ -733,10 +793,16 @@ if (!empty($requestResult)) {
 		// light tint, a thin border and a larger value. No colour carries meaning (B&W print safe).
 		$html .= '<table cellpadding="5" cellspacing="0" style="width:100%;background-color:#f2f2f2;border:0.6px solid #bbbbbb;"><tr>';
 		$html .= '<td style="width:20%;font-size:8px;font-weight:bold;color:#777777;line-height:18px;">' . mb_strtoupper(_translate('Result'), 'UTF-8') . '</td>';
-		$html .= '<td style="width:80%;font-size:14px;font-weight:bold;color:#000000;text-align:left;line-height:18px;">' . $vlResult . $smileyContent . '</td>';
+		$html .= '<td style="width:80%;font-size:14px;font-weight:bold;color:#000000;text-align:left;line-height:18px;">' . $vlResult
+			. ($sampleResultCritical && $result['result_status'] != REJECTED ? $criticalMark : '') . $smileyContent . '</td>';
 		$html .= '</tr></table>';
 		if ($result['reason_for_sample_rejection'] != '') {
 			$html .= '<table cellpadding="2" cellspacing="0" style="width:100%;"><tr><td style="font-size:10px;font-weight:bold;color:#000000;">' . _translate('Rejection Reason') . ': ' . _sanitizeOutput($result['rejection_reason_name']) . '</td></tr></table>';
+		} elseif ($resultPdfNote !== '') {
+			// The test type's interpretation note (ISO 15189 7.4.1.6 item 9).
+			$html .= '<table cellpadding="3" cellspacing="0" style="width:100%;"><tr><td style="font-size:8px;font-weight:bold;color:#777777;line-height:11px;">'
+				. mb_strtoupper(_translate('Interpretation'), 'UTF-8') . '</td></tr>'
+				. '<tr><td style="font-size:10px;color:#000000;line-height:14px;">' . nl2br(_escapeRequestValue($resultPdfNote)) . '</td></tr></table>';
 		}
 		$html .= '</td>';
 		$html .= '</tr>';
@@ -876,6 +942,10 @@ if (!empty($requestResult)) {
 		$html .= '</tr>';
 		$html .= '</table>';
 		$html .= '</td>';
+		$html .= '</tr>';
+		// ISO 15189 7.4.1.6 item 14: a clear end of the report (the footer numbers the pages).
+		$html .= '<tr>';
+		$html .= '<td colspan="3" style="font-size:9px;font-weight:bold;text-align:center;color:#000000;line-height:20px;">*** ' . _translate('End of report') . ' ***</td>';
 		$html .= '</tr>';
 		$html .= '</table>';
 

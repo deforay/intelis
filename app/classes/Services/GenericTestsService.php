@@ -225,8 +225,11 @@ final class GenericTestsService extends AbstractTestService
      *
      * Returns:
      *   methodOptions => [['id' => .., 'name' => ..], ...]   the test's methods
-     *   methodGroups  => [methodName => ['result_type' => .., 'results' => [..]]]
-     *   defaultGroup  => ['result_type' => .., 'results' => [..]]
+     *   methodGroups  => [methodName => ['result_type' => .., 'results' => [..], 'critical' => [..]]]
+     *   defaultGroup  => ['result_type' => .., 'results' => [..], 'critical' => [..]]
+     *
+     * 'critical' lists the group's qualitative answers the test marks as critical
+     * results; the result PDF flags them.
      *   unitOptions   => [['id' => .., 'name' => ..], ...]
      */
     public function getMultiTestConfig(int $testTypeId): array
@@ -252,18 +255,23 @@ final class GenericTestsService extends AbstractTestService
         foreach ((array) ($resultConfig['result_type'] ?? []) as $gk => $rt) {
             $type = ($rt === 'quantitative') ? 'quantitative' : 'qualitative';
             $results = [];
+            $critical = [];
             if ($type === 'qualitative' && !empty($resultConfig['qualitative']['expectedResult'][$gk])) {
-                foreach ((array) $resultConfig['qualitative']['expectedResult'][$gk] as $rv) {
+                $criticalFlags = (array) ($resultConfig['qualitative']['critical'][$gk] ?? []);
+                foreach ((array) $resultConfig['qualitative']['expectedResult'][$gk] as $optKey => $rv) {
                     $rv = trim((string) $rv);
                     if ($rv !== '' && !in_array($rv, $results, true)) {
                         $results[] = $rv;
                     }
+                    if ($rv !== '' && ($criticalFlags[$optKey] ?? 'no') === 'yes' && !in_array($rv, $critical, true)) {
+                        $critical[] = $rv;
+                    }
                 }
             }
-            $groupDefs[$gk] = ['result_type' => $type, 'results' => $results];
+            $groupDefs[$gk] = ['result_type' => $type, 'results' => $results, 'critical' => $critical];
         }
         if (empty($groupDefs)) {
-            $groupDefs[1] = ['result_type' => 'qualitative', 'results' => []];
+            $groupDefs[1] = ['result_type' => 'qualitative', 'results' => [], 'critical' => []];
         }
         $firstGroupKey = array_key_first($groupDefs);
 
