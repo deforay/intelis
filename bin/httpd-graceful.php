@@ -33,6 +33,30 @@ function ok(string $cmd): bool
 {
     return run($cmd)[0] === 0;
 }
+/**
+ * The PHP-FPM branches Apache hands requests to: enabled php<ver>-fpm confs and
+ * sites that name a php-fpm socket themselves.
+ *
+ * @return list<string>
+ */
+function fpm_branches(): array
+{
+    $branches = [];
+    foreach ((array) glob('/etc/apache2/conf-enabled/php*-fpm.conf') as $conf) {
+        if (preg_match('/php([0-9]+\.[0-9]+)-fpm\.conf$/', (string) $conf, $m) === 1) {
+            $branches[] = $m[1];
+        }
+    }
+    foreach ((array) glob('/etc/apache2/sites-enabled/*.conf') as $site) {
+        foreach ((array) @file((string) $site) as $line) {
+            $line = ltrim((string) $line);
+            if ($line !== '' && $line[0] !== '#' && preg_match_all('/php([0-9]+\.[0-9]+)-fpm\.sock/', $line, $m) > 0) {
+                array_push($branches, ...$m[1]);
+            }
+        }
+    }
+    return array_values(array_unique($branches));
+}
 function is_root(): bool
 {
     return function_exists('posix_geteuid') ? posix_geteuid() === 0 : false;
@@ -79,21 +103,17 @@ $cmds = (PHP_OS_FAMILY === 'Darwin')
     );
 
 // 3) Try in order. Under PHP-FPM the PHP workers and their OPcache live in
-// php-fpm, which an Apache reload leaves as it was, so root reloads every
-// running php*-fpm service too. Nothing is reloaded there under mod_php.
+// php-fpm, which an Apache reload leaves as it was, so root reloads the php-fpm
+// branches Apache hands requests to. Under mod_php nothing else is reloaded.
 foreach ($cmds as $c) {
     if (ok($c)) {
         echo "✅ done ($c)\n";
-        if (PHP_OS_FAMILY === 'Linux' && is_root()) {
-            $listUnits = "systemctl list-units --type=service --state=running --no-legend --plain 'php*-fpm.service'";
-            [, $units] = run($listUnits);
-            foreach (preg_split('/\R/', trim((string) $units)) ?: [] as $line) {
-                $unit = strtok(trim($line), ' ');
-                if (is_string($unit) && preg_match('/^php[0-9.]+-fpm\.service$/', $unit) === 1) {
-                    echo ok('systemctl --no-pager --quiet reload ' . escapeshellarg($unit))
-                        ? "✅ reloaded {$unit}\n"
-                        : "⚠️  could not reload {$unit}\n";
-                }
+        if (PHP_OS_FAMILY === 'Linux' && is_root() && glob('/etc/apache2/mods-enabled/php*.load') === []) {
+            foreach (fpm_branches() as $ver) {
+                $unit = "php{$ver}-fpm";
+                echo ok('systemctl --no-pager --quiet reload ' . escapeshellarg($unit))
+                    ? "✅ reloaded {$unit}\n"
+                    : "⚠️  could not reload {$unit}\n";
             }
         }
         exit(0);

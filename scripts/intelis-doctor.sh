@@ -541,13 +541,29 @@ fpm_php_version() {
   return 1
 }
 
+# Every PHP branch Apache hands requests to through PHP-FPM, one per line: the
+# enabled php<version>-fpm confs, and sites that name a php-fpm socket
+# themselves.
+fpm_php_versions() {
+  local f
+  {
+    for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
+      [ -e "$f" ] || continue
+      basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
+    done
+    grep -hE '^[[:space:]]*[^#[:space:]].*php[0-9]+\.[0-9]+-fpm\.sock' /etc/apache2/sites-enabled/*.conf 2>/dev/null |
+      grep -oE 'php[0-9]+\.[0-9]+-fpm\.sock' | sed 's/^php\(.*\)-fpm\.sock$/\1/'
+  } | sort -u
+}
+
 # How Apache runs PHP: mod_php, fpm or none. An enabled php<version>.load means
-# mod_php, an enabled php<version>-fpm conf means fpm, and a server with both
-# reports mod_php. The same rule as php_web_handler in shared-functions.sh,
-# kept here because the doctor has to run with an older copy of that file.
+# mod_php, an enabled php<version>-fpm conf or a site with a php-fpm socket
+# means fpm, and a server with both reports mod_php. The same rule as
+# php_web_handler in shared-functions.sh, kept here because the doctor has to
+# run with an older copy of that file.
 web_handler() {
   if apache_php_module_version >/dev/null; then echo mod_php
-  elif fpm_php_version >/dev/null; then echo fpm
+  elif [ -n "$(fpm_php_versions)" ]; then echo fpm
   else echo none
   fi
 }
@@ -794,7 +810,7 @@ INSTALL_PATH="$(find_install_path || true)"
 DOC_ROOT="$(apache_doc_root || true)"
 [ -z "$DOC_ROOT" ] && [ -n "$INSTALL_PATH" ] && DOC_ROOT="${INSTALL_PATH}/public"
 WEB_USER="$(web_user)"
-TARGET_PHP="$(apache_php_module_version || fpm_php_version || cli_php_version || default_php_version)"
+TARGET_PHP="$(apache_php_module_version || fpm_php_version || fpm_php_versions | head -n1 | grep . || cli_php_version || default_php_version)"
 MPM="$(active_mpm || echo none)"
 HANDLER="$(web_handler)"
 DB_UNIT="$(mysql_unit_name)"
@@ -935,10 +951,17 @@ check_php_handler() {
       finding critical handler \
         "Apache is not able to run PHP, so it sends the page's code to the browser instead." \
         "PHP-FPM is set up, but the Apache module that passes requests to it (proxy_fcgi) is not loaded."
-    elif ! systemctl is-active --quiet "php${TARGET_PHP}-fpm" 2>/dev/null; then
-      finding critical fpm \
-        "PHP is not running, so every page fails." \
-        "Apache passes pages to the php${TARGET_PHP}-fpm service, and that service is stopped."
+    else
+      local ver stopped=""
+      while read -r ver; do
+        [ -n "$ver" ] || continue
+        systemctl is-active --quiet "php${ver}-fpm" 2>/dev/null || stopped="${stopped:+${stopped}, }php${ver}-fpm"
+      done < <(fpm_php_versions)
+      if [ -n "$stopped" ]; then
+        finding critical fpm \
+          "PHP is not running, so the pages it serves fail." \
+          "Apache passes pages to ${stopped}, and that service is stopped."
+      fi
     fi
     return
   fi
@@ -1448,7 +1471,7 @@ render_checks() {
   fi
 
   if has_finding php_repo || has_finding handler; then row bad "PHP" "the web server cannot run it"
-  elif has_finding fpm; then row bad "PHP" "php${TARGET_PHP}-fpm is stopped"
+  elif has_finding fpm; then row bad "PHP" "php-fpm is stopped"
   elif [ "$PROBE_RESULT" = source-served ]; then row bad "PHP" "shown as code instead of run"
   elif has_finding stale; then row bad "PHP" "updated, the web server still runs the old copy"
   elif [ -n "$PROBE_MISSING" ]; then row bad "PHP" "missing ${PROBE_MISSING//,/, }"
@@ -1621,9 +1644,7 @@ fix_php_fpm_handler() {
 }
 
 fix_php_fpm() {
-  systemctl restart "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
-  sleep 2
-  systemctl is-active --quiet "php${TARGET_PHP}-fpm"
+  restart_fpm_if_used
 }
 
 # Install what is absent, then switch each module on for every SAPI. The switch
@@ -1664,13 +1685,21 @@ fix_php_extensions() {
 }
 
 # Under PHP-FPM the PHP workers are php-fpm's, not Apache's, so a new PHP
-# build or a newly enabled extension needs php-fpm restarted. Nothing to do
-# under mod_php.
+# build or a newly enabled extension needs php-fpm restarted: every branch
+# Apache hands requests to. Nothing to do under mod_php.
 restart_fpm_if_used() {
+  local ver rc=0
   [ "$HANDLER" = "fpm" ] || return 0
-  systemctl restart "php${TARGET_PHP}-fpm" >/dev/null 2>&1 || return 1
+  while read -r ver; do
+    [ -n "$ver" ] || continue
+    systemctl restart "php${ver}-fpm" >/dev/null 2>&1 || rc=1
+  done < <(fpm_php_versions)
   sleep 1
-  systemctl is-active --quiet "php${TARGET_PHP}-fpm"
+  while read -r ver; do
+    [ -n "$ver" ] || continue
+    systemctl is-active --quiet "php${ver}-fpm" || rc=1
+  done < <(fpm_php_versions)
+  return "$rc"
 }
 
 # Deliberately a restart and not a reload: a reload keeps existing worker
@@ -1845,7 +1874,7 @@ if [ ${#FINDING_TITLES[@]} -gt 0 ] && ! only_database_finding; then
   has_finding stale       && { run_fix "Restart the web server so it picks up its settings." fix_stale || true; }
   has_finding php_repo    && { run_fix "Restore the PHP repository so the packages can be installed." fix_php_repo || true; }
   has_finding handler     && { run_fix "Make Apache able to run PHP again." fix_php_handler || true; }
-  has_finding fpm         && { run_fix "Start PHP (php${TARGET_PHP}-fpm) again." fix_php_fpm || true; }
+  has_finding fpm         && { run_fix "Start PHP (php-fpm) again." fix_php_fpm || true; }
   has_finding extensions  && { run_fix "Install and switch on the parts of PHP that are missing, then restart the web server." fix_php_extensions || true; }
   has_finding permissions && { run_fix "Give the web server access to the folders it needs." fix_permissions || true; }
   has_finding start       && { run_fix "Start the web server." fix_start_apache || true; }

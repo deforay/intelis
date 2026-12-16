@@ -220,11 +220,19 @@ dispatch_marker() {
                 systemctl reload apache2 >>"$output_log" 2>&1 || rc=$?
             fi
             # Under PHP-FPM the PHP workers and their OPcache live in php-fpm,
-            # which an Apache reload leaves as it was. Nothing runs here under
-            # mod_php.
-            for fpm_unit in $(systemctl list-units --type=service --state=running --no-legend --plain 'php*-fpm.service' 2>/dev/null | awk '{print $1}'); do
-                systemctl reload "$fpm_unit" >>"$output_log" 2>&1 || rc=$?
-            done
+            # which an Apache reload leaves as it was: reload the branches
+            # Apache hands requests to. Under mod_php nothing is reloaded.
+            if ! ls /etc/apache2/mods-enabled/php*.load >/dev/null 2>&1; then
+                for fpm_ver in $( {
+                    for fpm_conf in /etc/apache2/conf-enabled/php*-fpm.conf; do
+                        [ -e "$fpm_conf" ] && basename "$fpm_conf" .conf | sed -n 's/^php\(.*\)-fpm$/\1/p'
+                    done
+                    grep -hE '^[[:space:]]*[^#[:space:]].*php[0-9]+\.[0-9]+-fpm\.sock' /etc/apache2/sites-enabled/*.conf 2>/dev/null |
+                        grep -oE 'php[0-9]+\.[0-9]+-fpm\.sock' | sed 's/^php\(.*\)-fpm\.sock$/\1/'
+                } | sort -u ); do
+                    systemctl reload "php${fpm_ver}-fpm" >>"$output_log" 2>&1 || rc=$?
+                done
+            fi
             ;;
 
         upgrade)
