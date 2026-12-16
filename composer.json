@@ -122,19 +122,7 @@
         "check-page-callers": "@php bin/build/generate-page-callers.php --check",
         "check-commit-attribution": "bash bin/build/check-commit-attribution.sh",
         "check-debug-leftovers": "bash bin/build/check-debug-leftovers.sh",
-        "check-invariants": [
-            "@check-counts",
-            "@check-sync-ownership",
-            "@check-sql-value-safety",
-            "@check-repository-boundaries",
-            "@check-request-output-escaping",
-            "@check-query-builder",
-            "@check-sample-links",
-            "@check-asset-links",
-            "@check-shell-loaders",
-            "@check-versions",
-            "@check-page-callers"
-        ],
+        "check-invariants": "@php bin/build/check-invariants.php",
         "lint": "find app bin public sys tests -name '*.php' -print0 | xargs -0 -P 8 -n 200 php -d display_errors=stderr -l > /dev/null",
         "cs-check": [
             "vendor/bin/phpcs --standard=PSR12 --parallel=8 --cache=var/phpcs.cache app/classes/Contracts/InterfaceApi app/classes/Repositories/InterfaceApi app/classes/Services/InterfaceApi app/classes/HttpHandlers/InterfaceApi app/classes/Http app/classes/Exceptions/InterfaceApiException.php app/classes/Services/InterfacingService.php app/classes/Services/InstrumentActivityService.php app/classes/Services/InstrumentUsageStatisticsService.php app/classes/Middlewares/Api/Interface*.php app/facilities/interface-connection-action.php app/facilities/partials/interface-connections.php tests bin/interface-api.php",
