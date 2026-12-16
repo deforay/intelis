@@ -131,8 +131,9 @@ final class TestModuleUtility
         // /import-result/import-file.php?t=vl
         if (str_starts_with(self::normalizePath($path), '/import-result/')) {
             parse_str((string) parse_url($path, PHP_URL_QUERY), $query);
-            $test = $query['t'] ?? null;
-            if (is_string($test) && isset(self::FOLDERS[$test]) && !in_array($test, $activeTests, true)) {
+            // Trimmed, as _sanitizeInput() gives it to the page
+            $test = is_string($query['t'] ?? null) ? trim($query['t']) : null;
+            if ($test !== null && isset(self::FOLDERS[$test]) && !in_array($test, $activeTests, true)) {
                 return false;
             }
         }
