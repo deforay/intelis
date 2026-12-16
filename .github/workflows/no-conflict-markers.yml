@@ -224,9 +224,33 @@ jobs:
         if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
         run: composer validate --no-check-publish --no-check-version
 
+      - name: Restore vendor/ for this composer.lock
+        id: vendor-cache
+        if: "!cancelled()"
+        uses: actions/cache/restore@v6
+        with:
+          path: vendor
+          key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+
+      # On a verified push to master the checks below skip, but the install
+      # still runs when composer.lock has no saved vendor/ yet, to save one.
       - name: Install dependencies
-        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
+        if: >-
+          !cancelled() && (env.FILES_ALREADY_VERIFIED != 'true' ||
+          (github.event_name == 'push' && steps.vendor-cache.outputs.cache-hit != 'true'))
         run: composer install --prefer-dist --no-progress --no-interaction
+
+      # The one place vendor/ is saved: a push to master, so every pull
+      # request run after it restores the packages instead of downloading
+      # them. A pull request never saves one.
+      - name: Save vendor/ for later runs
+        if: >-
+          success() && github.event_name == 'push' && github.ref == 'refs/heads/master' &&
+          steps.vendor-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: vendor
+          key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
 
       - name: PHP has every extension the packages need
         if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
@@ -283,6 +307,18 @@ jobs:
           tools: composer:v2
           coverage: none
 
+      # vendor/ exactly as composer install leaves it for this composer.lock.
+      # Only a push to master saves it (in Static checks), because a pull
+      # request run can read master's caches but not another pull request's,
+      # and a cache a pull request saved could carry that pull request's code.
+      # composer install below still runs: on a restored vendor/ it finds
+      # nothing to install and only writes the autoloader.
+      - name: Restore vendor/ for this composer.lock
+        id: vendor-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: vendor
+          key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
@@ -383,6 +419,18 @@ jobs:
             echo $? > "$RUNNER_TEMP/poppler.done"
           ' > "$RUNNER_TEMP/poppler.log" 2>&1 &
 
+      # vendor/ exactly as composer install leaves it for this composer.lock.
+      # Only a push to master saves it (in Static checks), because a pull
+      # request run can read master's caches but not another pull request's,
+      # and a cache a pull request saved could carry that pull request's code.
+      # composer install below still runs: on a restored vendor/ it finds
+      # nothing to install and only writes the autoloader.
+      - name: Restore vendor/ for this composer.lock
+        id: vendor-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: vendor
+          key: vendor-${{ runner.os }}-${{ hashFiles('composer.lock') }}
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
 
