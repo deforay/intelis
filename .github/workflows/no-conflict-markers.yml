@@ -110,18 +110,44 @@ jobs:
           done <<< "$heads"
           echo "No passing pull request run on tree $tree. Running every job."
 
-  check:
-    name: Check for conflict markers
+  # The checks that need no database, one step each, in one job. As separate
+  # jobs they took six of the 20 jobs the account runs at once, so two pull
+  # requests' runs could not fit side by side. Together they still finish well
+  # before the slowest integration shard.
+  #
+  # Every step runs even when an earlier one failed, so each failure shows
+  # under its own step name. On a push to master that already-verified marks
+  # as verified, the steps that depend only on the files skip. The commit
+  # attribution check reads the new commits' messages and composer audit reads
+  # today's advisories, so those two always run.
+  static-checks:
+    name: Static checks
     needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
+    if: "!cancelled()"
     runs-on: ubuntu-26.04
     permissions:
       contents: read
+    env:
+      BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      FILES_ALREADY_VERIFIED: ${{ needs.already-verified.outputs.verified == 'true' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          # The commit attribution and debugging checks read the history.
+          fetch-depth: 0
 
-      - name: Fail if conflict markers are present
+      - name: Set up PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.5'
+          extensions: gd, zip, pdo, pdo_mysql, mysqli, json, curl, gettext, openssl, fileinfo, sodium, zlib, intl, bcmath, mbstring
+          tools: composer:v2
+          coverage: none
+
+      - name: No merge conflict markers
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
         run: |
           # Match the conflict opener/closer at start of line (with a space or
           # end-of-line after the 7 chars). Bare "=======" is skipped on purpose
@@ -137,99 +163,84 @@ jobs:
           fi
           echo "No conflict markers found."
 
-  # The git hooks run only on clones that installed them, and a direct push to
-  # master skips any pull request. This job is the check every commit meets:
-  # while it fails, Verify fails and Publish does not advance stable.
-  commit-attribution:
-    name: No commit names an AI tool or vendor
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check the pushed commits
-        env:
-          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      # The git hooks run only on clones that installed them, and a direct push
+      # to master skips any pull request. This step is the check every commit
+      # meets: while it fails, Verify fails and Publish does not advance stable.
+      - name: No commit names an AI tool or vendor
+        if: "!cancelled()"
         run: |
           # A manual run, or a push the runner cannot see the parent of, has no
           # usable base. Check the head commit alone then.
-          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            BASE_SHA="$(git rev-parse "$HEAD_SHA^" 2>/dev/null || true)"
+          base="$BASE_SHA"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git rev-parse "$HEAD_SHA^" 2>/dev/null || true)"
           fi
-          if [ -n "$BASE_SHA" ]; then
-            bash bin/build/check-commit-attribution.sh "$BASE_SHA..$HEAD_SHA"
+          if [ -n "$base" ]; then
+            bash bin/build/check-commit-attribution.sh "$base..$HEAD_SHA"
           else
             bash bin/build/check-commit-attribution.sh "$HEAD_SHA"
           fi
 
-  # pre-ship runs the same check, but a direct push to master skips it. Only the
-  # lines the pushed commits add are read, so old calls already in the code pass.
-  debug-leftovers:
-    name: No debugging left in
-    needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Check the lines the pushed commits add
-        env:
-          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      # pre-ship runs the same check, but a direct push to master skips it. Only
+      # the lines the pushed commits add are read, so old calls already in the
+      # code pass.
+      - name: No debugging left in
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
         run: |
-          # A manual run, or a push the runner cannot see the parent of, has no
-          # usable base. Check the head commit alone then.
-          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
-            BASE_SHA="$(git rev-parse "$HEAD_SHA^" 2>/dev/null || true)"
+          base="$BASE_SHA"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base="$(git rev-parse "$HEAD_SHA^" 2>/dev/null || true)"
           fi
-          if [ -z "$BASE_SHA" ]; then
+          if [ -z "$base" ]; then
             echo "No parent commit to compare with. Nothing to check."
             exit 0
           fi
           # Compare from the merge base. When master moved on after the branch,
           # a plain diff from the master tip would count master's removals as
           # lines this branch adds.
-          bash bin/build/check-debug-leftovers.sh "$(git merge-base "$BASE_SHA" "$HEAD_SHA")" "$HEAD_SHA"
+          bash bin/build/check-debug-leftovers.sh "$(git merge-base "$base" "$HEAD_SHA")" "$HEAD_SHA"
 
-  di-container:
-    name: DI container compiles
-    needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
+      # A parse error that reaches an installation is a white screen for every
+      # user of that lab until somebody notices and reports it. Most of app/ is
+      # procedural pages that no test ever loads, so nothing else would catch
+      # one there. Runs before composer install, so vendor/ is not linted.
+      - name: Every PHP file parses
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
+        run: |
+          mapfile -t files < <(find app bin public sys tests -name '*.php')
+          echo "Linting ${#files[@]} files…"
+          if ! printf '%s\0' "${files[@]}" | xargs -0 -P 4 -n 20 php -l > "$RUNNER_TEMP/lint.log" 2>&1; then
+            grep -v '^No syntax errors' "$RUNNER_TEMP/lint.log" | head -40
+            echo "::error::PHP syntax errors — see above."
+            exit 1
+          fi
+          echo "OK — ${#files[@]} files parse."
 
-      - name: Set up PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
-        with:
-          php-version: '8.5'
-          extensions: json, mbstring
-          tools: composer:v2
-          coverage: none
+      - name: composer.json is valid
+        if: "!cancelled()"
+        run: composer validate --no-check-publish --no-check-version
 
       - name: Install dependencies
+        if: "!cancelled()"
         run: composer install --prefer-dist --no-progress --no-interaction
 
+      - name: PHP has every extension the packages need
+        if: "!cancelled()"
+        run: composer check-platform-reqs --lock
+
+      - name: No package has a known security advisory
+        if: "!cancelled()"
+        run: composer audit
+
       - name: Provide a config (per-instance config.*.php is gitignored)
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
         run: cp configs/config.production.dist.php configs/config.production.php
 
-      - name: Compile the DI container
-        # Forces PHP-DI compilation in CLI so a definition the container cannot
-        # autowire (e.g. an exception with a required constructor arg) fails CI
-        # instead of 500-ing production, where the container is compiled lazily.
+      # Forces PHP-DI compilation in CLI so a definition the container cannot
+      # autowire (e.g. an exception with a required constructor arg) fails CI
+      # instead of 500-ing production, where the container is compiled lazily.
+      - name: DI container compiles
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
         run: composer check-di
 
       # Rules the codebase states in one place and has to apply in many: every
@@ -238,45 +249,13 @@ jobs:
       # and were found months later by someone grepping, which is the wrong tool
       # -- the surfaces are near-identical blocks that differ in small ways, and a
       # regex written to audit them has twice reported correct code as broken.
-      # Reads source only, so it needs no database.
-      # check-versions compares the migrations with the stable branch, which
-      # the checkout above does not fetch.
-      - name: Fetch the stable branch
-        run: git fetch --no-tags --depth=1 origin +refs/heads/stable:refs/remotes/origin/stable
-
+      # Reads source only, so it needs no database. check-versions compares the
+      # migrations with the stable branch, which the checkout above has.
       - name: Shared invariants hold
-        run: composer check-invariants
-
-  # The checks composer qc runs that no other job does, so CI covers all of
-  # composer qc --full.
-  composer-checks:
-    name: Composer file, PHP extensions and security advisories
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
-        with:
-          php-version: '8.5'
-          extensions: gd, zip, pdo, pdo_mysql, mysqli, json, curl, gettext, openssl, fileinfo, sodium, zlib, intl, bcmath
-          tools: composer:v2
-          coverage: none
-
-      - name: composer.json is valid
-        run: composer validate --no-check-publish --no-check-version
-
-      - name: Install dependencies
-        run: composer install --prefer-dist --no-progress --no-interaction
-
-      - name: PHP has every extension the packages need
-        run: composer check-platform-reqs --lock
-
-      - name: No package has a known security advisory
-        run: composer audit
+        if: "!cancelled() && env.FILES_ALREADY_VERIFIED != 'true'"
+        run: |
+          git fetch --no-tags --depth=1 origin +refs/heads/stable:refs/remotes/origin/stable
+          composer check-invariants
 
   interface-api-tests:
     # The ruleset requires "Interface API tests" by name. It runs every unit test.
@@ -313,39 +292,6 @@ jobs:
           composer cs-check
           vendor/bin/yaml-lint docs/api/openapi.yaml \
             .github/workflows/no-conflict-markers.yml
-
-  php-syntax:
-    name: Every PHP file parses
-    needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
-    runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up PHP
-        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
-        with:
-          php-version: '8.5'
-          coverage: none
-
-      # A parse error that reaches an installation is a white screen for every
-      # user of that lab until somebody notices and reports it. Most of app/ is
-      # procedural pages that no test ever loads, so nothing else would catch
-      # one there.
-      # No composer install: php -l does not autoload anything.
-      - name: Lint every PHP file
-        run: |
-          mapfile -t files < <(find app bin public sys tests -name '*.php')
-          echo "Linting ${#files[@]} files…"
-          if ! printf '%s\0' "${files[@]}" | xargs -0 -P 4 -n 1 php -l > lint.log 2>&1; then
-            grep -v '^No syntax errors' lint.log | head -40
-            echo "::error::PHP syntax errors — see above."
-            exit 1
-          fi
-          echo "OK — ${#files[@]} files parse."
 
   # The integration suite takes minutes in one process, mostly PHP start-up for
   # the tests that run isolated, so it is split across parallel jobs. Each shard
