@@ -279,9 +279,11 @@ update the machine first with the second situation above.
 
     ??? failure "If it prints `The server does not run PHP 8.5`"
 
-        The sites did not run PHP 8.5, so the machine went back to the PHP it
-        ran. The update finished on that PHP, and InteLIS works as before.
-        Send the whole output to support.
+        The sites did not run PHP 8.5, so the update switched the machine back
+        to the PHP it ran, and finished on that PHP. Open InteLIS in a browser
+        to confirm that it works. If the output also has the line
+        `Apache is not running`, the sites are down. Send the whole output to
+        support.
 
     ??? info "If it prints `The sites on this server name their own PHP-FPM sockets`"
 
@@ -289,6 +291,8 @@ update the machine first with the second situation above.
         machine. The update finished on the PHP the machine ran. Ask support.
 
 5. Run `intelis check`. Its `PHP version` line shows 8.5.
+6. Open InteLIS and every other application on the machine in a browser. The
+   update tests that PHP runs, not that each application works on PHP 8.5.
 
 Which code a lab receives, and how it is published, is described in
 [Release tracks](../release-tracks.md).
