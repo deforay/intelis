@@ -135,7 +135,8 @@ find_install() {
 all_installs() {
     local candidate
     {
-        [ -n "${APP_DIR:-}" ] && looks_like_install "$APP_DIR" && readlink -f "$APP_DIR"
+        [ -n "${APP_DIR:-}" ] && ! [[ "$(basename "$APP_DIR")" =~ -[0-9]{8}-[0-9]{6}$ ]] &&
+            looks_like_install "$APP_DIR" && readlink -f "$APP_DIR"
         for candidate in /var/www/*/; do
             candidate="${candidate%/}"
             [[ "$(basename "$candidate")" =~ -[0-9]{8}-[0-9]{6}$ ]] && continue
@@ -431,6 +432,10 @@ backup_now() {
     while read -r install; do
         [ -n "$install" ] && installs+=("$install")
     done < <(all_installs)
+    if [ "${#installs[@]}" -eq 0 ]; then
+        error "No InteLIS installation found to back up. Nothing was saved."
+        return 1
+    fi
     for install in "${installs[@]}"; do
         [ "${#installs[@]}" -gt 1 ] && say "Backing up ${install}"
         APP_DIR="$install"
