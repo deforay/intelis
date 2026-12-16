@@ -417,7 +417,8 @@ abstract class PdfOutputTestCase extends TestCase
      * for the merged file. Prints every sample with a result or a rejection:
      * VL 1, 2, 4 and 5, TB and Hepatitis 1 to 3, and 1 and 2 of every other module.
      */
-    private function resultPdf(string $module, int $form, ?string $reportFormat = null): string
+    /** @param array<string, string> $post more fields to post, such as source=print */
+    private function resultPdf(string $module, int $form, ?string $reportFormat = null, array $post = []): string
     {
         $db = LegacyAppHarness::db();
         $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [$form]);
@@ -441,12 +442,14 @@ abstract class PdfOutputTestCase extends TestCase
             'eid' => ['1,2', ['EID-TEST-0001', 'EID-TEST-0002']],
             'tb' => ['1,2,3', ['TBP-0001', 'TBP-0002', 'TBP-0003', 'Okafor']],
             'cd4' => ['1,2', ['CD4-TEST-0001', 'CD4-TEST-0002']],
-            'hepatitis' => ['1,2,3', ['HEP-TEST-0001', 'HEP-TEST-0002', 'HEP-TEST-0003', 'HBV VL RESULTS : 310',
+            // The last id in each list exists only when lisStampOfSampleWithoutResult() adds it.
+            'hepatitis' => ['1,2,3,4', ['HEP-TEST-0001', 'HEP-TEST-0002', 'HEP-TEST-0003', 'HBV VL RESULTS : 310',
                 'TEST REQUESTED : HBV', 'Riverside District']],
-            'generic-tests' => ['1,2', ['GEN-TEST-0001', 'GEN-TEST-0002']],
+            'generic-tests' => ['1,2,3', ['GEN-TEST-0001', 'GEN-TEST-0002']],
             'covid-19' => ['1,2', ['Kamara', 'Mukendi']],
         };
-        $request = LegacyAppHarness::withPost(['id' => $samples[0]], "/$module/results/generate-result-pdf.php");
+        $page = "/$module/results/generate-result-pdf.php";
+        $request = LegacyAppHarness::withPost(['id' => $samples[0]] + $post, $page);
         $token = trim($this->body($request));
         $path = DownloadTokenUtility::resolve($token, $reason);
         self::assertNotNull($path, "The result print answered with '$token' ($reason)");
@@ -586,6 +589,180 @@ abstract class PdfOutputTestCase extends TestCase
         }
         $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
         return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
+    }
+
+    /**
+     * Prints Custom Tests samples 1 and 2 with the results table on (the
+     * generic_tests_table_in_results_pdf setting), each sample with one test:
+     * sample 1 "Malaria RDT", sample 2 "Malaria PCR". Only the table prints a
+     * test's name. Returns the text of each page.
+     *
+     * @return list<string>
+     */
+    protected function customTestsTablePages(string $engine = 'tcpdf'): array
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_pdf_engine'");
+        $db->insert('global_config', ['name' => 'generic_tests_pdf_engine', 'value' => $engine]);
+        $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_table_in_results_pdf'");
+        $db->insert('global_config', ['name' => 'generic_tests_table_in_results_pdf', 'value' => 'yes']);
+        // Sample 2 keeps only its Negative test, so it prints as one test, in the table.
+        $db->rawQuery("DELETE FROM generic_test_results WHERE generic_id = 2 AND result = 'Positive'");
+        $db->rawQuery("UPDATE form_generic SET result = 'Negative' WHERE sample_id = 2");
+        $db->rawQuery("UPDATE generic_test_results SET test_name = 'Malaria RDT' WHERE generic_id = 1");
+        $db->rawQuery("UPDATE generic_test_results SET test_name = 'Malaria PCR' WHERE generic_id = 2");
+        $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
+        return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
+    }
+
+    /**
+     * Adds a copy of sample 1 that has no result yet and a dispatch date, prints
+     * the module's result PDF on a LIS as the Print button does (source=print),
+     * and returns the new sample's print and dispatch dates.
+     *
+     * @param array<string, mixed> $noResult the columns that make the copy resultless
+     * @return array<string, mixed>
+     */
+    protected function lisStampOfSampleWithoutResult(
+        string $module,
+        string $table,
+        string $idColumn,
+        int $newId,
+        array $noResult
+    ): array {
+        $this->boot();
+        $_SESSION['instance']['type'] = 'vluser';
+        $_SESSION['userName'] = 'Test User';
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("CREATE TEMPORARY TABLE pdf_copy AS SELECT * FROM $table WHERE $idColumn = 1");
+        $patient = "COPY-PATIENT-$newId";
+        $db->rawQuery("UPDATE pdf_copy SET $idColumn = ?, unique_id = ?, sample_code = ?, remote_sample_code = NULL,
+            patient_id = ?", [
+            $newId, "pdf-output-copy-$newId", "COPY-000$newId", $patient,
+        ]);
+        $db->update('pdf_copy', $noResult + [
+            'result_status' => 6, 'result_printed_on_lis_datetime' => null, 'result_printed_datetime' => null,
+            'result_dispatched_datetime' => '2026-09-30 17:00:00',
+        ]);
+        $db->rawQuery("INSERT INTO $table SELECT * FROM pdf_copy");
+        // Sample 1 has a result and is printed in the same request: the control.
+        $control = "CONTROL-PATIENT-$newId";
+        $db->rawQuery("UPDATE $table SET patient_id = ? WHERE $idColumn = 1", [$control]);
+        $pdf = $this->resultPdf($module, RWANDA, null, ['source' => 'print']);
+        $stamps = $db->rawQueryOne(
+            "SELECT result_printed_on_lis_datetime, result_printed_datetime, result_dispatched_datetime
+               FROM $table WHERE $idColumn = ?",
+            [$newId]
+        );
+        // The print event names the patient, so a false one is in the patient's history.
+        $events = static fn(string $who): int => (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result' AND action LIKE ?",
+            ["%$who"]
+        )['n'];
+        $stamps['print_events'] = $events($patient);
+        $stamps['control_print_events'] = $events($control);
+        $stamps['in_pdf'] = str_contains(PdfFingerprint::plainText($pdf), "COPY-000$newId");
+        return $stamps;
+    }
+
+    /**
+     * Prints a module's result PDF on a LIS after marking one sample as printed
+     * three times before, first on $firstPrint, and returns that sample's print
+     * stamps afterwards. Older rows can hold MySQL's zero date there.
+     *
+     * @return array<string, mixed>
+     */
+    protected function lisReprintStamps(
+        string $module,
+        string $table,
+        string $idColumn,
+        int $id,
+        string $firstPrint = '2026-09-30 16:00:00'
+    ): array {
+        $this->boot();
+        $_SESSION['instance']['type'] = 'vluser';
+        $db = LegacyAppHarness::db();
+        // Strict mode refuses a zero date, so relax it for this one write.
+        $mode = $db->rawQueryOne('SELECT @@SESSION.sql_mode AS m')['m'];
+        $db->rawQuery("SET SESSION sql_mode = ''");
+        $db->rawQuery(
+            "UPDATE $table SET result_printed_on_lis_datetime = ?, form_attributes = ?, data_sync = 1
+              WHERE $idColumn = ?",
+            [$firstPrint, json_encode(['result_printed_lis_count' => 3]), $id]
+        );
+        $db->rawQuery('SET SESSION sql_mode = ?', [$mode]);
+        $this->resultPdf($module, RWANDA);
+        return $db->rawQueryOne(
+            "SELECT result_printed_on_lis_datetime, data_sync,
+                    JSON_EXTRACT(form_attributes, '$.result_printed_lis_count') AS lis_count
+               FROM $table WHERE $idColumn = ?",
+            [$id]
+        );
+    }
+
+    /**
+     * The STS twin of lisReprintStamps(): prints on an STS after marking one sample
+     * as printed there three times before, first on $firstPrint, and returns that
+     * sample's STS print date, last-modified date and STS print count afterwards.
+     *
+     * @return array<string, mixed>
+     */
+    protected function stsReprintStamps(
+        string $module,
+        string $table,
+        string $idColumn,
+        int $id,
+        string $firstPrint = '2026-09-30 16:00:00'
+    ): array {
+        $this->boot();
+        $_SESSION['instance']['type'] = 'remoteuser';
+        $db = LegacyAppHarness::db();
+        // Strict mode refuses a zero date, so relax it for this one write.
+        $mode = $db->rawQueryOne('SELECT @@SESSION.sql_mode AS m')['m'];
+        $db->rawQuery("SET SESSION sql_mode = ''");
+        $db->rawQuery(
+            "UPDATE $table SET result_printed_on_sts_datetime = ?, form_attributes = ?,
+                    last_modified_datetime = '2026-09-30 15:00:00'
+              WHERE $idColumn = ?",
+            [$firstPrint, json_encode(['result_printed_sts_count' => 3]), $id]
+        );
+        $db->rawQuery('SET SESSION sql_mode = ?', [$mode]);
+        $this->resultPdf($module, RWANDA);
+        $row = $db->rawQueryOne(
+            "SELECT result_printed_on_sts_datetime, last_modified_datetime,
+                    JSON_EXTRACT(form_attributes, '$.result_printed_sts_count') AS sts_count
+               FROM $table WHERE $idColumn = ?",
+            [$id]
+        );
+        return [
+            'result_printed_on_sts_datetime' => (string) $row['result_printed_on_sts_datetime'],
+            'last_modified_datetime' => (string) $row['last_modified_datetime'],
+            'sts_count' => (int) $row['sts_count'],
+        ];
+    }
+
+    /**
+     * Prints Custom Tests samples 1 and 2 with one PDF engine ('tcpdf' or 'mpdf'),
+     * after the same changes customTestsPageTexts() takes, and returns the PDF.
+     *
+     * @param array<string, mixed> $resultsConfig
+     * @param array<int, array<string, mixed>> $sampleChanges
+     */
+    protected function customTestsPdf(string $engine, array $resultsConfig = [], array $sampleChanges = []): string
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE r_test_types SET test_results_config = ? WHERE test_type_id = 1', [
+            json_encode(array_replace_recursive(self::CUSTOM_TEST_RESULTS_CONFIG, $resultsConfig)),
+        ]);
+        foreach ($sampleChanges as $id => $columns) {
+            $db->whereEq('sample_id', $id);
+            $db->update('form_generic', $columns);
+        }
+        $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_pdf_engine'");
+        $db->insert('global_config', ['name' => 'generic_tests_pdf_engine', 'value' => $engine]);
+        return $this->resultPdf('generic-tests', RWANDA);
     }
 
     /** Two COVID-19 samples, a positive and a negative, with one test each. */
