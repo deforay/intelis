@@ -72,6 +72,10 @@ jobs:
             --jq '.[] | select(.merged_at != null and .base.ref == "master") | "\(.head.sha) \(.head.ref)"')
           while read -r head branch; do
             [ -n "$head" ] || continue
+            if ! [[ "$head" =~ ^[0-9a-f]{40}$ && "$branch" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+              echo "Pull request head or branch name is not in the expected form. Not reusing it."
+              continue
+            fi
             head_tree=$(gh api "repos/$REPO/commits/$head" --jq .commit.tree.sha)
             if [ "$head_tree" != "$tree" ]; then
               echo "Pull request head $head has other files. Not reusing it."
@@ -90,9 +94,13 @@ jobs:
             # requests into master, so the run tested a merge into master.
             # GitHub empties a run's list of pull requests after the merge, so
             # the branch is what is left to match.
+            # The branch name comes from whoever opened the pull request, so
+            # it is passed to jq as a variable, never written into the filter.
+            # A run from a fork with the same branch name does not count.
             passed=$(gh api \
               "repos/$REPO/actions/workflows/no-conflict-markers.yml/runs?head_sha=$head&event=pull_request&status=success" \
-              --jq "[.workflow_runs[] | select(.head_branch == \"$branch\")] | length")
+              | jq --arg b "$branch" --arg r "$REPO" \
+                '[.workflow_runs[] | select(.head_branch == $b and .head_repository.full_name == $r)] | length')
             if [ "${passed:-0}" -gt 0 ]; then
               echo "Pull request head $head has the same tree $tree, and its Verify run passed."
               echo "verified=true" >> "$GITHUB_OUTPUT"
