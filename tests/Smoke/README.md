@@ -4,13 +4,15 @@ Run these checks by hand to confirm that nothing major broke. They are not part 
 
 The checks sign in, open the request grid of each module, and sign out. A grid page fails when:
 
+- the page redirects, for example to the password change page;
 - the page answers with an HTTP error, or shows a PHP error;
 - the grid shows its failure row, or is still loading after the timeout;
 - a script on the page throws an error;
 - any request from the page gets an answer of 500 or above;
 - the app log gains a line at WARNING or above while the page loads.
 
-A module that is switched off is reported as `SKIP`.
+A page that answers 403 is reported as `SKIP`: the module is switched off, or the user has no
+access. The run fails when no grid is checked at all.
 
 ## Run the checks
 
@@ -27,8 +29,11 @@ A module that is switched off is reported as `SKIP`.
    SMOKE_LOGIN=<login id> SMOKE_PASSWORD=<password> node smoke.cjs
    ```
 
-The script starts PHP's built-in server on port 8765 and stops it at the end. The server uses
+The script starts PHP's built-in server on port 8765 and stops it at the end, also on Ctrl-C.
+If the port is already in use, the script stops before it signs in. The server uses
 `configs/config.production.php`, so it reads the same database as your local instance.
+
+Sign in by hand once first if the user must change their password: the checks fail on that page.
 
 The last line says `ALL PASSED`, or how many checks failed. The exit code is 0 when all checks pass.
 
