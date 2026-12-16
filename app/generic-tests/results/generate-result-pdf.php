@@ -178,8 +178,6 @@ $resultFilename = $showHideTable = '';
 if (!empty($requestResult)) {
 	$_SESSION['rVal'] = MiscUtility::generateRandomString(6);
 	$showHideTable = (string) ($general->getGlobalConfig('generic_tests_table_in_results_pdf')) ?? 'no';
-	// TRIAL: 'mpdf' draws the report with mPDF from the same sections. Anything else keeps TCPDF.
-	$useMpdf = (string) ($general->getGlobalConfig('generic_tests_pdf_engine') ?? '') === 'mpdf';
 	$pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . $_SESSION['rVal'];
 	MiscUtility::makeDirectory($pathFront);
 	$pages = [];
@@ -997,7 +995,7 @@ if (!empty($requestResult)) {
 		if ($pagePrinted) {
 			$filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
 			$drawnByMpdf = false;
-			if ($useMpdf && $sampleUsesMpdf) {
+			if ($sampleUsesMpdf) {
 				$report += [
 					'logoPath' => $logoPrintInPdf,
 					// TCPDF prints the header as HTML, so a <br> in it is a line break.
@@ -1015,8 +1013,8 @@ if (!empty($requestResult)) {
 						'rejected' => _translate('Rejected'),
 					],
 				];
-				// The trial must never cost a lab its report, and the print stamps above
-				// are already saved. If mPDF fails, TCPDF draws this page.
+				// A lab must never lose its report, and the print stamps above are
+				// already saved. If mPDF fails, TCPDF draws this page.
 				try {
 					$bytes = (new CustomTestResultMpdf())->render($report);
 					if (file_put_contents($filename, $bytes) !== strlen($bytes)) {

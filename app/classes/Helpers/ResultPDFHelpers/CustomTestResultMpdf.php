@@ -11,10 +11,10 @@ use Mpdf\Output\Destination;
 /**
  * Custom Test result report, drawn with mPDF from plain HTML and CSS.
  *
- * TRIAL. It renders the same report as generate-result-pdf.php (TCPDF), from a
- * prepared array: the same sections in the same order, one "Laboratory Result"
- * section per test. The two can be compared word for word. Nothing calls it
- * from the app yet.
+ * generate-result-pdf.php prints every Custom Test report with it, except the
+ * results-table layout. It renders a prepared array: the same sections in the
+ * same order as the TCPDF report the page draws when mPDF fails, one
+ * "Laboratory Result" section per test. The two match word for word.
  *
  * Font: DejaVu Sans Condensed, embedded as a subset of the characters used.
  * At the sizes below it matches the TCPDF report's Helvetica on the page.

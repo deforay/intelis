@@ -599,12 +599,10 @@ abstract class PdfOutputTestCase extends TestCase
      *
      * @return list<string>
      */
-    protected function customTestsTablePages(string $engine = 'tcpdf'): array
+    protected function customTestsTablePages(): array
     {
         $this->boot();
         $db = LegacyAppHarness::db();
-        $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_pdf_engine'");
-        $db->insert('global_config', ['name' => 'generic_tests_pdf_engine', 'value' => $engine]);
         $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_table_in_results_pdf'");
         $db->insert('global_config', ['name' => 'generic_tests_table_in_results_pdf', 'value' => 'yes']);
         // Sample 2 keeps only its Negative test, so it prints as one test, in the table.
@@ -743,8 +741,14 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /**
-     * Prints Custom Tests samples 1 and 2 with one PDF engine ('tcpdf' or 'mpdf'),
-     * after the same changes customTestsPageTexts() takes, and returns the PDF.
+     * How many times mPDF was tried and failed in the last customTestsPdf('tcpdf').
+     */
+    protected int $mpdfTries = 0;
+
+    /**
+     * Prints Custom Tests samples 1 and 2, after the same changes
+     * customTestsPageTexts() takes, and returns the PDF. mPDF draws the report.
+     * With 'tcpdf', mPDF fails on each page, so the TCPDF fallback draws it.
      *
      * @param array<string, mixed> $resultsConfig
      * @param array<int, array<string, mixed>> $sampleChanges
@@ -760,9 +764,45 @@ abstract class PdfOutputTestCase extends TestCase
             $db->whereEq('sample_id', $id);
             $db->update('form_generic', $columns);
         }
-        $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_pdf_engine'");
-        $db->insert('global_config', ['name' => 'generic_tests_pdf_engine', 'value' => $engine]);
-        return $this->resultPdf('generic-tests', RWANDA);
+        if ($engine === 'mpdf') {
+            return $this->resultPdf('generic-tests', RWANDA);
+        }
+        return $this->withMpdfFailing(fn (): string => $this->resultPdf('generic-tests', RWANDA));
+    }
+
+    /**
+     * Runs $print with a file where mPDF wants its temporary folder. mPDF then
+     * fails on its first page, after a mkdir() warning of its own. Only that
+     * warning is caught, and it counts the tries in $mpdfTries.
+     */
+    private function withMpdfFailing(callable $print): string
+    {
+        $blocked = TEMP_PATH . DIRECTORY_SEPARATOR . 'mpdf';
+        $aside = $blocked . '-aside-' . getmypid();
+        if (file_exists($blocked)) {
+            rename($blocked, $aside);
+        }
+        file_put_contents($blocked, '');
+        $this->mpdfTries = 0;
+        set_error_handler(
+            function (int $no, string $message, string $file): bool {
+                if (!str_contains($file, '/vendor/mpdf/')) {
+                    return false;
+                }
+                $this->mpdfTries++;
+                return true;
+            },
+            E_WARNING
+        );
+        try {
+            return $print();
+        } finally {
+            restore_error_handler();
+            unlink($blocked);
+            if (file_exists($aside)) {
+                rename($aside, $blocked);
+            }
+        }
     }
 
     /** Two COVID-19 samples, a positive and a negative, with one test each. */

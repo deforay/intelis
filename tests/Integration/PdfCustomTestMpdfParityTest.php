@@ -11,14 +11,15 @@ use Tests\Support\PdfOutputTestCase;
 use const SAMPLE_STATUS\PENDING_APPROVAL;
 
 /**
- * TRIAL: the Custom Test result PDF drawn by mPDF prints the same words, page
- * for page, as the one drawn by TCPDF. Layout may differ, content may not.
+ * The Custom Test result PDF drawn by mPDF prints the same words, page for
+ * page, as the TCPDF page that replaces it when mPDF fails. Layout may differ,
+ * content may not.
  *
  * Runs only when asked, never in CI:
  *
  *   PDF_ENGINE_PARITY=1 vendor/bin/phpunit tests/Integration/PdfCustomTestMpdfParityTest.php
  *
- * Set PDF_ENGINE_TRIAL_OUT to a folder as well to keep both PDFs for a side-by-side look.
+ * Set PDF_ENGINE_PARITY_OUT to a folder as well to keep both PDFs for a side-by-side look.
  */
 final class PdfCustomTestMpdfParityTest extends PdfOutputTestCase
 {
@@ -30,7 +31,7 @@ final class PdfCustomTestMpdfParityTest extends PdfOutputTestCase
         parent::setUp();
     }
 
-    /** The TCPDF report still matches its snapshot, so the engine switch changed nothing by default. */
+    /** The Custom Test report still matches its snapshot. */
     public static function pdfProvider(): array
     {
         return ['Custom Tests result' => ['generic-tests-result']];
@@ -92,7 +93,7 @@ final class PdfCustomTestMpdfParityTest extends PdfOutputTestCase
 
     private function assertSameWords(string $name, string $tcpdf, string $mpdf): void
     {
-        $out = (string) getenv('PDF_ENGINE_TRIAL_OUT');
+        $out = (string) getenv('PDF_ENGINE_PARITY_OUT');
         if ($out !== '' && is_dir($out)) {
             file_put_contents("$out/$name-tcpdf.pdf", $tcpdf);
             file_put_contents("$out/$name-mpdf.pdf", $mpdf);

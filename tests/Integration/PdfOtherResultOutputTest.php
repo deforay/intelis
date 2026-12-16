@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
 
@@ -65,15 +64,13 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     /**
      * With the results table on, each sample's page lists only its own tests.
      * The table HTML was never cleared between samples, so sample 2's page also
-     * listed sample 1's test. The mPDF report has no table, so with mPDF on, TCPDF
-     * still draws these pages.
+     * listed sample 1's test. The mPDF report has no table, so TCPDF draws
+     * these pages.
      */
     #[RunInSeparateProcess]
-    #[TestWith(['tcpdf'])]
-    #[TestWith(['mpdf'])]
-    public function testCustomTestsResultsTableListsOnlyTheSamplesOwnTests(string $engine): void
+    public function testCustomTestsResultsTableListsOnlyTheSamplesOwnTests(): void
     {
-        $pages = $this->customTestsTablePages($engine);
+        $pages = $this->customTestsTablePages();
         self::assertCount(2, $pages);
         // The print does not order its samples, so find each page by its sample code.
         $bySample = [];
@@ -94,38 +91,11 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     #[RunInSeparateProcess]
     public function testCustomTestsPrintFallsBackToTcpdfWhenMpdfFails(): void
     {
-        $blocked = TEMP_PATH . DIRECTORY_SEPARATOR . 'mpdf';
-        $aside = $blocked . '-aside-' . getmypid();
-        if (file_exists($blocked)) {
-            rename($blocked, $aside);
-        }
-        // A file where mPDF wants its folder: mPDF throws on its first page, after
-        // a mkdir() warning of its own. Only that warning is expected here, and it
-        // shows that mPDF was tried before TCPDF drew the page.
-        file_put_contents($blocked, '');
-        $mpdfTried = 0;
-        set_error_handler(
-            static function (int $no, string $message, string $file) use (&$mpdfTried): bool {
-                if (!str_contains($file, '/vendor/mpdf/')) {
-                    return false;
-                }
-                $mpdfTried++;
-                return true;
-            },
-            E_WARNING
-        );
-        try {
-            $text = PdfFingerprint::plainText($this->customTestsPdf('mpdf'));
-        } finally {
-            restore_error_handler();
-            unlink($blocked);
-            if (file_exists($aside)) {
-                rename($aside, $blocked);
-            }
-        }
+        $text = PdfFingerprint::plainText($this->customTestsPdf('tcpdf'));
+
         self::assertStringContainsString('GEN-TEST-0001', $text);
         self::assertStringContainsString('GEN-TEST-0002', $text);
-        self::assertSame(2, $mpdfTried, 'mPDF was tried for each page');
+        self::assertSame(2, $this->mpdfTries, 'mPDF was tried for each page');
         self::assertSame(2, substr_count($text, 'Powered by TCPDF'), 'TCPDF drew both pages');
     }
 
