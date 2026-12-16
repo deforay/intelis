@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use ReflectionClass;
+use ReflectionMethod;
 use RuntimeException;
 use SebastianBergmann\FileIterator\Facade;
 use SimpleXMLElement;
@@ -148,21 +152,21 @@ final class IntegrationShards
     /**
      * Seconds per test file, read from PHPUnit or ParaTest JUnit reports.
      *
-     * Given $read, which returns a test file's source, each test that runs in
-     * its own process also counts ISOLATED_START.
+     * Given $isolated, which says whether a test runs in its own process, each
+     * such test also counts ISOLATED_START. runsInSeparateProcess() is the
+     * answer PHPUnit gives.
      *
      * @param list<string> $junitXml the reports' contents
-     * @param (callable(string): string)|null $read
+     * @param (callable(string, string): bool)|null $isolated given the class
+     *        that ran the test and the test method's name
      * @return array<string, float> keyed by the path relative to $root, sorted by path
      */
-    public static function timingsFromJunit(array $junitXml, string $root, ?callable $read = null): array
+    public static function timingsFromJunit(array $junitXml, string $root, ?callable $isolated = null): array
     {
         $root = rtrim($root, '/') . '/';
         $timings = [];
-        /** @var array<string, true|list<string>> $isolated */
-        $isolated = [];
-        /** @var array<string, bool> $wholeClass */
-        $wholeClass = [];
+        /** @var array<string, bool> $known */
+        $known = [];
         foreach ($junitXml as $xml) {
             $report = new SimpleXMLElement($xml);
             // A case's own file is where its method is written, which for an
@@ -175,23 +179,11 @@ final class IntegrationShards
                     $file = substr($file, strlen($root));
                 }
                 $seconds = (float) $case['time'];
-                if ($read !== null) {
-                    // Whether a test is isolated is written where its method
-                    // is: the case's own file, the base class for an inherited
-                    // test. #[RunTestsInSeparateProcesses] counts on the test
-                    // class or any class it extends, as PHPUnit reads it.
-                    $declared = isset($case['file']) ? (string) $case['file'] : $file;
-                    if (str_starts_with($declared, $root)) {
-                        $declared = substr($declared, strlen($root));
-                    }
-                    $wholeClass[$file] ??= self::classRunsIsolated($file, $read);
-                    $isolated[$declared] ??= self::isolatedTests($read($declared));
+                if ($isolated !== null) {
                     // "testX with data set #0" runs testX.
-                    $method = strtok((string) $case['name'], ' ');
-                    if (
-                        $wholeClass[$file]
-                        || (is_array($isolated[$declared]) && in_array($method, $isolated[$declared], true))
-                    ) {
+                    $test = (string) $case['class'] . '::' . strtok((string) $case['name'], ' ');
+                    $known[$test] ??= $isolated(...explode('::', $test, 2));
+                    if ($known[$test]) {
                         $seconds += self::ISOLATED_START;
                     }
                 }
@@ -254,84 +246,26 @@ final class IntegrationShards
     }
 
     /**
-     * Which tests in a test class's source run in a process of their own: true
-     * for all of them, or the names of the methods marked one by one.
+     * Whether PHPUnit runs this test in a process of its own: the class or a
+     * class it extends carries #[RunTestsInSeparateProcesses], or the method
+     * carries #[RunInSeparateProcess]. PHPUnit decides the same way, and an
+     * inherited method keeps the attributes it was written with.
      *
-     * @return true|list<string>
+     * A class or method that no longer exists counts as not isolated.
      */
-    public static function isolatedTests(string $source): true|array
+    public static function runsInSeparateProcess(string $class, string $method): bool
     {
-        $attributes = '((?:\s*#\[[^\]]*\])*)';
-        $wholeClass = '/#\[RunTestsInSeparateProcesses\]' . $attributes
-            . '\s*(?:(?:final|abstract|readonly)\s+)*class\b/';
-        if (preg_match($wholeClass, $source) === 1) {
-            return true;
+        if (!class_exists($class) || !method_exists($class, $method)) {
+            return false;
         }
-        preg_match_all(
-            '/#\[RunInSeparateProcess\]' . $attributes
-                . '\s*(?:(?:public|protected|private|static|final)\s+)*function\s+(\w+)/',
-            $source,
-            $matches
-        );
-        return array_values(array_unique($matches[2]));
-    }
-
-    /**
-     * Whether a test class or a class it extends carries
-     * #[RunTestsInSeparateProcesses]. The walk follows parents in the Tests\
-     * namespace, whose files sit under tests/ by PSR-4, and stops at the first
-     * parent outside it, such as PHPUnit's own TestCase.
-     *
-     * @param callable(string): string $read returns a file's source
-     */
-    public static function classRunsIsolated(string $file, callable $read): bool
-    {
-        $seen = [];
-        while ($file !== null && !isset($seen[$file])) {
-            $seen[$file] = true;
-            $source = $read($file);
-            if (self::isolatedTests($source) === true) {
+        $reflection = new ReflectionClass($class);
+        do {
+            if ($reflection->getAttributes(RunTestsInSeparateProcesses::class) !== []) {
                 return true;
             }
-            $file = self::parentTestFile($source);
-        }
-        return false;
-    }
-
-    /**
-     * The file of the class this source's class extends, when that class is
-     * in the Tests\ namespace. The name is resolved as PHP resolves it: fully
-     * qualified, through a use import, or in the file's own namespace.
-     */
-    public static function parentTestFile(string $source): ?string
-    {
-        if (preg_match('/\bclass\s+\w+\s+extends\s+(\\\\?[\w\\\\]+)/', $source, $extends) !== 1) {
-            return null;
-        }
-        $name = $extends[1];
-        if (str_starts_with($name, '\\')) {
-            $class = substr($name, 1);
-        } else {
-            $first = strtok($name, '\\');
-            $rest = substr($name, strlen($first));
-            preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?\s*;/m', $source, $uses, PREG_SET_ORDER);
-            $class = null;
-            foreach ($uses as $use) {
-                $alias = $use[2] ?? '';
-                if (($alias !== '' ? $alias : substr(strrchr('\\' . $use[1], '\\'), 1)) === $first) {
-                    $class = $use[1] . $rest;
-                    break;
-                }
-            }
-            if ($class === null) {
-                $namespace = preg_match('/^namespace\s+([\w\\\\]+)\s*;/m', $source, $ns) === 1 ? $ns[1] . '\\' : '';
-                $class = $namespace . $name;
-            }
-        }
-        if (!str_starts_with($class, 'Tests\\')) {
-            return null;
-        }
-        return 'tests/' . str_replace('\\', '/', substr($class, strlen('Tests\\'))) . '.php';
+            $reflection = $reflection->getParentClass();
+        } while ($reflection !== false);
+        return (new ReflectionMethod($class, $method))->getAttributes(RunInSeparateProcess::class) !== [];
     }
 
     /** @param list<float> $values */

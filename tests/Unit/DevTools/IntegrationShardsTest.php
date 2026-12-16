@@ -7,6 +7,8 @@ namespace Tests\Unit\DevTools;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Support\IntegrationShards;
+use Tests\Unit\DevTools\Isolation\Heir;
+use Tests\Unit\DevTools\Isolation\MethodChild;
 
 final class IntegrationShardsTest extends TestCase
 {
@@ -256,128 +258,56 @@ final class IntegrationShardsTest extends TestCase
         );
     }
 
-    public function testIsolatedTestsAreFoundByTheirAttributes(): void
+    public function testIsolationIsReadTheWayPhpunitReadsIt(): void
     {
-        $methods = <<<'PHP'
-            <?php
-            final class ATest extends TestCase
-            {
-                #[RunInSeparateProcess]
-                public function testOne(): void {}
-
-                #[RunInSeparateProcess]
-                #[DataProvider('cases')]
-                public function testTwo(string $x): void {}
-
-                public function testInProcess(): void {}
-            }
-            PHP;
-        $whole = <<<'PHP'
-            <?php
-            #[RunTestsInSeparateProcesses]
-            #[PreserveGlobalState(false)]
-            final class BTest extends TestCase {}
-            PHP;
-
-        self::assertSame(['testOne', 'testTwo'], IntegrationShards::isolatedTests($methods));
-        self::assertTrue(IntegrationShards::isolatedTests($whole));
-        self::assertSame([], IntegrationShards::isolatedTests('<?php final class CTest extends TestCase {}'));
+        $cases = [
+            'class-wide attribute on a grandparent' => [Heir::class, 'testOwn', true],
+            'method attribute on an inherited method' => [MethodChild::class, 'testInherited', true],
+            'inherited method with no attribute' => [MethodChild::class, 'testPlain', false],
+            'own method with no attribute' => [MethodChild::class, 'testOwn', false],
+            'method that no longer exists' => [MethodChild::class, 'testGone', false],
+            'class that no longer exists' => ['Tests\\Unit\\DevTools\\Isolation\\Gone', 'testOwn', false],
+        ];
+        foreach ($cases as $label => [$class, $method, $expected]) {
+            self::assertSame($expected, IntegrationShards::runsInSeparateProcess($class, $method), $label);
+        }
     }
 
     public function testEachIsolatedTestAlsoCountsItsProcessStart(): void
     {
+        $heir = Heir::class;
+        $child = MethodChild::class;
         $xml = <<<XML
             <testsuites><testsuite name="all">
-              <testsuite name="ATest" file="/r/tests/Integration/ATest.php">
-                <testcase name="testOne" time="1"/>
-                <testsuite name="ATest::testTwo">
-                  <testcase name="testTwo with data set &quot;a b&quot;" time="1"/>
-                  <testcase name="testTwo with data set &quot;c&quot;" time="1"/>
+              <testsuite name="{$heir}" file="/r/tests/Integration/HeirTest.php">
+                <testcase name="testOwn" class="{$heir}" time="1"/>
+              </testsuite>
+              <testsuite name="{$child}" file="/r/tests/Integration/ChildTest.php">
+                <testsuite name="{$child}::testInherited">
+                  <testcase name="testInherited with data set &quot;a b&quot;" class="{$child}" time="1"/>
+                  <testcase name="testInherited with data set &quot;c&quot;" class="{$child}" time="1"/>
                 </testsuite>
-                <testcase name="testInProcess" time="1"/>
+                <testcase name="testPlain" class="{$child}" time="1"/>
+                <testcase name="testOwn" class="{$child}" time="1"/>
               </testsuite>
             </testsuite></testsuites>
             XML;
-        $source = "<?php\n#[RunInSeparateProcess]\npublic function testOne() {}\n"
-            . "#[RunInSeparateProcess]\npublic function testTwo() {}\n";
 
-        $timings = IntegrationShards::timingsFromJunit([$xml], '/r', static fn(): string => $source);
-
-        $expected = round(4 + 3 * IntegrationShards::ISOLATED_START, 1);
-        self::assertSame(['tests/Integration/ATest.php' => $expected], $timings);
-        self::assertSame(
-            ['tests/Integration/ATest.php' => 4.0],
-            IntegrationShards::timingsFromJunit([$xml], '/r'),
-            'Without the source, only what JUnit recorded counts.'
-        );
-    }
-
-    public function testWholeIsolatedClassesAndInheritedIsolatedTestsCountTheStart(): void
-    {
-        $xml = <<<XML
-            <testsuites><testsuite name="all">
-              <testsuite name="WholeTest" file="/r/tests/Integration/WholeTest.php">
-                <testcase name="testA" file="/r/tests/Integration/WholeTest.php" time="1"/>
-                <testcase name="testB" file="/r/tests/Integration/WholeTest.php" time="1"/>
-              </testsuite>
-              <testsuite name="ChildTest" file="/r/tests/Integration/ChildTest.php">
-                <testcase name="testInherited" file="/r/tests/Support/BaseCase.php" time="1"/>
-                <testcase name="testOwn" file="/r/tests/Integration/ChildTest.php" time="1"/>
-              </testsuite>
-              <testsuite name="HeirTest" file="/r/tests/Integration/HeirTest.php">
-                <testcase name="testOwn" file="/r/tests/Integration/HeirTest.php" time="1"/>
-              </testsuite>
-              <testsuite name="WholeChildTest" file="/r/tests/Integration/WholeChildTest.php">
-                <testcase name="testPlain" file="/r/tests/Support/BaseCase.php" time="1"/>
-              </testsuite>
-            </testsuite></testsuites>
-            XML;
-        $sources = [
-            'tests/Integration/HeirTest.php' =>
-                "<?php\nnamespace Tests\\Integration;\nuse Tests\\Support\\WholeBase;\n"
-                . 'final class HeirTest extends WholeBase {}',
-            'tests/Support/WholeBase.php' =>
-                "<?php\nnamespace Tests\\Support;\n#[RunTestsInSeparateProcesses]\n"
-                . 'abstract class WholeBase extends \\Base {}',
-            'tests/Integration/WholeChildTest.php' =>
-                "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeChildTest extends BaseCase {}",
-            'tests/Integration/WholeTest.php' => "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeTest {}",
-            'tests/Integration/ChildTest.php' => '<?php final class ChildTest extends BaseCase {}',
-            'tests/Support/BaseCase.php' =>
-                "<?php\n#[RunInSeparateProcess]\npublic function testInherited() {}\npublic function testPlain() {}",
-        ];
-
-        $timings = IntegrationShards::timingsFromJunit([$xml], '/r', static fn(string $f): string => $sources[$f]);
+        $timings = IntegrationShards::timingsFromJunit([$xml], '/r', IntegrationShards::runsInSeparateProcess(...));
 
         $start = IntegrationShards::ISOLATED_START;
         self::assertSame(
             [
-                'tests/Integration/ChildTest.php' => round(2 + $start, 1),
+                'tests/Integration/ChildTest.php' => round(4 + 2 * $start, 1),
                 'tests/Integration/HeirTest.php' => round(1 + $start, 1),
-                'tests/Integration/WholeChildTest.php' => round(1 + $start, 1),
-                'tests/Integration/WholeTest.php' => round(2 + 2 * $start, 1),
             ],
             $timings
         );
-    }
-
-    public function testAParentClassIsFoundTheWayPhpResolvesItsName(): void
-    {
-        $head = "<?php\nnamespace Tests\\Integration;\n";
-        $cases = [
-            'use import' => ["use Tests\\Support\\Base;\nfinal class A extends Base {}", 'tests/Support/Base.php'],
-            'use alias' => [
-                "use Tests\\Support as Sup;\nclass A extends Sup\\Deep\\Base {}",
-                'tests/Support/Deep/Base.php',
-            ],
-            'same namespace' => ['final class A extends Base {}', 'tests/Integration/Base.php'],
-            'fully qualified' => ['final class A extends \\Tests\\Support\\Base {}', 'tests/Support/Base.php'],
-            'outside Tests' => ["use PHPUnit\\Framework\\TestCase;\nfinal class A extends TestCase {}", null],
-            'no parent' => ['final class A {}', null],
-        ];
-        foreach ($cases as $label => [$body, $expected]) {
-            self::assertSame($expected, IntegrationShards::parentTestFile($head . $body), $label);
-        }
+        self::assertSame(
+            ['tests/Integration/ChildTest.php' => 4.0, 'tests/Integration/HeirTest.php' => 1.0],
+            IntegrationShards::timingsFromJunit([$xml], '/r'),
+            'Without the isolation check, only what JUnit recorded counts.'
+        );
     }
 
     public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
