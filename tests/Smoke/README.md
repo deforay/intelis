@@ -16,6 +16,8 @@ access. The run fails when no grid is checked at all.
 
 ## Run the checks
 
+The checks need Node.js 22.12 or later, and Google Chrome.
+
 1. Install the browser driver once, at the versions in `package-lock.json`:
 
    ```sh
