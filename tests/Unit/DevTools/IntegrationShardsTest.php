@@ -183,6 +183,71 @@ final class IntegrationShardsTest extends TestCase
         );
     }
 
+    public function testMeasuredTimesReplaceOldOnesAndKeepTheRest(): void
+    {
+        $existing = ['a' => 5.0, 'b' => 3.0, 'gone' => 9.0];
+        $measured = [['a' => 1.04], ['c' => 2.0]];
+
+        self::assertSame(
+            ['a' => 1.0, 'b' => 3.0, 'c' => 2.0],
+            IntegrationShards::mergeTimings($existing, $measured, ['a', 'b', 'c'])
+        );
+    }
+
+    public function testMeasuredTimesAreReadBackFromJson(): void
+    {
+        self::assertSame(
+            ['tests/Integration/ATest.php' => 1.5, 'tests/Integration/BTest.php' => 2.0],
+            IntegrationShards::timingsFromJson('{"tests/Integration/ATest.php": 1.5, "tests/Integration/BTest.php": 2}')
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function notMeasuredTimes(): iterable
+    {
+        yield 'a list' => ['[1, 2]'];
+        yield 'a text time' => ['{"a": "1"}'];
+        yield 'a negative time' => ['{"a": -1}'];
+        yield 'not JSON' => ['{"a": 1'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('notMeasuredTimes')]
+    public function testJsonThatIsNotMeasuredTimesIsRefused(string $json): void
+    {
+        $this->expectException(\Throwable::class);
+
+        IntegrationShards::timingsFromJson($json);
+    }
+
+    public function testMeasureTurnsAJunitReportIntoRepositoryPaths(): void
+    {
+        $root = realpath(self::ROOT);
+        $report = tempnam(sys_get_temp_dir(), 'junit-');
+        file_put_contents($report, <<<XML
+            <testsuites><testsuite name="all">
+              <testsuite name="ATest" file="$root/tests/Integration/AcceptAllImportedResultsTest.php">
+                <testcase name="one" file="$root/tests/Integration/AcceptAllImportedResultsTest.php" time="1.25"/>
+              </testsuite>
+            </testsuite></testsuites>
+            XML);
+        try {
+            exec(
+                escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg("$root/bin/dev/integration-shards.php")
+                    . ' measure ' . escapeshellarg($report),
+                $output,
+                $status
+            );
+        } finally {
+            unlink($report);
+        }
+
+        self::assertSame(0, $status, implode("\n", $output));
+        self::assertSame(
+            ['tests/Integration/AcceptAllImportedResultsTest.php' => 1.3],
+            json_decode(implode("\n", $output), true)
+        );
+    }
+
     public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
     {
         $timings = json_decode(

@@ -561,7 +561,22 @@ jobs:
           INTELIS_TEST_MAILPIT_API: http://127.0.0.1:8025
         # Four workers, one per CPU on the runner. ParaTest runs a file at a
         # time per worker, and each file names its own database.
-        run: vendor/bin/paratest -c phpunit-shard.xml --processes=4
+        run: vendor/bin/paratest -c phpunit-shard.xml --processes=4 --log-junit "$RUNNER_TEMP/junit.xml"
+
+      # How long each file took here, on CI's own runners. The shards are split
+      # by these times: `php bin/dev/integration-shards.php ci` reads them back
+      # into tests/integration-timings.json. Times from a laptop split them
+      # badly, because a busy machine slows some files more than others.
+      - name: Record how long each test file took
+        run: php bin/dev/integration-shards.php measure "$RUNNER_TEMP/junit.xml" > "$RUNNER_TEMP/integration-times.json"
+
+      - name: Keep the times
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-times-${{ matrix.shard }}
+          path: ${{ runner.temp }}/integration-times.json
+          if-no-files-found: error
+          retention-days: 7
 
   # The ruleset requires a check with this name, and a matrix job reports under
   # its shard names instead. This job is that check: it passes only when every

@@ -7,16 +7,26 @@
  *
  * Usage:
  *   php bin/dev/integration-shards.php files <shard> <count>
- *   php bin/dev/integration-shards.php timings <junit.xml>...
+ *   php bin/dev/integration-shards.php measure <junit.xml>
+ *   php bin/dev/integration-shards.php timings <report>...
+ *   php bin/dev/integration-shards.php ci [<run-id>]
  *
  * files prints the test files that one CI shard runs, one per line. The shard
  * is "pdf" or a number from 1 to <count>.
  *
- * timings rewrites tests/integration-timings.json from JUnit reports. Refresh
- * it when the shards in a CI run finish far apart:
- *   vendor/bin/paratest --testsuite Integration --log-junit /tmp/junit.xml
- *   php bin/dev/integration-shards.php timings /tmp/junit.xml
- */
+ * measure prints the seconds each test file took, as JSON, from a JUnit
+ * report. Each CI shard runs it after its tests and keeps the result as the
+ * artifact integration-times-<shard>.
+ *
+ * timings updates tests/integration-timings.json from JUnit reports or the
+ * JSON that measure prints. A measured file gets its new time. A file not in
+ * the reports keeps its old time, and a file that no longer exists is dropped.
+ *
+ * ci does the same from the artifacts of a CI run: the given run, or else the
+ * latest passing pull request run that has them. Refresh the timings this way
+ * when the shards in a CI run finish far apart. It needs the gh command,
+ * signed in.
+  */
 
 declare(strict_types=1);
 
@@ -66,28 +76,47 @@ if ($command === 'files' && count($argv) === 4) {
     exit(0);
 }
 
-if ($command === 'timings' && count($argv) >= 3) {
-    $reports = [];
-    foreach (array_slice($argv, 2) as $path) {
-        $xml = @file_get_contents($path);
-        if ($xml === false) {
+/**
+ * Times from each report path: a JUnit XML report, or the JSON measure prints.
+ *
+ * @param list<string> $paths
+ * @return list<array<string, float>>
+ */
+$readReports = static function (array $paths) use ($root, $fail): array {
+    $measured = [];
+    foreach ($paths as $path) {
+        $content = @file_get_contents($path);
+        if ($content === false) {
             $fail("Cannot read $path.");
         }
-        $reports[] = $xml;
+        try {
+            $measured[] = str_starts_with(ltrim($content), '{')
+                ? IntegrationShards::timingsFromJson($content)
+                : IntegrationShards::timingsFromJunit([$content], $root);
+        } catch (Throwable $e) {
+            $fail("$path is not a JUnit report or measured times: " . $e->getMessage());
+        }
     }
+    return $measured;
+};
 
-    $timings = IntegrationShards::timingsFromJunit($reports, $root);
-    if ($timings === []) {
-        $fail('The reports name no test files.');
-    }
-    // A run with no test database skips every test and records nothing useful.
-    if (array_sum($timings) <= 0) {
+/** @param list<array<string, float>> $measured */
+$writeTimings = static function (array $measured) use ($root, $fail): never {
+    $target = "$root/" . TIMINGS;
+    $existing = json_decode((string) @file_get_contents($target), true);
+    $timings = IntegrationShards::mergeTimings(
+        is_array($existing) ? $existing : [],
+        $measured,
+        IntegrationShards::testFiles($root)
+    );
+    $total = array_sum(array_map('array_sum', $measured));
+    if ($total <= 0) {
+        // A run with no test database skips every test and records nothing.
         $fail('Every file in the reports took no time. Were the tests skipped?');
     }
 
     // Written beside the file and moved over it, so a failed write leaves the
     // old timings in place rather than half a file.
-    $target = "$root/" . TIMINGS;
     $temporary = tempnam(dirname($target), 'timings-');
     $json = json_encode($timings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
     if (
@@ -100,8 +129,79 @@ if ($command === 'timings' && count($argv) >= 3) {
         }
         $fail("Could not write $target.");
     }
-    echo count($timings), ' files written to ', TIMINGS, PHP_EOL;
+    $count = count(array_merge(...$measured));
+    echo "$count files measured, ", count($timings), ' written to ', TIMINGS, PHP_EOL;
+    exit(0);
+};
+
+if ($command === 'measure' && count($argv) === 3) {
+    [$times] = $readReports([$argv[2]]);
+    if ($times === []) {
+        $fail('The report names no test files.');
+    }
+    echo json_encode($times, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), PHP_EOL;
     exit(0);
 }
 
-$fail('Usage: integration-shards.php files <shard> <count> | timings <junit.xml>...');
+if ($command === 'timings' && count($argv) >= 3) {
+    $measured = $readReports(array_slice($argv, 2));
+    if (array_merge(...$measured) === []) {
+        $fail('The reports name no test files.');
+    }
+    $writeTimings($measured);
+}
+
+if ($command === 'ci' && count($argv) <= 3) {
+    $run = $argv[2] ?? null;
+    if ($run !== null && preg_match('/^\d+$/', $run) !== 1) {
+        $fail("A run id is a number, not '$run'.");
+    }
+    $gh = static function (string $arguments) use ($root): array {
+        $output = [];
+        $status = 0;
+        exec('cd ' . escapeshellarg($root) . ' && gh ' . $arguments . ' 2>&1', $output, $status);
+        return [$status, $output];
+    };
+    if ($run === null) {
+        [$status, $output] = $gh(
+            'run list --workflow no-conflict-markers.yml --event pull_request --status success'
+                . " --limit 20 --json databaseId --jq '.[].databaseId'"
+        );
+        if ($status !== 0) {
+            $fail('gh could not list the runs: ' . implode(' ', $output));
+        }
+        $candidates = $output;
+    } else {
+        $candidates = [$run];
+    }
+
+    foreach ($candidates as $candidate) {
+        $directory = sys_get_temp_dir() . '/integration-times-' . bin2hex(random_bytes(4));
+        [$status] = $gh(
+            'run download ' . escapeshellarg($candidate)
+                . " --pattern 'integration-times-*' --dir " . escapeshellarg($directory)
+        );
+        $reports = glob("$directory/integration-times-*/*.json") ?: [];
+        $measured = $status === 0 && $reports !== [] ? $readReports($reports) : [];
+        foreach (glob("$directory/*/*") ?: [] as $file) {
+            @unlink($file);
+        }
+        foreach (glob("$directory/*") ?: [] as $folder) {
+            @rmdir($folder);
+        }
+        @rmdir($directory);
+        if ($measured === []) {
+            continue;
+        }
+        echo "Times from run $candidate", PHP_EOL;
+        $writeTimings($measured);
+    }
+    $fail($run === null
+        ? 'No recent passing pull request run has the integration-times artifacts.'
+        : "Run $run has no integration-times artifacts.");
+}
+
+$fail(
+    'Usage: integration-shards.php files <shard> <count> | measure <junit.xml>'
+        . ' | timings <report>... | ci [<run-id>]'
+);
