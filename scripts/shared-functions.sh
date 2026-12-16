@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=21
+SHARED_FN_VERSION=22
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -411,6 +411,21 @@ current_php_branch() {
         echo "$ver"
     else
         default_php_version_for_os
+    fi
+}
+
+# What PHP 8.4 still gets, for the line that suggests moving to 8.5. PHP 8.4
+# gets bug fixes until 31 December 2026, then security fixes only until
+# 31 December 2028.
+php_84_support_notice() {
+    local today
+    today="$(date +%Y%m%d)"
+    if [ "$today" -le 20261231 ]; then
+        echo "This server runs PHP 8.4. PHP 8.4 gets bug fixes until 31 December 2026, then security fixes only."
+    elif [ "$today" -le 20281231 ]; then
+        echo "This server runs PHP 8.4. PHP 8.4 gets security fixes only, until 31 December 2028."
+    else
+        echo "This server runs PHP 8.4. PHP 8.4 gets no more fixes since 31 December 2028."
     fi
 }
 

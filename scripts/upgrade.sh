@@ -50,6 +50,13 @@
 #                      goes back to mod_php and the upgrade carries on there.
 #                      Without --fpm the server keeps how it runs PHP now.
 #
+#   --php VERSION      Move this server to PHP VERSION (8.4 or 8.5) before the
+#                      upgrade. It is the whole server: every site Apache
+#                      serves moves with it. The sites are tested after the
+#                      move. If they stop working, the server goes back to the
+#                      PHP it ran, and the upgrade carries on there. Without
+#                      --php an upgrade keeps PHP 8.4 or 8.5 as it is.
+#
 #   --prepare-only and --apply-prepared are mutually exclusive.
 #
 # Examples:
@@ -60,6 +67,7 @@
 #   sudo intelis-update --prepare-only           # Stage the update now; apply later
 #   sudo intelis-update --apply-prepared /var/intelis-staging/20260422-120000-1234
 #   sudo intelis-update -p /var/www/intelis --no-snapshot   # skip the rollback snapshot
+#   sudo intelis-update --php 8.5                # move the server to PHP 8.5, then upgrade
 #
 # Run straight from the network, without installing it first:
 #   sudo bash -c "$(wget -qO- https://intelis.app/up)"          # options go after the quotes
@@ -188,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 21
+intelis_require_shared_fn_version 22
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -314,6 +322,9 @@ upgrade_started_at=$(date +%s)
 # --fpm: move the server from mod_php to PHP-FPM. Long option only.
 move_to_fpm=false
 
+# --php VERSION: move the server to that PHP. Long option only.
+requested_php_version=""
+
 # Pre-process long options into short equivalents so getopts can handle them.
 # Supported long options:
 #   --prepare-only        -> -P
@@ -371,6 +382,23 @@ while [ $# -gt 0 ]; do
             move_to_fpm=true
             shift
             ;;
+        --php | --php=*)
+            if [ "$1" = "--php" ]; then
+                if [ $# -lt 2 ]; then
+                    echo "Error: --php needs a version, for example: --php 8.5" >&2
+                    exit 2
+                fi
+                requested_php_version="$2"
+                shift 2
+            else
+                requested_php_version="${1#--php=}"
+                shift
+            fi
+            if [[ ! "$requested_php_version" =~ ^8\.[45]$ ]]; then
+                echo "Error: --php takes 8.4 or 8.5 (got '${requested_php_version}')." >&2
+                exit 2
+            fi
+            ;;
         --)
             _rewritten_args+=("$@")
             break
@@ -420,6 +448,11 @@ done
 # Mutually exclusive check
 if [ "$prepare_only" = true ] && [ -n "$apply_prepared_dir" ]; then
     echo "Error: --prepare-only and --apply-prepared are mutually exclusive." >&2
+    exit 2
+fi
+
+if [ "$rollback_only" = true ] && [ -n "$requested_php_version" ]; then
+    echo "Error: --php does not work with --rollback. A rollback restores the code only." >&2
     exit 2
 fi
 
@@ -1347,11 +1380,14 @@ fi
 
 # Determine the target PHP version. A box that already runs a PHP the app
 # supports (8.4 or 8.5) keeps it: an upgrade never changes the PHP version of
-# a working install. Any other PHP moves to the default, 8.5.
+# a working install unless --php asks for it. Any other PHP moves to the
+# default, 8.5.
 php_version=$(php -v | head -n 1 | grep -oP 'PHP \K([0-9]+\.[0-9]+)')
 desired_php_version="$(default_php_version_for_os)"
 
-if [[ "${php_version}" == "8.4" || "${php_version}" == "8.5" ]]; then
+if [ -n "$requested_php_version" ]; then
+    desired_php_version="$requested_php_version"
+elif [[ "${php_version}" == "8.4" || "${php_version}" == "8.5" ]]; then
     desired_php_version="${php_version}"
 fi
 
@@ -1374,8 +1410,35 @@ if [[ "${php_version}" != "${desired_php_version}" ]]; then
             log_action "switch-php failed: ${switch_out}"
         fi
     fi
+
+    # --php was asked for, so the sites must still work on the new PHP. Under
+    # PHP-FPM, switch-php goes back to the previous PHP itself when they do
+    # not. Under mod_php it only warns, and the previous PHP is still
+    # installed, so it is switched back here.
+    if [ -n "$requested_php_version" ] && [ "$(php_web_handler)" != "fpm" ] &&
+        [ "$(current_php_branch)" = "${desired_php_version}" ] &&
+        grep -q 'PHP verification: FAILED' <<<"${switch_out}"; then
+        print warning "The sites did not run PHP ${desired_php_version}. Going back to PHP ${php_version}."
+        log_action "--php ${desired_php_version}: sites failed the test page; going back to ${php_version}"
+        if ! back_out=$(switch-php "${php_version}" 2>&1); then
+            log_action "switch-php ${php_version} failed: ${back_out}"
+        fi
+    fi
     if [ -n "${previous_err_trap}" ]; then
         eval "${previous_err_trap}"
+    fi
+
+    # Carry on with the PHP the server runs now, which is not the one asked
+    # for when the switch failed. Every later step installs extensions and
+    # runs Composer for this version.
+    actual_php_version="$(current_php_branch)"
+    if [ "${actual_php_version}" = "${desired_php_version}" ]; then
+        print success "The server now runs PHP ${desired_php_version}."
+        log_action "Switched PHP ${php_version} -> ${desired_php_version}"
+    else
+        print warning "The server still runs PHP ${actual_php_version}, not ${desired_php_version}. The upgrade carries on with PHP ${actual_php_version}. Details: ${log_file}"
+        log_action "PHP switch to ${desired_php_version} failed; server runs ${actual_php_version}: ${switch_out}"
+        desired_php_version="${actual_php_version}"
     fi
 else
     print success "PHP version is already ${desired_php_version}."
@@ -3055,6 +3118,13 @@ if [ ${#failed_instances[@]} -gt 0 ]; then
         fi
     done
     echo
+fi
+
+# PHP 8.4 still works, but 8.5 is where new installs go. Said once at the end,
+# never acted on: the move is the operator's choice, made with --php 8.5.
+if [ "$(current_php_branch)" = "8.4" ]; then
+    print info "$(php_84_support_notice)"
+    print info "  Move this server to PHP 8.5 with: intelis update --php 8.5"
 fi
 
 print info "Total time: $(format_duration "${_total_seconds}")"
