@@ -39,6 +39,7 @@
         "league/csv": "^9.28",
         "maennchen/zipstream-php": "^3.2",
         "monolog/monolog": "^3.12.1",
+        "mpdf/mpdf": "^8.2",
         "nesbot/carbon": "^3.15.0",
         "nikic/iter": "^2.4",
         "openspout/openspout": "^5.12.2",

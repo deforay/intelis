@@ -3,6 +3,7 @@
 use const COUNTRY\DRC;
 use const COUNTRY\PNG;
 use const COUNTRY\RWANDA;
+use const SAMPLE_STATUS\REJECTED;
 use const COUNTRY\CAMEROON;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
@@ -100,14 +101,20 @@ $requestResult = $db->query($searchQuery);
 $currentDateTime = DateUtility::getCurrentDateTime();
 $pdfPrintCount = 0;
 foreach ($requestResult as $requestRow) {
-	$existingAttributes = !empty($result['form_attributes']) ? json_decode($result['form_attributes'], true) : [];
+	// Stamp only samples that get a page: the exact test result-pdf-rwanda.php uses.
+	$getsPage = ($requestRow['hcv_vl_count'] != '' || $requestRow['hbv_vl_count'] != '')
+		|| (($requestRow['hcv_vl_count'] == '' || $requestRow['hbv_vl_count'] == '') && $requestRow['result_status'] == REJECTED);
+	if (!$getsPage) {
+		continue;
+	}
+	$existingAttributes = !empty($requestRow['form_attributes']) ? json_decode($requestRow['form_attributes'], true) : [];
     $pData = [
         'result_printed_datetime' => $currentDateTime,
     ];
 	if ($general->isLISInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_lis_count'] ?? 0);
 		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_lis_datetime'])){
+		if (!DateUtility::isDateValid($requestRow['result_printed_on_lis_datetime'])) {
 			$currentCount = 0;
 			$pData['result_printed_on_lis_datetime'] = $currentDateTime;
 			// First print only. results-sender.php sends rows with data_sync = 0, so
@@ -124,7 +131,7 @@ foreach ($requestResult as $requestRow) {
 	} elseif ($general->isSTSInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
 		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_sts_datetime'])){
+		if (!DateUtility::isDateValid($requestRow['result_printed_on_sts_datetime'])) {
 			$currentCount = 0;
 			$pData['result_printed_on_sts_datetime'] = $currentDateTime;
 			// First print only. The lab learns of an STS print only while the row is

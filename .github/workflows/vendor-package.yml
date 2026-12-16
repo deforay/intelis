@@ -106,7 +106,14 @@ jobs:
             -iname ".gitignore" -o \
             -iname ".travis.yml" \
           \) -delete 2>/dev/null || true
-          
+
+          # mPDF ships 83 fonts, about 43 MB compressed. The reports print in
+          # DejaVu Sans Condensed. Keep the DejaVu Sans family only, about 3 MB.
+          if [ -d vendor/mpdf/mpdf/ttfonts ]; then
+            find vendor/mpdf/mpdf/ttfonts -type f ! -name 'DejaVuSans*' -delete
+            test -f vendor/mpdf/mpdf/ttfonts/DejaVuSans.ttf
+          fi
+
           echo "Cleaned vendor size:"
           du -sh vendor/
           

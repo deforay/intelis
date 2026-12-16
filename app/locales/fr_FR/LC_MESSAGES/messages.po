@@ -46242,6 +46242,30 @@ msgstr "Généré automatiquement"
 msgid "The system generates the Sample ID. It cannot be typed in."
 msgstr "Le système génère l'ID de l'échantillon. Il ne peut pas être saisi."
 
+msgid "Patient Report"
+msgstr "Rapport du patient"
+
+msgid "Report Revised By"
+msgstr "Rapport révisé par"
+
+msgid "Preliminary report"
+msgstr "Rapport préliminaire"
+
+msgid "This result is not approved yet. A final report will follow."
+msgstr "Ce résultat n'est pas encore approuvé. Un rapport final suivra."
+
+msgid "Critical result"
+msgstr "Résultat critique"
+
+msgid "This report contains a result marked as critical."
+msgstr "Ce rapport contient un résultat marqué comme critique."
+
+msgid "Critical"
+msgstr "Critique"
+
+msgid "End of report"
+msgstr "Fin du rapport"
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

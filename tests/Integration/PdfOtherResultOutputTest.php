@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
 
 use const SAMPLE_STATUS\PENDING_APPROVAL;
@@ -14,6 +16,39 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
  */
 final class PdfOtherResultOutputTest extends PdfOutputTestCase
 {
+    /** The harness's frozen clock. */
+    private const NOW = '2026-10-01 12:00:00';
+
+    private const NOT_PRINTED = [
+        'result_printed_on_lis_datetime' => null,
+        'result_printed_datetime' => null,
+        'result_dispatched_datetime' => '2026-09-30 17:00:00',
+        'print_events' => 0,
+        'control_print_events' => 1,
+        'in_pdf' => false,
+    ];
+
+    private const STS_REPRINTED = [
+        'result_printed_on_sts_datetime' => '2026-09-30 16:00:00',
+        'last_modified_datetime' => '2026-09-30 15:00:00',
+        'sts_count' => 4,
+    ];
+
+    private const STS_FIRST_PRINT = [
+        'result_printed_on_sts_datetime' => self::NOW,
+        'last_modified_datetime' => self::NOW,
+        'sts_count' => 1,
+    ];
+
+    private const REJECTED_PRINTED = [
+        'result_printed_on_lis_datetime' => self::NOW,
+        'result_printed_datetime' => self::NOW,
+        'result_dispatched_datetime' => '2026-09-30 17:00:00',
+        'print_events' => 1,
+        'control_print_events' => 1,
+        'in_pdf' => true,
+    ];
+
     public static function pdfProvider(): array
     {
         return [
@@ -24,6 +59,225 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
             'CD4 result, Rwanda form' => ['cd4-result-rwanda'],
             'Hepatitis result, Rwanda form' => ['hepatitis-result-rwanda'],
             'Custom Tests result' => ['generic-tests-result'],
+        ];
+    }
+
+    /**
+     * With the results table on, each sample's page lists only its own tests.
+     * The table HTML was never cleared between samples, so sample 2's page also
+     * listed sample 1's test. The mPDF report has no table, so with mPDF on, TCPDF
+     * still draws these pages.
+     */
+    #[RunInSeparateProcess]
+    #[TestWith(['tcpdf'])]
+    #[TestWith(['mpdf'])]
+    public function testCustomTestsResultsTableListsOnlyTheSamplesOwnTests(string $engine): void
+    {
+        $pages = $this->customTestsTablePages($engine);
+        self::assertCount(2, $pages);
+        // The print does not order its samples, so find each page by its sample code.
+        $bySample = [];
+        foreach ($pages as $page) {
+            $bySample[str_contains($page, 'GEN-TEST-0001') ? 1 : 2] = $page;
+        }
+        self::assertCount(2, $bySample, 'one page per sample');
+        self::assertStringContainsString('Malaria RDT', $bySample[1], "sample 1's page lists its test");
+        self::assertStringNotContainsString('Malaria PCR', $bySample[1]);
+        self::assertStringContainsString('Malaria PCR', $bySample[2], "sample 2's page lists its test");
+        self::assertStringNotContainsString('Malaria RDT', $bySample[2], "sample 2's page lists sample 1's test");
+    }
+
+    /**
+     * If mPDF fails, here because it cannot use its temporary folder, TCPDF draws
+     * every page. The print stamps are already saved, so the report must arrive.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsPrintFallsBackToTcpdfWhenMpdfFails(): void
+    {
+        $blocked = TEMP_PATH . DIRECTORY_SEPARATOR . 'mpdf';
+        $aside = $blocked . '-aside-' . getmypid();
+        if (file_exists($blocked)) {
+            rename($blocked, $aside);
+        }
+        // A file where mPDF wants its folder: mPDF throws on its first page, after
+        // a mkdir() warning of its own. Only that warning is expected here, and it
+        // shows that mPDF was tried before TCPDF drew the page.
+        file_put_contents($blocked, '');
+        $mpdfTried = 0;
+        set_error_handler(
+            static function (int $no, string $message, string $file) use (&$mpdfTried): bool {
+                if (!str_contains($file, '/vendor/mpdf/')) {
+                    return false;
+                }
+                $mpdfTried++;
+                return true;
+            },
+            E_WARNING
+        );
+        try {
+            $text = PdfFingerprint::plainText($this->customTestsPdf('mpdf'));
+        } finally {
+            restore_error_handler();
+            unlink($blocked);
+            if (file_exists($aside)) {
+                rename($aside, $blocked);
+            }
+        }
+        self::assertStringContainsString('GEN-TEST-0001', $text);
+        self::assertStringContainsString('GEN-TEST-0002', $text);
+        self::assertSame(2, $mpdfTried, 'mPDF was tried for each page');
+        self::assertSame(2, substr_count($text, 'Powered by TCPDF'), 'TCPDF drew both pages');
+    }
+
+    /**
+     * A print stamps only the samples it prints. A sample without a result gets
+     * no page, so it keeps no print dates and its own dispatch date.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsPrintDoesNotStampASampleWithoutAResult(): void
+    {
+        self::assertSame(
+            self::NOT_PRINTED,
+            $this->lisStampOfSampleWithoutResult('generic-tests', 'form_generic', 'sample_id', 3, ['result' => ''])
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisPrintDoesNotStampASampleWithoutAResult(): void
+    {
+        self::assertSame(
+            self::NOT_PRINTED,
+            $this->lisStampOfSampleWithoutResult('hepatitis', 'form_hepatitis', 'hepatitis_id', 4, [
+                'hcv_vl_count' => null, 'hbv_vl_count' => null,
+            ])
+        );
+    }
+
+    /**
+     * A reprint on a LIS keeps the first-print date, counts the print, and does
+     * not queue the sample for another result sync. The print loop read a
+     * variable that was not set yet, so every print counted as the first.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReprintKeepsTheFirstPrintDate(): void
+    {
+        self::assertSame(
+            ['result_printed_on_lis_datetime' => '2026-09-30 16:00:00', 'data_sync' => 1, 'lis_count' => 4],
+            $this->normalisedStamps($this->lisReprintStamps('generic-tests', 'form_generic', 'sample_id', 1))
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisReprintKeepsTheFirstPrintDate(): void
+    {
+        self::assertSame(
+            ['result_printed_on_lis_datetime' => '2026-09-30 16:00:00', 'data_sync' => 1, 'lis_count' => 4],
+            $this->normalisedStamps($this->lisReprintStamps('hepatitis', 'form_hepatitis', 'hepatitis_id', 1))
+        );
+    }
+
+    /**
+     * On an STS, a reprint keeps the first print date and leaves last_modified
+     * alone, so the row does not re-enter the lab's sync window. It still counts.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsStsReprintKeepsTheFirstPrintDate(): void
+    {
+        self::assertSame(
+            self::STS_REPRINTED,
+            $this->stsReprintStamps('generic-tests', 'form_generic', 'sample_id', 1)
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisStsReprintKeepsTheFirstPrintDate(): void
+    {
+        self::assertSame(
+            self::STS_REPRINTED,
+            $this->stsReprintStamps('hepatitis', 'form_hepatitis', 'hepatitis_id', 1)
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testCustomTestsStsPrintAfterAZeroDateIsTheFirstPrint(): void
+    {
+        self::assertSame(
+            self::STS_FIRST_PRINT,
+            $this->stsReprintStamps('generic-tests', 'form_generic', 'sample_id', 1, '0000-00-00 00:00:00')
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisStsPrintAfterAZeroDateIsTheFirstPrint(): void
+    {
+        self::assertSame(
+            self::STS_FIRST_PRINT,
+            $this->stsReprintStamps('hepatitis', 'form_hepatitis', 'hepatitis_id', 1, '0000-00-00 00:00:00')
+        );
+    }
+
+    /**
+     * A rejected sample has no result but gets a page, so it is stamped as printed.
+     * Its dispatch date stays: the first print sets only the print dates.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsPrintStampsARejectedSampleWithoutAResult(): void
+    {
+        self::assertSame(
+            self::REJECTED_PRINTED,
+            $this->lisStampOfSampleWithoutResult('generic-tests', 'form_generic', 'sample_id', 3, [
+                'result' => '', 'result_status' => 4, 'is_sample_rejected' => 'yes',
+            ])
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisPrintStampsARejectedSampleWithoutAResult(): void
+    {
+        self::assertSame(
+            self::REJECTED_PRINTED,
+            $this->lisStampOfSampleWithoutResult('hepatitis', 'form_hepatitis', 'hepatitis_id', 4, [
+                'hcv_vl_count' => null, 'hbv_vl_count' => null, 'result_status' => 4, 'is_sample_rejected' => 'yes',
+            ])
+        );
+    }
+
+    /**
+     * A zero date is no print. The next print is the first one: it sets the date
+     * and queues the row for the STS.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsPrintAfterAZeroDateIsTheFirstPrint(): void
+    {
+        self::assertSame(
+            ['result_printed_on_lis_datetime' => self::NOW, 'data_sync' => 0, 'lis_count' => 1],
+            $this->normalisedStamps(
+                $this->lisReprintStamps('generic-tests', 'form_generic', 'sample_id', 1, '0000-00-00 00:00:00')
+            )
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function testHepatitisPrintAfterAZeroDateIsTheFirstPrint(): void
+    {
+        self::assertSame(
+            ['result_printed_on_lis_datetime' => self::NOW, 'data_sync' => 0, 'lis_count' => 1],
+            $this->normalisedStamps(
+                $this->lisReprintStamps('hepatitis', 'form_hepatitis', 'hepatitis_id', 1, '0000-00-00 00:00:00')
+            )
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $stamps
+     * @return array<string, mixed>
+     */
+    private function normalisedStamps(array $stamps): array
+    {
+        return [
+            'result_printed_on_lis_datetime' => (string) $stamps['result_printed_on_lis_datetime'],
+            'data_sync' => (int) $stamps['data_sync'],
+            'lis_count' => (int) $stamps['lis_count'],
         ];
     }
 

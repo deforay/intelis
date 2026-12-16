@@ -11,6 +11,7 @@ ini_set('max_execution_time', 300000);
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\JsonUtility;
+use App\Utilities\LoggerUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
@@ -22,6 +23,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\GenericTestsService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Helpers\ResultPDFHelpers\GenericTestsResultPDFHelper;
+use App\Helpers\ResultPDFHelpers\CustomTestResultMpdf;
 
 // Sanitized values from $request object
 
@@ -107,7 +109,11 @@ if (empty($requestResult) || !$requestResult) {
 $currentDateTime = DateUtility::getCurrentDateTime();
 $pdfPrintCount = 0;
 foreach ($requestResult as $requestRow) {
-	$existingAttributes = !empty($result['form_attributes']) ? json_decode($result['form_attributes'], true) : [];
+	// Stamp only samples that get a page: the same test as the page loop below.
+	if (trim((string) $requestRow['result']) === '' && (int) $requestRow['result_status'] !== REJECTED) {
+		continue;
+	}
+	$existingAttributes = !empty($requestRow['form_attributes']) ? json_decode($requestRow['form_attributes'], true) : [];
     $pData = [
         'result_printed_datetime' => $currentDateTime,
     ];
@@ -115,7 +121,7 @@ foreach ($requestResult as $requestRow) {
 	if ($general->isLISInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_lis_count'] ?? 0);
 		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_lis_datetime'])){
+		if (!DateUtility::isDateValid($requestRow['result_printed_on_lis_datetime'])) {
 			$currentCount = 0;
 			$pData['result_printed_on_lis_datetime'] = $currentDateTime;
 			// First print only. results-sender.php sends rows with data_sync = 0, so
@@ -132,7 +138,7 @@ foreach ($requestResult as $requestRow) {
 	} elseif ($general->isSTSInstance()) {
 		$currentCount = (int)($existingAttributes['result_printed_sts_count'] ?? 0);
 		$pdfPrintCount = $currentCount + 1;
-		if(empty($result['result_printed_on_sts_datetime'])){
+		if (!DateUtility::isDateValid($requestRow['result_printed_on_sts_datetime'])) {
 			$currentCount = 0;
 			$pData['result_printed_on_sts_datetime'] = $currentDateTime;
 			// First print only. The lab learns of an STS print only while the row is
@@ -172,6 +178,8 @@ $resultFilename = $showHideTable = '';
 if (!empty($requestResult)) {
 	$_SESSION['rVal'] = MiscUtility::generateRandomString(6);
 	$showHideTable = (string) ($general->getGlobalConfig('generic_tests_table_in_results_pdf')) ?? 'no';
+	// TRIAL: 'mpdf' draws the report with mPDF from the same sections. Anything else keeps TCPDF.
+	$useMpdf = (string) ($general->getGlobalConfig('generic_tests_pdf_engine') ?? '') === 'mpdf';
 	$pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . $_SESSION['rVal'];
 	MiscUtility::makeDirectory($pathFront);
 	$pages = [];
@@ -199,7 +207,7 @@ if (!empty($requestResult)) {
 		$showPregnancy        = $advShown('showPregnancy');
 		$showBreastfeeding    = $advShown('showBreastfeeding');
 		$patientIdLabel = (!empty($advancedFormConfig['patientIdLabel']))
-			? mb_strtoupper(trim((string) $advancedFormConfig['patientIdLabel']), 'UTF-8') : 'EPID NUMBER';
+			? mb_strtoupper(trim((string) $advancedFormConfig['patientIdLabel']), 'UTF-8') : mb_strtoupper(_translate('EPID Number'), 'UTF-8');
 		// Interpretation note the test type prints under the result (empty prints nothing).
 		$resultPdfNote = trim((string) ($advancedFormConfig['resultPdfNote'] ?? ''));
 
@@ -400,16 +408,16 @@ if (!empty($requestResult)) {
 			$result['labName'] = '';
 		}
 		//Set Age
-		$age = 'Unknown';
+		$age = _translate('Unknown');
 		if (isset($result['patient_dob']) && trim((string) $result['patient_dob']) !== '' && $result['patient_dob'] != '0000-00-00') {
 			$age = DateUtility::completedYears($result['patient_dob']) ?? _translate('Unknown');
 		} elseif (isset($result['patient_age_in_years']) && trim((string) $result['patient_age_in_years']) !== '' && trim((string) $result['patient_age_in_years']) > 0) {
 			$age = $result['patient_age_in_years'];
 		} elseif (isset($result['patient_age_in_months']) && trim((string) $result['patient_age_in_months']) !== '' && trim((string) $result['patient_age_in_months']) > 0) {
 			if ($result['patient_age_in_months'] > 1) {
-				$age = $result['patient_age_in_months'] . ' months';
+				$age = $result['patient_age_in_months'] . ' ' . _translate('months');
 			} else {
-				$age = $result['patient_age_in_months'] . ' month';
+				$age = $result['patient_age_in_months'] . ' ' . _translate('month');
 			}
 		}
 
@@ -486,9 +494,14 @@ if (!empty($requestResult)) {
 		// ---- Professional layout: grouped sections, small grey labels over darker values ----
 		// Reflows only the fields it is handed (4 per row), so config-hidden or empty fields never
 		// leave blank gaps. Uses the two-row label/value table pattern, which renders aligned in TCPDF.
-		$f = static function (string $label, $value): array {
+		// $plain is the value without the markup this script adds, for the mPDF report.
+		$f = static function (string $label, $value, ?string $plain = null): array {
 			$value = trim((string) $value);
-			return ['label' => $label, 'value' => ($value !== '' ? $value : "\xE2\x80\x94")];
+			$field = ['label' => $label, 'value' => ($value !== '' ? $value : "\xE2\x80\x94")];
+			if ($plain !== null) {
+				$field['plain'] = trim($plain);
+			}
+			return $field;
 		};
 		$renderSection = static function (string $title, array $fields): string {
 			$fields = array_values(array_filter($fields, static fn($x) => $x !== null));
@@ -524,6 +537,19 @@ if (!empty($requestResult)) {
 				$out .= '<table cellpadding="0" cellspacing="0" style="width:100%;"><tr><td style="font-size:4px;line-height:7px;">&nbsp;</td></tr></table>';
 			}
 			return $out;
+		};
+
+		$sampleUsesMpdf = true;
+		// Everything the report prints, recorded as plain data for the mPDF renderer.
+		// The TCPDF HTML above and below is built from the same calls.
+		$report = ['notices' => [], 'sections' => [], 'signatures' => [], 'rejected' => false];
+		$section = static function (string $title, array $fields, string $comment = '') use (&$report, $renderSection): string {
+			$plain = [];
+			foreach (array_filter($fields, static fn($x) => $x !== null) as $field) {
+				$plain[] = ['label' => $field['label'], 'value' => $field['plain'] ?? $field['value']];
+			}
+			$report['sections'][] = ['title' => $title, 'fields' => $plain, 'comment' => trim($comment)];
+			return $renderSection($title, $fields);
 		};
 
 		// A boxed notice above the report: bold title, one line of explanation. Text and a
@@ -595,14 +621,17 @@ if (!empty($requestResult)) {
 		];
 
 		$html = '';
+		$innerHtml = '';
 		if ($isPreliminary) {
 			$html .= $renderNotice(_translate('Preliminary report'), _translate('This result is not approved yet. A final report will follow.'));
+			$report['notices'][] = ['title' => _translate('Preliminary report'), 'text' => _translate('This result is not approved yet. A final report will follow.')];
 		}
 		if ($hasCriticalResult) {
 			$html .= $renderNotice(_translate('Critical result'), _translate('This report contains a result marked as critical.'));
+			$report['notices'][] = ['title' => _translate('Critical result'), 'text' => _translate('This report contains a result marked as critical.')];
 		}
-		$html .= $renderSection(_translate('Requesting Facility & Patient Information'), $sec1);
-		$html .= '<br>' . $renderSection(_translate('Sample Information'), $sec2);
+		$html .= $section(_translate('Requesting Facility & Patient Information'), $sec1);
+		$html .= '<br>' . $section(_translate('Sample Information'), $sec2);
 
 		// --- Opt-in custom (dynamic) fields ---
 		// A dynamic field appears here only when the admin flagged it show_on_report = 'yes' on the
@@ -652,13 +681,13 @@ if (!empty($requestResult)) {
 				if (empty($testFormConfig[$sectionKey]) || !is_array($testFormConfig[$sectionKey])) {
 					continue;
 				}
-				$html .= $renderSection($sectionTitle, $buildDynamicFields($testFormConfig[$sectionKey]));
+				$html .= $section($sectionTitle, $buildDynamicFields($testFormConfig[$sectionKey]));
 			}
 			// otherSection holds custom-named groups: {sectionName: {fieldId: def}}
 			if (!empty($testFormConfig['otherSection']) && is_array($testFormConfig['otherSection'])) {
 				foreach ($testFormConfig['otherSection'] as $otherName => $defs) {
 					if (is_array($defs)) {
-						$html .= $renderSection((string) $otherName, $buildDynamicFields($defs));
+						$html .= $section((string) $otherName, $buildDynamicFields($defs));
 					}
 				}
 			}
@@ -682,8 +711,9 @@ if (!empty($requestResult)) {
 				} else {
 					$resultUnitName = (isset($row['result_unit']) && isset($testUnits[$row['result_unit']])) ? ' ' . $testUnits[$row['result_unit']] : '';
 					$card[] = $f(_translate('Test'), $row['test_name'] ?? '');
-					$card[] = $f(_translate('Result'), '<b>' . ucwords((string) $row['result']) . $resultUnitName
-						. (!empty($criticalRows[$rowIndex]) ? $criticalMark : '') . '</b>');
+					$cardResult = ucwords((string) $row['result']) . $resultUnitName
+						. (!empty($criticalRows[$rowIndex]) ? $criticalMark : '');
+					$card[] = $f(_translate('Result'), '<b>' . $cardResult . '</b>', $cardResult);
 				}
 				$card[] = $f(_translate('Tested By'), $row['testedByName'] ?? '');
 				$card[] = $f(_translate('Date Tested'), $gtFmt($row['sample_tested_datetime']));
@@ -695,13 +725,15 @@ if (!empty($requestResult)) {
 					$card[] = $f(_translate('Approved By'), $row['approvedByName'] ?? '');
 					$card[] = $f(_translate('Date Approved'), $gtFmt($row['result_approved_datetime']));
 				}
-				$html .= $renderSection(_translate('Laboratory Result') . ' ' . $n, $card);
+				$html .= $section(_translate('Laboratory Result') . ' ' . $n, $card, (string) ($row['comments'] ?? ''));
 				if (!empty($row['comments'])) {
 					$html .= '<table cellpadding="2" cellspacing="0" style="width:100%;"><tr><td style="font-size:10px;color:#000000;line-height:14px;">' . _translate('Lab Comment') . ': ' . $row['comments'] . '</td></tr></table>';
 				}
 				$n++;
 			}
 		} elseif (!empty($genericTestInfo) && $showHideTable === 'yes') {
+			// The mPDF renderer has no results table yet: this sample prints with TCPDF.
+			$sampleUsesMpdf = false;
 			$w = 25;
 			$titleTest = isset($result['sub_tests']) && !empty($result['sub_tests']) ? "Range" : "Platform";
 			/* Test Result Section */
@@ -726,7 +758,7 @@ if (!empty($requestResult)) {
 					foreach ($genericTestInfo as $indexKey => $rows) {
 						if (strtolower($subTestName) == $rows['sub_test_name']) {
 							$finalResult['finalResult'] = $rows['final_result'];
-							$finalResult['finalResultUnit'] = $testUnits[$rows['final_result_unit']];
+							$finalResult['finalResultUnit'] = ($testUnits[$rows['final_result_unit'] ?? ''] ?? '');
 							// $finalResult['finalResultInterpretation'] = $rows['final_result_interpretation'];
 							$n++;
 						}
@@ -778,7 +810,7 @@ if (!empty($requestResult)) {
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . $rows['test_name'] . '</td>';
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['result']) . '</td>';
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['testing_platform']) . '</td>';
-					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . $testUnits[$rows['result_unit']] . '</td>';
+					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ($testUnits[$rows['result_unit'] ?? ''] ?? '') . '</td>';
 					$innerHtml .= '</tr>';
 				}
 			}
@@ -796,9 +828,14 @@ if (!empty($requestResult)) {
 		$html .= '<td style="width:80%;font-size:14px;font-weight:bold;color:#000000;text-align:left;line-height:18px;">' . $vlResult
 			. ($sampleResultCritical && $result['result_status'] != REJECTED ? $criticalMark : '') . $smileyContent . '</td>';
 		$html .= '</tr></table>';
+		$report['finalResult'] = $vlResult;
+		$report['rejected'] = $result['result_status'] == REJECTED;
+		$report['finalCritical'] = $sampleResultCritical && $result['result_status'] != REJECTED;
 		if ($result['reason_for_sample_rejection'] != '') {
+			$report['rejectionReason'] = (string) $result['rejection_reason_name'];
 			$html .= '<table cellpadding="2" cellspacing="0" style="width:100%;"><tr><td style="font-size:10px;font-weight:bold;color:#000000;">' . _translate('Rejection Reason') . ': ' . _sanitizeOutput($result['rejection_reason_name']) . '</td></tr></table>';
 		} elseif ($resultPdfNote !== '') {
+			$report['interpretation'] = $resultPdfNote;
 			// The test type's interpretation note (ISO 15189 7.4.1.6 item 9).
 			$html .= '<table cellpadding="3" cellspacing="0" style="width:100%;"><tr><td style="font-size:8px;font-weight:bold;color:#777777;line-height:11px;">'
 				. mb_strtoupper(_translate('Interpretation'), 'UTF-8') . '</td></tr>'
@@ -873,6 +910,8 @@ if (!empty($requestResult)) {
 				$html .= '<td style="font-size:11px;color:#000000;line-height:14px;text-align:left;"></td>';
 			}
 			$html .= '<td style="font-size:11px;color:#000000;line-height:14px;text-align:left;">' . (empty($result['result_reviewed_datetime']) ? $result['sample_tested_datetime'] : $result['result_reviewed_datetime']) . '</td>';
+			$report['signatures'][] = ['role' => _translate('Reviewed By'), 'name' => (string) $reviewedBy, 'signaturePath' => $reviewedBySignaturePath,
+				'date' => (string) (empty($result['result_reviewed_datetime']) ? $result['sample_tested_datetime'] : $result['result_reviewed_datetime'])];
 			$html .= '</tr>';
 		}
 
@@ -892,6 +931,8 @@ if (!empty($requestResult)) {
 				$html .= '<td style="font-size:11px;color:#000000;line-height:14px;text-align:left;"></td>';
 			}
 			$html .= '<td style="font-size:11px;color:#000000;line-height:14px;text-align:left;">' . date('d/M/Y', strtotime((string) $result['revised_on'])) . '</td>';
+			$report['signatures'][] = ['role' => _translate('Report Revised By'), 'name' => (string) $revisedBy, 'signaturePath' => $revisedBySignaturePath,
+				'date' => date('d/M/Y', strtotime((string) $result['revised_on']))];
 			$html .= '</tr>';
 		}
 
@@ -914,6 +955,8 @@ if (!empty($requestResult)) {
 			}
 
 			$html .= '<td style="font-size:11px;color:#000000;line-height:14px;text-align:left;">' . $result['result_approved_datetime'] . '</td>';
+			$report['signatures'][] = ['role' => _translate('Approved By'), 'name' => (string) $resultApprovedBy, 'signaturePath' => $userSignaturePath,
+				'date' => (string) $result['result_approved_datetime']];
 			$html .= '</tr>';
 		}
 
@@ -924,6 +967,7 @@ if (!empty($requestResult)) {
 			$html .= '</tr>';
 			$html .= '<tr>';
 			$html .= '<td colspan="3" style="font-size:11px;color:#000000;line-height:14px;text-align:left;"><strong>Lab Comments:</strong> ' . $result['lab_tech_comments'] . '</td>';
+			$report['labComments'] = (string) $result['lab_tech_comments'];
 			$html .= '</tr>';
 
 			$html .= '<tr>';
@@ -949,11 +993,47 @@ if (!empty($requestResult)) {
 		$html .= '</tr>';
 		$html .= '</table>';
 
-		if ($vlResult !== '' || ($vlResult === '' && $result['result_status'] == REJECTED)) {
-			$pdf->writeHTML($html);
-			$pdf->lastPage();
+		$pagePrinted = $vlResult !== '' || ($vlResult === '' && $result['result_status'] == REJECTED);
+		if ($pagePrinted) {
 			$filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
-			$pdf->Output($filename, "F");
+			$drawnByMpdf = false;
+			if ($useMpdf && $sampleUsesMpdf) {
+				$report += [
+					'logoPath' => $logoPrintInPdf,
+					// TCPDF prints the header as HTML, so a <br> in it is a line break.
+					'headerText' => trim(strip_tags((string) preg_replace('/<br\s*\/?>/i', "\n", (string) $arr['header']))),
+					'labName' => (string) $result['labName'],
+					'title' => $result['test_standard_name'] . ' ' . _translate('Patient Report'),
+					'printedOn' => $printDate . '  ' . $printDateTime,
+					'labels' => [
+						'page' => _translate('Page'), 'of' => _translate('of'), 'comment' => _translate('Lab Comment'),
+						'finalResult' => _translate('Result'), 'critical' => _translate('Critical'),
+						'rejectionReason' => _translate('Rejection Reason'), 'interpretation' => _translate('Interpretation'),
+						'labComments' => _translate('Lab Comments'), 'printedOn' => _translate('Printed on'),
+						'endOfReport' => _translate('End of report'),
+						'signature' => _translate('Signature'), 'date' => _translate('Date'),
+						'rejected' => _translate('Rejected'),
+					],
+				];
+				// The trial must never cost a lab its report, and the print stamps above
+				// are already saved. If mPDF fails, TCPDF draws this page.
+				try {
+					$bytes = (new CustomTestResultMpdf())->render($report);
+					if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
+						throw new RuntimeException('Could not write the result PDF');
+					}
+					$drawnByMpdf = true;
+				} catch (Throwable $e) {
+					LoggerUtility::logError('mPDF could not draw a Custom Test result PDF. TCPDF drew it.', [
+						'sample_id' => $result['sample_id'], 'exception' => $e->getMessage(),
+					]);
+				}
+			}
+			if (!$drawnByMpdf) {
+				$pdf->writeHTML($html);
+				$pdf->lastPage();
+				$pdf->Output($filename, "F");
+			}
 			if ($draftTextShow) {
 				//Watermark section
 				$watermark = new PdfWatermarkHelper();
@@ -964,7 +1044,8 @@ if (!empty($requestResult)) {
 			$pages[] = $filename;
 			$page++;
 		}
-		if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
+		// A sample that got no page was not printed: no print event, no dispatch date.
+		if ($pagePrinted && isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
 			//Add event log
 			$eventType = 'print-result';
 			$action = $_SESSION['userName'] . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];

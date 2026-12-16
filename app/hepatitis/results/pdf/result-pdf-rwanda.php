@@ -454,7 +454,8 @@ if (!empty($requestResult)) {
         $html .= '</tr>';
         $html .= '</table>';
 
-        if (($result['hcv_vl_count'] != '' || $result['hbv_vl_count'] != '') || (($result['hcv_vl_count'] == '' || $result['hbv_vl_count'] == '') && $result['result_status'] == REJECTED)) {
+        $pagePrinted = ($result['hcv_vl_count'] != '' || $result['hbv_vl_count'] != '') || (($result['hcv_vl_count'] == '' || $result['hbv_vl_count'] == '') && $result['result_status'] == REJECTED);
+        if ($pagePrinted) {
             $pdf->writeHTML($html);
             if (isset($arr['hepatitis_report_qr_code']) && $arr['hepatitis_report_qr_code'] == 'yes' && !empty($general->getRemoteURL())) {
                 $keyFromGlobalConfig = $general->getGlobalConfig('key');
@@ -477,7 +478,8 @@ if (!empty($requestResult)) {
             $pages[] = $filename;
             $page++;
         }
-        if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
+        // A sample that got no page was not printed: no print event, no dispatch date.
+        if ($pagePrinted && isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
             //Add event log
             $eventType = 'print-result';
             $action = ($_SESSION['userName'] ?: 'System') . ' generated the test result PDF with Patient ID/Code ' . $result['patient_id'];
