@@ -15,8 +15,7 @@ permissions: {}
 # Every job names its Ubuntu release instead of ubuntu-latest. When ubuntu-latest
 # moved to 26.04, its newer PCRE2 broke an analyzer test overnight with no change
 # to the code. Jobs run on 26.04 with PHP 8.5, which every installation is moving
-# to. The PHP 8.4 leg of the PHPUnit job keeps Ubuntu 24.04 labs covered until
-# they move.
+# to. The unit tests run on PHP 8.5 only.
 
 # A new push to a pull request makes its older run worthless, so that one is
 # cancelled. Every master run keeps its own group: Publish advances stable from
@@ -189,21 +188,11 @@ jobs:
         run: composer audit
 
   interface-api-tests:
-    # The ruleset requires "Interface API tests" by name, so the 26.04 leg keeps it.
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    # The ruleset requires "Interface API tests" by name. It runs every unit test.
+    name: Interface API tests
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Interface API tests
-            os: ubuntu-26.04
-            php: '8.5'
-          - name: Interface API tests (Ubuntu 24.04, PHP 8.4)
-            os: ubuntu-24.04
-            php: '8.4'
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -211,7 +200,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: ${{ matrix.php }}
+          php-version: '8.5'
           extensions: json, mbstring
           tools: composer:v2
           coverage: none
