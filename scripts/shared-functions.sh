@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=13
+SHARED_FN_VERSION=14
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -440,8 +440,10 @@ apache_runs_stale_mod_php() {
 }
 
 # How Apache runs PHP now: mod_php, fpm or none. An enabled php<ver>.load means
-# mod_php. An enabled php<ver>-fpm conf means fpm. A server with both reports
-# mod_php. The same rule is in utility-scripts' switch-php and lamp-setup.sh.
+# mod_php. An enabled php<ver>-fpm conf, or an enabled site that hands PHP to a
+# php-fpm socket itself, means fpm. A server with both reports mod_php. The
+# same rule is in utility-scripts' switch-php and lamp-setup.sh, which do not
+# look at the sites.
 php_web_handler() {
     local f
     for f in /etc/apache2/mods-enabled/php*.load; do
@@ -450,7 +452,19 @@ php_web_handler() {
     for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
         [ -e "$f" ] && { echo fpm; return 0; }
     done
+    if [ -n "$(php_fpm_site_branches)" ]; then
+        echo fpm
+        return 0
+    fi
     echo none
+}
+
+# The PHP branches that enabled sites hand PHP to themselves, one per line:
+# a SetHandler or ProxyPass to /run/php/php<ver>-fpm.sock that is not
+# commented out.
+php_fpm_site_branches() {
+    grep -hE '^[[:space:]]*[^#[:space:]].*php[0-9]+\.[0-9]+-fpm\.sock' /etc/apache2/sites-enabled/*.conf 2>/dev/null |
+        grep -oE 'php[0-9]+\.[0-9]+-fpm\.sock' | sed 's/^php\(.*\)-fpm\.sock$/\1/' | sort -u
 }
 
 # The lamp-setup.sh flag for a setup run that was given neither --fpm nor
@@ -473,15 +487,20 @@ new_install_handler_flag() {
     esac
 }
 
-# The PHP branches Apache hands requests to through PHP-FPM, one per line,
-# from the enabled php<ver>-fpm confs. Prints nothing under mod_php.
+# The PHP branches Apache hands requests to through PHP-FPM, one per line:
+# from the enabled php<ver>-fpm confs and from sites that name a php-fpm
+# socket themselves. Prints nothing under mod_php, so a php-fpm on a mod_php
+# server is never reconfigured or reloaded, as before PHP-FPM support.
 php_fpm_branches() {
     local f
     [ "$(php_web_handler)" = "fpm" ] || return 0
-    for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
-        [ -e "$f" ] || continue
-        basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
-    done
+    {
+        for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
+            [ -e "$f" ] || continue
+            basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
+        done
+        php_fpm_site_branches
+    } | sort -u
 }
 
 # Reload the php-fpm services Apache hands PHP to. PHP-FPM keeps its own
