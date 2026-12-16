@@ -313,7 +313,9 @@ final class Covid19QcEditLabScopeTest extends TestCase
         $lisUser = self::LIS + ['labId' => self::LAB, 'userId' => 'a-user', 'userName' => 'User'];
         return [
             "LIS user, another lab's record" => [self::RECORD_OF[self::OTHER_LAB], self::OTHER_LAB, 403, $lisUser],
-            "LIS user, another lab's record sent as own lab" => [self::RECORD_OF[self::OTHER_LAB], self::LAB, 404, $lisUser],
+            "LIS user, another lab's record sent as own lab" => [
+                self::RECORD_OF[self::OTHER_LAB], self::LAB, 404, $lisUser,
+            ],
             'operator with no lab' => [self::RECORD_OF[self::LAB], self::LAB, 403, ['labId' => null] + self::OPERATOR],
             "another lab's record" => [self::RECORD_OF[self::OTHER_LAB], self::OTHER_LAB, 403],
             "another lab's record, sent as one's own lab" => [self::RECORD_OF[self::OTHER_LAB], self::LAB, 404],
@@ -395,7 +397,9 @@ final class Covid19QcEditLabScopeTest extends TestCase
         self::assertSame('2026-01-01 09:20:00', $record['qc_received_datetime']);
         self::assertSame('2026-01-01 10:05:00', $record['qc_tested_datetime']);
         // The record's old rows are replaced, and no other record's rows change
-        $rows = LegacyAppHarness::db()->rawQuery('SELECT qc_id, test_label FROM qc_covid19_tests ORDER BY qc_id, qc_test_id');
+        $rows = LegacyAppHarness::db()->rawQuery(
+            'SELECT qc_id, test_label FROM qc_covid19_tests ORDER BY qc_id, qc_test_id'
+        );
         self::assertSame([
             ['qc_id' => self::RECORD_OF[self::OTHER_LAB], 'test_label' => 'Row of lab ' . self::OTHER_LAB],
             ['qc_id' => $qcId, 'test_label' => 'New row'],
@@ -431,7 +435,8 @@ final class Covid19QcEditLabScopeTest extends TestCase
         self::assertSame(200, $page['status'], $page['body']);
         $shown = [];
         foreach (['receivedOn', 'testedOn'] as $field) {
-            self::assertSame(1, preg_match('/value="([^"]*)"\s+class="[^"]*"\s+id="' . $field . '"/', $page['body'], $m));
+            $input = '/value="([^"]*)"\s+class="[^"]*"\s+id="' . $field . '"/';
+            self::assertSame(1, preg_match($input, $page['body'], $m));
             $shown[$field] = $m[1];
         }
         self::assertSame(['receivedOn' => '01-Jan-2026 09:20', 'testedOn' => '01-Jan-2026 10:05'], $shown);
