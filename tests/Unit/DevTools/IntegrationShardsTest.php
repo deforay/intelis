@@ -312,6 +312,45 @@ final class IntegrationShardsTest extends TestCase
         );
     }
 
+    public function testWholeIsolatedClassesAndInheritedIsolatedTestsCountTheStart(): void
+    {
+        $xml = <<<XML
+            <testsuites><testsuite name="all">
+              <testsuite name="WholeTest" file="/r/tests/Integration/WholeTest.php">
+                <testcase name="testA" file="/r/tests/Integration/WholeTest.php" time="1"/>
+                <testcase name="testB" file="/r/tests/Integration/WholeTest.php" time="1"/>
+              </testsuite>
+              <testsuite name="ChildTest" file="/r/tests/Integration/ChildTest.php">
+                <testcase name="testInherited" file="/r/tests/Support/BaseCase.php" time="1"/>
+                <testcase name="testOwn" file="/r/tests/Integration/ChildTest.php" time="1"/>
+              </testsuite>
+              <testsuite name="WholeChildTest" file="/r/tests/Integration/WholeChildTest.php">
+                <testcase name="testPlain" file="/r/tests/Support/BaseCase.php" time="1"/>
+              </testsuite>
+            </testsuite></testsuites>
+            XML;
+        $sources = [
+            'tests/Integration/WholeChildTest.php' =>
+                "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeChildTest extends BaseCase {}",
+            'tests/Integration/WholeTest.php' => "<?php\n#[RunTestsInSeparateProcesses]\nfinal class WholeTest {}",
+            'tests/Integration/ChildTest.php' => '<?php final class ChildTest extends BaseCase {}',
+            'tests/Support/BaseCase.php' =>
+                "<?php\n#[RunInSeparateProcess]\npublic function testInherited() {}\npublic function testPlain() {}",
+        ];
+
+        $timings = IntegrationShards::timingsFromJunit([$xml], '/r', static fn(string $f): string => $sources[$f]);
+
+        $start = IntegrationShards::ISOLATED_START;
+        self::assertSame(
+            [
+                'tests/Integration/ChildTest.php' => round(2 + $start, 1),
+                'tests/Integration/WholeChildTest.php' => round(1 + $start, 1),
+                'tests/Integration/WholeTest.php' => round(2 + 2 * $start, 1),
+            ],
+            $timings
+        );
+    }
+
     public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
     {
         $timings = json_decode(

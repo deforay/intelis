@@ -174,10 +174,22 @@ final class IntegrationShards
                 }
                 $seconds = (float) $case['time'];
                 if ($read !== null) {
+                    // Whether a test is isolated is written where its method
+                    // is: the case's own file, the base class for an inherited
+                    // test. #[RunTestsInSeparateProcesses] counts only on the
+                    // test class itself, as PHPUnit reads it.
+                    $declared = isset($case['file']) ? (string) $case['file'] : $file;
+                    if (str_starts_with($declared, $root)) {
+                        $declared = substr($declared, strlen($root));
+                    }
                     $isolated[$file] ??= self::isolatedTests($read($file));
+                    $isolated[$declared] ??= self::isolatedTests($read($declared));
                     // "testX with data set #0" runs testX.
                     $method = strtok((string) $case['name'], ' ');
-                    if ($isolated[$file] === true || in_array($method, $isolated[$file], true)) {
+                    if (
+                        $isolated[$file] === true
+                        || (is_array($isolated[$declared]) && in_array($method, $isolated[$declared], true))
+                    ) {
                         $seconds += self::ISOLATED_START;
                     }
                 }
