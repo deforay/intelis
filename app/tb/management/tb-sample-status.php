@@ -58,7 +58,7 @@ $batResult = $db->rawQuery($batQuery);
 						<tr>
 							<td><strong><?php echo _translate("Sample Collection Date"); ?>&nbsp;:</strong></td>
 							<td>
-								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" readonly style="width:220px;background:#fff;" />
+								<input type="text" id="sampleCollectionDate" name="sampleCollectionDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Collection Date'); ?>" style="width:220px;background:#fff;" />
 							</td>
 							<td>&nbsp;<strong><?php echo _translate("Batch Code"); ?>&nbsp;:</strong></td>
 							<td>
@@ -79,12 +79,12 @@ $batResult = $db->rawQuery($batQuery);
 							</td>
 							<td><strong><?php echo _translate("Select Sample Received Date At Lab"); ?> :</strong></td>
 							<td>
-								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleReceivedDateAtLab" name="sampleReceivedDateAtLab" class="form-control" placeholder="<?php echo _htmlTranslate('Select Sample Received Date At Lab'); ?>" style="background:#fff;" />
 							</td>
 						<tr>
 							<td><strong><?php echo _translate("Sample Tested Date"); ?> :</strong></td>
 							<td>
-								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" readonly style="background:#fff;" />
+								<input type="text" id="sampleTestedDate" name="sampleTestedDate" class="form-control" placeholder="<?php echo _htmlTranslate('Select Tested Date'); ?>" style="background:#fff;" />
 							</td>
 							<td></td>
 							<td></td>
@@ -147,30 +147,14 @@ $batResult = $db->rawQuery($batQuery);
 		$("#batchCode").select2({
 			placeholder: "<?php echo _jsTranslate("Select Batch Code"); ?>"
 		});
-		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate').daterangepicker({
-				locale: {
-					cancelLabel: "<?= _translate("Clear", true); ?>",
-					format: 'DD-MMM-YYYY',
-					separator: ' to ',
-				},
-				showDropdowns: true,
-				alwaysShowCalendars: false,
-				startDate: moment().subtract(28, 'days'),
-				endDate: moment(),
-				maxDate: moment(),
-				ranges: {
-					'Today': [moment(), moment()],
-					'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-					'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-					'This Month': [moment().startOf('month'), moment().endOf('month')],
-					'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-				}
-			},
-			function(start, end) {
-				startDate = start.format('YYYY-MM-DD');
-				endDate = end.format('YYYY-MM-DD');
-			});
+		initDateRangeFilter('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate', {
+			startDate: moment().subtract(28, 'days'),
+			endDate: moment(),
+			presets: ['today', 'yesterday', 'last7Days', 'last30Days', 'thisMonth', 'lastMonth']
+		}, function(start, end) {
+			startDate = start.format('YYYY-MM-DD');
+			endDate = end.format('YYYY-MM-DD');
+		});
 		$('#sampleCollectionDate, #sampleReceivedDateAtLab, #sampleTestedDate').val("");
 		searchResultData();
 		loadTbTATData();
