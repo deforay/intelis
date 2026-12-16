@@ -188,12 +188,12 @@ async function checkGrid(page, base, name, url, pageErrors, serverErrors) {
   const status = res ? res.status() : 0;
   const landed = page.url().replace(base, '').split('?')[0];
 
-  if (status === 403 && landed === url) {
+  const redirected = res ? res.request().redirectChain().length > 0 : false;
+  if (status === 403 && landed === url && !redirected) {
     const logged = newLogProblems().filter(l => !ACCESS_DENIED.test(l));
     report(logged.length ? 'FAIL' : 'SKIP', label, 'HTTP 403: module switched off or no access' + (logged.length ? '; ' + summarize(logged) : ''));
     return logged.length ? 'FAIL' : 'SKIP';
   }
-  const redirected = res ? res.request().redirectChain().length > 0 : false;
   if (landed !== url || redirected) {
     const to = page.url().replace(base, '');
     report('FAIL', label, 'redirected to ' + to + (/edit-profile/.test(landed) ? ': the user must change their password first' : ''));
