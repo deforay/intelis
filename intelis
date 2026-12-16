@@ -126,15 +126,22 @@ find_install() {
     return 1
 }
 
-# Every installation on this machine, one per line. A machine can host more
-# than one (a training copy next to the real one), and /usr/local/bin/intelis
-# then points into only one of them.
+# Every installation on this machine, one per line, as real paths: this
+# command's own (APP_DIR, wherever it lives) and each one under /var/www. A
+# machine can host more than one (a training copy next to the real one), and
+# /usr/local/bin/intelis then points into only one of them. The copies setup
+# keeps when it replaces an installation (<folder>-YYYYMMDD-HHMMSS) look like
+# installations and are skipped, as upgrade.sh -A skips them.
 all_installs() {
     local candidate
-    for candidate in /var/www/*/; do
-        candidate="${candidate%/}"
-        looks_like_install "$candidate" && printf '%s\n' "$candidate"
-    done
+    {
+        [ -n "${APP_DIR:-}" ] && looks_like_install "$APP_DIR" && readlink -f "$APP_DIR"
+        for candidate in /var/www/*/; do
+            candidate="${candidate%/}"
+            [[ "$(basename "$candidate")" =~ -[0-9]{8}-[0-9]{6}$ ]] && continue
+            looks_like_install "$candidate" && readlink -f "$candidate"
+        done
+    } | awk 'NF && !seen[$0]++'
     return 0
 }
 
@@ -353,17 +360,30 @@ cmd_update() {
     # A machine with more than one installation updates only this one unless
     # -A is given. Say so, so a training copy is not updated in place of the
     # real one without anyone noticing.
-    local arg all=false
+    # The updater reads its options with getopts: -A may be grouped (-sA), and
+    # a -p given here comes after this command's own -p, so it wins.
+    local arg target="$APP_DIR" all=false next_is_path=false
     local -a installs=()
     for arg in "$@"; do
-        [ "$arg" = "-A" ] && all=true
+        if [ "$next_is_path" = true ]; then
+            target="$arg"
+            next_is_path=false
+            continue
+        fi
+        case "$arg" in
+            --) break ;;
+            --*) ;;
+            -p) next_is_path=true ;;
+            -*p?*) [[ "$arg" =~ ^-[^p]*p(.+)$ ]] && target="${BASH_REMATCH[1]}" ;;
+        esac
+        [[ "$arg" =~ ^-[a-zA-Z]*A ]] && [[ "$arg" != --* ]] && all=true
     done
     while read -r arg; do
         [ -n "$arg" ] && installs+=("$arg")
     done < <(all_installs)
     if [ "$all" = false ] && [ "${#installs[@]}" -gt 1 ]; then
         info "This machine has ${#installs[@]} InteLIS installations: ${installs[*]}"
-        info "This updates ${APP_DIR} only. To update them all, run: intelis update -A"
+        info "This updates ${target} only. To update them all, run: intelis update -A"
     fi
 
     if [ -n "${INTELIS_TRACK:-}" ]; then
@@ -411,7 +431,6 @@ backup_now() {
     while read -r install; do
         [ -n "$install" ] && installs+=("$install")
     done < <(all_installs)
-    [ "${#installs[@]}" -gt 0 ] || installs=("$APP_DIR")
     for install in "${installs[@]}"; do
         [ "${#installs[@]}" -gt 1 ] && say "Backing up ${install}"
         APP_DIR="$install"
@@ -438,7 +457,19 @@ backup_now() {
     fi
 
     say "Step 2 of 2 — sending it off this machine"
-    as_root /usr/local/bin/intelis-backup.sh
+    as_root /usr/local/bin/intelis-backup.sh || return $?
+
+    # The off-machine backup sends one installation, the one it was set up for.
+    # Name any other whose fresh backup stays on this machine only.
+    local sent others=""
+    sent="$(as_root sed -n 's/^LIS_PATH=//p' /etc/intelis/backup.conf 2>/dev/null | tail -n 1)"
+    [ -n "$sent" ] && sent="$(readlink -f "$sent" 2>/dev/null || printf '%s' "$sent")"
+    for install in "${installs[@]}"; do
+        [ "$install" = "$sent" ] || others="${others} ${install}"
+    done
+    if [ "${#installs[@]}" -gt 1 ] && [ -n "$others" ]; then
+        warning "Off-machine backups send ${sent:-one installation} only. The backups of${others} are on this machine only."
+    fi
 }
 
 backup_runner_action() {
