@@ -1124,12 +1124,24 @@ final class SampleChangeLabScopeTest extends TestCase
         $own = self::seed('vl', self::LAB, ['patient_art_no' => 'OWN-ART']);
         $theirs = self::seed('vl', self::OTHER_LAB, ['patient_art_no' => 'THEIR-ART']);
         $batchService = ContainerRegistry::get(\App\Services\BatchService::class);
+        // Both labs' rows are handed in: the user's ids alone decide what is shown.
+        $db = LegacyAppHarness::db();
+        $db->whereIn('vl_sample_id', [$own, $theirs]);
+        $db->update('form_vl', ['sample_batch_id' => '4242']);
+        $samples = $batchService->getSamplesByBatchId(
+            'form_vl',
+            'vl_sample_id',
+            'patient_art_no',
+            '4242',
+            'sample_code asc'
+        );
+        self::assertCount(2, $samples);
 
         $content = $batchService->generateLabelOrderContent(
             ['label_order' => json_encode(["s_$own", "s_$theirs"])],
             [],
-            [],
-            2,
+            $samples,
+            count($samples),
             'vl_sample_id',
             'patient_art_no',
             'form_vl',
@@ -1375,6 +1387,60 @@ final class SampleChangeLabScopeTest extends TestCase
         self::assertStringContainsString("s_$own", (string) $order['label_order']);
         self::assertStringNotContainsString("s_$outside", (string) $order['label_order']);
         self::assertStringContainsString('no_of_in_house_controls_1', (string) $order['label_order'], 'controls stay');
+    }
+
+    /**
+     * The order is checked before it is saved, so nothing posted may rewrite it
+     * after: a field named after a checked entry (s_<own>) used to replace it
+     * with the field's value, another lab's sample.
+     */
+    #[RunInSeparateProcess]
+    public function testAPostedFieldCannotRewriteACheckedPosition(): void
+    {
+        $own = self::seed('vl', self::LAB);
+        $outside = self::seed('vl', self::OTHER_LAB);
+        $batchId = self::batch('vl', $own);
+        self::signIn();
+
+        self::assertNull(self::drive('/batch/save-batch-position-helper.php', [
+            'type' => 'vl', 'batchId' => (string) $batchId,
+            'sortOrders' => "s_$own", 'controls' => [], "s_$own" => "s_$outside",
+        ]));
+
+        $order = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT label_order FROM batch_details WHERE batch_id = ?',
+            [$batchId]
+        );
+        self::assertSame(["s_$own"], json_decode((string) $order['label_order'], true));
+    }
+
+    /**
+     * A saved order keeps every entry in the order checked, past the 96 of a plate:
+     * the positions forms post the list, and the worksheets number it.
+     */
+    #[RunInSeparateProcess]
+    public function testAnOrderPastAPlateKeepsEveryEntry(): void
+    {
+        $own = self::seed('vl', self::LAB);
+        $batchId = self::batch('vl', $own);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE batch_details SET position_type = 'alpha-numeric' WHERE batch_id = ?",
+            [$batchId]
+        );
+        self::signIn();
+        $entries = array_merge(["s_$own"], array_map(static fn(int $n): string => "calibrators_$n", range(1, 97)));
+
+        // What add-batch-position.php and edit-batch-position.php submit.
+        self::assertNull(self::drive('/batch/save-batch-position-helper.php', [
+            'type' => 'vl', 'batchId' => (string) $batchId, 'sortBy' => 'sampleCode', 'sortType' => 'asc',
+            'sortOrders' => implode(',', $entries), 'controls' => [],
+        ]));
+
+        $order = json_decode((string) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT label_order FROM batch_details WHERE batch_id = ?',
+            [$batchId]
+        )['label_order'], true);
+        self::assertSame($entries, $order);
     }
 
     public function testABatchOfAnotherTestTypeIsRefused(): void

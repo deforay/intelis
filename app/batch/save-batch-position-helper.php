@@ -56,32 +56,14 @@ try {
             $parts = explode('_', $entry);
             return !(count($parts) > 1 && $parts[0] === 's') || in_array((int) $parts[1], $batchSampleIds, true);
         }));
-        $orderArray = [];
-        if (isset($_POST['positions']) && $_POST['positions'] == 'alpha-numeric') {
-            foreach ($batchService->excelColumnRange('A', 'H') as $value) {
-                foreach (range(1, 12) as $no) {
-                    $alphaNumeric[] = $value . $no;
-                }
-            }
-            $counter = count($xplodSortOrders);
-            for ($o = 0; $o < $counter; $o++) {
-                $orderArray[$alphaNumeric[$o]] = $xplodSortOrders[$o];
-            }
-        } else {
-            $counter = count($xplodSortOrders);
-            for ($o = 0; $o < $counter; $o++) {
-                $orderArray[$o] = $xplodSortOrders[$o];
-            }
-        }
+        // The order is saved as a list. The worksheets and the positions page give
+        // each entry its plate position (A1 ... H12, 97 ...) from the batch's
+        // position type; neither positions form posts one.
+        $orderArray = $xplodSortOrders;
 
-        if ($orderArray !== []) {
-            $counter = count($orderArray);
-            for ($a = 0; $a < $counter; $a++) {
-                if ($_POST !== [] && array_key_exists($orderArray[$a], $_POST)) {
-                    $orderArray[$a] = $_POST[$orderArray[$a]];
-                }
-            }
-        }
+        // The order is kept as it was checked above. (A loop here used to swap an
+        // entry for a posted field of the same name: control names come in
+        // controls[], so it only let a post rewrite a checked sample entry.)
         $labelOrder = json_encode($orderArray, JSON_FORCE_OBJECT);
         $data = [
             'label_order' => $labelOrder,
