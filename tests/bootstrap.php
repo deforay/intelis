@@ -89,11 +89,13 @@ require_once dirname(__DIR__) . '/app/system/constants.php';
 // The app's translation helpers live in app/system/functions.php, which pulls in the
 // whole framework on load. A unit test only needs _translate() to hand back the string
 // it was given, so it is stubbed here rather than dragging the framework into the suite.
-// Guarded, so if the real one is ever loaded first it wins.
+// Guarded, so if the real one is ever loaded first it wins. A test that has to see a
+// string go through translation puts it in $GLOBALS['testTranslations'] (and takes
+// it out after): text => what to hand back.
 if (!function_exists('_translate')) {
     function _translate(?string $text, bool|string $escapeTextOrContext = false): string
     {
-        return (string) $text;
+        return (string) ($GLOBALS['testTranslations'][(string) $text] ?? $text);
     }
 }
 
@@ -126,7 +128,7 @@ if (!function_exists('_jsTranslate')) {
 if (!function_exists('_htmlTranslate')) {
     function _htmlTranslate(?string $text): string
     {
-        return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars(_translate($text), ENT_QUOTES, 'UTF-8');
     }
 }
 

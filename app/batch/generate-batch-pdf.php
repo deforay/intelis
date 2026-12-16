@@ -43,7 +43,8 @@ if (empty($id) || !is_numeric($id)) {
 }
 // The batch id is in the link: every sample in the batch must be the user's.
 // Printing marks the batch, and a TB batch's pools, as printed.
-ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
+$batchSampleIds = ContainerRegistry::get(SampleAccessService::class)
+    ->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
 
 $testTableData = TestsService::getAllData($_GET['type']);
 
@@ -193,28 +194,52 @@ if (!empty($id)) {
                     </tr>
                 </table><hr>';
         }
-        // A batch whose label_order is unreadable (truncated or not JSON at all) used to
-        // hand null to count() and kill the whole worksheet with a TypeError. Fall back
-        // to listing the batch's samples in insertion order instead.
+        $batchControlNames = json_decode((string) ($bResult['control_names'] ?? ''), true);
+        // The positions are built from what was saved with the batch, as the positions
+        // page builds them (BatchService::usesSavedOrder). An order that cannot be read
+        // (truncated, or no JSON at all) is logged: it is built again from the batch's
+        // controls if it names them, and otherwise the samples are listed as for a new batch.
         $jsonToArray = null;
-        if (isset($bResult['label_order']) && trim((string) $bResult['label_order']) !== '') {
+        if (BatchService::usesSavedOrder($bResult)) {
             $jsonToArray = json_decode((string) $bResult['label_order'], true);
-            if (!is_array($jsonToArray) || $jsonToArray === []) {
-                LoggerUtility::logError('Batch worksheet: unreadable label_order, listing samples in insertion order', [
+            if (!is_array($jsonToArray)) {
+                LoggerUtility::logError('Batch worksheet: unreadable label_order, built from its controls', [
                     'batch_id' => $id,
                     'type' => $_GET['type'],
                 ]);
-                $jsonToArray = null;
+                $jsonToArray = [];
             }
         }
+        if ($jsonToArray === null && trim((string) ($bResult['label_order'] ?? '')) !== ''
+            && !is_array(json_decode((string) $bResult['label_order'], true))) {
+            LoggerUtility::logError('Batch worksheet: unreadable label_order, listing samples in insertion order', [
+                'batch_id' => $id,
+                'type' => $_GET['type'],
+            ]);
+        }
         if ($jsonToArray !== null) {
+            // The order was saved before any later change to the batch. Without this,
+            // a sample put in the batch since would be missing from the worksheet.
+            $sortedSampleIds = $batchService->sortedBatchSampleIds(
+                $bResult,
+                (int) $id,
+                $table,
+                $primaryKey,
+                $batchSampleIds
+            );
+            // The pooled TB worksheet reads the order from the batch. A fixed pool keeps a
+            // sample taken out of the batch, so that order keeps every saved sample.
+            $bResult['label_order'] = BatchService::worksheetOrder(
+                $jsonToArray,
+                $sortedSampleIds,
+                $batchControlNames,
+                true
+            );
+            $jsonToArray = BatchService::worksheetOrder($jsonToArray, $sortedSampleIds, $batchControlNames);
             $sampleCounter = 1;
             if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                foreach ($batchService->excelColumnRange('A', 'H') as $value) {
-                    foreach (range(1, 12) as $no) {
-                        $alphaNumeric[] = $value . $no;
-                    }
-                }
+                $alphaNumeric = BatchService::platePositions(count($jsonToArray));
+                $jsonToArray = array_combine(array_slice($alphaNumeric, 0, count($jsonToArray)), $jsonToArray);
                 $sampleCounter = $alphaNumeric[0];
             }
             $counter = count($jsonToArray);
@@ -271,7 +296,7 @@ if (!empty($id)) {
                         }
 
 
-                        $lotDetails = $sampleResult[0]['lot_number'] . $lotExpirationDate;
+                        $lotDetails = ($sampleResult[0]['lot_number'] ?? '') . $lotExpirationDate;
                         if (!empty($sampleResult[0]['lab_assigned_code'])) {
                             $labAssignedCode = $sampleResult[0]['lab_assigned_code'];
                         }
@@ -299,14 +324,10 @@ if (!empty($id)) {
                         $tbl .= '</table>';
                     } else {
 
-                        $controlNamesArr = json_decode((string) $bResult['control_names'], true);
-                        if (!empty($controlNamesArr) && array_key_exists($jsonToArray[$alphaNumeric[$j]], $controlNamesArr) && $controlNamesArr[$jsonToArray[$alphaNumeric[$j]]] != "") {
-                            $label = $controlNamesArr[$jsonToArray[$alphaNumeric[$j]]];
-                        } else {
-                            $label = str_replace("_", " ", (string) $jsonToArray[$alphaNumeric[$j]]);
-                            $label = str_replace("in house", "In-House", $label);
-                            $label = (str_replace("no of ", " ", $label));
-                        }
+                        $label = BatchService::controlLabel(
+                            (string) $jsonToArray[$alphaNumeric[$j]],
+                            $batchControlNames
+                        );
 
                         $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
                         $tbl .= '<tr nobr="true" style="width:100%;">';
@@ -364,7 +385,7 @@ if (!empty($id)) {
                             $sampleResult[0][$patientIdColumn] = $general->crypto('decrypt', $sampleResult[0][$patientIdColumn], $key);
                         }
 
-                        $lotDetails = $sampleResult[0]['lot_number'] . $lotExpirationDate;
+                        $lotDetails = ($sampleResult[0]['lot_number'] ?? '') . $lotExpirationDate;
                         if (!empty($sampleResult[0]['lab_assigned_code'])) {
                             $labAssignedCode = $sampleResult[0]['lab_assigned_code'];
                         }
@@ -391,14 +412,7 @@ if (!empty($id)) {
                         $tbl .= '</table>';
                     } else {
                         //  echo $bResult['control_names']; die;
-                        $controlNamesArr = json_decode((string) $bResult['control_names'], true);
-                        if (!empty($controlNamesArr) && array_key_exists($jsonToArray[$j], $controlNamesArr) && $controlNamesArr[$jsonToArray[$j]] != "") {
-                            $label = $controlNamesArr[$jsonToArray[$j]];
-                        } else {
-                            $label = str_replace("_", " ", (string) $jsonToArray[$j]);
-                            $label = str_replace("in house", "In-House", $label);
-                            $label = (str_replace("no of ", " ", $label));
-                        }
+                        $label = BatchService::controlLabel((string) $jsonToArray[$j], $batchControlNames);
                         $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
                         $tbl .= '<tr nobr="true" style="width:100%;">';
                         $tbl .= '<td align="center" width="6%" style="vertical-align:middle;">' . $sampleCounter . '.</td>';
@@ -414,57 +428,12 @@ if (!empty($id)) {
                 }
             }
         } else {
-            $noOfInHouseControls = 0;
-            if (isset($bResult['number_of_in_house_controls']) && $bResult['number_of_in_house_controls'] != '' && $bResult['number_of_in_house_controls'] != null) {
-                $noOfInHouseControls = $bResult['number_of_in_house_controls'];
-                for ($i = 1; $i <= $bResult['number_of_in_house_controls']; $i++) {
-                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
-                    $tbl .= '<tr nobr="true" style="width:100%;">
-                            <td align="center" width="6%" style="vertical-align:middle;border-bottom:1px solid #333">' . $i . '.</td>
-                            <td align="center" width="20%" style="vertical-align:middle;border-bottom:1px solid #333">' . _translate('In-House Control') . ' ' . $i . '</td>
-                            <td align="center" width="35%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                        </tr>';
-                    $tbl .= '</table>';
-                }
-            }
-            $noOfManufacturerControls = 0;
-            if (isset($bResult['number_of_manufacturer_controls']) && $bResult['number_of_manufacturer_controls'] != '' && $bResult['number_of_manufacturer_controls'] != null) {
-                $noOfManufacturerControls = $bResult['number_of_manufacturer_controls'];
-                for ($i = 1; $i <= $bResult['number_of_manufacturer_controls']; $i++) {
-                    $sNo = $noOfInHouseControls + $i;
-                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
-                    $tbl .= '<tr nobr="true" style="width:100%;">
-                    <td align="center" width="6%" style="vertical-align:middle;">' . $sNo . '.</td>
-                    <td align="center" width="20%" style="vertical-align:middle;border-bottom:1px solid #333">' . _translate('Manufacturer Control') . ' ' . $i . '</td>
-                    <td align="center" width="35%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
-                    </tr>';
-                    $tbl .= '</table>';
-                }
-            }
-            $noOfCalibrators = 0;
-            if (isset($bResult['number_of_calibrators']) && $bResult['number_of_calibrators'] != '' && $bResult['number_of_calibrators'] != null) {
-                $noOfCalibrators = $bResult['number_of_calibrators'];
-                for ($i = 1; $i <= $bResult['number_of_calibrators']; $i++) {
-                    $sNo = $noOfInHouseControls + $noOfManufacturerControls + $i;
-                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
-                    $tbl .= '<tr nobr="true" style="width:100%;">
-                    <td align="center" width="6%" style="vertical-align:middle;">' . $sNo . '.</td>
-                    <td align="center" width="20%" style="vertical-align:middle;">' . _translate('Calibrator') . ' ' . $i . '</td>
-                    <td align="center" width="35%" style="vertical-align:middle;"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;"></td>
-                    <td align="center" width="13%" style="vertical-align:middle;"></td>
-                    </tr>';
-                    $tbl .= '</table>';
-                }
-            }
-            $sampleCounter = $noOfInHouseControls + $noOfManufacturerControls + $noOfCalibrators + 1;
+            // The instrument's controls for this test, as the positions page lists a batch
+            // with no saved order (the columns on instruments are no longer kept up).
+            $bResult = array_merge(
+                $bResult,
+                $batchService->instrumentControlCounts($bResult['machine'], (string) $_GET['type'])
+            );
             $sQuery = "SELECT sample_code,
                             remote_sample_code,
                             lot_number,
@@ -486,17 +455,72 @@ if (!empty($id)) {
             if ($labScope = $general->labScopeWhere('')) {
                 $sQuery .= " AND $labScope";
             }
+            // The positions page's order: the positions printed are the ones it shows.
+            $sQuery .= ' ORDER BY ' . $batchService->batchOrderBy($bResult) . ", $primaryKey";
             $result = $db->query($sQuery);
-            $sampleCounter = 1;
+            // Controls and samples share one run of positions, as on the positions page.
+            $controlCount = (int) ($bResult['number_of_in_house_controls'] ?? 0)
+                + (int) ($bResult['number_of_manufacturer_controls'] ?? 0)
+                + (int) ($bResult['number_of_calibrators'] ?? 0);
+            $positionCount = $controlCount + (is_countable($result) ? count($result) : 0);
+            $positions = range(1, max(1, $positionCount));
             if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                foreach ($batchService->excelColumnRange('A', 'H') as $value) {
-                    foreach (range(1, 12) as $no) {
-                        $alphaNumeric[] = $value . $no;
-                    }
-                }
-                $sampleCounter = $alphaNumeric[0];
+                // Past H12 the positions go on 97, 98 ..., not H12 again.
+                $positions = BatchService::platePositions($positionCount);
             }
-            $j = 0;
+            $p = 0;
+            $noOfInHouseControls = 0;
+            if (isset($bResult['number_of_in_house_controls']) && $bResult['number_of_in_house_controls'] != '' && $bResult['number_of_in_house_controls'] != null) {
+                $noOfInHouseControls = $bResult['number_of_in_house_controls'];
+                for ($i = 1; $i <= $bResult['number_of_in_house_controls']; $i++) {
+                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
+                    $tbl .= '<tr nobr="true" style="width:100%;">
+                            <td align="center" width="6%" style="vertical-align:middle;border-bottom:1px solid #333">'
+                        . $positions[$p++] . '.</td>
+                            <td align="center" width="20%" style="vertical-align:middle;border-bottom:1px solid #333">'
+                                . _htmlTranslate('In-House Control') . ' ' . $i . '</td>
+                            <td align="center" width="35%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                            <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                        </tr>';
+                    $tbl .= '</table>';
+                }
+            }
+            $noOfManufacturerControls = 0;
+            if (isset($bResult['number_of_manufacturer_controls']) && $bResult['number_of_manufacturer_controls'] != '' && $bResult['number_of_manufacturer_controls'] != null) {
+                $noOfManufacturerControls = $bResult['number_of_manufacturer_controls'];
+                for ($i = 1; $i <= $bResult['number_of_manufacturer_controls']; $i++) {
+                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
+                    $tbl .= '<tr nobr="true" style="width:100%;">
+                    <td align="center" width="6%" style="vertical-align:middle;">' . $positions[$p++] . '.</td>
+                    <td align="center" width="20%" style="vertical-align:middle;border-bottom:1px solid #333">'
+                        . _htmlTranslate('Manufacturer Control') . ' ' . $i . '</td>
+                    <td align="center" width="35%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;border-bottom:1px solid #333"></td>
+                    </tr>';
+                    $tbl .= '</table>';
+                }
+            }
+            $noOfCalibrators = 0;
+            if (isset($bResult['number_of_calibrators']) && $bResult['number_of_calibrators'] != '' && $bResult['number_of_calibrators'] != null) {
+                $noOfCalibrators = $bResult['number_of_calibrators'];
+                for ($i = 1; $i <= $bResult['number_of_calibrators']; $i++) {
+                    $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
+                    $tbl .= '<tr nobr="true" style="width:100%;">
+                    <td align="center" width="6%" style="vertical-align:middle;">' . $positions[$p++] . '.</td>
+                    <td align="center" width="20%" style="vertical-align:middle;">'
+                        . _htmlTranslate('Calibrator') . ' ' . $i . '</td>
+                    <td align="center" width="35%" style="vertical-align:middle;"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;"></td>
+                    <td align="center" width="13%" style="vertical-align:middle;"></td>
+                    </tr>';
+                    $tbl .= '</table>';
+                }
+            }
             foreach ($result as $sample) {
 
                 $lotDetails = '';
@@ -518,7 +542,7 @@ if (!empty($id)) {
                 $tbl .= '<table nobr="true" cellspacing="0" cellpadding="2" style="width:100%;border-bottom:1px solid black;">';
                 $tbl .= '<tr nobr="true">';
 
-                $tbl .= '<td align="center" width="5%" style="vertical-align:middle;">' . $sampleCounter . '.</td>';
+                $tbl .= '<td align="center" width="5%" style="vertical-align:middle;">' . $positions[$p++] . '.</td>';
                 $tbl .= '<td align="center" width="20%" style="vertical-align:middle;">' . $sample['sample_code'] . '</td>';
                 if ($barcodeFormat == 'QRCODE') {
                     $tbl .= '<td align="center" width="30%" style="vertical-align:middle;">' . BatchPdfHelper::buildBarcodeImageTag($general, $sample['sample_code'], $barcodeFormat) . '</td>';
@@ -536,17 +560,13 @@ if (!empty($id)) {
                 }
                 $tbl .= '</tr>';
                 $tbl .= '</table>';
-                if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                    $j++;
-                    $sampleCounter = $alphaNumeric[$j] ?? $sampleCounter;
-                } else {
-                    $sampleCounter++;
-                }
             }
         }
 
         // A pooled batch is run cartridge by cartridge, so its worksheet lists the
         // cartridges instead of the samples one by one.
+        // Its controls come from the saved order: pools are made only when the
+        // positions are saved, and that save writes the order.
         if ($_GET['type'] === 'tb') {
             $cartridgesTable = BatchPdfHelper::buildTbCartridgesWorksheet($general, $bResult, (int) $id, $barcodeFormat);
             if ($cartridgesTable !== '') {

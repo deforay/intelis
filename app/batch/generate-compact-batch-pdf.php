@@ -44,7 +44,8 @@ try {
     }
     // The batch id is in the link: every sample in the batch must be the user's.
     // Printing marks the batch, and a TB batch's pools, as printed.
-    ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
+    $batchSampleIds = ContainerRegistry::get(SampleAccessService::class)
+        ->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
 
     $testTableData = TestsService::getAllData($_GET['type']);
 
@@ -186,29 +187,59 @@ try {
             <hr>';
             }
 
-            // A batch whose label_order is unreadable (truncated or not JSON at all) used
-            // to hand null to count() and kill the whole worksheet with a TypeError. Fall
-            // back to listing the batch's samples in insertion order instead.
+            $batchControlNames = json_decode((string) ($bResult['control_names'] ?? ''), true);
+            // The positions are built from what was saved with the batch, as the positions
+            // page builds them (BatchService::usesSavedOrder). An order that cannot be read
+            // (truncated, or no JSON at all) is logged: it is built again from the batch's
+            // controls if it names them, and otherwise the samples are listed as for a new batch.
             $jsonToArray = null;
-            if (isset($bResult['label_order']) && trim((string) $bResult['label_order']) !== '') {
+            if (BatchService::usesSavedOrder($bResult)) {
                 $jsonToArray = json_decode((string) $bResult['label_order'], true);
-                if (!is_array($jsonToArray) || $jsonToArray === []) {
-                    LoggerUtility::logError('Compact batch worksheet: unreadable label_order, listing samples in insertion order', [
-                        'batch_id' => $id,
-                        'type' => $_GET['type'],
-                    ]);
-                    $jsonToArray = null;
+                if (!is_array($jsonToArray)) {
+                    LoggerUtility::logError(
+                        'Compact batch worksheet: unreadable label_order, built from its controls',
+                        [
+                            'batch_id' => $id,
+                            'type' => $_GET['type'],
+                        ]
+                    );
+                    $jsonToArray = [];
                 }
             }
+            if ($jsonToArray === null && trim((string) ($bResult['label_order'] ?? '')) !== ''
+                && !is_array(json_decode((string) $bResult['label_order'], true))) {
+                LoggerUtility::logError(
+                    'Compact batch worksheet: unreadable label_order, listing samples in insertion order',
+                    [
+                        'batch_id' => $id,
+                        'type' => $_GET['type'],
+                    ]
+                );
+            }
             if ($jsonToArray !== null) {
+                // The order was saved before any later change to the batch. Without this,
+                // a sample put in the batch since would be missing from the worksheet.
+                $sortedSampleIds = $batchService->sortedBatchSampleIds(
+                    $bResult,
+                    (int) $id,
+                    $table,
+                    $primaryKey,
+                    $batchSampleIds
+                );
+                // The pooled TB worksheet reads the order from the batch. A fixed pool keeps a
+                // sample taken out of the batch, so that order keeps every saved sample.
+                $bResult['label_order'] = BatchService::worksheetOrder(
+                    $jsonToArray,
+                    $sortedSampleIds,
+                    $batchControlNames,
+                    true
+                );
+                $jsonToArray = BatchService::worksheetOrder($jsonToArray, $sortedSampleIds, $batchControlNames);
                 $sampleCounter = 1;
                 $tbl .= '<table border="1" style="width:100%;border-bottom:1px solid black;"><tr nobr="true" style="width:100%;">';
                 if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                    foreach ($batchService->excelColumnRange('A', 'H') as $value) {
-                        foreach (range(1, 12) as $no) {
-                            $alphaNumeric[] = $value . $no;
-                        }
-                    }
+                    $alphaNumeric = BatchService::platePositions(count($jsonToArray));
+                    $jsonToArray = array_combine(array_slice($alphaNumeric, 0, count($jsonToArray)), $jsonToArray);
                     $sampleCounter = $alphaNumeric[0];
                 }
                 $a = 1;
@@ -264,7 +295,7 @@ try {
                             }
 
 
-                            $lotDetails = $sampleResult[0]['lot_number'] . $lotExpirationDate;
+                            $lotDetails = ($sampleResult[0]['lot_number'] ?? '') . $lotExpirationDate;
                             $tbl .= '<td align="center">';
                             $tbl .= $a . '. Sample ID : ' . $sampleResult[0]['sample_code'] . '<br>';
                             if (isset($sampleResult[0]['lab_assigned_code']) && !empty($sampleResult[0]['lab_assigned_code'])) {
@@ -286,13 +317,14 @@ try {
                             }
                             $tbl .= '</td>';
 
-                            if ($sampleCounter % 2 == 0) {
+                            if (($j + 1) % 2 == 0) {
                                 $tbl .= '</tr><tr>'; // Close the current row and start a new row
                             }
                         } else {
-                            $label = str_replace("_", " ", (string) $jsonToArray[$alphaNumeric[$j]]);
-                            $label = str_replace("in house", "In-House", $label);
-                            $label = (str_replace("no of ", " ", $label));
+                            $label = BatchService::controlLabel(
+                                (string) $jsonToArray[$alphaNumeric[$j]],
+                                $batchControlNames
+                            );
                             $tbl .= '<td align="center">';
                             $tbl .= $label . '<br>';
                             $tbl .= '<br>';
@@ -300,7 +332,7 @@ try {
                             $tbl .= '<br>';
                             $tbl .= '<br>';
                             $tbl .= '</td>';
-                            if ($sampleCounter % 2 == 0) {
+                            if (($j + 1) % 2 == 0) {
                                 $tbl .= '</tr><tr>'; // Close the current row and start a new row
                             }
                         }
@@ -349,7 +381,7 @@ try {
                                 $sampleResult[0][$patientIdColumn] = $general->crypto('decrypt', $sampleResult[0][$patientIdColumn], $key);
                             }
 
-                            $lotDetails = $sampleResult[0]['lot_number'] . $lotExpirationDate;
+                            $lotDetails = ($sampleResult[0]['lot_number'] ?? '') . $lotExpirationDate;
 
                             $tbl .= '<td height="80" align="center">';
                             $tbl .= $a . '.Sample ID : ' . $sampleResult[0]['sample_code'] . '<br>';
@@ -376,9 +408,7 @@ try {
                                 $tbl .= '</tr><tr>'; // Close the current row and start a new row
                             }
                         } else {
-                            $label = str_replace("_", " ", (string) $jsonToArray[$j]);
-                            $label = str_replace("in house", "In-House", $label);
-                            $label = (str_replace("no of ", " ", $label));
+                            $label = BatchService::controlLabel((string) $jsonToArray[$j], $batchControlNames);
                             $tbl .= '<td align="center">';
                             $tbl .= $a . '.' . $label . '<br>';
                             $tbl .= '<br>';
@@ -398,17 +428,25 @@ try {
                 $tbl = CompactBatchPdfHelper::closeTable($tbl);
             } else {
                 $tbl .= '<table border="1" style="width:100%;border-bottom:1px solid black;"><tr nobr="true" style="width:100%;">';
+                // Two cells to a row, counted over the controls and the samples alike.
+                $cells = 0;
+                // The instrument's controls for this test, as the positions page lists a batch
+                // with no saved order (the columns on instruments are no longer kept up).
+                $bResult = array_merge(
+                    $bResult,
+                    $batchService->instrumentControlCounts($bResult['machine'], (string) $_GET['type'])
+                );
                 $noOfInHouseControls = 0;
                 if (isset($bResult['number_of_in_house_controls']) && $bResult['number_of_in_house_controls'] != '' && $bResult['number_of_in_house_controls'] != null) {
                     $noOfInHouseControls = $bResult['number_of_in_house_controls'];
                     for ($i = 1; $i <= $bResult['number_of_in_house_controls']; $i++) {
-                        $tbl .= '<td align="center">' . _translate('In-House Control') . ' ' . $i . '<br>
+                        $tbl .= '<td align="center">' . _htmlTranslate('In-House Control') . ' ' . $i . '<br>
                             <br>
                             <br>
                             <br>
                             <br>
                             </td>';
-                        if ($i % 2 == 0) {
+                        if (++$cells % 2 == 0) {
                             $tbl .= '</tr><tr>'; // Close the current row and start a new row
                         }
                     }
@@ -418,13 +456,13 @@ try {
                     $noOfManufacturerControls = $bResult['number_of_manufacturer_controls'];
                     for ($i = 1; $i <= $bResult['number_of_manufacturer_controls']; $i++) {
                         $sNo = $noOfInHouseControls + $i;
-                        $tbl .= '<td align="center">' . _translate('Manfacturing Control') . ' ' . $i . '<br>
+                        $tbl .= '<td align="center">' . _htmlTranslate('Manufacturer Control') . ' ' . $i . '<br>
                             <br>
                             <br>
                             <br>
                             <br>
                             </td>';
-                        if ($i % 2 == 0) {
+                        if (++$cells % 2 == 0) {
                             $tbl .= '</tr><tr>'; // Close the current row and start a new row
                         }
                     }
@@ -434,18 +472,17 @@ try {
                     $noOfCalibrators = $bResult['number_of_calibrators'];
                     for ($i = 1; $i <= $bResult['number_of_calibrators']; $i++) {
                         $sNo = $noOfInHouseControls + $noOfManufacturerControls + $i;
-                        $tbl .= '<td align="center">' . _translate('Calibrator') . ' ' . $i . '<br>
+                        $tbl .= '<td align="center">' . _htmlTranslate('Calibrator') . ' ' . $i . '<br>
                             <br>
                             <br>
                             <br>
                             <br>
                             </td>';
-                        if ($i % 2 == 0) {
+                        if (++$cells % 2 == 0) {
                             $tbl .= '</tr><tr>'; // Close the current row and start a new row
                         }
                     }
                 }
-                $sampleCounter = ($noOfInHouseControls + $noOfManufacturerControls + $noOfCalibrators + 1);
                 $sQuery = "SELECT sample_code,
                             remote_sample_code, lab_assigned_code,
                             lot_number,
@@ -468,17 +505,9 @@ try {
                     $sQuery .= " AND $labScope";
                 }
 
+                // The positions page's order: the positions printed are the ones it shows.
+                $sQuery .= ' ORDER BY ' . $batchService->batchOrderBy($bResult) . ", $primaryKey";
                 $result = $db->query($sQuery);
-                $sampleCounter = 1;
-                if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                    foreach ($batchService->excelColumnRange('A', 'H') as $value) {
-                        foreach (range(1, 12) as $no) {
-                            $alphaNumeric[] = $value . $no;
-                        }
-                    }
-                    $sampleCounter = $alphaNumeric[0];
-                }
-                $b = 0;
                 foreach ($result as $sample) {
 
                     $lotDetails = '';
@@ -519,13 +548,7 @@ try {
                     }
                     $tbl .= '</td>';
 
-                    if (isset($bResult['position_type']) && $bResult['position_type'] == 'alpha-numeric') {
-                        $sampleCounter = $alphaNumeric[($b + 1)];
-                        $b++;
-                    } else {
-                        $sampleCounter++;
-                    }
-                    if ($sampleCounter % 2 == 0) {
+                    if (++$cells % 2 == 0) {
                         $tbl .= '</tr><tr>'; // Close the current row and start a new row
                     }
                 }
@@ -534,6 +557,8 @@ try {
 
             // A pooled batch is run cartridge by cartridge, so its worksheet lists the
             // cartridges instead of the samples one by one.
+            // Its controls come from the saved order: pools are made only when the
+            // positions are saved, and that save writes the order.
             if ($_GET['type'] === 'tb') {
                 $cartridgesTable = BatchPdfHelper::buildTbCartridgesWorksheet($general, $bResult, (int) $id, $barcodeFormat);
                 if ($cartridgesTable !== '') {

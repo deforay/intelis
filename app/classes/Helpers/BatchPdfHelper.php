@@ -5,6 +5,7 @@ namespace App\Helpers;
 use Override;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
+use App\Services\BatchService;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 use App\Services\TbPoolService;
@@ -170,15 +171,16 @@ class BatchPdfHelper extends BasePdf
             . '</tr>';
 
         foreach ($cartridges as $index => $cartridge) {
-            $barcode = self::buildBarcodeImageTag($general, $cartridge['code'], $barcodeFormat);
+            // A control has no barcode: its key (in_house_controls_1) is not a code C39
+            // can draw, and asking for one stops the worksheet.
+            $barcode = $cartridge['kind'] === 'control'
+                ? ''
+                : self::buildBarcodeImageTag($general, $cartridge['code'], $barcodeFormat);
             $code = $escape($cartridge['code']);
             if ($cartridge['kind'] === 'control') {
-                // The label the lab gave the control, as the sample list prints it.
-                $name = trim((string) ($controlNames[$cartridge['code']] ?? ''));
-                if ($name === '') {
-                    $name = str_replace(['no of ', 'in house'], ['', 'In-House'], str_replace('_', ' ', $cartridge['code']));
-                }
-                $code = $escape($name);
+                // The label the lab gave the control, or its kind translated, as the
+                // sample list prints it. controlLabel() returns it escaped.
+                $code = BatchService::controlLabel((string) $cartridge['code'], $controlNames);
                 $barcode = '';
                 $contents = '<strong>' . $escape(_translate('Control')) . '</strong>';
             } elseif ($cartridge['kind'] === 'pool') {
