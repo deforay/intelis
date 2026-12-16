@@ -65,6 +65,11 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          # Every check below reads commits and trees, never a file's
+          # contents. Without the contents of every past version, the full
+          # history takes a few seconds instead of fifteen. Git fetches a file
+          # if anything ever does read one.
+          filter: blob:none
           ref: ${{ github.event.workflow_run.head_sha || inputs.sha || 'master' }}
 
       - name: Publish it
