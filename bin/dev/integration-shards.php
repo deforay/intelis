@@ -44,10 +44,7 @@ if ($command === 'files' && count($argv) === 4) {
     }
 
     $timings = json_decode((string) file_get_contents("$root/" . TIMINGS), true, flags: JSON_THROW_ON_ERROR);
-    $files = array_map(
-        static fn(string $path): string => substr($path, strlen($root) + 1),
-        glob("$root/tests/Integration/*Test.php") ?: []
-    );
+    $files = IntegrationShards::testFiles($root);
 
     try {
         $picked = IntegrationShards::filesFor(
@@ -81,11 +78,20 @@ if ($command === 'timings' && count($argv) >= 3) {
     if ($timings === []) {
         $fail('The reports name no test files.');
     }
+    // A run with no test database skips every test and records nothing useful.
+    if (array_sum($timings) <= 0) {
+        $fail('Every file in the reports took no time. Were the tests skipped?');
+    }
 
-    file_put_contents(
-        "$root/" . TIMINGS,
-        json_encode($timings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL
-    );
+    // Written beside the file and moved over it, so a failed write leaves the
+    // old timings in place rather than half a file.
+    $target = "$root/" . TIMINGS;
+    $temporary = $target . '.tmp';
+    $json = json_encode($timings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL;
+    if (file_put_contents($temporary, $json) !== strlen($json) || !rename($temporary, $target)) {
+        @unlink($temporary);
+        $fail("Could not write $target.");
+    }
     echo count($timings), ' files written to ', TIMINGS, PHP_EOL;
     exit(0);
 }

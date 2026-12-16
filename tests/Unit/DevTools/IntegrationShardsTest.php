@@ -86,6 +86,49 @@ final class IntegrationShardsTest extends TestCase
         self::assertSame(['tests/Integration/BTest.php', 'tests/Integration/DTest.php'], $numbered);
     }
 
+    public function testNumberedShardsSplitByTheRecordedTimes(): void
+    {
+        $read = static fn(): string => '<?php';
+        $files = ['a', 'b', 'c', 'd'];
+        $timings = ['a' => 10.0, 'b' => 1.0, 'c' => 10.0, 'd' => 1.0];
+
+        self::assertSame(['a', 'b'], IntegrationShards::filesFor('1', 2, $files, $timings, $read));
+        self::assertSame(['c', 'd'], IntegrationShards::filesFor('2', 2, $files, $timings, $read));
+    }
+
+    public function testEqualTimesStillSpreadAcrossEveryShard(): void
+    {
+        $files = array_map(static fn(int $i): string => "f$i", range(1, 12));
+        $zero = array_fill_keys($files, 0.0);
+
+        $shards = IntegrationShards::split($files, $zero, 6);
+
+        self::assertSame(array_fill(0, 6, 2), array_map('count', $shards));
+    }
+
+    public function testFilesInSubfoldersAreFound(): void
+    {
+        $root = sys_get_temp_dir() . '/integration-shards-' . bin2hex(random_bytes(4));
+        mkdir("$root/tests/Integration/Api", 0777, true);
+        touch("$root/tests/Integration/ATest.php");
+        touch("$root/tests/Integration/Api/BTest.php");
+        touch("$root/tests/Integration/Helper.php");
+        try {
+            self::assertSame(
+                ['tests/Integration/ATest.php', 'tests/Integration/Api/BTest.php'],
+                IntegrationShards::testFiles($root)
+            );
+        } finally {
+            unlink("$root/tests/Integration/ATest.php");
+            unlink("$root/tests/Integration/Api/BTest.php");
+            unlink("$root/tests/Integration/Helper.php");
+            rmdir("$root/tests/Integration/Api");
+            rmdir("$root/tests/Integration");
+            rmdir("$root/tests");
+            rmdir($root);
+        }
+    }
+
     public function testAShardOutsideTheCountIsRefused(): void
     {
         $this->expectException(RuntimeException::class);
