@@ -429,6 +429,15 @@ final class ValueInUseChecksTest extends TestCase
                     self::assertMatchesRegularExpression($show, $filled, "$path: .$class stays hidden");
                     self::assertMatchesRegularExpression($hide, $emptied, "$path: .$class stays shown");
                 }
+                // On the EID forms the point must be chosen while the lab lists
+                // points, and must not block the save when it lists none
+                if (str_starts_with($path, '/app/eid/')) {
+                    $required = "$(\"#$point\").addClass(\"isRequired\");";
+                    $optional = "$(\"#$point\").removeClass(\"isRequired\");";
+                    self::assertStringContainsString($required, self::withoutComments($filled), "$path: not required");
+                    $whenNone = self::withoutComments($emptied);
+                    self::assertStringContainsString($optional, $whenNone, "$path: still required");
+                }
             }
             $pages += $calls > 0 ? 1 : 0;
         }
@@ -604,14 +613,9 @@ final class ValueInUseChecksTest extends TestCase
                 }
                 // As plain text, as the answer's options post it. "A &amp; B"
                 // posted back would be saved as "A &amp;amp; B".
-                // The QC save stores what the browser sent, which is plain text
-                // already: decoding it would turn "Ward &lt;" into "Ward <".
-                $savedPoint = match (true) {
-                    str_contains($path, '-qc-data') => "var savedPoint = '<?php echo _jsStringEscape((string) "
-                        . "({$record}['testing_point'] ?? '')); ?>';",
-                    default => "var savedPoint = '<?php echo _jsStringEscape((string) _plainText("
-                        . $record . "['" . ($eid ? 'lab_testing_point' : 'testing_point') . "'] ?? '')); ?>';",
-                };
+                // Every save stores the point through the input purifier
+                $savedPoint = "var savedPoint = '<?php echo _jsStringEscape((string) _plainText("
+                    . $record . "['" . ($eid ? 'lab_testing_point' : 'testing_point') . "'] ?? '')); ?>';";
                 self::assertSame(1, substr_count($source, $savedPoint), $path);
                 // Emptied for the new lab, the drop-down keeps the saved point
                 // until the answer comes, so a save then does not erase it

@@ -24,7 +24,11 @@ $primaryKey1 = "qc_test_id";
 try {
     if (isset($_POST['qcCode']) && trim((string) $_POST['qcCode']) !== "") {
 
-        $data = ['unique_id'             => MiscUtility::generateULID(), 'qc_code'               => $_POST['qcCode'], 'testkit'               => base64_decode((string) $_POST['testKit']), 'lot_no'                => $_POST['lotNo'], 'expiry_date'           => DateUtility::isoDateFormat($_POST['expiryDate']), 'lab_id'                => $_POST['labName'], 'testing_point'                => $_POST['testingPoint'], 'tested_by'             => $_POST['testerName'], 'qc_received_datetime'    => date("Y-m-d H:s:i", strtotime((string) $_POST['receivedOn'])), 'qc_tested_datetime'    => date("Y-m-d H:s:i", strtotime((string) $_POST['testedOn'])), 'created_on'            => DateUtility::getCurrentDateTime(), 'updated_datetime'            => DateUtility::getCurrentDateTime()];
+        // Stored as the request forms store it, through the input purifier,
+        // so every page reads the column the same way
+        $sent = $_POST['testingPoint'] ?? '';
+        $testingPoint = is_scalar($sent) && (string) $sent !== '' ? _sanitizeInput((string) $sent) : null;
+        $data = ['unique_id'             => MiscUtility::generateULID(), 'qc_code'               => $_POST['qcCode'], 'testkit'               => base64_decode((string) $_POST['testKit']), 'lot_no'                => $_POST['lotNo'], 'expiry_date'           => DateUtility::isoDateFormat($_POST['expiryDate']), 'lab_id'                => $_POST['labName'], 'testing_point'                => $testingPoint, 'tested_by'             => $_POST['testerName'], 'qc_received_datetime'    => date("Y-m-d H:s:i", strtotime((string) $_POST['receivedOn'])), 'qc_tested_datetime'    => date("Y-m-d H:s:i", strtotime((string) $_POST['testedOn'])), 'created_on'            => DateUtility::getCurrentDateTime(), 'updated_datetime'            => DateUtility::getCurrentDateTime()];
         $exist = false;
         if (isset($_POST['qcDataId']) && $_POST['qcDataId'] != "") {
             /* Suppose while edit they can change the testkit means prev data not needed so we can rease it from DB */

@@ -147,7 +147,10 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 	// another lab, such as a manifest's, the point is not that lab's.
 	$pointForLab = !$labSent || (int) $labAsked === (int) ($covid19Data['lab_id'] ?? 0);
 	if (array_key_exists('testingPoint', $_POST) && $pointForLab) {
-		$covid19Data['testing_point'] = $_POST['testingPoint'];
+		// Stored as the request forms store it, through the input purifier,
+		// so every page reads the column the same way
+		$sent = is_scalar($_POST['testingPoint']) ? (string) _sanitizeInput((string) $_POST['testingPoint']) : '';
+		$covid19Data['testing_point'] = $sent === '' ? null : $sent;
 	} elseif ($labSent && (string) ($getPrevResult['lab_id'] ?? '') !== (string) ($covid19Data['lab_id'] ?? '')) {
 		// A form without the field, or a point for a lab not saved: the saved
 		// point stays, unless the sample moves to another lab, whose list
