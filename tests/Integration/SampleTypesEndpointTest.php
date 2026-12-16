@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Http\InternalRoutes;
-use App\Registries\ContainerRegistry;
+use App\Http\WebApp;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
-use Slim\Factory\AppFactory;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -105,13 +106,12 @@ final class SampleTypesEndpointTest extends TestCase
             $request = $value === '' ? $request->withoutHeader($name) : $request->withHeader($name, $value);
         }
 
-        AppFactory::setContainer(ContainerRegistry::getContainer());
-        $app = AppFactory::create();
-        InternalRoutes::register($app);
-        $app->any('/{path:.*}', function (): never {
-            self::fail('A path under /internal reached the page route.');
-        });
-        $response = $app->handle($request);
+        $response = WebApp::create(new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                TestCase::fail('A path under /internal reached the page route.');
+            }
+        })->handle($request);
 
         return ['code' => $response->getStatusCode(), 'body' => (string) $response->getBody()];
     }

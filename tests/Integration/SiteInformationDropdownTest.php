@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
-use App\Http\InternalRoutes;
-use App\Registries\ContainerRegistry;
+use App\Http\WebApp;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
-use Slim\Factory\AppFactory;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
@@ -82,10 +83,12 @@ final class SiteInformationDropdownTest extends TestCase
             ->withHeader('Origin', 'http://localhost')
             ->withHeader('X-CSRF-Token', 'csrf-token-for-tests');
 
-        AppFactory::setContainer(ContainerRegistry::getContainer());
-        $app = AppFactory::create();
-        InternalRoutes::register($app);
-        $response = $app->handle($request);
+        $response = WebApp::create(new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                TestCase::fail('A path under /internal reached the page route.');
+            }
+        })->handle($request);
         self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
 
         return (string) $response->getBody();

@@ -25,7 +25,6 @@ if (is_file(__DIR__ . '/.maintenance')) {
     exit;
 }
 
-use Slim\Factory\AppFactory;
 use Slim\Factory\ServerRequestCreatorFactory;
 use Slim\ResponseEmitter;
 
@@ -41,7 +40,7 @@ use App\Middlewares\RenamedPageMiddleware;
 use App\Middlewares\App\AclMiddleware;
 use App\Middlewares\App\CSRFMiddleware;
 use App\Middlewares\App\AppAuthMiddleware;
-use App\Http\InternalRoutes;
+use App\Http\WebApp;
 use App\Middlewares\SystemAdminAuthMiddleware;
 use App\Middlewares\ErrorHandlerMiddleware;
 use App\HttpHandlers\LegacyRequestHandler;
@@ -124,26 +123,8 @@ $csp = "default-src 'self'; "
 // Create Slim App
 // ---------------------------------------------------------------------
 
-AppFactory::setContainer(ContainerRegistry::getContainer());
-$app = AppFactory::create();
-
-// ---------------------------------------------------------------------
-// Routes: /internal, the endpoints this application's own pages call.
-// Before the catch-all, so a path under /internal never reaches a file.
-// ---------------------------------------------------------------------
-
-InternalRoutes::register($app);
-
-// ---------------------------------------------------------------------
-// Routes: catch-all that delegates to LegacyRequestHandler
-// ---------------------------------------------------------------------
-
-$legacyHandler = ContainerRegistry::get(LegacyRequestHandler::class);
-
-$app->any('/{path:.*}', function (ServerRequestInterface $request, ResponseInterface $response, array $args) use ($legacyHandler): ResponseInterface {
-    // Let the handler decide based on URI
-    return $legacyHandler->handle($request);
-});
+// /internal first, then every other path to the page handler.
+$app = WebApp::create(ContainerRegistry::get(LegacyRequestHandler::class));
 
 // ---------------------------------------------------------------------
 // Middleware stack in FIFO (conceptual) order
