@@ -47,11 +47,18 @@ function fpm_branches(): array
             $branches[] = $m[1];
         }
     }
+    // A site's own SetHandler, ProxyPass or ProxyPassMatch to a php-fpm
+    // socket. The unversioned php-fpm.sock counts as the branch it points to.
+    $directive = '~^\s*(?:SetHandler|ProxyPass|ProxyPassMatch)\s.*unix:(/run/php/php[0-9.]*-?fpm\.sock)~i';
     foreach ((array) glob('/etc/apache2/sites-enabled/*.conf') as $site) {
         foreach ((array) @file((string) $site) as $line) {
-            $line = ltrim((string) $line);
-            if ($line !== '' && $line[0] !== '#' && preg_match_all('/php([0-9]+\.[0-9]+)-fpm\.sock/', $line, $m) > 0) {
-                array_push($branches, ...$m[1]);
+            if (preg_match($directive, (string) $line, $m) !== 1) {
+                continue;
+            }
+            $target = realpath($m[1]);
+            $name = basename($target !== false ? $target : $m[1]);
+            if (preg_match('/^php([0-9]+\.[0-9]+)-fpm\.sock$/', $name, $v) === 1) {
+                $branches[] = $v[1];
             }
         }
     }
