@@ -945,9 +945,22 @@ final class CommonService
         return self::isSameOriginRequest($request);
     }
 
+    /**
+     * Whether the page that sent this request is of this site: its Origin, or
+     * else its Referer, has the scheme, host and port the request was sent to.
+     *
+     * Behind a proxy that ends TLS, the request reaches PHP over plain HTTP. The
+     * scheme the browser used is then read from X-Forwarded-Proto, and a port
+     * the proxy left out of Host from X-Forwarded-Port. A page on another site
+     * cannot set either header on a signed-in request: the CORS rules allow
+     * neither, and send no credentials.
+     */
     public static function isSameOriginRequest(ServerRequestInterface $request): bool
     {
-        $hostHeader = strtolower($request->getHeaderLine('Host'));
+        // Slim sets the Host header to the URI's host alone, without the port.
+        // The Host the browser sent, port and all, is still in HTTP_HOST.
+        $hostHeader = strtolower(trim((string) ($request->getServerParams()['HTTP_HOST'] ?? '')))
+            ?: strtolower(trim($request->getHeaderLine('Host')));
         if ($hostHeader === '') {
             return false;
         }
@@ -957,10 +970,14 @@ final class CommonService
             return false;
         }
 
-        $reqPort = self::inferRequestPort($request, $reqPortFromHost);
-        if ($reqPort === null) {
-            return false;
-        }
+        $forwardedScheme = self::firstForwardedValue($request, 'X-Forwarded-Proto', '/^https?$/');
+        $reqScheme = $forwardedScheme ?? self::inferRequestScheme($request);
+        // Behind a proxy, the URI's port is the one the proxy sent to, not the
+        // one the browser used, so it counts only for a request sent directly.
+        $reqPort = $reqPortFromHost
+            ?? self::firstForwardedValue($request, 'X-Forwarded-Port', '/^\d{1,5}$/')
+            ?? ($forwardedScheme === null ? $request->getUri()->getPort() : null)
+            ?? self::defaultPort($reqScheme);
 
         $reference = $request->getHeaderLine('Origin') ?: $request->getHeaderLine('Referer');
         if ($reference === '' || strtolower($reference) === 'null') {
@@ -972,10 +989,14 @@ final class CommonService
             return false;
         }
 
+        $refScheme = strtolower($referenceParts['scheme'] ?? '');
+        if ($refScheme !== 'http' && $refScheme !== 'https') {
+            return false;
+        }
         $refHost = strtolower($referenceParts['host']);
-        $refPort = self::inferOriginPort($referenceParts, $reqPort);
+        $refPort = isset($referenceParts['port']) ? (int) $referenceParts['port'] : self::defaultPort($refScheme);
 
-        return $reqHost === $refHost && $reqPort === $refPort;
+        return $reqScheme === $refScheme && $reqHost === $refHost && (int) $reqPort === $refPort;
     }
 
     public static function isCliRequest(): bool
@@ -998,6 +1019,16 @@ final class CommonService
     {
         $host = $hostHeader;
         $port = null;
+        // An IPv6 address is written in brackets, and has colons of its own.
+        if (str_starts_with($hostHeader, '[')) {
+            $end = strpos($hostHeader, ']');
+            if ($end === false) {
+                return ['', null];
+            }
+            $rest = substr($hostHeader, $end + 1);
+            $port = str_starts_with($rest, ':') && $rest !== ':' ? (int) substr($rest, 1) : null;
+            return [substr($hostHeader, 0, $end + 1), $port];
+        }
         if (str_contains($hostHeader, ':')) {
             [$host, $portPart] = explode(':', $hostHeader, 2);
             if ($portPart !== '') {
@@ -1008,68 +1039,34 @@ final class CommonService
         return [trim($host), $port];
     }
 
-    private static function inferRequestPort(ServerRequestInterface $request, ?int $portFromHost): ?int
+    /** The scheme of a request sent directly, not through a proxy: https or http. */
+    private static function inferRequestScheme(ServerRequestInterface $request): string
     {
-        if ($portFromHost !== null) {
-            return $portFromHost;
+        $uriScheme = strtolower($request->getUri()->getScheme());
+        if ($uriScheme === 'https' || $uriScheme === 'http') {
+            return $uriScheme;
         }
 
-        $uri = $request->getUri();
-        $uriPort = $uri->getPort();
-        if ($uriPort !== null) {
-            return (int) $uriPort;
-        }
-
-        $uriScheme = strtolower($uri->getScheme());
-        if ($uriScheme === 'https') {
-            return 443;
-        }
-        if ($uriScheme === 'http') {
-            return 80;
-        }
-
-        $serverParams = $request->getServerParams();
-
-        $forwardedPort = $serverParams['HTTP_X_FORWARDED_PORT'] ?? null;
-        if (!empty($forwardedPort)) {
-            return (int) $forwardedPort;
-        }
-
-        $forwardedProto = strtolower($serverParams['HTTP_X_FORWARDED_PROTO'] ?? '');
-        if ($forwardedProto === 'https') {
-            return 443;
-        }
-        if ($forwardedProto === 'http') {
-            return 80;
-        }
-
-        $https = $serverParams['HTTPS'] ?? null;
-        if (!empty($https) && $https !== 'off' && $https !== '0') {
-            return 443;
-        }
-
-        if (!empty($serverParams['SERVER_PORT'])) {
-            return (int) $serverParams['SERVER_PORT'];
-        }
-
-        return null;
+        $https = $request->getServerParams()['HTTPS'] ?? null;
+        return (!empty($https) && $https !== 'off' && $https !== '0') ? 'https' : 'http';
     }
 
-    private static function inferOriginPort(array $originParts, int $fallbackPort): int
+    /**
+     * The first value of a forwarded header that a chain of proxies may have
+     * extended, such as "https, http". Null when absent or not of $pattern.
+     */
+    private static function firstForwardedValue(
+        ServerRequestInterface $request,
+        string $header,
+        string $pattern
+    ): ?string {
+        $first = strtolower(trim(explode(',', $request->getHeaderLine($header))[0]));
+        return preg_match($pattern, $first) === 1 ? $first : null;
+    }
+
+    private static function defaultPort(string $scheme): int
     {
-        if (isset($originParts['port'])) {
-            return (int) $originParts['port'];
-        }
-
-        $scheme = strtolower($originParts['scheme'] ?? '');
-        if ($scheme === 'https') {
-            return 443;
-        }
-        if ($scheme === 'http') {
-            return 80;
-        }
-
-        return $fallbackPort;
+        return $scheme === 'https' ? 443 : 80;
     }
 
 
