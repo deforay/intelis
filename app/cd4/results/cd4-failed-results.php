@@ -31,6 +31,8 @@ $geolocationService = ContainerRegistry::get(GeoLocationsService::class);
 $healthFacilites = $facilitiesService->getHealthFacilities('cd4');
 
 $facilitiesDropdown = $general->generateSelectOptions($healthFacilites, null, "-- Select --");
+$testingLabs = $facilitiesService->getTestingLabs('cd4');
+$testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- Select --");
 
 $formId = (int) $general->getGlobalConfig('vl_form');
 

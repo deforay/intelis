@@ -364,7 +364,9 @@ try {
 
           $row[] = $aRow['facility_state'];
           $row[] = $aRow['facility_district'];
-          $row[] = ucwords($eidResults[$aRow['result']] ?? $aRow['result']);
+          // A sample without a result has a null result: show an empty cell.
+          $result = (string) ($aRow['result'] ?? '');
+          $row[] = ucwords($eidResults[$result] ?? $result);
           if ($formId == CAMEROON) {
                $row[] = $aRow['lab_assigned_code'];
           }

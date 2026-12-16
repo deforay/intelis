@@ -472,7 +472,7 @@ $facility = $general->generateSelectOptions($healthFacilities, $_SESSION['covid1
                                                             </td>
                                                             <td><input type="text" name="testDate[]" id="testDate1" class="form-control test-name-table-input dateTime" placeholder="<?= _htmlTranslate("Tested on"); ?>" title="<?= _htmlTranslate("Enter the test date for row 1"); ?>" /></td>
                                                             <td>
-                                                                <select name="testingPlatform[]" id="testingPlatform<?= ($indexKey + 1); ?>" class="form-control  result-optional test-name-table-input" title="<?= sprintf(_htmlTranslate("Select the testing platform for row %d"), $indexKey + 1); ?>">
+                                                                <select name="testingPlatform[]" id="testingPlatform1" class="form-control  result-optional test-name-table-input" title="<?= sprintf(_htmlTranslate("Select the testing platform for row %d"), 1); ?>">
                                                                     <?= $general->generateSelectOptions($testPlatformList, null, '-- Select --'); ?>
                                                                 </select>
                                                             </td>

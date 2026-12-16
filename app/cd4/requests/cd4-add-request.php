@@ -112,16 +112,10 @@ if (isset($arr['cd4_min_patient_id_length']) && $arr['cd4_min_patient_id_length'
 </style>
 <?php
 
-$fileArray = [
-    COUNTRY\SOUTH_SUDAN => 'forms/add-southsudan.php',
-    COUNTRY\SIERRA_LEONE => 'forms/add-sierraleone.php',
-    COUNTRY\DRC => 'forms/add-drc.php',
-    COUNTRY\CAMEROON => 'forms/add-cameroon.php',
-    COUNTRY\PNG => 'forms/add-png.php',
-    COUNTRY\RWANDA => 'forms/add-rwanda.php'
-];
+// CD4 has one request form for every country.
+$cd4Form = 'forms/add-rwanda.php';
 
-require_once($fileArray[$formId]);
+require_once($cd4Form);
 
 ?>
 
