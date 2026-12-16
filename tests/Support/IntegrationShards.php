@@ -165,6 +165,51 @@ final class IntegrationShards
         return array_map(static fn(float $seconds): float => round($seconds, 1), $timings);
     }
 
+    /**
+     * Seconds per test file from the JSON that `integration-shards.php measure`
+     * prints.
+     *
+     * @return array<string, float>
+     */
+    public static function timingsFromJson(string $json): array
+    {
+        $decoded = json_decode($json, true, flags: JSON_THROW_ON_ERROR);
+        if (!is_array($decoded)) {
+            throw new RuntimeException('Expected an object of file paths to seconds.');
+        }
+        $timings = [];
+        foreach ($decoded as $file => $seconds) {
+            if (!is_string($file) || (!is_int($seconds) && !is_float($seconds)) || $seconds < 0) {
+                throw new RuntimeException('Expected an object of file paths to seconds.');
+            }
+            $timings[$file] = (float) $seconds;
+        }
+        return $timings;
+    }
+
+    /**
+     * The timings file after a run: each measured file gets its new time, a
+     * file not measured keeps its old one, and a file that no longer exists is
+     * dropped.
+     *
+     * @param array<string, float|int> $existing
+     * @param list<array<string, float>> $measured
+     * @param list<string> $files every integration test file there is now
+     * @return array<string, float>
+     */
+    public static function mergeTimings(array $existing, array $measured, array $files): array
+    {
+        $timings = array_map('floatval', $existing);
+        foreach ($measured as $times) {
+            foreach ($times as $file => $seconds) {
+                $timings[$file] = round((float) $seconds, 1);
+            }
+        }
+        $timings = array_intersect_key($timings, array_flip($files));
+        ksort($timings);
+        return $timings;
+    }
+
     /** @param list<float> $values */
     private static function median(array $values): float
     {
