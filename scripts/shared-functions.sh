@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=25
+SHARED_FN_VERSION=26
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -547,6 +547,21 @@ apache_php_branches() {
         done
         php_fpm_site_branches
     } | sort -u || true
+}
+
+# Whether an enabled site hands PHP to a socket it names itself: a
+# SetHandler, ProxyPass or ProxyPassMatch to any unix: socket, whatever the
+# socket is called. switch-php does not read the sites, so such a site keeps
+# its PHP whatever switch-php does.
+sites_name_own_php_socket() {
+    grep -qiE '^[[:space:]]*(sethandler|proxypass|proxypassmatch)[[:space:]].*unix:' \
+        /etc/apache2/sites-enabled/*.conf 2>/dev/null
+}
+
+# Kept for upgrade scripts already on servers, which call it by this name
+# with the shared functions of a later release.
+apache_fpm_from_sites_only() {
+    sites_name_own_php_socket
 }
 
 # Reload the php-fpm services Apache hands PHP to. PHP-FPM keeps its own
