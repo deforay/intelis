@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=27
+SHARED_FN_VERSION=28
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -3252,14 +3252,18 @@ ensure_opcache() {
         ver="${target% *}"
         sapi="${target#* }"
         pkg="php${ver}-opcache"
+        # From PHP 8.5 OPcache is built in and on: there is no package to
+        # install and no opcache.ini to enable.
+        if dpkg --compare-versions "$ver" ge 8.5; then
+            print success "OPcache is built into PHP ${ver} (${sapi})."
+            continue
+        fi
         if ls /etc/php/"${ver}"/"${sapi}"/conf.d/*opcache.ini >/dev/null 2>&1 &&
             dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
             print success "OPcache already installed and enabled for PHP ${ver} (${sapi}); skipping."
             continue
         fi
 
-        # On PHP 8.5 OPcache is built in and there is no package; the enable
-        # step still applies.
         if ! dpkg-query -W -f='${Status}\n' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
             print info "Installing OPcache for PHP ${ver}…"
             apt-get update -y
