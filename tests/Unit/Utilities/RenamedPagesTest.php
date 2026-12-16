@@ -150,9 +150,9 @@ final class RenamedPagesTest extends TestCase
         $root = dirname(APPLICATION_PATH);
         $olds = array_map(static fn(string $old): string => ltrim($old, '/'), array_keys(RenamedPages::all()));
         // Written plainly or as a regular expression: demo/editThing\.php
-        $names = implode('|', array_map(static fn($o) => preg_quote(substr($o, 0, -4), '/') . '\\\\?\\.php', $olds));
+        $names = implode('|', array_map(static fn($o) => preg_quote(substr($o, 0, -4), '#') . '\\\\?\\.php', $olds));
         // Not the end of a longer path: setup/x.php is not /system-admin/setup/x.php
-        $pattern = "(^|[^A-Za-z0-9_./-]|(^|[^A-Za-z0-9_-])/|app/)($names)([^A-Za-z0-9_]|$)";
+        $pattern = "#(^|[^A-Za-z0-9_./-]|(^|[^A-Za-z0-9_-])/|app/)($names)([^A-Za-z0-9_]|\$)#";
         $excluded = [
             'sys/migrations',
             'app/locales',
@@ -165,10 +165,24 @@ final class RenamedPagesTest extends TestCase
             'app/system/renamed-pages.php',
             'bin/dev/rename-pages.php',
         ];
-        $command = 'git -C ' . escapeshellarg($root) . ' grep -nIE ' . escapeshellarg($pattern) . ' -- . '
+        // Two steps, because git grep runs one regular expression with an
+        // alternative per renamed page very slowly (89 s for 229 pages). A
+        // fixed-string search finds every line naming an old path without its
+        // .php, and the full pattern then checks only those lines.
+        $candidates = tempnam(sys_get_temp_dir(), 'renamed-pages');
+        file_put_contents($candidates, implode("\n", array_map(static fn($o) => substr($o, 0, -4), $olds)) . "\n");
+        $command = 'git -C ' . escapeshellarg($root) . ' grep -nIF -f ' . escapeshellarg($candidates) . ' -- . '
             . implode(' ', array_map(static fn($p) => escapeshellarg(":!$p"), $excluded)) . ' 2>&1';
-        exec($command, $lines, $code);
+        exec($command, $found, $code);
+        unlink($candidates);
+        self::assertContains($code, [0, 1], "git grep failed:\n" . implode("\n", $found));
 
-        self::assertSame(1, $code, "Old paths still named:\n" . implode("\n", $lines));
+        // Each line is path:line:text, and the pattern reads the text only
+        $lines = array_values(array_filter(
+            $found,
+            static fn(string $line): bool
+                => preg_match($pattern, (string) preg_replace('/^[^:]*:\d+:/', '', $line)) === 1
+        ));
+        self::assertSame([], $lines, "Old paths still named:\n" . implode("\n", $lines));
     }
 }
