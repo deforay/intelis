@@ -27,6 +27,15 @@ final class IntegrationShards
 {
     public const string PDF_SHARD = 'pdf';
 
+    /**
+     * Seconds a test run in its own process costs beyond what JUnit records:
+     * starting PHP and loading the bootstrap. Measured at about 0.25 seconds,
+     * as the gap between an isolated test's median time and an in-process
+     * one's. Without it, a file of many small isolated tests looks cheaper than
+     * it runs, and its shard finishes last.
+     */
+    public const float ISOLATED_START = 0.25;
+
     /** What a test calls when it reads a PDF through poppler. */
     private const string POPPLER = '/pdftotext|pdfinfo|pdfimages|PdfFingerprint|PdfOutputTestCase/';
 
@@ -139,13 +148,19 @@ final class IntegrationShards
     /**
      * Seconds per test file, read from PHPUnit or ParaTest JUnit reports.
      *
+     * Given $read, which returns a test file's source, each test that runs in
+     * its own process also counts ISOLATED_START.
+     *
      * @param list<string> $junitXml the reports' contents
+     * @param (callable(string): string)|null $read
      * @return array<string, float> keyed by the path relative to $root, sorted by path
      */
-    public static function timingsFromJunit(array $junitXml, string $root): array
+    public static function timingsFromJunit(array $junitXml, string $root, ?callable $read = null): array
     {
         $root = rtrim($root, '/') . '/';
         $timings = [];
+        /** @var array<string, true|list<string>> $isolated */
+        $isolated = [];
         foreach ($junitXml as $xml) {
             $report = new SimpleXMLElement($xml);
             // A case's own file is where its method is written, which for an
@@ -157,7 +172,16 @@ final class IntegrationShards
                 if (str_starts_with($file, $root)) {
                     $file = substr($file, strlen($root));
                 }
-                $timings[$file] = ($timings[$file] ?? 0.0) + (float) $case['time'];
+                $seconds = (float) $case['time'];
+                if ($read !== null) {
+                    $isolated[$file] ??= self::isolatedTests($read($file));
+                    // "testX with data set #0" runs testX.
+                    $method = strtok((string) $case['name'], ' ');
+                    if ($isolated[$file] === true || in_array($method, $isolated[$file], true)) {
+                        $seconds += self::ISOLATED_START;
+                    }
+                }
+                $timings[$file] = ($timings[$file] ?? 0.0) + $seconds;
             }
         }
 
@@ -213,6 +237,29 @@ final class IntegrationShards
         $timings = array_intersect_key($timings, array_flip($files));
         ksort($timings);
         return $timings;
+    }
+
+    /**
+     * Which tests in a test class's source run in a process of their own: true
+     * for all of them, or the names of the methods marked one by one.
+     *
+     * @return true|list<string>
+     */
+    public static function isolatedTests(string $source): true|array
+    {
+        $attributes = '((?:\s*#\[[^\]]*\])*)';
+        $wholeClass = '/#\[RunTestsInSeparateProcesses\]' . $attributes
+            . '\s*(?:(?:final|abstract|readonly)\s+)*class\b/';
+        if (preg_match($wholeClass, $source) === 1) {
+            return true;
+        }
+        preg_match_all(
+            '/#\[RunInSeparateProcess\]' . $attributes
+                . '\s*(?:(?:public|protected|private|static|final)\s+)*function\s+(\w+)/',
+            $source,
+            $matches
+        );
+        return array_values(array_unique($matches[2]));
     }
 
     /** @param list<float> $values */

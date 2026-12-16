@@ -256,6 +256,62 @@ final class IntegrationShardsTest extends TestCase
         );
     }
 
+    public function testIsolatedTestsAreFoundByTheirAttributes(): void
+    {
+        $methods = <<<'PHP'
+            <?php
+            final class ATest extends TestCase
+            {
+                #[RunInSeparateProcess]
+                public function testOne(): void {}
+
+                #[RunInSeparateProcess]
+                #[DataProvider('cases')]
+                public function testTwo(string $x): void {}
+
+                public function testInProcess(): void {}
+            }
+            PHP;
+        $whole = <<<'PHP'
+            <?php
+            #[RunTestsInSeparateProcesses]
+            #[PreserveGlobalState(false)]
+            final class BTest extends TestCase {}
+            PHP;
+
+        self::assertSame(['testOne', 'testTwo'], IntegrationShards::isolatedTests($methods));
+        self::assertTrue(IntegrationShards::isolatedTests($whole));
+        self::assertSame([], IntegrationShards::isolatedTests('<?php final class CTest extends TestCase {}'));
+    }
+
+    public function testEachIsolatedTestAlsoCountsItsProcessStart(): void
+    {
+        $xml = <<<XML
+            <testsuites><testsuite name="all">
+              <testsuite name="ATest" file="/r/tests/Integration/ATest.php">
+                <testcase name="testOne" time="1"/>
+                <testsuite name="ATest::testTwo">
+                  <testcase name="testTwo with data set &quot;a b&quot;" time="1"/>
+                  <testcase name="testTwo with data set &quot;c&quot;" time="1"/>
+                </testsuite>
+                <testcase name="testInProcess" time="1"/>
+              </testsuite>
+            </testsuite></testsuites>
+            XML;
+        $source = "<?php\n#[RunInSeparateProcess]\npublic function testOne() {}\n"
+            . "#[RunInSeparateProcess]\npublic function testTwo() {}\n";
+
+        $timings = IntegrationShards::timingsFromJunit([$xml], '/r', static fn(): string => $source);
+
+        $expected = round(4 + 3 * IntegrationShards::ISOLATED_START, 1);
+        self::assertSame(['tests/Integration/ATest.php' => $expected], $timings);
+        self::assertSame(
+            ['tests/Integration/ATest.php' => 4.0],
+            IntegrationShards::timingsFromJunit([$xml], '/r'),
+            'Without the source, only what JUnit recorded counts.'
+        );
+    }
+
     public function testTheTimingsFileIsValidAndNamesOnlyFilesThatExist(): void
     {
         $timings = json_decode(

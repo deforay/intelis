@@ -15,7 +15,8 @@
  * is "pdf" or a number from 1 to <count>.
  *
  * measure prints the seconds each test file took, as JSON, from a JUnit
- * report. Each CI shard runs it after its tests and keeps the result as the
+ * report, plus what starting a process costs for each test that runs in its
+ * own. Each CI shard runs it after its tests and keeps the result as the
  * artifact integration-times-<shard>.
  *
  * timings updates tests/integration-timings.json from JUnit reports or the
@@ -92,7 +93,13 @@ $readReports = static function (array $paths) use ($root, $fail): array {
         try {
             $measured[] = str_starts_with(ltrim($content), '{')
                 ? IntegrationShards::timingsFromJson($content)
-                : IntegrationShards::timingsFromJunit([$content], $root);
+                : IntegrationShards::timingsFromJunit(
+                    [$content],
+                    $root,
+                    static fn(string $file): string => (string) @file_get_contents(
+                        str_starts_with($file, '/') ? $file : "$root/$file"
+                    )
+                );
         } catch (Throwable $e) {
             $fail("$path is not a JUnit report or measured times: " . $e->getMessage());
         }
