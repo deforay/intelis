@@ -85,6 +85,7 @@ final class TestModuleUtilityTest extends TestCase
                 $pageForms = array_fill_keys(self::COUNTRIES, $single[1]);
             }
             $this->assertNotSame([], $pageForms, "$page: no request form map found");
+            $this->assertTrue(self::loadsTheCountryForm($module, $source), "$page loads the country's form");
 
             foreach (self::COUNTRIES as $name => $country) {
                 $form = TestModuleUtility::requestForm($module, $country);
@@ -101,6 +102,20 @@ final class TestModuleUtilityTest extends TestCase
         }
     }
 
+    /** The page includes the form its map gives for the instance's country (vl_form). */
+    private static function loadsTheCountryForm(string $module, string $source): bool
+    {
+        if ($module === 'cd4') {
+            return str_contains($source, 'require_once($cd4Form);');
+        }
+        // With or without brackets: require_once($fileArray[$arr['vl_form']]);
+        if (preg_match('/require_once\s*\(?\$fileArray\[\$arr\[\'vl_form\'\]\]\)?;/', $source) === 1) {
+            return true;
+        }
+        return str_contains($source, 'require_once($fileArray[$formId]);')
+            && str_contains($source, "\$formId = (int) \$general->getGlobalConfig('vl_form');");
+    }
+
     public function testActiveTestsLeaveOutThoseTurnedOffForTheSession(): void
     {
         $config = ['vl' => true, 'eid' => true, 'tb' => true, 'cd4' => false];
@@ -111,15 +126,26 @@ final class TestModuleUtilityTest extends TestCase
         $this->assertSame(['vl', 'eid', 'tb'], TestModuleUtility::activeTests($config, 'tb'));
     }
 
+    /** Each path is read the way LegacyRequestHandler finds the file it loads. */
     public static function pathCases(): array
     {
         return [
             ['/tb/requests/tb-requests.php', 'tb'],
             ['/covid-19/results/covid-19-update-result.php', 'covid19'],
             ['/generic-tests/requests/add-request.php', 'generic-tests'],
-            ['//tb//requests/tb-requests.php', 'tb'],
-            ['/t%62/requests/tb-requests.php', 'tb'],
+            ['/tb//requests/tb-requests.php', 'tb'],
+            ['/tb/requests/tb-requests.php?id=1', 'tb'],
             ['/tb', 'tb'],
+            // "." and ".." resolved, as realpath() does in the handler
+            ['/vl/../tb/requests/tb-requests.php', 'tb'],
+            ['/./tb/requests/tb-requests.php', 'tb'],
+            ['/tb/../vl/requests/vl-requests.php', 'vl'],
+            // parse_url() reads "//vl" as a host, so the handler loads the TB page
+            ['//vl/tb/requests/tb-requests.php', 'tb'],
+            // FILTER_SANITIZE_URL drops the space, so the handler loads the TB page
+            ['/t b/requests/tb-requests.php', 'tb'],
+            // The handler does not decode, so no file matches and it answers 404
+            ['/t%62/requests/tb-requests.php', null],
             ['/tbx/requests/tb-requests.php', null],
             ['/dashboard/index.php', null],
             ['/vl-tb/index.php', null],
@@ -131,5 +157,18 @@ final class TestModuleUtilityTest extends TestCase
     public function testFindsTheTestOfARequestPath(string $path, ?string $module): void
     {
         $this->assertSame($module, TestModuleUtility::moduleForPath($path));
+    }
+
+    public function testAPathIsAvailableOutsideTestFoldersInActiveTestsAndForSharedPages(): void
+    {
+        $this->assertTrue(TestModuleUtility::isPathAvailable('/dashboard/index.php', []));
+        $this->assertTrue(TestModuleUtility::isPathAvailable('/tb/requests/tb-requests.php', ['tb']));
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/tb/requests/tb-requests.php', ['vl']));
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/vl/../tb/requests/tb-requests.php', ['vl']));
+        $province = '/covid-19/requests/get-province-district-list.php';
+        $this->assertTrue(TestModuleUtility::isPathAvailable($province, ['vl']));
+        $sameProvince = '/covid-19/requests/../requests/get-province-district-list.php';
+        $this->assertTrue(TestModuleUtility::isPathAvailable($sameProvince, []));
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/covid-19/requests/covid-19-add-request.php', ['vl']));
     }
 }

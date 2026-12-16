@@ -41,6 +41,23 @@ final class TestModuleUtility
         'cd4' => 'forms/add-rwanda.php',
     ];
 
+    /**
+     * Pages in one test's folder that other tests use. Each one stays open
+     * while its own test is off.
+     */
+    private const array SHARED_PAGES = [
+        // The Burkina Faso VL request and result forms load provinces and districts from here.
+        '/covid-19/requests/get-province-district-list.php',
+        // The CD4 and TB email-results pages link to the result email settings.
+        '/vl/result-mail/test-result-email-config.php',
+        '/vl/result-mail/edit-test-result-email-config.php',
+        '/vl/result-mail/edit-test-result-email-config-helper.php',
+        '/vl/result-mail/get-result-email-config-details.php',
+        // The CD4 request list sends and receives through VL's FHIR pages.
+        '/vl/interop/fhir/vl-receive.php',
+        '/vl/interop/fhir/vl-send.php',
+    ];
+
     /** Tests whose request form is the same in every country and is not chosen by country. */
     private const array FORMS_FOR_EVERY_COUNTRY = ['generic-tests'];
 
@@ -102,20 +119,52 @@ final class TestModuleUtility
     }
 
     /**
+     * Whether a user can open a request path while only $activeTests are on:
+     * a path outside every test folder, a page of an active test, or a page
+     * other tests use.
+     *
+     * @param string[] $activeTests
+     */
+    public static function isPathAvailable(string $path, array $activeTests): bool
+    {
+        $module = self::moduleForPath($path);
+        return $module === null
+            || in_array($module, $activeTests, true)
+            || in_array(self::normalizePath($path), self::SHARED_PAGES, true);
+    }
+
+    /**
      * The test whose folder a request path is in, as in 'tb' for
      * /tb/requests/tb-requests.php. Null for a path outside every test folder.
      */
     public static function moduleForPath(string $path): ?string
     {
-        $path = self::normalizePath($path);
-        $folder = explode('/', ltrim($path, '/'), 2)[0];
+        $folder = explode('/', ltrim(self::normalizePath($path), '/'), 2)[0];
         $module = array_search($folder, self::FOLDERS, true);
         return $module === false ? null : $module;
     }
 
-    /** A request path decoded once, with repeated slashes made one, as the router reads it. */
+    /**
+     * A request path read the way LegacyRequestHandler::sanitizePath() reads
+     * it to find the file: FILTER_SANITIZE_URL, then parse_url(), then "."
+     * and ".." resolved as realpath() does. So /vl/../tb/x.php is in the TB
+     * folder, as the file the handler loads is. Keep the two in step.
+     */
     public static function normalizePath(string $path): string
     {
-        return (string) preg_replace('#/+#', '/', rawurldecode($path));
+        $path = (string) filter_var($path, FILTER_SANITIZE_URL);
+        $path = (string) parse_url($path, PHP_URL_PATH);
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                array_pop($segments);
+                continue;
+            }
+            $segments[] = $segment;
+        }
+        return '/' . implode('/', $segments);
     }
 }

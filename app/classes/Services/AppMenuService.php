@@ -63,7 +63,8 @@ final class AppMenuService
             $mode = "(IFNULL(show_mode,'') = '' OR show_mode = 'always')";
         }
 
-        $activeModules = SystemService::getActiveModules();
+        // Not a test sign-in turned off for this session
+        $activeModules = SystemService::getAvailableModules();
         $placeholders = implode(', ', array_fill(0, count($activeModules), '?'));
         $this->db->whereIn('module', $activeModules);
         $this->db->whereRaw("sub_module IN ($placeholders) OR sub_module IS NULL", $activeModules);
