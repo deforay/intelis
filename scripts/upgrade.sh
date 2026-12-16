@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 22
+intelis_require_shared_fn_version 23
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1396,16 +1396,37 @@ ensure_path
 ensure_switch_php
 
 # --php asks for the whole server, so Apache's PHP counts as well as the php
-# command: the two can be on different branches. When the php command is
-# already on the version asked for, the branch Apache runs is the one to
-# move from, and to go back to.
-if [ -n "$requested_php_version" ] && [[ "${php_version}" == "${desired_php_version}" ]] &&
-    php_branches_in_use | grep -qvx "${desired_php_version}"; then
-    php_version="$(php_branches_in_use | grep -vx "${desired_php_version}" | head -n 1)"
+# command: the two can be on different branches. A failed move goes back to
+# the branch Apache ran, which is what the sites were working on.
+previous_php_version="${php_version}"
+if [ -n "$requested_php_version" ] && apache_fpm_from_sites_only; then
+    print warning "The sites on this server name their own PHP-FPM sockets, so --php cannot move them. Change those sites by hand. The upgrade carries on with the PHP the server runs now."
+    log_action "--php ${requested_php_version} skipped: sites name their own PHP-FPM sockets"
+    requested_php_version=""
+    desired_php_version="$(default_php_version_for_os)"
+    if [[ "${php_version}" == "8.4" || "${php_version}" == "8.5" ]]; then
+        desired_php_version="${php_version}"
+    fi
+fi
+web_php_version="$(apache_php_branches | head -n 1)"
+if [ -n "$requested_php_version" ] && [[ "${web_php_version}" =~ ^8\.[45]$ ]]; then
+    previous_php_version="${web_php_version}"
+fi
+needs_php_switch=false
+if [[ "${php_version}" != "${desired_php_version}" ]]; then
+    needs_php_switch=true
+elif [ -n "$requested_php_version" ] && apache_php_branches | grep -qvx "${desired_php_version}"; then
+    needs_php_switch=true
 fi
 
-if [[ "${php_version}" != "${desired_php_version}" ]]; then
-    print info "Current PHP version is ${php_version}. Switching to PHP ${desired_php_version}."
+# The server runs the version asked for when the php command and every PHP
+# Apache runs are on it.
+server_runs_php() {
+    [ "$(current_php_branch)" = "$1" ] && ! apache_php_branches | grep -qvx "$1"
+}
+
+if [ "$needs_php_switch" = true ]; then
+    print info "Current PHP version is ${previous_php_version}. Switching to PHP ${desired_php_version}."
     switch_failed=false
 
     # Switch to the target PHP
@@ -1429,16 +1450,16 @@ if [[ "${php_version}" != "${desired_php_version}" ]]; then
     # already moved. The previous PHP is still installed, so both cases are
     # switched back here.
     if [ -n "$requested_php_version" ] && [ "$(php_web_handler)" != "fpm" ] &&
-        [ "${php_version}" != "${desired_php_version}" ] &&
+        [ "${previous_php_version}" != "${desired_php_version}" ] &&
         { [ "$switch_failed" = true ] || grep -q 'PHP verification: FAILED' <<<"${switch_out}"; }; then
-        print warning "The sites did not run PHP ${desired_php_version}. Going back to PHP ${php_version}."
-        log_action "--php ${desired_php_version}: switch failed or sites failed the test page; going back to ${php_version}"
-        if ! back_out=$(switch-php "${php_version}" 2>&1); then
-            log_action "switch-php ${php_version} failed: ${back_out}"
+        print warning "The sites did not run PHP ${desired_php_version}. Going back to PHP ${previous_php_version}."
+        log_action "--php ${desired_php_version}: switch failed or sites failed the test page; going back to ${previous_php_version}"
+        if ! back_out=$(switch-php "${previous_php_version}" 2>&1); then
+            log_action "switch-php ${previous_php_version} failed: ${back_out}"
         fi
         if ! systemctl is-active --quiet apache2; then
-            print error "Apache is not running after going back to PHP ${php_version}. Check: sudo systemctl status apache2"
-            log_action "Apache not running after going back to PHP ${php_version}"
+            print error "Apache is not running after going back to PHP ${previous_php_version}. Check: sudo systemctl status apache2"
+            log_action "Apache not running after going back to PHP ${previous_php_version}"
         fi
     fi
     if [ -n "${previous_err_trap}" ]; then
@@ -1449,11 +1470,11 @@ if [[ "${php_version}" != "${desired_php_version}" ]]; then
     # for when the switch failed. Every later step installs extensions and
     # runs Composer for this version.
     actual_php_version="$(current_php_branch)"
-    if [ "${actual_php_version}" = "${desired_php_version}" ]; then
+    if server_runs_php "${desired_php_version}"; then
         print success "The server now runs PHP ${desired_php_version}."
         log_action "Switched PHP ${php_version} -> ${desired_php_version}"
     else
-        print warning "The server still runs PHP ${actual_php_version}, not ${desired_php_version}. The upgrade carries on with PHP ${actual_php_version}. Details: ${log_file}"
+        print warning "The server does not run PHP ${desired_php_version}: the php command is ${actual_php_version}, and Apache runs $(apache_php_branches | paste -sd, - | sed 's/,/, /g' | grep . || echo 'no PHP'). The upgrade carries on with PHP ${actual_php_version}. Details: ${log_file}"
         log_action "PHP switch to ${desired_php_version} failed; server runs ${actual_php_version}: ${switch_out}"
         desired_php_version="${actual_php_version}"
     fi
