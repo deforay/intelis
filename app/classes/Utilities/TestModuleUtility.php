@@ -131,9 +131,9 @@ final class TestModuleUtility
         // /import-result/import-file.php?t=vl
         if (str_starts_with(self::normalizePath($path), '/import-result/')) {
             parse_str((string) parse_url($path, PHP_URL_QUERY), $query);
-            // Cleaned as _sanitizeInput() cleans it for the page
-            $test = is_string($query['t'] ?? null) ? MiscUtility::cleanString(MiscUtility::toUtf8($query['t'])) : null;
-            if (is_string($test) && isset(self::FOLDERS[$test]) && !in_array($test, $activeTests, true)) {
+            // Fail closed: only the exact key of a test that is on. A value the
+            // page's input cleaning would change (spaces, tags) is refused too.
+            if (array_key_exists('t', $query) && !in_array($query['t'], $activeTests, true)) {
                 return false;
             }
         }
