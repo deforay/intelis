@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=22
+SHARED_FN_VERSION=23
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -529,6 +529,32 @@ php_fpm_branches() {
         done
         php_fpm_site_branches
     } | sort -u || true
+}
+
+# The PHP branches Apache runs, one per line: each enabled mod_php, or the
+# PHP-FPM branches it hands requests to. Not the php command, which can be on
+# another branch.
+apache_php_branches() {
+    local load
+    {
+        for load in /etc/apache2/mods-enabled/php*.load; do
+            [ -e "$load" ] || continue
+            basename "$load" .load | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)$/\1/p'
+        done
+        php_fpm_branches
+    } | sort -u || true
+}
+
+# Whether Apache reaches PHP-FPM only through sockets that the sites name
+# themselves, with no php<ver>-fpm conf enabled. switch-php does not read the
+# sites, so it cannot move such a server to another PHP.
+apache_fpm_from_sites_only() {
+    local f
+    [ "$(php_web_handler)" = "fpm" ] || return 1
+    for f in /etc/apache2/conf-enabled/php*-fpm.conf; do
+        [ -e "$f" ] && return 1
+    done
+    return 0
 }
 
 # Reload the php-fpm services Apache hands PHP to. PHP-FPM keeps its own
