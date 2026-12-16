@@ -1585,7 +1585,9 @@ if ! $QUIET || [ ${#FINDING_TITLES[@]} -gt 0 ]; then
     if has_dispatcher; then
       print plain "     Move this server to PHP 8.5 with: intelis update --php 8.5"
     else
-      print plain "     Move this server to PHP 8.5 with: sudo intelis-update --php 8.5"
+      print plain "     To move this server to PHP 8.5, first bring the InteLIS commands up to date:"
+      printf '       sudo bash -c "$(wget -qO- https://raw.githubusercontent.com/deforay/intelis/master/scripts/bootstrap.sh)"\n'
+      print plain "     Then run: intelis update --php 8.5"
     fi
   fi
 fi
