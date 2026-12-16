@@ -171,7 +171,9 @@ final class RenamedPagesTest extends TestCase
         // .php, and the full pattern then checks only those lines.
         $candidates = tempnam(sys_get_temp_dir(), 'renamed-pages');
         file_put_contents($candidates, implode("\n", array_map(static fn($o) => substr($o, 0, -4), $olds)) . "\n");
-        $command = 'git -C ' . escapeshellarg($root) . ' grep -nIF -f ' . escapeshellarg($candidates) . ' -- . '
+        // --no-color: a color.grep setting would put escape codes inside a match
+        $command = 'git -C ' . escapeshellarg($root) . ' grep --no-color -nIF -f ' . escapeshellarg($candidates)
+            . ' -- . '
             . implode(' ', array_map(static fn($p) => escapeshellarg(":!$p"), $excluded)) . ' 2>&1';
         exec($command, $found, $code);
         unlink($candidates);
