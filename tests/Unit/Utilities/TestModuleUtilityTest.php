@@ -196,6 +196,12 @@ final class TestModuleUtilityTest extends TestCase
         $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=vl', ['vl']));
         $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb%20', ['vl']));
         $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t=tb%C2%A0', ['vl']));
+        // Refused unless it is exactly an active test's key
+        foreach (['vl%20', '%3Cb%3Evl%3C%2Fb%3E', 'VL', '', 'recency'] as $value) {
+            $page = "/import-result/import-file.php?t=$value";
+            $this->assertFalse(TestModuleUtility::isPathAvailable($page, ['vl']), $page);
+        }
+        $this->assertFalse(TestModuleUtility::isPathAvailable('/import-result/import-file.php?t[]=vl', ['vl']));
         $this->assertTrue(TestModuleUtility::isPathAvailable('/import-result/import-file.php', ['vl']));
         $this->assertTrue(TestModuleUtility::isPathAvailable('/dashboard/index.php?t=tb', ['vl']));
     }
