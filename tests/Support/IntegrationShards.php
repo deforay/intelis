@@ -161,6 +161,8 @@ final class IntegrationShards
         $timings = [];
         /** @var array<string, true|list<string>> $isolated */
         $isolated = [];
+        /** @var array<string, bool> $wholeClass */
+        $wholeClass = [];
         foreach ($junitXml as $xml) {
             $report = new SimpleXMLElement($xml);
             // A case's own file is where its method is written, which for an
@@ -176,18 +178,18 @@ final class IntegrationShards
                 if ($read !== null) {
                     // Whether a test is isolated is written where its method
                     // is: the case's own file, the base class for an inherited
-                    // test. #[RunTestsInSeparateProcesses] counts only on the
-                    // test class itself, as PHPUnit reads it.
+                    // test. #[RunTestsInSeparateProcesses] counts on the test
+                    // class or any class it extends, as PHPUnit reads it.
                     $declared = isset($case['file']) ? (string) $case['file'] : $file;
                     if (str_starts_with($declared, $root)) {
                         $declared = substr($declared, strlen($root));
                     }
-                    $isolated[$file] ??= self::isolatedTests($read($file));
+                    $wholeClass[$file] ??= self::classRunsIsolated($file, $read);
                     $isolated[$declared] ??= self::isolatedTests($read($declared));
                     // "testX with data set #0" runs testX.
                     $method = strtok((string) $case['name'], ' ');
                     if (
-                        $isolated[$file] === true
+                        $wholeClass[$file]
                         || (is_array($isolated[$declared]) && in_array($method, $isolated[$declared], true))
                     ) {
                         $seconds += self::ISOLATED_START;
@@ -272,6 +274,64 @@ final class IntegrationShards
             $matches
         );
         return array_values(array_unique($matches[2]));
+    }
+
+    /**
+     * Whether a test class or a class it extends carries
+     * #[RunTestsInSeparateProcesses]. The walk follows parents in the Tests\
+     * namespace, whose files sit under tests/ by PSR-4, and stops at the first
+     * parent outside it, such as PHPUnit's own TestCase.
+     *
+     * @param callable(string): string $read returns a file's source
+     */
+    public static function classRunsIsolated(string $file, callable $read): bool
+    {
+        $seen = [];
+        while ($file !== null && !isset($seen[$file])) {
+            $seen[$file] = true;
+            $source = $read($file);
+            if (self::isolatedTests($source) === true) {
+                return true;
+            }
+            $file = self::parentTestFile($source);
+        }
+        return false;
+    }
+
+    /**
+     * The file of the class this source's class extends, when that class is
+     * in the Tests\ namespace. The name is resolved as PHP resolves it: fully
+     * qualified, through a use import, or in the file's own namespace.
+     */
+    public static function parentTestFile(string $source): ?string
+    {
+        if (preg_match('/\bclass\s+\w+\s+extends\s+(\\\\?[\w\\\\]+)/', $source, $extends) !== 1) {
+            return null;
+        }
+        $name = $extends[1];
+        if (str_starts_with($name, '\\')) {
+            $class = substr($name, 1);
+        } else {
+            $first = strtok($name, '\\');
+            $rest = substr($name, strlen($first));
+            preg_match_all('/^use\s+([\w\\\\]+)(?:\s+as\s+(\w+))?\s*;/m', $source, $uses, PREG_SET_ORDER);
+            $class = null;
+            foreach ($uses as $use) {
+                $alias = $use[2] ?? '';
+                if (($alias !== '' ? $alias : substr(strrchr('\\' . $use[1], '\\'), 1)) === $first) {
+                    $class = $use[1] . $rest;
+                    break;
+                }
+            }
+            if ($class === null) {
+                $namespace = preg_match('/^namespace\s+([\w\\\\]+)\s*;/m', $source, $ns) === 1 ? $ns[1] . '\\' : '';
+                $class = $namespace . $name;
+            }
+        }
+        if (!str_starts_with($class, 'Tests\\')) {
+            return null;
+        }
+        return 'tests/' . str_replace('\\', '/', substr($class, strlen('Tests\\'))) . '.php';
     }
 
     /** @param list<float> $values */
