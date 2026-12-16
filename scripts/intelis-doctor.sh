@@ -551,9 +551,25 @@ fpm_php_versions() {
       [ -e "$f" ] || continue
       basename "$f" .conf | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm$/\1/p'
     done
-    grep -hE '^[[:space:]]*[^#[:space:]].*php[0-9]+\.[0-9]+-fpm\.sock' /etc/apache2/sites-enabled/*.conf 2>/dev/null |
-      grep -oE 'php[0-9]+\.[0-9]+-fpm\.sock' | sed 's/^php\(.*\)-fpm\.sock$/\1/'
-  } | sort -u
+    fpm_site_php_versions
+  } | sort -u || true
+}
+
+# The PHP branches enabled sites hand PHP to themselves: a SetHandler,
+# ProxyPass or ProxyPassMatch to a unix:/run/php/...fpm.sock socket, the
+# unversioned php-fpm.sock counted as the branch it points to. No match is an
+# empty answer, never an error: this runs under set -e with an ERR trap.
+fpm_site_php_versions() {
+  local sock target
+  {
+    grep -hoE '^[[:space:]]*(SetHandler|ProxyPass|ProxyPassMatch)[[:space:]].*unix:/run/php/php[0-9.]*-?fpm\.sock' \
+      /etc/apache2/sites-enabled/*.conf 2>/dev/null |
+      grep -oE '/run/php/php[0-9.]*-?fpm\.sock$' |
+      while read -r sock; do
+        target="$(readlink -f "$sock" 2>/dev/null)" || target="$sock"
+        basename "${target:-$sock}" | sed -n 's/^php\([0-9][0-9]*\.[0-9][0-9]*\)-fpm\.sock$/\1/p'
+      done | sort -u
+  } || true
 }
 
 # How Apache runs PHP: mod_php, fpm or none. An enabled php<version>.load means
@@ -810,7 +826,7 @@ INSTALL_PATH="$(find_install_path || true)"
 DOC_ROOT="$(apache_doc_root || true)"
 [ -z "$DOC_ROOT" ] && [ -n "$INSTALL_PATH" ] && DOC_ROOT="${INSTALL_PATH}/public"
 WEB_USER="$(web_user)"
-TARGET_PHP="$(apache_php_module_version || fpm_php_version || fpm_php_versions | head -n1 | grep . || cli_php_version || default_php_version)"
+TARGET_PHP="$(apache_php_module_version || fpm_php_version || cli_php_version || default_php_version)"
 MPM="$(active_mpm || echo none)"
 HANDLER="$(web_handler)"
 DB_UNIT="$(mysql_unit_name)"
