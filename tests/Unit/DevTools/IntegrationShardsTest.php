@@ -129,6 +129,29 @@ final class IntegrationShardsTest extends TestCase
         }
     }
 
+    public function testAFolderLinkedFromOutsideKeepsItsAbsolutePath(): void
+    {
+        $base = sys_get_temp_dir() . '/integration-shards-' . bin2hex(random_bytes(4));
+        mkdir("$base/repo/tests/Integration", 0777, true);
+        mkdir("$base/shared");
+        touch("$base/shared/ExampleTest.php");
+        symlink("$base/shared", "$base/repo/tests/Integration/Shared");
+        try {
+            $files = IntegrationShards::testFiles("$base/repo");
+
+            self::assertSame([realpath("$base/shared/ExampleTest.php")], $files);
+            self::assertFileExists($files[0]);
+        } finally {
+            unlink("$base/repo/tests/Integration/Shared");
+            unlink("$base/shared/ExampleTest.php");
+            rmdir("$base/shared");
+            rmdir("$base/repo/tests/Integration");
+            rmdir("$base/repo/tests");
+            rmdir("$base/repo");
+            rmdir($base);
+        }
+    }
+
     public function testAShardOutsideTheCountIsRefused(): void
     {
         $this->expectException(RuntimeException::class);

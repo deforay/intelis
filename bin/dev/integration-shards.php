@@ -52,7 +52,9 @@ if ($command === 'files' && count($argv) === 4) {
             $count,
             $files,
             $timings,
-            static fn(string $file): string => (string) file_get_contents("$root/$file")
+            static fn(string $file): string => (string) file_get_contents(
+                str_starts_with($file, '/') ? $file : "$root/$file"
+            )
         );
     } catch (RuntimeException $e) {
         $fail($e->getMessage());
