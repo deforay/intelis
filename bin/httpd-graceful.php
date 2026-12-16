@@ -78,10 +78,24 @@ $cmds = (PHP_OS_FAMILY === 'Darwin')
         ]
     );
 
-// 3) Try in order
+// 3) Try in order. Under PHP-FPM the PHP workers and their OPcache live in
+// php-fpm, which an Apache reload leaves as it was, so root reloads every
+// running php*-fpm service too. Nothing is reloaded there under mod_php.
 foreach ($cmds as $c) {
     if (ok($c)) {
         echo "✅ done ($c)\n";
+        if (PHP_OS_FAMILY === 'Linux' && is_root()) {
+            $listUnits = "systemctl list-units --type=service --state=running --no-legend --plain 'php*-fpm.service'";
+            [, $units] = run($listUnits);
+            foreach (preg_split('/\R/', trim((string) $units)) ?: [] as $line) {
+                $unit = strtok(trim($line), ' ');
+                if (is_string($unit) && preg_match('/^php[0-9.]+-fpm\.service$/', $unit) === 1) {
+                    echo ok('systemctl --no-pager --quiet reload ' . escapeshellarg($unit))
+                        ? "✅ reloaded {$unit}\n"
+                        : "⚠️  could not reload {$unit}\n";
+                }
+            }
+        }
         exit(0);
     }
 }

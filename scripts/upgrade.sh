@@ -44,6 +44,12 @@
 #                      changes that users don't notice. Use this flag when the
 #                      upgrade changes composer.lock or runs DB migrations.
 #
+#   --fpm              Move this server from mod_php to PHP-FPM before the
+#                      upgrade. Every site Apache serves is tested before and
+#                      after the switch; if any of them stops working, Apache
+#                      goes back to mod_php and the upgrade carries on there.
+#                      Without --fpm the server keeps how it runs PHP now.
+#
 #   --prepare-only and --apply-prepared are mutually exclusive.
 #
 # Examples:
@@ -182,7 +188,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 11
+intelis_require_shared_fn_version 12
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -305,6 +311,9 @@ log_file="/tmp/intelis-upgrade-$(date +'%Y%m%d-%H%M%S').log"
 # just the per-instance work.
 upgrade_started_at=$(date +%s)
 
+# --fpm: move the server from mod_php to PHP-FPM. Long option only.
+move_to_fpm=false
+
 # Pre-process long options into short equivalents so getopts can handle them.
 # Supported long options:
 #   --prepare-only        -> -P
@@ -356,6 +365,10 @@ while [ $# -gt 0 ]; do
             ;;
         --maintenance)
             _rewritten_args+=("-M")
+            shift
+            ;;
+        --fpm)
+            move_to_fpm=true
             shift
             ;;
         --)
@@ -1371,6 +1384,34 @@ fi
 
 php_version="${desired_php_version}"
 
+# --fpm: move Apache to PHP-FPM. This covers every site on the server, not
+# only InteLIS, so switch-php tests each site before and after and goes back
+# to mod_php when one fails. The upgrade then carries on in whichever mode
+# Apache runs. Without --fpm nothing here runs, and switch-php above kept the
+# mode the server already had.
+if [ "$move_to_fpm" = true ]; then
+    if [ "$(php_web_handler)" = "fpm" ]; then
+        print success "Apache already runs PHP through PHP-FPM."
+    elif ! switch_php_supports_fpm; then
+        print error "The switch-php on this server cannot move Apache to PHP-FPM, and a newer one could not be downloaded. Apache stays on mod_php."
+        log_action "--fpm skipped: switch-php lacks the FPM switch"
+    else
+        print header "Moving Apache to PHP-FPM"
+        previous_err_trap="$(trap -p ERR || true)"
+        trap - ERR
+        if switch-php "${desired_php_version}" --fpm; then
+            print success "Apache now runs PHP ${desired_php_version} through PHP-FPM."
+            log_action "Moved Apache to PHP-FPM ${desired_php_version}"
+        else
+            print warning "Apache could not move to PHP-FPM and runs PHP as $(php_web_handler). The messages above say which site failed. The upgrade carries on."
+            log_action "--fpm failed; Apache runs PHP as $(php_web_handler)"
+        fi
+        if [ -n "${previous_err_trap}" ]; then
+            eval "${previous_err_trap}"
+        fi
+    fi
+fi
+
 # # --- Ensure SQLite extensions (pdo_sqlite + sqlite3) are present ---
 # need_sqlite_fix=false
 # php -m | grep -qi '^pdo_sqlite$' || need_sqlite_fix=true
@@ -1434,6 +1475,8 @@ if apache2ctl -t; then
         { echo 'ServerName localhost' >/etc/apache2/conf-available/servername.conf && a2enconf -q servername; }
 
     systemctl reload apache2 || systemctl restart apache2
+    # PHP-FPM reads php.ini only when it starts or reloads.
+    reload_php_fpm || true
 else
     print warning "The Apache configuration test failed, so Apache was NOT reloaded."
     print info "To see the problem, run: sudo apache2ctl configtest. After fixing it, run: sudo systemctl reload apache2"
@@ -2833,7 +2876,10 @@ true  # absorb nonzero exit from the tests above
 
 # Reload Apache so the code that just landed is what gets served (mod_php, and
 # opcache on instances running with validate_timestamps=0). Guarded by an `if`
-# so a failed reload reports instead of tripping the ERR trap.
+# so a failed reload reports instead of tripping the ERR trap. PHP-FPM is not
+# reloaded here: its OPcache picks up the new code through the self-heal in
+# bootstrap.php, the same as mod_php's, and a reload would only wait on the
+# requests that are running.
 print header "Reloading Apache"
 if apache2ctl -k graceful >/dev/null 2>&1 9>&- || systemctl reload apache2 >/dev/null 2>&1 || systemctl restart apache2 >/dev/null 2>&1; then
     print success "Apache reloaded."

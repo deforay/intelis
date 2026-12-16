@@ -219,6 +219,12 @@ dispatch_marker() {
             else
                 systemctl reload apache2 >>"$output_log" 2>&1 || rc=$?
             fi
+            # Under PHP-FPM the PHP workers and their OPcache live in php-fpm,
+            # which an Apache reload leaves as it was. Nothing runs here under
+            # mod_php.
+            for fpm_unit in $(systemctl list-units --type=service --state=running --no-legend --plain 'php*-fpm.service' 2>/dev/null | awk '{print $1}'); do
+                systemctl reload "$fpm_unit" >>"$output_log" 2>&1 || rc=$?
+            done
             ;;
 
         upgrade)
