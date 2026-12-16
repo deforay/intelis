@@ -110,17 +110,19 @@ final class LegacyAppHarnessReuseTest extends TestCase
 
     public function testAChangedForeignKeyActionIsNotKept(): void
     {
+        LegacyAppHarness::boot($this->database, self::TABLES);
+        $built = $this->deleteRule('user_details_ibfk_1');
+        LegacyAppHarness::shutdown();
+        self::assertNotNull($built);
+        self::assertNotSame('CASCADE', $built);
+
         $this->assertRebuiltAfter(
             'ALTER TABLE user_details DROP FOREIGN KEY user_details_ibfk_1',
             'ALTER TABLE user_details ADD CONSTRAINT user_details_ibfk_1'
                 . ' FOREIGN KEY (role_id) REFERENCES roles (role_id) ON DELETE CASCADE'
         );
 
-        $rule = LegacyAppHarness::db()->rawQueryOne(
-            'SELECT DELETE_RULE AS r FROM information_schema.REFERENTIAL_CONSTRAINTS'
-                . " WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'user_details_ibfk_1'"
-        );
-        self::assertNotSame('CASCADE', $rule['r'] ?? null);
+        self::assertSame($built, $this->deleteRule('user_details_ibfk_1'));
     }
 
     public function testAHiddenIndexIsNotKept(): void
@@ -138,12 +140,14 @@ final class LegacyAppHarnessReuseTest extends TestCase
 
     public function testAChangedDatabaseCollationIsNotKept(): void
     {
-        $this->assertRebuiltAfter('ALTER DATABASE `' . $this->database . '` COLLATE utf8mb4_bin');
+        LegacyAppHarness::boot($this->database, self::TABLES);
+        $built = $this->databaseCollation();
+        LegacyAppHarness::shutdown();
+        $other = $built === 'utf8mb4_bin' ? 'utf8mb4_general_ci' : 'utf8mb4_bin';
 
-        $row = LegacyAppHarness::db()->rawQueryOne(
-            'SELECT DEFAULT_COLLATION_NAME AS c FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()'
-        );
-        self::assertNotSame('utf8mb4_bin', $row['c'] ?? null);
+        $this->assertRebuiltAfter('ALTER DATABASE `' . $this->database . '` COLLATE ' . $other);
+
+        self::assertSame($built, $this->databaseCollation());
     }
 
     public function testADroppedTableIsBuiltAgain(): void
@@ -192,6 +196,24 @@ final class LegacyAppHarnessReuseTest extends TestCase
         );
         $mysqli->query($sql);
         $mysqli->close();
+    }
+
+    private function deleteRule(string $constraint): ?string
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT DELETE_RULE AS r FROM information_schema.REFERENTIAL_CONSTRAINTS'
+                . ' WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = ?',
+            [$constraint]
+        );
+        return $row['r'] ?? null;
+    }
+
+    private function databaseCollation(): string
+    {
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT DEFAULT_COLLATION_NAME AS c FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()'
+        );
+        return (string) ($row['c'] ?? '');
     }
 
     /** A secondary index the table is built with. */
