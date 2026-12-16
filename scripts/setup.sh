@@ -31,8 +31,7 @@
 #
 #   --php=<version>
 #       PHP major.minor version to install via lamp-setup.sh (e.g. 8.4, 8.5).
-#       Defaults to the OS baseline: 8.4 on Ubuntu <=24.04, 8.5 on 26.04+
-#       (which no longer ships 8.4). Equivalent long form: --php <version>
+#       Defaults to 8.5. Equivalent long form: --php <version>
 #
 #   --fpm | --mod-php
 #       How Apache runs PHP. A new machine gets PHP-FPM unless --mod-php is
@@ -160,7 +159,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 18
+intelis_require_shared_fn_version 19
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1250,8 +1249,8 @@ DB_STRATEGY_FLAG=""
 resume_setup=false
 reuse_saved_answers=false
 remote_sts_url=""
-# OS-aware default: 8.4 on Ubuntu <=24.04, 8.5 on 26.04+ (which dropped 8.4).
-# Overridable with --php. See default_php_version_for_os in shared-functions.sh.
+# Defaults to PHP 8.5. Overridable with --php. See default_php_version_for_os
+# in shared-functions.sh.
 PHP_VERSION="$(default_php_version_for_os)"
 # How Apache runs PHP: --fpm, --mod-php, or empty to let new_install_handler_flag
 # decide (PHP-FPM on a new machine, otherwise what the machine runs now).

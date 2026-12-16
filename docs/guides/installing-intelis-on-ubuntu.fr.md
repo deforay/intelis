@@ -18,7 +18,8 @@ machine. Le compte utilisé a besoin des droits `sudo`.
 
 InteLIS exige **PHP 8.4 (8.4.27 ou plus récent) ou PHP 8.5 (8.5.12 ou plus récent)**. PHP 8.2, 8.3 et les versions plus
 anciennes ne sont pas pris en charge. Le programme d'installation choisit
-PHP 8.4, ou 8.5 sur Ubuntu 26.04 et ultérieur. Le paquet PHP 8.5
+PHP 8.5. Pour installer PHP 8.4 à la place, lancer le programme d'installation
+avec `--php=8.4`. Le paquet PHP 8.5
 d'Ubuntu 26.04 est aussi accepté, même avec un numéro plus bas, car il contient
 le correctif de sécurité. `intelis check` l'indique sur sa ligne `PHP version`.
 

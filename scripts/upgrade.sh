@@ -188,7 +188,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 18
+intelis_require_shared_fn_version 19
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -1345,10 +1345,9 @@ if ! command -v php &>/dev/null; then
     exit 1
 fi
 
-# Determine the target PHP version. The OS baseline is 8.4 on Ubuntu <=24.04 and
-# 8.5 on 26.04+ (which dropped 8.4). But if the box already runs a PHP the app
-# supports (8.4 or 8.5), keep it — don't churn/downgrade a working install, and
-# never try to switch a 26.04 box back to the unavailable 8.4.
+# Determine the target PHP version. A box that already runs a PHP the app
+# supports (8.4 or 8.5) keeps it: an upgrade never changes the PHP version of
+# a working install. Any other PHP moves to the default, 8.5.
 php_version=$(php -v | head -n 1 | grep -oP 'PHP \K([0-9]+\.[0-9]+)')
 desired_php_version="$(default_php_version_for_os)"
 
