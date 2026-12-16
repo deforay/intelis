@@ -31,10 +31,14 @@ jobs:
   # same files twice and held up the next pull request's run, since the
   # account runs only 20 jobs at once.
   #
-  # This job marks such a push as verified, and the other jobs then skip.
-  # Publish still sees a successful run and advances stable. Every other case
+  # This job marks such a push as verified, and the jobs that depend only on
+  # the files then skip. The commit attribution check reads the new commits'
+  # messages, and composer audit reads advisories published since, so both
+  # always run. Publish still sees a successful run and advances stable.
+  # Every other case
   # runs everything: no merged pull request, a different tree (master moved
-  # during the land), no passing run, or any lookup that fails. Pull requests
+  # during the land), a head that lacks master, no passing run on the pull
+  # request's branch, or any lookup that fails. Pull requests
   # and runs started by hand skip this job, so they never wait on it.
   already-verified:
     name: Same files already passed on the pull request
@@ -53,6 +57,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
+          BEFORE: ${{ github.event.before }}
         run: |
           # Any failure below leaves verified=false, and everything runs.
           set +e
@@ -60,23 +65,33 @@ jobs:
           tree=$(gh api "repos/$REPO/commits/$SHA" --jq .commit.tree.sha)
           [ -n "$tree" ] || { echo "Could not read the tree of $SHA. Running every job."; exit 0; }
           heads=$(gh api "repos/$REPO/commits/$SHA/pulls" \
-            --jq '.[] | select(.merged_at != null and .base.ref == "master") | .head.sha')
-          for head in $heads; do
+            --jq '.[] | select(.merged_at != null and .base.ref == "master") | "\(.head.sha) \(.head.ref)"')
+          while read -r head branch; do
+            [ -n "$head" ] || continue
             head_tree=$(gh api "repos/$REPO/commits/$head" --jq .commit.tree.sha)
             if [ "$head_tree" != "$tree" ]; then
               echo "Pull request head $head has other files. Not reusing it."
               continue
             fi
+            # A pull request run tests GitHub's merge of the head into master,
+            # not the head itself. When master before this push is an ancestor
+            # of the head, master never had anything the head lacked, so that
+            # merge had exactly the head's files.
+            relation=$(gh api "repos/$REPO/compare/$BEFORE...$head" --jq .status)
+            if [ "$relation" != ahead ] && [ "$relation" != identical ]; then
+              echo "Pull request head $head does not contain master before this push. Not reusing it."
+              continue
+            fi
             passed=$(gh api \
               "repos/$REPO/actions/workflows/no-conflict-markers.yml/runs?head_sha=$head&event=pull_request&status=success" \
-              --jq .total_count)
+              --jq "[.workflow_runs[] | select(.head_branch == \"$branch\")] | length")
             if [ "${passed:-0}" -gt 0 ]; then
               echo "Pull request head $head has the same tree $tree, and its Verify run passed."
               echo "verified=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Pull request head $head has the same tree but no passing Verify run."
-          done
+          done <<< "$heads"
           echo "No passing pull request run on tree $tree. Running every job."
 
   check:
@@ -111,8 +126,6 @@ jobs:
   # while it fails, Verify fails and Publish does not advance stable.
   commit-attribution:
     name: No commit names an AI tool or vendor
-    needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -222,8 +235,6 @@ jobs:
   # composer qc --full.
   composer-checks:
     name: Composer file, PHP extensions and security advisories
-    needs: already-verified
-    if: "!cancelled() && needs.already-verified.outputs.verified != 'true'"
     runs-on: ubuntu-26.04
     permissions:
       contents: read
