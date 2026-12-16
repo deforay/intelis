@@ -44,7 +44,7 @@ const GRID_SELECTOR = '.dataTables_wrapper table.dataTable[id]';
 
 // A PHP diagnostic as display_errors prints it, read from the page text (tags
 // removed): "Fatal error: ... in /path/file.php on line 12" or "...file.php:12".
-const PHP_ERROR = /\b(Fatal error|Parse error|Warning|Notice|Deprecated)\s*:[^\n]*?\bin \S+\.php(?: on line \d+|:\d+)/;
+const PHP_ERROR = /\b(Fatal error|Parse error|Warning|Notice|Deprecated)\s*:[^\n]*?\bin [^\n]+?\.php(?: on line \d+|:\d+)/;
 
 // The app log lines that a 403 writes: the access check's warning and the
 // error page's entry. They belong to the skip, not a failure.
@@ -193,8 +193,10 @@ async function checkGrid(page, base, name, url, pageErrors, serverErrors) {
     report(logged.length ? 'FAIL' : 'SKIP', label, 'HTTP 403: module switched off or no access' + (logged.length ? '; ' + summarize(logged) : ''));
     return logged.length ? 'FAIL' : 'SKIP';
   }
-  if (landed !== url) {
-    report('FAIL', label, 'redirected to ' + landed + (/edit-profile/.test(landed) ? ': the user must change their password first' : ''));
+  const redirected = res ? res.request().redirectChain().length > 0 : false;
+  if (landed !== url || redirected) {
+    const to = page.url().replace(base, '');
+    report('FAIL', label, 'redirected to ' + to + (/edit-profile/.test(landed) ? ': the user must change their password first' : ''));
     newLogProblems();
     return 'FAIL';
   }
@@ -342,16 +344,16 @@ async function run() {
     if (server) {
       stopServer(server);
     }
-  }
-
-  const failed = results.filter(s => s === 'FAIL').length;
-  const skipped = results.filter(s => s === 'SKIP').length;
-  if (failed || !finished) {
-    console.log((failed || 1) + ' FAILED');
-    process.exitCode = 1;
-  } else {
-    console.log('ALL PASSED' + (skipped ? ' (' + skipped + ' skipped)' : ''));
-    process.exitCode = 0;
+    // In finally, so every return path above sets the exit code.
+    const failed = results.filter(s => s === 'FAIL').length;
+    const skipped = results.filter(s => s === 'SKIP').length;
+    if (failed || !finished) {
+      console.log((failed || 1) + ' FAILED');
+      process.exitCode = 1;
+    } else {
+      console.log('ALL PASSED' + (skipped ? ' (' + skipped + ' skipped)' : ''));
+      process.exitCode = 0;
+    }
   }
 }
 
