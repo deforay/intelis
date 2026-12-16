@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-16
+reviewed_against: 5.9.19
 ---
 # Mettre à jour InteLIS sur Ubuntu
 
@@ -18,8 +18,10 @@ encore sous 22.04 doit passer à 26.04 LTS, ou 24.04 LTS, avec
 
 La version actuelle exige **PHP 8.4 (8.4.27 ou plus récent) ou PHP 8.5 (8.5.12 ou plus récent)**. PHP 8.2, 8.3 et les
 versions plus anciennes ne sont pas pris en charge. Le PHP d'Apache et le PHP
-en ligne de commande doivent tous deux respecter cette exigence. La mise à jour
-fait passer PHP à 8.4 (8.5 sur Ubuntu 26.04 et plus récent) automatiquement. Le paquet PHP 8.5
+en ligne de commande doivent tous deux respecter cette exigence. Une mise à jour
+garde PHP 8.4 ou 8.5 tel quel, et fait passer à 8.5 une machine sur un PHP plus
+ancien. Pour passer une machine de 8.4 à 8.5, voir
+[Passer la machine à PHP 8.5](#passer-la-machine-a-php-85). Le paquet PHP 8.5
 d'Ubuntu 26.04 est aussi accepté, même avec un numéro plus bas, car il contient
 le correctif de sécurité. `intelis check` l'indique sur sa ligne `PHP version`.
 
@@ -257,6 +259,55 @@ appuyer sur Entrée :
 
     9. Saisir `intelis` et appuyer sur Entrée. Le menu intitulé **InteLIS**
        apparaît. Désormais, suivre la première situation de cette page.
+
+## Passer la machine à PHP 8.5
+
+PHP 8.4 reçoit des corrections de bogues jusqu'au 31 décembre 2026, puis
+seulement des correctifs de sécurité, jusqu'au 31 décembre 2028. Sur une
+machine qui utilise PHP 8.4, `intelis update` et `intelis check` se terminent
+par une ligne qui l'indique.
+
+Le passage change PHP pour toute la machine. Tous les sites de la machine
+passent à PHP 8.5, y compris les autres applications de la même machine. La
+mise à jour teste les sites après le passage. S'ils ne fonctionnent plus, la
+machine revient au PHP qu'elle utilisait.
+
+Ces étapes demandent le menu `intelis`. Si `intelis` n'affiche pas le menu,
+mettre d'abord la machine à jour avec la seconde situation ci-dessus.
+
+1. Prévenir le laboratoire qu'InteLIS peut ne pas répondre pendant quelques
+   minutes.
+2. Faire une sauvegarde récente :
+
+    ```bash
+    intelis backup
+    ```
+
+3. Lancer la mise à jour avec le passage :
+
+    ```bash
+    intelis update --php 8.5
+    ```
+
+    Saisir le mot de passe du compte si demandé.
+
+4. Attendre que la dernière ligne indique `Total time:`. Vers le début de la
+   sortie, une ligne indique `The server now runs PHP 8.5.`
+
+    ??? failure "Si elle affiche `The server does not run PHP 8.5`"
+
+        Les sites n'ont pas fonctionné avec PHP 8.5, donc la machine est
+        revenue au PHP qu'elle utilisait. La mise à jour s'est terminée avec
+        ce PHP, et InteLIS fonctionne comme avant. Envoyer toute la sortie au
+        support.
+
+    ??? info "Si elle affiche `The sites on this server name their own PHP-FPM sockets`"
+
+        Un site de cette machine définit son propre PHP, donc la mise à jour
+        ne peut pas faire passer la machine. La mise à jour s'est terminée avec
+        le PHP que la machine utilisait. Contacter le support.
+
+5. Lancer `intelis check`. Sa ligne `PHP version` indique 8.5.
 
 La version de code que reçoit un laboratoire, et sa publication, sont décrites
 dans [Canaux de publication](../release-tracks.md).

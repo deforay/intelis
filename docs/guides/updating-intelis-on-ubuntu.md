@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-16
+reviewed_against: 5.9.19
 ---
 # Update InteLIS on Ubuntu
 
@@ -18,8 +18,9 @@ should move to 26.04 LTS, or 24.04 LTS, with
 
 The current release requires **PHP 8.4 (8.4.27 or newer) or PHP 8.5 (8.5.12 or newer)**. PHP 8.2, 8.3,
 and older versions are not supported. Both Apache and command-line PHP must
-meet this requirement. The update switches PHP to 8.4 (8.5 on Ubuntu 26.04
-and later) automatically. Ubuntu's own PHP
+meet this requirement. An update keeps PHP 8.4 or 8.5 as it is, and moves a
+machine on an older PHP to 8.5. To move a machine from 8.4 to 8.5, see
+[Move the machine to PHP 8.5](#move-the-machine-to-php-85). Ubuntu's own PHP
 8.5 package on 26.04 also passes, even with a lower number, because it carries
 the security fix. `intelis check` shows this on its `PHP version` line.
 
@@ -244,6 +245,50 @@ To tell which one fits, open a terminal, type `intelis` and press Enter:
 
     9. Type `intelis` and press Enter. The menu headed **InteLIS** appears. From
        now on, follow the first situation on this page.
+
+## Move the machine to PHP 8.5
+
+PHP 8.4 gets bug fixes until 31 December 2026, then security fixes only, until
+31 December 2028. On a machine that runs PHP 8.4, `intelis update` and
+`intelis check` end with a line that says so.
+
+The move changes PHP for the whole machine. Every site on it moves to PHP 8.5,
+including other applications on the same machine. The update tests the sites
+after the move. If they stop working, the machine goes back to the PHP it ran.
+
+These steps need the `intelis` menu. If `intelis` does not show the menu,
+update the machine first with the second situation above.
+
+1. Tell the lab that InteLIS may not respond for a few minutes.
+2. Take a fresh backup:
+
+    ```bash
+    intelis backup
+    ```
+
+3. Start the update with the move:
+
+    ```bash
+    intelis update --php 8.5
+    ```
+
+    Enter the account password if asked.
+
+4. Wait until the last line reads `Total time:`. Near the start of the output,
+   a line reads `The server now runs PHP 8.5.`
+
+    ??? failure "If it prints `The server does not run PHP 8.5`"
+
+        The sites did not run PHP 8.5, so the machine went back to the PHP it
+        ran. The update finished on that PHP, and InteLIS works as before.
+        Send the whole output to support.
+
+    ??? info "If it prints `The sites on this server name their own PHP-FPM sockets`"
+
+        A site on this machine sets its own PHP, so the update cannot move the
+        machine. The update finished on the PHP the machine ran. Ask support.
+
+5. Run `intelis check`. Its `PHP version` line shows 8.5.
 
 Which code a lab receives, and how it is published, is described in
 [Release tracks](../release-tracks.md).
