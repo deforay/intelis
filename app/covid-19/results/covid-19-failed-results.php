@@ -30,6 +30,8 @@ $geolocationService = ContainerRegistry::get(GeoLocationsService::class);
 $healthFacilites = $facilitiesService->getHealthFacilities('covid19');
 
 $facilitiesDropdown = $general->generateSelectOptions($healthFacilites, null, "-- Select --");
+$testingLabs = $facilitiesService->getTestingLabs('covid19');
+$testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- Select --");
 
 $formId = (int) $general->getGlobalConfig('vl_form');
 

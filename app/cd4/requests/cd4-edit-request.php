@@ -214,14 +214,8 @@ if (isset($arr['cd4_min_patient_id_length']) && $arr['cd4_min_patient_id_length'
      }
 </style>
 <?php
-$fileArray = [
-     COUNTRY\SOUTH_SUDAN => 'forms/edit-southsudan.php',
-     COUNTRY\SIERRA_LEONE => 'forms/edit-sierraleone.php',
-     COUNTRY\DRC => 'forms/edit-drc.php',
-     COUNTRY\CAMEROON => 'forms/edit-cameroon.php',
-     COUNTRY\PNG => 'forms/edit-png.php',
-     COUNTRY\RWANDA => 'forms/edit-rwanda.php'
-];
+// CD4 has one request form for every country.
+$cd4Form = 'forms/edit-rwanda.php';
 
 $canEdit = SampleAccessService::canEdit('cd4', $cd4QueryInfo, "/cd4/requests/cd4-edit-request.php");
 
@@ -229,7 +223,7 @@ if (!$canEdit) {
      http_response_code(403);
      throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 }
-require_once($fileArray[$formId]);
+require_once($cd4Form);
 ?>
 
 <script type="text/javascript"

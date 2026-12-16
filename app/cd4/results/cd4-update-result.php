@@ -292,14 +292,8 @@ $aResult = $db->query($aQuery);
 	}
 </style>
 <?php
-$fileArray = [
-	COUNTRY\SOUTH_SUDAN => 'forms/update-southsudan-result.php',
-	COUNTRY\SIERRA_LEONE => 'forms/update-sierraleone-result.php',
-	COUNTRY\DRC => 'forms/update-drc-result.php',
-	COUNTRY\CAMEROON => 'forms/update-cameroon-result.php',
-	COUNTRY\PNG => 'forms/update-png-result.php',
-	COUNTRY\RWANDA => 'forms/update-rwanda-result.php'
-];
+// CD4 has one result form for every country.
+$cd4Form = 'forms/update-rwanda-result.php';
 
 $canEdit = SampleAccessService::canEdit('cd4', $cd4QueryInfo, "/cd4/results/cd4-update-result.php");
 
@@ -307,7 +301,7 @@ if (!$canEdit) {
 	http_response_code(403);
 	throw new SystemException(_translate('Cannot Edit Locked Samples'), 403);
 }
-require_once($fileArray[$formId]);
+require_once($cd4Form);
 
 // Every run of the sample, when it was run more than once.
 $runHistoryTestType = 'cd4';
