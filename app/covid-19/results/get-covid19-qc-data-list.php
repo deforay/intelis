@@ -1,5 +1,7 @@
 <?php
 
+use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
 use App\Utilities\DataTableUtility;
 
 
@@ -47,6 +49,13 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 }
 
 
+
+// A cloud-LIS operator, or a LIS user with a lab, lists only their own lab's
+// QC records
+$inLab = ContainerRegistry::get(CommonService::class)->labAdminScopeWhere('lab_id', 'qc');
+if ($inLab !== '') {
+    $sWhere[] = $inLab;
+}
 
 /*
     * SQL queries

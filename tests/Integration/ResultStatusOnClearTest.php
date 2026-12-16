@@ -998,4 +998,36 @@ final class ResultStatusOnClearTest extends TestCase
         self::assertWritten($row);
         self::assertSame('A &amp; B', $row['point']);
     }
+
+    /** @return array<string, array{string}> */
+    public static function covid19PagesWithTests(): array
+    {
+        return ['COVID-19 request edit' => ['edit'], 'COVID-19 result page' => ['result']];
+    }
+
+    /**
+     * A test row is done at the sample's lab. A form without the lab field leaves
+     * the sample's lab as it is, and its test rows get that lab.
+     */
+    #[DataProvider('covid19PagesWithTests')]
+    #[RunInSeparateProcess]
+    public function testATestRowSavedWithoutTheLabGetsTheSamplesLab(string $page): void
+    {
+        $id = $this->seed('covid19', ['result_status' => RECEIVED_AT_TESTING_LAB, 'lab_id' => 3]);
+
+        $post = self::post('covid19', $id, $page, [
+            'isSampleRejected' => 'no',
+            'testName' => ['RT-PCR'],
+            'testDate' => ['2026-09-27 10:00'],
+            'testResult' => ['negative'],
+            // The form always sends the platform drop-down, chosen or not
+            'testingPlatform' => [''],
+        ]);
+        unset($post['labId']);
+        $this->drive(self::MODULES['covid19'][$page], $post);
+
+        $tests = LegacyAppHarness::db()->rawQuery('SELECT facility_id FROM covid19_tests WHERE covid19_id = ?', [$id]);
+        self::assertCount(1, $tests);
+        self::assertSame(3, (int) $tests[0]['facility_id']);
+    }
 }

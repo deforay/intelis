@@ -58,6 +58,19 @@ foreach ($testKitInfo as $kits) {
 $users = $usersService->withSavedUsers($users, [$qcDataInfo['tested_by'] ?? null]);
 $qcResultDataInfo = $db->rawQuery("SELECT * FROM qc_covid19_tests WHERE qc_id =" . (int) $id);
 
+// Saves before the time fix stored 09:20 as 09:00:20. The save now stores
+// times to the minute, so a time with no minutes and some seconds is one of those.
+$qcTime = static function (?string $saved): string {
+    $at = strtotime((string) $saved);
+    if ($at === false) {
+        return '';
+    }
+    if (date('i', $at) === '00' && date('s', $at) !== '00') {
+        return date('d-M-Y H:', $at) . date('s', $at);
+    }
+    return date('d-M-Y H:i', $at);
+};
+
 $display = "display:none;";
 if (isset($qcResultDataInfo) && count($qcResultDataInfo) > 0) {
     $display = "";
@@ -223,7 +236,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text"
-                                            value="<?php echo date("d-M-Y H:s:i", strtotime((string) $qcDataInfo['qc_received_datetime'])); ?>"
+                                            value="<?php echo htmlspecialchars($qcTime($qcDataInfo['qc_received_datetime'] ?? null)); ?>"
                                             class="form-control date-time isRequired" id="receivedOn" name="receivedOn"
                                             placeholder="<?php echo _htmlTranslate('Received on'); ?>"
                                             title="<?php echo _htmlTranslate('Enter received on'); ?>" />
@@ -237,7 +250,7 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
                                             class="mandatory">*</span></label>
                                     <div class="col-lg-7">
                                         <input type="text"
-                                            value="<?php echo date("d-M-Y H:s:i", strtotime((string) $qcDataInfo['qc_tested_datetime'])); ?>"
+                                            value="<?php echo htmlspecialchars($qcTime($qcDataInfo['qc_tested_datetime'] ?? null)); ?>"
                                             class="form-control date-time isRequired" id="testedOn" name="testedOn"
                                             placeholder="<?php echo _htmlTranslate('Tested on'); ?>"
                                             title="<?php echo _htmlTranslate('Enter tested on'); ?>" />

@@ -143,6 +143,10 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 		unset($covid19Data['lab_id']);
 	}
 
+	// A test row is done at the sample's lab: the saved one when the form
+	// sends no lab field
+	$testLab = $_POST['labId'] ?? ($labSent ? null : ($getPrevResult['lab_id'] ?? null));
+
 	// The point the form sent is for the lab it sent. When the save keeps
 	// another lab, such as a manifest's, the point is not that lab's.
 	$pointForLab = !$labSent || (int) $labAsked === (int) ($covid19Data['lab_id'] ?? 0);
@@ -220,7 +224,7 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 						$testPlatform = $platForm[0];
 						$testInstrumentId = $platForm[1] ?? null;
 					}
-					$covid19TestData = ['covid19_id' => $_POST['covid19SampleId'], 'test_name' => ($_POST['testName'][$testKey] == 'other') ? $_POST['testNameOther'][$testKey] : $_POST['testName'][$testKey], 'facility_id' => $_POST['labId'] ?? null, 'sample_tested_datetime' => DateUtility::isoDateFormat($_POST['testDate'][$testKey] ?? '', true), 'testing_platform' => $testPlatform, 'instrument_id' => $testInstrumentId, 'kit_lot_no' => (str_contains((string)$testName, 'RDT')) ? $_POST['lotNo'][$testKey] : null, 'kit_expiry_date' => (str_contains((string)$testName, 'RDT')) ? DateUtility::isoDateFormat($_POST['expDate'][$testKey]) : null, 'result' => $_POST['testResult'][$testKey]];
+					$covid19TestData = ['covid19_id' => $_POST['covid19SampleId'], 'test_name' => ($_POST['testName'][$testKey] == 'other') ? $_POST['testNameOther'][$testKey] : $_POST['testName'][$testKey], 'facility_id' => $testLab, 'sample_tested_datetime' => DateUtility::isoDateFormat($_POST['testDate'][$testKey] ?? '', true), 'testing_platform' => $testPlatform, 'instrument_id' => $testInstrumentId, 'kit_lot_no' => (str_contains((string)$testName, 'RDT')) ? $_POST['lotNo'][$testKey] : null, 'kit_expiry_date' => (str_contains((string)$testName, 'RDT')) ? DateUtility::isoDateFormat($_POST['expDate'][$testKey]) : null, 'result' => $_POST['testResult'][$testKey]];
 					if (isset($_POST['testId'][$testKey]) && $_POST['testId'][$testKey] != '') {
 						// A test id from the post changes a test of this sample only.
 						$db->whereEq('test_id', (int) base64_decode((string) $_POST['testId'][$testKey]));

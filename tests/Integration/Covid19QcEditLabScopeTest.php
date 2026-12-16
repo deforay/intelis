@@ -24,6 +24,11 @@ final class Covid19QcEditLabScopeTest extends TestCase
 
     private const OTHER_LAB = 6;
 
+    /** A cloud-LIS operator of LAB, as the QC save sees them */
+    private const OPERATOR = [
+        'roleId' => 2, 'accessType' => 'testing-lab', 'labId' => self::LAB, 'userId' => 'a-user', 'userName' => 'User',
+    ];
+
     /** A user of a LIS install, which holds one lab */
     private const LIS = ['roleId' => 2, 'instance' => ['type' => 'vluser']];
 
@@ -271,5 +276,234 @@ final class Covid19QcEditLabScopeTest extends TestCase
         $page = self::open(self::LAB, ['roleId' => 1, 'accessType' => 'testing-lab'])['body'];
         // The script escape writes "&" as \u0026, which the browser reads as "&"
         self::assertStringContainsString("var savedPoint = 'A \\u0026 B';", $page);
+    }
+
+    /** @return array<string, array{array<string, mixed>, list<int>}> the session, the labs listed */
+    public static function whoListsWhat(): array
+    {
+        $cloudLab = ['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => self::LAB];
+        return [
+            'a cloud-LIS operator' => [$cloudLab, [self::LAB]],
+            'a cloud-LIS operator with no lab' => [['labId' => null] + $cloudLab, []],
+            'a LIS user with a lab' => [['labId' => self::LAB] + self::LIS, [self::LAB]],
+            'a cloud-LIS admin' => [['roleId' => 1] + $cloudLab, [self::LAB, self::OTHER_LAB, self::NO_LAB]],
+        ];
+    }
+
+    /** The QC list shows only the user's own lab's records */
+    #[DataProvider('whoListsWhat')]
+    public function testTheQcListShowsOnlyTheUsersLab(array $session, array $listed): void
+    {
+        LegacyAppHarness::db()->insert('r_covid19_qc_testkits', ['testkit_id' => 1, 'testkit_name' => 'Kit']);
+        $answer = LegacyAppHarness::runPageInProcess(
+            '/covid-19/results/get-covid19-qc-data-list.php',
+            ['sEcho' => '1', 'iDisplayStart' => '0', 'iDisplayLength' => '10'],
+            $session + ['userId' => 'a-user', 'userName' => 'User', 'facilityMap' => '']
+        );
+
+        self::assertSame(200, $answer['status'], $answer['body']);
+        $codes = array_column(json_decode($answer['body'], true)['aaData'], 0);
+        sort($codes);
+        self::assertSame(array_map(static fn(int $lab): string => "QC-CODE-$lab", $listed), $codes);
+    }
+
+    /** @return array<string, array{int, int|string, int, 3?: array<string, mixed>}> the record, the lab sent, the status, the user */
+    public static function savesRefused(): array
+    {
+        $lisUser = self::LIS + ['labId' => self::LAB, 'userId' => 'a-user', 'userName' => 'User'];
+        return [
+            "LIS user, another lab's record" => [self::RECORD_OF[self::OTHER_LAB], self::OTHER_LAB, 403, $lisUser],
+            "LIS user, another lab's record sent as own lab" => [self::RECORD_OF[self::OTHER_LAB], self::LAB, 404, $lisUser],
+            'operator with no lab' => [self::RECORD_OF[self::LAB], self::LAB, 403, ['labId' => null] + self::OPERATOR],
+            "another lab's record" => [self::RECORD_OF[self::OTHER_LAB], self::OTHER_LAB, 403],
+            "another lab's record, sent as one's own lab" => [self::RECORD_OF[self::OTHER_LAB], self::LAB, 404],
+            'one\'s own record moved to another lab' => [self::RECORD_OF[self::LAB], self::OTHER_LAB, 403],
+            'one\'s own record, sent with a lab id MySQL rounds' => [self::RECORD_OF[self::LAB], '5.9', 403],
+        ];
+    }
+
+    /**
+     * A cloud-LIS operator saves QC data only for their own lab. Refused before the
+     * record's test rows are deleted, so nothing of it changes.
+     */
+    #[DataProvider('savesRefused')]
+    public function testTheQcSaveIsRefusedForAnotherLab(
+        int $qcId,
+        int|string $labSent,
+        int $status,
+        array $user = self::OPERATOR
+    ): void {
+        $before = LegacyAppHarness::db()->rawQuery(
+            'SELECT * FROM qc_covid19_tests WHERE qc_id = ? ORDER BY qc_test_id',
+            [$qcId]
+        );
+        self::assertNotSame([], $before);
+        $answer = LegacyAppHarness::runPageInProcess('/covid-19/results/save-covid-19-qc-data.php', [
+            'qcDataId' => base64_encode((string) $qcId),
+            'qcCode' => 'QC-CHANGED',
+            'testKit' => base64_encode('1'),
+            'lotNo' => 'L2',
+            'expiryDate' => '2031-01-01',
+            'labName' => (string) $labSent,
+            'testingPoint' => 'Changed',
+            'testerName' => 'a-user',
+            'receivedOn' => '2026-01-01 09:00',
+            'testedOn' => '2026-01-01 10:00',
+            'testLabel' => [],
+        ], $user);
+
+        self::assertSame($status, $answer['status'], $answer['body']);
+        $record = LegacyAppHarness::db()->rawQueryOne('SELECT qc_code FROM qc_covid19 WHERE qc_id = ?', [$qcId]);
+        self::assertNotSame('QC-CHANGED', $record['qc_code']);
+        self::assertSame($before, LegacyAppHarness::db()->rawQuery(
+            'SELECT * FROM qc_covid19_tests WHERE qc_id = ? ORDER BY qc_test_id',
+            [$qcId]
+        ));
+    }
+
+    /**
+     * A cloud-LIS operator still saves their own lab's QC record. The record id is
+     * read once: sent as "6.9", it is record 6 for the check and for the test rows,
+     * where MySQL would store "6.9" as 7. The times are saved to the minute.
+     */
+    public function testTheQcSaveTakesTheOperatorsOwnRecord(): void
+    {
+        $qcId = self::RECORD_OF[self::LAB];
+        $answer = LegacyAppHarness::runPageInProcess('/covid-19/results/save-covid-19-qc-data.php', [
+            'qcDataId' => base64_encode("$qcId.9"),
+            'qcCode' => 'QC-CHANGED',
+            'testKit' => base64_encode('1'),
+            'lotNo' => 'L2',
+            'expiryDate' => '2031-01-01',
+            'labName' => (string) self::LAB,
+            'testingPoint' => 'Changed',
+            'testerName' => 'a-user',
+            // Saved to the minute, so the edit page never reads seconds as minutes
+            'receivedOn' => '2026-01-01 09:20:45',
+            'testedOn' => '2026-01-01 10:05',
+            'testLabel' => ['New row'],
+            'testResults' => ['positive'],
+        ], self::OPERATOR);
+
+        // A save sends the browser back to the QC list
+        self::assertSame(302, $answer['status'], $answer['body']);
+        $record = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT qc_code, qc_received_datetime, qc_tested_datetime FROM qc_covid19 WHERE qc_id = ?',
+            [$qcId]
+        );
+        self::assertSame('QC-CHANGED', $record['qc_code']);
+        self::assertSame('2026-01-01 09:20:00', $record['qc_received_datetime']);
+        self::assertSame('2026-01-01 10:05:00', $record['qc_tested_datetime']);
+        // The record's old rows are replaced, and no other record's rows change
+        $rows = LegacyAppHarness::db()->rawQuery('SELECT qc_id, test_label FROM qc_covid19_tests ORDER BY qc_id, qc_test_id');
+        self::assertSame([
+            ['qc_id' => self::RECORD_OF[self::OTHER_LAB], 'test_label' => 'Row of lab ' . self::OTHER_LAB],
+            ['qc_id' => $qcId, 'test_label' => 'New row'],
+        ], $rows);
+    }
+
+    /** @return array<string, array{array{string, string}}> the times as saved */
+    public static function savedTimes(): array
+    {
+        return [
+            'saved as sent' => [['2026-01-01 09:20:00', '2026-01-01 10:05:00']],
+            // Saved before the time fix, which wrote minutes as seconds
+            'saved with minutes as seconds' => [['2026-01-01 09:00:20', '2026-01-01 10:00:05']],
+        ];
+    }
+
+    /**
+     * The edit page shows the QC times as the save reads them, so a record opened
+     * and saved unchanged keeps its times. One saved before the time fix comes
+     * back with the times as they were entered.
+     *
+     * @param array{string, string} $saved
+     */
+    #[DataProvider('savedTimes')]
+    public function testTheQcTimesComeBackUnchangedFromTheEditPage(array $saved): void
+    {
+        $qcId = self::RECORD_OF[self::LAB];
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE qc_covid19 SET qc_received_datetime = ?, qc_tested_datetime = ? WHERE qc_id = ?',
+            [...$saved, $qcId]
+        );
+        $page = self::open(self::LAB, self::OPERATOR);
+        self::assertSame(200, $page['status'], $page['body']);
+        $shown = [];
+        foreach (['receivedOn', 'testedOn'] as $field) {
+            self::assertSame(1, preg_match('/value="([^"]*)"\s+class="[^"]*"\s+id="' . $field . '"/', $page['body'], $m));
+            $shown[$field] = $m[1];
+        }
+        self::assertSame(['receivedOn' => '01-Jan-2026 09:20', 'testedOn' => '01-Jan-2026 10:05'], $shown);
+
+        $answer = LegacyAppHarness::runPageInProcess('/covid-19/results/save-covid-19-qc-data.php', [
+            'qcDataId' => base64_encode((string) $qcId),
+            'qcCode' => 'QC-CODE-' . self::LAB,
+            'testKit' => base64_encode('1'),
+            'lotNo' => 'L1',
+            'expiryDate' => '2030-01-01',
+            'labName' => (string) self::LAB,
+            'testingPoint' => 'Point',
+            'testerName' => 'a-user',
+            'testLabel' => [],
+        ] + $shown, self::OPERATOR);
+
+        self::assertSame(302, $answer['status'], $answer['body']);
+        self::assertSame(
+            ['qc_received_datetime' => '2026-01-01 09:20:00', 'qc_tested_datetime' => '2026-01-01 10:05:00'],
+            LegacyAppHarness::db()->rawQueryOne(
+                'SELECT qc_received_datetime, qc_tested_datetime FROM qc_covid19 WHERE qc_id = ?',
+                [$qcId]
+            )
+        );
+    }
+
+    /** A record with no time saved opens with the time empty, not as 1970 */
+    public function testAQcRecordWithNoTimeOpensWithTheTimeEmpty(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            'UPDATE qc_covid19 SET qc_received_datetime = NULL WHERE qc_id = ?',
+            [self::RECORD_OF[self::LAB]]
+        );
+        $page = self::open(self::LAB, self::OPERATOR);
+
+        self::assertSame(200, $page['status'], $page['body']);
+        self::assertMatchesRegularExpression('/value=""\s+class="[^"]*"\s+id="receivedOn"/', $page['body']);
+    }
+
+    /** @return array<string, array{array<string, mixed>, int}> the user, the lab sent */
+    public static function addsRefused(): array
+    {
+        return [
+            'cloud-LIS operator, another lab' => [self::OPERATOR, self::OTHER_LAB],
+            'LIS user, another lab' => [self::LIS + ['labId' => self::LAB, 'userId' => 'a-user'], self::OTHER_LAB],
+            'operator with no lab' => [['labId' => null] + self::OPERATOR, self::LAB],
+        ];
+    }
+
+    /** A user held to one lab adds no QC record for another lab */
+    #[DataProvider('addsRefused')]
+    public function testTheQcSaveAddsNoRecordForAnotherLab(array $user, int $labSent): void
+    {
+        $count = static fn(): int => (int) LegacyAppHarness::db()->rawQueryOne(
+            'SELECT COUNT(*) AS n FROM qc_covid19'
+        )['n'];
+        $before = $count();
+        $answer = LegacyAppHarness::runPageInProcess('/covid-19/results/save-covid-19-qc-data.php', [
+            'qcCode' => 'QC-NEW',
+            'qcKey' => '99',
+            'testKit' => base64_encode('1'),
+            'lotNo' => 'L3',
+            'expiryDate' => '2031-01-01',
+            'labName' => (string) $labSent,
+            'testingPoint' => 'Ward',
+            'testerName' => 'a-user',
+            'receivedOn' => '2026-01-01 09:00',
+            'testedOn' => '2026-01-01 10:00',
+            'testLabel' => [],
+        ], $user + ['userName' => 'User']);
+
+        self::assertSame(403, $answer['status'], $answer['body']);
+        self::assertSame($before, $count());
     }
 }

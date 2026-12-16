@@ -234,4 +234,20 @@ final class Covid19RequestAgeTest extends TestCase
             'the other sample is not written'
         );
     }
+
+    /** A lab may name a testing point "0", which PHP's empty() calls empty */
+    #[DataProvider('helpers')]
+    #[RunInSeparateProcess]
+    public function testATestingPointNamedZeroIsSaved(string $helper): void
+    {
+        $id = $this->seedCovid19(null);
+
+        $this->drive($helper, self::requestPost($id, ['patientAge' => '30', 'testingPoint' => '0']));
+
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT testing_point FROM form_covid19 WHERE covid19_id = ?',
+            [$id]
+        );
+        self::assertSame('0', $row['testing_point']);
+    }
 }
