@@ -66,6 +66,28 @@ final class IntegrationShards
     }
 
     /**
+     * Every integration test file under $root/tests/Integration, subfolders
+     * included, as PHPUnit's <directory> finds them.
+     *
+     * @return list<string> paths relative to $root
+     */
+    public static function testFiles(string $root): array
+    {
+        $root = rtrim($root, '/');
+        $files = [];
+        $items = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator("$root/tests/Integration", \FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($items as $item) {
+            if ($item->isFile() && str_ends_with($item->getFilename(), 'Test.php')) {
+                $files[] = substr($item->getPathname(), strlen($root) + 1);
+            }
+        }
+        sort($files);
+        return $files;
+    }
+
+    /**
      * Deals the files into $shardCount lists of about equal total time.
      *
      * @param list<string> $files
@@ -91,8 +113,14 @@ final class IntegrationShards
         $shards = array_fill(0, $shardCount, []);
         $load = array_fill(0, $shardCount, 0.0);
         foreach ($time as $file => $seconds) {
-            // The first shard among the least loaded.
-            $least = array_keys($load, min($load), true)[0];
+            // The least loaded shard, then the one with fewest files, so equal
+            // times (all zero, say) still spread out. Then the first.
+            $least = 0;
+            foreach ($load as $i => $shardLoad) {
+                if ([$shardLoad, count($shards[$i])] < [$load[$least], count($shards[$least])]) {
+                    $least = $i;
+                }
+            }
             $shards[$least][] = $file;
             $load[$least] += $seconds;
         }
