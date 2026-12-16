@@ -310,13 +310,22 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 
     function getTestingPoints() {
         var labId = $("#labName").val();
+        // The last lab's points are not this lab's
+        $("#testingPoint").html('');
         var selectedTestingPoint = null;
         if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
+            // Only the newest request may fill the drop-down
+            window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+            var request = window.testingPointRequest;
+            $.post("/internal/testing-points", {
                 labId: labId,
                 selectedTestingPoint: selectedTestingPoint
             },
                 function (data) {
+                    // A newer request answers, or the lab is no longer chosen
+                    if (request !== window.testingPointRequest || $("#labName").val() != labId) {
+                        return;
+                    }
                     if (data != "") {
                         $("#testingPoint").html(data);
                     } else {

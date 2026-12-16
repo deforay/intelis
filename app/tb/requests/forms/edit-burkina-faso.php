@@ -580,26 +580,6 @@ $followup = (array)$reasonForTbTest->elaboration->followup;
     provinceName = true;
     facilityName = true;
 
-    function getTestingPoints() {
-        var labId = $("#labId").val();
-        var selectedTestingPoint = null;
-        if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
-                    labId: labId,
-                    selectedTestingPoint: selectedTestingPoint
-                },
-                function(data) {
-                    if (data != "") {
-                        $(".testingPointField").show();
-                        $("#testingPoint").html(data);
-                    } else {
-                        $(".testingPointField").hide();
-                        $("#testingPoint").html('');
-                    }
-                });
-        }
-    }
-
     function getfacilityDetails(obj) {
 
         $.blockUI();

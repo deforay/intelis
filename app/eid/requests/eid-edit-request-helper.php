@@ -78,6 +78,9 @@ try {
 	// choice. The forms already constrain the dropdown, but AJAX endpoints
 	// bypass ACL, so the rule only holds if it holds here. No-op on STS and
 	// standalone installs, and on any LIS session with no resolved lab.
+	// Read before the lab is resolved, which always sets it
+	$labSent = array_key_exists('labId', $_POST);
+	$labAsked = $_POST['labId'] ?? null;
 	$_POST['labId'] = $general->resolveRequestLabId($_POST['labId'] ?? null, $tableName, 'eid_id', $_POST['eidSampleId'] ?? null);
 
 	// The sample id is posted, so the save checks it again: the user's
@@ -217,7 +220,6 @@ try {
 		// submitted, so non-LIS forms (where the input isn't rendered) don't
 		// wipe the existing lab code on every request edit.
 		'lab_id' => $_POST['labId'] ?? null,
-		'lab_testing_point' => $_POST['labTestingPoint'] ?? null,
 		//'system_patient_code' => $systemPatientCode,
 		'funding_source' => (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') ? base64_decode((string) $_POST['fundingSource']) : null,
 		'implementing_partner' => (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') ? base64_decode((string) $_POST['implementingPartner']) : null,
@@ -366,6 +368,21 @@ try {
 
 	$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 	$getPrevResult = $db->getOne('form_eid');
+	// The point the form sent is for the lab it sent. When the save keeps
+	// another lab, such as a manifest's, the point is not that lab's. Only one
+	// form lists the lab's points: another form's point of entry is a fixed
+	// list that does not follow the lab.
+	$pointFollowsLab = (int) $general->getGlobalConfig('vl_form') === COUNTRY\SIERRA_LEONE;
+	$pointForLab = !$pointFollowsLab || !$labSent || (int) $labAsked === (int) ($eidData['lab_id'] ?? 0);
+	if (array_key_exists('labTestingPoint', $_POST) && $pointForLab) {
+		$eidData['lab_testing_point'] = $_POST['labTestingPoint'];
+	} elseif ($labSent && (string) ($getPrevResult['lab_id'] ?? '') !== (string) ($eidData['lab_id'] ?? '')) {
+		// A form without the field, or a point for a lab not saved: the saved
+		// point stays, unless the sample moves to another lab, whose list
+		// does not have it
+		$eidData['lab_testing_point'] = null;
+	}
+
 	// The request edit is not where a result gets removed. A save that carries no
 	// result while the status still says Accepted leaves a row that every printing,
 	// dispatch and reporting query passes over, because they all read Accepted as

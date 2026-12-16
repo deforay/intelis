@@ -506,26 +506,6 @@ $microscope = ["No AFB" => "No AFB", "1+" => "1+", "2+" => "2+", "3+" => "3+"];
     let provinceName = true;
     let facilityName = true;
 
-    function getTestingPoints() {
-        var labId = $("#labId").val();
-        var selectedTestingPoint = null;
-        if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
-                    labId: labId,
-                    selectedTestingPoint: selectedTestingPoint
-                },
-                function(data) {
-                    if (data != "") {
-                        $(".testingPointField").show();
-                        $("#testingPoint").html(data);
-                    } else {
-                        $(".testingPointField").hide();
-                        $("#testingPoint").html('');
-                    }
-                });
-        }
-    }
-
     function getfacilityDetails(obj) {
 
         $.blockUI();

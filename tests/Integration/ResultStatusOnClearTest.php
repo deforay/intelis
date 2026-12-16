@@ -625,4 +625,258 @@ final class ResultStatusOnClearTest extends TestCase
         self::assertSame('positive', $untouched['result'], "the other sample's result stays");
         self::assertSame(self::SEEDED_AT, $untouched['last_modified_datetime'], 'the other sample is not written');
     }
+
+    /** @return array<string, array{string, string, string, string}> */
+    public static function pagesWithATestingPoint(): array
+    {
+        return [
+            'EID request edit' => ['eid', 'edit', 'lab_testing_point', 'labTestingPoint'],
+            'COVID-19 request edit' => ['covid19', 'edit', 'testing_point', 'testingPoint'],
+            'COVID-19 result page' => ['covid19', 'result', 'testing_point', 'testingPoint'],
+        ];
+    }
+
+    /** On EID, the one form that lists the lab's points. Other forms use a fixed list. */
+    private static function useTheFormThatListsLabPoints(string $module): void
+    {
+        if ($module === 'eid') {
+            $form = ['name' => 'vl_form', 'value' => (string) \COUNTRY\SIERRA_LEONE];
+            LegacyAppHarness::db()->insert('global_config', $form);
+        }
+    }
+
+    /** @return array{point: ?string, lab_id: ?int, last_modified_datetime: string} */
+    private function savedPoint(string $module, int $id, string $column): array
+    {
+        $mysqli = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            self::database(),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $table = self::MODULES[$module]['table'];
+        $key = self::MODULES[$module]['key'];
+        $statement = $mysqli->prepare(
+            "SELECT $column AS point, lab_id, last_modified_datetime FROM $table WHERE $key = ?"
+        );
+        $statement->bind_param('i', $id);
+        $statement->execute();
+        $row = $statement->get_result()->fetch_assoc();
+        $mysqli->close();
+        return $row;
+    }
+
+    /**
+     * A form without the lab section (a collection site's edit form, or a user without the
+     * result privilege) posts no testing point. Its save must keep the saved point.
+     */
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testASaveWithoutTheTestingPointKeepsIt(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        // The sample stays with its lab, lab 1
+        $post = self::post($module, $id, $page, ['isSampleRejected' => 'no']);
+        self::assertSame('1', $post['labId']);
+        self::assertArrayNotHasKey($field, $post);
+        $this->drive(self::MODULES[$module][$page], $post);
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('Ward A', $row['point']);
+    }
+
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testATestingPointSentEmptyIsCleared(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            $field => '',
+        ]));
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('', (string) $row['point']);
+    }
+
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testATestingPointSentIsSaved(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            $field => 'Ward B',
+        ]));
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('Ward B', $row['point']);
+    }
+
+    /**
+     * Another lab with no testing points shows an empty drop-down, and an empty
+     * drop-down posts no field. The old lab's point must not stay with the new lab.
+     */
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testMovingToAnotherLabWithoutTheTestingPointClearsIt(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        $post = self::post($module, $id, $page, ['isSampleRejected' => 'no', 'labId' => '2']);
+        self::assertArrayNotHasKey($field, $post);
+        $this->drive(self::MODULES[$module][$page], $post);
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame(2, (int) $row['lab_id']);
+        self::assertNull($row['point']);
+    }
+
+    /**
+     * A user who may not enter results, and does not work at a collection site, gets
+     * neither the lab nor the testing point on the request edit form. Sending no lab
+     * is not a move to another lab, so the save keeps the point.
+     */
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testASaveWithoutTheLabKeepsTheTestingPoint(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A', 'lab_id' => 3]);
+
+        $post = self::post($module, $id, $page, ['isSampleRejected' => 'no']);
+        unset($post['labId']);
+        self::assertArrayNotHasKey($field, $post);
+        $this->drive(self::MODULES[$module][$page], $post);
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('Ward A', $row['point']);
+    }
+
+    /** A lab may name a testing point "0", which PHP's empty() calls empty */
+    #[DataProvider('pagesWithATestingPoint')]
+    #[RunInSeparateProcess]
+    public function testATestingPointNamedZeroIsSaved(
+        string $module,
+        string $page,
+        string $column,
+        string $field
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, ['result_status' => RECEIVED_AT_TESTING_LAB, $column => 'Ward A']);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            $field => '0',
+        ]));
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame('0', $row['point']);
+    }
+
+    /** @return array<string, array{string, string, string, string, string}> */
+    public static function pointsForALabNotSaved(): array
+    {
+        $cases = [];
+        foreach (self::pagesWithATestingPoint() as $name => $page) {
+            $cases["$name, no point chosen"] = [...$page, ''];
+            $cases["$name, the other lab's point"] = [...$page, 'Ward B'];
+        }
+        return $cases;
+    }
+
+    /**
+     * A sample on a manifest keeps the manifest's lab when the form sends another.
+     * The point the form sent is for the lab not saved, so the saved point stays.
+     */
+    #[DataProvider('pointsForALabNotSaved')]
+    #[RunInSeparateProcess]
+    public function testAPointForALabTheSaveDoesNotKeepIsNotSaved(
+        string $module,
+        string $page,
+        string $column,
+        string $field,
+        string $sent
+    ): void {
+        self::useTheFormThatListsLabPoints($module);
+        $id = $this->seed($module, [
+            'result_status' => RECEIVED_AT_TESTING_LAB,
+            $column => 'Ward A',
+            'sample_package_id' => 1,
+            'sample_package_code' => 'M-1',
+        ]);
+
+        $this->drive(self::MODULES[$module][$page], self::post($module, $id, $page, [
+            'isSampleRejected' => 'no',
+            'labId' => '2',
+            $field => $sent,
+        ]));
+
+        $row = $this->savedPoint($module, $id, $column);
+        self::assertWritten($row);
+        self::assertSame(1, (int) $row['lab_id'], 'the manifest keeps the lab');
+        self::assertSame('Ward A', $row['point']);
+    }
+
+    /**
+     * Another EID form names the field "Point of Entry" and offers a fixed list
+     * that does not follow the lab. A change to it is saved, though the manifest
+     * keeps the lab.
+     */
+    #[RunInSeparateProcess]
+    public function testAnEidPointOfEntryIsSavedWhenTheManifestKeepsTheLab(): void
+    {
+        LegacyAppHarness::db()->insert('global_config', ['name' => 'vl_form', 'value' => (string) \COUNTRY\CAMEROON]);
+        $id = $this->seed('eid', [
+            'result_status' => RECEIVED_AT_TESTING_LAB,
+            'lab_testing_point' => 'PMTCT(PT)',
+            'sample_package_id' => 1,
+            'sample_package_code' => 'M-1',
+        ]);
+
+        $this->drive(self::MODULES['eid']['edit'], self::post('eid', $id, 'edit', [
+            'isSampleRejected' => 'no',
+            'labId' => '2',
+            'labTestingPoint' => 'CPN',
+        ]));
+
+        $row = $this->savedPoint('eid', $id, 'lab_testing_point');
+        self::assertWritten($row);
+        self::assertSame(1, (int) $row['lab_id'], 'the manifest keeps the lab');
+        self::assertSame('CPN', $row['point']);
+    }
 }

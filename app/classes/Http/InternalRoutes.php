@@ -9,6 +9,7 @@ use Psr\Http\Message\ResponseInterface;
 use Slim\Routing\RouteCollectorProxy;
 use App\HttpHandlers\Internal\SampleTypesHandler;
 use App\HttpHandlers\Internal\SiteOptionsHandler;
+use App\HttpHandlers\Internal\TestingPointsHandler;
 use App\HttpHandlers\Internal\ValueInUseHandler;
 use App\Middlewares\App\InternalRequestGuardMiddleware;
 
@@ -33,6 +34,7 @@ final class InternalRoutes
             $group->post('/value-in-use', ValueInUseHandler::class);
             $group->post('/site-options', SiteOptionsHandler::class);
             $group->post('/sample-types', SampleTypesHandler::class);
+            $group->post('/testing-points', TestingPointsHandler::class);
 
             // Anything else under /internal is not found. It must never fall
             // through to the catch-all: the ACL middleware skips /internal.

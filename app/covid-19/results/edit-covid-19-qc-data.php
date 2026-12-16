@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\SystemException;
 use App\Registries\AppRegistry;
 use App\Services\Covid19Service;
 use App\Services\FacilitiesService;
@@ -7,7 +8,25 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\UsersService;
 
+// Sanitized values from $request object
+/** @var Psr\Http\Message\ServerRequestInterface $request */
+$request = AppRegistry::get('request');
+$_GET = _sanitizeInput($request->getQueryParams());
+$id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
 
+// A cloud-LIS operator, or a LIS user with a lab, reads only their own lab's
+// QC record. A QC record always names its lab, so one with none is not
+// theirs either. Another lab's record is not read, and is not found.
+$ownLab = (int) ($_SESSION['labId'] ?? 0);
+$scope = ContainerRegistry::get(CommonService::class);
+$labScoped = $scope->isCloudLisNonAdmin() || ($scope->isLISInstance() && $ownLab > 0);
+$inLab = $labScoped ? ($ownLab > 0 ? " AND lab_id = $ownLab" : ' AND 1=0') : '';
+$qcDataInfo = $db->rawQueryOne("SELECT * FROM qc_covid19 WHERE qc_id = ?$inLab LIMIT 1", [(int) $id]);
+if (empty($qcDataInfo)) {
+    // Its test rows are not read either: no lab of the user's owns them.
+    // Refused before the page draws, so nothing of it is printed.
+    throw new SystemException(_translate('This QC record was not found'), 404);
+}
 
 require_once APPLICATION_PATH . '/header.php';
 
@@ -25,7 +44,8 @@ $usersService = ContainerRegistry::get(UsersService::class);
 
 $covid19Results = $covid19Service->getCovid19Results();
 $code = $covid19Service->generateCovid19QcCode();
-$testingLabs = $facilitiesService->getTestingLabs("covid19");
+// The saved lab stays an option, though no longer active, or saving would blank it
+$testingLabs = $facilitiesService->getTestingLabs("covid19", alwaysIncludeLabId: $qcDataInfo['lab_id'] ?? null);
 $users = $usersService->getAllUsers(null, null, "drop-down");
 
 $testKitInfo = $db->rawQuery("SELECT * from r_covid19_qc_testkits");
@@ -34,13 +54,6 @@ foreach ($testKitInfo as $kits) {
     $testKitsList[base64_encode((string) $kits['testkit_id'])] = $kits['testkit_name'];
 }
 
-// Sanitized values from $request object
-/** @var Psr\Http\Message\ServerRequestInterface $request */
-$request = AppRegistry::get('request');
-$_GET = _sanitizeInput($request->getQueryParams());
-$id = (isset($_GET['id'])) ? base64_decode((string) $_GET['id']) : null;
-
-$qcDataInfo = $db->rawQueryOne("SELECT * FROM qc_covid19 WHERE qc_id =" . (int) $id . " limit 1");
 // The saved tester stays an option, or saving the page would blank it
 $users = $usersService->withSavedUsers($users, [$qcDataInfo['tested_by'] ?? null]);
 $qcResultDataInfo = $db->rawQuery("SELECT * FROM qc_covid19_tests WHERE qc_id =" . (int) $id);
@@ -379,13 +392,30 @@ $province = $general->getUserMappedProvinces($_SESSION['facilityMap']);
 
     function getTestingPoints() {
         var labId = $("#labName").val();
-        var selectedTestingPoint = null;
+        // The last lab's points are not this lab's
+        $("#testingPoint").html('');
+        var savedLab = '<?php echo _jsStringEscape((string) ($qcDataInfo['lab_id'] ?? '')); ?>';
+        // The QC save stores the point as the browser sent it, already plain text
+        var savedPoint = '<?php echo _jsStringEscape((string) ($qcDataInfo['testing_point'] ?? '')); ?>';
+        var selectedTestingPoint = labId == savedLab ? savedPoint : null;
+        // Until the answer comes, a save keeps the saved point of the saved lab
+        if (selectedTestingPoint) {
+            var kept = $("<option>", { value: selectedTestingPoint, selected: true });
+            $("#testingPoint").append(kept.text(selectedTestingPoint));
+        }
         if (labId) {
-            $.post("/includes/get-lab-testing-points.php", {
+            // Only the newest request may fill the drop-down
+            window.testingPointRequest = (window.testingPointRequest || 0) + 1;
+            var request = window.testingPointRequest;
+            $.post("/internal/testing-points", {
                 labId: labId,
                 selectedTestingPoint: selectedTestingPoint
             },
                 function (data) {
+                    // A newer request answers, or the lab is no longer chosen
+                    if (request !== window.testingPointRequest || $("#labName").val() != labId) {
+                        return;
+                    }
                     if (data != "") {
                         $("#testingPoint").html(data);
                     } else {
