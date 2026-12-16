@@ -30,9 +30,9 @@ $geolocationService = ContainerRegistry::get(GeoLocationsService::class);
 
 $healthFacilites = $facilitiesService->getHealthFacilities('eid');
 
-$facilitiesDropdown = $general->generateSelectOptions($healthFacilites, null, "-- Select --");
+$facilitiesDropdown = $general->generateSelectOptions($healthFacilites, null, _translate("-- Select --"));
 $testingLabs = $facilitiesService->getTestingLabs('eid');
-$testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- Select --");
+$testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, _translate("-- Select --"));
 
 $formId = (int) $general->getGlobalConfig('vl_form');
 
