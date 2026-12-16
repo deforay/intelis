@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Utilities;
+
+use App\Utilities\TestModuleUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Sign-in turns off a test that has no request form for the instance's
+ * country. These tests read the real form files under app/.
+ */
+final class TestModuleUtilityTest extends TestCase
+{
+    private const array COUNTRIES = [
+        'SOUTH_SUDAN' => \COUNTRY\SOUTH_SUDAN,
+        'SIERRA_LEONE' => \COUNTRY\SIERRA_LEONE,
+        'DRC' => \COUNTRY\DRC,
+        'CAMEROON' => \COUNTRY\CAMEROON,
+        'PNG' => \COUNTRY\PNG,
+        'RWANDA' => \COUNTRY\RWANDA,
+        'BURKINA_FASO' => \COUNTRY\BURKINA_FASO,
+    ];
+
+    /** Each test's add-request page, which loads the country's request form. */
+    private const array ADD_PAGES = [
+        'vl' => 'vl/requests/add-vl-request.php',
+        'eid' => 'eid/requests/eid-add-request.php',
+        'covid19' => 'covid-19/requests/covid-19-add-request.php',
+        'hepatitis' => 'hepatitis/requests/hepatitis-add-request.php',
+        'tb' => 'tb/requests/tb-add-request.php',
+        'cd4' => 'cd4/requests/cd4-add-request.php',
+    ];
+
+    public static function formCases(): array
+    {
+        return [
+            'TB has no DRC form' => ['tb', \COUNTRY\DRC, true],
+            'TB has a South Sudan form' => ['tb', \COUNTRY\SOUTH_SUDAN, false],
+            'Hepatitis has no South Sudan form' => ['hepatitis', \COUNTRY\SOUTH_SUDAN, true],
+            'Hepatitis has a Rwanda form' => ['hepatitis', \COUNTRY\RWANDA, false],
+            'COVID-19 has no Burkina Faso form' => ['covid19', \COUNTRY\BURKINA_FASO, true],
+            'VL has a Burkina Faso form' => ['vl', \COUNTRY\BURKINA_FASO, false],
+            'CD4 has one form for every country' => ['cd4', \COUNTRY\DRC, false],
+            'Custom Tests do not choose a form by country' => ['generic-tests', \COUNTRY\DRC, false],
+            'VL has no form for an unknown country' => ['vl', 0, true],
+            'Custom Tests work with no country set' => ['generic-tests', 0, false],
+        ];
+    }
+
+    #[DataProvider('formCases')]
+    public function testFindsTheTestsWithoutARequestForm(string $module, int $country, bool $missing): void
+    {
+        $this->assertSame(
+            $missing ? [$module] : [],
+            TestModuleUtility::modulesWithoutRequestForm([$module], $country, APPLICATION_PATH)
+        );
+    }
+
+    public function testIgnoresAConfigKeyThatIsNotATest(): void
+    {
+        $missing = TestModuleUtility::modulesWithoutRequestForm(['recency'], \COUNTRY\DRC, APPLICATION_PATH);
+        $this->assertSame([], $missing);
+    }
+
+    /**
+     * The page must load the form sign-in checked. Where the page has an
+     * entry for a country, it names the same file. Where it has none, the
+     * file sign-in checks is missing, so the test is off and the page never
+     * runs for that country.
+     */
+    public function testEachAddPageLoadsTheFormSignInChecks(): void
+    {
+        foreach (self::ADD_PAGES as $module => $page) {
+            $source = (string) file_get_contents(APPLICATION_PATH . '/' . $page);
+            $pageForms = [];
+            $mapPattern = "/COUNTRY\\\\([A-Z_]+)\\s*=>\\s*'(forms\\/[^']+)'/";
+            if (preg_match_all($mapPattern, $source, $matches, PREG_SET_ORDER) > 0) {
+                foreach ($matches as [, $name, $form]) {
+                    $pageForms[self::COUNTRIES[$name]] = $form;
+                }
+            } elseif (preg_match("/\\\$cd4Form = '(forms\\/[^']+)'/", $source, $single) === 1) {
+                $pageForms = array_fill_keys(self::COUNTRIES, $single[1]);
+            }
+            $this->assertNotSame([], $pageForms, "$page: no request form map found");
+
+            foreach (self::COUNTRIES as $name => $country) {
+                $form = TestModuleUtility::requestForm($module, $country);
+                if (isset($pageForms[$country])) {
+                    $this->assertSame($pageForms[$country], $form, "$page, $name");
+                } else {
+                    $this->assertSame(
+                        [$module],
+                        TestModuleUtility::modulesWithoutRequestForm([$module], $country, APPLICATION_PATH),
+                        "$page has no $name form, so sign-in must turn $module off"
+                    );
+                }
+            }
+        }
+    }
+
+    public function testActiveTestsLeaveOutThoseTurnedOffForTheSession(): void
+    {
+        $config = ['vl' => true, 'eid' => true, 'tb' => true, 'cd4' => false];
+
+        $this->assertSame(['vl', 'eid', 'tb'], TestModuleUtility::activeTests($config, null));
+        $this->assertSame(['vl', 'eid', 'tb'], TestModuleUtility::activeTests($config, []));
+        $this->assertSame(['vl', 'eid'], TestModuleUtility::activeTests($config, ['tb']));
+        $this->assertSame(['vl', 'eid', 'tb'], TestModuleUtility::activeTests($config, 'tb'));
+    }
+
+    public static function pathCases(): array
+    {
+        return [
+            ['/tb/requests/tb-requests.php', 'tb'],
+            ['/covid-19/results/covid-19-update-result.php', 'covid19'],
+            ['/generic-tests/requests/add-request.php', 'generic-tests'],
+            ['//tb//requests/tb-requests.php', 'tb'],
+            ['/t%62/requests/tb-requests.php', 'tb'],
+            ['/tb', 'tb'],
+            ['/tbx/requests/tb-requests.php', null],
+            ['/dashboard/index.php', null],
+            ['/vl-tb/index.php', null],
+            ['/', null],
+        ];
+    }
+
+    #[DataProvider('pathCases')]
+    public function testFindsTheTestOfARequestPath(string $path, ?string $module): void
+    {
+        $this->assertSame($module, TestModuleUtility::moduleForPath($path));
+    }
+}

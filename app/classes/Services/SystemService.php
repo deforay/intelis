@@ -9,6 +9,7 @@ use Gettext\Loader\MoLoader;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\TestModuleUtility;
 use App\Registries\ContainerRegistry;
 
 final class SystemService
@@ -172,7 +173,10 @@ final class SystemService
         if ($onlyTests === false) {
             $activeModules = ['admin', 'dashboard', 'common', 'reports'];
         }
-        return array_merge($activeModules, array_keys(array_filter(SYSTEM_CONFIG['modules'])));
+        // Less any test sign-in turned off for this session (see login-process.php)
+        $tests = TestModuleUtility::activeTests(SYSTEM_CONFIG['modules'], $_SESSION['modulesWithoutForm'] ?? null);
+
+        return array_merge($activeModules, $tests);
     }
 
     public function getServerSettings(): array

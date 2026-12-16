@@ -172,7 +172,11 @@ class ErrorResponseGenerator
         $errorReason = $this->errorReasons[$httpCode] ?? _translate('Internal Server Error');
         $safeMessage = $this->safeErrorMessages[$httpCode] ?? _translate('Sorry, something went wrong. Please try again later.');
 
-        $errorMessage = (APPLICATION_ENV === 'production') ? $safeMessage : $exception->getMessage();
+        // In production, a message the code set for display, or the safe one
+        $errorMessage = (APPLICATION_ENV === 'production')
+            ? ($_SESSION['errorDisplayMessage'] ?? $safeMessage)
+            : $exception->getMessage();
+        unset($_SESSION['errorDisplayMessage']);
 
         // For access-denied, spell out *whose* access is the problem so the user
         // knows it is a role/permission issue, not a broken page. roleName is set

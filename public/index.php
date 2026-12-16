@@ -38,6 +38,7 @@ use App\Services\CommonService;
 use App\Middlewares\CorsMiddleware;
 use App\Middlewares\RenamedPageMiddleware;
 use App\Middlewares\App\AclMiddleware;
+use App\Middlewares\App\ActiveModuleMiddleware;
 use App\Middlewares\App\CSRFMiddleware;
 use App\Middlewares\App\AppAuthMiddleware;
 use App\Http\WebApp;
@@ -187,6 +188,9 @@ $middlewareStack = [
 
         return $appAuth->process($request, $handler);
     },
+
+    // 4b) A page of a test that is off answers 404 (ActiveModuleMiddleware)
+    new ActiveModuleMiddleware(),
 
     // 5) CSRF Middleware
     ContainerRegistry::get(CSRFMiddleware::class),
