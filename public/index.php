@@ -35,7 +35,6 @@ use Psr\Http\Server\RequestHandlerInterface;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
-use App\Middlewares\CorsMiddleware;
 use App\Middlewares\RenamedPageMiddleware;
 use App\Middlewares\App\AclMiddleware;
 use App\Middlewares\App\ActiveModuleMiddleware;
@@ -44,23 +43,11 @@ use App\Middlewares\App\AppAuthMiddleware;
 use App\Http\WebApp;
 use App\Middlewares\SystemAdminAuthMiddleware;
 use App\Middlewares\ErrorHandlerMiddleware;
+use App\Middlewares\SecurityHeadersMiddleware;
 use App\HttpHandlers\LegacyRequestHandler;
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'bootstrap.php';
 
-/**
- * Helper: add middleware in FIFO order while respecting Slim's LIFO execution.
- *
- * @param \Slim\App $app
- * @param array<int, callable|object|string> $stack
- */
-function addMiddlewareStack(\Slim\App $app, array $stack): void
-{
-    // Slim executes last added first → reverse for registration
-    foreach (array_reverse($stack) as $middleware) {
-        $app->add($middleware);
-    }
-}
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
@@ -136,26 +123,14 @@ $appAuth = ContainerRegistry::get(AppAuthMiddleware::class);
 
 $middlewareStack = [
 
-    // 0) Error Handler Middleware (should wrap everything)
+    // 0) CSP + security headers, outside the error handler so error pages get them
+    new SecurityHeadersMiddleware($csp),
+
+    // 1) Error Handler Middleware (wraps everything else)
     ContainerRegistry::get(ErrorHandlerMiddleware::class),
 
-    // 1) CSP + security headers
-    function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($csp): ResponseInterface {
-        $response = $handler->handle($request);
-        $response = $response->withAddedHeader('Content-Security-Policy', $csp);
-        $response = $response->withAddedHeader('X-Frame-Options', 'SAMEORIGIN');
-        return $response->withAddedHeader('X-Content-Type-Options', 'nosniff');
-    },
-
     // 2) CORS Middleware
-    new CorsMiddleware([
-        "origin" => ["*"],
-        "methods" => ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        "headers.allow" => ["Content-Type", "Authorization", "Accept"],
-        "headers.expose" => ["*"],
-        "credentials" => false,
-        "cache" => 86400,
-    ]),
+    WebApp::corsMiddleware(),
 
     // 2b) A renamed page: send the request to its new path, before sign-in
     // and access checks, so a bookmark to the old path still works.
@@ -200,7 +175,7 @@ $middlewareStack = [
 ];
 
 // Register with Slim in reverse so execution matches FIFO above
-addMiddlewareStack($app, $middlewareStack);
+WebApp::addMiddlewareStack($app, $middlewareStack);
 
 // ---------------------------------------------------------------------
 // Handle the request and emit the response

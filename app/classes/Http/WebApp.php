@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Middlewares\CorsMiddleware;
 use App\Registries\ContainerRegistry;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\App;
 use Slim\Factory\AppFactory;
@@ -38,5 +40,35 @@ final class WebApp
         );
 
         return $app;
+    }
+
+    /**
+     * Adds the middleware so they run in the order listed, the first outermost.
+     * Slim runs the last one added first, so they are added in reverse.
+     *
+     * @param App<ContainerInterface|null> $app
+     * @param array<int, callable|MiddlewareInterface|string> $stack
+     */
+    public static function addMiddlewareStack(App $app, array $stack): void
+    {
+        foreach (array_reverse($stack) as $middleware) {
+            $app->add($middleware);
+        }
+    }
+
+    /**
+     * The web app's CORS rule: any origin may call, never with the user's cookies.
+     * A signed-in page's answer is never readable by another site.
+     */
+    public static function corsMiddleware(): CorsMiddleware
+    {
+        return new CorsMiddleware([
+            "origin" => ["*"],
+            "methods" => ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            "headers.allow" => ["Content-Type", "Authorization", "Accept"],
+            "headers.expose" => ["*"],
+            "credentials" => false,
+            "cache" => 86400,
+        ]);
     }
 }

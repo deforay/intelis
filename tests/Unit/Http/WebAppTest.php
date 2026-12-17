@@ -150,10 +150,9 @@ final class WebAppTest extends TestCase
         // Any other use, such as $app->get(), $app->map() or passing it to a
         // class that adds routes, is left over below and fails the test.
         $allowed = [
-            'functionaddMiddlewareStack(\\Slim\\App$app,array$stack):void{',
-            '$app->add($middleware);',
             '$app=WebApp::create(ContainerRegistry::get(LegacyRequestHandler::class));',
-            'addMiddlewareStack($app,$middlewareStack);',
+            // WebApp::addMiddlewareStack() only calls $app->add(), in reverse.
+            'WebApp::addMiddlewareStack($app,$middlewareStack);',
             '$response=$app->handle($request);',
         ];
         foreach ($allowed as $use) {
