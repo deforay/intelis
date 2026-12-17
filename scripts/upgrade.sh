@@ -1025,10 +1025,14 @@ capture_with_ticker() {
     fi
     # perl-base is on every Ubuntu machine, and setsid(1) is not on a Mac.
     # exec keeps the pid, so the pid is also the id of the group.
-    # Set before the command starts, so no Ctrl-C falls between the two. Before
-    # perl has made the group, the pid alone is the whole command.
+    # The trap is set before the command starts. A Ctrl-C that comes after the
+    # fork and before pid=$! finds the command in $!, which is new by then.
+    # Before perl has made the group, the pid alone is the whole command.
+    local last_bg="${!:-}"
     pid=""
-    trap 'if [ -n "$pid" ]; then kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null; fi; rm -f "$out_file"; trap - INT; kill -INT $$' INT
+    trap 'if [ -z "$pid" ] && [ "${!:-}" != "$last_bg" ]; then pid=$!; fi
+        if [ -n "$pid" ]; then kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null; fi
+        rm -f "$out_file"; trap - INT; kill -INT $$' INT
     perl -e 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "$ARGV[0]: $!\n"' -- "$@" \
         </dev/null >"$out_file" 2>&1 &
     pid=$!
