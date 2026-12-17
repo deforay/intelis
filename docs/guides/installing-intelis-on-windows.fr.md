@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: windows
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Installer InteLIS sur une machine Windows
 
@@ -270,10 +270,26 @@ tables.
     | --- | --- |
     | Is this STS URL correct? | Appuyer sur Entrée (Yes). |
     | Enter STS URL (or press Enter to skip) | L'adresse du STS. Appuyer sur Entrée si le laboratoire n'a pas de STS. |
-    | Number to select, text to filter | Saisir le numéro de ce laboratoire, puis appuyer sur Entrée. Saisir une partie du nom du laboratoire pour raccourcir la liste. |
+    | Setup key (or press Enter to stop) | La clé de configuration à 16 chiffres fournie par l'administrateur du STS, par exemple `4821-0937-5562-1048`. Les tirets sont facultatifs. |
 
-    InteLIS ne pose que les questions qui s'appliquent. Si le STS n'a qu'un
-    seul laboratoire, il le sélectionne sans demander.
+    InteLIS ne pose que les questions qui s'appliquent. Obtenir la clé de
+    configuration auprès de l'administrateur du STS avant cette étape, comme
+    dans [Connecter un laboratoire au STS](connect-lab-to-sts.md). Après la clé,
+    InteLIS affiche `Connected to the STS as lab:` et le nom du laboratoire.
+
+    ??? failure "S'il avertit `This setup key is wrong, used or expired`"
+
+        Vérifier que la clé ne contient pas de faute de frappe, puis la saisir
+        de nouveau. InteLIS autorise cinq tentatives. Si la clé échoue
+        toujours, demander une nouvelle clé à l'administrateur du STS.
+
+    ??? note "S'il affiche `This STS does not use setup keys yet`"
+
+        Le STS utilise une version plus ancienne. InteLIS demande donc le
+        laboratoire au lieu d'une clé. À `Number to select, text to filter`,
+        saisir le numéro de ce laboratoire, puis appuyer sur Entrée. Saisir
+        une partie du nom du laboratoire pour raccourcir la liste. Si le STS
+        n'a qu'un seul laboratoire, il le sélectionne sans demander.
 
 43. Attendre `STS setup complete!`.
 
@@ -312,7 +328,7 @@ tables.
     | --- | --- |
     | Instance type | **LIS with Remote Ordering Enabled** (LIS avec commande à distance) si le laboratoire envoie les résultats à un STS. **Standalone (no Remote Ordering)** (autonome, sans commande à distance) dans le cas contraire. |
     | STS URL | L'adresse du STS. Elle est reprise de `config.production.php`. |
-    | Testing lab | Le laboratoire choisi à l'étape 42. Si la liste est vide, sélectionner le bouton d'actualisation à côté de l'URL STS. |
+    | Setup key | Rien à saisir. La page affiche `Connected to the STS as lab:` et le laboratoire de l'étape 42. Si elle affiche une liste **Testing lab** à la place, choisir le laboratoire de l'étape 42. |
     | Choose Modules to Enable | Les tests que réalise ce laboratoire. |
     | Country of installation | Le pays où se trouve le laboratoire. |
     | Timezone | Le fuseau horaire du laboratoire. |

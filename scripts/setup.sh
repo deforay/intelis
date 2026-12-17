@@ -1019,7 +1019,9 @@ collect_user_inputs() {
         ui_note "The STS is the central server this lab sends its results to." \
             "Type its full address, starting with https://" \
             "If you do not know it, ask the national programme." \
-            "To set up syncing later, leave it blank and press enter."
+            "To set up syncing later, leave it blank and press enter." \
+            "The lab also needs a setup key from the STS administrator." \
+            "The web setup at the end asks for it."
         while true; do
             ask_text remote_sts_url "" "STS address" "" "https://sts.example.org"
             log_action "Remote STS URL entered: $remote_sts_url"
@@ -2136,5 +2138,9 @@ if [ "${hostname:-intelis}" = "intelis" ]; then
     print info "From another computer, open http://<this machine's IP address>/ instead." # NOSONAR
 else
     print info "To finish, open http://${hostname}/ in a web browser." # NOSONAR
+fi
+# The web setup connects the lab with a setup key: have it ready.
+if ${is_lis:-false} && [ -n "${remote_sts_url:-}" ]; then
+    print info "The web setup asks for the lab's setup key. Get it from the STS administrator."
 fi
 log_action "Setup complete."

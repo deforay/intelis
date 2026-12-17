@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Install InteLIS on Ubuntu 24.04 or later (LTS only)
 
@@ -14,6 +14,9 @@ Install InteLIS on a new Ubuntu machine, as a lab machine or as a central server
 The machine must run **Ubuntu 24.04 LTS or a later LTS release** and be
 connected to the internet. Use Ubuntu 26.04 LTS for a new machine. The account
 used needs `sudo` rights.
+
+A lab machine that sends results to an STS also needs a setup key from the
+STS administrator. See [Connect a lab to the STS](connect-lab-to-sts.md).
 
 InteLIS requires **PHP 8.4 (8.4.27 or newer) or PHP 8.5 (8.5.12 or newer)**. PHP 8.2, 8.3, and older
 versions are not supported. The installer selects PHP 8.5. To install PHP 8.4
@@ -120,11 +123,21 @@ instead.
         | --- | --- |
         | Instance type | **LIS with Remote Ordering Enabled**. If the lab has no STS, choose **Standalone (no Remote Ordering)**. |
         | STS URL | Already filled in from step 3. If it is empty, type the STS address. |
-        | Testing lab | The lab this machine serves. The list comes from the STS. If it is empty, select the refresh button next to the STS URL. |
+        | Setup key | The 16-digit setup key from the STS administrator, for example `4821-0937-5562-1048`. Type it, then select **Connect**. The page shows `Connected to the STS as lab:` and the lab's name. |
         | Modules to enable | The tests this lab runs. |
         | Country of installation | The country's request form. |
         | Timezone | The lab's time zone. |
         | System language | The language for the screens. |
+
+        ??? failure "If it says `This setup key is wrong, used or expired`"
+
+            Check the key for typing mistakes, then type it again. If it still
+            fails, ask the STS administrator for a new one.
+
+        ??? note "If the page shows a **Testing lab** list instead of the setup key"
+
+            The STS runs an older version, which has no setup keys. Choose the lab
+            this machine serves from the list.
 
     9. Select **Next**.
     10. On **Admin Setup**, enter the email ID, full name, login ID and

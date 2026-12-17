@@ -216,6 +216,33 @@ final class SetupKeyWiringTest extends TestCase
         );
     }
 
+    public function testTheWebSetupShowsALabTheCommandLineConnectedWithoutAskingForAKey(): void
+    {
+        $source = self::source('app/setup/index.php');
+
+        // Connected means both: a lab chosen, and the token sts-setup got for it.
+        self::assertMatchesRegularExpression(
+            "/if \\(\\\$connectedLabId > 0 && \\(string\\) \\(\\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)"
+                . " \\?\\? ''\\) !== ''\\) \\{/",
+            $source
+        );
+        self::assertSame(1, substr_count($source, '$connectedLab = null;'));
+        // Only a connected lab skips the probe, and with it the key.
+        self::assertMatchesRegularExpression(
+            "/if \\(connectedLab !== null\\) \\{\\s*"
+                . "\\\$\\('#stsConnected'\\)\\.text\\([^\\n]*\" \\+ connectedLab\\)\\.show\\(\\);\\s*"
+                . "\\\$\\('#setupKey'\\)\\.closest\\('\\.input-group'\\)\\.hide\\(\\);\\s*"
+                . "\\} else \\{\\s*probeSts\\(\\);\\s*\\}/",
+            $source
+        );
+        // Escaped for the script block: a lab name is STS data.
+        self::assertStringContainsString(
+            'var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS'
+                . ' | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;',
+            $source
+        );
+    }
+
     public function testTokenScriptTellsALabTheStsRefusedToAskForASetupKey(): void
     {
         $source = self::source('bin/token.php');

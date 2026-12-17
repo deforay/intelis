@@ -51,6 +51,17 @@ if ($general->isSTSInstance()) {
 
 $testName = TestsService::getTestTypes();
 
+// Connected already, as by sts-setup on the command line before the web setup:
+// the lab and its token are saved, so no setup key is asked for.
+$connectedLab = null;
+$connectedLabId = (int) ($general->getSystemConfig('sc_testing_lab_id') ?? 0);
+if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token') ?? '') !== '') {
+  $connectedLab = (string) ($db->rawQueryOne(
+    'SELECT facility_name FROM facility_details WHERE facility_id = ?',
+    [$connectedLabId]
+  )['facility_name'] ?? '') ?: (string) $connectedLabId;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="<?= $_SESSION['APP_LOCALE'] ?? 'en_US'; ?>">
@@ -567,7 +578,12 @@ $testName = TestsService::getTestTypes();
           $('.lis').show();
           $('#stsConnected').hide();
           $('.lis-input').addClass('isRequired');
-          probeSts();
+          if (connectedLab !== null) {
+            $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + connectedLab).show();
+            $('#setupKey').closest('.input-group').hide();
+          } else {
+            probeSts();
+          }
         } else {
           $('.lis, .sts').addClass('hide');
           $('.lis-input,sts-input').removeClass('isRequired');
@@ -575,6 +591,7 @@ $testName = TestsService::getTestTypes();
         }
       }
 
+      var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
       var setupCsrfToken = <?= json_encode((string) ($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
       // The setup key names the lab. An STS older than setup keys does not
