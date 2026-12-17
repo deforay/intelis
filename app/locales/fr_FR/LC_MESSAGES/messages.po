@@ -19338,6 +19338,9 @@ msgstr "L'utilisateur associé à ce jeton n'existe plus"
 msgid "This user belongs to another lab"
 msgstr "Cet utilisateur appartient à un autre laboratoire"
 
+msgid "This user is a facility's contact person, so only the STS can change it"
+msgstr "Cet utilisateur est la personne de contact d'un établissement ; seul le STS peut le modifier"
+
 #: app/classes/Services/UserProfileSyncService.php:132
 #: app/classes/Services/UserProfileSyncService.php:147
 msgid "The profile could not be saved"

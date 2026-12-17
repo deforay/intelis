@@ -73,6 +73,18 @@ final class UsersService
     {
     }
 
+    /**
+     * Whether a facility names this user as its contact person. Asked of the
+     * facilities by the id itself, as one may name a user with no row here.
+     */
+    public function isFacilityContact(string $userId): bool
+    {
+        return $userId !== '' && !empty($this->db->rawQueryOne(
+            'SELECT 1 AS found FROM facility_details WHERE contact_person = ? LIMIT 1',
+            [$userId]
+        ));
+    }
+
     public function isAllowed(mixed $currentRequest, mixed $privileges = null): bool
     {
         $privileges ??= $_SESSION['privileges'] ?? null;

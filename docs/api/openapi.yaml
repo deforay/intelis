@@ -1597,7 +1597,8 @@ paths:
         token, the same one results sync uses, and labId names the lab) or an
         API user (Bearer is the user's token). A lab may create users for its own
         lab and update users that belong to it or to no lab yet; the write stamps
-        the lab. A user token edits its own profile only, whatever userId or
+        the lab. A lab may not add or change a user a facility names as its
+        contact person. A user token edits its own profile only, whatever userId or
         email the body names. A pushed profile can never grant access. login id,
         role and password are ignored, an existing user keeps its status, a new
         user is created inactive. Only the fields present are written; an update
@@ -1700,7 +1701,7 @@ paths:
                   message: A valid user token, or a lab token with its labId, is required.
                 timestamp: 1756800000
         '403':
-          description: The named user belongs to another lab
+          description: The named user belongs to another lab, or is a facility's contact person
           content:
             application/json:
               example:

@@ -221,6 +221,66 @@ final class ApiV2UserProfileTest extends TestCase
         self::assertSame('Eight Person', self::user('lab8-user')['user_name']);
     }
 
+    /**
+     * A facility's contact is the STS's, which sends its name, email and phone to
+     * every lab. No lab adds one the STS has no row for, or changes one it has,
+     * found by id or by email, even when the contact is the lab's own user.
+     */
+    #[RunInSeparateProcess]
+    public function testLabCannotAddOrChangeAFacilitysContact(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('user_details', [
+            'user_id' => 'contact', 'user_name' => 'Contact', 'email' => 'contact@example.org', 'testing_lab_id' => 7,
+        ]);
+        foreach (['ghost', 'contact'] as $i => $contact) {
+            $db->insert('facility_details', [
+                'facility_id' => 20 + $i, 'facility_name' => "Clinic $i", 'contact_person' => $contact,
+            ]);
+        }
+        $before = self::user('contact');
+        $png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+        foreach (
+            [
+                'no row' => ['userId' => 'ghost', 'email' => 'ghost@example.org'],
+                'by id' => ['userId' => 'contact', 'email' => 'changed@example.org'],
+                'by email' => ['email' => 'contact@example.org'],
+            ] as $case => $profile
+        ) {
+            ['code' => $code, 'payload' => $payload] = $this->post(self::LAB_TOKEN, [
+                'labId' => 7,
+                'profile' => $profile + [
+                    'userName' => 'Hijacked', 'phoneNo' => '999',
+                    'signature' => ['filename' => 'sig.png', 'content' => $png],
+                ],
+            ]);
+            self::assertSame(403, $code, $case . ': ' . json_encode($payload));
+            self::assertSame('forbidden', $payload['error']['code']);
+        }
+
+        self::assertSame([], self::user('ghost'), 'the contact is not added');
+        self::assertSame($before, self::user('contact'), 'nor changed');
+        self::assertFileDoesNotExist(UPLOAD_PATH . '/users-signature/usign-ghost.png');
+        self::assertFileDoesNotExist(UPLOAD_PATH . '/users-signature/usign-contact.png');
+    }
+
+    /** A contact with an API token still edits their own profile. */
+    #[RunInSeparateProcess]
+    public function testAFacilitysContactEditsTheirOwnProfile(): void
+    {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 20, 'facility_name' => 'Clinic', 'contact_person' => 'api-user',
+        ]);
+
+        ['code' => $code, 'payload' => $payload] = $this->post(self::USER_TOKEN, [
+            'profile' => ['userName' => 'My New Name'],
+        ]);
+
+        self::assertSame(200, $code, json_encode($payload));
+        self::assertSame('My New Name', self::user('api-user')['user_name']);
+    }
+
     #[RunInSeparateProcess]
     public function testLabTokenForAnotherLabIsRejected(): void
     {
