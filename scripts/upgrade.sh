@@ -1053,6 +1053,9 @@ mysql_buffer_pool_mb() {
     if [ "$reserve" -lt 1536 ]; then reserve=1536; fi
     max=$((total_mb - reserve))
     if [ "$pool" -gt "$max" ]; then pool=$max; fi
+    # MySQL rounds the pool up to a whole number of 128 MB chunks, which
+    # would eat into the reserve. Round down first.
+    pool=$((pool / 128 * 128))
     # Never below MySQL's own default of 128 MB.
     if [ "$pool" -lt 128 ]; then pool=128; fi
     echo "$pool"
