@@ -1039,25 +1039,26 @@ total_mem_kb=$(grep MemTotal /proc/meminfo | awk '{print $2}')
 total_mem_mb=$((total_mem_kb / 1024))
 total_mem_gb=$((total_mem_mb / 1024))
 
-# Calculate InnoDB buffer pool size.
-# These are NOT dedicated DB servers — Apache/PHP (and sometimes multiple LIS
-# instances) share the box — so we deliberately avoid innodb_dedicated_server
-# (which grabs ~75% of RAM) and size the pool conservatively ourselves, in MB for
-# accuracy on small boxes.
-buffer_pool_mb=$((total_mem_mb * 50 / 100))
+# InnoDB buffer pool size in MB for a machine with this much RAM in MB.
+# These are not dedicated DB servers. Apache, PHP, and the cron jobs of every
+# instance on the machine share it, so we avoid innodb_dedicated_server (about
+# 75% of RAM) and take half the RAM at most. We always leave the larger of
+# 1536 MB and 35% of RAM to the rest. With 1024 MB left, a 2 GB machine with
+# several instances ran out of memory each time their cron jobs started
+# together, and the kernel killed mysqld.
+mysql_buffer_pool_mb() {
+    local total_mb="$1" pool reserve max
+    pool=$((total_mb * 50 / 100))
+    reserve=$((total_mb * 35 / 100))
+    if [ "$reserve" -lt 1536 ]; then reserve=1536; fi
+    max=$((total_mb - reserve))
+    if [ "$pool" -gt "$max" ]; then pool=$max; fi
+    # Never below MySQL's own default of 128 MB.
+    if [ "$pool" -lt 128 ]; then pool=128; fi
+    echo "$pool"
+}
 
-# Always leave headroom for the OS, the web stack, and MySQL's own per-connection
-# and global buffers: keep at least max(1024MB, 35% of RAM) free.
-reserve_mb=$((total_mem_mb * 35 / 100))
-[ "$reserve_mb" -lt 1024 ] && reserve_mb=1024
-max_pool_mb=$((total_mem_mb - reserve_mb))
-[ "$max_pool_mb" -lt 0 ] && max_pool_mb=0
-[ "$buffer_pool_mb" -gt "$max_pool_mb" ] && buffer_pool_mb=$max_pool_mb
-
-# Floor so the pool is never uselessly small (also covers tiny/heavily-capped boxes,
-# where this lands on MySQL's 128M default).
-[ "$buffer_pool_mb" -lt 128 ] && buffer_pool_mb=128
-
+buffer_pool_mb="$(mysql_buffer_pool_mb "$total_mem_mb")"
 buffer_pool_size="${buffer_pool_mb}M"
 
 # Calculate other memory-related settings
