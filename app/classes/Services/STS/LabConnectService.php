@@ -104,6 +104,27 @@ final class LabConnectService
         return ['labId' => $labId, 'labName' => $name !== '' ? $name : null];
     }
 
+    /**
+     * Whether two addresses name one STS: the case of the scheme and host,
+     * a default port and a trailing slash do not make another STS.
+     */
+    public static function sameSts(string $a, string $b): bool
+    {
+        $key = static function (string $url): string {
+            $url = trim($url);
+            $parts = parse_url($url);
+            if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+                return rtrim($url, '/');
+            }
+            $scheme = strtolower($parts['scheme']);
+            $port = $parts['port'] ?? null;
+            $port = ($port === null || ($scheme === 'https' && $port === 443) || ($scheme === 'http' && $port === 80))
+                ? '' : ':' . $port;
+            return $scheme . '://' . strtolower($parts['host']) . $port . rtrim($parts['path'] ?? '', '/');
+        };
+        return $key($a) !== '' && $key($a) === $key($b);
+    }
+
     /** POSTs the key to connect.php, and returns the HTTP status (0 for no answer). */
     private function post(string $stsUrl, string $digits, mixed &$answer = null): int
     {

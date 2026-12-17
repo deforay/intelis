@@ -119,14 +119,16 @@ final class SetupKeyWiringTest extends TestCase
         );
         $gate = self::offset($source, '/if \(!\$connected && !\$usePicker\) \{/');
         self::assertLessThan($probe, $confirm);
-        // A new address with no connection drops the old STS's token. The web setup then asks for a key.
+        // Another STS never gets the old STS's token: it is dropped before token.php runs.
         $dropped = self::offset(
             $source,
-            "/if \\(!\\\$connected && \\\$urlChanged\\) \\{\\s*"
+            "/if \\(\\\$currentRemoteURL !== '' && "
+                . "!LabConnectService::sameSts\\(\\\$currentRemoteURL, \\\$newRemoteURL\\)\\) \\{\\s*"
                 . "\\\$db->update\\('s_vlsm_instance', \\['sts_token' => null\\]\\);/"
         );
-        self::assertLessThan($dropped, $confirm);
-        self::assertLessThan($probe, $dropped);
+        self::assertLessThan($renew, $dropped);
+        $saved = self::offset($source, "/updateConfig\\(\\['remoteURL' => \\\$newRemoteURL\\]\\)/");
+        self::assertGreaterThan($saved, $dropped);
         self::assertLessThan($gate, $probe);
         self::assertLessThan($ask, $gate);
 
@@ -189,7 +191,7 @@ final class SetupKeyWiringTest extends TestCase
         );
         // A failed download leaves a way to run it again, not a blocked page.
         self::assertMatchesRegularExpression(
-            "/\\.fail\\(function \\(\\) \\{\\s*stsListsDownloaded = false;\\s*"
+            "/\\.fail\\(function \\(\\) \\{\\s*"
                 . "\\\$\\.unblockUI\\(\\);\\s*\\\$\\('#retryMetadataRow'\\)\\.show\\(\\);/",
             $source
         );
@@ -234,10 +236,6 @@ final class SetupKeyWiringTest extends TestCase
             '$connection = ContainerRegistry::get(LabConnectService::class)->connectedLab();',
             $source
         );
-        self::assertStringContainsString(
-            "\$stsListsDownloaded = \$connection !== null && \$connection['labName'] !== null;",
-            $source
-        );
         // setup-sts-url.test.cjs runs sameStsUrl() itself.
         // A connection holds for the STS its token is for. Any other address probes, and asks for a key.
         self::assertMatchesRegularExpression(
@@ -250,14 +248,12 @@ final class SetupKeyWiringTest extends TestCase
             $source
         );
         self::assertSame(1, substr_count($source, 'probeSts();'), 'only showStsConnection() probes');
-        // Connected with the lists missing, the way to download them stays.
+        // Connected, the way to download the lists again stays.
         self::assertMatchesRegularExpression(
             "/if \\(connectedLab !== null[^\\n]*\\{\\s*\\\$\\('\\.lis-picker'\\)\\.hide\\(\\);\\s*"
-                . "\\/\\/[^\\n]*\\s*\\\$\\('#retryMetadataRow'\\)\\.toggle\\(!stsListsDownloaded\\);/",
+                . "\\/\\/[^\\n]*\\s*\\\$\\('#retryMetadataRow'\\)\\.show\\(\\);/",
             $source
         );
-        self::assertMatchesRegularExpression('/\\.done\\(function \\(\\) \\{\\s*stsListsDownloaded = true;/', $source);
-        self::assertMatchesRegularExpression('/\\.fail\\(function \\(\\) \\{\\s*stsListsDownloaded = false;/', $source);
         self::assertSame(2, substr_count($source, 'showStsConnection();'), 'a mode change and an address change');
         self::assertMatchesRegularExpression(
             "/function checkSTSUrl\\(url\\) \\{\\s*\\\$\\('#stsConnected'\\)\\.hide\\(\\);/",
@@ -276,7 +272,6 @@ final class SetupKeyWiringTest extends TestCase
             'var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), ' . $escaped,
             $source
         );
-        self::assertStringContainsString('var stsListsDownloaded = <?= json_encode($stsListsDownloaded); ?>;', $source);
     }
 
     public function testTokenScriptTellsALabTheStsRefusedToAskForASetupKey(): void

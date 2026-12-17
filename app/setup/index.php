@@ -56,8 +56,6 @@ $testName = TestsService::getTestTypes();
 // no setup key is asked for, while the STS URL stays the one the token is for.
 $connection = ContainerRegistry::get(LabConnectService::class)->connectedLab();
 $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string) $connection['labId']);
-// The lab is in facility_details once the STS's lists are downloaded.
-$stsListsDownloaded = $connection !== null && $connection['labName'] !== null;
 
 ?>
 <!DOCTYPE html>
@@ -587,7 +585,6 @@ $stsListsDownloaded = $connection !== null && $connection['labName'] !== null;
       // The lab this LIS is connected as, and the STS its token is for.
       var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
       var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-      var stsListsDownloaded = <?= json_encode($stsListsDownloaded); ?>;
 
       // One STS, however its address is typed: case, default port, a trailing slash.
       function sameStsUrl(a, b) {
@@ -607,8 +604,8 @@ $stsListsDownloaded = $connection !== null && $connection['labName'] !== null;
       function showStsConnection() {
         if (connectedLab !== null && sameStsUrl($('#remoteURL').val(), connectedStsUrl)) {
           $('.lis-picker').hide();
-          // Connected, the lists may still be missing: keep the way to download them.
-          $('#retryMetadataRow').toggle(!stsListsDownloaded);
+          // Whether the lists came down is not known here: downloading again does no harm.
+          $('#retryMetadataRow').show();
           $('#setupKey').closest('.input-group').hide();
           $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + connectedLab).show();
         } else {
@@ -707,14 +704,12 @@ $stsListsDownloaded = $connection !== null && $connection['labName'] !== null;
         $.post("/tasks/remote/sts-metadata-receiver.php", {
           remoteURL: $('#remoteURL').val()
         }).done(function () {
-          stsListsDownloaded = true;
           if (onDone) {
             onDone();
           } else {
             $.unblockUI();
           }
         }).fail(function () {
-          stsListsDownloaded = false;
           $.unblockUI();
           $('#retryMetadataRow').show();
           alert("<?= _jsTranslate("Could not download the lists from the STS. Check the network, then download them again."); ?>");
