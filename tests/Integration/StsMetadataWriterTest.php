@@ -87,17 +87,22 @@ final class StsMetadataWriterTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testAUsersLoginRolePasswordAndStatusStayTheLabs(): void
+    public function testHowAUserSignsInStaysTheLabs(): void
     {
         $db = $this->boot();
         $db->insert('user_details', [
             'user_id' => 'u-1', 'user_name' => 'Old', 'login_id' => 'lab-login', 'password' => 'lab-hash',
-            'role_id' => 4, 'status' => 'active',
+            'role_id' => 4, 'status' => 'active', 'api_token' => 'lab-token',
+            'api_token_generated_datetime' => '2026-11-01 09:00:00', 'api_token_exipiration_days' => 30,
+            'force_password_reset' => 1, 'app_access' => 'yes',
         ]);
 
+        // An STS from before December 2026 still sends a user's API token and app access.
         self::write('user_details', [
             'user_id' => 'u-1', 'user_name' => 'New', 'login_id' => 'sts-login', 'password' => 'sts-hash',
-            'role_id' => 1, 'status' => 'inactive',
+            'role_id' => 1, 'status' => 'inactive', 'api_token' => 'sts-token',
+            'api_token_generated_datetime' => '2026-12-01 09:00:00', 'api_token_exipiration_days' => 0,
+            'force_password_reset' => 0, 'app_access' => 'no',
         ], 'user_id');
 
         $row = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
@@ -106,6 +111,11 @@ final class StsMetadataWriterTest extends TestCase
         self::assertSame('lab-hash', $row['password']);
         self::assertSame(4, (int) $row['role_id']);
         self::assertSame('active', $row['status']);
+        self::assertSame('lab-token', $row['api_token'], "the lab's API clients keep their token");
+        self::assertSame('2026-11-01 09:00:00', $row['api_token_generated_datetime']);
+        self::assertSame(30, (int) $row['api_token_exipiration_days']);
+        self::assertSame(1, (int) $row['force_password_reset'], "the lab's forced reset stays");
+        self::assertSame('yes', $row['app_access']);
     }
 
     #[RunInSeparateProcess]
