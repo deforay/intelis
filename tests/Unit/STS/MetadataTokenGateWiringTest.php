@@ -45,8 +45,9 @@ final class MetadataTokenGateWiringTest extends TestCase
 
         self::assertSame(2, substr_count($source, "\$response['globalConfig'] = "));
         self::assertStringContainsString(
-            "\$response['globalConfig'] = \$general->fetchDataFromTable('global_config', \$condition);\n"
-                . "\$response['globalConfig'] = \$tokenGate->globalConfigFor(\$answer, "
+            "\$condition = MetadataTokenGate::globalConfigCondition(\$answer, \$condition);\n"
+                . "\$response['globalConfig'] = \$general->fetchDataFromTable('global_config', \$condition);\n"
+                . "\$response['globalConfig'] = MetadataTokenGate::globalConfigFor(\$answer, "
                 . "\$response['globalConfig'] ?: []);",
             $source
         );
@@ -116,7 +117,15 @@ final class MetadataTokenGateWiringTest extends TestCase
         self::assertMatchesRegularExpression('/if \(\$strict && !\$saved\) \{\s*exit\(CLI\\\\ERROR\);\s*\}/', $script);
         self::assertStringContainsString("\$saved = \$db->update('s_vlsm_instance', \$data) !== false;", $script);
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
-        self::assertStringContainsString("\$strict = array_key_exists('strict', \$options);", $script);
+        self::assertStringContainsString("\$strict = in_array('--strict', \$_SERVER['argv'] ?? [], true);", $script);
+        // Before any early exit, so a run with no STS to ask fails too.
+        self::assertSame(2, substr_count($script, 'exit($strict ? CLI\\ERROR : CLI\\OK);'));
+        self::assertLessThan(strpos($script, 'if (!$isLIS) {'), strpos($script, '$strict = '));
+        // The command reports completed only when the script saved a token.
+        self::assertStringContainsString(
+            "'status' => (\$exitCode === 0 && !empty(\$details['tokenRefreshed'])) ? 'completed' : 'failed',",
+            $handler
+        );
         // The token stays until the STS sends one.
         self::assertDoesNotMatchRegularExpression('/sts_token[\'"]?\s*=>\s*null/i', $handler);
         self::assertDoesNotMatchRegularExpression('/->update\(|UPDATE\s+s_vlsm_instance/i', $handler);
