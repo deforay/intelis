@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
+use App\Services\DatabaseService;
 use App\Services\LabMetadataBatchReader;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ final class LabMetadataBatchReaderTest extends TestCase
         }
         LegacyAppHarness::boot(TestRun::database('intelis_lab_metadata_batch_test'), [
             'system_config', 'global_config', 's_vlsm_instance', 'lab_storage_history',
-            'instruments', 'roles', 'user_details',
+            'instruments', 'roles', 'user_details', 'facility_details',
         ]);
         $this->booted = true;
         LegacyAppHarness::addMigrationColumns('5.7.87', ['s_vlsm_instance']);
@@ -220,6 +221,95 @@ final class LabMetadataBatchReaderTest extends TestCase
         $this->assertSame([3, 4], self::nextByTime($t1, 2, 2));
         $this->assertSame([5], self::nextByTime($t1, 4, 2));
         $this->assertSame([], self::nextByTime($t2, 5, 2), 'nothing is sent twice');
+    }
+
+    private const SPEC = [
+        'deltaColumn' => 'updated_datetime', 'watermark' => 'sent_time', 'limit' => 2,
+        'idColumn' => 'history_id', 'idWatermark' => 'sent_id',
+    ];
+
+    /**
+     * Runs nextBatch() as the sender does, each run starting from the watermarks
+     * the one before it set.
+     *
+     * @param array<string, mixed> $spec
+     * @param array<string, mixed> $instance
+     * @return list<list<int>>
+     */
+    private static function runs(array $spec, array &$instance, int $times): array
+    {
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+        $sent = [];
+        for ($i = 0; $i < $times; $i++) {
+            [$rows, $watermarks] = $reader->nextBatch('lab_storage_history', $spec, $instance);
+            $sent[] = array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
+            $instance = $watermarks + $instance;
+        }
+        return $sent;
+    }
+
+    /** Each run goes on from the watermarks the run before set, through a shared second. */
+    #[RunInSeparateProcess]
+    public function testRunsGoOnThroughASecondFromTheLastRowSent(): void
+    {
+        $this->boot();
+        $t1 = '2026-11-02 09:00:00';
+        self::history([1 => $t1, 2 => $t1, 3 => $t1, 4 => $t1, 5 => '2026-11-02 09:00:05']);
+        $instance = ['sent_time' => null, 'sent_id' => null];
+
+        $this->assertSame([[1, 2], [3, 4], [5], []], self::runs(self::SPEC, $instance, 4));
+        $this->assertSame(['sent_time' => '2026-11-02 09:00:05', 'sent_id' => 5], $instance);
+    }
+
+    /**
+     * Rows revised in place: past a full batch the run goes on from its last
+     * row, and past a short one it reads that last second again.
+     */
+    #[RunInSeparateProcess]
+    public function testRowsRevisedInPlaceReadTheirLastSecondAgain(): void
+    {
+        $this->boot();
+        $t1 = '2026-11-02 09:00:00';
+        self::history([1 => $t1, 2 => $t1, 3 => $t1]);
+        $instance = ['sent_time' => null, 'sent_id' => null];
+
+        $this->assertSame([[1, 2], [3]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 2));
+        $this->assertSame(['sent_time' => $t1, 'sent_id' => null], $instance);
+        $this->assertSame([[1, 2]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 1));
+    }
+
+    /** Before 5.9.21 adds the id watermark, the table waits rather than going round. */
+    #[RunInSeparateProcess]
+    public function testATableWaitsForItsIdWatermark(): void
+    {
+        $this->boot();
+        self::history([1 => '2026-11-02 09:00:00']);
+        $instance = ['sent_time' => null];
+
+        $this->assertSame([[]], self::runs(self::SPEC, $instance, 1));
+        $this->assertSame(['sent_time' => null], $instance);
+    }
+
+    /**
+     * A facility's contact with no login came from the STS and is not sent
+     * back. One with a login on the lab is the lab's user, and goes.
+     */
+    #[RunInSeparateProcess]
+    public function testAFacilityContactFromTheStsIsNotSentBack(): void
+    {
+        $this->boot();
+        $db = ContainerRegistry::get(DatabaseService::class);
+        $db->rawQuery('DELETE FROM user_details');
+        $db->insert('user_details', ['user_id' => 'sts-contact', 'user_name' => 'Contact']);
+        $db->insert('user_details', ['user_id' => 'lab-contact', 'user_name' => 'Lab', 'login_id' => 'lab']);
+        $db->insert('user_details', ['user_id' => 'tester', 'user_name' => 'Imported Tester']);
+        $db->rawQuery("INSERT INTO facility_details (facility_id, facility_name, facility_type, contact_person)
+            VALUES (1, 'Clinic', 1, 'sts-contact'), (2, 'Lab', 2, 'lab-contact')");
+
+        $sent = array_column(ContainerRegistry::get(LabMetadataBatchReader::class)->users(null), 'user_id');
+        sort($sent);
+
+        $this->assertSame(['lab-contact', 'tester'], $sent);
     }
 
     /** Before the lab kept an id, the last second is read again rather than skipped. */

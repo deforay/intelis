@@ -265,9 +265,10 @@ final class ResultsService
 
                     // An approver id is checked even with no name: a lab's own
                     // sender sends none for an approver it no longer has.
+                    // Not empty(): "0" is an id.
                     if (
                         !empty($originalLISRecord['approved_by_name'])
-                        || !empty($originalLISRecord['result_approved_by'])
+                        || trim((string) ($originalLISRecord['result_approved_by'] ?? '')) !== ''
                     ) {
                         $resultFromLab['result_approved_by'] = $this->approverOnSts(
                             $originalLISRecord['result_approved_by'] ?? null,
@@ -587,10 +588,7 @@ final class ResultsService
             // claims: the lab cannot credit its result to another lab's user.
             $this->db->reset();
             $this->db->whereEq('user_id', $sentUserId);
-            $this->db->whereRaw(
-                "(testing_lab_id = ? OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))",
-                [$labId]
-            );
+            $this->db->whereRaw('(testing_lab_id = ? OR ' . UsersService::UNCLAIMED_ON_STS_SQL . ')', [$labId]);
             if (!empty($this->db->getOne('user_details', ['user_id']))) {
                 return $sentUserId;
             }

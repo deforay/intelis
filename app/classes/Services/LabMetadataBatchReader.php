@@ -52,17 +52,77 @@ final class LabMetadataBatchReader
      * tester an instrument import adds has no login, and a user who left is
      * still named on the results they worked on.
      *
+     * A facility's contact with no login on the lab came from the STS, which
+     * sends it without its login, and is not sent back: the lab's copy is
+     * whatever the STS last sent, and it would undo the STS's later edits.
+     *
      * @return list<array<string, mixed>>
      */
     public function users(mixed $lastSync): array
     {
         $this->db->reset();
         $this->whereChangedSince($lastSync);
+        $this->db->whereRaw(
+            "(COALESCE(user_details.login_id, '') <> ''
+                OR NOT EXISTS (SELECT 1 FROM facility_details
+                    WHERE facility_details.contact_person = user_details.user_id))"
+        );
         $users = [];
         foreach ($this->db->get('user_details') ?: [] as $user) {
             $users[] = array_diff_key($user, array_flip(self::USER_COLUMNS_NOT_SENT));
         }
         return $users;
+    }
+
+    /**
+     * The next batch of a batched table, and the watermarks it moves to.
+     *
+     * The watermarks follow the last row sent, not the clock, so rows written
+     * while a run is in flight go on the next one. A table with an id watermark
+     * goes on from the time and id of its last row sent. One with no column for
+     * that id yet, before 5.9.21, waits: a second holding a full batch was read
+     * again on every run, and the sync never got past it.
+     *
+     * A table whose rows are revised in place keeps its id only past a full
+     * batch. Otherwise it reads its last second again, since a row sent in that
+     * second can change within it.
+     *
+     * @param array{deltaColumn: string, watermark: string, limit: int, idColumn?: string,
+     *     idWatermark?: string, revisedInPlace?: bool} $spec
+     * @param array<string, mixed> $instance the instance row, which holds the watermarks
+     * @return array{list<array<string, mixed>>, array<string, mixed>} the rows, and the
+     *     instance columns to set once the STS has them
+     */
+    public function nextBatch(string $table, array $spec, array $instance, bool $fromStart = false): array
+    {
+        $idColumn = $spec['idColumn'] ?? null;
+        $idWatermark = $spec['idWatermark'] ?? null;
+        if ($idWatermark !== null && !array_key_exists($idWatermark, $instance)) {
+            return [[], []];
+        }
+        $rows = $this->next(
+            $table,
+            $spec['deltaColumn'],
+            $instance[$spec['watermark']] ?? null,
+            $spec['limit'],
+            $fromStart,
+            $idColumn,
+            $idWatermark !== null ? ($instance[$idWatermark] ?? null) : null
+        );
+        if ($rows === []) {
+            return [[], []];
+        }
+        $last = end($rows);
+        if (($last[$spec['deltaColumn']] ?? null) === null) {
+            // Only a sync from the start reads rows with no time, and they come first.
+            return [$rows, []];
+        }
+        $watermarks = [$spec['watermark'] => $last[$spec['deltaColumn']]];
+        if ($idWatermark !== null && $idColumn !== null) {
+            $full = count($rows) >= $spec['limit'];
+            $watermarks[$idWatermark] = empty($spec['revisedInPlace']) || $full ? ($last[$idColumn] ?? null) : null;
+        }
+        return [$rows, $watermarks];
     }
 
     /**

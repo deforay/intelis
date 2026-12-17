@@ -47,7 +47,7 @@ final class LabMetadataStoreTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 'roles', 'user_details', 'instruments', 'instrument_machines',
-            'instrument_controls',
+            'instrument_controls', 'facility_details',
         ]);
         $this->booted = true;
         $db->rawQuery("INSERT INTO roles (role_id, role_name, role_code, status) VALUES
@@ -156,6 +156,29 @@ final class LabMetadataStoreTest extends TestCase
     }
 
     /** Whose user it is comes from the lab's token, never from the row it sends. */
+    /**
+     * A facility's contact is the STS's. Labs download it without its login, so
+     * no lab claims it, and a lab's stale copy came back over the STS's edits.
+     */
+    #[RunInSeparateProcess]
+    public function testALabCannotChangeAFacilitysContactOnTheSts(): void
+    {
+        $db = $this->boot();
+        $db->insert('user_details', ['user_id' => 'contact', 'user_name' => 'New Name', 'email' => 'new@example.org']);
+        $db->insert('user_details', ['user_id' => 'unclaimed', 'user_name' => 'Old']);
+        $db->rawQuery("INSERT INTO facility_details (facility_id, facility_name, facility_type, contact_person)
+            VALUES (1, 'Clinic', 1, 'contact')");
+
+        self::store(['user_details' => [
+            self::labUser('contact', ['user_name' => 'Old Name', 'email' => 'old@example.org']),
+            self::labUser('unclaimed', ['user_name' => 'Renamed']),
+        ]], 7);
+
+        $names = array_column($db->rawQuery('SELECT user_id, user_name FROM user_details'), 'user_name', 'user_id');
+        self::assertSame('New Name', $names['contact'], "the STS's edit stands");
+        self::assertSame('Renamed', $names['unclaimed'], 'a user no one claims is still the lab\'s to change');
+    }
+
     #[RunInSeparateProcess]
     public function testALabCannotSayWhichLabAUserBelongsTo(): void
     {
@@ -253,26 +276,41 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame(8, (int) $row['testing_lab_id']);
     }
 
-    /** The lab that lost the race to add a user leaves the winner's signature file. */
-    #[RunInSeparateProcess]
-    public function testALabThatLostTheRaceForAUserLeavesItsSignature(): void
+    /** A second connection, as another sync or an STS admin would hold. */
+    private static function otherConnection(): \mysqli
     {
-        $db = $this->boot();
+        return new \mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) getenv('INTELIS_TEST_DB_PASS'),
+            TestRun::database('intelis_lab_metadata_store_test'),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+    }
+
+    /**
+     * Lab 7 stores the signed-in race user inside a transaction that began
+     * before $meanwhile ran on another connection.
+     */
+    private static function storeRaceUserAfter(mixed $db, ?array $storedAtStart, string $meanwhile): string
+    {
         $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
-        file_put_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png', 'lab 8 signature');
-        $db->insert('user_details', [
-            'user_id' => 'u-race', 'user_name' => 'Lab 8 Name', 'testing_lab_id' => 8,
-            'user_signature' => 'race-sig.png',
-        ]);
+        file_put_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png', 'the other signature');
         $sent = self::labUser('u-race', [
             'user_signature' => 'race-sig.png', 'signature_image_filename' => 'race-sig.png',
             'signature_image_content' => base64_encode("\x89PNG\r\n\x1a\nlab 7"),
         ]);
 
-        // Lab 7 read the STS before lab 8's sync added the user.
+        $db->beginTransaction();
+        // The transaction's reads now see the table as it is here.
+        $db->rawQuery("SELECT user_id FROM user_details WHERE user_id = 'u-race'");
+        $other = self::otherConnection();
+        $other->query($meanwhile);
+        $other->close();
+
         $service = ContainerRegistry::get(LabMetadataService::class);
         $storeLabUser = \Closure::bind(
             fn(array $data, array $row, ?array $stored, ?int $labId)
@@ -281,9 +319,34 @@ final class LabMetadataStoreTest extends TestCase
             LabMetadataService::class
         );
         $data = array_diff_key($sent, ['signature_image_content' => 1, 'signature_image_filename' => 1]);
-        $storeLabUser($data + ['testing_lab_id' => 7], $sent, null, 7);
+        $storeLabUser($data + ['testing_lab_id' => 7], $sent, $storedAtStart, 7);
+        $db->commitTransaction();
 
-        self::assertSame('lab 8 signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png'));
+        return (string) file_get_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png');
+    }
+
+    /** The lab that lost the race to add a user leaves the winner's signature file. */
+    #[RunInSeparateProcess]
+    public function testALabThatLostTheRaceForAUserLeavesItsSignature(): void
+    {
+        $db = $this->boot();
+
+        self::assertSame('the other signature', self::storeRaceUserAfter($db, null, "INSERT INTO user_details
+            (user_id, user_name, testing_lab_id, user_signature) VALUES ('u-race', 'Lab 8', 8, 'race-sig.png')"));
+    }
+
+    /** An unclaimed user the STS gave a login meanwhile is the STS's, signature and all. */
+    #[RunInSeparateProcess]
+    public function testAUserTheStsClaimedMeanwhileKeepsItsSignature(): void
+    {
+        $db = $this->boot();
+        $db->insert('user_details', ['user_id' => 'u-race', 'user_name' => 'Old', 'user_signature' => 'race-sig.png']);
+
+        self::assertSame('the other signature', self::storeRaceUserAfter(
+            $db,
+            ['login_id' => null, 'testing_lab_id' => null],
+            "UPDATE user_details SET login_id = 'sts-admin' WHERE user_id = 'u-race'"
+        ));
     }
 
     #[RunInSeparateProcess]

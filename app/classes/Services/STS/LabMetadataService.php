@@ -8,6 +8,7 @@ use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
+use App\Services\UsersService;
 
 /**
  * Stores the table-mapped metadata a lab sends the STS (remote/remote/lab-metadata-receiver.php):
@@ -254,7 +255,7 @@ final class LabMetadataService
         // The image is not a column, so it comes from the row as sent.
         // It is written only once the user is the lab's: a lab that
         // lost a race to add the same user leaves the winner's file.
-        if ($signatureFree && self::labMayChangeUser($this->storedUser($userId), $userId, $labId)) {
+        if ($signatureFree && self::labMayChangeUser($this->storedUser($userId, current: true), $userId, $labId)) {
             $this->saveUserSignature($sent);
         }
     }
@@ -283,25 +284,29 @@ final class LabMetadataService
         $this->db->reset();
         $this->db->whereEq('user_id', $userId);
         if ($labId !== null && $labId > 0) {
-            $this->db->whereRaw(
-                "(testing_lab_id = ? OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))",
-                [$labId]
-            );
+            $this->db->whereRaw('(testing_lab_id = ? OR ' . UsersService::UNCLAIMED_ON_STS_SQL . ')', [$labId]);
         } else {
-            $this->db->whereRaw("(COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = '')");
+            $this->db->whereRaw(UsersService::UNCLAIMED_ON_STS_SQL);
         }
         $this->db->update('user_details', $data);
     }
 
     /** @return array<string, mixed>|null the STS's own row for this user, if it has one */
-    private function storedUser(string $userId): ?array
+    /**
+     * @param bool $current read the row as committed, and lock it. The STS stores
+     *        a lab's metadata in one transaction, whose plain reads see the table
+     *        as it began: a user another lab added since was missing from them.
+     */
+    private function storedUser(string $userId, bool $current = false): ?array
     {
         if ($userId === '') {
             return null;
         }
-        $this->db->reset();
-        $this->db->whereEq('user_id', $userId);
-        $stored = $this->db->getOne('user_details', ['login_id', 'testing_lab_id']);
+        $stored = $this->db->rawQueryOne(
+            'SELECT login_id, testing_lab_id, ' . UsersService::UNCLAIMED_ON_STS_SQL . ' AS unclaimed
+             FROM user_details WHERE user_id = ?' . ($current ? ' FOR UPDATE' : ''),
+            [$userId]
+        );
         return empty($stored) ? null : $stored;
     }
 
@@ -325,7 +330,7 @@ final class LabMetadataService
         if ($storedLab > 0) {
             return $labId !== null && $storedLab === $labId;
         }
-        return trim((string) ($stored['login_id'] ?? '')) === '';
+        return (bool) ($stored['unclaimed'] ?? false);
     }
 
     /**
