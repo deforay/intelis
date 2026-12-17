@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * sts-setup keeps a lab's token while the STS address names the same STS,
- * and drops it for another STS. setup-sts-url.test.cjs runs the same cases
+ * and drops it for another STS, or when the old address is unknown. setup-sts-url.test.cjs runs the same cases
  * against the web setup's sameStsUrl().
  */
 final class LabConnectSameStsTest extends TestCase
@@ -21,16 +21,18 @@ final class LabConnectSameStsTest extends TestCase
         yield 'same address' => ['https://sts.example.org', 'https://sts.example.org', true];
         yield 'trailing slash' => ['https://sts.example.org/', 'https://sts.example.org', true];
         yield 'case and spaces' => [' https://STS.Example.org ', 'https://sts.example.org', true];
+        yield 'scheme case' => ['HTTPS://sts.example.org', 'https://sts.example.org', true];
         yield 'default port' => ['https://sts.example.org:443', 'https://sts.example.org', true];
         yield 'same path' => ['https://sts.example.org/intelis/', 'https://sts.example.org/intelis', true];
         yield 'another host' => ['https://other.example.org', 'https://sts.example.org', false];
         yield 'another port' => ['https://sts.example.org:8443', 'https://sts.example.org', false];
         yield 'another scheme' => ['http://sts.example.org', 'https://sts.example.org', false];
-        yield 'another path' => ['https://sts.example.org/intelis', 'https://sts.example.org', false];
+        yield 'a path is the same STS' => ['https://sts.example.org/intelis', 'https://sts.example.org', true];
         yield 'both empty' => ['', '', false];
         yield 'one empty' => ['', 'https://sts.example.org', false];
-        yield 'not a URL, same' => ['sts.example.org/', 'sts.example.org', true];
-        yield 'not a URL, other' => ['sts.example.org', 'other.example.org', false];
+        yield 'no scheme reads as https' => ['sts.example.org/', 'https://sts.example.org', true];
+        yield 'no scheme, another host' => ['sts.example.org', 'other.example.org', false];
+        yield 'no host' => ['https://', 'https://', false];
     }
 
     #[DataProvider('addresses')]

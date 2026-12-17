@@ -274,7 +274,8 @@ try {
             throw $e;
         }
         // The old STS's token is no connection to another STS, and is never sent to one.
-        if ($currentRemoteURL !== '' && !LabConnectService::sameSts($currentRemoteURL, $newRemoteURL)) {
+        // With no address before, the token's STS is unknown: it goes too.
+        if (!LabConnectService::sameSts($currentRemoteURL, $newRemoteURL)) {
             $db->update('s_vlsm_instance', ['sts_token' => null]);
         }
     }
