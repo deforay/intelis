@@ -516,7 +516,8 @@ abstract class PdfOutputTestCase extends TestCase
 
     /**
      * Two Custom Tests samples of one test type. The first has one test, the
-     * second has two, which prints the layout with a card per test.
+     * second has two, which prints the layout with a card per test. Its first test
+     * is Positive and its final result Negative, so the two can be told apart.
      */
     private function seedCustomTests(): void
     {
@@ -535,7 +536,7 @@ abstract class PdfOutputTestCase extends TestCase
         ];
         $samples = [
             [1, 'Amina', 'Kamara', 'female', ['Positive']],
-            [2, 'Jean', 'Mukendi', 'male', ['Negative', 'Positive']],
+            [2, 'Jean', 'Mukendi', 'male', ['Positive', 'Negative']],
         ];
         foreach ($samples as [$id, $first, $last, $sex, $results]) {
             $db->insert('form_generic', [
@@ -597,12 +598,21 @@ abstract class PdfOutputTestCase extends TestCase
      * sample 1 "Malaria RDT", sample 2 "Malaria PCR". Only the table prints a
      * test's name. Returns the text of each page.
      *
+     * @param array<string, mixed> $resultsConfig merged over the test's result config
+     * @param array<int, array<string, mixed>> $sampleChanges form_generic columns, by sample id
+     * @param array<int, array<string, mixed>> $testChanges generic_test_results columns, by sample id
      * @return list<string>
      */
-    protected function customTestsTablePages(): array
-    {
+    protected function customTestsTablePages(
+        array $resultsConfig = [],
+        array $sampleChanges = [],
+        array $testChanges = []
+    ): array {
         $this->boot();
         $db = LegacyAppHarness::db();
+        $db->rawQuery('UPDATE r_test_types SET test_results_config = ? WHERE test_type_id = 1', [
+            json_encode(array_replace_recursive(self::CUSTOM_TEST_RESULTS_CONFIG, $resultsConfig)),
+        ]);
         $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_table_in_results_pdf'");
         $db->insert('global_config', ['name' => 'generic_tests_table_in_results_pdf', 'value' => 'yes']);
         // Sample 2 keeps only its Negative test, so it prints as one test, in the table.
@@ -610,6 +620,12 @@ abstract class PdfOutputTestCase extends TestCase
         $db->rawQuery("UPDATE form_generic SET result = 'Negative' WHERE sample_id = 2");
         $db->rawQuery("UPDATE generic_test_results SET test_name = 'Malaria RDT' WHERE generic_id = 1");
         $db->rawQuery("UPDATE generic_test_results SET test_name = 'Malaria PCR' WHERE generic_id = 2");
+        foreach (['form_generic' => $sampleChanges, 'generic_test_results' => $testChanges] as $table => $changes) {
+            foreach ($changes as $id => $columns) {
+                $db->whereEq($table === 'form_generic' ? 'sample_id' : 'generic_id', $id);
+                $db->update($table, $columns);
+            }
+        }
         $text = PdfFingerprint::plainText($this->resultPdf('generic-tests', RWANDA));
         return array_values(array_filter(explode("\f", $text), static fn(string $page): bool => trim($page) !== ''));
     }

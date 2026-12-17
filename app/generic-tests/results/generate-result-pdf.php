@@ -216,14 +216,24 @@ if (!empty($requestResult)) {
 		$normResult = static fn($v): string => mb_strtolower(trim(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8')), 'UTF-8');
 		$criticalOf = static fn(array $group): array => array_map($normResult, (array) ($group['critical'] ?? []));
 		$allCritical = [];
-		foreach ((array) ($testResultsAttribute['qualitative']['critical'] ?? []) as $groupKey => $flags) {
-			foreach ((array) $flags as $optKey => $flag) {
-				if ($flag === 'yes') {
-					$allCritical[] = $normResult($testResultsAttribute['qualitative']['expectedResult'][$groupKey][$optKey] ?? '');
+		// The same per group, under the group's name, which a legacy sub-test row carries.
+		$criticalBySubTest = [];
+		foreach ((array) ($testResultsAttribute['result_type'] ?? []) as $groupKey => $groupType) {
+			$groupCritical = [];
+			// A group changed to quantitative keeps its old answers in the config: the form only
+			// hides them. Read the type as getMultiTestConfig() does.
+			if ($groupType !== 'quantitative') {
+				foreach ((array) ($testResultsAttribute['qualitative']['critical'][$groupKey] ?? []) as $optKey => $flag) {
+					$answer = $normResult($testResultsAttribute['qualitative']['expectedResult'][$groupKey][$optKey] ?? '');
+					if ($flag === 'yes' && $answer !== '') {
+						$groupCritical[] = $answer;
+					}
 				}
 			}
+			$allCritical = array_merge($allCritical, $groupCritical);
+			$subTestName = $normResult($testResultsAttribute['sub_test_name'][$groupKey] ?? '');
+			$criticalBySubTest[$subTestName] = array_merge($criticalBySubTest[$subTestName] ?? [], $groupCritical);
 		}
-		$allCritical = array_values(array_unique(array_filter($allCritical, static fn($v): bool => $v !== '')));
 		// A card's result is judged against its method's group, else the first group.
 		$isCriticalRow = static function (array $row) use ($multiTestConfig, $criticalOf, $normResult): bool {
 			if (($row['is_sample_rejected'] ?? '') === 'yes') {
@@ -562,15 +572,32 @@ if (!empty($requestResult)) {
 		// ISO 15189 7.4.1.6: mark a result that is not yet approved as preliminary, and
 		// make a critical result impossible to miss.
 		$isPreliminary = $vlResult !== '' && !in_array((int) $result['result_status'], [ACCEPTED, REJECTED], true);
-		$sampleResultCritical = $vlResult !== '' && in_array($normResult($vlResult), $allCritical, true);
 		$criticalRows = [];
+		// Whether the sample's own result is critical, as the tests it was taken from say.
+		// Null while no test with that result has a known group.
+		$criticalAsTested = null;
 		foreach (($genericTestInfo ?: []) as $rowIndex => $row) {
-			// Legacy sub-test rows name their group by sub-test, not by method: judge them
-			// against every critical answer of the test.
-			$criticalRows[$rowIndex] = !empty($row['sub_test_name'])
-				? (($row['is_sample_rejected'] ?? '') !== 'yes' && in_array($normResult($row['final_result'] ?? ''), $allCritical, true))
-				: $isCriticalRow($row);
+			$rowRejected = ($row['is_sample_rejected'] ?? '') === 'yes';
+			if (!empty($row['sub_test_name'])) {
+				// Legacy sub-test rows name their group by sub-test, not by method. One whose
+				// sub-test was renamed since has no group to ask: unless it was saved as a
+				// number, judge it against every critical answer of the test.
+				$subTestCritical = $criticalBySubTest[$normResult($row['sub_test_name'])] ?? null;
+				$groupKnown = $subTestCritical !== null;
+				$subTestCritical ??= ($row['result_type'] ?? '') === 'quantitative' ? [] : $allCritical;
+				$rowValue = $normResult($row['final_result'] ?? '');
+				$criticalRows[$rowIndex] = !$rowRejected && in_array($rowValue, $subTestCritical, true);
+			} else {
+				$groupKnown = isset($multiTestConfig['methodGroups'][trim((string) ($row['test_name'] ?? ''))]);
+				$rowValue = $normResult($row['result'] ?? '');
+				$criticalRows[$rowIndex] = $isCriticalRow($row);
+			}
+			if ($groupKnown && !$rowRejected && $rowValue !== '' && $rowValue === $normResult($vlResult)) {
+				$criticalAsTested = $criticalAsTested || $criticalRows[$rowIndex];
+			}
 		}
+		$sampleResultCritical = $vlResult !== ''
+			&& ($criticalAsTested ?? in_array($normResult($vlResult), $allCritical, true));
 		$hasCriticalResult = $result['result_status'] != REJECTED && ($sampleResultCritical || in_array(true, $criticalRows, true));
 		$criticalMark = ' (' . _translate('Critical') . ')';
 
@@ -756,6 +783,7 @@ if (!empty($requestResult)) {
 					foreach ($genericTestInfo as $indexKey => $rows) {
 						if (strtolower($subTestName) == $rows['sub_test_name']) {
 							$finalResult['finalResult'] = $rows['final_result'];
+							$finalResult['critical'] = !empty($criticalRows[$indexKey]);
 							$finalResult['finalResultUnit'] = ($testUnits[$rows['final_result_unit'] ?? ''] ?? '');
 							// $finalResult['finalResultInterpretation'] = $rows['final_result_interpretation'];
 							$n++;
@@ -775,7 +803,8 @@ if (!empty($requestResult)) {
 					}
 
 					if (isset($finalResult['finalResult']) && !empty($finalResult['finalResult'])) {
-						$innerHtml .= '<td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $finalResult['finalResult']) . '</td>';
+						$innerHtml .= '<td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $finalResult['finalResult'])
+							. ($finalResult['critical'] ? $criticalMark : '') . '</td>';
 					} else {
 						$innerHtml .= '<td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';"></td>';
 					}
@@ -806,7 +835,8 @@ if (!empty($requestResult)) {
 					}
 					$innerHtml .= '<tr>';
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . $rows['test_name'] . '</td>';
-					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['result']) . '</td>';
+					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['result'])
+						. (trim((string) $rows['result']) !== '' && !empty($criticalRows[$indexKey]) ? $criticalMark : '') . '</td>';
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ucwords((string) $rows['testing_platform']) . '</td>';
 					$innerHtml .= '     <td style="line-height:10px;font-size:11px;' . $lastLineBorder . ';">' . ($testUnits[$rows['result_unit'] ?? ''] ?? '') . '</td>';
 					$innerHtml .= '</tr>';
