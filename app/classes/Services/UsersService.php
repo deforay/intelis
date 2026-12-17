@@ -561,9 +561,17 @@ final class UsersService
      *                        lab's users and users with no lab are considered, its own
      *                        first, and a new user is created in that lab: on a server
      *                        shared by many labs, two labs can each have a "john".
+     * @param bool $unclaimedOnly with $labId, a user with no lab counts only when it has
+     *                        no login either: on the STS, a user with a login and no lab
+     *                        is an STS account, which no lab may claim by name.
      */
-    public function getOrCreateUser($name, $status = 'active', $role = 4, ?int $labId = null)
-    {
+    public function getOrCreateUser(
+        $name,
+        $status = 'active',
+        $role = 4,
+        ?int $labId = null,
+        bool $unclaimedOnly = false
+    ) {
         // No name, no user. A blank name never matches user_name, so each call used
         // to insert another nameless user: one per analyzer row with no tester.
         $name = trim((string) $name);
@@ -579,7 +587,13 @@ final class UsersService
                             AND JSON_CONTAINS(interface_user_name, JSON_QUOTE(?), '$')
                         ))";
         $params = [$name, $name];
-        if ($labId !== null) {
+        if ($labId !== null && $unclaimedOnly) {
+            $uQuery .= " AND (testing_lab_id = ?
+                            OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))
+                        ORDER BY COALESCE(testing_lab_id, 0) = 0
+                        LIMIT 1";
+            $params[] = $labId;
+        } elseif ($labId !== null) {
             $uQuery .= " AND (testing_lab_id = ? OR testing_lab_id IS NULL)
                         ORDER BY testing_lab_id IS NULL
                         LIMIT 1";

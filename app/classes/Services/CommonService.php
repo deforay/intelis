@@ -13,6 +13,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\StsUrlUtility;
 use App\Utilities\CommitShaUtility;
 use App\Utilities\SpreadsheetUtility;
 use App\Registries\AppRegistry;
@@ -229,28 +230,10 @@ final class CommonService
 
     public function getRemoteURL(): ?string
     {
-        return $this->fileCache->get('remoteURL', function (): ?string {
-            $remoteURL = SYSTEM_CONFIG['remoteURL'];
-            if ($remoteURL == '' || empty($remoteURL)) {
-                return null;
-            }
-
-            // Add https:// if no scheme is present
-            if (!preg_match("~^(?:f|ht)tps?://~i", $remoteURL)) {
-                $remoteURL = "https://$remoteURL";
-            }
-
-            // Parse the URL and get the scheme and host
-            $parsedUrl = parse_url($remoteURL);
-            if (isset($parsedUrl['scheme']) && isset($parsedUrl['host'])) {
-                $baseUrl = $parsedUrl['scheme'] . '://' . $parsedUrl['host'];
-
-                // Remove trailing slash if present
-                return rtrim($baseUrl, '/');
-            } else {
-                return null;
-            }
-        });
+        return $this->fileCache->get(
+            'remoteURL',
+            static fn(): ?string => StsUrlUtility::base(SYSTEM_CONFIG['remoteURL'] ?? null)
+        );
     }
 
     public function getIntelisSyncAPIKey(): string

@@ -113,8 +113,9 @@ try {
             'deltaColumn' => 'updated_at',
             'watermark' => 'last_instrument_usage_sync',
             'limit' => 5000,
+            // A day's row is revised in place, so a row sent in the last second can
+            // change within it: this batch reads its last second again every time.
             'idColumn' => 'usage_statistic_id',
-            'idWatermark' => 'last_instrument_usage_id',
         ],
         // Rows are only ever added, so the lab's own id orders them and never ties.
         'lab_storage_history' => [
@@ -183,14 +184,18 @@ try {
     // resends rather than skipping. Re-sending is free: STS matches each row to the one
     // it already holds, so a row it has is updated in place, not added again.
     $batchedWatermarks = [];
-    // The id watermarks come with 5.9.21. Until it has run, a batch reads its last
-    // second again on every run, which costs a little but loses nothing.
     $instanceColumns = $general->getTableFieldsAsArray('s_vlsm_instance');
     foreach ($batchedTables as $table => $spec) {
-        $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
         $idColumn = $spec['idColumn'] ?? null;
         $idWatermark = $spec['idWatermark'] ?? null;
         $keepsId = $idWatermark !== null && array_key_exists($idWatermark, $instanceColumns);
+        if ($idWatermark !== null && !$keepsId) {
+            // Its id watermark comes with 5.9.21. Without it, a second holding a full
+            // batch was read again on every run and the sync never got past it.
+            $bar->advance();
+            continue;
+        }
+        $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
         $records = $batchReader->next(
             $table,
             $spec['deltaColumn'],

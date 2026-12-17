@@ -84,16 +84,21 @@ final class LabUsersResendMigrationTest extends TestCase
         self::assertSame([], $this->changedUsers());
     }
 
-    public function testTheInstrumentBatchesGetTheirIdWatermarks(): void
+    /** The schema the tests load is the new one, so the column goes first. */
+    public function testTheActivityBatchGetsItsIdWatermarkOnce(): void
     {
+        $column = static fn(): array => self::$db->rawQuery(
+            "SHOW COLUMNS FROM s_vlsm_instance LIKE 'last_instrument_activity_id'"
+        );
+        if ($column() !== []) {
+            self::$db->rawQuery('ALTER TABLE s_vlsm_instance DROP COLUMN last_instrument_activity_id');
+        }
+        self::assertSame([], $column());
+
+        $this->runMigration();
         $this->runMigration();
 
-        foreach (['last_instrument_activity_id', 'last_instrument_usage_id'] as $column) {
-            self::assertNotEmpty(
-                self::$db->rawQuery("SHOW COLUMNS FROM s_vlsm_instance LIKE '$column'"),
-                "s_vlsm_instance has $column"
-            );
-        }
+        self::assertCount(1, $column());
     }
 
     private function runMigration(): void

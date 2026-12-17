@@ -62,13 +62,13 @@ final class StsResultApproverTest extends TestCase
         $_SESSION = [];
     }
 
-    private static function approvedBy(string $uniqueId, ?string $sentUserId): ?string
+    private static function approvedBy(string $uniqueId, ?string $sentUserId, ?string $name = 'John Doe'): ?string
     {
         $record = [
             'unique_id' => $uniqueId, 'remote_sample_code' => "R-$uniqueId", 'sample_code' => "L-$uniqueId",
             'lab_id' => self::LAB, 'facility_id' => 1, 'vlsm_instance_id' => 'lab-instance',
             'result' => '40', 'result_status' => 7, 'result_approved_by' => $sentUserId,
-            'approved_by_name' => 'John Doe',
+            'approved_by_name' => $name,
         ];
         ContainerRegistry::get(ResultsService::class)
             ->receiveResults('vl', ['labId' => self::LAB, 'results' => [$record]]);
@@ -84,9 +84,43 @@ final class StsResultApproverTest extends TestCase
     {
         $this->boot();
         // The STS has lab 7's user under another spelling, so only the id names them.
-        LegacyAppHarness::db()->insert('user_details', ['user_id' => 'lab7-john', 'user_name' => 'J. Doe']);
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'lab7-john', 'user_name' => 'J. Doe', 'testing_lab_id' => self::LAB,
+        ]);
 
         self::assertSame('lab7-john', self::approvedBy('S1', 'lab7-john'));
+    }
+
+    /** A user a lab sent before users carried a lab, which no STS login claims. */
+    #[RunInSeparateProcess]
+    public function testAnUnclaimedCopyOfTheLabsApproverIsKept(): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->insert('user_details', ['user_id' => 'old-john', 'user_name' => 'J. Doe']);
+
+        self::assertSame('old-john', self::approvedBy('S4', 'old-john'));
+    }
+
+    /** The lab's own sender sends no name for an approver it no longer has. */
+    #[RunInSeparateProcess]
+    public function testAnotherLabsUserIdIsDroppedWhenNoNameComes(): void
+    {
+        $this->boot();
+
+        self::assertNull(self::approvedBy('S5', 'lab8-john', null));
+    }
+
+    /** A user with a login and no lab is an STS account, which no lab claims by name. */
+    #[RunInSeparateProcess]
+    public function testALabCannotCreditItsResultToAnStsAccountByName(): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->rawQuery('DELETE FROM user_details');
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => 'sts-john', 'user_name' => 'John Doe', 'login_id' => 'john', 'role_id' => 4,
+        ]);
+
+        self::assertNotSame('sts-john', self::approvedBy('S6', 'unknown-id'));
     }
 
     #[RunInSeparateProcess]

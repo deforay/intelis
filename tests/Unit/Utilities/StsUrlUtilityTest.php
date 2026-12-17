@@ -14,6 +14,25 @@ use PHPUnit\Framework\TestCase;
  */
 final class StsUrlUtilityTest extends TestCase
 {
+    /** @return iterable<string, array{mixed, ?string}> */
+    public static function configured(): iterable
+    {
+        yield 'a host' => ['sts.example', 'https://sts.example'];
+        yield 'a scheme' => ['http://sts.example/', 'http://sts.example'];
+        yield 'a port' => ['http://10.0.0.5:8080', 'http://10.0.0.5:8080'];
+        yield 'a port, no scheme' => [' sts.example:8443/app ', 'https://sts.example:8443'];
+        yield 'nothing' => ['', null];
+        yield 'no host' => ['https://', null];
+        yield 'not text' => [null, null];
+    }
+
+    /** An STS on its own port is reached on that port. */
+    #[DataProvider('configured')]
+    public function testTheConfiguredStsKeepsItsSchemeHostAndPort(mixed $configured, ?string $base): void
+    {
+        self::assertSame($base, StsUrlUtility::base($configured));
+    }
+
     public function testTheConfiguredStsWinsOverOneARequestNames(): void
     {
         self::assertSame(
