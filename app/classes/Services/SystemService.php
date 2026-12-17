@@ -5,10 +5,10 @@ namespace App\Services;
 use PDO;
 use Throwable;
 use RuntimeException;
-use Gettext\Loader\MoLoader;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\TranslationCatalog;
 use App\Utilities\TestModuleUtility;
 use App\Registries\ContainerRegistry;
 
@@ -32,46 +32,30 @@ final class SystemService
         return $this;
     }
 
-    // Setup Translation
+    /**
+     * Chooses the session's locale. The translations themselves are not kept in the
+     * session: TranslationCatalog loads them from a cached PHP file when a text is
+     * first translated.
+     */
     public function setLocale($locale = null, $domain = "messages"): void
     {
-        // Determine the locale to use
-        $_SESSION['APP_LOCALE'] = $locale ?? $_SESSION['userLocale'] ?? $_SESSION['APP_LOCALE'] ?? $this->commonService->getGlobalConfig('app_locale') ?? $this->defaultLocale;
+        $_SESSION['APP_LOCALE'] = $locale
+            ?? $_SESSION['userLocale']
+            ?? $_SESSION['APP_LOCALE']
+            ?? $this->commonService->getGlobalConfig('app_locale')
+            ?? $this->defaultLocale;
 
-
-
-        // Construct the path to the .mo file
-        $moFilePath = sprintf(
-            '%s%slocales%s%s%sLC_MESSAGES%s%s.mo',
-            APPLICATION_PATH,
-            DIRECTORY_SEPARATOR,
-            DIRECTORY_SEPARATOR,
-            $_SESSION['APP_LOCALE'],
-            DIRECTORY_SEPARATOR,
-            DIRECTORY_SEPARATOR,
-            $domain
-        );
-
-        // Initialize translations to null
-        $_SESSION['translations'] = null;
-
-        // Load translations if the locale is not the default and the .mo file exists
-        if ($_SESSION['APP_LOCALE'] !== $this->defaultLocale && file_exists($moFilePath)) {
-            $loader = new MoLoader();
-            $translations = $loader->loadFile($moFilePath);
-
-            // Store translations in the session
-            $_SESSION['translations'] = $translations;
-        }
+        // Sessions from before held the whole catalogue here, about 4 MB in French.
+        unset($_SESSION['translations']);
     }
 
     public static function translate(?string $text)
     {
-        if ($text === null || $text === '' || $text === '0' || empty($_SESSION['translations']) || empty($_SESSION['translations']->find(null, $text))) {
+        $locale = (string) ($_SESSION['APP_LOCALE'] ?? '');
+        if ($text === null || $text === '' || $text === '0' || $locale === '' || $locale === 'en_US') {
             return $text;
-        } else {
-            return $_SESSION['translations']->find(null, $text)->getTranslation();
         }
+        return TranslationCatalog::get($locale)[$text] ?? $text;
     }
 
     public function getDateFormat($category = null, $inputFormat = null)

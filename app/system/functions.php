@@ -36,11 +36,11 @@ function _translate(?string $text, bool|string $escapeTextOrContext = false): st
         return _escapeTranslated($text ?? '', $context);
     }
 
-    $locale = $sessionLocale ?? 'en_US';
-
-    return MemoUtility::remember(function () use ($text, $context, $locale) {
-        return _escapeTranslated(SystemService::translate($text), $context);
-    }, 300);
+    // The catalogue is an array OPcache keeps in memory, so a lookup costs less
+    // than any cache in front of it. A file-cache memo used to sit here: it did a
+    // backtrace, a reflection and a disk read for every text, and from the command
+    // line, where no session is started, it shared one entry across all languages.
+    return _escapeTranslated(SystemService::translate($text), $context);
 }
 
 function _escapeTranslated(string $text, string $context): string
