@@ -416,6 +416,37 @@ final class LabMetadataBatchReaderTest extends TestCase
         $this->assertSame(['i-1:eid', 'i-1:vl'], $sent);
     }
 
+    /**
+     * Deleted controls leave no row to send, so the instrument is listed
+     * instead: a changed one with no controls, and on a forced sync every one.
+     */
+    #[RunInSeparateProcess]
+    public function testAnInstrumentWhoseControlsWereDeletedIsListed(): void
+    {
+        $this->boot();
+        $db = ContainerRegistry::get(DatabaseService::class);
+        $changed = '2026-11-03 09:00:00';
+        foreach (['i-1' => $changed, 'i-2' => $changed, 'i-old' => '2026-11-01 09:00:00'] as $id => $at) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => $id, 'max_no_of_samples_in_a_batch' => 10,
+                'updated_datetime' => $at,
+            ]);
+        }
+        $db->rawQuery("INSERT INTO instrument_controls (test_type, instrument_id) VALUES
+            ('vl', 'i-1'), ('eid', 'i-1'), ('vl', 'i-2')");
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+        $lastSync = '2026-11-02 09:00:00';
+
+        $this->assertSame([], $reader->instrumentsWithoutControls($lastSync));
+
+        $db->rawQuery("DELETE FROM instrument_controls WHERE instrument_id = 'i-1' AND test_type = 'eid'");
+        $this->assertSame([], $reader->instrumentsWithoutControls($lastSync), 'one control is left');
+
+        $db->rawQuery("DELETE FROM instrument_controls WHERE instrument_id = 'i-1'");
+        $this->assertSame(['i-1'], $reader->instrumentsWithoutControls($lastSync));
+        $this->assertSame(['i-1', 'i-old'], $reader->instrumentsWithoutControls(null), 'a forced sync');
+    }
+
     /** Before the lab kept an id, the last second is read again rather than skipped. */
     #[RunInSeparateProcess]
     public function testWithoutAnIdTheLastSecondIsReadAgain(): void

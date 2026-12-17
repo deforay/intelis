@@ -19,7 +19,8 @@ use Tests\Support\TestRun;
  * A lab's backup status, sent with its metadata sync to the STS endpoint
  * remote/remote/lab-metadata-receiver.php and shown on the lab sync status page.
  * It is stored only under the lab whose token sent it, and only in the fixed
- * shape BackupStatusService::sanitizeReport() returns.
+ * shape BackupStatusService::sanitizeReport() returns. Also that the endpoint
+ * passes on the list of instruments whose controls the lab deleted.
  *
  * One drive per test: the handler uses require_once.
  *
@@ -52,7 +53,7 @@ final class LabBackupStatusEndpointTest extends TestCase
         }
         $db = LegacyAppHarness::boot($database, [
             'system_config', 'global_config', 's_vlsm_instance', 'facility_details', 'track_api_requests',
-            'roles', 'user_details',
+            'roles', 'user_details', 'instruments', 'instrument_controls',
         ]);
         $this->booted = true;
         $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'sts-instance']);
@@ -138,6 +139,25 @@ final class LabBackupStatusEndpointTest extends TestCase
 
         self::assertNull(self::stored($db));
         self::assertNull(self::stored($db, 8));
+    }
+
+    /** The sender's key reaches the store, and deletes nothing for another lab. */
+    #[RunInSeparateProcess]
+    public function testInstrumentsWithoutControlsLoseTheirControls(): void
+    {
+        $db = $this->boot();
+        foreach (['mine' => self::LAB, 'theirs' => 8] as $id => $labId) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => $id, 'lab_id' => $labId, 'max_no_of_samples_in_a_batch' => 10,
+            ]);
+            $db->insert('instrument_controls', ['instrument_id' => $id, 'test_type' => 'vl']);
+        }
+
+        $body = ['labId' => self::LAB, 'instrumentsWithoutControls' => ['mine', 'theirs']];
+        self::assertSame('success', self::drive(json_encode($body, JSON_THROW_ON_ERROR)));
+
+        $left = array_column($db->rawQuery('SELECT instrument_id FROM instrument_controls'), 'instrument_id');
+        self::assertSame(['theirs'], $left);
     }
 
     #[RunInSeparateProcess]

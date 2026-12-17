@@ -65,6 +65,26 @@ final class LabMetadataBatchReader
     }
 
     /**
+     * The instruments changed since $lastSync that have no controls. Controls
+     * that were deleted leave no row to send, so the STS is told by name whose
+     * controls to delete. Read it after the controls: ones deleted in between
+     * are then in both, and the STS deletes last.
+     *
+     * @return list<string> instrument ids
+     */
+    public function instrumentsWithoutControls(mixed $lastSync): array
+    {
+        $this->db->reset();
+        $this->whereChangedSince($lastSync);
+        $this->db->whereRaw(
+            'NOT EXISTS (SELECT 1 FROM `instrument_controls`
+                WHERE `instrument_controls`.`instrument_id` = `instruments`.`instrument_id`)'
+        );
+        $this->db->orderBy('instrument_id', 'ASC');
+        return array_column($this->db->get('instruments', null, ['instrument_id']) ?: [], 'instrument_id');
+    }
+
+    /**
      * How a user signs in on the lab: the STS never takes it, so it is not sent.
      */
     public const array USER_COLUMNS_NOT_SENT = [

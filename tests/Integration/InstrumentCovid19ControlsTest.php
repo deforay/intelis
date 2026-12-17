@@ -124,6 +124,23 @@ final class InstrumentCovid19ControlsTest extends TestCase
         ));
     }
 
+    /** Deleting only the controls marks the instrument as changed, so the lab metadata sync sends it. */
+    public function testDeletingEveryControlMarksTheInstrumentChanged(): void
+    {
+        $noTests = array_fill_keys(['testType', 'noHouseCtrl', 'noManufacturerCtrl', 'noCalibrators'], ['']);
+        // The first save sets every other column the second one posts.
+        self::saveEditPage($noTests);
+        self::saveCounts('vl', 2, 1, 1);
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE instruments SET updated_datetime = '2026-01-01 00:00:00'");
+
+        self::saveEditPage($noTests);
+
+        self::assertEmpty($db->rawQuery('SELECT * FROM instrument_controls'));
+        $instrument = $db->rawQueryOne('SELECT updated_datetime FROM instruments');
+        self::assertGreaterThan('2026-01-01 00:00:00', $instrument['updated_datetime']);
+    }
+
     public function testCountsSavedByTheAddPageAreKept(): void
     {
         self::saveCounts('covid19', 2, 1, 1);
