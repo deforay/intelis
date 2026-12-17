@@ -300,11 +300,16 @@ final class LabMetadataService
         $this->db->update('user_details', $data);
     }
 
-    /** @return array<string, mixed>|null the STS's own row for this user, if it has one */
     /**
+     * What the STS has on this user: its own row, and whether a facility names the
+     * user as its contact. That is read from facility_details by the id itself, as a
+     * facility may name a user the STS has no row for.
+     *
      * @param bool $current read the row as committed, and lock it. The STS stores
      *        a lab's metadata in one transaction, whose plain reads see the table
      *        as it began: a user another lab added since was missing from them.
+     * @return array<string, mixed>|null null for a user with no row that no facility
+     *         names; with no row but named, only `contact` is set
      */
     private function storedUser(string $userId, bool $current = false): ?array
     {
@@ -312,21 +317,24 @@ final class LabMetadataService
             return null;
         }
         $stored = $this->db->rawQueryOne(
-            'SELECT login_id, testing_lab_id, ' . UsersService::UNCLAIMED_ON_STS_SQL . ' AS unclaimed, '
-                . UsersService::FACILITY_CONTACT_SQL . ' AS contact
-             FROM user_details WHERE user_id = ?' . ($current ? ' FOR UPDATE' : ''),
-            [$userId]
+            'SELECT user_details.user_id, login_id, testing_lab_id, '
+                . UsersService::UNCLAIMED_ON_STS_SQL . ' AS unclaimed,
+                EXISTS (SELECT 1 FROM facility_details WHERE contact_person = ?) AS contact
+             FROM (SELECT 1 AS one) AS asked
+             LEFT JOIN user_details ON user_details.user_id = ?' . ($current ? ' FOR UPDATE' : ''),
+            [$userId, $userId]
         );
-        return empty($stored) ? null : $stored;
+        return !isset($stored['user_id']) && empty($stored['contact']) ? null : $stored;
     }
 
     /**
      * Whether a lab may add or change this user on the STS: a user the STS
-     * does not have yet, one it has only as a lab-sent copy with no lab and no
-     * STS login, or one of the sending lab's own. A lab could otherwise rename
-     * an STS admin or another lab's user, or set their signature.
+     * does not have yet and no facility names as its contact, one it has only
+     * as a lab-sent copy with no lab and no STS login, or one of the sending
+     * lab's own. A lab could otherwise rename an STS admin or another lab's
+     * user, or set their signature.
      *
-     * @param array<string, mixed>|null $stored the STS's row for the user
+     * @param array<string, mixed>|null $stored what storedUser() found
      */
     private static function labMayChangeUser(?array $stored, string $userId, ?int $labId): bool
     {

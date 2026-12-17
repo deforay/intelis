@@ -195,6 +195,30 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('Renamed', $names['unclaimed'], 'a user no one claims is still the lab\'s to change');
     }
 
+    /**
+     * A facility may name a contact the STS has no row for. A lab that added the
+     * user would choose the name, email and phone every lab gets for that contact.
+     */
+    #[RunInSeparateProcess]
+    public function testALabCannotAddAUserAFacilityNamesAsItsContact(): void
+    {
+        $db = $this->boot();
+        $db->rawQuery("INSERT INTO facility_details (facility_id, facility_name, facility_type, contact_person)
+            VALUES (1, 'Clinic', 1, 'ghost')");
+
+        self::store(['user_details' => [
+            self::labUser('ghost', ['user_signature' => 'usign-ghost.png',
+                'signature_image_content' => base64_encode("\x89PNG\r\n\x1a\nghost")]),
+            self::labUser('new-user'),
+        ]], 7);
+
+        $ids = array_column($db->rawQuery('SELECT user_id FROM user_details'), 'user_id');
+        self::assertNotContains('ghost', $ids, "a facility's contact is not a lab's to add");
+        self::assertContains('new-user', $ids, 'a user no facility names is still added');
+        self::assertFileDoesNotExist(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature'
+            . DIRECTORY_SEPARATOR . 'usign-ghost.png', 'and its signature is not stored');
+    }
+
     #[RunInSeparateProcess]
     public function testALabCannotSayWhichLabAUserBelongsTo(): void
     {
