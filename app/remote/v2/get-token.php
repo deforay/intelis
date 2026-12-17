@@ -63,8 +63,7 @@ try {
     $authorized = false;
 
     $presentedStsToken = trim((string) $request->getHeaderLine('X-STS-Token'));
-    $holdsToken = $presentedStsToken !== '' && $stsTokensService->tokenBelongsToFacility($presentedStsToken, $labId);
-    if ($holdsToken) {
+    if ($presentedStsToken !== '' && $stsTokensService->tokenHeldByFacility($presentedStsToken, $labId)) {
         $authorized = true;
     }
 
@@ -93,11 +92,7 @@ try {
         throw new SystemException('Unauthorized: Invalid API Key', 401);
     }
 
-    // A new token on request, only to the lab that holds the current one: with
-    // the API key alone, anyone could end another lab's token.
-    $token = $holdsToken && !empty($data['rotate'])
-        ? $stsTokensService->rotateToken($labId, $presentedStsToken)
-        : $stsTokensService->createToken($labId);
+    $token = $stsTokensService->createToken($labId);
     if ($token === '') {
         // No lab with this id on this STS. Answer with an error, so the lab
         // keeps the token it holds instead of saving an empty one.

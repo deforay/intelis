@@ -61,10 +61,7 @@ if ($remoteURL === '' || $remoteURL === '0') {
 }
 
 // Parse CLI arguments to get the API key using either `-key` or `--key`
-$options = getopt('', ['key:', 'rotate']);
-// --rotate asks for a new token in place of the one this lab holds. Only the
-// lab's own token can ask that; an older STS answers with the current one.
-$rotate = array_key_exists('rotate', $options);
+$options = getopt('', ['key:']);
 $apiKey = $options['key'] ?? null;
 
 if ($apiKey === '' || $apiKey === '0' || $apiKey === [] || $apiKey === false || $apiKey === null) {
@@ -82,9 +79,6 @@ $labId = $general->getSystemConfig('sc_testing_lab_id');
 $payload = [
     'labId' => $labId,
 ];
-if ($rotate) {
-    $payload['rotate'] = true;
-}
 
 // Send the request to generate a token
 try {

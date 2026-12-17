@@ -48,19 +48,11 @@ $transactionId = $apiRequestId ?? MiscUtility::generateULID();
 
 $labId = !empty($data['labId']) ? (int) $data['labId'] : null;
 
-// Which labs must send their token, and when the shared secrets need one: see
-// MetadataTokenGate. Older labs send none, and are served as before.
+// Whether the shared secrets go with this answer: see MetadataTokenGate.
+// Older labs send no token, and are served as before.
 /** @var MetadataTokenGate $tokenGate */
 $tokenGate = ContainerRegistry::get(MetadataTokenGate::class);
 $answer = $tokenGate->answer($labId, ApiService::extractBearerToken($request));
-if ($answer === MetadataTokenGate::REFUSE) {
-    http_response_code(401);
-    echo json_encode([
-        'status' => 'error',
-        'error' => MetadataTokenGate::refusal(),
-    ]);
-    exit;
-}
 
 // What the lab asked for: see MetadataSyncScope for why both of these matter.
 $sinceCondition = static fn(string $key, string $column = 'updated_datetime'): string|array

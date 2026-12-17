@@ -8,8 +8,8 @@ use App\Utilities\DateUtility;
 /** @var ?string $stsTokenSince */
 $sinceText = (string) DateUtility::humanReadableDateFormat((string) $stsTokenSince, true);
 $replacedText = _translate(
-    'If the lab\'s machine was replaced or reinstalled, it no longer has its token and cannot sync. '
-    . 'Reset the token so the lab gets a new one on its next sync.'
+    'If the lab\'s machine was replaced or reinstalled, it no longer has its token, '
+    . 'and the STS gives it a new one only after a reset. The lab then gets one on its next sync.'
 );
 ?>
 <div class="box box-default" id="stsTokenReset">
@@ -21,7 +21,7 @@ $replacedText = _translate(
             <p>
                 <?= _translate('This lab has sent its STS token since'); ?>
                 <?= htmlspecialchars($sinceText, ENT_QUOTES, 'UTF-8'); ?>.
-                <?= _translate('The STS answers only requests that carry it.'); ?>
+                <?= _translate('The STS gives it a new token only for its current one.'); ?>
             </p>
         <?php } else { ?>
             <p><?= _translate('This lab does not send its STS token yet. The STS answers it as before.'); ?></p>

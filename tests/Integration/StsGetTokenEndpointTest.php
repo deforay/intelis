@@ -66,14 +66,14 @@ final class StsGetTokenEndpointTest extends TestCase
     }
 
     /** @return array{0: int, 1: mixed} status and decoded body */
-    private static function drive(int $labId, array $headers, array $body = []): array
+    private static function drive(int $labId, array $headers): array
     {
         $_SERVER['HTTP_HOST'] = 'tests.local';
         $_SERVER['REQUEST_URI'] = '/remote/v2/get-token.php';
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', '/remote/v2/get-token.php')
             ->withHeader('Content-Type', 'application/json')
-            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId] + $body)));
+            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId])));
         foreach ($headers as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
@@ -181,42 +181,39 @@ final class StsGetTokenEndpointTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testALabRotatesItsValidTokenWithIt(): void
+    public function testALabWhoseRenewedTokenNeverReachedItRenewsWithTheOneBefore(): void
     {
-        $this->boot('lab-11-token', '2099-01-01 00:00:00');
-
-        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token'], ['rotate' => true]);
-
-        self::assertSame(200, $status);
-        self::assertNotSame('lab-11-token', $body['token']);
-        self::assertSame($body['token'], self::storedToken());
+        $this->boot('old-token', '2026-01-01 00:00:00');
+        ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
+        // Another sync request found the token expired and replaced it. That
+        // request's answer did not carry the new token to the lab.
         $tokens = ContainerRegistry::get(TokensService::class);
-        self::assertTrue($tokens->validateToken($body['token'], self::LAB));
-        self::assertFalse($tokens->tokenBelongsToFacility('lab-11-token', self::LAB), 'the old token is gone');
+        self::assertFalse($tokens->validateToken('old-token', self::LAB));
+        $renewed = self::storedToken();
+        self::assertNotSame('old-token', $renewed);
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'old-token']);
+
+        self::assertSame(200, $status);
+        self::assertSame($renewed, $body['token'], 'the lab gets the token that replaced its own');
     }
 
     #[RunInSeparateProcess]
-    public function testTheApiKeyCannotRotateALabsToken(): void
+    public function testOnlyTheTokenJustBeforeTheCurrentOneRenews(): void
     {
-        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        $this->boot('first-token', '2026-01-01 00:00:00');
+        ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
+        $tokens = ContainerRegistry::get(TokensService::class);
+        $tokens->createToken(self::LAB);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE facility_details SET sts_token_expiry = '2026-01-01 00:00:00' WHERE facility_id = ?",
+            [self::LAB]
+        );
+        $tokens->createToken(self::LAB);
 
-        // With the API key alone, anyone could end another lab's token.
-        [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key'], ['rotate' => true]);
+        [$status] = self::drive(self::LAB, ['X-STS-Token' => 'first-token']);
 
-        self::assertSame(200, $status);
-        self::assertSame('lab-11-token', $body['token']);
-        self::assertSame('lab-11-token', self::storedToken());
-    }
-
-    #[RunInSeparateProcess]
-    public function testWithoutRotateAValidTokenIsKept(): void
-    {
-        $this->boot('lab-11-token', '2099-01-01 00:00:00');
-
-        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token'], ['rotate' => false]);
-
-        self::assertSame(200, $status);
-        self::assertSame('lab-11-token', $body['token']);
+        self::assertSame(401, $status);
     }
 
     #[RunInSeparateProcess]
