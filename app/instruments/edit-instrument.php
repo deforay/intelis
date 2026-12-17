@@ -349,12 +349,12 @@ $activeTests = TestsService::getActiveTests();
 								<div class="col-md-12">
 									<div class="form-group">
 										<label for="lowVlResultText" class="col-lg-2 control-label">
-											<?php echo _translate("Low VL Result Text"); ?>
+											<?php echo _translate("Result to store for Target Not Detected"); ?>
 										</label>
 										<div class="col-lg-7">
 											<textarea class="form-control" id="lowVlResultText" name="lowVlResultText"
-												placeholder="<?php echo _htmlTranslate('Comma separated Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40'); ?>"
-												title="<?php echo _htmlTranslate('Low Viral Load Result Text for eg. Target Not Detected, TND, < 20, < 40'); ?>"><?php echo $sInfo['low_vl_result_text']; ?></textarea>
+												placeholder="<?php echo _htmlTranslate('For example < 20 or Target Not Detected'); ?>"
+												title="<?php echo _htmlTranslate('For example < 20 or Target Not Detected'); ?>"><?php echo $sInfo['low_vl_result_text']; ?></textarea><small class="help-block" style="color: #666;"><?php echo _htmlTranslate("Stored as the result when the analyzer reports Target Not Detected, Not Detected or TND, for example < 20. Leave empty to keep Target Not Detected. The Low Viral Load Message for the result PDF is set in General Configuration, not here."); ?></small>
 										</div>
 									</div>
 								</div>

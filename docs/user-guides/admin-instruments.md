@@ -75,12 +75,14 @@ Two related tasks have their own guides:
     | Lower Limit | The lowest value the analyzer reports, such as 20 |
     | Higher Limit | The highest value the analyzer reports, such as 10000000 |
     | Maximum No. of Samples In a Batch | How many samples fit in one run |
-    | Low VL Result Text | Every text the analyzer writes for an undetectable result, separated by commas, such as `Target Not Detected, TND, < 20, < 40`. Shown only when VL or Hepatitis is among the **Supported Tests** |
+    | Result to store for Target Not Detected | The result to store when the analyzer reports Target Not Detected, Not Detected or TND, such as `< 20`. Leave it empty to keep `Target Not Detected`. Shown only when VL or Hepatitis is among the **Supported Tests** |
 
-    ??? warning "A wording missing from Low VL Result Text"
+    ??? warning "The Low Viral Load Message does not go here"
 
-        A result written in a wording that is not in the list is imported as an
-        unrecognised result, not as undetectable.
+        The message printed on the result PDF for a low viral load is set in
+        **General Configuration**. Text in this field is stored as the
+        patient's result. A message or other long text here is ignored, and
+        `Target Not Detected` is stored instead.
 
 9. Under **Machine Names**, enter the **Machine Name** of the first analyzer
    of this model.
@@ -133,5 +135,5 @@ Two related tasks have their own guides:
 | Make | **By Instrument Type** on **Instrument Activity** counts the instrument's tests under that make |
 | Instrument File | Import one result file from the analyzer and read the imported rows |
 | Date Format | The imported test dates match the analyzer's own |
-| Low VL Result Text | An undetectable result imports as undetectable |
+| Result to store for Target Not Detected | A Target Not Detected result is stored as the text entered, or as Target Not Detected when the field is empty |
 | Control counts | The batch position count matches the run |

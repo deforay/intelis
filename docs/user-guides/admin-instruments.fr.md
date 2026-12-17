@@ -87,12 +87,15 @@ Deux tâches voisines ont leur propre guide :
     | Limite inférieure | La plus petite valeur rendue par l'automate, par exemple 20 |
     | Limite supérieure | La plus grande valeur rendue par l'automate, par exemple 10000000 |
     | Nombre maximal d'échantillons dans un lot | Le nombre d'échantillons d'une série |
-    | Faible VL Texte de résultat | Chaque texte que l'automate écrit pour un résultat indétectable, séparés par des virgules, par exemple `Target Not Detected, TND, < 20, < 40`. Affiché seulement si VL ou Hépatite figure parmi les **Tests pris en charge** |
+    | Résultat à enregistrer pour Target Not Detected | Le résultat à enregistrer quand l'automate renvoie Target Not Detected, Not Detected ou TND, par exemple `< 20`. Laisser vide pour garder `Target Not Detected`. Affiché seulement si VL ou Hépatite figure parmi les **Tests pris en charge** |
 
-    ??? warning "Une formulation absente de Faible VL Texte de résultat"
+    ??? warning "Le message de faible charge virale ne va pas ici"
 
-        Un résultat écrit dans une formulation absente de la liste est importé
-        comme résultat non reconnu, et non comme indétectable.
+        Le message imprimé sur le PDF de résultat pour une faible charge virale
+        se règle dans la **Configuration générale**. Le texte de ce champ est
+        enregistré comme résultat du patient. Un message ou tout autre texte
+        long saisi ici est ignoré, et `Target Not Detected` est enregistré à la
+        place.
 
 9. Sous **Noms des machines**, saisir le **Nom de la machine** du premier
    automate de ce modèle.
@@ -152,5 +155,5 @@ est enregistré comme actif.
 | Marque | **Par type d'instrument** dans **Activité des instruments** compte les tests de l'instrument sous ce fabricant |
 | Fichier des instruments | Importer un fichier de résultats de l'automate et lire les lignes importées |
 | Format de date | Les dates de test importées correspondent à celles de l'automate |
-| Faible VL Texte de résultat | Un résultat indétectable est importé comme indétectable |
+| Résultat à enregistrer pour Target Not Detected | Un résultat Target Not Detected est enregistré avec le texte saisi, ou comme Target Not Detected si le champ est vide |
 | Nombre de contrôles | Le nombre de positions du lot correspond à la série |
