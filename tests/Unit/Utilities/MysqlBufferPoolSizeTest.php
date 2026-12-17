@@ -16,30 +16,51 @@ use PHPUnit\Framework\TestCase;
  */
 final class MysqlBufferPoolSizeTest extends TestCase
 {
-    /** @return array<string, array{int, int}> */
+    /** @return array<string, array{int, int, int}> */
     public static function machines(): array
     {
         return [
-            'a 1 GB machine gets the MySQL default' => [1024, 128],
-            'a 2 GB machine leaves 1536 MB to the rest' => [1967, 384],
-            'a 4 GB machine takes half, in 128 MB chunks' => [3900, 1920],
-            'an 8 GB machine takes half' => [7937, 3968],
-            'a 16 GB machine takes half, in 128 MB chunks' => [16000, 7936],
+            'a 1 GB machine gets the MySQL default' => [1024, 128, 1],
+            'a 2 GB machine leaves 1536 MB to the rest' => [1967, 384, 1],
+            'a 4 GB machine takes half, in 128 MB chunks' => [3900, 1920, 1],
+            'a 5 GB machine keeps its reserve with 2 instances' => [4800, 2304, 2],
+            'an 8 GB machine takes half, in chunks for 2 instances' => [7937, 3840, 2],
+            'a 16 GB machine takes half, in chunks for 4 instances' => [16000, 7680, 4],
+            'a 64 GB machine stops at 8 instances' => [64000, 31744, 8],
         ];
     }
 
+    /**
+     * MySQL rounds the pool up to a whole number of 128 MB chunks per instance.
+     * The pool asked for is what MySQL allocates only when it already is one,
+     * so the memory left beside it is the memory the script set aside.
+     */
     #[DataProvider('machines')]
-    public function testThePoolLeavesRoomForTheWebStack(int $totalMb, int $poolMb): void
+    public function testThePoolLeavesRoomForTheWebStack(int $totalMb, int $poolMb, int $instances): void
+    {
+        [$pool, $poolInstances] = self::bash(
+            "mysql_buffer_pool_mb $totalMb; mysql_buffer_pool_instances \"\$(mysql_buffer_pool_mb $totalMb)\""
+        );
+
+        $this->assertSame($poolMb, $pool);
+        $this->assertSame($instances, $poolInstances);
+        $this->assertSame(0, $pool % (128 * $poolInstances), 'MySQL allocates the pool asked for');
+    }
+
+    /** @return list<int> */
+    private static function bash(string $calls): array
     {
         $script = dirname(__DIR__, 3) . '/scripts/upgrade.sh';
-        $range = escapeshellarg('/^mysql_buffer_pool_mb\(\) \{/,/^}/');
-        $function = shell_exec('awk ' . $range . ' ' . escapeshellarg($script));
-        $this->assertNotEmpty($function, 'scripts/upgrade.sh has no mysql_buffer_pool_mb.');
+        $functions = '';
+        foreach (['mysql_buffer_pool_mb', 'mysql_buffer_pool_instances'] as $name) {
+            $range = escapeshellarg('/^' . $name . '\(\) \{/,/^}/');
+            $function = (string) shell_exec('awk ' . $range . ' ' . escapeshellarg($script));
+            self::assertNotEmpty($function, "scripts/upgrade.sh has no $name.");
+            $functions .= $function . "\n";
+        }
 
-        $command = 'bash -c ' . escapeshellarg($function . "\nmysql_buffer_pool_mb " . $totalMb);
-        exec($command, $output, $status);
-
-        $this->assertSame(0, $status);
-        $this->assertSame([(string) $poolMb], $output);
+        exec('bash -c ' . escapeshellarg($functions . $calls), $output, $status);
+        self::assertSame(0, $status);
+        return array_map('intval', $output);
     }
 }

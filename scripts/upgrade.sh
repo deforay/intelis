@@ -1047,22 +1047,36 @@ total_mem_gb=$((total_mem_mb / 1024))
 # several instances ran out of memory each time their cron jobs started
 # together, and the kernel killed mysqld.
 mysql_buffer_pool_mb() {
-    local total_mb="$1" pool reserve max
+    local total_mb="$1" pool reserve max instances
     pool=$((total_mb * 50 / 100))
     reserve=$((total_mb * 35 / 100))
     if [ "$reserve" -lt 1536 ]; then reserve=1536; fi
     max=$((total_mb - reserve))
     if [ "$pool" -gt "$max" ]; then pool=$max; fi
-    # MySQL rounds the pool up to a whole number of 128 MB chunks, which
-    # would eat into the reserve. Round down first.
-    pool=$((pool / 128 * 128))
+    # MySQL rounds the pool up to a whole number of 128 MB chunks per buffer
+    # pool instance, which would eat into the reserve. Round down first. With
+    # 16 instances a 2304 MB pool became 4096 MB.
+    instances="$(mysql_buffer_pool_instances "$pool")"
+    pool=$((pool / (128 * instances) * 128 * instances))
     # Never below MySQL's own default of 128 MB.
     if [ "$pool" -lt 128 ]; then pool=128; fi
     echo "$pool"
 }
 
+# Buffer pool instances for a pool of this many MB: one per GB at most, as a
+# power of two, and no more than 8, MySQL 8's own default for a pool of 1 GB
+# or more. MySQL uses one instance for a pool under 1 GB whatever is set.
+mysql_buffer_pool_instances() {
+    local pool_mb="$1" instances=1
+    while [ $((instances * 2 * 1024)) -le "$pool_mb" ] && [ "$instances" -lt 8 ]; do
+        instances=$((instances * 2))
+    done
+    echo "$instances"
+}
+
 buffer_pool_mb="$(mysql_buffer_pool_mb "$total_mem_mb")"
 buffer_pool_size="${buffer_pool_mb}M"
+buffer_pool_instances="$(mysql_buffer_pool_instances "$buffer_pool_mb")"
 
 # Calculate other memory-related settings
 # Scale these settings based on available memory
@@ -1203,7 +1217,7 @@ if [[ $(echo "$mysql_version < 8.0" | bc -l) -eq 1 ]]; then
     mysql_settings["query_cache_size"]="0"
 
     # Additional settings for large workloads in MySQL 5.x
-    mysql_settings["innodb_buffer_pool_instances"]="8"
+    mysql_settings["innodb_buffer_pool_instances"]="${buffer_pool_instances}"
     mysql_settings["innodb_read_io_threads"]="8"
     mysql_settings["innodb_write_io_threads"]="8"
 else
@@ -1219,7 +1233,8 @@ else
     fi
 
     # Additional settings for large workloads in MySQL 8.0+
-    mysql_settings["innodb_buffer_pool_instances"]="16"
+    # The pool was rounded for this many instances: see mysql_buffer_pool_mb.
+    mysql_settings["innodb_buffer_pool_instances"]="${buffer_pool_instances}"
     mysql_settings["innodb_read_io_threads"]="16"
     mysql_settings["innodb_write_io_threads"]="16"
     mysql_settings["innodb_adaptive_hash_index"]="1"
