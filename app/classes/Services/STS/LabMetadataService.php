@@ -74,14 +74,20 @@ final class LabMetadataService
                         $this->db->setQueryOption(['IGNORE'])->insert($tableName, $data);
                     } else {
                         if ($tableName === 'user_details') {
-                            // Unset unwanted columns
-                            foreach (['login_id', 'role_id', 'password', 'status'] as $unsetKey) {
+                            if (!$this->labMayChangeUser((string) ($data['user_id'] ?? ''), $labId)) {
+                                LoggerUtility::logWarning('Skipped a user a lab may not change on the STS', [
+                                    'user_id' => $data['user_id'] ?? null,
+                                    'lab_id' => $labId,
+                                ]);
+                                continue;
+                            }
+                            foreach (self::USER_COLUMNS_THE_STS_KEEPS as $unsetKey) {
                                 unset($data[$unsetKey]);
                             }
 
                             // From the row as sent: the image is not a column, so it
                             // was filtered out above and never stored.
-                            self::saveUserSignature($resultRow);
+                            $this->saveUserSignature($resultRow);
 
                             // Invalidate file cache for users count
                             _invalidateFileCacheByTags(['users_count']);
@@ -212,11 +218,45 @@ final class LabMetadataService
     private const array SIGNATURE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'webp'];
 
     /**
+     * A lab sends its users so the STS can show who tested, reviewed and
+     * approved. How a user signs in on the STS is the STS's own: its login,
+     * role, password, status, API token and app access.
+     */
+    private const array USER_COLUMNS_THE_STS_KEEPS = [
+        'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access',
+    ];
+
+    /**
+     * Whether a lab may add or change this user on the STS: a user the STS
+     * does not have yet, one it has only as another lab-sent copy with no STS
+     * login, or one of the sending lab's own. A lab could otherwise rename an
+     * STS admin or another lab's user, or set their signature.
+     */
+    private function labMayChangeUser(string $userId, ?int $labId): bool
+    {
+        if ($userId === '') {
+            return false;
+        }
+        $this->db->reset();
+        $this->db->whereEq('user_id', $userId);
+        $stored = $this->db->getOne('user_details', ['login_id', 'testing_lab_id']);
+        if (empty($stored)) {
+            return true;
+        }
+        $storedLab = (int) ($stored['testing_lab_id'] ?? 0);
+        if ($storedLab > 0) {
+            return $labId !== null && $storedLab === $labId;
+        }
+        return trim((string) ($stored['login_id'] ?? '')) === '';
+    }
+
+    /**
      * Store the signature image a lab sent with a user. The name comes from the lab,
      * so only its last part is used, and only as an image: a name that climbs out of
      * the signatures folder, or a script, is never written.
      */
-    private static function saveUserSignature(array $row): void
+    private function saveUserSignature(array $row): void
     {
         if (empty($row['signature_image_content']) || empty($row['signature_image_filename'])) {
             return;
@@ -231,6 +271,18 @@ final class LabMetadataService
         }
         $content = base64_decode((string) $row['signature_image_content'], true);
         if ($content === false || $content === '') {
+            return;
+        }
+
+        // One folder holds every user's signature: a file another user's row
+        // names is theirs, and this user's row cannot replace it.
+        $this->db->reset();
+        $this->db->whereEq('user_signature', $filename);
+        $this->db->whereRaw('user_id <> ?', [(string) ($row['user_id'] ?? '')]);
+        if (!empty($this->db->getOne('user_details', ['user_id']))) {
+            LoggerUtility::logWarning('Skipped a user signature whose file another user has', [
+                'user_id' => $row['user_id'] ?? null,
+            ]);
             return;
         }
 
