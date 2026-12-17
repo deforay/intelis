@@ -40,6 +40,7 @@ final class UserProfileSyncService
     public function __construct(
         private readonly DatabaseService $db,
         private readonly CommonService $commonService,
+        private readonly UsersService $usersService,
     ) {
     }
 
@@ -48,7 +49,8 @@ final class UserProfileSyncService
      *
      * A lab caller ($labId) may create users for its own lab and update users
      * that belong to it or to no lab yet (rows pushed before labs were stamped);
-     * the write stamps the lab. A user caller ($selfUserId) may only update
+     * the write stamps the lab. It may not add or change a facility's contact
+     * person, whom the STS keeps and sends to every lab. A user caller ($selfUserId) may only update
      * its own profile, whatever userId or email the body names.
      *
      * Only the fields present in the profile are written, so an update that
@@ -96,6 +98,11 @@ final class UserProfileSyncService
             if ($ownerLab !== null && $ownerLab !== $labId) {
                 throw new DomainException(_translate('This user belongs to another lab'));
             }
+        }
+        if ($labId !== null && $this->usersService->isFacilityContact((string) ($existing['user_id'] ?? $userId))) {
+            throw new DomainException(
+                _translate("This user is a facility's contact person, so only the STS can change it")
+            );
         }
 
         $data = [

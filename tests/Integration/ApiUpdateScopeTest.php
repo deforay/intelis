@@ -8,6 +8,7 @@ use mysqli;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Slim\Psr7\Factory\ServerRequestFactory;
@@ -34,6 +35,7 @@ final class ApiUpdateScopeTest extends TestCase
 {
     private const DATABASE = 'intelis_api_update_scope_test';
     private const TOKEN = 'emr-token';
+    private const PROFILE_PATH = '/api/v1.1/user/save-user-profile.php';
     private const COLLECTED = '2026-09-20 09:00:00';
 
     private string $database;
@@ -144,15 +146,17 @@ final class ApiUpdateScopeTest extends TestCase
      * @param array<string, mixed> $body
      * @return array<string, mixed>
      */
-    private function call(string $path, array $body): array
+    private function call(string $path, array $body, ?string $token = self::TOKEN): array
     {
         $_SERVER['REQUEST_URI'] = $path;
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', $path)
             ->withHeader('Content-Type', 'application/json')
-            ->withHeader('Authorization', 'Bearer ' . self::TOKEN)
             ->withParsedBody($body)
             ->withBody((new StreamFactory())->createStream(json_encode($body, JSON_THROW_ON_ERROR)));
+        if ($token !== null) {
+            $request = $request->withHeader('Authorization', "Bearer $token");
+        }
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         return json_decode((string) $handler->handle($request)->getBody(), true, 512, JSON_THROW_ON_ERROR);
     }
@@ -326,7 +330,7 @@ final class ApiUpdateScopeTest extends TestCase
     private function postProfile(array $profile): array
     {
         $profile += ['userName' => 'Posted', 'phoneNo' => '333'];
-        $response = $this->call('/api/v1.1/user/save-user-profile.php', $profile);
+        $response = $this->call(self::PROFILE_PATH, $profile);
         self::assertSame('success', $response['status'] ?? null, (string) json_encode($response));
         return $response;
     }
@@ -373,5 +377,73 @@ final class ApiUpdateScopeTest extends TestCase
         self::assertSame("o'brien@example.org", $users['b-posted']['email']);
         self::assertSame('333', $users['b-posted']['phone_number']);
         self::assertSame($neighbour, $users['a-neighbour']);
+    }
+
+    /** @return array<string, array{array<string, string>, bool}> */
+    public static function facilityContactPosts(): array
+    {
+        $byId = ['userId' => 'b-posted', 'email' => 'changed@example.org'];
+        $byEmail = ['userId' => '', 'email' => "o'brien@example.org"];
+        $noRow = ['userId' => 'ghost', 'email' => 'ghost@example.org'];
+        return [
+            'a lab, no row' => [$noRow, false],
+            'a lab, by id' => [$byId, false],
+            'a lab, by email' => [$byEmail, false],
+            'another user, no row' => [$noRow, true],
+            'another user, by id' => [$byId, true],
+            'another user, by email' => [$byEmail, true],
+        ];
+    }
+
+    /**
+     * A facility's contact is the STS's, which sends it to every lab: a post
+     * neither adds one the STS has no row for nor changes one it has. A lab on
+     * an older release posts with an x-api-key and no token.
+     *
+     * @param array<string, string> $profile
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('facilityContactPosts')]
+    public function testAProfilePostCannotAddOrChangeAFacilitysContact(array $profile, bool $withToken): void
+    {
+        foreach (['ghost', 'b-posted'] as $i => $contact) {
+            LegacyAppHarness::db()->insert('facility_details', [
+                'facility_id' => 20 + $i, 'facility_name' => "Clinic $i", 'contact_person' => $contact,
+            ]);
+        }
+        $before = $this->users();
+        $profile += ['userName' => 'Hijacked', 'phoneNo' => '999'];
+
+        $response = $withToken
+            ? $this->call(self::PROFILE_PATH, $profile)
+            : $this->call(self::PROFILE_PATH, ['x-api-key' => 'key', 'post' => json_encode($profile)], null);
+
+        self::assertSame('failed', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame($before, $this->users());
+    }
+
+    /** A lab's post still adds a user no facility names. */
+    #[RunInSeparateProcess]
+    public function testAProfilePostStillAddsAUserNoFacilityNames(): void
+    {
+        $response = $this->call(self::PROFILE_PATH, [
+            'x-api-key' => 'key', 'post' => json_encode(['userId' => 'new-user', 'userName' => 'New']),
+        ], null);
+
+        self::assertSame('success', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame('New', $this->users()['new-user']['user_name'] ?? null);
+    }
+
+    #[RunInSeparateProcess]
+    public function testAFacilitysContactPostsTheirOwnProfile(): void
+    {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 20, 'facility_name' => 'Clinic', 'contact_person' => 'emr-user',
+        ]);
+
+        $this->postProfile(['userId' => 'emr-user', 'userName' => 'EMR Renamed']);
+
+        $row = $this->rows("SELECT user_name FROM user_details WHERE user_id = 'emr-user'")[0];
+        self::assertSame('EMR Renamed', $row['user_name']);
     }
 }

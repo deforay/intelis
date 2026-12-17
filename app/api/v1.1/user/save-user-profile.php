@@ -109,6 +109,15 @@ try {
         'updated_datetime' => DateUtility::getCurrentDateTime()
     ];
 
+    // A facility's contact is the STS's, which sends it to every lab. Nobody adds
+    // or changes one here but the contact, signed in with their own token.
+    if (
+        (string) $data['user_id'] !== (string) ($user['user_id'] ?? '')
+        && $usersService->isFacilityContact((string) $data['user_id'])
+    ) {
+        throw new SystemException("The user is a facility's contact person, so only the STS can change it");
+    }
+
     if (!empty($post['status'])) {
         $data['status'] = $post['status'];
     }
