@@ -397,7 +397,7 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
                     <span class="input-group-addon"><em class="fa-solid fa-flask-vial"></em></span>
                     <select class="form-control select2" id="testingLab" name="testingLab"
                       title="<?php echo _htmlTranslate('Select Testing Lab'); ?>">
-                      <?= $testingLabsDropdown; ?>
+                      <?php // getTestingLabs() fills it once the STS lists have downloaded. ?>
                     </select>
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
