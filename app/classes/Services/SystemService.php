@@ -153,15 +153,15 @@ final class SystemService
     }
 
     // Setup debugging
+    /**
+     * Every level is reported in either mode, so PhpErrorHandler can write warnings
+     * and notices to the application log. Debug mode only decides whether they are
+     * also shown on the page.
+     */
     public function debug($debugMode = false): SystemService
     {
-        if ($debugMode) {
-            error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING & ~E_DEPRECATED);
-            ini_set('display_errors', 1);
-        } else {
-            error_reporting(0);
-            ini_set('display_errors', 0);
-        }
+        error_reporting(E_ALL);
+        ini_set('display_errors', $debugMode ? '1' : '0');
         return $this;
     }
 
