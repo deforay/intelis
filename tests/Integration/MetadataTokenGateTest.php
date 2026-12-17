@@ -350,39 +350,11 @@ final class MetadataTokenGateTest extends TestCase
         self::assertSame($sends, MetadataTokenGate::sendsSecrets($answer));
     }
 
-    public function testWithSecretRowsPutsTheSecretsInPlaceOfAnyAskedFor(): void
-    {
-        $asked = [
-            ['name' => 'vl_form', 'value' => '1'],
-            ['name' => 'key', 'value' => 'stale'],
-        ];
-        $secrets = [
-            ['name' => 'key', 'value' => 'patient-data-key'],
-            ['name' => 'smart_connect_enrollment_key', 'value' => 'enrol'],
-            ['name' => 'vl_form', 'value' => 'not a secret'],
-        ];
-
-        self::assertSame(
-            [
-                ['name' => 'vl_form', 'value' => '1'],
-                ['name' => 'key', 'value' => 'patient-data-key'],
-                ['name' => 'smart_connect_enrollment_key', 'value' => 'enrol'],
-            ],
-            MetadataTokenGate::withSecretRows($asked, $secrets)
-        );
-    }
-
     private function addSetting(string $name, string $value, ?string $remoteSyncNeeded = 'yes'): void
     {
         $this->db->insert('global_config', [
             'display_name' => $name, 'name' => $name, 'value' => $value, 'remote_sync_needed' => $remoteSyncNeeded,
         ]);
-    }
-
-    /** @return list<array<string, mixed>> */
-    private static function rows(string ...$names): array
-    {
-        return array_map(static fn(string $name): array => ['name' => $name, 'value' => "asked-$name"], $names);
     }
 
     /** @param list<array<string, mixed>> $rows */
@@ -391,16 +363,27 @@ final class MetadataTokenGateTest extends TestCase
         return array_column($rows, 'value', 'name');
     }
 
+    /** The settings answer() would send, read as the metadata sender reads them. */
+    private function settingsSent(string $answer, string $asked): array
+    {
+        $rows = $this->db->rawQuery(
+            'SELECT name, value FROM global_config WHERE ' . MetadataTokenGate::globalConfigCondition($answer, $asked)
+                . ' ORDER BY name'
+        );
+        return self::names(MetadataTokenGate::globalConfigFor($answer, $rows ?: []));
+    }
+
     public function testATokenSendsTheSecretsTheLabDidNotAskFor(): void
     {
         $this->addSetting('key', 'patient-data-key');
         $this->addSetting('smart_connect_enrollment_key', 'enrol');
         $this->addSetting('vl_form', '7');
+        $this->addSetting('report_format', 'x');
 
         // The lab asked only for vl_form: the secrets are older than its newest setting.
         self::assertSame(
-            ['vl_form' => 'asked-vl_form', 'key' => 'patient-data-key', 'smart_connect_enrollment_key' => 'enrol'],
-            self::names($this->gate->globalConfigFor(MetadataTokenGate::WITH_TOKEN, self::rows('vl_form')))
+            ['key' => 'patient-data-key', 'smart_connect_enrollment_key' => 'enrol', 'vl_form' => '7'],
+            $this->settingsSent(MetadataTokenGate::WITH_TOKEN, "name = 'vl_form'")
         );
     }
 
@@ -409,38 +392,22 @@ final class MetadataTokenGateTest extends TestCase
         $this->addSetting('key', 'patient-data-key');
         $this->addSetting('smart_connect_enrollment_key', 'enrol', 'no');
 
-        self::assertSame(
-            ['key' => 'patient-data-key'],
-            self::names($this->gate->globalConfigFor(MetadataTokenGate::WITH_TOKEN, []))
-        );
+        self::assertSame(['key' => 'patient-data-key'], $this->settingsSent(MetadataTokenGate::WITH_TOKEN, '1 = 0'));
     }
 
     public function testOtherAnswersSendWhatWasAskedForWithOrWithoutTheSecrets(): void
     {
         $this->addSetting('key', 'patient-data-key');
-        $asked = self::rows('vl_form', 'key');
+        $this->addSetting('smart_connect_enrollment_key', 'enrol');
+        $this->addSetting('vl_form', '7');
+        $asked = "name IN ('vl_form', 'key')";
 
-        self::assertSame($asked, $this->gate->globalConfigFor(MetadataTokenGate::WITH_SECRETS, $asked));
         self::assertSame(
-            ['vl_form' => 'asked-vl_form'],
-            self::names($this->gate->globalConfigFor(MetadataTokenGate::WITHOUT_SECRETS, $asked))
+            ['key' => 'patient-data-key', 'vl_form' => '7'],
+            $this->settingsSent(MetadataTokenGate::WITH_SECRETS, $asked)
         );
-    }
-
-    /** @return iterable<string, array{mixed, bool}> */
-    public static function secretRows(): iterable
-    {
-        yield 'the patient data key' => [['name' => 'key'], true];
-        yield 'the Smart Connect key' => [['name' => 'smart_connect_enrollment_key'], true];
-        yield 'another setting' => [['name' => 'vl_form'], false];
-        yield 'a row with no name' => [['value' => 'key'], false];
-        yield 'not a row' => ['key', false];
-    }
-
-    #[DataProvider('secretRows')]
-    public function testIsSecret(mixed $row, bool $secret): void
-    {
-        self::assertSame($secret, MetadataTokenGate::isSecret($row));
+        self::assertSame(['vl_form' => '7'], $this->settingsSent(MetadataTokenGate::WITHOUT_SECRETS, $asked));
+        self::assertSame($asked, MetadataTokenGate::globalConfigCondition(MetadataTokenGate::WITH_SECRETS, $asked));
     }
 
     public function testWithoutSecretsDropsOnlyTheSharedSecrets(): void

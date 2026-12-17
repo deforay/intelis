@@ -31,11 +31,16 @@ $general = ContainerRegistry::get(CommonService::class);
 $apiService = ContainerRegistry::get(ApiService::class);
 
 $cliMode = PHP_SAPI === 'cli';
+// --strict exits with an error when no token was saved, also when there is no
+// STS to ask. Without it the script exits 0 then, because install, upgrade and
+// sync-sts run it first and must go on.
+$strict = in_array('--strict', $_SERVER['argv'] ?? [], true);
+$saved = false;
 $isLIS = $general->isLISInstance();
 
 if (!$isLIS) {
     //LoggerUtility::logError("Token not generated. This script is only for LIS instances.");
-    exit(CLI\OK);
+    exit($strict ? CLI\ERROR : CLI\OK);
 }
 
 if (!$cliMode) {
@@ -57,16 +62,12 @@ $remoteURL = rtrim((string) $general->getRemoteURL(), '/');
 // (Mirrors the no-op-on-non-LIS behavior above.)
 if ($remoteURL === '' || $remoteURL === '0') {
     $io->note('The STS URL is not set. Skipping the STS token.');
-    exit(CLI\OK);
+    exit($strict ? CLI\ERROR : CLI\OK);
 }
 
 // Parse CLI arguments to get the API key using either `-key` or `--key`
 $options = getopt('', ['key:', 'strict']);
 $apiKey = $options['key'] ?? null;
-// --strict exits with an error when no token was saved. Without it the script
-// exits 0, because install, upgrade and sync-sts run it first and must go on.
-$strict = array_key_exists('strict', $options);
-$saved = false;
 
 if ($apiKey === '' || $apiKey === '0' || $apiKey === [] || $apiKey === false || $apiKey === null) {
     $apiKey = ConfigService::generateAPIKeyForSTS($remoteURL);

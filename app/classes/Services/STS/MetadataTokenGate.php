@@ -107,24 +107,32 @@ final class MetadataTokenGate
     }
 
     /**
-     * The global_config rows $rows, the ones the lab asked for, as an answer of
-     * answer() sends them: without the shared secrets, as asked, or with the
-     * secrets whatever their date, for a request with the lab's token.
+     * The WHERE condition on global_config for an answer of answer(), given
+     * $asked, the condition for the settings the lab asked for. With the lab's
+     * token, the shared secrets are added whatever their date. One query reads
+     * both, so a setting changed between two reads cannot be left out while a
+     * later one moves the lab's date past it.
+     */
+    public static function globalConfigCondition(string $answer, string $asked): string
+    {
+        if ($answer !== self::WITH_TOKEN) {
+            return $asked;
+        }
+        // The names are this class's constants, not request input.
+        $names = "'" . implode("', '", self::SECRET_CONFIG) . "'";
+        return "($asked) OR (COALESCE(remote_sync_needed, 'no') = 'yes' AND name IN ($names))";
+    }
+
+    /**
+     * The global_config rows $rows, read with globalConfigCondition(), as an
+     * answer of answer() sends them: without the shared secrets when it
+     * carries none.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
      */
-    public function globalConfigFor(string $answer, array $rows): array
+    public static function globalConfigFor(string $answer, array $rows): array
     {
-        if ($answer === self::WITH_TOKEN) {
-            $secretRows = $this->db->rawQuery(
-                "SELECT * FROM global_config
-                    WHERE COALESCE(remote_sync_needed, 'no') = 'yes'
-                    AND name IN (" . implode(', ', array_fill(0, count(self::SECRET_CONFIG), '?')) . ')',
-                self::SECRET_CONFIG
-            );
-            return self::withSecretRows($rows, $secretRows ?: []);
-        }
         return self::sendsSecrets($answer) ? $rows : self::withoutSecrets($rows);
     }
 
@@ -153,20 +161,6 @@ final class MetadataTokenGate
     public static function sendsSecrets(string $answer): bool
     {
         return $answer === self::WITH_SECRETS || $answer === self::WITH_TOKEN;
-    }
-
-    /**
-     * $rows, the global_config rows a lab asked for, with $secretRows in place
-     * of any secret among them.
-     *
-     * @param list<array<string, mixed>> $rows
-     * @param list<array<string, mixed>> $secretRows
-     * @return list<array<string, mixed>>
-     */
-    public static function withSecretRows(array $rows, array $secretRows): array
-    {
-        $secretRows = array_filter($secretRows, self::isSecret(...));
-        return array_merge(self::withoutSecrets($rows), array_values($secretRows));
     }
 
     /**
