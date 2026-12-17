@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Services;
+
+use PHPUnit\Framework\TestCase;
+use Tests\Support\VlServiceFactory;
+
+/**
+ * An instrument's Low VL Result Text replaces "Target Not Detected" only when it is a
+ * result value.
+ *
+ * A lab pasted the Low Viral Load Message, which is advice for the result PDF, into the
+ * instrument setting. Every interfaced "Target Not Detected" was then stored with that
+ * advice as its result.
+ */
+final class VlServiceLowVlResultTextTest extends TestCase
+{
+    private const PDF_MESSAGE = 'Charge virale suffisamment contrôlée: poursuivre le traitement en cours';
+
+    private const CONFIG = [
+        'vl_interpret_and_convert_results' => 'yes',
+        'l_vl_msg' => self::PDF_MESSAGE,
+        'h_vl_msg' => 'Charge virale élevée',
+    ];
+
+    public function testTheLowVlMessageIsNeverStoredAsTheResult(): void
+    {
+        $interpreted = VlServiceFactory::build(self::CONFIG)
+            ->interpretViralLoadResult('Target Not Detected', null, self::PDF_MESSAGE);
+
+        $this->assertSame('Target Not Detected', $interpreted['result']);
+        $this->assertSame('Target Not Detected', $interpreted['txtVal']);
+    }
+
+    public function testTheMessageIsRecognisedDespiteCaseAndSpacing(): void
+    {
+        $interpreted = VlServiceFactory::build(self::CONFIG)
+            ->interpretViralLoadResult('TND', null, "  charge virale élevée \n");
+
+        $this->assertSame('Target Not Detected', $interpreted['result']);
+    }
+
+    public function testLongTextThatIsNotAResultValueIsNotStored(): void
+    {
+        $interpreted = VlServiceFactory::build(self::CONFIG)
+            ->interpretViralLoadResult(
+                'Target Not Detected',
+                null,
+                'Bonne suppression virale, continuer le traitement actuel'
+            );
+
+        $this->assertSame('Target Not Detected', $interpreted['result']);
+    }
+
+    public function testAShortResultValueStillReplacesTargetNotDetected(): void
+    {
+        $vlService = VlServiceFactory::build(self::CONFIG);
+
+        $this->assertSame('< 20', $vlService->interpretViralLoadResult('Target Not Detected', null, '< 20')['result']);
+        $this->assertSame(
+            'Below Detection Limit',
+            $vlService->interpretViralLoadResult('TND', null, 'Below Detection Limit')['result']
+        );
+    }
+}

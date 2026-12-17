@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use PHPUnit\Framework\TestCase;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+use const SAMPLE_STATUS\ACCEPTED;
+
+/**
+ * run-once/restore-target-not-detected-from-vl-message.php puts Target Not Detected
+ * back on interfaced VL results that were stored as the Low or High Viral Load
+ * Message, and marks them to be synced again. Other results are left alone, and an
+ * instrument's Low VL Result Text that holds a message is cleared.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class RunOnceRestoreTargetNotDetectedTest extends TestCase
+{
+    private const DATABASE = 'intelis_run_once_restore_tnd_test';
+
+    private const LOW_MESSAGE = 'Charge virale suffisamment contrôlée: poursuivre le traitement en cours';
+    private const HIGH_MESSAGE = 'Charge virale élevée: renforcer l\'observance';
+    private const OLD_MODIFIED = '2026-12-01 10:00:00';
+
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            's_vlsm_instance', 'system_config', 'global_config', 'activity_log', 's_run_once_scripts_log',
+            'r_sample_status', 'facility_details', 'instruments', 'form_vl',
+        ]);
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'vluser',
+        ]);
+        $db->insert('global_config', ['display_name' => 'Low VL', 'name' => 'l_vl_msg', 'value' => self::LOW_MESSAGE]);
+        $db->insert('global_config', [
+            'display_name' => 'High VL', 'name' => 'h_vl_msg', 'value' => self::HIGH_MESSAGE,
+        ]);
+        $db->insert('r_sample_status', ['status_id' => ACCEPTED, 'status_name' => 'Accepted']);
+        $db->insert('instruments', [
+            'instrument_id' => 'roche', 'machine_name' => 'Roche Cobas 5800',
+            'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::LOW_MESSAGE,
+        ]);
+        $db->insert('instruments', [
+            'instrument_id' => 'abbott', 'machine_name' => 'Abbott',
+            'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => '< 40',
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    private static function vlSample(string $key, string $result, ?string $importFile): void
+    {
+        LegacyAppHarness::db()->insert('form_vl', [
+            'unique_id' => "U-$key",
+            'vlsm_instance_id' => 'test',
+            'sample_code' => "S-$key",
+            'sample_collection_date' => '2026-12-10 09:00:00',
+            'result_status' => ACCEPTED,
+            'result' => $result,
+            'result_value_text' => $result,
+            'import_machine_file_name' => $importFile,
+            'last_modified_datetime' => self::OLD_MODIFIED,
+            'data_sync' => 1,
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function sample(string $key): array
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            'SELECT result, result_value_text, data_sync, last_modified_datetime FROM form_vl WHERE unique_id = ?',
+            ["U-$key"]
+        );
+    }
+
+    public function testInterfacedResultsHoldingAMessageAreRestoredAndResynced(): void
+    {
+        self::vlSample('low', self::LOW_MESSAGE, 'interface');
+        self::vlSample('low-spaced', '  ' . mb_strtoupper(self::LOW_MESSAGE) . ' ', 'interface');
+        self::vlSample('high', self::HIGH_MESSAGE, 'interface');
+        self::vlSample('manual', self::LOW_MESSAGE, null);
+        self::vlSample('number', '1200', 'interface');
+
+        $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
+        self::assertSame(0, $run['exit'], $run['output']);
+
+        foreach (['low', 'low-spaced', 'high'] as $key) {
+            $row = self::sample($key);
+            self::assertSame('Target Not Detected', $row['result'], $key);
+            self::assertSame('Target Not Detected', $row['result_value_text'], $key);
+            self::assertSame(0, (int) $row['data_sync'], $key);
+            self::assertGreaterThan(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
+        }
+
+        foreach (['manual' => self::LOW_MESSAGE, 'number' => '1200'] as $key => $result) {
+            $row = self::sample($key);
+            self::assertSame($result, $row['result'], $key);
+            self::assertSame(1, (int) $row['data_sync'], $key);
+            self::assertSame(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
+        }
+
+        $texts = array_column(
+            LegacyAppHarness::db()->rawQuery('SELECT instrument_id, low_vl_result_text FROM instruments'),
+            'low_vl_result_text',
+            'instrument_id'
+        );
+        self::assertNull($texts['roche']);
+        self::assertSame('< 40', $texts['abbott']);
+    }
+}
