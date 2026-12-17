@@ -338,7 +338,8 @@ final class CommonService
             $instanceResult = $this->db->rawQueryOne("SELECT vlsm_instance_id, instance_facility_name FROM s_vlsm_instance");
             $_SESSION['instance']['type'] = $allConfigs['sc_user_type'] ?? 'standalone';
             $_SESSION['instance']['labId'] = $allConfigs['sc_testing_lab_id'] ?? null;
-            $_SESSION['instance']['facilityName'] = $instanceResult['instance_facility_name'];
+            // A fresh database has no instance row until setup is done.
+            $_SESSION['instance']['facilityName'] = $instanceResult['instance_facility_name'] ?? null;
         }
 
         return $name ? ($allConfigs[$name] ?? null) : ($allConfigs ?? []);
