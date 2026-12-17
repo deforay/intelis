@@ -318,11 +318,19 @@ foreach ($response as $key => $rows) {
         ) {
             continue;
         }
+        // A request with the lab's token gets the shared secrets every time.
+        if ($key === 'globalConfig' && MetadataTokenGate::isSecret($row)) {
+            continue;
+        }
         $counter++;
     }
 }
 
-$general->addApiTracking($transactionId, 'intelis-system', $counter, 'common-data-sync', 'common', $_SERVER['REQUEST_URI'], JsonUtility::encodeUtf8Json($data), $payload, 'json', $labId, emptyPoll: $counter === 0);
+// The tracking copy leaves out the values of the shared secrets.
+$trackedPayload = $response === []
+    ? json_encode([])
+    : JsonUtility::encodeUtf8Json(array_filter(MetadataTokenGate::redactedForTracking($response)));
+$general->addApiTracking($transactionId, 'intelis-system', $counter, 'common-data-sync', 'common', $_SERVER['REQUEST_URI'], JsonUtility::encodeUtf8Json($data), $trackedPayload, 'json', $labId, emptyPoll: $counter === 0);
 
 $sql = 'UPDATE facility_details
             SET facility_attributes

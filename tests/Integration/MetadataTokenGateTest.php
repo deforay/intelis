@@ -61,7 +61,7 @@ final class MetadataTokenGateTest extends TestCase
             'status' => $status, 'sts_token' => $token, 'sts_token_expiry' => $expiry,
             'facility_attributes' => json_encode([
                 'lastHeartBeat' => DateUtility::getCurrentDateTime(),
-                'lastRequestsSync' => DateUtility::getCurrentDateTime(),
+                TokensService::LAST_TOKEN_SYNC_KEY => DateUtility::getCurrentDateTime(),
             ]),
         ]);
     }
@@ -69,6 +69,11 @@ final class MetadataTokenGateTest extends TestCase
     private function mark(int $labId): void
     {
         $this->gate->recordToken($labId);
+    }
+
+    private function marked(int $id): bool
+    {
+        return array_key_exists('metadataTokenSince', $this->attributes($id));
     }
 
     private function attributes(int $id): array
@@ -88,17 +93,17 @@ final class MetadataTokenGateTest extends TestCase
         // Older labs send no token. Nothing about them has changed.
         self::assertSame(MetadataTokenGate::WITH_SECRETS, $this->gate->answer(self::LAB, null));
         self::assertSame(MetadataTokenGate::WITH_SECRETS, $this->gate->answer(self::LAB, ''));
-        self::assertFalse($this->gate->sendsToken(self::LAB), 'a request without a token marks nothing');
+        self::assertFalse($this->marked(self::LAB), 'a request without a token marks nothing');
     }
 
     public function testALabSendingItsOwnTokenIsAnsweredAndMarked(): void
     {
-        self::assertSame(MetadataTokenGate::FIRST_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
+        self::assertSame(MetadataTokenGate::WITH_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
 
-        self::assertTrue($this->gate->sendsToken(self::LAB));
-        self::assertFalse($this->gate->sendsToken(self::OTHER_LAB), 'only the lab that sent it is marked');
-        self::assertNotNull($this->gate->tokenSince(self::LAB));
-        self::assertNull($this->gate->tokenSince(self::OTHER_LAB));
+        self::assertTrue($this->marked(self::LAB));
+        self::assertFalse($this->marked(self::OTHER_LAB), 'only the lab that sent it is marked');
+        self::assertArrayHasKey('metadataTokenSince', $this->attributes(self::LAB));
+        self::assertArrayNotHasKey('metadataTokenSince', $this->attributes(self::OTHER_LAB));
     }
 
     public function testAnExpiredTokenIsStillTheLabsAndIsNotReplaced(): void
@@ -108,7 +113,7 @@ final class MetadataTokenGateTest extends TestCase
             [self::LAB]
         );
 
-        self::assertSame(MetadataTokenGate::FIRST_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
+        self::assertSame(MetadataTokenGate::WITH_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
 
         // This answer does not carry a new token. Had the STS replaced it here,
         // the lab would hold a token the STS no longer takes, and every request
@@ -118,6 +123,21 @@ final class MetadataTokenGateTest extends TestCase
             ContainerRegistry::get(TokensService::class)->tokenBelongsToFacility('lab-11-token', self::LAB),
             'get-token still renews it'
         );
+    }
+
+    public function testALabWhoseNewTokenNeverReachedItStillGetsTheSecrets(): void
+    {
+        $this->mark(self::LAB);
+        $this->mark(self::OTHER_LAB);
+        $this->addFacility(12, 2, null, null);
+        $this->db->rawQuery(
+            "UPDATE facility_details SET sts_token_expiry = '2026-01-01 00:00:00' WHERE facility_id = ?",
+            [self::LAB]
+        );
+        // Another sync request found the token expired and replaced it.
+        ContainerRegistry::get(TokensService::class)->createToken(self::LAB);
+
+        self::assertTrue(MetadataTokenGate::sendsSecrets($this->gate->answer(self::LAB, 'lab-11-token')));
     }
 
     /** @return iterable<string, array{?string}> */
@@ -130,43 +150,42 @@ final class MetadataTokenGateTest extends TestCase
     }
 
     #[DataProvider('requestsWithoutTheLabsToken')]
-    public function testALabThatSendsItsTokenGetsNoSecretsWithoutIt(?string $token): void
+    public function testALabThatSentItsTokenIsAnsweredWithoutItAsAnOlderLab(?string $token): void
     {
+        // A machine reinstalled with an older release sends no token.
         $this->mark(self::LAB);
-        $this->mark(self::OTHER_LAB);
         $this->addFacility(12, 2, null, null);
-        self::assertFalse($this->gate->secretsNeedToken(), 'lab 12 still sends no token');
 
-        // Still answered: a lab someone else marked keeps syncing.
-        self::assertSame(MetadataTokenGate::WITHOUT_SECRETS, $this->gate->answer(self::LAB, $token));
+        self::assertSame(MetadataTokenGate::WITH_SECRETS, $this->gate->answer(self::LAB, $token), 'lab 12 sends none');
+
+        $this->db->rawQuery('DELETE FROM facility_details WHERE facility_id IN (8, 12)');
+        self::assertSame(
+            MetadataTokenGate::WITHOUT_SECRETS,
+            $this->gate->answer(self::LAB, $token),
+            'all labs send it'
+        );
         self::assertSame('lab-11-token', $this->storedToken(self::LAB), 'the request changes no token');
     }
-
-    public function testTheSecretsGoWhateverTheDateOnlyInTheFirstDay(): void
+    public function testEveryRequestWithTheLabsTokenGetsTheSecrets(): void
     {
-        $this->mark(self::LAB);
-        self::assertSame(MetadataTokenGate::FIRST_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
+        // A lab marked long ago, reinstalled: its setup sync had no token, so it
+        // holds no secret, and asks only for settings newer than the ones it has.
+        $this->db->rawQuery(
+            "UPDATE facility_details
+                SET facility_attributes = JSON_SET(facility_attributes, '$.metadataTokenSince', '2026-01-01 00:00:00')
+                WHERE facility_id = ?",
+            [self::LAB]
+        );
 
-        // A day, as the lab sees it: the next day's syncs no longer get them.
-        $answers = [23 => MetadataTokenGate::FIRST_TOKEN, 25 => MetadataTokenGate::WITH_SECRETS];
-        foreach ($answers as $ago => $answer) {
-            $this->db->rawQuery(
-                "UPDATE facility_details
-                    SET facility_attributes = JSON_SET(facility_attributes, '$.metadataTokenSince', ?)
-                    WHERE facility_id = ?",
-                [date('Y-m-d H:i:s', strtotime("-$ago hours")), self::LAB]
-            );
-            self::assertSame($answer, $this->gate->answer(self::LAB, 'lab-11-token'), "$ago hours after");
-        }
-        self::assertSame(MetadataTokenGate::WITH_SECRETS, $this->gate->answer(self::LAB, 'lab-11-token'));
+        self::assertSame(MetadataTokenGate::WITH_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
+        self::assertSame(MetadataTokenGate::WITH_TOKEN, $this->gate->answer(self::LAB, 'lab-11-token'));
     }
-
     #[DataProvider('requestsWithoutTheLabsToken')]
     public function testAnotherLabsTokenDoesNotMarkThisLab(?string $token): void
     {
         $this->gate->answer(self::LAB, $token);
 
-        self::assertFalse($this->gate->sendsToken(self::LAB));
+        self::assertFalse($this->marked(self::LAB));
     }
 
     public function testTheSecretsNeedATokenOnceEveryActiveLabSendsOne(): void
@@ -194,7 +213,7 @@ final class MetadataTokenGateTest extends TestCase
         $this->mark(self::LAB);
         // Lab 8 has not synced for longer than ACTIVE_DAYS, so it no longer counts.
         $this->db->rawQuery(
-            "UPDATE facility_details SET facility_attributes = JSON_SET(facility_attributes, '$.lastRequestsSync', ?)
+            "UPDATE facility_details SET facility_attributes = JSON_SET(facility_attributes, '$.lastTokenSync', ?)
                 WHERE facility_id = ?",
             [date('Y-m-d H:i:s', strtotime('-' . (MetadataTokenGate::ACTIVE_DAYS + 1) . ' days')), self::OTHER_LAB]
         );
@@ -209,11 +228,16 @@ final class MetadataTokenGateTest extends TestCase
         yield 'an inactive lab' => ['status', 'inactive'];
         yield 'a lab that never synced' => ['facility_attributes', null];
         yield 'a lab with no sync dates' => ['facility_attributes', '{}'];
-        yield 'a lab last seen long ago' => ['facility_attributes', json_encode(['lastResultsSync' => $longAgo])];
-        // Any request can write the heartbeat: it names a lab, with or without its token.
-        yield 'a lab seen only by its heartbeat' => [
+        yield 'a lab last seen long ago' => ['facility_attributes', json_encode(['lastTokenSync' => $longAgo])];
+        // Requests without the lab's token write these: any metadata request
+        // writes the heartbeat, and an API user's request the sync dates.
+        $now = date('Y-m-d H:i:s');
+        yield 'a lab seen only by dates others write' => [
             'facility_attributes',
-            json_encode(['lastHeartBeat' => date('Y-m-d H:i:s'), 'lastRequestsSync' => $longAgo]),
+            json_encode([
+                'lastHeartBeat' => $now, 'lastResultsSync' => $now, 'lastRequestsSync' => $now,
+                'lastTokenSync' => $longAgo,
+            ]),
         ];
     }
 
@@ -229,21 +253,16 @@ final class MetadataTokenGateTest extends TestCase
         self::assertSame(0, $this->gate->activeLabsWithoutToken());
     }
 
-    /** @return iterable<string, array{string}> */
-    public static function syncDates(): iterable
-    {
-        yield 'results' => ['lastResultsSync'];
-        yield 'requests' => ['lastRequestsSync'];
-    }
-
-    #[DataProvider('syncDates')]
-    public function testAnyRecentSyncKeepsALabActive(string $key): void
+    public function testARequestWithTheLabsTokenKeepsItActive(): void
     {
         $this->mark(self::LAB);
         $this->db->rawQuery(
-            'UPDATE facility_details SET facility_attributes = ? WHERE facility_id = ?',
-            [json_encode([$key => date('Y-m-d H:i:s', strtotime('-2 days'))]), self::OTHER_LAB]
+            'UPDATE facility_details SET facility_attributes = NULL WHERE facility_id = ?',
+            [self::OTHER_LAB]
         );
+        self::assertSame(0, $this->gate->activeLabsWithoutToken());
+
+        self::assertTrue(ContainerRegistry::get(TokensService::class)->validateToken('lab-8-token', self::OTHER_LAB));
 
         self::assertSame(1, $this->gate->activeLabsWithoutToken());
     }
@@ -279,7 +298,7 @@ final class MetadataTokenGateTest extends TestCase
 
         $this->gate->recordToken(self::LAB);
 
-        self::assertSame('2026-03-01 10:00:00', $this->gate->tokenSince(self::LAB));
+        self::assertSame('2026-03-01 10:00:00', $this->attributes(self::LAB)['metadataTokenSince']);
         self::assertArrayHasKey('lastHeartBeat', $this->attributes(self::LAB), 'the other attributes stay');
     }
 
@@ -292,46 +311,29 @@ final class MetadataTokenGateTest extends TestCase
 
         $this->gate->recordToken(self::LAB);
 
-        self::assertTrue($this->gate->sendsToken(self::LAB));
+        self::assertTrue($this->marked(self::LAB));
     }
 
-    public function testResetForgetsTheLabsTokenAndThatItSendsOne(): void
+    public function testRedactedForTrackingTakesOutOnlyTheSecretValues(): void
     {
-        $this->mark(self::LAB);
-        $this->mark(self::OTHER_LAB);
+        $response = [
+            'globalConfig' => [
+                ['name' => 'key', 'value' => 'patient-data-key', 'updated_datetime' => 'x'],
+                ['name' => 'smart_connect_enrollment_key', 'value' => 'enrol'],
+                ['name' => 'vl_form', 'value' => '7'],
+            ],
+            'facilities' => [['facility_id' => 1, 'value' => 'kept']],
+        ];
 
-        $this->gate->reset(self::LAB);
+        $tracked = MetadataTokenGate::redactedForTracking($response);
 
-        self::assertNull($this->storedToken(self::LAB));
-        self::assertFalse($this->gate->sendsToken(self::LAB));
-        self::assertArrayHasKey('lastHeartBeat', $this->attributes(self::LAB), 'the other attributes stay');
-        // Answered as a lab that has sent no token yet. That lab is active, so
-        // the secrets go without a token again until it sends its new one.
-        self::assertSame(MetadataTokenGate::WITH_SECRETS, $this->gate->answer(self::LAB, null));
-        self::assertSame('lab-8-token', $this->storedToken(self::OTHER_LAB), 'other labs keep theirs');
-        $this->db->rawQuery("UPDATE facility_details SET sts_token = 'new-token' WHERE facility_id = ?", [self::LAB]);
         self::assertSame(
-            MetadataTokenGate::FIRST_TOKEN,
-            $this->gate->answer(self::LAB, 'new-token'),
-            'its first request with the new token sends the secrets it may have missed'
+            ['key' => '[redacted]', 'smart_connect_enrollment_key' => '[redacted]', 'vl_form' => '7'],
+            array_column($tracked['globalConfig'], 'value', 'name')
         );
-        self::assertTrue($this->gate->sendsToken(self::OTHER_LAB));
-    }
-
-    public function testResetForgetsTheTokenBeforeTheCurrentOne(): void
-    {
-        $this->db->rawQuery(
-            "UPDATE facility_details SET sts_token_expiry = '2026-01-01 00:00:00' WHERE facility_id = ?",
-            [self::LAB]
-        );
-        $tokens = ContainerRegistry::get(TokensService::class);
-        $tokens->createToken(self::LAB);
-        self::assertTrue($tokens->tokenHeldByFacility('lab-11-token', self::LAB), 'renewable before the reset');
-
-        $this->gate->reset(self::LAB);
-
-        self::assertFalse($tokens->tokenHeldByFacility('lab-11-token', self::LAB));
-        self::assertArrayNotHasKey(TokensService::PREVIOUS_TOKEN_KEY, $this->attributes(self::LAB));
+        self::assertSame('x', $tracked['globalConfig'][0]['updated_datetime']);
+        self::assertSame($response['facilities'], $tracked['facilities']);
+        self::assertSame(['facilities' => []], MetadataTokenGate::redactedForTracking(['facilities' => []]));
     }
 
     /** @return iterable<string, array{string, bool}> */
@@ -339,7 +341,7 @@ final class MetadataTokenGateTest extends TestCase
     {
         yield 'without the secrets' => [MetadataTokenGate::WITHOUT_SECRETS, false];
         yield 'with the secrets' => [MetadataTokenGate::WITH_SECRETS, true];
-        yield 'the first token' => [MetadataTokenGate::FIRST_TOKEN, true];
+        yield 'with the token' => [MetadataTokenGate::WITH_TOKEN, true];
     }
 
     #[DataProvider('answers')]
@@ -389,7 +391,7 @@ final class MetadataTokenGateTest extends TestCase
         return array_column($rows, 'value', 'name');
     }
 
-    public function testTheFirstTokenSendsTheSecretsTheLabDidNotAskFor(): void
+    public function testATokenSendsTheSecretsTheLabDidNotAskFor(): void
     {
         $this->addSetting('key', 'patient-data-key');
         $this->addSetting('smart_connect_enrollment_key', 'enrol');
@@ -398,18 +400,18 @@ final class MetadataTokenGateTest extends TestCase
         // The lab asked only for vl_form: the secrets are older than its newest setting.
         self::assertSame(
             ['vl_form' => 'asked-vl_form', 'key' => 'patient-data-key', 'smart_connect_enrollment_key' => 'enrol'],
-            self::names($this->gate->globalConfigFor(MetadataTokenGate::FIRST_TOKEN, self::rows('vl_form')))
+            self::names($this->gate->globalConfigFor(MetadataTokenGate::WITH_TOKEN, self::rows('vl_form')))
         );
     }
 
-    public function testTheFirstTokenSendsOnlySecretsThatLabsGet(): void
+    public function testATokenSendsOnlySecretsThatLabsGet(): void
     {
         $this->addSetting('key', 'patient-data-key');
         $this->addSetting('smart_connect_enrollment_key', 'enrol', 'no');
 
         self::assertSame(
             ['key' => 'patient-data-key'],
-            self::names($this->gate->globalConfigFor(MetadataTokenGate::FIRST_TOKEN, []))
+            self::names($this->gate->globalConfigFor(MetadataTokenGate::WITH_TOKEN, []))
         );
     }
 
@@ -423,6 +425,22 @@ final class MetadataTokenGateTest extends TestCase
             ['vl_form' => 'asked-vl_form'],
             self::names($this->gate->globalConfigFor(MetadataTokenGate::WITHOUT_SECRETS, $asked))
         );
+    }
+
+    /** @return iterable<string, array{mixed, bool}> */
+    public static function secretRows(): iterable
+    {
+        yield 'the patient data key' => [['name' => 'key'], true];
+        yield 'the Smart Connect key' => [['name' => 'smart_connect_enrollment_key'], true];
+        yield 'another setting' => [['name' => 'vl_form'], false];
+        yield 'a row with no name' => [['value' => 'key'], false];
+        yield 'not a row' => ['key', false];
+    }
+
+    #[DataProvider('secretRows')]
+    public function testIsSecret(mixed $row, bool $secret): void
+    {
+        self::assertSame($secret, MetadataTokenGate::isSecret($row));
     }
 
     public function testWithoutSecretsDropsOnlyTheSharedSecrets(): void

@@ -30,7 +30,9 @@ if (!is_file($scriptPath)) {
     ];
 }
 
-$argv = [PHP_BINARY, $scriptPath];
+// --strict: the script exits with an error when no token was saved. The
+// current token stays either way, so the token alone does not show success.
+$argv = [PHP_BINARY, $scriptPath, '--strict'];
 $descriptorSpec = [
     0 => ['pipe', 'r'],
     1 => ['pipe', 'w'],

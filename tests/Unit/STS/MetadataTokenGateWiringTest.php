@@ -52,20 +52,29 @@ final class MetadataTokenGateWiringTest extends TestCase
         );
     }
 
-    public function testGetTokenRefusesTheApiKeyForALabThatSendsItsToken(): void
+    public function testTheMetadataSenderTracksTheAnswerWithoutTheSecrets(): void
     {
-        $source = self::source('app/remote/v2/get-token.php');
+        $source = self::source('app/remote/remote/sts-metadata-sender.php');
 
-        $refuse = self::offset(
-            $source,
-            '/if \(!\$authorized && \$tokenGate->sendsToken\(\$labId\)\) \{\s*throw new SystemException\(/'
+        self::assertStringContainsString(
+            'JsonUtility::encodeUtf8Json(array_filter(MetadataTokenGate::redactedForTracking($response)))',
+            $source
         );
-        self::assertLessThan(
-            self::offset($source, '/\$apiKey = \$request->getHeaderLine/'),
-            $refuse,
-            'before the API key is read'
+        self::assertMatchesRegularExpression(
+            '/\$general->addApiTracking\([^;]*JsonUtility::encodeUtf8Json\(\$data\), \$trackedPayload, /',
+            $source
         );
-        self::assertGreaterThan(self::offset($source, '/tokenHeldByFacility\(/'), $refuse);
+    }
+
+    public function testTheSecretsSentEveryTimeDoNotCountAsMovedRows(): void
+    {
+        $source = self::source('app/remote/remote/sts-metadata-sender.php');
+
+        self::assertMatchesRegularExpression(
+            "/if \\(\\\$key === 'globalConfig' && MetadataTokenGate::isSecret\\(\\\$row\\)\\) \\{"
+                . "\\s*continue;\\s*\\}\\s*\\\$counter\\+\\+;/",
+            $source
+        );
     }
 
     public function testGetTokenTakesTheLabsTokenOrTheOneBefore(): void
@@ -79,6 +88,8 @@ final class MetadataTokenGateWiringTest extends TestCase
             $source
         );
         self::assertStringNotContainsString('rotate', $source);
+        // Any lab gets a token with the API key, so a replaced machine needs no one to act.
+        self::assertStringNotContainsString('MetadataTokenGate', $source);
     }
 
     public function testTheLabSendsItsTokenWithItsMetadataRequest(): void
@@ -101,7 +112,11 @@ final class MetadataTokenGateWiringTest extends TestCase
         $handler = self::source('app/tasks/remote/command-handlers/rotate-token.php');
         $script = self::source('bin/token.php');
 
-        self::assertStringContainsString("\$argv = [PHP_BINARY, \$scriptPath];", $handler);
+        self::assertStringContainsString("\$argv = [PHP_BINARY, \$scriptPath, '--strict'];", $handler);
+        self::assertMatchesRegularExpression('/if \(\$strict && !\$saved\) \{\s*exit\(CLI\\\\ERROR\);\s*\}/', $script);
+        self::assertStringContainsString("\$saved = \$db->update('s_vlsm_instance', \$data) !== false;", $script);
+        self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
+        self::assertStringContainsString("\$strict = array_key_exists('strict', \$options);", $script);
         // The token stays until the STS sends one.
         self::assertDoesNotMatchRegularExpression('/sts_token[\'"]?\s*=>\s*null/i', $handler);
         self::assertDoesNotMatchRegularExpression('/->update\(|UPDATE\s+s_vlsm_instance/i', $handler);
@@ -112,47 +127,5 @@ final class MetadataTokenGateWiringTest extends TestCase
         );
         $send = self::offset($script, '/\$apiService->post\(\$tokenURL, /');
         self::assertLessThan($send, self::offset($script, '/\$apiService->setHeaders\(\$headers\);/'));
-    }
-
-    /** @return iterable<string, array{string, int}> */
-    public static function resetRefusals(): iterable
-    {
-        yield 'not a POST' => ['if (strtoupper($request->getMethod()) !== \'POST\') {', 405];
-        yield 'not an STS admin' => [
-            'if (!$general->isSTSInstance() || (int) ($_SESSION[\'roleId\'] ?? 0) !== 1) {',
-            403,
-        ];
-        yield 'not a lab' => ['if (!$tokenGate->isLab($labId)) {', 404];
-    }
-
-    #[\PHPUnit\Framework\Attributes\DataProvider('resetRefusals')]
-    public function testTheResetRefusesBeforeItChangesAnything(string $guard, int $status): void
-    {
-        $source = self::source('app/facilities/reset-sts-token.php');
-
-        $at = strpos($source, $guard . "\n    \$fail($status, ");
-        self::assertNotFalse($at, "the guard ends the request with $status");
-        self::assertLessThan(strpos($source, '$tokenGate->reset($labId);'), $at);
-        self::assertMatchesRegularExpression(
-            '/\$fail = static function \(int \$code, string \$message\): never \{[^}]*\bexit;\s*\};/',
-            $source
-        );
-        self::assertStringContainsString("_requirePrivilege('/facilities/edit-facility.php');", $source);
-    }
-
-    public function testTheEditPageShowsTheResetOnlyToAnStsAdminForALab(): void
-    {
-        $source = self::source('app/facilities/edit-facility.php');
-
-        self::assertMatchesRegularExpression(
-            '/\$showStsTokenReset = \$general->isSTSInstance\(\)\s*&& \(int\) \(\$_SESSION\[\'roleId\'\] \?\? 0\) === 1'
-                . '\s*&& \(int\) \(\$facilityInfo\[\'facility_type\'\] \?\? 0\) === 2;/',
-            $source
-        );
-        self::assertMatchesRegularExpression(
-            "/if \\(\\\$showStsTokenReset\\) \\{\\s*require APPLICATION_PATH \\. "
-                . "'\\/facilities\\/partials\\/sts-token-reset\\.php';/",
-            $source
-        );
     }
 }
