@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Utilities\DateUtility;
+
 /**
  * The rows the lab sends the STS with its metadata (app/tasks/remote/lab-metadata-sender.php).
  *
@@ -84,17 +86,23 @@ final class LabMetadataBatchReader
      * again on every run, and the sync never got past it.
      *
      * A table whose rows are revised in place keeps its id only past a full
-     * batch. Otherwise it reads its last second again, since a row sent in that
-     * second can change within it.
+     * batch whose last second ended before the run began. Otherwise it reads
+     * that second again, since a row sent in it can still change within it.
      *
      * @param array{deltaColumn: string, watermark: string, limit: int, idColumn?: string,
      *     idWatermark?: string, revisedInPlace?: bool} $spec
      * @param array<string, mixed> $instance the instance row, which holds the watermarks
+     * @param string|null $runStartedAt when the run began, before it read any table
      * @return array{list<array<string, mixed>>, array<string, mixed>} the rows, and the
      *     instance columns to set once the STS has them
      */
-    public function nextBatch(string $table, array $spec, array $instance, bool $fromStart = false): array
-    {
+    public function nextBatch(
+        string $table,
+        array $spec,
+        array $instance,
+        bool $fromStart = false,
+        ?string $runStartedAt = null
+    ): array {
         $idColumn = $spec['idColumn'] ?? null;
         $idWatermark = $spec['idWatermark'] ?? null;
         if ($idWatermark !== null && !array_key_exists($idWatermark, $instance)) {
@@ -119,8 +127,9 @@ final class LabMetadataBatchReader
         }
         $watermarks = [$spec['watermark'] => $last[$spec['deltaColumn']]];
         if ($idWatermark !== null && $idColumn !== null) {
-            $full = count($rows) >= $spec['limit'];
-            $watermarks[$idWatermark] = empty($spec['revisedInPlace']) || $full ? ($last[$idColumn] ?? null) : null;
+            $closed = count($rows) >= $spec['limit']
+                && (string) $last[$spec['deltaColumn']] < ($runStartedAt ?? DateUtility::getCurrentDateTime());
+            $watermarks[$idWatermark] = empty($spec['revisedInPlace']) || $closed ? ($last[$idColumn] ?? null) : null;
         }
         return [$rows, $watermarks];
     }

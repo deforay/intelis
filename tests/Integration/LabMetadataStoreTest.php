@@ -298,9 +298,9 @@ final class LabMetadataStoreTest extends TestCase
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
-        file_put_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png', 'the other signature');
+        file_put_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-race.png', 'the other signature');
         $sent = self::labUser('u-race', [
-            'user_signature' => 'race-sig.png', 'signature_image_filename' => 'race-sig.png',
+            'user_signature' => 'usign-u-race.png', 'signature_image_filename' => 'usign-u-race.png',
             'signature_image_content' => base64_encode("\x89PNG\r\n\x1a\nlab 7"),
         ]);
 
@@ -322,7 +322,7 @@ final class LabMetadataStoreTest extends TestCase
         $storeLabUser($data + ['testing_lab_id' => 7], $sent, $storedAtStart, 7);
         $db->commitTransaction();
 
-        return (string) file_get_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png');
+        return (string) file_get_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-race.png');
     }
 
     /** The lab that lost the race to add a user leaves the winner's signature file. */
@@ -332,7 +332,7 @@ final class LabMetadataStoreTest extends TestCase
         $db = $this->boot();
 
         self::assertSame('the other signature', self::storeRaceUserAfter($db, null, "INSERT INTO user_details
-            (user_id, user_name, testing_lab_id, user_signature) VALUES ('u-race', 'Lab 8', 8, 'race-sig.png')"));
+            (user_id, user_name, testing_lab_id, user_signature) VALUES ('u-race', 'Lab 8', 8, 'usign-u-race.png')"));
     }
 
     /** An unclaimed user the STS gave a login meanwhile is the STS's, signature and all. */
@@ -340,7 +340,9 @@ final class LabMetadataStoreTest extends TestCase
     public function testAUserTheStsClaimedMeanwhileKeepsItsSignature(): void
     {
         $db = $this->boot();
-        $db->insert('user_details', ['user_id' => 'u-race', 'user_name' => 'Old', 'user_signature' => 'race-sig.png']);
+        $db->insert('user_details', [
+            'user_id' => 'u-race', 'user_name' => 'Old', 'user_signature' => 'usign-u-race.png',
+        ]);
 
         self::assertSame('the other signature', self::storeRaceUserAfter(
             $db,
@@ -353,25 +355,40 @@ final class LabMetadataStoreTest extends TestCase
     public function testAUserSignatureIsStoredUnderItsOwnNameOnly(): void
     {
         $db = $this->boot();
-        $png = base64_encode("\x89PNG\r\n\x1a\nsignature");
+        $png = static fn(string $who): string => base64_encode("\x89PNG\r\n\x1a\n$who");
+        $signed = static fn(string $id, string $name, string $file, string $who): array => self::labUser($id, [
+            'user_signature' => $name, 'signature_image_content' => $png($who), 'signature_image_filename' => $file,
+        ]);
 
         self::store(['user_details' => [
-            self::labUser('u-1', ['user_signature' => 'sig-u1.png', 'signature_image_content' => $png,
-                'signature_image_filename' => 'sig-u1.png']),
-            // A name that climbs out of the signatures folder lands inside it.
-            self::labUser('u-2', ['user_signature' => 'x.png', 'signature_image_content' => $png,
-                'signature_image_filename' => '../../escape.png']),
+            $signed('u-1', 'usign-u-1.png', 'usign-u-1.png', 'u-1'),
+            // The file goes under the user's name, never the name the lab gives it.
+            $signed('u-2', 'usign-u-2.png', '../../usign-u-2.png', 'u-2'),
             // Not an image: not written.
-            self::labUser('u-3', ['user_signature' => 'x.php', 'signature_image_content' => $png,
-                'signature_image_filename' => 'x.php']),
-        ]]);
+            $signed('u-3', 'usign-u-3.php', 'usign-u-3.php', 'u-3'),
+            // Another user's name, which that user's lab may be adding right now.
+            $signed('u-4', 'usign-u-1.png', 'usign-u-1.png', 'u-4'),
+            // The app drops the dot, so this name is user "ab"'s.
+            $signed('a.b', 'usign-ab.png', 'usign-ab.png', 'a.b'),
+            // Its own name in the row, and another's on the file.
+            $signed('u-5', 'usign-u-5.png', 'usign-u-1.png', 'u-5'),
+        ]], 7);
 
         $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
-        self::assertFileExists($dir . DIRECTORY_SEPARATOR . 'sig-u1.png');
-        self::assertFileExists($dir . DIRECTORY_SEPARATOR . 'escape.png');
-        self::assertFileDoesNotExist(dirname($dir, 2) . DIRECTORY_SEPARATOR . 'escape.png');
-        self::assertFileDoesNotExist($dir . DIRECTORY_SEPARATOR . 'x.php');
-        self::assertSame(3, (int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM user_details')['n']);
+        self::assertSame(base64_decode($png('u-1')), file_get_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-1.png'));
+        self::assertFileExists($dir . DIRECTORY_SEPARATOR . 'usign-u-2.png');
+        self::assertFileDoesNotExist(dirname($dir, 2) . DIRECTORY_SEPARATOR . 'usign-u-2.png');
+        self::assertFileDoesNotExist($dir . DIRECTORY_SEPARATOR . 'usign-u-3.php');
+        self::assertFileDoesNotExist($dir . DIRECTORY_SEPARATOR . 'usign-ab.png');
+        self::assertSame(base64_decode($png('u-5')), file_get_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-5.png'));
+        $names = array_column(
+            $db->rawQuery('SELECT user_id, user_signature FROM user_details'),
+            'user_signature',
+            'user_id'
+        );
+        self::assertSame('usign-u-1.png', $names['u-1']);
+        self::assertNull($names['u-4'], "u-4 does not point at u-1's signature");
+        self::assertNull($names['a.b']);
     }
 
     #[RunInSeparateProcess]
