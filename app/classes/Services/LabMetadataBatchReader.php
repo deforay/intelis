@@ -54,9 +54,8 @@ final class LabMetadataBatchReader
      * tester an instrument import adds has no login, and a user who left is
      * still named on the results they worked on.
      *
-     * A facility's contact with no login on the lab came from the STS, which
-     * sends it without its login, and is not sent back: the lab's copy is
-     * whatever the STS last sent, and it would undo the STS's later edits.
+     * A facility's contact is not sent: the STS keeps it, and the lab's copy
+     * is whatever the STS last sent, which would undo the STS's later edits.
      *
      * @return list<array<string, mixed>>
      */
@@ -64,11 +63,7 @@ final class LabMetadataBatchReader
     {
         $this->db->reset();
         $this->whereChangedSince($lastSync);
-        $this->db->whereRaw(
-            "(COALESCE(user_details.login_id, '') <> ''
-                OR NOT EXISTS (SELECT 1 FROM facility_details
-                    WHERE facility_details.contact_person = user_details.user_id))"
-        );
+        $this->db->whereRaw('NOT ' . UsersService::FACILITY_CONTACT_SQL);
         $users = [];
         foreach ($this->db->get('user_details') ?: [] as $user) {
             $users[] = array_diff_key($user, array_flip(self::USER_COLUMNS_NOT_SENT));
@@ -85,9 +80,9 @@ final class LabMetadataBatchReader
      * that id yet, before 5.9.21, waits: a second holding a full batch was read
      * again on every run, and the sync never got past it.
      *
-     * A table whose rows are revised in place keeps its id only past a full
-     * batch whose last second ended before the run began. Otherwise it reads
-     * that second again, since a row sent in it can still change within it.
+     * A table whose rows are revised in place keeps its id only past a second
+     * that ended before the run began. Otherwise it reads that second again,
+     * since a row sent in it can still change within it.
      *
      * @param array{deltaColumn: string, watermark: string, limit: int, idColumn?: string,
      *     idWatermark?: string, revisedInPlace?: bool} $spec
@@ -127,8 +122,7 @@ final class LabMetadataBatchReader
         }
         $watermarks = [$spec['watermark'] => $last[$spec['deltaColumn']]];
         if ($idWatermark !== null && $idColumn !== null) {
-            $closed = count($rows) >= $spec['limit']
-                && (string) $last[$spec['deltaColumn']] < ($runStartedAt ?? DateUtility::getCurrentDateTime());
+            $closed = (string) $last[$spec['deltaColumn']] < ($runStartedAt ?? DateUtility::getCurrentDateTime());
             $watermarks[$idWatermark] = empty($spec['revisedInPlace']) || $closed ? ($last[$idColumn] ?? null) : null;
         }
         return [$rows, $watermarks];

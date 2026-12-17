@@ -261,26 +261,22 @@ final class LabMetadataBatchReaderTest extends TestCase
         $this->assertSame(['sent_time' => '2026-11-02 09:00:05', 'sent_id' => 5], $instance);
     }
 
-    /**
-     * Rows revised in place: past a full batch the run goes on from its last
-     * row, and past a short one it reads that last second again.
-     */
+    /** Rows revised in place go on from the last row sent once its second has ended. */
     #[RunInSeparateProcess]
-    public function testRowsRevisedInPlaceReadTheirLastSecondAgain(): void
+    public function testRowsRevisedInPlaceGoOnPastASecondThatEnded(): void
     {
         $this->boot();
         $t1 = '2026-11-02 09:00:00';
         self::history([1 => $t1, 2 => $t1, 3 => $t1]);
         $instance = ['sent_time' => null, 'sent_id' => null];
 
-        $this->assertSame([[1, 2], [3]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 2));
-        $this->assertSame(['sent_time' => $t1, 'sent_id' => null], $instance);
-        $this->assertSame([[1, 2]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 1));
+        $this->assertSame([[1, 2], [3], []], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 3));
+        $this->assertSame(['sent_time' => $t1, 'sent_id' => 3], $instance, 'a second that has ended is done');
     }
 
-    /** A full batch that ends in the second the run began reads that second again. */
+    /** Rows revised in place read the second the run began again, full batch or not. */
     #[RunInSeparateProcess]
-    public function testAFullBatchEndingInAnOpenSecondReadsItAgain(): void
+    public function testRowsRevisedInPlaceReadAnOpenSecondAgain(): void
     {
         $this->boot();
         $t1 = '2026-11-02 09:00:00';
@@ -289,7 +285,11 @@ final class LabMetadataBatchReaderTest extends TestCase
         $instance = ['sent_time' => null, 'sent_id' => null];
 
         $this->assertSame([[1, 2], [1, 2]], self::runs($spec, $instance, 2, $t1), 'the second is still open');
-        $this->assertSame([[1, 2], [3]], self::runs($spec, $instance, 2, '2026-11-02 09:00:01'), 'and then closed');
+        $this->assertSame([[1, 2], [3]], self::runs($spec, $instance, 2, '2026-11-02 09:00:01'), 'and then ended');
+
+        $spec['limit'] = 10;
+        $instance = ['sent_time' => null, 'sent_id' => null];
+        $this->assertSame([[1, 2, 3], [1, 2, 3]], self::runs($spec, $instance, 2, $t1), 'a short batch too');
     }
 
     /** Before 5.9.21 adds the id watermark, the table waits rather than going round. */
@@ -305,8 +305,8 @@ final class LabMetadataBatchReaderTest extends TestCase
     }
 
     /**
-     * A facility's contact with no login came from the STS and is not sent
-     * back. One with a login on the lab is the lab's user, and goes.
+     * A facility's contact is the STS's and is not sent back, with or without
+     * a login on the lab. Every other user goes.
      */
     #[RunInSeparateProcess]
     public function testAFacilityContactFromTheStsIsNotSentBack(): void
@@ -317,13 +317,14 @@ final class LabMetadataBatchReaderTest extends TestCase
         $db->insert('user_details', ['user_id' => 'sts-contact', 'user_name' => 'Contact']);
         $db->insert('user_details', ['user_id' => 'lab-contact', 'user_name' => 'Lab', 'login_id' => 'lab']);
         $db->insert('user_details', ['user_id' => 'tester', 'user_name' => 'Imported Tester']);
+        $db->insert('user_details', ['user_id' => 'lab-user', 'user_name' => 'Lab User', 'login_id' => 'user']);
         $db->rawQuery("INSERT INTO facility_details (facility_id, facility_name, facility_type, contact_person)
             VALUES (1, 'Clinic', 1, 'sts-contact'), (2, 'Lab', 2, 'lab-contact')");
 
         $sent = array_column(ContainerRegistry::get(LabMetadataBatchReader::class)->users(null), 'user_id');
         sort($sent);
 
-        $this->assertSame(['lab-contact', 'tester'], $sent);
+        $this->assertSame(['lab-user', 'tester'], $sent);
     }
 
     /** Before the lab kept an id, the last second is read again rather than skipped. */

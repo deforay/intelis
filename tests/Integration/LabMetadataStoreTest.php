@@ -166,16 +166,32 @@ final class LabMetadataStoreTest extends TestCase
         $db = $this->boot();
         $db->insert('user_details', ['user_id' => 'contact', 'user_name' => 'New Name', 'email' => 'new@example.org']);
         $db->insert('user_details', ['user_id' => 'unclaimed', 'user_name' => 'Old']);
+        $db->insert('user_details', ['user_id' => 'lab-contact', 'user_name' => 'New', 'testing_lab_id' => 7]);
         $db->rawQuery("INSERT INTO facility_details (facility_id, facility_name, facility_type, contact_person)
-            VALUES (1, 'Clinic', 1, 'contact')");
+            VALUES (1, 'Clinic', 1, 'contact'), (2, 'Lab', 2, 'lab-contact')");
 
         self::store(['user_details' => [
             self::labUser('contact', ['user_name' => 'Old Name', 'email' => 'old@example.org']),
             self::labUser('unclaimed', ['user_name' => 'Renamed']),
+            self::labUser('lab-contact', ['user_name' => 'Old', 'user_signature' => 'usign-lab-contact.png',
+                'signature_image_content' => base64_encode("\x89PNG\r\n\x1a\nold")]),
         ]], 7);
 
         $names = array_column($db->rawQuery('SELECT user_id, user_name FROM user_details'), 'user_name', 'user_id');
         self::assertSame('New Name', $names['contact'], "the STS's edit stands");
+        self::assertSame('New', $names['lab-contact'], "even for the lab's own user");
+        self::assertFileDoesNotExist(UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature'
+            . DIRECTORY_SEPARATOR . 'usign-lab-contact.png', 'and its signature');
+
+        // The write itself refuses too, for a contact made after the lab's check.
+        $storeUser = \Closure::bind(
+            fn(array $data, bool $stored, ?int $labId) => $this->storeUser($data, $stored, $labId),
+            ContainerRegistry::get(LabMetadataService::class),
+            LabMetadataService::class
+        );
+        $storeUser(['user_id' => 'lab-contact', 'user_name' => 'Old'], true, 7);
+        $name = $db->rawQueryOne("SELECT user_name FROM user_details WHERE user_id = 'lab-contact'")['user_name'];
+        self::assertSame('New', $name);
         self::assertSame('Renamed', $names['unclaimed'], 'a user no one claims is still the lab\'s to change');
     }
 
@@ -236,18 +252,19 @@ final class LabMetadataStoreTest extends TestCase
         if (!is_dir($dir)) {
             mkdir($dir, 0777, true);
         }
-        file_put_contents($dir . DIRECTORY_SEPARATOR . 'admin-sig.png', 'the admin signature');
+        // An STS row that names u-1's file, as an admin could have set it.
+        file_put_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-1.png', 'the admin signature');
         $db->insert('user_details', [
-            'user_id' => 'sts-admin', 'user_name' => 'STS Admin', 'user_signature' => 'admin-sig.png',
+            'user_id' => 'sts-admin', 'user_name' => 'STS Admin', 'user_signature' => 'usign-u-1.png',
         ]);
         $png = base64_encode("\x89PNG\r\n\x1a\nforged");
 
         self::store(['user_details' => [self::labUser('u-1', [
-            'user_signature' => 'admin-sig.png', 'signature_image_content' => $png,
-            'signature_image_filename' => 'admin-sig.png',
+            'user_signature' => 'usign-u-1.png', 'signature_image_content' => $png,
+            'signature_image_filename' => 'usign-u-1.png',
         ])]], 7);
 
-        self::assertSame('the admin signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'admin-sig.png'));
+        self::assertSame('the admin signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'usign-u-1.png'));
         $row = $db->rawQueryOne("SELECT user_signature FROM user_details WHERE user_id = 'u-1'");
         self::assertNull($row['user_signature'], "the lab's user does not point at the admin's signature");
     }
@@ -372,6 +389,8 @@ final class LabMetadataStoreTest extends TestCase
             $signed('a.b', 'usign-ab.png', 'usign-ab.png', 'a.b'),
             // Its own name in the row, and another's on the file.
             $signed('u-5', 'usign-u-5.png', 'usign-u-1.png', 'u-5'),
+            // A path in front of its own name: no file would have that name.
+            $signed('u-6', 'sub/usign-u-6.png', 'usign-u-6.png', 'u-6'),
         ]], 7);
 
         $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
@@ -389,6 +408,8 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('usign-u-1.png', $names['u-1']);
         self::assertNull($names['u-4'], "u-4 does not point at u-1's signature");
         self::assertNull($names['a.b']);
+        self::assertNull($names['u-6']);
+        self::assertFileDoesNotExist($dir . DIRECTORY_SEPARATOR . 'usign-u-6.png');
     }
 
     #[RunInSeparateProcess]
