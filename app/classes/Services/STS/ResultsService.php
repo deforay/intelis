@@ -567,22 +567,28 @@ final class ResultsService
      */
     /**
      * The STS user who approved a lab's result. The lab sends its approver's
-     * user_id and name. The id is kept when the STS has that user, which it
-     * does once the lab's users have synced. Only then is the approver found by
-     * name, and among the sending lab's users first: by name alone, a lab's
-     * "John Doe" was credited to whichever STS user had that name.
+     * user_id and name. The id is kept when the STS has that user as one of the
+     * lab's, which it does once the lab's users have synced. Otherwise the
+     * approver is found by name, among the sending lab's users first: by name
+     * alone, a lab's "John Doe" was credited to whichever STS user had that name.
      */
     private function approverOnSts(mixed $sentUserId, string $name, mixed $labId): ?string
     {
         $sentUserId = trim((string) $sentUserId);
-        if ($sentUserId !== '') {
+        $labId = (int) $labId;
+        if ($sentUserId !== '' && $labId > 0) {
+            // Only a user of the sending lab, or a lab-sent one no lab or STS login
+            // claims: the lab cannot credit its result to another lab's user.
             $this->db->reset();
             $this->db->whereEq('user_id', $sentUserId);
+            $this->db->whereRaw(
+                "(testing_lab_id = ? OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))",
+                [$labId]
+            );
             if (!empty($this->db->getOne('user_details', ['user_id']))) {
                 return $sentUserId;
             }
         }
-        $labId = (int) $labId;
         return $this->usersService->getOrCreateUser($name, labId: $labId > 0 ? $labId : null);
     }
 

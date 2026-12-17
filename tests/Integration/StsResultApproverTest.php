@@ -90,6 +90,14 @@ final class StsResultApproverTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testALabCannotCreditItsResultToAnotherLabsUserById(): void
+    {
+        $this->boot();
+
+        self::assertNotSame('lab8-john', self::approvedBy('S3', 'lab8-john'), "lab 8's user is lab 8's");
+    }
+
+    #[RunInSeparateProcess]
     public function testAnApproverTheStsLacksIsNotCreditedToAnotherLab(): void
     {
         $this->boot();
