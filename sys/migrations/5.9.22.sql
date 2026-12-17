@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS `sts_setup_keys` (
   PRIMARY KEY (`setup_key_id`),
   UNIQUE KEY `uniq_sts_setup_key_hash` (`key_hash`),
   KEY `idx_sts_setup_key_facility` (`facility_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- On a LIS: when the STS last refused this lab's token, so the lab is told to
 -- ask its STS admin for a setup key. Cleared once a token is saved again.

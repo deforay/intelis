@@ -113,7 +113,8 @@ try {
         $db->whereEq('name', 'sc_user_type');
         $db->update("system_config", ['value' => $instanceType]);
 
-        if (isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
+        // A setup key named the lab, and its token is for that lab alone.
+        if ($connectedToken === '' && isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
             $db->whereEq('name', 'sc_testing_lab_id');
             $db->update("system_config", ['value' => $_POST['testingLab']]);
         }
@@ -122,7 +123,8 @@ try {
         // UPDATING CONFIG FILE
 
         $updatedConfig = [
-            'remoteURL' => $remoteURL,
+            // A token is for the STS that issued it, saved when the key connected.
+            'remoteURL' => $connectedToken !== '' ? $stsURL : $remoteURL,
             'modules.vl' => in_array('vl', $modulesToEnable),
             'modules.eid' => in_array('eid', $modulesToEnable),
             'modules.covid19' => in_array('covid19', $modulesToEnable),

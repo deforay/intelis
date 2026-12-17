@@ -174,4 +174,21 @@ final class LabConnectServiceTest extends TestCase
         self::assertSame(['result' => LabConnectService::REFUSED], $result);
         self::assertCount(0, $this->sent);
     }
+
+    /** @return iterable<string, array{0: Response, 1: string}> */
+    public static function probeAnswers(): iterable
+    {
+        yield 'an STS with setup keys refuses no key' => [new Response(401), LabConnectService::READY];
+        yield 'an STS without setup keys has no such page' => [new Response(404), LabConnectService::UNSUPPORTED];
+        yield 'a server error' => [new Response(500), LabConnectService::FAILED];
+    }
+
+    #[DataProvider('probeAnswers')]
+    public function testTheProbeAsksWithNoKeyAndSavesNothing(Response $answer, string $expected): void
+    {
+        self::assertSame($expected, $this->service([$answer])->probe('https://sts.example'));
+
+        self::assertSame(['setupKey' => ''], json_decode((string) $this->sent[0]['request']->getBody(), true));
+        self::assertSame(['token' => null, 'labId' => ''], self::saved());
+    }
 }

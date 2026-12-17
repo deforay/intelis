@@ -32,12 +32,20 @@ final class SetupKeyWiringTest extends TestCase
 
         $shown = self::offset($source, '/\$stsTokensService->recordTokenShown\(\$labId\);/');
         $refuse = self::offset($source, '/if \(!\$authorized && \$stsTokensService->isConnected\(\$labId\)\) \{/');
-        $apiKey = self::offset($source, '/\$apiKey = \$request->getHeaderLine\(\'X-API-Key\'\);/');
+        $apiKey = self::offset($source, '/if \(!\$authorized && \$apiKeyValid\) \{/');
         self::assertLessThan($refuse, $shown, 'a lab showing its own token is never refused');
+        // The lab's row is locked before any check, until the token is handed out.
+        $lock = self::offset($source, "/SELECT facility_id FROM facility_details WHERE facility_id = \\? FOR UPDATE/");
+        self::assertLessThan(self::offset($source, '/tokenHeldByFacility\(/'), $lock);
+        self::assertMatchesRegularExpression(
+            '/createToken\(\$labId\);\s*\$db->commitTransaction\(\);/',
+            $source
+        );
         self::assertLessThan($apiKey, $refuse);
         self::assertMatchesRegularExpression(
-            '/isConnected\(\$labId\)\) \{\s*\$stsTokensService->recordRefusal\(\$labId\);\s*'
-                . 'throw new SystemException\([^;]*, 401\);/',
+            '/isConnected\(\$labId\)\) \{.*?if \(\$apiKeyValid\) \{\s*\$stsTokensService->recordRefusal\(\$labId\);'
+                . '\s*\}\s*\$db->commitTransaction\(\);\s*\$locked = false;'
+                . '.*?throw new SystemException\([^;]*, 403\);/s',
             $source
         );
     }
@@ -90,12 +98,22 @@ final class SetupKeyWiringTest extends TestCase
         // A lab that already gets its token is connected: nothing to ask.
         $renew = self::offset($source, "/escapeshellarg\\(ROOT_PATH \\. '\\/bin\\/token\\.php'\\) \\. ' --strict'/");
         self::assertMatchesRegularExpression('/\$connected = \$tokenExit === 0;/', $source);
-        $ask = self::offset($source, "/\\\$io->ask\\('Setup key/");
+        $ask = self::offset($source, "/\\\$io->ask\\(_translate\\('Setup key/");
         self::assertLessThan($ask, $renew);
         // A connected lab is asked only to confirm it; a wrong one connects again with a key.
-        $confirm = self::offset($source, "/\\\$connected = \\\$io->confirm\\('Is this the correct lab\\?', true\\);/");
-        $gate = self::offset($source, '/if \(!\$connected\) \{\s*\/\*\* @var LabConnectService/');
-        self::assertLessThan($gate, $confirm);
+        $confirm = self::offset(
+            $source,
+            "/\\\$connected = \\\$io->confirm\\(_translate\\('Is this the correct lab\\?'\\), true\\);/"
+        );
+        // An older STS cannot make a key: it is asked first, and then no key is asked for.
+        $probe = self::offset(
+            $source,
+            '/if \(!\$connected && \$labConnect->probe\(\$effectiveRemoteURL\) === LabConnectService::UNSUPPORTED\) \{'
+                . '\s*\$usePicker = true;/'
+        );
+        $gate = self::offset($source, '/if \(!\$connected && !\$usePicker\) \{/');
+        self::assertLessThan($probe, $confirm);
+        self::assertLessThan($gate, $probe);
         self::assertLessThan($ask, $gate);
 
         // A wrong key is asked again, a few times. Only an older STS shows the picker.
@@ -107,7 +125,7 @@ final class SetupKeyWiringTest extends TestCase
             '/case LabConnectService::UNSUPPORTED:\s*\$usePicker = true;/',
             $source
         );
-        self::assertSame(1, substr_count($source, '$usePicker = true;'));
+        self::assertSame(2, substr_count($source, '$usePicker = true;'));
         $picker = self::offset($source, '/CliPickerUtility::pick\(/');
         self::assertGreaterThan(self::offset($source, '/if \(\$usePicker\) \{/'), $picker);
         // The metadata comes after the key, so it comes with the token.
@@ -122,20 +140,30 @@ final class SetupKeyWiringTest extends TestCase
             $source,
             "/\\\$connectedToken = \\(string\\) \\(\\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)/"
         );
-        $kept = self::offset($source, "/\\\$data\\['sts_token'\\] = \\\$connectedToken;/");
+        $kept = self::offset(
+            $source,
+            "/if \\(\\\$connectedToken !== ''\\) \\{\\s*\\\$data\\['sts_token'\\] = \\\$connectedToken;\\s*\\}/"
+        );
         $delete = self::offset($source, "/\\\$db->delete\\('s_vlsm_instance'\\);/");
         $insert = self::offset($source, "/\\\$db->insert\\('s_vlsm_instance', \\\$data\\);/");
         self::assertLessThan($delete, $read);
         self::assertLessThan($insert, $kept);
+        // The key named the lab and the STS: nothing posted overrides them.
+        self::assertStringContainsString(
+            "if (\$connectedToken === '' && isset(\$_POST['testingLab']) && \$_POST['testingLab'] != \"\") {",
+            $source
+        );
+        self::assertStringContainsString("'remoteURL' => \$connectedToken !== '' ? \$stsURL : \$remoteURL,", $source);
     }
 
     public function testTheWebSetupShowsThePickerOnlyForAnOlderSts(): void
     {
         $source = self::source('app/setup/index.php');
 
+        self::assertSame(2, substr_count($source, "if (data.result == 'unsupported') {\n            showLabPicker();"));
+        self::assertSame(2, substr_count($source, 'showLabPicker();'), 'only an older STS shows the picker');
         self::assertMatchesRegularExpression(
-            "/if \\(data\\.result == 'unsupported'\\) \\{[^}]*"
-                . "\\\$\\('\\.lis-picker'\\)\\.show\\(\\);[^}]*getTestingLabs\\(\\);/",
+            "/function showLabPicker\\(\\) \\{[^}]*\\\$\\('\\.lis-picker'\\)\\.show\\(\\);[^}]*getTestingLabs\\(\\);/",
             $source
         );
         self::assertSame(1, substr_count($source, 'getTestingLabs();'), 'nothing else loads the picker');
@@ -144,15 +172,28 @@ final class SetupKeyWiringTest extends TestCase
             '/\$count != 0\) \{\s*header\("Location:\/login\/login\.php"\);\s*exit;/',
             $source
         );
+        // A failed download leaves a way to run it again, not a blocked page.
+        self::assertMatchesRegularExpression(
+            "/\\.fail\\(function \\(\\) \\{\\s*\\\$\\.unblockUI\\(\\);\\s*\\\$\\('#retryMetadataRow'\\)\\.show\\(\\);/",
+            $source
+        );
 
         $connect = self::source('app/setup/connect-sts.php');
+        $closed = self::offset(
+            $connect,
+            "/if \\(!\\\$usersService->lockLoginIds\\(\\) \\|\\| "
+                . "\\(int\\) \\\$db->getValue\\('user_details', 'count\\(\\*\\)'\\) !== 0\\) \\{/"
+        );
         self::assertLessThan(
             self::offset($connect, '/->connect\(/'),
-            self::offset(
-                $connect,
-                "/if \\(\\(int\\) \\\$db->getValue\\('user_details', 'count\\(\\*\\)'\\) !== 0\\) \\{/"
-            ),
+            $closed,
             'once an admin exists the page does nothing'
+        );
+        self::assertLessThan(self::offset($connect, '/->probe\(/'), $closed);
+        self::assertMatchesRegularExpression(
+            "/if \\(\\\$connection\\['result'\\] === LabConnectService::CONNECTED\\) \\{.*?"
+                . "updateConfig\\(\\['remoteURL' => \\\$stsUrl\\]\\);/s",
+            $connect
         );
     }
 
@@ -161,7 +202,7 @@ final class SetupKeyWiringTest extends TestCase
         $source = self::source('bin/token.php');
 
         self::assertMatchesRegularExpression(
-            "/if \\(\\(\\\$answer\\['httpStatusCode'\\] \\?\\? 0\\) === 401 && \\\$existingToken !== ''\\) \\{"
+            "/if \\(\\(\\\$answer\\['httpStatusCode'\\] \\?\\? 0\\) === 403\\) \\{"
                 . "\\s*(\\/\\/[^\\n]*\\n\\s*)*"
                 . "\\\$markRefused\\(DateUtility::getCurrentDateTime\\(\\)\\);/",
             $source

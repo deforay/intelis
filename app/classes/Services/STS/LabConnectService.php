@@ -25,12 +25,28 @@ final class LabConnectService
     public const string UNSUPPORTED = 'unsupported';
     /** No answer, or one this LIS does not understand. */
     public const string FAILED = 'failed';
+    /** probe(): the STS takes setup keys. Ask for one. */
+    public const string READY = 'ready';
 
     public function __construct(
         private readonly DatabaseService $db,
         private readonly ApiService $apiService,
         private readonly FileCacheUtility $fileCache
     ) {
+    }
+
+    /**
+     * Whether the STS takes setup keys, asked before anyone types one: an STS
+     * older than setup keys has no way to make one. READY, UNSUPPORTED or FAILED.
+     */
+    public function probe(string $stsUrl): string
+    {
+        // No key is no key: a newer STS refuses it with 401, an older one has no such page.
+        return match ($this->post($stsUrl, '')) {
+            401 => self::READY,
+            404 => self::UNSUPPORTED,
+            default => self::FAILED,
+        };
     }
 
     /**
@@ -44,12 +60,8 @@ final class LabConnectService
             return ['result' => self::REFUSED];
         }
 
-        $answer = $this->apiService->post(
-            rtrim($stsUrl, '/') . '/remote/v2/connect.php',
-            ['setupKey' => $digits],
-            returnWithStatusCode: true
-        );
-        $status = (int) ($answer['httpStatusCode'] ?? 0);
+        $answer = null;
+        $status = $this->post($stsUrl, $digits, $answer);
         if ($status === 404) {
             return ['result' => self::UNSUPPORTED];
         }
@@ -67,6 +79,17 @@ final class LabConnectService
         $this->saveConnection($labId, $token);
 
         return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => (string) ($body['labName'] ?? '')];
+    }
+
+    /** POSTs the key to connect.php, and returns the HTTP status (0 for no answer). */
+    private function post(string $stsUrl, string $digits, mixed &$answer = null): int
+    {
+        $answer = $this->apiService->post(
+            rtrim($stsUrl, '/') . '/remote/v2/connect.php',
+            ['setupKey' => $digits],
+            returnWithStatusCode: true
+        );
+        return (int) ($answer['httpStatusCode'] ?? 0);
     }
 
     private function saveConnection(int $labId, string $token): void

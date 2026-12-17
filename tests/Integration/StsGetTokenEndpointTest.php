@@ -252,10 +252,24 @@ final class StsGetTokenEndpointTest extends TestCase
 
         [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key']);
 
-        self::assertSame(401, $status);
+        self::assertSame(403, $status);
         self::assertNotSame('success', $body['status'] ?? null);
         self::assertSame('lab-11-token', self::storedToken(), 'the stored token is untouched');
         self::assertSame([self::LAB], array_column($tokens->labsNeedingSetupKey(), 'facility_id'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testARequestWithoutTheApiKeyListsNoLabAsNeedingAKey(): void
+    {
+        // Anyone can send a request. Only one with the key every LIS sends counts.
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        $tokens = ContainerRegistry::get(TokensService::class);
+        $tokens->recordTokenShown(self::LAB);
+
+        [$status] = self::drive(self::LAB, ['X-STS-Token' => 'not-this-labs']);
+
+        self::assertSame(403, $status);
+        self::assertSame([], $tokens->labsNeedingSetupKey());
     }
 
     #[RunInSeparateProcess]
@@ -266,7 +280,7 @@ final class StsGetTokenEndpointTest extends TestCase
 
         [$status] = self::drive(self::LAB, ['X-STS-Token' => 'not-this-labs', 'X-API-Key' => 'test-sts-key']);
 
-        self::assertSame(401, $status);
+        self::assertSame(403, $status);
         self::assertSame('lab-11-token', self::storedToken());
     }
 

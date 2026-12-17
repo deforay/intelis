@@ -92,8 +92,8 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
         ??? note "S'il affiche `This STS does not use setup keys yet`"
 
             Le STS utilise une version plus ancienne. La configuration
-            continue sans clé, et demande le laboratoire après le
-            téléchargement de l'étape 6. À **Select lab** (sélectionner le
+            affiche donc ce message au lieu de demander une clé. Elle demande
+            le laboratoire après le téléchargement de l'étape 6. À **Select lab** (sélectionner le
             laboratoire), saisir une partie du nom du laboratoire, puis
             appuyer sur Entrée sur le bon.
 

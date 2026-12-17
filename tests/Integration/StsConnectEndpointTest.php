@@ -126,6 +126,18 @@ final class StsConnectEndpointTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testNoKeyIsRefusedWith401(): void
+    {
+        // The LIS asks with no key to learn whether this STS takes setup keys.
+        $this->boot();
+
+        [$status] = self::drive('');
+
+        self::assertSame(401, $status);
+        self::assertSame('old-token', self::storedToken());
+    }
+
+    #[RunInSeparateProcess]
     public function testAUsedKeyIsRefusedWith401(): void
     {
         $this->boot();

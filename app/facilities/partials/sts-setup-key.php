@@ -42,7 +42,7 @@ $setupKeyConfig = [
         <div class="input-group" id="setupKeyShown" style="display:none; max-width:420px; margin-bottom:10px;">
             <input type="text" class="form-control" id="setupKeyValue" readonly
                 style="font-family:'Courier New',Consolas,monospace; font-size:22px; font-weight:700; height:44px; text-align:center;"
-                aria-label="<?= _translate('Setup Key'); ?>">
+                aria-label="<?= _htmlTranslate('Setup Key'); ?>">
             <span class="input-group-btn">
                 <button type="button" class="btn btn-default" id="copySetupKey" style="height:44px;">
                     <em class="fa-regular fa-copy"></em> <?= _translate('Copy'); ?>
