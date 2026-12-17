@@ -23,7 +23,7 @@ use App\Registries\ContainerRegistry;
  *
  * Target Not Detected was the only analyzer value that setting replaced, so an
  * interfaced row holding the message was a Target Not Detected. Only interfaced rows
- * are changed. The instrument setting is cleared where it holds one of the messages.
+ * are changed. The instrument setting is cleared where it holds such text.
  *
  * Each repaired row is marked unsent and modified now, so the corrected result goes
  * out with the next sync and replaces the wrong one already sent.
@@ -33,47 +33,65 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     /** @var CommonService $general */
     $general = ContainerRegistry::get(CommonService::class);
 
-    $messages = [];
+    $normalise = static fn(mixed $value): string =>
+        (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim((string) $value)));
+
+    // The texts the old interpreter could have stored in place of Target Not Detected
+    // that are not results: the two PDF messages, and any instrument setting long
+    // enough that VlService::lowVlResultText now refuses it.
+    $badTexts = [];
     foreach (['l_vl_msg', 'h_vl_msg'] as $key) {
         $message = $general->getGlobalConfig($key);
         if (is_string($message) && trim($message) !== '') {
-            $messages[] = mb_strtolower(trim($message));
+            $badTexts[$normalise($message)] = true;
         }
     }
-    if ($messages === []) {
+    $instruments = $db->rawQuery('SELECT instrument_id, low_vl_result_text FROM instruments') ?: [];
+    foreach ($instruments as $instrument) {
+        $text = $normalise($instrument['low_vl_result_text']);
+        if (mb_strlen($text) > 40) {
+            $badTexts[$text] = true;
+        }
+    }
+    if ($badTexts === []) {
         return;
     }
 
-    $placeholders = implode(', ', array_fill(0, count($messages), '?'));
-
+    // Whitespace can differ between the stored copy and the setting, so the comparison
+    // is made here after normalising both. The length floor only narrows the scan.
+    $shortest = min(array_map('mb_strlen', array_keys($badTexts)));
     $rows = $db->rawQuery(
-        "SELECT vl_sample_id
+        "SELECT vl_sample_id, result
            FROM form_vl
           WHERE import_machine_file_name = 'interface'
-            AND LOWER(TRIM(result)) IN ($placeholders)",
-        $messages
+            AND CHAR_LENGTH(result) >= ?",
+        [max(1, intdiv($shortest, 2))]
     ) ?: [];
 
     $repaired = 0;
     foreach ($rows as $row) {
-        $update = [
+        if (!isset($badTexts[$normalise($row['result'])])) {
+            continue;
+        }
+
+        $db->whereEq('vl_sample_id', $row['vl_sample_id']);
+        $updated = $db->update('form_vl', [
             'result' => 'Target Not Detected',
             'result_value_text' => 'Target Not Detected',
             'last_modified_datetime' => DateUtility::getCurrentDateTime(),
             'data_sync' => 0,
-        ];
-
-        $db->whereEq('vl_sample_id', $row['vl_sample_id']);
-        if ($db->update('form_vl', $update)) {
+        ]);
+        if ($updated) {
             $repaired++;
         }
     }
 
-    $db->rawQuery(
-        "UPDATE instruments SET low_vl_result_text = NULL
-          WHERE LOWER(TRIM(low_vl_result_text)) IN ($placeholders)",
-        $messages
-    );
+    foreach ($instruments as $instrument) {
+        if (isset($badTexts[$normalise($instrument['low_vl_result_text'])])) {
+            $db->whereEq('instrument_id', $instrument['instrument_id']);
+            $db->update('instruments', ['low_vl_result_text' => null]);
+        }
+    }
 
     LoggerUtility::logInfo('restore-target-not-detected-from-vl-message: repaired ' . $repaired . ' VL results');
 });

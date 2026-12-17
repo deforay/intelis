@@ -24,6 +24,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
 
     private const LOW_MESSAGE = 'Charge virale suffisamment contrôlée: poursuivre le traitement en cours';
     private const HIGH_MESSAGE = 'Charge virale élevée: renforcer l\'observance';
+    private const INSTRUMENT_ONLY_TEXT = 'Bonne suppression virale, continuer le traitement actuel';
     private const OLD_MODIFIED = '2026-12-01 10:00:00';
 
     protected function setUp(): void
@@ -50,6 +51,10 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $db->insert('instruments', [
             'instrument_id' => 'abbott', 'machine_name' => 'Abbott',
             'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => '< 40',
+        ]);
+        $db->insert('instruments', [
+            'instrument_id' => 'hologic', 'machine_name' => 'Hologic',
+            'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::INSTRUMENT_ONLY_TEXT,
         ]);
     }
 
@@ -90,13 +95,15 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::vlSample('low', self::LOW_MESSAGE, 'interface');
         self::vlSample('low-spaced', '  ' . mb_strtoupper(self::LOW_MESSAGE) . ' ', 'interface');
         self::vlSample('high', self::HIGH_MESSAGE, 'interface');
+        self::vlSample('line-break', str_replace(': ', ":\r\n", self::LOW_MESSAGE), 'interface');
+        self::vlSample('instrument-only', self::INSTRUMENT_ONLY_TEXT, 'interface');
         self::vlSample('manual', self::LOW_MESSAGE, null);
         self::vlSample('number', '1200', 'interface');
 
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
         self::assertSame(0, $run['exit'], $run['output']);
 
-        foreach (['low', 'low-spaced', 'high'] as $key) {
+        foreach (['low', 'low-spaced', 'high', 'line-break', 'instrument-only'] as $key) {
             $row = self::sample($key);
             self::assertSame('Target Not Detected', $row['result'], $key);
             self::assertSame('Target Not Detected', $row['result_value_text'], $key);
@@ -117,6 +124,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'instrument_id'
         );
         self::assertNull($texts['roche']);
+        self::assertNull($texts['hologic']);
         self::assertSame('< 40', $texts['abbott']);
     }
 }
