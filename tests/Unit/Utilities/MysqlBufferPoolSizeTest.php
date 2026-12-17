@@ -21,10 +21,10 @@ final class MysqlBufferPoolSizeTest extends TestCase
     {
         return [
             'a 1 GB machine gets the MySQL default' => [1024, 128],
-            'a 2 GB machine leaves 1536 MB to the rest' => [1967, 431],
-            'a 4 GB machine takes half' => [3900, 1950],
+            'a 2 GB machine leaves 1536 MB to the rest' => [1967, 384],
+            'a 4 GB machine takes half, in 128 MB chunks' => [3900, 1920],
             'an 8 GB machine takes half' => [7937, 3968],
-            'a 16 GB machine takes half' => [16000, 8000],
+            'a 16 GB machine takes half, in 128 MB chunks' => [16000, 7936],
         ];
     }
 
