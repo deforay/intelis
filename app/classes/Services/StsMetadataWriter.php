@@ -14,8 +14,11 @@ use App\Utilities\MiscUtility;
  */
 final class StsMetadataWriter
 {
-    /** A user's login, role, password and status are the lab's own. */
-    private const array USER_OWNED = ['login_id', 'role_id', 'password', 'status'];
+    /** How a user signs in on the lab is the lab's own, whatever the STS sends. */
+    private const array USER_OWNED = [
+        'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access',
+    ];
 
     public function __construct(private readonly DatabaseService $db)
     {

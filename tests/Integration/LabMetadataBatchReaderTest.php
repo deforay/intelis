@@ -114,8 +114,13 @@ final class LabMetadataBatchReaderTest extends TestCase
         );
     }
 
+    /**
+     * Every user goes, so STS reports can name whoever worked on a result: a
+     * tester an import added has no login, and a user who left is inactive.
+     * How a user signs in stays on the lab.
+     */
     #[RunInSeparateProcess]
-    public function testOnlyActiveUsersWithALoginGo(): void
+    public function testEveryUserGoesWithoutHowTheySignIn(): void
     {
         $this->boot();
         $db = LegacyAppHarness::db();
@@ -126,12 +131,25 @@ final class LabMetadataBatchReaderTest extends TestCase
             'no-login-new' => ['login_id' => null, 'status' => 'active', 'updated_datetime' => '2026-11-03 09:00:00'],
         ];
         foreach ($users as $id => $columns) {
-            $db->insert('user_details', ['user_id' => $id, 'user_name' => $id] + $columns);
+            $db->insert('user_details', ['user_id' => $id, 'user_name' => $id, 'email' => "$id@lab.test",
+                'password' => 'hash', 'api_token' => 'token', 'api_token_generated_datetime' => '2026-11-01 09:00:00',
+                'api_token_exipiration_days' => 30, 'force_password_reset' => 1, 'app_access' => 'yes'] + $columns);
         }
         $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
 
-        $this->assertSame(['active-new'], self::ids($reader->users('2026-11-02 09:00:00'), 'user_id'));
-        $this->assertSame(['active-new', 'active-old'], self::ids($reader->users(null), 'user_id'));
+        $this->assertSame(
+            ['active-new', 'inactive-new', 'no-login-new'],
+            self::ids($reader->users('2026-11-02 09:00:00'), 'user_id')
+        );
+        $all = $reader->users(null);
+        $this->assertSame(['active-new', 'active-old', 'inactive-new', 'no-login-new'], self::ids($all, 'user_id'));
+        foreach ($all as $user) {
+            $this->assertSame($user['user_id'], $user['user_name']);
+            $this->assertSame($user['user_id'] . '@lab.test', $user['email']);
+            foreach (LabMetadataBatchReader::USER_COLUMNS_NOT_SENT as $column) {
+                $this->assertArrayNotHasKey($column, $user, "{$user['user_id']} goes without $column");
+            }
+        }
     }
 
     #[RunInSeparateProcess]

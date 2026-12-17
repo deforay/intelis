@@ -31,8 +31,21 @@ final class LabMetadataBatchReader
     }
 
     /**
-     * Active users with a login changed after $lastSync, as changed() reads them.
-     * A user with no login is never sent.
+     * How a user signs in on the lab: the STS never takes it, so it is not sent.
+     */
+    public const array USER_COLUMNS_NOT_SENT = [
+        'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access',
+    ];
+
+    /**
+     * Users changed after $lastSync, as changed() reads them, without how they
+     * sign in.
+     *
+     * Every user goes, so STS reports can name whoever tested, reviewed or
+     * approved a result. Only active users with a login used to go, but a
+     * tester an instrument import adds has no login, and a user who left is
+     * still named on the results they worked on.
      *
      * @return list<array<string, mixed>>
      */
@@ -40,9 +53,11 @@ final class LabMetadataBatchReader
     {
         $this->db->reset();
         $this->whereChangedSince($lastSync);
-        $this->db->whereNotNull('login_id');
-        $this->db->whereEq('status', 'active');
-        return $this->db->get('user_details') ?: [];
+        $users = [];
+        foreach ($this->db->get('user_details') ?: [] as $user) {
+            $users[] = array_diff_key($user, array_flip(self::USER_COLUMNS_NOT_SENT));
+        }
+        return $users;
     }
 
     /**

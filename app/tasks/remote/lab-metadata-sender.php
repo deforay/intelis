@@ -209,10 +209,6 @@ try {
                 $user['signature_image_filename'] = null;
             }
 
-            // Unset unnecessary fields
-            foreach (['login_id', 'password', 'role_id', 'status'] as $key) {
-                unset($user[$key]);
-            }
         }
         $payload["users"] = $users;
     }
