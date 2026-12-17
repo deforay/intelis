@@ -276,7 +276,7 @@ try {
                 opcache_invalidate($configService->getConfigFile(), true);
             }
             if (($configService->getConfig()['remoteURL'] ?? null) !== $newRemoteURL) {
-                throw new RuntimeException('The STS URL was not saved to the configuration file.');
+                throw new RuntimeException(_translate('The STS URL was not saved to the configuration file.'));
             }
             $io->success('STS URL updated successfully to: ' . $newRemoteURL);
         } catch (Throwable $e) {
