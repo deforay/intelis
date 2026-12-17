@@ -26,8 +26,10 @@ $usersService = ContainerRegistry::get(UsersService::class);
 // Saving the first admin holds this lock while it checks for one, so setup
 // cannot close while a connection is saved here. The request's end releases it.
 // Only while setup is still open: once an admin exists, this page does nothing.
+// The lock's query resets the query builder, so the admin filter comes after it.
+$locked = $usersService->lockLoginIds();
 $db->whereEq('role_id', 1);
-if (!$usersService->lockLoginIds() || (int) $db->getValue('user_details', 'count(*)') !== 0) {
+if (!$locked || (int) $db->getValue('user_details', 'count(*)') !== 0) {
     http_response_code(403);
     echo json_encode(['result' => 'closed']);
     exit;

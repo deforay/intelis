@@ -38,6 +38,12 @@ final class SetupKeyWiringTest extends TestCase
         $lock = self::offset($source, "/SELECT facility_id FROM facility_details WHERE facility_id = \\? FOR UPDATE/");
         self::assertLessThan(self::offset($source, '/tokenHeldByFacility\(/'), $lock);
         self::assertMatchesRegularExpression(
+            "/\\\$db->beginTransaction\\(\\);\\s*\\\$locked = true;\\s*"
+                . "\\\$db->rawQueryOne\\('SELECT facility_id FROM facility_details "
+                . "WHERE facility_id = \\? FOR UPDATE'/",
+            $source
+        );
+        self::assertMatchesRegularExpression(
             '/createToken\(\$labId\);\s*\$db->commitTransaction\(\);/',
             $source
         );
@@ -160,13 +166,14 @@ final class SetupKeyWiringTest extends TestCase
     {
         $source = self::source('app/setup/index.php');
 
-        self::assertSame(2, substr_count($source, "if (data.result == 'unsupported') {\n            showLabPicker();"));
+        self::assertSame(1, substr_count($source, "if (data.result == 'unsupported') {\n            showLabPicker();"));
         self::assertSame(2, substr_count($source, 'showLabPicker();'), 'only an older STS shows the picker');
         self::assertMatchesRegularExpression(
             "/function showLabPicker\\(\\) \\{[^}]*\\\$\\('\\.lis-picker'\\)\\.show\\(\\);[^}]*getTestingLabs\\(\\);/",
             $source
         );
-        self::assertSame(1, substr_count($source, 'getTestingLabs();'), 'nothing else loads the picker');
+        // showLabPicker() fills it, and so does a retry while it shows.
+        self::assertSame(2, substr_count($source, 'getTestingLabs();'), 'nothing else loads the picker');
         self::assertMatchesRegularExpression('/class="input-group lis-picker"/', $source);
         self::assertMatchesRegularExpression(
             '/\$count != 0\) \{\s*header\("Location:\/login\/login\.php"\);\s*exit;/',
@@ -178,10 +185,22 @@ final class SetupKeyWiringTest extends TestCase
             $source
         );
 
+        // A retry with the picker showing fills it again. A probe answers only for its own address.
+        self::assertMatchesRegularExpression(
+            "/function retryMetadata\\(\\) \\{\\s*"
+                . "if \\(\\\$\\('\\.lis-picker'\\)\\.is\\(':visible'\\)\\) \\{\\s*getTestingLabs\\(\\);/",
+            $source
+        );
+        self::assertStringContainsString(
+            "if (probedUrl == $('#remoteURL').val() && data.result == 'unsupported') {",
+            $source
+        );
+
         $connect = self::source('app/setup/connect-sts.php');
         $closed = self::offset(
             $connect,
-            "/if \\(!\\\$usersService->lockLoginIds\\(\\) \\|\\| "
+            "/\\\$locked = \\\$usersService->lockLoginIds\\(\\);\\s*\\\$db->whereEq\\('role_id', 1\\);\\s*"
+                . "if \\(!\\\$locked \\|\\| "
                 . "\\(int\\) \\\$db->getValue\\('user_details', 'count\\(\\*\\)'\\) !== 0\\) \\{/"
         );
         self::assertLessThan(

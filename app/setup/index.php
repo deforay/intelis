@@ -384,7 +384,7 @@ $testName = TestsService::getTestTypes();
                   </div>
                   <p class="lis text-success" id="stsConnected" style="display:none;"></p>
                   <p class="lis" id="retryMetadataRow" style="display:none;">
-                    <button class="btn btn-default" type="button" onclick="downloadMetadata(null);return false;">
+                    <button class="btn btn-default" type="button" onclick="retryMetadata();return false;">
                       <?= _translate("Download the STS lists again"); ?></button>
                   </p>
                   <div style="margin-bottom: 5px; display:none;" class="input-group lis-picker">
@@ -619,7 +619,11 @@ $testName = TestsService::getTestTypes();
       // An STS older than setup keys cannot make one: then the lab is picked
       // from its list, and no key is asked for.
       function probeSts() {
-        if ($('#instanceType').val() != 'lismode' || $('#remoteURL').val() == '') {
+        // A new address starts over: the key, unless this STS turns out older.
+        $('.lis-picker, #retryMetadataRow').hide();
+        $('#setupKey').closest('.input-group').show();
+        var probedUrl = $('#remoteURL').val();
+        if ($('#instanceType').val() != 'lismode' || probedUrl == '') {
           return;
         }
         $.ajax({
@@ -629,10 +633,20 @@ $testName = TestsService::getTestTypes();
           data: {remoteURL: $('#remoteURL').val()},
           headers: {'X-CSRF-Token': setupCsrfToken}
         }).done(function (data) {
-          if (data.result == 'unsupported') {
+          // An answer about an address since changed is no answer.
+          if (probedUrl == $('#remoteURL').val() && data.result == 'unsupported') {
             showLabPicker();
           }
         });
+      }
+
+      // With the lab picker showing, the retry fills it too.
+      function retryMetadata() {
+        if ($('.lis-picker').is(':visible')) {
+          getTestingLabs();
+        } else {
+          downloadMetadata(null);
+        }
       }
 
       function showLabPicker() {
