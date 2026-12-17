@@ -17,3 +17,15 @@ UPDATE `instrument_controls` SET `test_type` = IF(`test_type` = 'covid-19', 'cov
 
 UPDATE `system_config` SET `value` = '5.9.20' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

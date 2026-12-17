@@ -4880,6 +4880,8 @@ CREATE TABLE `s_vlsm_instance` (
   `last_lab_storage_history_id` int DEFAULT NULL,
   `backup_key_saved_at` datetime DEFAULT NULL,
   `backup_key_recovery_ready` tinyint(1) NOT NULL DEFAULT '0',
+  `last_instrument_activity_id` bigint unsigned DEFAULT NULL,
+  `last_instrument_usage_id` bigint unsigned DEFAULT NULL,
   PRIMARY KEY (`vlsm_instance_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -5056,7 +5058,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.20');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.21');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
