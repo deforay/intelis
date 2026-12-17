@@ -122,7 +122,7 @@ final class SetupKeyWiringTest extends TestCase
         // Another STS never gets the old STS's token: it is dropped before token.php runs.
         $dropped = self::offset(
             $source,
-            "/if \\(\\\$currentRemoteURL !== '' && "
+            "/if \\("
                 . "!LabConnectService::sameSts\\(\\\$currentRemoteURL, \\\$newRemoteURL\\)\\) \\{\\s*"
                 . "\\\$db->update\\('s_vlsm_instance', \\['sts_token' => null\\]\\);/"
         );
@@ -248,7 +248,12 @@ final class SetupKeyWiringTest extends TestCase
             $source
         );
         self::assertSame(1, substr_count($source, 'probeSts();'), 'only showStsConnection() probes');
-        // Connected, the way to download the lists again stays.
+        // Connected, the way to download the lists again stays, also after a download.
+        self::assertMatchesRegularExpression(
+            "/\\.done\\(function \\(\\) \\{\\s*if \\(onDone\\) \\{\\s*onDone\\(\\);\\s*\\} else \\{\\s*"
+                . "\\/\\/[^\\n]*\\s*\\\$\\.unblockUI\\(\\);\\s*\\\$\\('#retryMetadataRow'\\)\\.show\\(\\);/",
+            $source
+        );
         self::assertMatchesRegularExpression(
             "/if \\(connectedLab !== null[^\\n]*\\{\\s*\\\$\\('\\.lis-picker'\\)\\.hide\\(\\);\\s*"
                 . "\\/\\/[^\\n]*\\s*\\\$\\('#retryMetadataRow'\\)\\.show\\(\\);/",

@@ -8,7 +8,8 @@
  * BrowserScriptsTest.php runs this file as part of the PHPUnit suite.
  *
  * The web setup shows a lab as connected only while the STS URL is the one
- * its token is for. Any other STS needs a setup key.
+ * its token is for. Any other STS needs a setup key. LabConnectSameStsTest
+ * runs the same cases against the server's LabConnectService::sameSts().
  */
 
 const test = require('node:test');
@@ -33,8 +34,9 @@ test('the same STS matches however its address is typed', () => {
     assert.equal(same('https://sts.example.org', 'https://sts.example.org'), true);
     assert.equal(same('https://sts.example.org/', 'https://sts.example.org'), true);
     assert.equal(same(' https://STS.Example.org ', 'https://sts.example.org'), true);
+    assert.equal(same('HTTPS://sts.example.org', 'https://sts.example.org'), true);
     assert.equal(same('https://sts.example.org:443', 'https://sts.example.org'), true);
-    assert.equal(same('https://sts.example.org/intelis/', 'https://sts.example.org/intelis'), true);
+    assert.equal(same('https://sts.example.org/intelis', 'https://sts.example.org'), true);
 });
 
 test('another STS does not match', () => {
@@ -42,7 +44,6 @@ test('another STS does not match', () => {
     assert.equal(same('https://other.example.org', 'https://sts.example.org'), false);
     assert.equal(same('https://sts.example.org:8443', 'https://sts.example.org'), false);
     assert.equal(same('http://sts.example.org', 'https://sts.example.org'), false);
-    assert.equal(same('https://sts.example.org/intelis', 'https://sts.example.org'), false);
 });
 
 test('an empty address is no STS', () => {
@@ -51,8 +52,9 @@ test('an empty address is no STS', () => {
     assert.equal(same('', 'https://sts.example.org'), false);
 });
 
-test('an address that is not a URL still compares as typed', () => {
+test('an address with no scheme reads as https, as on the server', () => {
     const same = load();
-    assert.equal(same('sts.example.org/', 'sts.example.org'), true);
+    assert.equal(same('sts.example.org/', 'https://sts.example.org'), true);
     assert.equal(same('sts.example.org', 'other.example.org'), false);
+    assert.equal(same('https://', 'https://'), false);
 });

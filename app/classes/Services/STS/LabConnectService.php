@@ -9,6 +9,7 @@ use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\StsUrlUtility;
 use App\Utilities\FileCacheUtility;
 
 /**
@@ -105,22 +106,22 @@ final class LabConnectService
     }
 
     /**
-     * Whether two addresses name one STS: the case of the scheme and host,
-     * a default port and a trailing slash do not make another STS.
+     * Whether two addresses name one STS. An STS is its scheme, host and port,
+     * as StsUrlUtility::base() reads them: case, a default port and a path do
+     * not make another STS. An empty address names no STS, so matches none.
      */
     public static function sameSts(string $a, string $b): bool
     {
         $key = static function (string $url): string {
-            $url = trim($url);
-            $parts = parse_url($url);
+            $parts = parse_url((string) StsUrlUtility::base($url));
             if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
-                return rtrim($url, '/');
+                return '';
             }
             $scheme = strtolower($parts['scheme']);
             $port = $parts['port'] ?? null;
-            $port = ($port === null || ($scheme === 'https' && $port === 443) || ($scheme === 'http' && $port === 80))
-                ? '' : ':' . $port;
-            return $scheme . '://' . strtolower($parts['host']) . $port . rtrim($parts['path'] ?? '', '/');
+            $default = ['http' => 80, 'https' => 443][$scheme] ?? null;
+            $port = $port === null || $port === $default ? '' : ':' . $port;
+            return $scheme . '://' . strtolower($parts['host']) . $port;
         };
         return $key($a) !== '' && $key($a) === $key($b);
     }

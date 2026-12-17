@@ -586,15 +586,21 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
       var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
       var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
-      // One STS, however its address is typed: case, default port, a trailing slash.
+      // One STS, however its address is typed. As on the server, an STS is
+      // its scheme, host and port: case, a default port and a path do not count.
       function sameStsUrl(a, b) {
         function key(url) {
           url = String(url).trim();
+          if (url === '') {
+            return '';
+          }
+          if (!/^(?:f|ht)tps?:\/\//i.test(url)) {
+            url = 'https://' + url;
+          }
           try {
-            var parsed = new URL(url);
-            return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+            return new URL(url).origin;
           } catch (e) {
-            return url.replace(/\/+$/, '');
+            return '';
           }
         }
         return key(a) !== '' && key(a) == key(b);
@@ -707,7 +713,9 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
           if (onDone) {
             onDone();
           } else {
+            // A connected lab: the way to download the lists again stays.
             $.unblockUI();
+            $('#retryMetadataRow').show();
           }
         }).fail(function () {
           $.unblockUI();
