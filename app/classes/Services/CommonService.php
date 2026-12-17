@@ -1654,6 +1654,7 @@ final class CommonService
      */
     public function addApiTracking($transactionId, $user, $numberOfRecords, $requestType, $testType, $url = null, $requestData = null, $responseData = null, $format = null, $labId = null, $facilityId = null, $apiToken = null, bool $emptyPoll = false, bool $keepRow = false, ?string $responseFile = null)
     {
+        $transactionId = ApiTrackingStorageUtility::safeTransactionId($transactionId);
         $bodiesMode = $this->getApiTrackingBodiesMode();
         $captureAll = $bodiesMode === 'all';
 

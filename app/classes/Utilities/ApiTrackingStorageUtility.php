@@ -160,6 +160,20 @@ final class ApiTrackingStorageUtility
         return $cleaned ?? '[body not kept: it could not be checked for secrets]';
     }
 
+    /**
+     * The id a call is tracked under, safe to name its body files with.
+     *
+     * Endpoints track a call under the caller's X-Request-ID when it sends one,
+     * and the id names the body files. An id with a slash or dots in it wrote
+     * those files outside the tracking folder, so anything but letters, digits,
+     * dashes and underscores gets a new id instead.
+     */
+    public static function safeTransactionId(mixed $transactionId): string
+    {
+        $id = is_scalar($transactionId) ? trim((string) $transactionId) : '';
+        return preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/', $id) === 1 ? $id : MiscUtility::generateULID();
+    }
+
     public static function root(): string
     {
         return VAR_PATH . DIRECTORY_SEPARATOR . 'track-api';
