@@ -2,13 +2,14 @@
 
 // Command handler: rotate-token
 //
-// Drops the current STS bearer token from s_vlsm_instance and re-fetches a
-// fresh one by spawning bin/token.php (which auto-derives the API key from
-// the configured remote URL via ConfigService::generateAPIKeyForSTS).
+// Asks the STS for a new bearer token in place of the current one, by running
+// bin/token.php --rotate. The current token is the proof: an STS that has seen
+// this lab send its token gives a token only for it, not for the API key.
 //
 // Used when STS has reason to suspect the LIS's token is stale or
-// compromised. Safe to run at any time — failure just leaves the instance
-// without a token and the next sync tick's @token step will re-fetch.
+// compromised. The token stays until the STS sends a new one, so a failed
+// request leaves the lab syncing with its current token. An older STS answers
+// with the current token, which the lab keeps.
 //
 // Expected params: none.
 
@@ -20,20 +21,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 $start = microtime(true);
 $details = [];
+$previousToken = (string) $db->getValue('s_vlsm_instance', 'sts_token');
 
-try {
-    // Clear the stored token so any in-flight use fails closed.
-    $db->update('s_vlsm_instance', ['sts_token' => null]);
-    $details['clearedExistingToken'] = true;
-} catch (Throwable $e) {
-    return [
-        'status' => 'failed',
-        'error' => 'Failed to clear existing token: ' . $e->getMessage(),
-        'durationSeconds' => round(microtime(true) - $start, 2),
-    ];
-}
-
-// Re-fetch via bin/token.php. It self-derives the API key.
+// Ask through bin/token.php, which sends the current token as its proof.
 $scriptPath = ROOT_PATH . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'token.php';
 if (!is_file($scriptPath)) {
     return [
@@ -43,7 +33,7 @@ if (!is_file($scriptPath)) {
     ];
 }
 
-$argv = [PHP_BINARY, $scriptPath];
+$argv = [PHP_BINARY, $scriptPath, '--rotate'];
 $descriptorSpec = [
     0 => ['pipe', 'r'],
     1 => ['pipe', 'w'],
@@ -73,6 +63,8 @@ $details['tokenScriptExitCode'] = $exitCode;
 try {
     $newToken = $db->getValue('s_vlsm_instance', 'sts_token');
     $details['tokenRefreshed'] = !empty($newToken);
+    // An older STS answers with the current token.
+    $details['tokenChanged'] = !empty($newToken) && $newToken !== $previousToken;
 } catch (Throwable $e) {
     $details['tokenRefreshed'] = null;
     $details['tokenCheckError'] = $e->getMessage();

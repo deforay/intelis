@@ -8,6 +8,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
 use App\Services\InterfaceApi\InterfaceFacilityAccessService;
 use App\Services\InterfaceApi\InterfaceInstallationService;
+use App\Services\STS\MetadataTokenGate;
 
 
 
@@ -151,6 +152,14 @@ if ($interfaceApiEnabled && (int) ($facilityInfo['facility_type'] ?? 0) === 2) {
     $interfaceFacilityAccess = ContainerRegistry::get(InterfaceFacilityAccessService::class);
     $showInterfaceConnections = $interfaceFacilityAccess->canManage((int) $id);
 }
+// An STS admin can reset a lab's STS token, for a lab whose machine was
+// replaced without it: see MetadataTokenGate.
+$showStsTokenReset = $general->isSTSInstance()
+    && (int) ($_SESSION['roleId'] ?? 0) === 1
+    && (int) ($facilityInfo['facility_type'] ?? 0) === 2;
+$stsTokenSince = $showStsTokenReset
+    ? ContainerRegistry::get(MetadataTokenGate::class)->tokenSince((int) $id)
+    : null;
 if ($showInterfaceConnections) {
     /** @var InterfaceInstallationService $interfaceInstallationService */
     $interfaceInstallationService = ContainerRegistry::get(InterfaceInstallationService::class);
@@ -1132,6 +1141,10 @@ if ($showInterfaceConnections) {
 
 </div>
 <!-- /.box -->
+
+<?php if ($showStsTokenReset) {
+    require APPLICATION_PATH . '/facilities/partials/sts-token-reset.php';
+} ?>
 
 <?php if ($showInterfaceConnections) {
     require APPLICATION_PATH . '/facilities/partials/interface-connections.php';

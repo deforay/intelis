@@ -169,4 +169,26 @@ final class StsTokenRefreshTest extends TestCase
     {
         self::assertSame('', self::tokens()->createToken(99));
     }
+
+    public function testRotateReplacesTheTokenTheLabHolds(): void
+    {
+        self::lab('current-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+
+        $token = self::tokens()->rotateToken(11, 'current-token');
+
+        self::assertNotSame('current-token', $token);
+        self::assertNotSame('', $token);
+        self::assertSame($token, self::stored()['sts_token']);
+        self::assertGreaterThan(strtotime('+80 days'), strtotime((string) self::stored()['sts_token_expiry']));
+    }
+
+    public function testRotateWithATokenNoLongerStoredReplacesNothing(): void
+    {
+        // A second request with the token the first one replaced: it gets the
+        // stored token, and nothing is replaced.
+        self::lab('stored-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+
+        self::assertSame('stored-token', self::tokens()->rotateToken(11, 'replaced-token'));
+        self::assertSame('stored-token', self::stored()['sts_token']);
+    }
 }

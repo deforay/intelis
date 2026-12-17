@@ -8,6 +8,7 @@ use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\STS\MetadataTokenGate;
 use App\Services\STS\TokensService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
@@ -65,14 +66,14 @@ final class StsGetTokenEndpointTest extends TestCase
     }
 
     /** @return array{0: int, 1: mixed} status and decoded body */
-    private static function drive(int $labId, array $headers): array
+    private static function drive(int $labId, array $headers, array $body = []): array
     {
         $_SERVER['HTTP_HOST'] = 'tests.local';
         $_SERVER['REQUEST_URI'] = '/remote/v2/get-token.php';
         $request = (new ServerRequestFactory())
             ->createServerRequest('POST', '/remote/v2/get-token.php')
             ->withHeader('Content-Type', 'application/json')
-            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId])));
+            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId] + $body)));
         foreach ($headers as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
@@ -133,6 +134,89 @@ final class StsGetTokenEndpointTest extends TestCase
         $stored = LegacyAppHarness::db()
             ->rawQueryOne('SELECT sts_token FROM facility_details WHERE facility_id = ?', [self::LAB]);
         self::assertSame('lab-11-token', $stored['sts_token'], 'the stored token is untouched');
+    }
+
+    private static function storedToken(): ?string
+    {
+        return LegacyAppHarness::db()
+            ->rawQueryOne('SELECT sts_token FROM facility_details WHERE facility_id = ?', [self::LAB])['sts_token'];
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabThatSendsNoTokenYetStillGetsOneWithTheApiKey(): void
+    {
+        // Older labs: nothing changes for them.
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(200, $status);
+        self::assertSame('lab-11-token', $body['token']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabThatSendsItsTokenGetsNoTokenForTheApiKeyAlone(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
+
+        [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(401, $status, 'anyone can work out the API key from the STS address');
+        self::assertNull($body);
+        self::assertSame('lab-11-token', self::storedToken());
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabThatSendsItsTokenStillRenewsWithIt(): void
+    {
+        $this->boot('lab-11-token', '2026-01-01 00:00:00');
+        ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token', 'X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(200, $status);
+        self::assertNotSame('lab-11-token', $body['token'], 'the expired token is renewed');
+        self::assertSame($body['token'], self::storedToken());
+    }
+
+    #[RunInSeparateProcess]
+    public function testALabRotatesItsValidTokenWithIt(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token'], ['rotate' => true]);
+
+        self::assertSame(200, $status);
+        self::assertNotSame('lab-11-token', $body['token']);
+        self::assertSame($body['token'], self::storedToken());
+        $tokens = ContainerRegistry::get(TokensService::class);
+        self::assertTrue($tokens->validateToken($body['token'], self::LAB));
+        self::assertFalse($tokens->tokenBelongsToFacility('lab-11-token', self::LAB), 'the old token is gone');
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheApiKeyCannotRotateALabsToken(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        // With the API key alone, anyone could end another lab's token.
+        [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key'], ['rotate' => true]);
+
+        self::assertSame(200, $status);
+        self::assertSame('lab-11-token', $body['token']);
+        self::assertSame('lab-11-token', self::storedToken());
+    }
+
+    #[RunInSeparateProcess]
+    public function testWithoutRotateAValidTokenIsKept(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token'], ['rotate' => false]);
+
+        self::assertSame(200, $status);
+        self::assertSame('lab-11-token', $body['token']);
     }
 
     #[RunInSeparateProcess]

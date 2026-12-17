@@ -543,6 +543,13 @@ $dataToSync = array_merge(
 
 $payload['labId'] = $labId;
 
+// The STS asks a lab for its token once the lab has sent it, and sends the
+// shared settings only with it. An older STS takes no notice of it.
+$stsToken = trim((string) $general->getSTSToken());
+if ($stsToken !== '') {
+    $apiService->setBearerToken($stsToken);
+}
+
 $metadataFailed = false;
 try {
     $console->line(_translate('Asking the STS for metadata...'));
