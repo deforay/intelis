@@ -17,6 +17,17 @@ use Psr\Http\Message\ServerRequestInterface;
 final class UsersService
 {
     /**
+     * SQL on user_details for a user no lab claims on the STS: no lab, no STS
+     * login, and no facility's contact person. A lab may change such a user,
+     * which a lab sent before users carried their lab. A facility's contact is
+     * the STS's: labs download it, and a lab's stale copy came back over it.
+     */
+    public const string UNCLAIMED_ON_STS_SQL = "(COALESCE(user_details.testing_lab_id, 0) = 0"
+        . " AND COALESCE(user_details.login_id, '') = ''"
+        . " AND NOT EXISTS (SELECT 1 FROM facility_details"
+        . " WHERE facility_details.contact_person = user_details.user_id))";
+
+    /**
      * Pages every signed-in user may open, whatever the role grants. The role
      * editor shows their privileges ticked and locked. Changing one's own
      * password needs no entry: those pages are outside the privilege check.
@@ -588,8 +599,7 @@ final class UsersService
                         ))";
         $params = [$name, $name];
         if ($labId !== null && $unclaimedOnly) {
-            $uQuery .= " AND (testing_lab_id = ?
-                            OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))
+            $uQuery .= " AND (testing_lab_id = ? OR " . self::UNCLAIMED_ON_STS_SQL . ")
                         ORDER BY COALESCE(testing_lab_id, 0) = 0
                         LIMIT 1";
             $params[] = $labId;

@@ -113,9 +113,11 @@ try {
             'deltaColumn' => 'updated_at',
             'watermark' => 'last_instrument_usage_sync',
             'limit' => 5000,
-            // A day's row is revised in place, so a row sent in the last second can
-            // change within it: this batch reads its last second again every time.
             'idColumn' => 'usage_statistic_id',
+            'idWatermark' => 'last_instrument_usage_id',
+            // A day's row is revised in place, so a row sent in a run's last second
+            // can change within it: see LabMetadataBatchReader::nextBatch().
+            'revisedInPlace' => true,
         ],
         // Rows are only ever added, so the lab's own id orders them and never ties.
         'lab_storage_history' => [
@@ -184,37 +186,14 @@ try {
     // resends rather than skipping. Re-sending is free: STS matches each row to the one
     // it already holds, so a row it has is updated in place, not added again.
     $batchedWatermarks = [];
-    $instanceColumns = $general->getTableFieldsAsArray('s_vlsm_instance');
+    $db->reset();
+    $db->whereEq('vlsm_instance_id', $general->getInstanceId());
+    $instance = $db->getOne('s_vlsm_instance') ?: [];
     foreach ($batchedTables as $table => $spec) {
-        $idColumn = $spec['idColumn'] ?? null;
-        $idWatermark = $spec['idWatermark'] ?? null;
-        $keepsId = $idWatermark !== null && array_key_exists($idWatermark, $instanceColumns);
-        if ($idWatermark !== null && !$keepsId) {
-            // Its id watermark comes with 5.9.21. Without it, a second holding a full
-            // batch was read again on every run and the sync never got past it.
-            $bar->advance();
-            continue;
-        }
-        $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
-        $records = $batchReader->next(
-            $table,
-            $spec['deltaColumn'],
-            $sentUpTo,
-            $spec['limit'],
-            $forceFlag,
-            $idColumn,
-            $keepsId ? $db->getValue('s_vlsm_instance', $idWatermark) : null
-        );
-
-        if (!empty($records)) {
+        [$records, $watermarks] = $batchReader->nextBatch($table, $spec, $instance, $forceFlag);
+        if ($records !== []) {
             $payload[$spec['payloadKey']] = $records;
-            // The watermark follows the last row actually sent, not the clock, so rows
-            // written while this run was in flight are picked up next time.
-            $lastSent = end($records);
-            $batchedWatermarks[$spec['watermark']] = $lastSent[$spec['deltaColumn']] ?? null;
-            if ($keepsId && $idColumn !== null) {
-                $batchedWatermarks[$idWatermark] = $lastSent[$idColumn] ?? null;
-            }
+            $batchedWatermarks += $watermarks;
         }
         $bar->advance();
     }
@@ -280,14 +259,9 @@ try {
     }
 
     // Only reached when the post above did not throw, so the watermarks advance solely
-    // on a delivery STS accepted. Each instrument watermark moves to the last row that
-    // was actually sent; a table with nothing new leaves its watermark untouched.
-    $syncUpdate = ['last_lab_metadata_sync' => $syncStartedAt];
-    foreach ($batchedWatermarks as $watermarkColumn => $watermarkValue) {
-        if ($watermarkValue !== null) {
-            $syncUpdate[$watermarkColumn] = $watermarkValue;
-        }
-    }
+    // on a delivery STS accepted. A table with nothing new leaves its watermarks
+    // untouched. An id watermark may be set back to empty: see nextBatch().
+    $syncUpdate = ['last_lab_metadata_sync' => $syncStartedAt] + $batchedWatermarks;
 
     $instanceId = $general->getInstanceId();
     $db->reset();

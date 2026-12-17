@@ -76,7 +76,8 @@ final class StsResultApproverTest extends TestCase
             'SELECT result_approved_by FROM form_vl WHERE unique_id = ?',
             [$uniqueId]
         );
-        return $row['result_approved_by'] ?? null;
+        self::assertIsArray($row, 'the result is stored');
+        return $row['result_approved_by'];
     }
 
     #[RunInSeparateProcess]
@@ -110,6 +111,17 @@ final class StsResultApproverTest extends TestCase
         self::assertNull(self::approvedBy('S5', 'lab8-john', null));
     }
 
+    #[RunInSeparateProcess]
+    public function testAnIdOfZeroIsCheckedToo(): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => '0', 'user_name' => 'Lab 8 Zero', 'testing_lab_id' => 8,
+        ]);
+
+        self::assertNull(self::approvedBy('S7', '0', null));
+    }
+
     /** A user with a login and no lab is an STS account, which no lab claims by name. */
     #[RunInSeparateProcess]
     public function testALabCannotCreditItsResultToAnStsAccountByName(): void
@@ -120,7 +132,10 @@ final class StsResultApproverTest extends TestCase
             'user_id' => 'sts-john', 'user_name' => 'John Doe', 'login_id' => 'john', 'role_id' => 4,
         ]);
 
-        self::assertNotSame('sts-john', self::approvedBy('S6', 'unknown-id'));
+        $approver = self::approvedBy('S6', 'unknown-id');
+
+        self::assertNotNull($approver, 'the approver is one of the lab\'s');
+        self::assertNotSame('sts-john', $approver);
     }
 
     #[RunInSeparateProcess]
@@ -128,7 +143,10 @@ final class StsResultApproverTest extends TestCase
     {
         $this->boot();
 
-        self::assertNotSame('lab8-john', self::approvedBy('S3', 'lab8-john'), "lab 8's user is lab 8's");
+        $approver = self::approvedBy('S3', 'lab8-john');
+
+        self::assertNotNull($approver, 'the approver is found by name');
+        self::assertNotSame('lab8-john', $approver, "lab 8's user is lab 8's");
     }
 
     #[RunInSeparateProcess]
