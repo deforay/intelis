@@ -116,6 +116,10 @@ foreach ($configControlInfo as $info) {
 	$configControl[$info['test_type']]['noManufacturerCtrl'] = $info['number_of_manufacturer_controls'];
 	$configControl[$info['test_type']]['noCalibrators'] = $info['number_of_calibrators'];
 }
+// Older instruments have their COVID-19 counts saved as covid-19.
+if (!isset($configControl['covid19']) && isset($configControl['covid-19'])) {
+	$configControl['covid19'] = $configControl['covid-19'];
+}
 $sInfo['supported_tests'] ??= [];
 
 $vl = in_array('vl', $sInfo['supported_tests']) ? "" : "style='display:none;'";
@@ -671,23 +675,23 @@ $activeTests = TestsService::getActiveTests();
 											<tr id="covid19Table" class="ctlCalibrator" <?php echo $covid19; ?>>
 												<td align="left">
 													<?php echo _translate("Covid-19"); ?><input type="hidden" name="testType[]"
-														id="testType1" value="covid-19" />
+														id="testType1" value="covid19" />
 												</td>
 												<td><input type="text"
-														value="<?= _escapeRequestValue($configControl['covid-19']['noHouseCtrl']); ?>"
+														value="<?= _escapeRequestValue($configControl['covid19']['noHouseCtrl']); ?>"
 														name="noHouseCtrl[]" id="noHouseCtrl1" class="form-control forceNumeric"
 														placeholder="<?php echo _htmlTranslate('No of In-House Controls in covid-19'); ?>"
 														title="<?php echo _htmlTranslate('Enter No of In-House Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?= _escapeRequestValue($configControl['covid-19']['noManufacturerCtrl']); ?>"
+														value="<?= _escapeRequestValue($configControl['covid19']['noManufacturerCtrl']); ?>"
 														name="noManufacturerCtrl[]" id="noManufacturerCtrl1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _htmlTranslate('No of Manufacturer Controls in covid-19'); ?>"
 														title="<?php echo _htmlTranslate('Enter No of Manufacturer Controls in covid-19'); ?>" />
 												</td>
 												<td><input type="text"
-														value="<?= _escapeRequestValue($configControl['covid-19']['noCalibrators']); ?>"
+														value="<?= _escapeRequestValue($configControl['covid19']['noCalibrators']); ?>"
 														name="noCalibrators[]" id="noCalibrators1"
 														class="form-control forceNumeric"
 														placeholder="<?php echo _htmlTranslate('No of Calibrators in covid-19'); ?>"
