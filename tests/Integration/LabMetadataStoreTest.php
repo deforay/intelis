@@ -391,6 +391,7 @@ final class LabMetadataStoreTest extends TestCase
             $signed('u-5', 'usign-u-5.png', 'usign-u-1.png', 'u-5'),
             // A path in front of its own name: no file would have that name.
             $signed('u-6', 'sub/usign-u-6.png', 'usign-u-6.png', 'u-6'),
+            $signed('u-7', ' usign-u-7.png', 'usign-u-7.png', 'u-7'),
         ]], 7);
 
         $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
@@ -409,6 +410,7 @@ final class LabMetadataStoreTest extends TestCase
         self::assertNull($names['u-4'], "u-4 does not point at u-1's signature");
         self::assertNull($names['a.b']);
         self::assertNull($names['u-6']);
+        self::assertNull($names['u-7'], 'nor a name with a space in front');
         self::assertFileDoesNotExist($dir . DIRECTORY_SEPARATOR . 'usign-u-6.png');
     }
 

@@ -32,9 +32,36 @@ final class LabMetadataBatchReader
      */
     public function changed(string $table, mixed $lastSync): array
     {
+        if ($table === 'instrument_controls') {
+            return $this->instrumentControls($lastSync);
+        }
         $this->db->reset();
         $this->whereChangedSince($lastSync);
         return $this->db->get($table) ?: [];
+    }
+
+    /**
+     * Every control of each instrument with a control changed since $lastSync.
+     *
+     * The STS replaces an instrument's controls with the ones it receives. An
+     * instrument's controls are saved one by one, so they can carry different
+     * times, and a sync between two of them sent only the later ones: the STS
+     * then dropped the rest.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function instrumentControls(mixed $lastSync): array
+    {
+        $this->db->reset();
+        if (!empty($lastSync)) {
+            $this->db->whereRaw(
+                '`instrument_id` IN (SELECT `instrument_id` FROM `instrument_controls`
+                    WHERE `updated_datetime` >= ? OR `updated_datetime` IS NULL)',
+                [$lastSync]
+            );
+        }
+        $this->db->orderBy('instrument_id', 'ASC');
+        return $this->db->get('instrument_controls') ?: [];
     }
 
     /**

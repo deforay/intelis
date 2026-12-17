@@ -42,7 +42,7 @@ final class LabMetadataBatchReaderTest extends TestCase
         }
         LegacyAppHarness::boot(TestRun::database('intelis_lab_metadata_batch_test'), [
             'system_config', 'global_config', 's_vlsm_instance', 'lab_storage_history',
-            'instruments', 'roles', 'user_details', 'facility_details',
+            'instruments', 'roles', 'user_details', 'facility_details', 'instrument_controls',
         ]);
         $this->booted = true;
         LegacyAppHarness::addMigrationColumns('5.7.87', ['s_vlsm_instance']);
@@ -325,6 +325,27 @@ final class LabMetadataBatchReaderTest extends TestCase
         sort($sent);
 
         $this->assertSame(['lab-user', 'tester'], $sent);
+    }
+
+    /**
+     * The STS replaces an instrument's controls with the ones sent, so a
+     * changed control sends all of its instrument's controls.
+     */
+    #[RunInSeparateProcess]
+    public function testAChangedControlSendsAllOfItsInstrumentsControls(): void
+    {
+        $this->boot();
+        $db = ContainerRegistry::get(DatabaseService::class);
+        $db->rawQuery("INSERT INTO instrument_controls (test_type, instrument_id, updated_datetime) VALUES
+            ('vl', 'i-1', '2026-11-02 09:00:00'), ('eid', 'i-1', '2026-11-02 09:00:01'),
+            ('vl', 'i-2', '2026-11-02 08:00:00')");
+
+        $rows = ContainerRegistry::get(LabMetadataBatchReader::class)
+            ->changed('instrument_controls', '2026-11-02 09:00:01');
+        $sent = array_map(static fn(array $row): string => $row['instrument_id'] . ':' . $row['test_type'], $rows);
+        sort($sent);
+
+        $this->assertSame(['i-1:eid', 'i-1:vl'], $sent);
     }
 
     /** Before the lab kept an id, the last second is read again rather than skipped. */

@@ -247,7 +247,7 @@ final class LabMetadataService
         // time. A file another user has stays theirs, and so does the name.
         $userId = (string) ($data['user_id'] ?? '');
         // Exactly the name: a path in front of it stored a name no file has.
-        $named = trim((string) ($sent['user_signature'] ?? ''));
+        $named = (string) ($sent['user_signature'] ?? '');
         $signatureFree = ($named === '' || self::isOwnSignatureName($named, $userId))
             && !$this->anotherUsersSignatureNamed($sent);
         if (!$signatureFree) {
