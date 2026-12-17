@@ -1028,7 +1028,8 @@ capture_with_ticker() {
     perl -e 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "$ARGV[0]: $!\n"' -- "$@" \
         </dev/null >"$out_file" 2>&1 &
     pid=$!
-    trap 'kill -TERM -- -"$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
+    # Before perl has made the group, the pid alone is the whole command.
+    trap 'kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
     tick_while_running "$message" "$pid"
     wait "$pid" || rc=$?
     trap - INT
