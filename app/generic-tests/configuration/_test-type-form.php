@@ -1242,8 +1242,30 @@ $i = 1;
 			'<option value="yes"><?= _jsTranslate("Yes"); ?></option></select>';
 	}
 
+	// The next unused answer key in a result group, from the field names on the
+	// page. The key came from the clicked row plus one, so adding an answer below
+	// any but the last gave the new row the next answer's names, and on saving
+	// only one of the two answers was kept.
+	function nextQualitativeOption(names, group) {
+		var prefix = 'resultConfig[qualitative][expectedResult][' + group + '][';
+		var next = 1;
+		names.forEach(function (name) {
+			if (name.indexOf(prefix) !== 0) {
+				return;
+			}
+			var option = parseInt(name.slice(prefix.length), 10);
+			if (!isNaN(option) && option >= next) {
+				next = option + 1;
+			}
+		});
+		return next;
+	}
+
 	function addQualitativeRow(obj, row1, row2) {
 		$(obj).attr('disabled', true);
+		row2 = nextQualitativeOption($('input[name^="resultConfig[qualitative][expectedResult][' + row1 + ']["]').map(function () {
+			return this.name;
+		}).get(), row1);
 		var html = '<tr align="center"> \
 			<td>\
 				<input type="text" name="resultConfig[qualitative][expectedResult][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the expected result"); ?>" title="<?= _jsTranslate("Enter the expected result"); ?>" />\
