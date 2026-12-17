@@ -20,7 +20,9 @@ use App\Services\DatabaseService;
  */
 final class MetadataContactPersons
 {
-    public const array NOT_SENT = ['login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime'];
+    public const array NOT_SENT = [
+        'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
+    ];
 
     public function __construct(private readonly DatabaseService $db)
     {

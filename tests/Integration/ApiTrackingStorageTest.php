@@ -138,11 +138,43 @@ final class ApiTrackingStorageTest extends TestCase
         }
     }
 
-    private function track(mixed $request, mixed $response, bool $emptyPoll = false, bool $keepRow = false): string
+    /**
+     * The caller's X-Request-ID names the body files. An id with dots and
+     * slashes wrote them outside the tracking folder; it now gets a new id.
+     */
+    public function testARequestIdThatClimbsOutOfTheFolderGetsANewId(): void
     {
+        $escape = 'escape-' . getmypid();
+        $bad = "../../../$escape";
+        $this->track(['labId' => 7], ['requests' => [['sample_code' => 'S1']]], txn: $bad);
+
+        self::assertSame(0, $this->rowCount($bad), 'the row is not kept under the id sent');
+        $row = LegacyAppHarness::db()->rawQueryOne('SELECT transaction_id FROM track_api_requests');
+        self::assertNotNull($row, 'the call is still tracked');
+        self::assertTrue($this->bodyExists('requests', (string) $row['transaction_id']));
+        foreach (ApiTrackingStorageUtility::KINDS as $kind) {
+            $outside = dirname(ApiTrackingStorageUtility::dayDirectory($kind, date('Y-m-d H:i:s')), 3);
+            self::assertSame([], glob($outside . DIRECTORY_SEPARATOR . "$escape.json*"), "no $kind body outside");
+        }
+    }
+
+    public function testAnOrdinaryRequestIdIsKept(): void
+    {
+        $this->track(['labId' => 7], ['requests' => [['sample_code' => 'S1']]], txn: 'req_01-ABC');
+
+        self::assertSame(1, $this->rowCount('req_01-ABC'));
+    }
+
+    private function track(
+        mixed $request,
+        mixed $response,
+        bool $emptyPoll = false,
+        bool $keepRow = false,
+        ?string $txn = null
+    ): string {
         /** @var CommonService $general */
         $general = ContainerRegistry::get(CommonService::class);
-        $txn = MiscUtility::generateULID();
+        $txn ??= MiscUtility::generateULID();
 
         $general->addApiTracking(
             $txn,
