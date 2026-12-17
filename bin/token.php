@@ -124,10 +124,11 @@ try {
     );
     $wait->done();
     $jsonResponse = (string) ($answer['body'] ?? '');
-    if (($answer['httpStatusCode'] ?? 0) === 401 && $existingToken !== '') {
-        // The STS no longer takes this lab's token: the token on this LIS is not
-        // the lab's any more, as after a restore of an old backup. Only a setup
-        // key connects it again, so say so here and on the monitoring page.
+    if (($answer['httpStatusCode'] ?? 0) === 403) {
+        // The lab is connected, and this LIS holds none of its tokens: lost in a
+        // reinstall, or older than the lab's, as after a restore of an old backup.
+        // Only a setup key connects it again, so say so here and on the
+        // monitoring page.
         $markRefused(DateUtility::getCurrentDateTime());
         $io->error([
             _translate('The STS refused this lab\'s token, so this LIS cannot sync.'),

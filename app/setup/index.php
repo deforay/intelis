@@ -383,6 +383,10 @@ $testName = TestsService::getTestTypes();
                     </span>
                   </div>
                   <p class="lis text-success" id="stsConnected" style="display:none;"></p>
+                  <p class="lis" id="retryMetadataRow" style="display:none;">
+                    <button class="btn btn-default" type="button" onclick="downloadMetadata(null);return false;">
+                      <?= _translate("Download the STS lists again"); ?></button>
+                  </p>
                   <div style="margin-bottom: 5px; display:none;" class="input-group lis-picker">
                     <span class="input-group-addon"><em class="fa-solid fa-flask-vial"></em></span>
                     <select class="form-control select2" id="testingLab" name="testingLab"
@@ -548,6 +552,7 @@ $testName = TestsService::getTestTypes();
               $('#remoteURL').focus();
               return false;
             }
+            probeSts();
           });
       }
 
@@ -562,6 +567,7 @@ $testName = TestsService::getTestTypes();
           $('.lis').show();
           $('#stsConnected').hide();
           $('.lis-input').addClass('isRequired');
+          probeSts();
         } else {
           $('.lis, .sts').addClass('hide');
           $('.lis-input,sts-input').removeClass('isRequired');
@@ -597,10 +603,7 @@ $testName = TestsService::getTestTypes();
           }
           $.unblockUI();
           if (data.result == 'unsupported') {
-            $('#setupKey').closest('.input-group').hide();
-            $('.lis-picker').show();
-            $("#testingLab").select2();
-            getTestingLabs();
+            showLabPicker();
           } else if (data.result == 'refused') {
             alert("<?= _jsTranslate("This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one."); ?>");
             $('#setupKey').focus();
@@ -613,16 +616,49 @@ $testName = TestsService::getTestTypes();
         });
       }
 
+      // An STS older than setup keys cannot make one: then the lab is picked
+      // from its list, and no key is asked for.
+      function probeSts() {
+        if ($('#instanceType').val() != 'lismode' || $('#remoteURL').val() == '') {
+          return;
+        }
+        $.ajax({
+          url: "/setup/connect-sts.php",
+          method: 'POST',
+          dataType: 'json',
+          data: {remoteURL: $('#remoteURL').val()},
+          headers: {'X-CSRF-Token': setupCsrfToken}
+        }).done(function (data) {
+          if (data.result == 'unsupported') {
+            showLabPicker();
+          }
+        });
+      }
+
+      function showLabPicker() {
+        $('#setupKey').closest('.input-group').hide();
+        $('.lis-picker').show();
+        $("#testingLab").select2();
+        getTestingLabs();
+      }
+
       // Downloads the STS's lists. With a lab picker to fill, onDone fills it.
+      // A failed download can be run again: the saved connection still holds.
       function downloadMetadata(onDone) {
+        $.blockUI();
+        $('#retryMetadataRow').hide();
         $.post("/tasks/remote/sts-metadata-receiver.php", {
           remoteURL: $('#remoteURL').val()
-        }, function () {
+        }).done(function () {
           if (onDone) {
             onDone();
           } else {
             $.unblockUI();
           }
+        }).fail(function () {
+          $.unblockUI();
+          $('#retryMetadataRow').show();
+          alert("<?= _jsTranslate("Could not download the lists from the STS. Check the network, then download them again."); ?>");
         });
       }
 

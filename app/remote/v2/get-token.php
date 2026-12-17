@@ -52,6 +52,13 @@ try {
     }
     $labId = (int) $labId;
 
+    // The lab's row stays locked from the check to the token handed out, so a
+    // setup key connecting the lab meanwhile cannot hand its new token to a
+    // request that proved itself with the old one.
+    $db->beginTransaction();
+    $locked = true;
+    $db->rawQueryOne('SELECT facility_id FROM facility_details WHERE facility_id = ? FOR UPDATE', [$labId]);
+
     // Authorize the mint request, strongest proof first:
     //   1. Possession proof -- the LIS returns its current sts_token in X-STS-Token.
     //      That marks the lab connected (TokensService::CONNECTED_KEY).
@@ -67,21 +74,27 @@ try {
         $stsTokensService->recordTokenShown($labId);
     }
 
+    $apiKey = $request->getHeaderLine('X-API-Key');
+    $intelisSyncApiKey = $general->getIntelisSyncAPIKey();
+    $apiKeyValid = !empty($apiKey)
+        && !empty($intelisSyncApiKey)
+        && hash_equals((string) $intelisSyncApiKey, (string) $apiKey);
+
     if (!$authorized && $stsTokensService->isConnected($labId)) {
-        $stsTokensService->recordRefusal($labId);
-        throw new SystemException("Lab $labId is connected, and no token of its own was sent. It needs a setup key.", 401);
+        // Every LIS sends the API key. Only such a request is recorded, so a
+        // request with nothing at all cannot list a lab as needing a key.
+        if ($apiKeyValid) {
+            $stsTokensService->recordRefusal($labId);
+        }
+        $db->commitTransaction();
+        $locked = false;
+        // 403, not 401: the LIS reads it as "ask for a setup key", also when it
+        // holds no token at all.
+        throw new SystemException("Lab $labId is connected, and no token of its own was sent. It needs a setup key.", 403);
     }
 
-    if (!$authorized) {
-        $apiKey = $request->getHeaderLine('X-API-Key');
-        $intelisSyncApiKey = $general->getIntelisSyncAPIKey();
-        if (
-            !empty($apiKey)
-            && !empty($intelisSyncApiKey)
-            && hash_equals((string) $intelisSyncApiKey, (string) $apiKey)
-        ) {
-            $authorized = true;
-        }
+    if (!$authorized && $apiKeyValid) {
+        $authorized = true;
     }
 
     if (!$authorized) {
@@ -89,6 +102,8 @@ try {
     }
 
     $token = $stsTokensService->createToken($labId);
+    $db->commitTransaction();
+    $locked = false;
     if ($token === '') {
         // No lab with this id on this STS. Answer with an error, so the lab
         // keeps the token it holds instead of saving an empty one.
@@ -100,6 +115,9 @@ try {
         'token' => $token
     ];
 } catch (Throwable $e) {
+    if ($locked ?? false) {
+        $db->rollbackTransaction();
+    }
     $payload = [
         'status' => 'error',
         'error' => _translate('Unable to process the request')

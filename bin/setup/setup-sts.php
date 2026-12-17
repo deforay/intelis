@@ -276,7 +276,7 @@ try {
     }
 
     // ---- Step 2: Connect the lab ---------------------------------------------
-    $io->section('Lab Connection');
+    $io->section(_translate('Lab Connection'));
 
     $effectiveRemoteURL = $newRemoteURL !== '' ? $newRemoteURL : rtrim((string) $general->getRemoteURL(), '/');
     if ($effectiveRemoteURL === '') {
@@ -303,44 +303,55 @@ try {
             'SELECT facility_name FROM facility_details WHERE facility_id = ?',
             [$currentLabId]
         )['facility_name'] ?? '');
-        $io->text("This LIS is connected to the STS as lab: <info>$labName</info> (ID $currentLabId)");
+        $io->text(sprintf(_translate('This LIS is connected to the STS as lab: %s (ID %d)'), $labName, $currentLabId));
         // To correct a wrong lab, connect again with a setup key for the right one.
-        $connected = $io->confirm('Is this the correct lab?', true);
+        $connected = $io->confirm(_translate('Is this the correct lab?'), true);
     } elseif ($currentLabId > 0) {
-        $io->text("The STS gave no token for lab ID <info>$currentLabId</info>. Connect it with a setup key.");
+        $io->text(sprintf(_translate('The STS gave no token for lab ID %d. Connect it with a setup key.'), $currentLabId));
     }
-    if (!$connected) {
-        /** @var LabConnectService $labConnect */
-        $labConnect = ContainerRegistry::get(LabConnectService::class);
+    /** @var LabConnectService $labConnect */
+    $labConnect = ContainerRegistry::get(LabConnectService::class);
+    // An STS older than setup keys cannot make one: then the lab is picked from its list.
+    if (!$connected && $labConnect->probe($effectiveRemoteURL) === LabConnectService::UNSUPPORTED) {
+        $usePicker = true;
+        $io->note(_translate('This STS does not use setup keys yet. Pick the lab from its list.'));
+    }
+    if (!$connected && !$usePicker) {
         $io->text([
-            'Enter the setup key your STS admin gave you. It looks like 4821-0937-5562-1048.',
-            'The STS admin creates it on the lab\'s edit page.',
+            _translate('Enter the setup key your STS admin gave you. It looks like 4821-0937-5562-1048.'),
+            _translate('The STS admin creates it on the lab\'s edit page.'),
         ]);
         for ($attempt = 1; $attempt <= 5 && !$connected && !$usePicker; $attempt++) {
-            $setupKey = trim((string) $io->ask('Setup key (or press Enter to stop)', ''));
+            $setupKey = trim((string) $io->ask(_translate('Setup key (or press Enter to stop)'), ''));
             if ($setupKey === '') {
-                $io->note('Stopped. When you have the setup key, run: sudo intelis sts-setup');
+                $io->note(_translate('Stopped. When you have the setup key, run: sudo intelis sts-setup'));
                 exit(CLI\OK);
             }
             $connection = $labConnect->connect($effectiveRemoteURL, $setupKey);
             switch ($connection['result']) {
                 case LabConnectService::CONNECTED:
                     $connected = true;
-                    $io->success("Connected to the STS as lab: {$connection['labName']} (ID {$connection['labId']})");
+                    $io->success(sprintf(
+                        _translate('Connected to the STS as lab: %s (ID %d)'),
+                        $connection['labName'],
+                        $connection['labId']
+                    ));
                     break;
                 case LabConnectService::UNSUPPORTED:
                     $usePicker = true;
-                    $io->note('This STS does not use setup keys yet. Pick the lab from its list.');
+                    $io->note(_translate('This STS does not use setup keys yet. Pick the lab from its list.'));
                     break;
                 case LabConnectService::REFUSED:
-                    $io->warning('This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one.');
+                    $io->warning(_translate(
+                        'This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one.'
+                    ));
                     break;
                 default:
-                    $io->error('Could not connect to the STS. Check the STS URL and the network, then try again.');
+                    $io->error(_translate('Could not connect to the STS. Check the STS URL and the network, then try again.'));
             }
         }
         if (!$connected && !$usePicker) {
-            $io->error('The lab is not connected. Run sudo intelis sts-setup to try again.');
+            $io->error(_translate('The lab is not connected. Run sudo intelis sts-setup to try again.'));
             exit(CLI\ERROR);
         }
     }

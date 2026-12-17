@@ -83,8 +83,9 @@ Run it on the lab's InteLIS machine, never on the STS itself.
 
         ??? note "If it prints `This STS does not use setup keys yet`"
 
-            The STS runs an older version. Setup continues without a key, and
-            asks for the lab after the download in step 6. At **Select lab**,
+            The STS runs an older version, so setup prints this instead of
+            asking for a key. It asks for the lab after the download in
+            step 6. At **Select lab**,
             type part of the lab's name, and press Enter on the right one.
 
     6. Wait for `Refreshing Database Metadata`. Setup downloads the
