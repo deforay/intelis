@@ -6,6 +6,7 @@ use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Services\STS\LabConnectService;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -52,15 +53,8 @@ if ($general->isSTSInstance()) {
 $testName = TestsService::getTestTypes();
 
 // Connected already, as by sts-setup on the command line before the web setup:
-// the lab and its token are saved, so no setup key is asked for.
-$connectedLab = null;
-$connectedLabId = (int) ($general->getSystemConfig('sc_testing_lab_id') ?? 0);
-if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token') ?? '') !== '') {
-  $connectedLab = (string) ($db->rawQueryOne(
-    'SELECT facility_name FROM facility_details WHERE facility_id = ?',
-    [$connectedLabId]
-  )['facility_name'] ?? '') ?: (string) $connectedLabId;
-}
+// no setup key is asked for, while the STS URL stays the one the token is for.
+$connectedLab = ContainerRegistry::get(LabConnectService::class)->connectedLabName();
 
 ?>
 <!DOCTYPE html>
@@ -551,6 +545,7 @@ if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token
 
       function checkSTSUrl(url) {
 
+        $('#stsConnected').hide();
         if (url == '') {
           return false;
         }
@@ -563,7 +558,7 @@ if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token
               $('#remoteURL').focus();
               return false;
             }
-            probeSts();
+            showStsConnection();
           });
       }
 
@@ -578,12 +573,7 @@ if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token
           $('.lis').show();
           $('#stsConnected').hide();
           $('.lis-input').addClass('isRequired');
-          if (connectedLab !== null) {
-            $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + connectedLab).show();
-            $('#setupKey').closest('.input-group').hide();
-          } else {
-            probeSts();
-          }
+          showStsConnection();
         } else {
           $('.lis, .sts').addClass('hide');
           $('.lis-input,sts-input').removeClass('isRequired');
@@ -591,7 +581,25 @@ if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token
         }
       }
 
+      // The lab this LIS is connected as, and the STS its token is for.
       var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+
+      function sameStsUrl(a, b) {
+        return String(a).trim().replace(/\/+$/, '') == String(b).trim().replace(/\/+$/, '');
+      }
+
+      // A connection holds for its own STS only: any other address needs a key.
+      function showStsConnection() {
+        if (connectedLab !== null && sameStsUrl($('#remoteURL').val(), connectedStsUrl)) {
+          $('.lis-picker, #retryMetadataRow').hide();
+          $('#setupKey').closest('.input-group').hide();
+          $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + connectedLab).show();
+        } else {
+          $('#stsConnected').hide();
+          probeSts();
+        }
+      }
       var setupCsrfToken = <?= json_encode((string) ($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
       // The setup key names the lab. An STS older than setup keys does not
@@ -613,6 +621,8 @@ if ($connectedLabId > 0 && (string) ($db->getValue('s_vlsm_instance', 'sts_token
           headers: {'X-CSRF-Token': setupCsrfToken}
         }).done(function (data) {
           if (data.result == 'connected') {
+            connectedLab = data.labName;
+            connectedStsUrl = $('#remoteURL').val();
             $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + data.labName).show();
             $('#setupKey').val('').closest('.input-group').hide();
             downloadMetadata(null);

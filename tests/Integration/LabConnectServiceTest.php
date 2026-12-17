@@ -45,7 +45,7 @@ final class LabConnectServiceTest extends TestCase
             self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
         }
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
-            'system_config', 'global_config', 's_vlsm_instance',
+            'system_config', 'global_config', 's_vlsm_instance', 'facility_details',
         ]);
         $db->insert('system_config', [
             'display_name' => 'Testing Lab ID', 'name' => 'sc_testing_lab_id', 'value' => '',
@@ -190,5 +190,48 @@ final class LabConnectServiceTest extends TestCase
 
         self::assertSame(['setupKey' => ''], json_decode((string) $this->sent[0]['request']->getBody(), true));
         self::assertSame(['token' => null, 'labId' => ''], self::saved());
+    }
+
+    /**
+     * What the web setup reads to skip the setup key: a lab, a token, no refusal.
+     *
+     * @return iterable<string, array{string, ?string, ?string, ?string}>
+     */
+    public static function connectionStates(): iterable
+    {
+        yield 'connected' => ['11', 'sts_tok', null, 'Lab Eleven'];
+        yield 'no lab chosen' => ['', 'sts_tok', null, null];
+        yield 'no token' => ['11', '', null, null];
+        yield 'token the STS refused' => ['11', 'sts_tok', '2026-12-01 00:00:00', null];
+    }
+
+    #[DataProvider('connectionStates')]
+    public function testOnlyALabWithAnUnrefusedTokenIsConnected(
+        string $labId,
+        string $token,
+        ?string $refusedAt,
+        ?string $expected
+    ): void {
+        $db = LegacyAppHarness::db();
+        $db->insert('facility_details', ['facility_id' => 11, 'facility_name' => 'Lab Eleven', 'status' => 'active']);
+        $db->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'lis-instance', 'sts_token' => $token, 'sts_token_refused_at' => $refusedAt,
+        ]);
+        $db->whereEq('name', 'sc_testing_lab_id');
+        $db->update('system_config', ['value' => $labId]);
+
+        self::assertSame($expected, $this->service([])->connectedLabName());
+    }
+
+    public function testAConnectedLabNotYetInTheFacilityListShowsItsId(): void
+    {
+        $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
+
+        self::assertSame('11', $this->service([])->connectedLabName());
+    }
+
+    public function testANewInstallIsNotConnected(): void
+    {
+        self::assertNull($this->service([])->connectedLabName());
     }
 }

@@ -220,25 +220,38 @@ final class SetupKeyWiringTest extends TestCase
     {
         $source = self::source('app/setup/index.php');
 
-        // Connected means both: a lab chosen, and the token sts-setup got for it.
-        self::assertMatchesRegularExpression(
-            "/if \\(\\\$connectedLabId > 0 && \\(string\\) \\(\\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)"
-                . " \\?\\? ''\\) !== ''\\) \\{/",
+        // LabConnectServiceTest covers what counts as connected.
+        self::assertStringContainsString(
+            '$connectedLab = ContainerRegistry::get(LabConnectService::class)->connectedLabName();',
             $source
         );
-        self::assertSame(1, substr_count($source, '$connectedLab = null;'));
-        // Only a connected lab skips the probe, and with it the key.
+        // A connection holds for the STS its token is for. Any other address probes, and asks for a key.
         self::assertMatchesRegularExpression(
-            "/if \\(connectedLab !== null\\) \\{\\s*"
-                . "\\\$\\('#stsConnected'\\)\\.text\\([^\\n]*\" \\+ connectedLab\\)\\.show\\(\\);\\s*"
-                . "\\\$\\('#setupKey'\\)\\.closest\\('\\.input-group'\\)\\.hide\\(\\);\\s*"
-                . "\\} else \\{\\s*probeSts\\(\\);\\s*\\}/",
+            "/function showStsConnection\\(\\) \\{\\s*"
+                . "if \\(connectedLab !== null && "
+                . "sameStsUrl\\(\\\$\\('#remoteURL'\\)\\.val\\(\\), connectedStsUrl\\)\\) \\{"
+                . "[^}]*\\\$\\('#setupKey'\\)\\.closest\\('\\.input-group'\\)\\.hide\\(\\);"
+                . "[^}]*\\\$\\('#stsConnected'\\)\\.text\\([^\\n]*\" \\+ connectedLab\\)\\.show\\(\\);\\s*"
+                . "\\} else \\{\\s*\\\$\\('#stsConnected'\\)\\.hide\\(\\);\\s*probeSts\\(\\);\\s*\\}/",
+            $source
+        );
+        self::assertSame(1, substr_count($source, 'probeSts();'), 'only showStsConnection() probes');
+        self::assertSame(2, substr_count($source, 'showStsConnection();'), 'a mode change and an address change');
+        self::assertMatchesRegularExpression(
+            "/function checkSTSUrl\\(url\\) \\{\\s*\\\$\\('#stsConnected'\\)\\.hide\\(\\);/",
+            $source
+        );
+        // A key's connection is the one that now holds.
+        self::assertMatchesRegularExpression(
+            "/if \\(data\\.result == 'connected'\\) \\{\\s*connectedLab = data\\.labName;\\s*"
+                . "connectedStsUrl = \\\$\\('#remoteURL'\\)\\.val\\(\\);/",
             $source
         );
         // Escaped for the script block: a lab name is STS data.
+        $escaped = 'JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;';
+        self::assertStringContainsString('var connectedLab = <?= json_encode($connectedLab, ' . $escaped, $source);
         self::assertStringContainsString(
-            'var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS'
-                . ' | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;',
+            'var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), ' . $escaped,
             $source
         );
     }
