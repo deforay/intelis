@@ -1025,11 +1025,13 @@ capture_with_ticker() {
     fi
     # perl-base is on every Ubuntu machine, and setsid(1) is not on a Mac.
     # exec keeps the pid, so the pid is also the id of the group.
+    # Set before the command starts, so no Ctrl-C falls between the two. Before
+    # perl has made the group, the pid alone is the whole command.
+    pid=""
+    trap 'if [ -n "$pid" ]; then kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null; fi; rm -f "$out_file"; trap - INT; kill -INT $$' INT
     perl -e 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "$ARGV[0]: $!\n"' -- "$@" \
         </dev/null >"$out_file" 2>&1 &
     pid=$!
-    # Before perl has made the group, the pid alone is the whole command.
-    trap 'kill -TERM -- -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
     tick_while_running "$message" "$pid"
     wait "$pid" || rc=$?
     trap - INT
