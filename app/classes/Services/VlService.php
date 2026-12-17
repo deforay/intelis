@@ -35,6 +35,10 @@ final class VlService extends AbstractTestService
     // above this is a copies value typed into the wrong box rather than a log.
     private const MAX_PLAUSIBLE_VL_LOG = 10;
 
+    // A low VL result value is short: "Target Not Detected", "Below Detection Limit",
+    // "< 20". Longer text in an instrument's Low VL Result Text is a message, not a result.
+    private const LOW_VL_RESULT_TEXT_MAX_LENGTH = 40;
+
     // keep in lowercase to make them easier to compare
     protected array $suppressedArray = [
         'hiv-1 not detected',
@@ -917,7 +921,7 @@ final class VlService extends AbstractTestService
         $resultStatus = null;
 
         // Some machines and some countries prefer a default text result
-        $vlDefaultTextResult = !in_array(trim((string) $defaultLowVlResultText), ['', '0'], true) && trim((string) $defaultLowVlResultText) !== "" ? $defaultLowVlResultText : "Target Not Detected";
+        $vlDefaultTextResult = $this->lowVlResultText($defaultLowVlResultText);
 
         $vlResult = $logVal = $txtVal = $absDecimalVal = $absVal = null;
 
@@ -998,6 +1002,47 @@ final class VlService extends AbstractTestService
             'originalResult' => $originalResultValue,
             'resultStatus' => $resultStatus
         ];
+    }
+
+    /**
+     * The text stored for an analyzer's "Target Not Detected", from the instrument's
+     * Low VL Result Text setting.
+     *
+     * The setting holds a result value such as "< 20" or "Below Detection Limit". The
+     * Low and High Viral Load Messages in Global Configuration are advice printed on the
+     * result PDF, and they are not results. A lab that pasted one of those messages into
+     * the instrument setting got the message stored as every patient's result. So the
+     * setting is used only when it is a short value and not one of those messages.
+     */
+    private function lowVlResultText(mixed $configured): string
+    {
+        $default = 'Target Not Detected';
+        $text = trim((string) $configured);
+        if ($text === '' || $text === '0') {
+            return $default;
+        }
+
+        $normalise = static fn(mixed $value): string =>
+            (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim((string) $value)));
+
+        $isPdfMessage = false;
+        foreach (['l_vl_msg', 'h_vl_msg'] as $messageKey) {
+            $message = $this->commonService->getGlobalConfig($messageKey);
+            if (is_string($message) && trim($message) !== '' && $normalise($message) === $normalise($text)) {
+                $isPdfMessage = true;
+            }
+        }
+
+        if ($isPdfMessage || mb_strlen($text) > self::LOW_VL_RESULT_TEXT_MAX_LENGTH) {
+            LoggerUtility::log(
+                'warning',
+                'Instrument Low VL Result Text is not a result value; storing Target Not Detected',
+                ['configured' => $text]
+            );
+            return $default;
+        }
+
+        return $text;
     }
 
     /**
