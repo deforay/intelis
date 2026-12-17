@@ -74,7 +74,8 @@ final class LabMetadataService
                         $this->db->setQueryOption(['IGNORE'])->insert($tableName, $data);
                     } else {
                         if ($tableName === 'user_details') {
-                            if (!$this->labMayChangeUser((string) ($data['user_id'] ?? ''), $labId)) {
+                            $storedUser = $this->storedUser((string) ($data['user_id'] ?? ''));
+                            if (!self::labMayChangeUser($storedUser, (string) ($data['user_id'] ?? ''), $labId)) {
                                 LoggerUtility::logWarning('Skipped a user a lab may not change on the STS', [
                                     'user_id' => $data['user_id'] ?? null,
                                     'lab_id' => $labId,
@@ -83,6 +84,11 @@ final class LabMetadataService
                             }
                             foreach (self::USER_COLUMNS_THE_STS_KEEPS as $unsetKey) {
                                 unset($data[$unsetKey]);
+                            }
+                            // Whose user it is comes from the lab's token, never its row: a
+                            // user the lab adds is the lab's, and one the STS has keeps its lab.
+                            if ($storedUser === null && $labId !== null && $labId > 0) {
+                                $data['testing_lab_id'] = $labId;
                             }
 
                             // From the row as sent: the image is not a column, so it
@@ -224,24 +230,35 @@ final class LabMetadataService
      */
     private const array USER_COLUMNS_THE_STS_KEEPS = [
         'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
-        'api_token_exipiration_days', 'force_password_reset', 'app_access',
+        'api_token_exipiration_days', 'force_password_reset', 'app_access', 'testing_lab_id',
     ];
 
-    /**
-     * Whether a lab may add or change this user on the STS: a user the STS
-     * does not have yet, one it has only as another lab-sent copy with no STS
-     * login, or one of the sending lab's own. A lab could otherwise rename an
-     * STS admin or another lab's user, or set their signature.
-     */
-    private function labMayChangeUser(string $userId, ?int $labId): bool
+    /** @return array<string, mixed>|null the STS's own row for this user, if it has one */
+    private function storedUser(string $userId): ?array
     {
         if ($userId === '') {
-            return false;
+            return null;
         }
         $this->db->reset();
         $this->db->whereEq('user_id', $userId);
         $stored = $this->db->getOne('user_details', ['login_id', 'testing_lab_id']);
-        if (empty($stored)) {
+        return empty($stored) ? null : $stored;
+    }
+
+    /**
+     * Whether a lab may add or change this user on the STS: a user the STS
+     * does not have yet, one it has only as a lab-sent copy with no lab and no
+     * STS login, or one of the sending lab's own. A lab could otherwise rename
+     * an STS admin or another lab's user, or set their signature.
+     *
+     * @param array<string, mixed>|null $stored the STS's row for the user
+     */
+    private static function labMayChangeUser(?array $stored, string $userId, ?int $labId): bool
+    {
+        if ($userId === '') {
+            return false;
+        }
+        if ($stored === null) {
             return true;
         }
         $storedLab = (int) ($stored['testing_lab_id'] ?? 0);

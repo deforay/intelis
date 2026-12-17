@@ -155,6 +155,27 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('Lab 7 Renamed', $names['lab-7-account']['user_name'], "the lab's own user is updated");
     }
 
+    /** Whose user it is comes from the lab's token, never from the row it sends. */
+    #[RunInSeparateProcess]
+    public function testALabCannotSayWhichLabAUserBelongsTo(): void
+    {
+        $db = $this->boot();
+        $db->insert('user_details', ['user_id' => 'lab-copy', 'user_name' => 'Copy']);
+
+        self::store(['user_details' => [
+            self::labUser('u-new', ['testing_lab_id' => 8]),
+            self::labUser('lab-copy', ['testing_lab_id' => 7]),
+        ]], 7);
+
+        $labs = array_column(
+            $db->rawQuery('SELECT user_id, testing_lab_id FROM user_details'),
+            'testing_lab_id',
+            'user_id'
+        );
+        self::assertSame(7, (int) $labs['u-new'], 'a user the lab adds is the lab\'s');
+        self::assertNull($labs['lab-copy'], 'a lab cannot claim a user the STS has');
+    }
+
     #[RunInSeparateProcess]
     public function testHowAUserSignsInIsNeverTakenFromALab(): void
     {
