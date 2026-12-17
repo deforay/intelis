@@ -66,6 +66,16 @@ final class LabMetadataBatchReaderTest extends TestCase
         return array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
     }
 
+    /** History rows read by their storing time, which many rows can share. */
+    private static function nextByTime(mixed $sentUpTo, int $limit): array
+    {
+        $rows = ContainerRegistry::get(LabMetadataBatchReader::class)
+            ->next('lab_storage_history', 'updated_datetime', $sentUpTo, $limit, shared: true);
+        $ids = array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
+        sort($ids);
+        return $ids;
+    }
+
     /** The watermark 5.7.87 sets, read back on its own. */
     private static function seedWatermark(?string $lastMetadataSync): ?int
     {
@@ -162,6 +172,50 @@ final class LabMetadataBatchReaderTest extends TestCase
         $this->assertSame([3, 4], self::next(2, 2));
         $this->assertSame([5], self::next(4, 2));
         $this->assertSame([], self::next(5, 2));
+    }
+
+    /**
+     * A row saved in the same second as the last sync's time, after that sync
+     * read the table, goes on the next run.
+     */
+    #[RunInSeparateProcess]
+    public function testARowSavedInTheSecondOfTheLastSyncGoes(): void
+    {
+        $this->boot();
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'same-second', 'machine_name' => 'A', 'max_no_of_samples_in_a_batch' => 10,
+            'updated_datetime' => '2026-11-02 09:00:00',
+        ]);
+
+        $this->assertSame(
+            ['same-second'],
+            self::ids(
+                ContainerRegistry::get(LabMetadataBatchReader::class)->changed('instruments', '2026-11-02 09:00:00'),
+                'instrument_id'
+            )
+        );
+    }
+
+    /**
+     * Instrument events stored together share one time. A batch that stopped
+     * partway through a second must not skip the rest of that second.
+     */
+    #[RunInSeparateProcess]
+    public function testABatchThatStopsInsideASecondSkipsNoneOfIt(): void
+    {
+        $this->boot();
+        $t1 = '2026-11-02 09:00:00';
+        $t2 = '2026-11-02 09:00:05';
+        self::history([1 => $t1, 2 => $t1, 3 => $t1, 4 => $t2, 5 => $t2]);
+
+        // The first batch stops inside $t1, so the next reads all of $t1 again.
+        $first = self::nextByTime(null, 2);
+        $this->assertCount(2, $first);
+        $this->assertSame([], array_diff($first, [1, 2, 3]));
+        $this->assertSame([1, 2, 3, 4, 5], self::nextByTime($t1, 5));
+        // A second that fills a whole batch still lets the sync move on.
+        $this->assertSame([1, 2, 3, 4, 5], self::nextByTime($t1, 2));
+        $this->assertSame([4, 5], self::nextByTime($t2, 5));
     }
 
     #[RunInSeparateProcess]
