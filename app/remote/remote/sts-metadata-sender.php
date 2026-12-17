@@ -11,6 +11,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
+use App\Services\STS\MetadataContactPersons;
 use App\Services\STS\MetadataSyncScope;
 
 require_once(__DIR__ . "/../../../bootstrap.php");
@@ -226,17 +227,10 @@ if (isset($response['facilities']) && $response['facilities'] !== []) {
     $updatedFacilities = array_unique(array_column($response['facilities'], 'facility_id'));
 }
 
-// Lab Users
-$response['users'] = [];
-$userIds = array_column($response['facilities'], 'contact_person');
-foreach ($userIds as $userId) {
-    if (!empty($userId)) {
-        $userInfo = $general->fetchDataFromTable('user_details', "user_id = '$userId'");
-        if (!empty($userInfo)) {
-            $response['users'][] = $userInfo[0];
-        }
-    }
-}
+// Lab Users: the facilities' contact persons, without what signs in as them.
+/** @var MetadataContactPersons $contactPersons */
+$contactPersons = ContainerRegistry::get(MetadataContactPersons::class);
+$response['users'] = $contactPersons->forFacilities($response['facilities'] ?? []);
 
 $response['labReportSignatories'] = $general->fetchDataFromTable('lab_report_signatories', $signatureCondition);
 
