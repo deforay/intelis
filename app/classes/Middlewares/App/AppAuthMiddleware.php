@@ -174,16 +174,10 @@ class AppAuthMiddleware implements MiddlewareInterface
             $_SESSION['_session_regenerated'] = $now;
         }
 
-        $response = $handler->handle($request);
-        $origin = $request->getHeaderLine('Origin');
-        if ($origin !== '') {
-            $response = $response
-                ->withHeader('Access-Control-Allow-Origin', $origin)
-                ->withHeader('Access-Control-Allow-Credentials', 'true')
-                ->withHeader('Vary', 'Origin');
-        }
-
-        return $response;
+        // No CORS headers: the app's own pages are same-origin and need none. It used
+        // to echo back any Origin with credentials allowed, which let another site
+        // read a signed-in user's pages. Integrations use /api with a token.
+        return $handler->handle($request);
     }
 
     /**
