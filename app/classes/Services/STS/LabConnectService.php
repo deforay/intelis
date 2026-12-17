@@ -84,9 +84,11 @@ final class LabConnectService
     /**
      * The lab this LIS is connected as, or null when it still needs a setup
      * key. Connected means a lab chosen and a token for it, one the STS has
-     * not refused. Without the lab's name in facility_details, its id.
+     * not refused. The name is null until the STS's lists are downloaded.
+     *
+     * @return array{labId: int, labName: ?string}|null
      */
-    public function connectedLabName(): ?string
+    public function connectedLab(): ?array
     {
         $this->db->whereEq('name', 'sc_testing_lab_id');
         $labId = (int) $this->db->getValue('system_config', 'value');
@@ -99,7 +101,7 @@ final class LabConnectService
             'SELECT facility_name FROM facility_details WHERE facility_id = ?',
             [$labId]
         )['facility_name'] ?? '');
-        return $name !== '' ? $name : (string) $labId;
+        return ['labId' => $labId, 'labName' => $name !== '' ? $name : null];
     }
 
     /** POSTs the key to connect.php, and returns the HTTP status (0 for no answer). */

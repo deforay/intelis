@@ -54,7 +54,10 @@ $testName = TestsService::getTestTypes();
 
 // Connected already, as by sts-setup on the command line before the web setup:
 // no setup key is asked for, while the STS URL stays the one the token is for.
-$connectedLab = ContainerRegistry::get(LabConnectService::class)->connectedLabName();
+$connection = ContainerRegistry::get(LabConnectService::class)->connectedLab();
+$connectedLab = $connection === null ? null : ($connection['labName'] ?? (string) $connection['labId']);
+// The lab is in facility_details once the STS's lists are downloaded.
+$stsListsDownloaded = $connection !== null && $connection['labName'] !== null;
 
 ?>
 <!DOCTYPE html>
@@ -584,15 +587,28 @@ $connectedLab = ContainerRegistry::get(LabConnectService::class)->connectedLabNa
       // The lab this LIS is connected as, and the STS its token is for.
       var connectedLab = <?= json_encode($connectedLab, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
       var connectedStsUrl = <?= json_encode((string) $general->getRemoteUrl(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+      var stsListsDownloaded = <?= json_encode($stsListsDownloaded); ?>;
 
+      // One STS, however its address is typed: case, default port, a trailing slash.
       function sameStsUrl(a, b) {
-        return String(a).trim().replace(/\/+$/, '') == String(b).trim().replace(/\/+$/, '');
+        function key(url) {
+          url = String(url).trim();
+          try {
+            var parsed = new URL(url);
+            return parsed.origin + parsed.pathname.replace(/\/+$/, '');
+          } catch (e) {
+            return url.replace(/\/+$/, '');
+          }
+        }
+        return key(a) !== '' && key(a) == key(b);
       }
 
       // A connection holds for its own STS only: any other address needs a key.
       function showStsConnection() {
         if (connectedLab !== null && sameStsUrl($('#remoteURL').val(), connectedStsUrl)) {
-          $('.lis-picker, #retryMetadataRow').hide();
+          $('.lis-picker').hide();
+          // Connected, the lists may still be missing: keep the way to download them.
+          $('#retryMetadataRow').toggle(!stsListsDownloaded);
           $('#setupKey').closest('.input-group').hide();
           $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + connectedLab).show();
         } else {
@@ -691,12 +707,14 @@ $connectedLab = ContainerRegistry::get(LabConnectService::class)->connectedLabNa
         $.post("/tasks/remote/sts-metadata-receiver.php", {
           remoteURL: $('#remoteURL').val()
         }).done(function () {
+          stsListsDownloaded = true;
           if (onDone) {
             onDone();
           } else {
             $.unblockUI();
           }
         }).fail(function () {
+          stsListsDownloaded = false;
           $.unblockUI();
           $('#retryMetadataRow').show();
           alert("<?= _jsTranslate("Could not download the lists from the STS. Check the network, then download them again."); ?>");

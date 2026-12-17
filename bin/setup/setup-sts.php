@@ -309,6 +309,10 @@ try {
     } elseif ($currentLabId > 0) {
         $io->text(sprintf(_translate('The STS gave no token for lab ID %d. Connect it with a setup key.'), $currentLabId));
     }
+    // A token the old STS gave is no connection to this one.
+    if (!$connected && $urlChanged) {
+        $db->update('s_vlsm_instance', ['sts_token' => null]);
+    }
     /** @var LabConnectService $labConnect */
     $labConnect = ContainerRegistry::get(LabConnectService::class);
     // An STS older than setup keys cannot make one: then the lab is picked from its list.
