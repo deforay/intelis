@@ -66,14 +66,17 @@ final class LabMetadataBatchReaderTest extends TestCase
         return array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
     }
 
-    /** History rows read by their storing time, which many rows can share. */
-    private static function nextByTime(mixed $sentUpTo, int $limit): array
+    /**
+     * History rows read by their storing time, which many rows can share, then
+     * by id, past the time and id of the last row sent.
+     *
+     * @return list<int>
+     */
+    private static function nextByTime(mixed $sentUpTo, mixed $sentUpToId, int $limit): array
     {
         $rows = ContainerRegistry::get(LabMetadataBatchReader::class)
-            ->next('lab_storage_history', 'updated_datetime', $sentUpTo, $limit, shared: true);
-        $ids = array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
-        sort($ids);
-        return $ids;
+            ->next('lab_storage_history', 'updated_datetime', $sentUpTo, $limit, false, 'history_id', $sentUpToId);
+        return array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
     }
 
     /** The watermark 5.7.87 sets, read back on its own. */
@@ -156,7 +159,11 @@ final class LabMetadataBatchReaderTest extends TestCase
         foreach ($all as $user) {
             $this->assertSame($user['user_id'], $user['user_name']);
             $this->assertSame($user['user_id'] . '@lab.test', $user['email']);
-            foreach (LabMetadataBatchReader::USER_COLUMNS_NOT_SENT as $column) {
+            $signIn = [
+                'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
+                'api_token_exipiration_days', 'force_password_reset', 'app_access',
+            ];
+            foreach ($signIn as $column) {
                 $this->assertArrayNotHasKey($column, $user, "{$user['user_id']} goes without $column");
             }
         }
@@ -197,25 +204,32 @@ final class LabMetadataBatchReaderTest extends TestCase
     }
 
     /**
-     * Instrument events stored together share one time. A batch that stopped
-     * partway through a second must not skip the rest of that second.
+     * Instrument events stored together share one time. A batch that stops
+     * partway through a second goes on from the next row of that second, and a
+     * second bigger than a batch still lets the sync move on.
      */
     #[RunInSeparateProcess]
-    public function testABatchThatStopsInsideASecondSkipsNoneOfIt(): void
+    public function testABatchThatStopsInsideASecondGoesOnFromTheNextRow(): void
     {
         $this->boot();
         $t1 = '2026-11-02 09:00:00';
         $t2 = '2026-11-02 09:00:05';
-        self::history([1 => $t1, 2 => $t1, 3 => $t1, 4 => $t2, 5 => $t2]);
+        self::history([1 => $t1, 2 => $t1, 3 => $t1, 4 => $t1, 5 => $t2]);
 
-        // The first batch stops inside $t1, so the next reads all of $t1 again.
-        $first = self::nextByTime(null, 2);
-        $this->assertCount(2, $first);
-        $this->assertSame([], array_diff($first, [1, 2, 3]));
-        $this->assertSame([1, 2, 3, 4, 5], self::nextByTime($t1, 5));
-        // A second that fills a whole batch still lets the sync move on.
-        $this->assertSame([1, 2, 3, 4, 5], self::nextByTime($t1, 2));
-        $this->assertSame([4, 5], self::nextByTime($t2, 5));
+        $this->assertSame([1, 2], self::nextByTime(null, null, 2));
+        $this->assertSame([3, 4], self::nextByTime($t1, 2, 2));
+        $this->assertSame([5], self::nextByTime($t1, 4, 2));
+        $this->assertSame([], self::nextByTime($t2, 5, 2), 'nothing is sent twice');
+    }
+
+    /** Before the lab kept an id, the last second is read again rather than skipped. */
+    #[RunInSeparateProcess]
+    public function testWithoutAnIdTheLastSecondIsReadAgain(): void
+    {
+        $this->boot();
+        self::history([1 => '2026-11-02 09:00:00', 2 => '2026-11-02 09:00:00', 3 => '2026-11-02 09:00:05']);
+
+        $this->assertSame([1, 2, 3], self::nextByTime('2026-11-02 09:00:00', null, 10));
     }
 
     #[RunInSeparateProcess]

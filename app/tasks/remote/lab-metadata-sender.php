@@ -104,15 +104,17 @@ try {
             'deltaColumn' => 'received_at',
             'watermark' => 'last_instrument_activity_sync',
             'limit' => 5000,
-            // One store call gives every event the same time.
-            'shared' => true,
+            // One store call gives every event the same time, so the id orders them too.
+            'idColumn' => 'activity_id',
+            'idWatermark' => 'last_instrument_activity_id',
         ],
         'instrument_usage_statistics_daily' => [
             'payloadKey' => 'instrumentUsageStatistics',
             'deltaColumn' => 'updated_at',
             'watermark' => 'last_instrument_usage_sync',
             'limit' => 5000,
-            'shared' => true,
+            'idColumn' => 'usage_statistic_id',
+            'idWatermark' => 'last_instrument_usage_id',
         ],
         // Rows are only ever added, so the lab's own id orders them and never ties.
         'lab_storage_history' => [
@@ -181,23 +183,33 @@ try {
     // resends rather than skipping. Re-sending is free: STS matches each row to the one
     // it already holds, so a row it has is updated in place, not added again.
     $batchedWatermarks = [];
+    // The id watermarks come with 5.9.21. Until it has run, a batch reads its last
+    // second again on every run, which costs a little but loses nothing.
+    $instanceColumns = $general->getTableFieldsAsArray('s_vlsm_instance');
     foreach ($batchedTables as $table => $spec) {
         $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
+        $idColumn = $spec['idColumn'] ?? null;
+        $idWatermark = $spec['idWatermark'] ?? null;
+        $keepsId = $idWatermark !== null && array_key_exists($idWatermark, $instanceColumns);
         $records = $batchReader->next(
             $table,
             $spec['deltaColumn'],
             $sentUpTo,
             $spec['limit'],
             $forceFlag,
-            $spec['shared'] ?? false
+            $idColumn,
+            $keepsId ? $db->getValue('s_vlsm_instance', $idWatermark) : null
         );
 
         if (!empty($records)) {
             $payload[$spec['payloadKey']] = $records;
             // The watermark follows the last row actually sent, not the clock, so rows
             // written while this run was in flight are picked up next time.
-            $batchedWatermarks[$spec['watermark']] =
-                end($records)[$spec['deltaColumn']] ?? null;
+            $lastSent = end($records);
+            $batchedWatermarks[$spec['watermark']] = $lastSent[$spec['deltaColumn']] ?? null;
+            if ($keepsId && $idColumn !== null) {
+                $batchedWatermarks[$idWatermark] = $lastSent[$idColumn] ?? null;
+            }
         }
         $bar->advance();
     }
@@ -222,7 +234,6 @@ try {
                 $user['signature_image_content'] = null;
                 $user['signature_image_filename'] = null;
             }
-
         }
         $payload["users"] = $users;
     }

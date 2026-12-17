@@ -66,10 +66,19 @@ final class LabMetadataBatchReader
     }
 
     /**
+     * The next batch past the watermark, oldest first.
+     *
+     * Instrument events stored together share one time, so for those the
+     * watermark is the time and the id of the last row sent, and rows are read
+     * by time then id. By time alone, a batch that stopped partway through a
+     * second went on after it, and the rest of that second was never sent.
+     *
      * @param string $column the column the watermark is kept on; rows are ordered by it
      * @param mixed $sentUpTo the watermark; empty when nothing has been sent yet
      * @param bool $fromStart a forced sync: start over from the first row
-     * @param bool $shared the column is a time many rows can share, not a unique id
+     * @param string|null $idColumn the table's own id, for a $column many rows can share
+     * @param mixed $sentUpToId the id of the last row sent at $sentUpTo; empty before
+     *        the lab kept one, when that whole second is read again
      * @return list<array<string, mixed>>
      */
     public function next(
@@ -78,44 +87,28 @@ final class LabMetadataBatchReader
         mixed $sentUpTo,
         int $limit,
         bool $fromStart = false,
-        bool $shared = false
+        ?string $idColumn = null,
+        mixed $sentUpToId = null
     ): array {
-        $after = !$fromStart && !empty($sentUpTo);
-        // A shared time: the batch before may have stopped partway through the
-        // rows of its last second, so that second is read again. The STS keeps
-        // each row once, so a row sent again changes nothing there.
-        $rows = $this->batch($table, $column, $after ? ($shared ? '>=' : '>') : null, $sentUpTo, $limit);
-        if ($shared && $after && count($rows) === $limit && self::allAt($rows, $column, $sentUpTo)) {
-            // That second alone fills a batch, so the batch would never get past
-            // it. Every row of the second goes, then a batch of what follows.
-            $rows = array_merge(
-                $this->batch($table, $column, '=', $sentUpTo, null),
-                $this->batch($table, $column, '>', $sentUpTo, $limit)
-            );
-        }
-        return $rows;
-    }
-
-    /** @return list<array<string, mixed>> */
-    private function batch(string $table, string $column, ?string $operator, mixed $sentUpTo, ?int $limit): array
-    {
         $this->db->reset();
-        if ($operator !== null) {
-            $this->db->whereRaw("`$column` $operator ?", [$sentUpTo]);
-        }
-        $this->db->orderBy($column, 'ASC');
-        return $this->db->get($table, $limit) ?: [];
-    }
-
-    /** @param list<array<string, mixed>> $rows */
-    private static function allAt(array $rows, string $column, mixed $value): bool
-    {
-        foreach ($rows as $row) {
-            if ((string) ($row[$column] ?? '') !== (string) $value) {
-                return false;
+        if (!$fromStart && !empty($sentUpTo)) {
+            if ($idColumn === null) {
+                $this->db->whereRaw("`$column` > ?", [$sentUpTo]);
+            } elseif ($sentUpToId === null || $sentUpToId === '') {
+                // The STS keeps each row once, so a row sent again changes nothing there.
+                $this->db->whereRaw("`$column` >= ?", [$sentUpTo]);
+            } else {
+                $this->db->whereRaw(
+                    "(`$column` > ? OR (`$column` = ? AND `$idColumn` > ?))",
+                    [$sentUpTo, $sentUpTo, $sentUpToId]
+                );
             }
         }
-        return true;
+        $this->db->orderBy($column, 'ASC');
+        if ($idColumn !== null) {
+            $this->db->orderBy($idColumn, 'ASC');
+        }
+        return $this->db->get($table, $limit) ?: [];
     }
 
     private function whereChangedSince(mixed $lastSync): void
