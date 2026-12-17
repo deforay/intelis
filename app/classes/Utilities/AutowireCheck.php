@@ -37,6 +37,8 @@ final class AutowireCheck
         \App\Services\PageAccessRule::class,
         // Defined by hand in app/system/di.php with the debug flag
         \App\ErrorHandlers\ErrorResponseGenerator::class,
+        // Made with `new` in public/index.php with the page's Content Security Policy
+        \App\Middlewares\SecurityHeadersMiddleware::class,
     ];
 
     /**
