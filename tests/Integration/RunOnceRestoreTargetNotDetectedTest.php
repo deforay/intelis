@@ -25,6 +25,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     private const LOW_MESSAGE = 'Charge virale suffisamment contrôlée: poursuivre le traitement en cours';
     private const HIGH_MESSAGE = 'Charge virale élevée: renforcer l\'observance';
     private const INSTRUMENT_ONLY_TEXT = 'Bonne suppression virale, continuer le traitement actuel';
+    // 37 characters once its spaces are collapsed, 43 as the interpreter measures it.
+    private const PADDED_TEXT = 'Charge virale       indétectable, continuer';
     private const OLD_MODIFIED = '2026-12-01 10:00:00';
 
     protected function setUp(): void
@@ -55,6 +57,10 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $db->insert('instruments', [
             'instrument_id' => 'siemens', 'machine_name' => 'Siemens',
             'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::HIGH_MESSAGE,
+        ]);
+        $db->insert('instruments', [
+            'instrument_id' => 'padded', 'machine_name' => 'Padded',
+            'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::PADDED_TEXT,
         ]);
         $db->insert('instruments', [
             'instrument_id' => 'hologic', 'machine_name' => 'Hologic',
@@ -115,6 +121,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::vlSample('instrument-only', self::INSTRUMENT_ONLY_TEXT, 'interface', null, null, 'hologic');
         // The same text from another instrument did not come from Hologic's setting.
         self::vlSample('other-instrument', self::INSTRUMENT_ONLY_TEXT, 'interface', null, null, 'abbott');
+        self::vlSample('padded', 'charge virale indétectable, continuer', 'interface', null, null, 'padded');
         self::vlSample('long-unrelated', 'HIV-1 Detected, repeat on a new sample please', 'interface');
         // A real count beside a stale text is not a substituted Target Not Detected.
         self::vlSample('count-and-text', '1500', 'interface', self::LOW_MESSAGE);
@@ -127,7 +134,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
         self::assertSame(0, $run['exit'], $run['output']);
 
-        foreach (['low', 'low-spaced', 'high', 'line-break', 'instrument-only'] as $key) {
+        foreach (['low', 'low-spaced', 'high', 'line-break', 'instrument-only', 'padded'] as $key) {
             $row = self::sample($key);
             self::assertSame('Target Not Detected', $row['result'], $key);
             self::assertSame('Target Not Detected', $row['result_value_text'], $key);
@@ -143,6 +150,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertSame('TND', $textOnly['result']);
         self::assertSame('Target Not Detected', $textOnly['result_value_text']);
         self::assertSame(0, (int) $textOnly['data_sync']);
+        self::assertNull($textOnly['result_printed_datetime']);
+        self::assertNull($textOnly['result_dispatched_datetime']);
 
         $untouched = [
             'manual' => self::LOW_MESSAGE,
@@ -158,6 +167,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             self::assertSame(1, (int) $row['data_sync'], $key);
             self::assertSame(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
             self::assertSame(self::OLD_MODIFIED, $row['result_printed_datetime'], $key);
+            self::assertSame(self::OLD_MODIFIED, $row['result_dispatched_datetime'], $key);
         }
 
         $texts = array_column(
@@ -168,6 +178,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertNull($texts['roche']);
         self::assertNull($texts['hologic']);
         self::assertNull($texts['siemens']);
+        self::assertNull($texts['padded']);
         self::assertSame('< 40', $texts['abbott']);
     }
 
@@ -179,6 +190,10 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $db->rawQuery('UPDATE instruments SET low_vl_result_text = NULL');
         self::vlSample('real-1500', '1500', 'interface');
         self::vlSample('real-suppressed', 'Suppressed', 'interface');
+        // An analyzer limit padded past 40 characters is still a result, not a message.
+        $titerMax = 'HIV-1 >                          Titer Max';
+        $db->rawQuery("UPDATE instruments SET low_vl_result_text = ? WHERE instrument_id = 'roche'", [$titerMax]);
+        self::vlSample('real-titer-max', 'HIV-1 > Titer Max', 'interface');
 
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
         self::assertSame(0, $run['exit'], $run['output']);
@@ -187,5 +202,6 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertSame(1, (int) self::sample('real-1500')['data_sync']);
         self::assertSame('Suppressed', self::sample('real-suppressed')['result']);
         self::assertSame(1, (int) self::sample('real-suppressed')['data_sync']);
+        self::assertSame('HIV-1 > Titer Max', self::sample('real-titer-max')['result']);
     }
 }

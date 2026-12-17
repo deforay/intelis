@@ -1006,12 +1006,17 @@ final class VlService extends AbstractTestService
 
     /**
      * Whether a text is one the result vocabulary already reads as a VL result, such as
-     * "Target Not Detected", "Suppressed" or "Failed".
+     * "Target Not Detected", "Suppressed", "Failed" or an analyzer limit like
+     * "HIV-1 > Titer Max", as interpretViralLoadTextResult() reads them.
      */
     public function isRecognisedResultText(string $text): bool
     {
         $text = (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim($text)));
-        return in_array($text, $this->suppressedArray, true) || in_array($text, $this->failureCases, true);
+        return in_array($text, $this->suppressedArray, true)
+            || in_array($text, $this->failureCases, true)
+            || in_array($text, ['bt', '< inf', '< 2.00e+1'], true)
+            || str_contains($text, 'titer min')
+            || str_contains($text, 'titer max');
     }
 
     /**

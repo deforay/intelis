@@ -96,6 +96,9 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     ) ?: [];
 
     $repaired = 0;
+    // Instruments with a row that changed during the repair keep their setting, so a
+    // later run can still tell which of their results came from it.
+    $keepSettingOf = [];
     foreach ($rows as $row) {
         $resultIsBad = $isBad($row['result'], $row['instrument_id']);
         $textIsBad = $isBad($row['result_value_text'], $row['instrument_id'])
@@ -119,7 +122,8 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
         // Only while the row still holds what was read, so an edit made meanwhile stays.
         $db->whereEq('vl_sample_id', $row['vl_sample_id']);
-        foreach (['result', 'result_value_text', 'result_status'] as $column) {
+        $db->whereEq('import_machine_file_name', 'interface');
+        foreach (['result', 'result_value_text', 'result_status', 'instrument_id'] as $column) {
             if ($row[$column] === null) {
                 $db->whereNull($column);
             } else {
@@ -128,11 +132,17 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
         }
         if ($db->update('form_vl', $update) && $db->count > 0) {
             $repaired++;
+        } else {
+            $keepSettingOf[(string) $row['instrument_id']] = true;
+            LoggerUtility::log('warning', 'VL message repair skipped a result that changed meanwhile', [
+                'vl_sample_id' => $row['vl_sample_id'],
+            ]);
         }
     }
 
     foreach ($instruments as $instrument) {
-        if ($isBad($instrument['low_vl_result_text'], $instrument['instrument_id'])) {
+        $id = (string) $instrument['instrument_id'];
+        if (!isset($keepSettingOf[$id]) && $isBad($instrument['low_vl_result_text'], $id)) {
             $db->whereEq('instrument_id', $instrument['instrument_id']);
             $db->whereEq('low_vl_result_text', $instrument['low_vl_result_text']);
             $db->update('instruments', ['low_vl_result_text' => null]);
