@@ -8,6 +8,7 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
+use App\Services\STS\MetadataTokenGate;
 use App\Services\STS\TokensService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\ContainerRegistry;
@@ -62,8 +63,18 @@ try {
     $authorized = false;
 
     $presentedStsToken = trim((string) $request->getHeaderLine('X-STS-Token'));
-    if ($presentedStsToken !== '' && $stsTokensService->tokenBelongsToFacility($presentedStsToken, $labId)) {
+    $holdsToken = $presentedStsToken !== '' && $stsTokensService->tokenBelongsToFacility($presentedStsToken, $labId);
+    if ($holdsToken) {
         $authorized = true;
+    }
+
+    // A lab that sends its token with its metadata runs a release that also
+    // sends it here. The API key comes from the STS address, so anyone could
+    // present it: for such a lab, only its own token gets it a token.
+    /** @var MetadataTokenGate $tokenGate */
+    $tokenGate = ContainerRegistry::get(MetadataTokenGate::class);
+    if (!$authorized && $tokenGate->sendsToken($labId)) {
+        throw new SystemException(MetadataTokenGate::refusal(), 401);
     }
 
     if (!$authorized) {
@@ -82,7 +93,11 @@ try {
         throw new SystemException('Unauthorized: Invalid API Key', 401);
     }
 
-    $token = $stsTokensService->createToken($labId);
+    // A new token on request, only to the lab that holds the current one: with
+    // the API key alone, anyone could end another lab's token.
+    $token = $holdsToken && !empty($data['rotate'])
+        ? $stsTokensService->rotateToken($labId, $presentedStsToken)
+        : $stsTokensService->createToken($labId);
     if ($token === '') {
         // No lab with this id on this STS. Answer with an error, so the lab
         // keeps the token it holds instead of saving an empty one.

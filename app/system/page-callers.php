@@ -2055,6 +2055,7 @@ return [
         '/facilities/facilities.php',
         '/facilities/get-facility-details.php',
         '/facilities/interface-connection-action.php',
+        '/facilities/reset-sts-token.php',
     ],
     '/facilities/facilities.php' => [
         '/facilities/add-facility.php',
@@ -2086,6 +2087,12 @@ return [
     ],
     '/facilities/partials/interface-connections.php' => [
         '/facilities/edit-facility.php',
+    ],
+    '/facilities/partials/sts-token-reset.php' => [
+        '/facilities/edit-facility.php',
+    ],
+    '/facilities/reset-sts-token.php' => [
+        '/facilities/partials/sts-token-reset.php',
     ],
     '/facilities/upload-facilities-helper.php' => [
         '/facilities/upload-facilities.php',

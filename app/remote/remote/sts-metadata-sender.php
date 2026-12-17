@@ -13,6 +13,7 @@ use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\STS\MetadataContactPersons;
 use App\Services\STS\MetadataSyncScope;
+use App\Services\STS\MetadataTokenGate;
 
 require_once(__DIR__ . "/../../../bootstrap.php");
 
@@ -46,6 +47,20 @@ $transactionId = $apiRequestId ?? MiscUtility::generateULID();
 
 
 $labId = !empty($data['labId']) ? (int) $data['labId'] : null;
+
+// Which labs must send their token, and when the shared secrets need one: see
+// MetadataTokenGate. Older labs send none, and are served as before.
+/** @var MetadataTokenGate $tokenGate */
+$tokenGate = ContainerRegistry::get(MetadataTokenGate::class);
+$answer = $tokenGate->answer($labId, ApiService::extractBearerToken($request));
+if ($answer === MetadataTokenGate::REFUSE) {
+    http_response_code(401);
+    echo json_encode([
+        'status' => 'error',
+        'error' => MetadataTokenGate::refusal(),
+    ]);
+    exit;
+}
 
 // What the lab asked for: see MetadataSyncScope for why both of these matter.
 $sinceCondition = static fn(string $key, string $column = 'updated_datetime'): string|array
@@ -203,6 +218,7 @@ $condition = $sinceCondition('globalConfigLastModified') ?: "updated_datetime > 
 $condition = "COALESCE(remote_sync_needed, 'no') = 'yes' AND $condition";
 
 $response['globalConfig'] = $general->fetchDataFromTable('global_config', $condition);
+$response['globalConfig'] = $tokenGate->globalConfigFor($answer, $response['globalConfig'] ?: []);
 
 $condition = [];
 $signatureCondition = [];

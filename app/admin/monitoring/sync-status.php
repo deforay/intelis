@@ -6,6 +6,7 @@ use App\Services\FacilitiesService;
 use App\Services\LabCapabilityService;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
+use App\Services\STS\MetadataTokenGate;
 
 $title = _translate("Lab Sync Status");
 require_once APPLICATION_PATH . '/header.php';
@@ -24,6 +25,9 @@ $showActions = $isSTS && ($canQueue || $canCancel);
 // and the command plane and actions where they are shown.
 $syncColspan = 5 + ($isSTS ? 1 : 0) + ($showActions ? 2 : 0);
 $canViewHistory = $isSTS && _isAllowed('/admin/monitoring/lis-command-history.php');
+// Labs whose release sends no STS token: while any is active, the shared
+// settings still go without one. See MetadataTokenGate.
+$labsWithoutToken = $isSTS ? ContainerRegistry::get(MetadataTokenGate::class)->activeLabsWithoutToken() : 0;
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
@@ -405,6 +409,18 @@ $stateNameList = $geolocationService->getProvinces("yes");
     <section class="content">
         <div class="row">
             <div class="col-xs-12">
+                <?php if ($labsWithoutToken > 0) { ?>
+                    <div class="alert alert-info" id="labsWithoutToken">
+                        <?= sprintf(
+                            _translate(
+                                '%d active labs do not send their STS token yet. Until each one is updated, '
+                                . 'the STS sends the shared patient data key and Smart Connect key '
+                                . 'to requests without a token.'
+                            ),
+                            $labsWithoutToken
+                        ); ?>
+                    </div>
+                <?php } ?>
                 <!-- Status Summary Cards -->
                 <div class="status-summary">
                     <div class="row">

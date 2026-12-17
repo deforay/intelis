@@ -68,6 +68,27 @@ final class TokensService
 
 
     /**
+     * A new token for the lab in place of $current, the one it holds. Only while
+     * $current is still the stored one: a lab that asks twice gets the token its
+     * first request stored, and no request replaces a token it does not hold.
+     */
+    public function rotateToken(int $facilityId, string $current, int $expiryInDays = 90): string
+    {
+        $token = ApiService::generateAuthToken('sts');
+        $this->db->whereEq('facility_id', $facilityId);
+        $this->db->whereEq('sts_token', $current);
+        $this->db->update($this->facilitiesTable, [
+            'sts_token' => $token,
+            'sts_token_expiry' => date('Y-m-d H:i:s', strtotime("+$expiryInDays days")),
+        ]);
+        if ($this->db->count > 0) {
+            return $token;
+        }
+        $this->db->whereEq('facility_id', $facilityId);
+        return (string) ($this->db->getOne($this->facilitiesTable, ['sts_token'])['sts_token'] ?? '');
+    }
+
+    /**
      * Constant-time check that $token is THIS facility's stored sts_token, ignoring
      * expiry. Used by get-token.php as "possession proof": a LIS that already holds
      * its token has proven its identity, so it may mint/refresh without the legacy
