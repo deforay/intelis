@@ -2,18 +2,16 @@
 
 declare(strict_types=1);
 
-// Compile the PHP-DI container in isolation so a broken definition — e.g. an
-// exception or service whose constructor has an argument the container cannot
-// guess — fails here instead of 500-ing every page in production.
+// Register and compile every class under app/classes in a throwaway directory, so
+// a class the container cannot build -- e.g. a service whose constructor has an
+// argument the container cannot guess -- fails here instead of on the page that
+// uses it.
 //
-// Why this is needed: production compiles the container only under the web SAPI
-// (see app/system/di.php). A plain CLI bootstrap never compiles, so a bad
-// definition stays invisible until an upgrade purges the compiled container and
-// the first browser request tries — and fails — to recompile it. This harness
-// forces compilation from the CLI via INTELIS_DI_COMPILE_CHECK and points the
-// compiled output at a throwaway directory, because PHP-DI reuses an existing
-// CompiledContainer.php as-is: compiling into a fresh dir every run guarantees a
-// real recompile rather than a false pass off a stale artifact.
+// Production does not compile the container: it makes each class the first time a
+// request asks for it (see app/system/di.php). So nothing there checks every class
+// ahead of time, and this harness does. INTELIS_DI_COMPILE_CHECK tells di.php to
+// register and compile them all; the output goes to a fresh directory each run,
+// because PHP-DI reuses an existing CompiledContainer.php as-is.
 //
 // Run: composer check-di   (or: php bin/build/check-di.php)
 // Exit 0 on a clean compile, 1 on failure.
