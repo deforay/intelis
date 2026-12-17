@@ -21,7 +21,8 @@ use Throwable;
  * The cache file is named after the .mo file's size and modification time, so an
  * updated catalogue gets a new file, which OPcache compiles fresh even when it does
  * not check timestamps. Older files for the locale are removed. If the cache cannot
- * be written, the request uses the .mo file directly, as before.
+ * be written, the request uses the .mo file directly, as before. A command-line run
+ * always does.
  */
 final class TranslationCatalog
 {
@@ -29,6 +30,9 @@ final class TranslationCatalog
 
     /** @var array<string, array<string, string>> locale => catalogue, this request */
     private static array $loaded = [];
+
+    /** For tests: whether to behave as a command-line run; null asks PHP. */
+    private static ?bool $cli = null;
 
     /** @return array<string, string> original text => translation; empty if there is none */
     public static function get(string $locale): array
@@ -39,10 +43,11 @@ final class TranslationCatalog
         return self::$loaded[$locale] = self::load($locale);
     }
 
-    /** For tests: forget what this request loaded. */
-    public static function reset(): void
+    /** For tests: forget what this request loaded, and choose command line or web. */
+    public static function reset(?bool $cli = null): void
     {
         self::$loaded = [];
+        self::$cli = $cli;
     }
 
     /** @return array<string, string> */
@@ -56,6 +61,12 @@ final class TranslationCatalog
         $stat = @stat($moFile);
         if ($stat === false) {
             return [];
+        }
+
+        // A command-line run reads the .mo file: it has no OPcache to keep the cache
+        // in, and it often runs as root, whose files the web server could not replace.
+        if (self::$cli ?? PHP_SAPI === 'cli') {
+            return self::parse($moFile) ?? [];
         }
 
         $cacheDir = CACHE_PATH . '/translations';
