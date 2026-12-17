@@ -2,7 +2,11 @@
 
 namespace App\Middlewares\App;
 
+use Closure;
+use Throwable;
 use Override;
+use App\Services\DatabaseService;
+use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -25,11 +29,28 @@ class AppAuthMiddleware implements MiddlewareInterface
     /**
      * URIs intended for machine-to-machine (m2m) access.
      * Treat as public for now; when token support is ready this branch can enforce it.
+     *
+     * /tasks/remote/* is not here: those are the lab's own sync jobs, which cron
+     * and bin run from the command line. Over the web they need a signed-in user,
+     * as the Force Sync button on the request lists has.
      */
     private array $m2mUris = [
         '/remote/*',
-        '/tasks/remote/*',
     ];
+
+    /**
+     * Never served over the web, signed in or not: pending-commands.php includes
+     * these with the STS's command parameters, from the command line.
+     */
+    private array $cliOnlyUris = [
+        '/tasks/remote/command-handlers/*',
+    ];
+
+    /**
+     * The setup page downloads the STS metadata through this before anyone can
+     * sign in, so it is open without a session until the first administrator exists.
+     */
+    private const string SETUP_METADATA_URI = '/tasks/remote/sts-metadata-receiver.php';
 
     // Inactivity window (seconds). Sliding: every authenticated request extends
     // it. Overridable per instance via $systemConfig['security']['session_idle_timeout']
@@ -44,10 +65,28 @@ class AppAuthMiddleware implements MiddlewareInterface
     /** A command-line run has no browser session, so nothing is checked. */
     private readonly bool $cli;
 
-    /** @param ?bool $cli whether this is a command-line run; tests pass false */
-    public function __construct(?bool $cli = null)
+    /** @var Closure(): bool whether setup is still open: no administrator yet */
+    private readonly Closure $setupOpen;
+
+    /**
+     * @param ?bool $cli whether this is a command-line run; tests pass false
+     * @param ?callable(): bool $setupOpen tests pass one; by default the database is asked
+     */
+    public function __construct(?bool $cli = null, ?callable $setupOpen = null)
     {
         $this->cli = $cli ?? CommonService::isCliRequest();
+        $this->setupOpen = $setupOpen !== null
+            ? Closure::fromCallable($setupOpen)
+            : static function (): bool {
+                // As app/setup/index.php decides it: setup closes once an administrator exists.
+                // If the database cannot say, setup is treated as closed.
+                try {
+                    $db = ContainerRegistry::get(DatabaseService::class);
+                    return $db->rawQueryValue('SELECT 1 FROM user_details WHERE role_id = 1 LIMIT 1') === null;
+                } catch (Throwable) {
+                    return false;
+                }
+            };
     }
 
     #[Override]
@@ -65,7 +104,19 @@ class AppAuthMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        if (CommonService::isExcludedUri($path, $this->cliOnlyUris)) {
+            return $this->notFound();
+        }
+
         if ($this->isPublic($path)) {
+            return $handler->handle($request);
+        }
+
+        if (
+            $path === self::SETUP_METADATA_URI
+            && empty($_SESSION['userId'])
+            && ($this->setupOpen)()
+        ) {
             return $handler->handle($request);
         }
 
@@ -175,6 +226,8 @@ class AppAuthMiddleware implements MiddlewareInterface
             return '/__forbidden__';
         }
         $p = preg_replace('#/{2,}#', '/', $p);
+        // The file lookup resolves /./ with realpath(), so the checks must too.
+        $p = preg_replace('#/\.(?=/|$)#', '', (string) $p);
         return rtrim((string) $p, '/') ?: '/';
     }
 
@@ -235,6 +288,11 @@ class AppAuthMiddleware implements MiddlewareInterface
         return $response
             ->withHeader('Content-Type', 'application/json')
             ->withHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    }
+
+    private function notFound(): ResponseInterface
+    {
+        return new Response(404);
     }
 
     private function forbiddenJsonOrRedirect(bool $ajax): ResponseInterface
