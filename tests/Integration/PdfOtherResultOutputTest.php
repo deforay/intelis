@@ -254,8 +254,9 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     /**
      * ISO 15189 7.4.1.6: an unapproved result prints as preliminary, a result the
      * test marks critical is flagged, and the test's interpretation note prints.
-     * Sample 1 (one test, Positive) awaits approval. Sample 2 is approved and has a
-     * Negative and a Positive test: only the Positive card carries the mark.
+     * Sample 1 (one test, Positive) awaits approval. Sample 2 is approved, with a
+     * Positive test, a Negative one and a Negative final result: the Positive card
+     * carries the mark, and alone sets off the notice.
      */
     #[RunInSeparateProcess]
     public function testCustomTestsReportFlagsPreliminaryAndCriticalResultsAndPrintsTheNote(): void
@@ -303,10 +304,87 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
 
         self::assertStringContainsString('CRITICAL RESULT', $positive);
         self::assertStringNotContainsString('Critical', $negative, 'a Negative result is not marked critical');
+        self::assertStringNotContainsString('CRITICAL RESULT', $negative, 'nor has the notice');
         foreach ($pages as $page) {
             self::assertStringNotContainsString('PRELIMINARY', $page);
             self::assertStringNotContainsString('INTERPRETATION', $page);
             self::assertStringContainsString('*** End of report ***', $page);
         }
+    }
+
+    /**
+     * Group 1 reports a number and group 2 an answer that is critical when it is
+     * 1. Group 1 was qualitative once, and still holds the critical answer 5.
+     */
+    private const NUMBER_AND_ANSWER = [
+        'result_type' => ['1' => 'quantitative', '2' => 'qualitative'],
+        'sub_test_name' => ['1' => 'Parasite Count', '2' => 'Species Grade'],
+        'qualitative' => [
+            'expectedResult' => ['1' => ['1' => '5', '2' => 'Negative'], '2' => ['1' => '1', '2' => '2']],
+            'critical' => ['1' => ['1' => 'yes', '2' => 'no'], '2' => ['1' => 'yes', '2' => 'no']],
+        ],
+        'quantitative' => [
+            'high_range' => ['1' => '100'], 'threshold_range' => ['1' => '50'], 'low_range' => ['1' => '10'],
+        ],
+    ];
+
+    /** The columns a saved sub-test row holds: its name in lower case, and its final result. */
+    private static function subTest(string $name, string $result): array
+    {
+        return ['sub_test_name' => strtolower($name), 'result' => $result, 'final_result' => $result];
+    }
+
+    /**
+     * A group changed to quantitative keeps its old critical answers, hidden on the
+     * form. They flag nothing. A current answer of the other group still does.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportIgnoresCriticalAnswersOfAGroupThatIsNowQuantitative(): void
+    {
+        $pages = $this->customTestsPageTexts(
+            self::NUMBER_AND_ANSWER,
+            [1 => ['result' => '5'], 2 => ['result' => '1']],
+            [1 => '5', 2 => '1']
+        );
+        self::assertCount(2, $pages);
+
+        self::assertStringNotContainsStringIgnoringCase('critical', $pages[0]);
+        self::assertStringContainsString('CRITICAL RESULT', $pages[1]);
+    }
+
+    /**
+     * A sub-test's result is judged by its own group. The number 1 is not critical
+     * because another group's answer 1 is, not as the sample's result either.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportJudgesASubTestByItsOwnGroup(): void
+    {
+        [$answer, $number] = $this->customTestsTablePages(
+            self::NUMBER_AND_ANSWER,
+            [
+                1 => ['sub_tests' => 'Species Grade', 'result' => '1'],
+                2 => ['sub_tests' => 'Parasite Count', 'result' => '1'],
+            ],
+            [1 => self::subTest('Species Grade', '1'), 2 => self::subTest('Parasite Count', '1')]
+        );
+
+        self::assertStringContainsString('Parasite Count', $number);
+        self::assertStringNotContainsStringIgnoringCase('critical', $number);
+        self::assertStringContainsString('Species Grade', $answer);
+        self::assertStringContainsString('CRITICAL RESULT', $answer);
+        self::assertSame(2, substr_count($answer, '1 (Critical)'), 'in the table and as the result');
+    }
+
+    /** The results table marks the critical answer, as the cards do. */
+    #[RunInSeparateProcess]
+    public function testCustomTestsResultsTableMarksTheCriticalAnswer(): void
+    {
+        [$positive, $negative] = $this->customTestsTablePages(
+            ['qualitative' => ['critical' => ['1' => ['1' => 'yes', '2' => 'no']]]]
+        );
+
+        self::assertStringContainsString('CRITICAL RESULT', $positive);
+        self::assertSame(2, substr_count($positive, 'Positive (Critical)'), 'in the table and as the result');
+        self::assertStringNotContainsStringIgnoringCase('critical', $negative);
     }
 }
