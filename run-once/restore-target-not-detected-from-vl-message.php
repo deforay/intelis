@@ -27,14 +27,22 @@ use App\Registries\ContainerRegistry;
  * rows are changed, and their suppression category is worked out again. The
  * instrument setting is cleared where it holds such text.
  *
- * Each repaired row is marked unsent and modified now, so the corrected result goes
- * out with the next sync and replaces the wrong one already sent. Its printed and
+ * It runs on a lab (LIS) only. Each repaired row is marked unsent and modified now, so
+ * the corrected result goes up with the next result sync and replaces the wrong one
+ * the STS already has. Its printed and
  * dispatched dates are cleared, so the corrected report goes back in the print queue.
  */
 
 RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     /** @var CommonService $general */
     $general = ContainerRegistry::get(CommonService::class);
+
+    // The lab owns its results and its instruments. It repairs its own rows and sends
+    // them up again; an STS rewriting a lab's results, or marking them to go back to
+    // the lab as requests, is not its place.
+    if (!$general->isLISInstance()) {
+        return;
+    }
     /** @var VlService $vlService */
     $vlService = ContainerRegistry::get(VlService::class);
 

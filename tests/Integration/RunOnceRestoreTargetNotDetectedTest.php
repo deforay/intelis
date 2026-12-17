@@ -182,6 +182,23 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertSame('< 40', $texts['abbott']);
     }
 
+    public function testAnStsLeavesResultsAndInstrumentsAlone(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        self::vlSample('sts-low', self::LOW_MESSAGE, 'interface');
+
+        $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
+        self::assertSame(0, $run['exit'], $run['output']);
+
+        $row = self::sample('sts-low');
+        self::assertSame(self::LOW_MESSAGE, $row['result']);
+        self::assertSame(1, (int) $row['data_sync']);
+        self::assertSame(self::OLD_MODIFIED, $row['last_modified_datetime']);
+        $roche = $db->rawQueryOne("SELECT low_vl_result_text FROM instruments WHERE instrument_id = 'roche'");
+        self::assertSame(self::LOW_MESSAGE, $roche['low_vl_result_text']);
+    }
+
     public function testAMessageThatReadsAsAResultChangesNothing(): void
     {
         $db = LegacyAppHarness::db();
