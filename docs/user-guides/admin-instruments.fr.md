@@ -93,9 +93,9 @@ Deux tâches voisines ont leur propre guide :
 
         Le message imprimé sur le PDF de résultat pour une faible charge virale
         se règle dans la **Configuration générale**. Le texte de ce champ est
-        enregistré comme résultat du patient. Un message ou tout autre texte
-        long saisi ici est ignoré, et `Target Not Detected` est enregistré à la
-        place.
+        enregistré comme résultat du patient. Si ce champ contient le message
+        de faible ou de forte charge virale, il est ignoré et
+        `Target Not Detected` est enregistré à la place.
 
 9. Sous **Noms des machines**, saisir le **Nom de la machine** du premier
    automate de ce modèle.

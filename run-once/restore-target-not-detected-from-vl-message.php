@@ -23,14 +23,16 @@ use App\Registries\ContainerRegistry;
  * this repairs what was stored before that.
  *
  * Target Not Detected was the only analyzer value that setting replaced, so an
- * interfaced row holding the message was a Target Not Detected. Only interfaced
- * rows are changed, and their suppression category is worked out again. The
- * instrument setting is cleared where it holds such text.
+ * interfaced row holding the message was a Target Not Detected. Only the two messages
+ * are matched: any other text in the setting, long or short, may be the lab's own
+ * chosen result and is left alone. Only interfaced rows are changed, and their
+ * suppression category is worked out again. The instrument setting is cleared where
+ * it holds one of the messages.
  *
  * It runs on a lab (LIS) only. Each repaired row is marked unsent and modified now, so
  * the corrected result goes up with the next result sync and replaces the wrong one
- * the STS already has. Its printed and
- * dispatched dates are cleared, so the corrected report goes back in the print queue.
+ * the STS already has. Its printed and dispatched dates are cleared, so the corrected
+ * report goes back in the print queue.
  */
 
 RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
@@ -54,38 +56,20 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     $readsAsResult = static fn(string $text): bool =>
         !preg_match('/\p{L}{2,}/u', $text) || $vlService->isRecognisedResultText($text);
 
-    // The texts the old interpreter could have stored in place of Target Not Detected
-    // that are not results. The two PDF messages could come from any instrument; an
-    // instrument's own setting, refused by VlService::lowVlResultText for its length,
-    // only from that instrument. Key: normalised text. Value: null for any instrument,
-    // or the ids of the instruments it came from.
+    // The PDF messages, the only texts known to be wrong as a result.
     $badTexts = [];
     foreach (['l_vl_msg', 'h_vl_msg'] as $key) {
         $message = $general->getGlobalConfig($key);
         if (is_string($message) && !$readsAsResult($normalise($message))) {
-            $badTexts[$normalise($message)] = null;
+            $badTexts[$normalise($message)] = true;
         }
-    }
-    $instruments = $db->rawQuery('SELECT instrument_id, low_vl_result_text FROM instruments') ?: [];
-    foreach ($instruments as $instrument) {
-        $text = $normalise($instrument['low_vl_result_text']);
-        $tooLong = mb_strlen(trim((string) $instrument['low_vl_result_text'])) > 40;
-        if (!$tooLong || $readsAsResult($text) || (array_key_exists($text, $badTexts) && $badTexts[$text] === null)) {
-            continue;
-        }
-        $badTexts[$text][] = (string) $instrument['instrument_id'];
     }
     if ($badTexts === []) {
         return;
     }
+    $instruments = $db->rawQuery('SELECT instrument_id, low_vl_result_text FROM instruments') ?: [];
 
-    $isBad = static function (mixed $value, mixed $instrumentId) use ($badTexts, $normalise): bool {
-        $text = $normalise($value);
-        if (!array_key_exists($text, $badTexts)) {
-            return false;
-        }
-        return $badTexts[$text] === null || in_array((string) $instrumentId, $badTexts[$text], true);
-    };
+    $isBad = static fn(mixed $value): bool => isset($badTexts[$normalise($value)]);
 
     // With conversion off, `result` kept the analyzer's value and only result_value_text
     // took the message. The analyzer's value was then one the old interpreter replaced.
@@ -108,8 +92,8 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     // later run can still tell which of their results came from it.
     $keepSettingOf = [];
     foreach ($rows as $row) {
-        $resultIsBad = $isBad($row['result'], $row['instrument_id']);
-        $textIsBad = $isBad($row['result_value_text'], $row['instrument_id'])
+        $resultIsBad = $isBad($row['result']);
+        $textIsBad = $isBad($row['result_value_text'])
             && ($resultIsBad || in_array($normalise($row['result']), $replacedValues, true));
         if (!$resultIsBad && !$textIsBad) {
             continue;
@@ -150,7 +134,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
     foreach ($instruments as $instrument) {
         $id = (string) $instrument['instrument_id'];
-        if (!isset($keepSettingOf[$id]) && $isBad($instrument['low_vl_result_text'], $id)) {
+        if (!isset($keepSettingOf[$id]) && $isBad($instrument['low_vl_result_text'])) {
             $db->whereEq('instrument_id', $instrument['instrument_id']);
             $db->whereEq('low_vl_result_text', $instrument['low_vl_result_text']);
             $db->update('instruments', ['low_vl_result_text' => null]);

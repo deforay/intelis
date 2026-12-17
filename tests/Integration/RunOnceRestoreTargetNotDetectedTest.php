@@ -25,7 +25,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     private const LOW_MESSAGE = 'Charge virale suffisamment contrôlée: poursuivre le traitement en cours';
     private const HIGH_MESSAGE = 'Charge virale élevée: renforcer l\'observance';
     private const INSTRUMENT_ONLY_TEXT = 'Bonne suppression virale, continuer le traitement actuel';
-    // 37 characters once its spaces are collapsed, 43 as the interpreter measures it.
+    // A lab's own text, with extra spaces in it.
     private const PADDED_TEXT = 'Charge virale       indétectable, continuer';
     private const OLD_MODIFIED = '2026-12-01 10:00:00';
 
@@ -134,7 +134,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
         self::assertSame(0, $run['exit'], $run['output']);
 
-        foreach (['low', 'low-spaced', 'high', 'line-break', 'instrument-only', 'padded'] as $key) {
+        foreach (['low', 'low-spaced', 'high', 'line-break'] as $key) {
             $row = self::sample($key);
             self::assertSame('Target Not Detected', $row['result'], $key);
             self::assertSame('Target Not Detected', $row['result_value_text'], $key);
@@ -157,7 +157,10 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'manual' => self::LOW_MESSAGE,
             'file-import' => self::LOW_MESSAGE,
             'number' => '1200',
+            // A lab's own long result text is its chosen result, not a mistake.
+            'instrument-only' => self::INSTRUMENT_ONLY_TEXT,
             'other-instrument' => self::INSTRUMENT_ONLY_TEXT,
+            'padded' => 'charge virale indétectable, continuer',
             'long-unrelated' => 'HIV-1 Detected, repeat on a new sample please',
             'count-and-text' => '1500',
         ];
@@ -176,9 +179,9 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'instrument_id'
         );
         self::assertNull($texts['roche']);
-        self::assertNull($texts['hologic']);
+        self::assertSame(self::INSTRUMENT_ONLY_TEXT, $texts['hologic']);
         self::assertNull($texts['siemens']);
-        self::assertNull($texts['padded']);
+        self::assertSame(self::PADDED_TEXT, $texts['padded']);
         self::assertSame('< 40', $texts['abbott']);
     }
 
@@ -207,7 +210,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         $db->rawQuery('UPDATE instruments SET low_vl_result_text = NULL');
         self::vlSample('real-1500', '1500', 'interface');
         self::vlSample('real-suppressed', 'Suppressed', 'interface');
-        // An analyzer limit padded past 40 characters is still a result, not a message.
+        // An analyzer limit in an instrument setting is a result, not a message.
         $titerMax = 'HIV-1 >                          Titer Max';
         $db->rawQuery("UPDATE instruments SET low_vl_result_text = ? WHERE instrument_id = 'roche'", [$titerMax]);
         self::vlSample('real-titer-max', 'HIV-1 > Titer Max', 'interface');

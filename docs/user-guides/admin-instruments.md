@@ -81,8 +81,8 @@ Two related tasks have their own guides:
 
         The message printed on the result PDF for a low viral load is set in
         **General Configuration**. Text in this field is stored as the
-        patient's result. A message or other long text here is ignored, and
-        `Target Not Detected` is stored instead.
+        patient's result. If this field holds the Low or High Viral Load
+        Message, it is ignored and `Target Not Detected` is stored instead.
 
 9. Under **Machine Names**, enter the **Machine Name** of the first analyzer
    of this model.

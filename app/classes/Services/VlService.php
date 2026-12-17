@@ -35,10 +35,6 @@ final class VlService extends AbstractTestService
     // above this is a copies value typed into the wrong box rather than a log.
     private const MAX_PLAUSIBLE_VL_LOG = 10;
 
-    // A low VL result value is short: "Target Not Detected", "Below Detection Limit",
-    // "< 20". Longer text in an instrument's Low VL Result Text is a message, not a result.
-    private const LOW_VL_RESULT_TEXT_MAX_LENGTH = 40;
-
     // keep in lowercase to make them easier to compare
     protected array $suppressedArray = [
         'hiv-1 not detected',
@@ -1027,7 +1023,8 @@ final class VlService extends AbstractTestService
      * Low and High Viral Load Messages in Global Configuration are advice printed on the
      * result PDF, and they are not results. A lab that pasted one of those messages into
      * the instrument setting got the message stored as every patient's result. So the
-     * setting is used only when it is a short value and not one of those messages.
+     * setting is not used when it is one of those messages. Any other text, however
+     * long, is the lab's choice and is stored as set.
      */
     private function lowVlResultText(mixed $configured): string
     {
@@ -1048,7 +1045,10 @@ final class VlService extends AbstractTestService
             }
         }
 
-        if ($isPdfMessage || mb_strlen($text) > self::LOW_VL_RESULT_TEXT_MAX_LENGTH) {
+        // A message that is itself a result value, such as "< 20", is still a result.
+        $readsAsResult = !preg_match('/\p{L}{2,}/u', $text) || $this->isRecognisedResultText($text);
+
+        if ($isPdfMessage && !$readsAsResult) {
             LoggerUtility::log(
                 'warning',
                 'Instrument Low VL Result Text is not a result value; storing Target Not Detected',

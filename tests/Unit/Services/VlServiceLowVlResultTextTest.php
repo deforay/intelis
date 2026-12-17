@@ -42,16 +42,23 @@ final class VlServiceLowVlResultTextTest extends TestCase
         $this->assertSame('Target Not Detected', $interpreted['result']);
     }
 
-    public function testLongTextThatIsNotAResultValueIsNotStored(): void
+    /** A lab that chose a long result text of its own gets it stored as set. */
+    public function testALabsOwnLongResultTextIsStoredAsSet(): void
     {
+        $ownText = 'Inférieur à la limite de détection (< 20 copies/mL)';
         $interpreted = VlServiceFactory::build(self::CONFIG)
-            ->interpretViralLoadResult(
-                'Target Not Detected',
-                null,
-                'Bonne suppression virale, continuer le traitement actuel'
-            );
+            ->interpretViralLoadResult('Target Not Detected', null, $ownText);
 
-        $this->assertSame('Target Not Detected', $interpreted['result']);
+        $this->assertSame($ownText, $interpreted['result']);
+    }
+
+    /** A Low VL Message that is itself a result value is still used as the result. */
+    public function testAMessageThatIsAResultValueIsStillUsed(): void
+    {
+        $interpreted = VlServiceFactory::build(['l_vl_msg' => '< 20'] + self::CONFIG)
+            ->interpretViralLoadResult('Target Not Detected', null, '< 20');
+
+        $this->assertSame('< 20', $interpreted['result']);
     }
 
     public function testAShortResultValueStillReplacesTargetNotDetected(): void
