@@ -1006,6 +1006,33 @@ tick_while_running() {
     printf '\r\033[K'
 }
 
+# capture_with_ticker <message> <command...> — run a command whose output is
+# kept for the log, not shown, with the tick_while_running line on screen.
+# Captured in $(...) instead, a PHP switch printed nothing for minutes while
+# apt installed a dozen packages, and the operator could not tell it from a
+# hang. Sets captured_out to the command's stdout and stderr and returns its
+# exit status. stdin is /dev/null: under `curl ... | bash` stdin is the rest of
+# this script. Ctrl-C stops the command too, because a background command does
+# not get the terminal's SIGINT and an orphaned apt-get keeps the dpkg lock.
+capture_with_ticker() {
+    local message="$1" out_file pid rc=0
+    shift
+    captured_out=""
+    if ! out_file=$(mktemp); then
+        captured_out=$("$@" 2>&1 </dev/null) || rc=$?
+        return "$rc"
+    fi
+    "$@" </dev/null >"$out_file" 2>&1 &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
+    tick_while_running "$message" "$pid"
+    wait "$pid" || rc=$?
+    trap - INT
+    captured_out=$(cat "$out_file")
+    rm -f "$out_file"
+    return "$rc"
+}
+
 # code_tree_prune_args <install> — `find` arguments that skip the data trees of
 # an install: everything app_heavy_dirs lists, plus var/, vendor/, .git and
 # node_modules. The upgrade never ships a file into any of them, so a walk
@@ -1467,10 +1494,16 @@ if [ "$needs_php_switch" = true ]; then
     # WHY: switch-php can exit non-zero even after doing useful work; don't let the ERR trap abort the upgrade.
     previous_err_trap="$(trap -p ERR || true)"
     trap - ERR
-    if ! switch_out=$(switch-php "${desired_php_version}" --fast 2>&1); then
+    capture_with_ticker "Switching to PHP ${desired_php_version}" switch-php "${desired_php_version}" --fast
+    switch_rc=$?
+    switch_out="${captured_out}"
+    if [ "$switch_rc" -ne 0 ]; then
         print warning "switch-php --fast failed; retrying without --fast."
         log_action "switch-php --fast failed: ${switch_out}"
-        if ! switch_out=$(switch-php "${desired_php_version}" 2>&1); then
+        capture_with_ticker "Switching to PHP ${desired_php_version}" switch-php "${desired_php_version}"
+        switch_rc=$?
+        switch_out="${captured_out}"
+        if [ "$switch_rc" -ne 0 ]; then
             switch_failed=true
             print warning "Failed to switch to PHP ${desired_php_version}: ${switch_out}"
             log_action "switch-php failed: ${switch_out}"
@@ -1488,8 +1521,8 @@ if [ "$needs_php_switch" = true ]; then
         { [ "$switch_failed" = true ] || grep -q 'PHP verification: FAILED' <<<"${switch_out}"; }; then
         print warning "The sites did not run PHP ${desired_php_version}. Going back to PHP ${previous_php_version}."
         log_action "--php ${desired_php_version}: switch failed or sites failed the test page; going back to ${previous_php_version}"
-        if ! back_out=$(switch-php "${previous_php_version}" 2>&1); then
-            log_action "switch-php ${previous_php_version} failed: ${back_out}"
+        if ! capture_with_ticker "Going back to PHP ${previous_php_version}" switch-php "${previous_php_version}"; then
+            log_action "switch-php ${previous_php_version} failed: ${captured_out}"
         fi
     fi
     if [ -n "${previous_err_trap}" ]; then
