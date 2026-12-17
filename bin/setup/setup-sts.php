@@ -273,6 +273,10 @@ try {
             $io->error('Error updating STS URL. Check logs.');
             throw $e;
         }
+        // The old STS's token is no connection to another STS, and is never sent to one.
+        if ($currentRemoteURL !== '' && !LabConnectService::sameSts($currentRemoteURL, $newRemoteURL)) {
+            $db->update('s_vlsm_instance', ['sts_token' => null]);
+        }
     }
 
     // ---- Step 2: Connect the lab ---------------------------------------------
@@ -308,10 +312,6 @@ try {
         $connected = $io->confirm(_translate('Is this the correct lab?'), true);
     } elseif ($currentLabId > 0) {
         $io->text(sprintf(_translate('The STS gave no token for lab ID %d. Connect it with a setup key.'), $currentLabId));
-    }
-    // A token the old STS gave is no connection to this one.
-    if (!$connected && $urlChanged) {
-        $db->update('s_vlsm_instance', ['sts_token' => null]);
     }
     /** @var LabConnectService $labConnect */
     $labConnect = ContainerRegistry::get(LabConnectService::class);

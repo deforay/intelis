@@ -213,6 +213,8 @@ final class LabConnectServiceTest extends TestCase
         ?array $expected
     ): void {
         $db = LegacyAppHarness::db();
+        // Another lab first, so only the lab's own row gives its name.
+        $db->insert('facility_details', ['facility_id' => 7, 'facility_name' => 'Lab Seven', 'status' => 'active']);
         $db->insert('facility_details', ['facility_id' => 11, 'facility_name' => 'Lab Eleven', 'status' => 'active']);
         $db->insert('s_vlsm_instance', [
             'vlsm_instance_id' => 'lis-instance', 'sts_token' => $token, 'sts_token_refused_at' => $refusedAt,
@@ -225,6 +227,9 @@ final class LabConnectServiceTest extends TestCase
 
     public function testAConnectedLabNotYetInTheFacilityListHasNoName(): void
     {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 7, 'facility_name' => 'Lab Seven', 'status' => 'active',
+        ]);
         $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
 
         self::assertSame(['labId' => 11, 'labName' => null], $this->service([])->connectedLab());
