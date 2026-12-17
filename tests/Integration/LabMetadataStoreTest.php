@@ -223,6 +223,32 @@ final class LabMetadataStoreTest extends TestCase
         ])]], 7);
 
         self::assertSame('the admin signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'admin-sig.png'));
+        $row = $db->rawQueryOne("SELECT user_signature FROM user_details WHERE user_id = 'u-1'");
+        self::assertNull($row['user_signature'], "the lab's user does not point at the admin's signature");
+    }
+
+    /**
+     * Two labs sending the same new user at once both find it missing. The
+     * write itself checks again, so the later one does not take it over.
+     */
+    #[RunInSeparateProcess]
+    public function testAUserAddedMeanwhileByAnotherLabIsNotTakenOver(): void
+    {
+        $db = $this->boot();
+        // Lab 8's sync added the user after lab 7's looked for it.
+        $db->insert('user_details', ['user_id' => 'u-race', 'user_name' => 'Lab 8 Name', 'testing_lab_id' => 8]);
+
+        $service = ContainerRegistry::get(LabMetadataService::class);
+        $storeUser = \Closure::bind(
+            fn(array $data, bool $stored, ?int $labId) => $this->storeUser($data, $stored, $labId),
+            $service,
+            LabMetadataService::class
+        );
+        $storeUser(['user_id' => 'u-race', 'user_name' => 'Lab 7 Name', 'testing_lab_id' => 7], false, 7);
+
+        $row = $db->rawQueryOne("SELECT user_name, testing_lab_id FROM user_details WHERE user_id = 'u-race'");
+        self::assertSame('Lab 8 Name', $row['user_name']);
+        self::assertSame(8, (int) $row['testing_lab_id']);
     }
 
     #[RunInSeparateProcess]

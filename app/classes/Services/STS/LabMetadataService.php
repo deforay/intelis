@@ -92,11 +92,17 @@ final class LabMetadataService
                             }
 
                             // From the row as sent: the image is not a column, so it
-                            // was filtered out above and never stored.
-                            $this->saveUserSignature($resultRow);
+                            // was filtered out above and never stored. A file another
+                            // user has stays theirs, and so does the name pointing to it.
+                            if (!$this->saveUserSignature($resultRow)) {
+                                unset($data['user_signature']);
+                            }
+
+                            $this->storeUser($data, $storedUser !== null, $labId);
 
                             // Invalidate file cache for users count
                             _invalidateFileCacheByTags(['users_count']);
+                            continue;
                         }
 
                         $sResult = null;
@@ -233,6 +239,40 @@ final class LabMetadataService
         'api_token_exipiration_days', 'force_password_reset', 'app_access', 'testing_lab_id',
     ];
 
+    /**
+     * Writes a lab's user, checking in the write itself that the lab may: two
+     * labs sending the same new user at once could otherwise both pass the
+     * check made before, and the later write took the user over.
+     *
+     * @param array<string, mixed> $data the columns the lab may set
+     */
+    private function storeUser(array $data, bool $stored, ?int $labId): void
+    {
+        $userId = (string) $data['user_id'];
+        if (!$stored) {
+            $this->db->setQueryOption(['IGNORE'])->insert('user_details', $data);
+            if ((int) $this->db->connection('default')->count > 0) {
+                return;
+            }
+            // Added meanwhile, so it is someone's user now: change it only as below.
+        }
+        unset($data['user_id'], $data['testing_lab_id']);
+        if ($data === []) {
+            return;
+        }
+        $this->db->reset();
+        $this->db->whereEq('user_id', $userId);
+        if ($labId !== null && $labId > 0) {
+            $this->db->whereRaw(
+                "(testing_lab_id = ? OR (COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = ''))",
+                [$labId]
+            );
+        } else {
+            $this->db->whereRaw("(COALESCE(testing_lab_id, 0) = 0 AND COALESCE(login_id, '') = '')");
+        }
+        $this->db->update('user_details', $data);
+    }
+
     /** @return array<string, mixed>|null the STS's own row for this user, if it has one */
     private function storedUser(string $userId): ?array
     {
@@ -273,10 +313,18 @@ final class LabMetadataService
      * so only its last part is used, and only as an image: a name that climbs out of
      * the signatures folder, or a script, is never written.
      */
-    private function saveUserSignature(array $row): void
+    /** @return bool false when another user has the signature file the row names */
+    private function saveUserSignature(array $row): bool
     {
+        $named = basename(str_replace('\\', '/', (string) ($row['user_signature'] ?? '')));
+        if ($named !== '' && $this->anotherUsersSignature($named, (string) ($row['user_id'] ?? ''))) {
+            LoggerUtility::logWarning('Skipped a user signature whose file another user has', [
+                'user_id' => $row['user_id'] ?? null,
+            ]);
+            return false;
+        }
         if (empty($row['signature_image_content']) || empty($row['signature_image_filename'])) {
-            return;
+            return true;
         }
         $filename = basename(str_replace('\\', '/', (string) $row['signature_image_filename']));
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
@@ -284,27 +332,33 @@ final class LabMetadataService
             LoggerUtility::logWarning('Skipped a user signature with an unusable file name', [
                 'user_id' => $row['user_id'] ?? null,
             ]);
-            return;
+            return true;
         }
         $content = base64_decode((string) $row['signature_image_content'], true);
         if ($content === false || $content === '') {
-            return;
+            return true;
         }
 
         // One folder holds every user's signature: a file another user's row
         // names is theirs, and this user's row cannot replace it.
-        $this->db->reset();
-        $this->db->whereEq('user_signature', $filename);
-        $this->db->whereRaw('user_id <> ?', [(string) ($row['user_id'] ?? '')]);
-        if (!empty($this->db->getOne('user_details', ['user_id']))) {
+        if ($this->anotherUsersSignature($filename, (string) ($row['user_id'] ?? ''))) {
             LoggerUtility::logWarning('Skipped a user signature whose file another user has', [
                 'user_id' => $row['user_id'] ?? null,
             ]);
-            return;
+            return false;
         }
 
         $signatureDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
         MiscUtility::makeDirectory($signatureDir);
         file_put_contents($signatureDir . DIRECTORY_SEPARATOR . $filename, $content);
+        return true;
+    }
+
+    private function anotherUsersSignature(string $filename, string $userId): bool
+    {
+        $this->db->reset();
+        $this->db->whereEq('user_signature', $filename);
+        $this->db->whereRaw('user_id <> ?', [$userId]);
+        return !empty($this->db->getOne('user_details', ['user_id']));
     }
 }
