@@ -15,3 +15,15 @@ UPDATE `user_details` SET `updated_datetime` = CURRENT_TIMESTAMP WHERE (COALESCE
 
 UPDATE `system_config` SET `value` = '5.9.21' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

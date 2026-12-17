@@ -1,0 +1,96 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\STS;
+
+use App\Services\ApiService;
+use App\Services\DatabaseService;
+use App\Utilities\DateUtility;
+use App\Utilities\JsonUtility;
+use App\Utilities\MiscUtility;
+use App\Utilities\FileCacheUtility;
+
+/**
+ * On a LIS: connects this LIS to its STS with a setup key from an STS admin.
+ * The STS answers with the lab's id, name and token, and this saves them.
+ */
+final class LabConnectService
+{
+    /** Connected: the lab id and token are saved. */
+    public const string CONNECTED = 'connected';
+    /** The key is wrong, used, replaced or expired. Ask for it again. */
+    public const string REFUSED = 'refused';
+    /** The STS is older than setup keys: pick the lab from a list instead. */
+    public const string UNSUPPORTED = 'unsupported';
+    /** No answer, or one this LIS does not understand. */
+    public const string FAILED = 'failed';
+
+    public function __construct(
+        private readonly DatabaseService $db,
+        private readonly ApiService $apiService,
+        private readonly FileCacheUtility $fileCache
+    ) {
+    }
+
+    /**
+     * @return array{result: string, labId?: int, labName?: string}
+     */
+    public function connect(string $stsUrl, string $setupKey): array
+    {
+        $digits = SetupKeyService::normalize($setupKey);
+        if ($digits === null) {
+            // Typing errors are caught here, and use none of the STS's attempts.
+            return ['result' => self::REFUSED];
+        }
+
+        $answer = $this->apiService->post(
+            rtrim($stsUrl, '/') . '/remote/v2/connect.php',
+            ['setupKey' => $digits],
+            returnWithStatusCode: true
+        );
+        $status = (int) ($answer['httpStatusCode'] ?? 0);
+        if ($status === 404) {
+            return ['result' => self::UNSUPPORTED];
+        }
+        if ($status === 401) {
+            return ['result' => self::REFUSED];
+        }
+
+        $body = $status === 200 ? JsonUtility::decodeJson((string) ($answer['body'] ?? ''), true) : null;
+        $labId = (int) ($body['labId'] ?? 0);
+        $token = trim((string) ($body['token'] ?? ''));
+        if (($body['status'] ?? '') !== 'success' || $labId <= 0 || $token === '') {
+            return ['result' => self::FAILED];
+        }
+
+        $this->saveConnection($labId, $token);
+
+        return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => (string) ($body['labName'] ?? '')];
+    }
+
+    private function saveConnection(int $labId, string $token): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $connection = ['sts_token' => $token, 'sts_token_refused_at' => null];
+            // A new install has no instance row until the web setup saves its admin.
+            if ((int) $this->db->getValue('s_vlsm_instance', 'COUNT(*)') === 0) {
+                $this->db->insert('s_vlsm_instance', $connection + [
+                    'vlsm_instance_id' => MiscUtility::generateULID(),
+                    'instance_added_on' => DateUtility::getCurrentDateTime(),
+                ]);
+            } else {
+                $this->db->update('s_vlsm_instance', $connection);
+            }
+            $this->db->whereEq('name', 'sc_testing_lab_id');
+            $this->db->update('system_config', ['value' => $labId]);
+            $this->db->commitTransaction();
+        } catch (\Throwable $e) {
+            $this->db->rollbackTransaction();
+            throw $e;
+        }
+        // getSystemConfig() reads the lab id through this cache.
+        $this->fileCache->clear();
+    }
+}

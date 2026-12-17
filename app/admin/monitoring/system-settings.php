@@ -140,6 +140,12 @@ $apiTrackResultCount = (int) $db->rawQueryOne(
             </div>
             <div class="box-body">
               <?php echo DateUtility::humanReadableDateFormat($syncInfo['last_remote_requests_sync']); ?>
+              <?php if (!empty($syncInfo['sts_token_refused_at'])) { ?>
+                <p class="text-danger" id="stsTokenRefused" style="margin-top:8px;">
+                  <?= _translate('The STS refused this lab\'s token, so this LIS cannot sync. '
+                    . 'Ask your STS admin for a setup key, then run: sudo intelis sts-setup'); ?>
+                </p>
+              <?php } ?>
             </div>
           </div>
         </div>

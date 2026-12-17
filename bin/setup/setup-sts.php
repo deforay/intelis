@@ -13,6 +13,7 @@ use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Utilities\CliPickerUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\STS\LabConnectService;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Output\ConsoleOutput;
@@ -274,96 +275,113 @@ try {
         }
     }
 
-    // ---- Step 2: Lab & Metadata Setup -----------------------------------------
-    $io->section('Lab & Metadata Setup');
+    // ---- Step 2: Connect the lab ---------------------------------------------
+    $io->section('Lab Connection');
 
+    $effectiveRemoteURL = $newRemoteURL !== '' ? $newRemoteURL : rtrim((string) $general->getRemoteURL(), '/');
+    if ($effectiveRemoteURL === '') {
+        echo PHP_EOL
+            . "⚠️  No STS URL configured; skipping metadata refresh and lab configuration." . PHP_EOL
+            . "   Login as System Admin → System Config, then run: composer setup-sts" . PHP_EOL
+            . PHP_EOL . "✅ Setup complete. Configure STS URL before proceeding." . PHP_EOL;
+        exit(CLI\ERROR);
+    }
+
+    // A lab that already gets its token from the STS is connected: nothing to ask.
     $currentLabId = (int) ($general->getSystemConfig('sc_testing_lab_id') ?? 0);
-    $labDetails = null;
-    $isCorrectLab = false;
-
+    $connected = false;
     if ($currentLabId > 0) {
-        $labDetails = $db->rawQueryOne(
-            "SELECT facility_name
-            FROM facility_details
-            WHERE facility_id = ?
-            AND facility_type = 2
-            AND status = 'active'",
+        $tokenCommand = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(ROOT_PATH . '/bin/token.php') . ' --strict';
+        $tokenOutput = [];
+        exec($tokenCommand . ' 2>&1', $tokenOutput, $tokenExit);
+        $connected = $tokenExit === 0;
+    }
+
+    $usePicker = false;
+    if ($connected) {
+        $labName = (string) ($db->rawQueryOne(
+            'SELECT facility_name FROM facility_details WHERE facility_id = ?',
             [$currentLabId]
-        );
+        )['facility_name'] ?? '');
+        $io->text("This LIS is connected to the STS as lab: <info>$labName</info> (ID $currentLabId)");
+        // To correct a wrong lab, connect again with a setup key for the right one.
+        $connected = $io->confirm('Is this the correct lab?', true);
+    } elseif ($currentLabId > 0) {
+        $io->text("The STS gave no token for lab ID <info>$currentLabId</info>. Connect it with a setup key.");
     }
-
-    if ($labDetails) {
+    if (!$connected) {
+        /** @var LabConnectService $labConnect */
+        $labConnect = ContainerRegistry::get(LabConnectService::class);
         $io->text([
-            "Current InteLIS Lab ID: <info>$currentLabId</info>",
-            "Lab Name: <info>{$labDetails['facility_name']}</info>",
+            'Enter the setup key your STS admin gave you. It looks like 4821-0937-5562-1048.',
+            'The STS admin creates it on the lab\'s edit page.',
         ]);
-        $isCorrectLab = $io->confirm('Is this the correct lab?', true);
-    } else {
-        if ($currentLabId > 0) {
-            $io->warning("Current lab ID ($currentLabId) not found in active facilities.");
-        } else {
-            $io->warning('No lab is currently configured.');
+        for ($attempt = 1; $attempt <= 5 && !$connected && !$usePicker; $attempt++) {
+            $setupKey = trim((string) $io->ask('Setup key (or press Enter to stop)', ''));
+            if ($setupKey === '') {
+                $io->note('Stopped. When you have the setup key, run: sudo intelis sts-setup');
+                exit(CLI\OK);
+            }
+            $connection = $labConnect->connect($effectiveRemoteURL, $setupKey);
+            switch ($connection['result']) {
+                case LabConnectService::CONNECTED:
+                    $connected = true;
+                    $io->success("Connected to the STS as lab: {$connection['labName']} (ID {$connection['labId']})");
+                    break;
+                case LabConnectService::UNSUPPORTED:
+                    $usePicker = true;
+                    $io->note('This STS does not use setup keys yet. Pick the lab from its list.');
+                    break;
+                case LabConnectService::REFUSED:
+                    $io->warning('This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one.');
+                    break;
+                default:
+                    $io->error('Could not connect to the STS. Check the STS URL and the network, then try again.');
+            }
         }
-    }
-
-    $shouldRefreshMetadata = true;
-    $needLabSelection = true;
-
-    if ($isCorrectLab) {
-        $needLabSelection = false;
-        $shouldRefreshMetadata = $io->confirm('Do you want to refresh the metadata?', true);
-    }
-
-    // Metadata Refresh Logic
-    if ($shouldRefreshMetadata) {
-        $effectiveRemoteURL = $newRemoteURL !== '' ? $newRemoteURL : rtrim((string) $general->getRemoteURL(), '/');
-        if ($effectiveRemoteURL === '') {
-            echo PHP_EOL
-                . "⚠️  No STS URL configured; skipping metadata refresh and lab configuration." . PHP_EOL
-                . "   Login as System Admin → System Config, then run: composer setup-sts" . PHP_EOL
-                . PHP_EOL . "✅ Setup complete. Configure STS URL before proceeding." . PHP_EOL;
+        if (!$connected && !$usePicker) {
+            $io->error('The lab is not connected. Run sudo intelis sts-setup to try again.');
             exit(CLI\ERROR);
         }
-
-        $io->section('Refreshing Database Metadata');
-        $io->text('Executing metadata sync…');
-
-        $metadataScriptPath = APPLICATION_PATH . "/tasks/remote/sts-metadata-receiver.php";
-        if (!file_exists($metadataScriptPath)) {
-            echo "❌ Metadata script not found at: $metadataScriptPath" . PHP_EOL;
-            echo "Run: php app/tasks/remote/sts-metadata-receiver.php -ft" . PHP_EOL;
-            echo "Or:  ./intelis reset-metadata" . PHP_EOL;
-            throw new RuntimeException("Metadata script missing");
-        }
-
-        $metadataCommand = "php " . escapeshellarg($metadataScriptPath) . " -ft";
-        echo "Executing: $metadataCommand" . PHP_EOL . PHP_EOL;
-
-        // Stream the receiver's native output (title, per-table progress, errors)
-        // straight to the terminal so the user sees live progress. The initial STS
-        // request is silent until the server responds, so flag that up front.
-        $io->text('<comment>Requesting metadata from STS — the first/forced sync downloads everything and can take a while with no output until the server responds…</comment>');
-        echo PHP_EOL;
-
-        $returnCode = 0;
-        passthru($metadataCommand, $returnCode);
-        echo PHP_EOL;
-
-        if ($returnCode !== 0) {
-            $io->text([
-                "❌ <error>Metadata refresh failed with return code: $returnCode</error>",
-                '<info>Run manually: php app/tasks/remote/sts-metadata-receiver.php -ft</info>',
-            ]);
-            throw new RuntimeException("Metadata refresh failed");
-        }
-
-        $io->text("✅ <success>Metadata refresh completed successfully.</success>");
-    } else {
-        $io->text("Skipping metadata refresh.");
     }
 
-    // Lab Selection Logic
-    if ($needLabSelection) {
+    // Metadata Refresh: with a token now, the STS's whole set.
+    $io->section('Refreshing Database Metadata');
+    $io->text('Executing metadata sync…');
+
+    $metadataScriptPath = APPLICATION_PATH . "/tasks/remote/sts-metadata-receiver.php";
+    if (!file_exists($metadataScriptPath)) {
+        echo "❌ Metadata script not found at: $metadataScriptPath" . PHP_EOL;
+        echo "Run: php app/tasks/remote/sts-metadata-receiver.php -ft" . PHP_EOL;
+        echo "Or:  ./intelis reset-metadata" . PHP_EOL;
+        throw new RuntimeException("Metadata script missing");
+    }
+
+    $metadataCommand = "php " . escapeshellarg($metadataScriptPath) . " -ft";
+    echo "Executing: $metadataCommand" . PHP_EOL . PHP_EOL;
+
+    // Stream the receiver's native output (title, per-table progress, errors)
+    // straight to the terminal so the user sees live progress. The initial STS
+    // request is silent until the server responds, so flag that up front.
+    $io->text('<comment>Requesting metadata from STS — the first/forced sync downloads everything and can take a while with no output until the server responds…</comment>');
+    echo PHP_EOL;
+
+    $returnCode = 0;
+    passthru($metadataCommand, $returnCode);
+    echo PHP_EOL;
+
+    if ($returnCode !== 0) {
+        $io->text([
+            "❌ <error>Metadata refresh failed with return code: $returnCode</error>",
+            '<info>Run manually: php app/tasks/remote/sts-metadata-receiver.php -ft</info>',
+        ]);
+        throw new RuntimeException("Metadata refresh failed");
+    }
+
+    $io->text("✅ <success>Metadata refresh completed successfully.</success>");
+
+    // Lab Selection, only from an STS that does not know setup keys.
+    if ($usePicker) {
         $io->section('Selecting Lab');
 
         $labFetchBar = MiscUtility::spinnerStart(1, 'Fetching available labs…');
@@ -420,8 +438,6 @@ try {
             $io->error('Error updating lab ID. Check logs.');
             throw $e;
         }
-    } else {
-        $io->text("Keeping lab: <info>[ID: {$currentLabId}] {$labDetails['facility_name']}</info>");
     }
 
     $io->success('STS setup complete!');

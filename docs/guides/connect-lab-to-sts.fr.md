@@ -4,15 +4,16 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Connecter un laboratoire au STS
 
 L'InteLIS d'un laboratoire envoie les résultats au STS et en reçoit les
 demandes. Les deux exigent trois éléments : l'adresse du STS, le laboratoire
-que sert cette machine, et un jeton STS. Une seule commande les règle ou les
-répare tous les trois :
+que sert cette machine, et un jeton STS. Une clé de configuration fournie par
+l'administrateur du STS donne le laboratoire et le jeton en une seule étape.
+Une seule commande les règle ou les répare tous les trois :
 
 ```bash
 sudo intelis sts-setup
@@ -25,17 +26,34 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
 === "Première connexion"
 
     Utiliser cette situation quand le laboratoire n'a jamais été connecté au
-    STS, ou a été installé avec l'adresse du STS laissée vide.
+    STS, a été installé avec l'adresse du STS laissée vide, ou fonctionne sur
+    une machine neuve ou réinstallée.
 
     1. Obtenir l'adresse du STS auprès du programme national, par exemple
        `https://sts.example.org`.
-    2. Ouvrir un terminal sur la machine InteLIS et exécuter :
+    2. Demander à l'administrateur du STS une clé de configuration pour le
+       laboratoire. Une clé de configuration compte 16 chiffres, par exemple
+       `4821-0937-5562-1048`. Elle fonctionne une seule fois, pendant 7 jours.
+
+        ??? info "Pour l'administrateur du STS : créer la clé de configuration"
+
+            1. Sur le STS, ouvrir la page de modification du laboratoire.
+            2. Dans le cadre **Setup Key** (clé de configuration),
+               sélectionner **Create Setup Key** (créer une clé de
+               configuration).
+            3. Donner la clé au laboratoire.
+
+            La clé ne s'affiche qu'une seule fois. Une nouvelle clé remplace
+            la précédente. Pour arrêter une clé, sélectionner **Cancel Key**
+            (annuler la clé).
+
+    3. Ouvrir un terminal sur la machine InteLIS et exécuter :
 
         ```bash
         sudo intelis sts-setup
         ```
 
-    3. À `Enter STS URL (or press Enter to skip)`, saisir l'adresse du STS.
+    4. À `Enter STS URL (or press Enter to skip)`, saisir l'adresse du STS.
        La configuration vérifie que le STS répond avant d'enregistrer
        l'adresse.
 
@@ -57,39 +75,39 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
             chiffrement. Utiliser l'adresse `https://` dès que le STS dispose
             d'un certificat, et refaire ces étapes.
 
-    4. Attendre `Refreshing Database Metadata`. La configuration télécharge
+    5. À `Setup key (or press Enter to stop)`, saisir la clé de
+       configuration. Les tirets sont facultatifs. Le résultat attendu :
+
+        ```text
+        [OK] Connected to the STS as lab: <nom du laboratoire> (ID <numéro>)
+        ```
+
+        ??? failure "S'il avertit `This setup key is wrong, used or expired`"
+
+            Vérifier que la clé ne contient pas de faute de frappe, puis la
+            saisir de nouveau. La configuration autorise cinq tentatives. Si
+            la clé échoue toujours, demander une nouvelle clé à
+            l'administrateur du STS.
+
+        ??? note "S'il affiche `This STS does not use setup keys yet`"
+
+            Le STS utilise une version plus ancienne. La configuration
+            continue sans clé, et demande le laboratoire après le
+            téléchargement de l'étape 6. À **Select lab** (sélectionner le
+            laboratoire), saisir une partie du nom du laboratoire, puis
+            appuyer sur Entrée sur le bon.
+
+    6. Attendre `Refreshing Database Metadata`. La configuration télécharge
        les structures, les laboratoires et les listes depuis le STS. Le
        premier téléchargement peut durer plusieurs minutes sans rien
        afficher.
-    5. À **Select lab** (sélectionner le laboratoire), saisir une partie du
-       nom du laboratoire, puis appuyer sur Entrée sur le bon. Si le STS ne
-       liste qu'un seul laboratoire, la configuration le choisit sans
-       demander.
-
-        ??? failure "S'il affiche `No active testing labs found`"
-
-            Le STS ne contient aucun laboratoire d'analyse actif. Demander à
-            l'administrateur du STS d'ajouter le laboratoire, ou de le marquer
-            actif. Puis refaire l'étape 2.
-
-    6. Vérifier les dernières lignes. Les deux doivent apparaître :
+    7. Vérifier la dernière ligne :
 
         ```text
         [OK] STS setup complete!
-        [OK] STS token created: ...
         ```
 
-        ??? failure "S'il affiche `Could not get an STS token`"
-
-            Le STS a refusé cette machine. Envoyer le message complet à
-            l'administrateur du STS. Une fois le problème corrigé, obtenir un
-            nouveau jeton seul :
-
-            ```bash
-            sudo intelis token
-            ```
-
-    7. Lancer la première synchronisation. Utiliser la situation **Vérifier la
+    8. Lancer la première synchronisation. Utiliser la situation **Vérifier la
        connexion**.
 
 === "Mauvais STS ou mauvais laboratoire"
@@ -108,14 +126,13 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
         - Pour la garder, appuyer sur Entrée.
         - Pour la changer, répondre **no** (non), puis saisir la nouvelle
           adresse.
-    3. La configuration affiche le laboratoire actuel. À
-       `Is this the correct lab?` :
-        - Pour le garder, appuyer sur Entrée. Puis à `Do you want to refresh the
-          metadata?`, appuyer sur Entrée pour télécharger les dernières listes
-          depuis le STS.
-        - Pour le changer, répondre **no**. La configuration télécharge les
-          listes, puis demande le laboratoire. Le choisir comme dans
-          **Première connexion**, étape 5.
+    3. La configuration affiche le laboratoire auquel cette machine est
+       connectée. À `Is this the correct lab?` :
+        - Pour le garder, appuyer sur Entrée. La configuration télécharge les
+          dernières listes depuis le STS.
+        - Pour le changer, répondre **no**. Demander à l'administrateur du STS
+          une clé de configuration pour le bon laboratoire, puis la saisir
+          comme dans **Première connexion**, étape 5.
 
         !!! warning "Changer le laboratoire seulement pour corriger une erreur"
 
@@ -123,8 +140,7 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
             changer seulement quand la machine a été réglée sur le mauvais
             laboratoire.
 
-    4. Vérifier que les dernières lignes contiennent `STS setup complete!` et
-       `STS token created`.
+    4. Vérifier que la dernière ligne contient `STS setup complete!`.
     5. Lancer une synchronisation. Utiliser la situation **Vérifier la
        connexion**.
 
@@ -172,6 +188,14 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
     ```
 
     Puis exécuter de nouveau `sudo intelis sts-setup`.
+
+??? failure "`The STS refused this lab's token`"
+
+    Le STS n'accepte plus le jeton que détient cette machine, par exemple
+    après une restauration à partir d'une ancienne sauvegarde. Le laboratoire
+    ne peut pas se synchroniser tant qu'il ne s'est pas reconnecté. Demander
+    une clé de configuration à l'administrateur du STS, puis suivre
+    **Première connexion** à partir de l'étape 3.
 
 ??? failure "`intelis` n'est pas reconnu"
 

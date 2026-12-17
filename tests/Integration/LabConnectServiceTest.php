@@ -1,0 +1,177 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Registries\ContainerRegistry;
+use App\Services\ApiService;
+use App\Services\CommonService;
+use App\Services\DatabaseService;
+use App\Services\STS\LabConnectService;
+use App\Utilities\FileCacheUtility;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * A LIS connecting to its STS with a setup key (LabConnectService), against
+ * the answers an STS gives. Connected, it holds the lab's id and token. An
+ * STS older than setup keys answers 404, and the LIS then falls back to its
+ * lab picker. Nothing else saves anything.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class LabConnectServiceTest extends TestCase
+{
+    private const DATABASE = 'intelis_lab_connect_test';
+    private const KEY = '4821-0937-5562-1048';
+
+    /** @var \ArrayObject<int, array<string, mixed>> */
+    private \ArrayObject $sent;
+
+    protected function setUp(): void
+    {
+        if ((string) getenv('INTELIS_TEST_DB_HOST') === '' || (string) getenv('INTELIS_TEST_DB_USER') === '') {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
+            'system_config', 'global_config', 's_vlsm_instance',
+        ]);
+        $db->insert('system_config', [
+            'display_name' => 'Testing Lab ID', 'name' => 'sc_testing_lab_id', 'value' => '',
+        ]);
+        $db->insert('system_config', ['display_name' => 'User Type', 'name' => 'sc_user_type', 'value' => 'vluser']);
+    }
+
+    protected function tearDown(): void
+    {
+        if ((string) getenv('INTELIS_TEST_DB_HOST') !== '') {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    /** @param list<Response> $answers */
+    private function service(array $answers): LabConnectService
+    {
+        $api = (new ReflectionClass(ApiService::class))->newInstanceWithoutConstructor();
+        $noRetries = ['maxRetries' => 0, 'delayMultiplier' => 0, 'jitterFactor' => 0.0, 'maxRetryDelay' => 0];
+        foreach ($noRetries as $name => $value) {
+            (new ReflectionProperty(ApiService::class, $name))->setValue($api, $value);
+        }
+        $client = (new ReflectionMethod(ApiService::class, 'createApiClient'))->invoke($api);
+        self::assertInstanceOf(Client::class, $client);
+        $stack = $client->getConfig('handler');
+        self::assertInstanceOf(HandlerStack::class, $stack);
+        $stack->setHandler(new MockHandler($answers));
+        $this->sent = new \ArrayObject();
+        $stack->push(Middleware::history($this->sent));
+        (new ReflectionProperty(ApiService::class, 'client'))->setValue($api, $client);
+        $api->setHeaders(['X-Instance-ID' => '', 'X-Requestor-Version' => 'test']);
+
+        return new LabConnectService(
+            LegacyAppHarness::db(),
+            $api,
+            ContainerRegistry::get(FileCacheUtility::class)
+        );
+    }
+
+    private static function connected(int $labId, string $token): Response
+    {
+        return new Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'status' => 'success', 'labId' => $labId, 'labName' => 'Lab Eleven', 'token' => $token,
+        ]));
+    }
+
+    /** @return array{token: ?string, labId: string} */
+    private static function saved(): array
+    {
+        $db = LegacyAppHarness::db();
+        $token = $db->getValue('s_vlsm_instance', 'sts_token');
+        $db->whereEq('name', 'sc_testing_lab_id');
+        return ['token' => $token, 'labId' => (string) $db->getValue('system_config', 'value')];
+    }
+
+    public function testAConnectedLisHoldsTheLabAndItsToken(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'lis-instance', 'sts_token' => 'stale',
+            'sts_token_refused_at' => '2026-12-01 00:00:00',
+        ]);
+        // getSystemConfig() reads through a cache: connecting must not leave it stale.
+        $general = ContainerRegistry::get(CommonService::class);
+        self::assertSame('', (string) $general->getSystemConfig('sc_testing_lab_id'));
+
+        $result = $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example/', self::KEY);
+
+        self::assertSame(['result' => LabConnectService::CONNECTED, 'labId' => 11, 'labName' => 'Lab Eleven'], $result);
+        self::assertSame(['token' => 'sts_new', 'labId' => '11'], self::saved());
+        self::assertNull(LegacyAppHarness::db()->getValue('s_vlsm_instance', 'sts_token_refused_at'));
+        self::assertSame('11', (string) $general->getSystemConfig('sc_testing_lab_id'));
+
+        $request = $this->sent[0]['request'];
+        self::assertSame('https://sts.example/remote/v2/connect.php', (string) $request->getUri());
+        self::assertSame(['setupKey' => '4821093755621048'], json_decode((string) $request->getBody(), true));
+    }
+
+    public function testANewInstallGetsItsInstanceRow(): void
+    {
+        $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
+
+        self::assertSame(1, (int) LegacyAppHarness::db()->getValue('s_vlsm_instance', 'COUNT(*)'));
+        self::assertSame(['token' => 'sts_new', 'labId' => '11'], self::saved());
+        self::assertNotEmpty(LegacyAppHarness::db()->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+    }
+
+    /** @return iterable<string, array{0: Response, 1: string}> */
+    public static function otherAnswers(): iterable
+    {
+        yield 'an STS without setup keys' => [new Response(404), LabConnectService::UNSUPPORTED];
+        yield 'a refused key' => [new Response(401), LabConnectService::REFUSED];
+        yield 'a server error' => [new Response(500), LabConnectService::FAILED];
+        yield 'no token' => [
+            new Response(200, [], json_encode(['status' => 'success', 'labId' => 11])),
+            LabConnectService::FAILED,
+        ];
+        yield 'no lab' => [
+            new Response(200, [], json_encode(['status' => 'success', 'token' => 'sts_x'])),
+            LabConnectService::FAILED,
+        ];
+        yield 'an error with a token' => [
+            new Response(200, [], json_encode(['status' => 'error', 'labId' => 11, 'token' => 'sts_x'])),
+            LabConnectService::FAILED,
+        ];
+        yield 'not JSON' => [new Response(200, [], '<html></html>'), LabConnectService::FAILED];
+    }
+
+    #[DataProvider('otherAnswers')]
+    public function testAnyOtherAnswerSavesNothing(Response $answer, string $expected): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'lis-instance', 'sts_token' => 'kept',
+        ]);
+
+        $result = $this->service([$answer])->connect('https://sts.example', self::KEY);
+
+        self::assertSame(['result' => $expected], $result);
+        self::assertSame(['token' => 'kept', 'labId' => ''], self::saved());
+    }
+
+    public function testAMistypedKeyNeverReachesTheSts(): void
+    {
+        // The STS allows few attempts: a typing error must not use one.
+        $result = $this->service([])->connect('https://sts.example', '4821-0937-5562');
+
+        self::assertSame(['result' => LabConnectService::REFUSED], $result);
+        self::assertCount(0, $this->sent);
+    }
+}

@@ -157,8 +157,8 @@ final class StsGetTokenEndpointTest extends TestCase
     #[RunInSeparateProcess]
     public function testALabThatSendsItsTokenStillGetsOneWithTheApiKey(): void
     {
-        // A replaced machine, or one restored from an old backup, holds no token
-        // the STS takes. It gets one with the API key, as a new lab does.
+        // Sending its token for the lab's settings does not connect a lab: only
+        // showing it here does (see the connected-lab tests below).
         $this->boot('lab-11-token', '2099-01-01 00:00:00');
         ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
 
@@ -227,5 +227,61 @@ final class StsGetTokenEndpointTest extends TestCase
         // 404, not 401: the key was accepted, and the lab is what is missing.
         self::assertSame(404, $status);
         self::assertNotSame('success', $body['status'] ?? null);
+    }
+
+    #[RunInSeparateProcess]
+    public function testShowingItsTokenConnectsTheLab(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        $tokens = ContainerRegistry::get(TokensService::class);
+        self::assertFalse($tokens->isConnected(self::LAB));
+
+        [$status] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token', 'X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(200, $status);
+        self::assertTrue($tokens->isConnected(self::LAB));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAConnectedLabGetsNoTokenForTheApiKey(): void
+    {
+        // Anyone who knows the STS address can work out the API key.
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        $tokens = ContainerRegistry::get(TokensService::class);
+        $tokens->recordTokenShown(self::LAB);
+
+        [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(401, $status);
+        self::assertNotSame('success', $body['status'] ?? null);
+        self::assertSame('lab-11-token', self::storedToken(), 'the stored token is untouched');
+        self::assertSame([self::LAB], array_column($tokens->labsNeedingSetupKey(), 'facility_id'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAConnectedLabWithAWrongTokenGetsNoTokenForTheApiKey(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        ContainerRegistry::get(TokensService::class)->recordTokenShown(self::LAB);
+
+        [$status] = self::drive(self::LAB, ['X-STS-Token' => 'not-this-labs', 'X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(401, $status);
+        self::assertSame('lab-11-token', self::storedToken());
+    }
+
+    #[RunInSeparateProcess]
+    public function testAConnectedLabStillRenewsWithItsOwnToken(): void
+    {
+        $this->boot('lab-11-token', '2026-01-01 00:00:00');
+        $tokens = ContainerRegistry::get(TokensService::class);
+        $tokens->recordTokenShown(self::LAB);
+        $tokens->recordRefusal(self::LAB);
+
+        [$status, $body] = self::drive(self::LAB, ['X-STS-Token' => 'lab-11-token']);
+
+        self::assertSame(200, $status);
+        self::assertNotSame('lab-11-token', $body['token']);
+        self::assertSame([], $tokens->labsNeedingSetupKey(), 'showing its token clears the refusal');
     }
 }

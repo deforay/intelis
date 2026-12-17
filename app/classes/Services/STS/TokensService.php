@@ -34,6 +34,20 @@ final class TokensService
      */
     public const string LAST_TOKEN_SYNC_KEY = 'lastTokenSync';
 
+    /**
+     * facility_attributes key: since when the lab has proven itself with its
+     * own token or a setup key. From then on the shared API key no longer gets
+     * it a token at get-token, so only the lab, or someone an STS admin gave a
+     * setup key, can.
+     */
+    public const string CONNECTED_KEY = 'stsConnectedSince';
+
+    /**
+     * facility_attributes key: when get-token last refused a connected lab.
+     * Newer than LAST_TOKEN_SYNC_KEY, the lab needs a setup key.
+     */
+    public const string REFUSED_KEY = 'stsTokenRefusedAt';
+
     public function __construct(DatabaseService $db, protected CommonService $commonService)
     {
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
@@ -125,6 +139,93 @@ final class TokensService
         );
         // Only a token that was stored has a hash here, so no hash is that of ''.
         return hash_equals((string) ($row['previous'] ?? ''), hash('sha256', (string) $token));
+    }
+
+    /**
+     * A new token for a lab that showed a setup key: a new or reinstalled
+     * LIS. Any token it had stops working, the one before it too, so a copy
+     * left on an old machine can not renew.
+     */
+    public function connectLab(int $facilityId, int $expiryInDays = 90): string
+    {
+        $token = ApiService::generateAuthToken('sts');
+        $this->db->rawQuery(
+            "UPDATE {$this->facilitiesTable}
+                SET sts_token = ?, sts_token_expiry = ?,
+                    facility_attributes = JSON_REMOVE(
+                        JSON_SET(COALESCE(facility_attributes, '{}'), '$." . self::CONNECTED_KEY . "', ?),
+                        '$." . self::PREVIOUS_TOKEN_KEY . "', '$." . self::REFUSED_KEY . "'
+                    )
+                WHERE facility_id = ?",
+            [$token, date('Y-m-d H:i:s', strtotime("+$expiryInDays days")), date('Y-m-d H:i:s'), $facilityId]
+        );
+        return $token;
+    }
+
+    /**
+     * The lab showed its own token at get-token: it is connected (see
+     * CONNECTED_KEY, the first date is kept), and no longer needs a setup key.
+     */
+    public function recordTokenShown(int $facilityId): void
+    {
+        $key = '$.' . self::CONNECTED_KEY;
+        $this->db->rawQuery(
+            "UPDATE {$this->facilitiesTable}
+                SET facility_attributes = JSON_REMOVE(
+                    JSON_SET(COALESCE(facility_attributes, '{}'), '$key',
+                        COALESCE(facility_attributes->>'$key', ?)),
+                    '$." . self::REFUSED_KEY . "'
+                )
+                WHERE facility_id = ?
+                AND (JSON_EXTRACT(facility_attributes, '$key') IS NULL
+                    OR JSON_EXTRACT(facility_attributes, '$." . self::REFUSED_KEY . "') IS NOT NULL)",
+            [date('Y-m-d H:i:s'), $facilityId]
+        );
+    }
+
+    public function isConnected(int $facilityId): bool
+    {
+        $row = $this->db->rawQueryOne(
+            "SELECT facility_attributes->>'$." . self::CONNECTED_KEY . "' AS since
+                FROM {$this->facilitiesTable} WHERE facility_id = ?",
+            [$facilityId]
+        );
+        return !empty($row['since']);
+    }
+
+    /** Records that get-token refused the lab: see REFUSED_KEY. */
+    public function recordRefusal(int $facilityId): void
+    {
+        $this->db->rawQuery(
+            "UPDATE {$this->facilitiesTable}
+                SET facility_attributes = JSON_SET(COALESCE(facility_attributes, '{}'), '$." . self::REFUSED_KEY . "', ?)
+                WHERE facility_id = ?",
+            [date('Y-m-d H:i:s'), $facilityId]
+        );
+    }
+
+    /**
+     * Active labs get-token refused after their last valid token: each needs
+     * a setup key.
+     *
+     * @return list<array{facility_id: int, facility_name: string, refused_at: string}>
+     */
+    public function labsNeedingSetupKey(): array
+    {
+        $refused = "facility_attributes->>'$." . self::REFUSED_KEY . "'";
+        $synced = "COALESCE(facility_attributes->>'$." . self::LAST_TOKEN_SYNC_KEY . "', '')";
+        $rows = $this->db->rawQuery(
+            "SELECT facility_id, facility_name, $refused AS refused_at
+                FROM {$this->facilitiesTable}
+                WHERE facility_type = 2 AND status = 'active'
+                AND $refused IS NOT NULL AND $refused > $synced
+                ORDER BY facility_name"
+        );
+        return array_map(static fn(array $row): array => [
+            'facility_id' => (int) $row['facility_id'],
+            'facility_name' => (string) $row['facility_name'],
+            'refused_at' => (string) $row['refused_at'],
+        ], $rows ?: []);
     }
 
     public function validateToken(?string $token, int $facilityId): bool

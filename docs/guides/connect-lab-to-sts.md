@@ -4,14 +4,15 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Connect a lab to the STS
 
 A lab's InteLIS sends results to the STS and receives requests from it. Both
 need three things in place: the STS address, the lab this machine serves, and
-an STS token. One command sets or repairs all three:
+an STS token. A setup key from the STS administrator gives the lab and the
+token in one step. One command sets or repairs all three:
 
 ```bash
 sudo intelis sts-setup
@@ -23,18 +24,31 @@ Run it on the lab's InteLIS machine, never on the STS itself.
 
 === "First connection"
 
-    Use this when the lab has never been connected to the STS, or was installed
-    with the STS address left empty.
+    Use this when the lab has never been connected to the STS, was installed
+    with the STS address left empty, or runs on a new or reinstalled machine.
 
     1. Get the STS address from the national programme, for example
        `https://sts.example.org`.
-    2. Open a terminal on the InteLIS machine and run:
+    2. Ask the STS administrator for a setup key for the lab. A setup key is
+       16 digits, for example `4821-0937-5562-1048`. It works once, for 7
+       days.
+
+        ??? info "For the STS administrator: create the setup key"
+
+            1. On the STS, open the lab's edit page.
+            2. In the **Setup Key** box, select **Create Setup Key**.
+            3. Give the key to the lab.
+
+            The key is shown only once. A new key replaces the one before.
+            To stop a key working, select **Cancel Key**.
+
+    3. Open a terminal on the InteLIS machine and run:
 
         ```bash
         sudo intelis sts-setup
         ```
 
-    3. At `Enter STS URL (or press Enter to skip)`, type the STS address.
+    4. At `Enter STS URL (or press Enter to skip)`, type the STS address.
        Setup checks that the STS answers before it saves the address.
 
         ??? failure "If it prints `Cannot connect to STS at this URL`"
@@ -54,34 +68,35 @@ Run it on the lab's InteLIS machine, never on the STS itself.
             `https://` address as soon as the STS has a certificate, and repeat
             these steps.
 
-    4. Wait for `Refreshing Database Metadata`. Setup downloads the
+    5. At `Setup key (or press Enter to stop)`, type the setup key. The
+       hyphens are optional. Expect:
+
+        ```text
+        [OK] Connected to the STS as lab: <lab name> (ID <number>)
+        ```
+
+        ??? failure "If it warns `This setup key is wrong, used or expired`"
+
+            Check the key for typing mistakes, and type it again. Setup allows
+            five attempts. If the key still fails, ask the STS administrator
+            for a new one.
+
+        ??? note "If it prints `This STS does not use setup keys yet`"
+
+            The STS runs an older version. Setup continues without a key, and
+            asks for the lab after the download in step 6. At **Select lab**,
+            type part of the lab's name, and press Enter on the right one.
+
+    6. Wait for `Refreshing Database Metadata`. Setup downloads the
        facilities, labs and lists from the STS. The first download can run
        for several minutes with no output.
-    5. At **Select lab**, type part of the lab's name, and press Enter on the
-       right one. If the STS lists only one lab, setup picks it without asking.
-
-        ??? failure "If it prints `No active testing labs found`"
-
-            The STS holds no active testing lab. Ask the STS administrator to
-            add the lab, or to mark it active. Then repeat step 2.
-
-    6. Check the last lines. Expect both:
+    7. Check the last line:
 
         ```text
         [OK] STS setup complete!
-        [OK] STS token created: ...
         ```
 
-        ??? failure "If it prints `Could not get an STS token`"
-
-            The STS refused this machine. Send the full message to the STS
-            administrator. Once they fix it, get a new token alone:
-
-            ```bash
-            sudo intelis token
-            ```
-
-    7. Run the first sync. Use the **Check the connection** situation.
+    8. Run the first sync. Use the **Check the connection** situation.
 
 === "Wrong STS or wrong lab"
 
@@ -97,18 +112,20 @@ Run it on the lab's InteLIS machine, never on the STS itself.
     2. Setup shows `Current STS URL`. At `Is this STS URL correct?`:
         - To keep it, press Enter.
         - To change it, answer **no**, then type the new address.
-    3. Setup shows the current lab. At `Is this the correct lab?`:
-        - To keep it, press Enter. Then at `Do you want to refresh the
-          metadata?`, press Enter to download the latest lists from the STS.
-        - To change it, answer **no**. Setup downloads the lists, then asks
-          for the lab. Choose it as in **First connection**, step 5.
+    3. Setup shows the lab this machine is connected as. At
+       `Is this the correct lab?`:
+        - To keep it, press Enter. Setup downloads the latest lists from the
+          STS.
+        - To change it, answer **no**. Ask the STS administrator for a setup
+          key for the right lab, and type it as in **First connection**,
+          step 5.
 
         !!! warning "Change the lab only to correct a mistake"
 
             Results and requests follow the lab set here. Change it only when
             the machine was set to the wrong lab.
 
-    4. Check the last lines for `STS setup complete!` and `STS token created`.
+    4. Check the last line for `STS setup complete!`.
     5. Run a sync. Use the **Check the connection** situation.
 
 === "Check the connection"
@@ -150,6 +167,13 @@ Run it on the lab's InteLIS machine, never on the STS itself.
     ```
 
     Then run `sudo intelis sts-setup` again.
+
+??? failure "`The STS refused this lab's token`"
+
+    The STS no longer takes the token this machine holds, for example after a
+    restore from an old backup. The lab cannot sync until it connects again.
+    Ask the STS administrator for a setup key, then follow
+    **First connection** from step 3.
 
 ??? failure "`intelis` is not recognised"
 
