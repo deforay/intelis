@@ -261,12 +261,7 @@ try {
     // Only reached when the post above did not throw, so the watermarks advance solely
     // on a delivery STS accepted. A table with nothing new leaves its watermarks
     // untouched. An id watermark may be set back to empty: see nextBatch().
-    $syncUpdate = ['last_lab_metadata_sync' => $syncStartedAt] + $batchedWatermarks;
-
-    $instanceId = $general->getInstanceId();
-    $db->reset();
-    $db->whereEq('vlsm_instance_id', $instanceId);
-    $id = $db->update('s_vlsm_instance', $syncUpdate);
+    $batchReader->saveSent($batchedWatermarks, $syncStartedAt, $general->getInstanceId());
 
     $console->ok(_translate('Lab metadata sent.'));
 } catch (Exception $exc) {

@@ -204,6 +204,74 @@ final class LabMetadataBatchReaderTest extends TestCase
         );
     }
 
+    /** The sync time and every watermark sent are saved, on this lab's own row only. */
+    #[RunInSeparateProcess]
+    public function testWhatTheStsAcceptedIsSaved(): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $before = [
+            'last_lab_metadata_sync' => '2026-11-01 09:00:00',
+            'last_instrument_activity_sync' => '2026-11-01 08:00:00', 'last_instrument_activity_id' => 10,
+            'last_instrument_usage_sync' => '2026-11-01 08:30:00', 'last_instrument_usage_id' => 20,
+            'last_lab_storage_history_id' => 30,
+        ];
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lab-instance'] + $before);
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'other-instance'] + $before);
+        $saved = static fn(string $id): array => array_intersect_key(
+            $db->rawQueryOne('SELECT * FROM s_vlsm_instance WHERE vlsm_instance_id = ?', [$id]),
+            $before
+        );
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+
+        $watermarks = [
+            'last_instrument_activity_sync' => '2026-11-02 08:00:00', 'last_instrument_activity_id' => 11,
+            // Its second was still open, so the id goes back to empty: see nextBatch().
+            'last_instrument_usage_sync' => '2026-11-02 08:30:00', 'last_instrument_usage_id' => null,
+            'last_lab_storage_history_id' => 31,
+        ];
+        $reader->saveSent($watermarks, '2026-11-02 09:00:00', 'lab-instance');
+
+        $this->assertEquals(['last_lab_metadata_sync' => '2026-11-02 09:00:00'] + $watermarks, $saved('lab-instance'));
+        $this->assertNull($saved('lab-instance')['last_instrument_usage_id']);
+        $this->assertEquals($before, $saved('other-instance'), 'another instance keeps its own');
+
+        $reader->saveSent([], '2026-11-03 09:00:00', 'lab-instance');
+
+        $this->assertEquals(
+            ['last_lab_metadata_sync' => '2026-11-03 09:00:00'] + $watermarks,
+            $saved('lab-instance'),
+            'a run with no batches moves only the sync time'
+        );
+    }
+
+    /**
+     * A row changed while a run was under way, after it read the table, goes on
+     * the next run. One the run already sent does not go again.
+     */
+    #[RunInSeparateProcess]
+    public function testARowChangedDuringARunGoesOnTheNext(): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lab-instance']);
+        $instrument = static fn(string $id, string $at) => $db->insert('instruments', [
+            'instrument_id' => $id, 'machine_name' => $id, 'max_no_of_samples_in_a_batch' => 10,
+            'updated_datetime' => $at,
+        ]);
+        $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
+
+        $instrument('already-sent', '2026-11-02 08:00:00');
+        $syncStartedAt = '2026-11-02 09:00:00';
+        $this->assertSame(['already-sent'], self::ids($reader->changed('instruments', null), 'instrument_id'));
+        $instrument('during-the-upload', '2026-11-02 09:00:05');
+        $reader->saveSent([], $syncStartedAt, 'lab-instance');
+
+        $lastSync = $db->getValue('s_vlsm_instance', 'last_lab_metadata_sync');
+        $next = $reader->changed('instruments', $lastSync);
+        $this->assertSame(['during-the-upload'], self::ids($next, 'instrument_id'));
+    }
+
     /**
      * Instrument events stored together share one time. A batch that stops
      * partway through a second goes on from the next row of that second, and a

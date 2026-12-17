@@ -22,8 +22,12 @@ final class LabMetadataSenderTimingTest extends TestCase
         self::assertNotFalse($taken, 'the sync time is taken');
         self::assertNotFalse($firstRead);
         self::assertLessThan($firstRead, $taken, 'before the first table is read');
-        self::assertStringContainsString("['last_lab_metadata_sync' => \$syncStartedAt]", $source);
-        self::assertSame(1, substr_count($source, "'last_lab_metadata_sync' =>"), 'and nothing else sets it');
-        self::assertSame(1, preg_match_all('/\\$syncStartedAt\s*=[^=]/', $source), 'nor takes the time again');
+        self::assertSame(1, preg_match_all('/\\$syncStartedAt\s*=[^=]/', $source), 'and not taken again');
+        // What saveSent() does with it is tested in LabMetadataBatchReaderTest.
+        self::assertStringContainsString(
+            '$batchReader->saveSent($batchedWatermarks, $syncStartedAt, ',
+            $source,
+            'and is the time the sender saves'
+        );
     }
 }

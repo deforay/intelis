@@ -201,6 +201,23 @@ final class LabMetadataBatchReader
         return $this->db->get($table, $limit) ?: [];
     }
 
+    /**
+     * Saves what the STS accepted, for the next run to go on from. Call it only
+     * once the STS has the rows: what was not saved is sent again, but a row
+     * saved as sent is not.
+     *
+     * @param array<string, mixed> $watermarks the instance columns nextBatch() gave
+     *        for the batches sent; a table with nothing new has none and keeps its own
+     * @param string $syncStartedAt when the run began, before it read any table: a
+     *        row changed since then goes on the next run
+     */
+    public function saveSent(array $watermarks, string $syncStartedAt, ?string $instanceId): void
+    {
+        $this->db->reset();
+        $this->db->whereEq('vlsm_instance_id', $instanceId);
+        $this->db->update('s_vlsm_instance', ['last_lab_metadata_sync' => $syncStartedAt] + $watermarks);
+    }
+
     private function whereChangedSince(mixed $lastSync): void
     {
         if (!empty($lastSync)) {
