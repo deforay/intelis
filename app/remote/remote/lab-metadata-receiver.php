@@ -63,6 +63,7 @@ try {
     $instrumentUsageRows = [];
     $rejectionReasonRows = [];
     $backupStatus = null;
+    $instrumentsWithoutControls = [];
 
     $tableMap = [
         'labStorage' => [
@@ -107,6 +108,12 @@ try {
             }
             if ($name === 'instrumentActivity') {
                 $instrumentActivityRows = is_array($data) ? $data : [];
+                continue;
+            }
+            // Instruments whose controls the lab deleted. Releases before this key sent
+            // nothing for them, so a payload without it deletes nothing.
+            if ($name === 'instrumentsWithoutControls') {
+                $instrumentsWithoutControls = is_array($data) ? $data : [];
                 continue;
             }
             if ($name === 'backupStatus') {
@@ -154,7 +161,7 @@ try {
 
         /** @var LabMetadataService $labMetadataService */
         $labMetadataService = ContainerRegistry::get(LabMetadataService::class);
-        $counter += $labMetadataService->storeTables($tableInfo, (int) $labId);
+        $counter += $labMetadataService->storeTables($tableInfo, (int) $labId, $instrumentsWithoutControls);
 
         // The lab's backup status, for the lab sync status page. Stored only
         // after the token check above, under the lab the token belongs to, and

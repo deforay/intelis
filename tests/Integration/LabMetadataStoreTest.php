@@ -603,6 +603,38 @@ final class LabMetadataStoreTest extends TestCase
         ));
     }
 
+    /** Controls the lab deleted go, and only those of the sending lab's own instruments. */
+    #[RunInSeparateProcess]
+    public function testControlsALabDeletedAreDeletedForItsOwnInstrumentsOnly(): void
+    {
+        $db = $this->boot();
+        foreach (['lab-7' => 7, 'lab-7-other' => 7, 'lab-8' => 8, 'no-lab' => null] as $id => $labId) {
+            $db->insert('instruments', [
+                'instrument_id' => $id, 'machine_name' => $id, 'lab_id' => $labId, 'max_no_of_samples_in_a_batch' => 10,
+            ]);
+            foreach (['vl', 'eid'] as $testType) {
+                $db->insert('instrument_controls', ['instrument_id' => $id, 'test_type' => $testType]);
+            }
+        }
+        $left = static fn(): array => array_map(intval(...), array_column(
+            $db->rawQuery('SELECT instrument_id, COUNT(*) AS n FROM instrument_controls GROUP BY instrument_id'),
+            'n',
+            'instrument_id'
+        ));
+        $all = ['lab-7' => 2, 'lab-7-other' => 2, 'lab-8' => 2, 'no-lab' => 2];
+        $service = ContainerRegistry::get(LabMetadataService::class);
+
+        self::assertSame(0, $service->storeTables([], 7), 'an older lab sends no list');
+        self::assertEquals($all, $left());
+
+        self::assertSame(0, $service->storeTables([], 8, ['lab-7']), "another lab's instrument");
+        self::assertSame(0, $service->storeTables([], null, ['lab-7']), 'no lab');
+        self::assertEquals($all, $left());
+
+        self::assertSame(2, $service->storeTables([], 7, ['lab-7', 'lab-8', 'no-lab', 'unknown', '', null, ['x']]));
+        self::assertEquals(['lab-7-other' => 2, 'lab-8' => 2, 'no-lab' => 2], $left());
+    }
+
     #[RunInSeparateProcess]
     public function testARowThatCannotBeStoredOrIsJunkCostsOnlyItself(): void
     {

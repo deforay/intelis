@@ -27,15 +27,14 @@ final class LabMetadataService
      * @param array{primaryKey?: array<int, string>, table?: array<int, string>, data?: array<int, iterable>} $tableInfo
      *        by position: each table, the column rows are matched on, and its rows
      * @param int|null $labId the lab that sent them, as its token says
+     * @param array<array-key, mixed> $instrumentsWithoutControls ids of the lab's
+     *        instruments that have no controls any more
      * @return int rows processed
      */
-    public function storeTables(array $tableInfo, ?int $labId = null): int
+    public function storeTables(array $tableInfo, ?int $labId = null, array $instrumentsWithoutControls = []): int
     {
         $counter = 0;
-        if ($tableInfo === []) {
-            return $counter;
-        }
-        foreach (array_keys($tableInfo['table']) as $j) {
+        foreach (array_keys($tableInfo['table'] ?? []) as $j) {
             $primaryKey = $checkColumn = $tableInfo['primaryKey'][$j];
             $tableName = $tableInfo['table'][$j];
 
@@ -126,7 +125,33 @@ final class LabMetadataService
                 }
             }
         }
-        return $counter;
+        // Last, so controls the lab deleted while it was collecting the payload go too.
+        return $counter + $this->deleteControls($instrumentsWithoutControls, $labId);
+    }
+
+    /**
+     * Deletes the controls of a lab's instruments that have none left on the lab.
+     * Only the sending lab's instruments: another lab's, or one the STS does not
+     * have, is left alone.
+     *
+     * @param array<array-key, mixed> $instrumentIds as the lab sent them
+     * @return int controls deleted
+     */
+    private function deleteControls(array $instrumentIds, ?int $labId): int
+    {
+        $instrumentIds = array_values(array_filter($instrumentIds, static fn(mixed $id): bool
+            => is_string($id) && $id !== ''));
+        if ($instrumentIds === [] || $labId === null || $labId <= 0) {
+            return 0;
+        }
+        $this->db->reset();
+        $this->db->whereIn('instrument_id', $instrumentIds);
+        $this->db->whereRaw(
+            'instrument_id IN (SELECT instrument_id FROM instruments WHERE lab_id = ?)',
+            [$labId]
+        );
+        $this->db->delete('instrument_controls');
+        return max(0, (int) $this->db->connection('default')->count);
     }
 
     /**

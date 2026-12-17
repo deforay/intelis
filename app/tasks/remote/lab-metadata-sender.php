@@ -173,6 +173,12 @@ try {
         $bar->advance();
     }
 
+    // An STS too old to know this ignores it, and keeps the controls.
+    $withoutControls = $batchReader->instrumentsWithoutControls($changedSince);
+    if ($withoutControls !== []) {
+        $payload['instrumentsWithoutControls'] = $withoutControls;
+    }
+
     foreach ($reasonTables as $table => $payloadKey) {
         $db->reset();
         $records = $db->get($table);

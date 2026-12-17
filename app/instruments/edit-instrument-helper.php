@@ -71,7 +71,10 @@ try {
             'additional_text' => InputSanitizer::richText(_rawInput('additionalText')) ?: null,
             'reviewed_by' => empty($_POST['reviewedBy']) ? null : $_POST['reviewedBy'],
             'approved_by' => empty($_POST['approvedBy']) ? null : $_POST['approvedBy'],
-            'status' => $_POST['status']
+            'status' => $_POST['status'],
+            // MySQL moves this only when another column changes. The lab metadata
+            // sync needs it when only the instrument's controls were deleted.
+            'updated_datetime' => DateUtility::getCurrentDateTime(),
         ];
         // Cloud-LIS lab operators may only edit instruments belonging to their OWN
         // lab, and may not move one to another lab. Enforced server-side so a

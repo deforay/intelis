@@ -30,4 +30,20 @@ final class LabMetadataSenderTimingTest extends TestCase
             'and is the time the sender saves'
         );
     }
+
+    /**
+     * Read before the controls, the list would miss controls deleted in between,
+     * and the STS would keep the ones the payload still carries.
+     */
+    public function testInstrumentsWithoutControlsAreReadAfterTheControlsAndSent(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 3) . '/app/tasks/remote/lab-metadata-sender.php');
+
+        $controls = strpos($source, '$batchReader->changed(');
+        $list = strpos($source, '$withoutControls = $batchReader->instrumentsWithoutControls($changedSince);');
+        self::assertNotFalse($controls);
+        self::assertNotFalse($list);
+        self::assertGreaterThan($controls, $list);
+        self::assertStringContainsString("\$payload['instrumentsWithoutControls'] = \$withoutControls;", $source);
+    }
 }
