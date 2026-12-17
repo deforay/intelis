@@ -55,7 +55,7 @@ final class LabMetadataStoreTest extends TestCase
         return $db;
     }
 
-    private static function store(array $tables): int
+    private static function store(array $tables, ?int $labId = null): int
     {
         $info = [];
         $keys = [
@@ -69,7 +69,7 @@ final class LabMetadataStoreTest extends TestCase
             $info['data'][$i] = $rows;
             $i++;
         }
-        return ContainerRegistry::get(LabMetadataService::class)->storeTables($info);
+        return ContainerRegistry::get(LabMetadataService::class)->storeTables($info, $labId);
     }
 
     private static function labUser(string $id, array $values = []): array
@@ -86,12 +86,12 @@ final class LabMetadataStoreTest extends TestCase
         $db = $this->boot();
         $db->insert('user_details', [
             'user_id' => 'u-1', 'user_name' => 'Old Name', 'login_id' => 'sts-login', 'password' => 'sts-hash',
-            'role_id' => 4, 'status' => 'inactive', 'phone_number' => '0999',
+            'role_id' => 4, 'status' => 'inactive', 'phone_number' => '0999', 'testing_lab_id' => 7,
         ]);
         $db->insert('user_details', ['user_id' => 'u-other', 'user_name' => 'Other User']);
 
         // The lab is on an older release: no phone_number column to send.
-        self::store(['user_details' => [self::labUser('u-1', ['user_name' => 'New Name'])]]);
+        self::store(['user_details' => [self::labUser('u-1', ['user_name' => 'New Name'])]], 7);
 
         $row = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
         self::assertSame('New Name', $row['user_name']);
@@ -115,6 +115,93 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('User u-2', $row['user_name'] ?? null);
         self::assertNull($row['login_id'], 'a lab cannot hand out a login on the STS');
         self::assertNull($row['password']);
+    }
+
+    /**
+     * A lab may change a user the STS has only as a lab-sent copy, or one of
+     * its own. An STS account, or another lab's user, stays as it is.
+     */
+    #[RunInSeparateProcess]
+    public function testALabChangesOnlyItsOwnUsersOnTheSts(): void
+    {
+        $db = $this->boot();
+        $db->insert('user_details', [
+            'user_id' => 'sts-admin', 'user_name' => 'STS Admin', 'login_id' => 'admin', 'role_id' => 1,
+            'status' => 'active', 'api_token' => 'admin-token',
+        ]);
+        $db->insert('user_details', ['user_id' => 'lab-8-user', 'user_name' => 'Lab 8 User', 'testing_lab_id' => 8]);
+        $db->insert('user_details', ['user_id' => 'lab-copy', 'user_name' => 'Old Copy']);
+        $db->insert('user_details', [
+            'user_id' => 'lab-7-account', 'user_name' => 'Lab 7 Account', 'login_id' => 'l7', 'testing_lab_id' => 7,
+        ]);
+
+        self::store(['user_details' => [
+            self::labUser('sts-admin', ['user_name' => 'Renamed', 'api_token' => 'lab-chosen-token']),
+            self::labUser('lab-8-user', ['user_name' => 'Renamed', 'testing_lab_id' => 7]),
+            self::labUser('lab-copy', ['user_name' => 'New Copy']),
+            self::labUser('lab-7-account', ['user_name' => 'Lab 7 Renamed']),
+        ]], 7);
+
+        $names = array_column(
+            $db->rawQuery('SELECT user_id, user_name, testing_lab_id, api_token FROM user_details'),
+            null,
+            'user_id'
+        );
+        self::assertSame('STS Admin', $names['sts-admin']['user_name'], 'an STS account is the STS\'s own');
+        self::assertSame('admin-token', $names['sts-admin']['api_token']);
+        self::assertSame('Lab 8 User', $names['lab-8-user']['user_name'], "another lab's user is that lab's");
+        self::assertSame(8, (int) $names['lab-8-user']['testing_lab_id']);
+        self::assertSame('New Copy', $names['lab-copy']['user_name'], 'a lab-sent copy is updated');
+        self::assertSame('Lab 7 Renamed', $names['lab-7-account']['user_name'], "the lab's own user is updated");
+    }
+
+    #[RunInSeparateProcess]
+    public function testHowAUserSignsInIsNeverTakenFromALab(): void
+    {
+        $db = $this->boot();
+        $db->insert('user_details', [
+            'user_id' => 'u-1', 'user_name' => 'Old Name', 'testing_lab_id' => 7, 'api_token' => 'sts-token',
+            'api_token_exipiration_days' => 30, 'force_password_reset' => 0, 'app_access' => 'no',
+        ]);
+
+        self::store(['user_details' => [
+            self::labUser('u-1', [
+                'api_token' => 'lab-token', 'api_token_generated_datetime' => '2026-12-01 10:00:00',
+                'api_token_exipiration_days' => 0, 'force_password_reset' => 1, 'app_access' => 'yes',
+            ]),
+            self::labUser('u-new', ['api_token' => 'new-token', 'app_access' => 'yes']),
+        ]], 7);
+
+        $kept = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
+        self::assertSame('sts-token', $kept['api_token']);
+        self::assertSame(30, (int) $kept['api_token_exipiration_days']);
+        self::assertSame(0, (int) $kept['force_password_reset']);
+        self::assertSame('no', $kept['app_access']);
+        $added = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-new'");
+        self::assertNull($added['api_token'], 'a new user gets no token from the lab');
+        self::assertSame('no', $added['app_access']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testASignatureFileAnotherUserHasIsNotReplaced(): void
+    {
+        $db = $this->boot();
+        $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($dir . DIRECTORY_SEPARATOR . 'admin-sig.png', 'the admin signature');
+        $db->insert('user_details', [
+            'user_id' => 'sts-admin', 'user_name' => 'STS Admin', 'user_signature' => 'admin-sig.png',
+        ]);
+        $png = base64_encode("\x89PNG\r\n\x1a\nforged");
+
+        self::store(['user_details' => [self::labUser('u-1', [
+            'user_signature' => 'admin-sig.png', 'signature_image_content' => $png,
+            'signature_image_filename' => 'admin-sig.png',
+        ])]], 7);
+
+        self::assertSame('the admin signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'admin-sig.png'));
     }
 
     #[RunInSeparateProcess]
