@@ -52,7 +52,7 @@ final class AppAuthSetupGateTest extends TestCase
         $_SESSION = $this->savedSession;
     }
 
-    private static function downloadReached(): bool
+    private static function downloadReached(string $path = '/tasks/remote/sts-metadata-receiver.php'): bool
     {
         $handler = new class implements RequestHandlerInterface {
             public bool $reached = false;
@@ -64,7 +64,7 @@ final class AppAuthSetupGateTest extends TestCase
             }
         };
         $request = (new ServerRequestFactory())
-            ->createServerRequest('POST', '/tasks/remote/sts-metadata-receiver.php')
+            ->createServerRequest('POST', $path)
             ->withHeader('X-Requested-With', 'XMLHttpRequest');
 
         (new AppAuthMiddleware(cli: false))->process($request, $handler);
@@ -84,6 +84,12 @@ final class AppAuthSetupGateTest extends TestCase
         $this->db->insert('user_details', ['user_id' => 'admin', 'user_name' => 'Admin', 'role_id' => 1]);
 
         $this->assertFalse(self::downloadReached());
+        $this->assertFalse(self::downloadReached('/setup/check-sts-url.php'));
+    }
+
+    public function testTheStsUrlCheckIsOpenWhileNoAdministratorExists(): void
+    {
+        $this->assertTrue(self::downloadReached('/setup/check-sts-url.php'));
     }
 
     public function testClosedWhenTheDatabaseCannotSay(): void

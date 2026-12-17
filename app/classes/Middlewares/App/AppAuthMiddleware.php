@@ -23,8 +23,15 @@ class AppAuthMiddleware implements MiddlewareInterface
     private array $publicUris = [
         '/includes/captcha.php',
         '/login/*',
-        '/setup/*',
     ];
+
+    /**
+     * The setup pages are open without a session while setup is: until the first
+     * administrator exists. After that only these stay, and each sends the visitor
+     * to the login page. The rest would let anyone make the server fetch a URL
+     * (check-sts-url.php) or list the labs (get-testing-lab-options.php).
+     */
+    private const array SETUP_PAGES_AFTER_SETUP = ['/setup', '/setup/index.php', '/setup/register-process.php'];
 
     /**
      * URIs intended for machine-to-machine (m2m) access.
@@ -110,6 +117,13 @@ class AppAuthMiddleware implements MiddlewareInterface
 
         if ($this->isPublic($path)) {
             return $handler->handle($request);
+        }
+
+        if ($path === '/setup' || str_starts_with($path, '/setup/')) {
+            if (in_array($path, self::SETUP_PAGES_AFTER_SETUP, true) || ($this->setupOpen)()) {
+                return $handler->handle($request);
+            }
+            return $this->notFound();
         }
 
         if (
