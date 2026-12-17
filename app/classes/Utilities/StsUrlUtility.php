@@ -40,13 +40,15 @@ final class StsUrlUtility
      * have the lab apply what that server sent as its settings, facilities and
      * users. The setup page still names the STS before it is saved, to list its
      * labs, so a named STS is used only while none is configured, and only if it
-     * is an http or https URL.
+     * is an http or https URL. A configured address that is not usable gives no
+     * STS at all: it is not first setup.
+     *
+     * @param mixed $configured the address as configured, before base() reads it
      */
-    public static function forMetadataSync(?string $configured, mixed $named): ?string
+    public static function forMetadataSync(mixed $configured, mixed $named): ?string
     {
-        $configured = trim((string) $configured);
-        if ($configured !== '') {
-            return $configured;
+        if (is_string($configured) && trim($configured) !== '') {
+            return self::base($configured);
         }
         $named = is_string($named) ? trim($named) : '';
         if ($named === '' || filter_var($named, FILTER_VALIDATE_URL) === false) {

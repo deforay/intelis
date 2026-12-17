@@ -94,7 +94,7 @@ if ($_POST !== []) {
         $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
         $forceFlag = $_POST['force'] ?? false;
         // A request names the STS only during first setup: see StsUrlUtility.
-        $remoteURL = StsUrlUtility::forMetadataSync($remoteURL, $_POST['remoteURL'] ?? null);
+        $remoteURL = StsUrlUtility::forMetadataSync(SYSTEM_CONFIG['remoteURL'] ?? null, $_POST['remoteURL'] ?? null);
     } catch (Throwable) {
         LoggerUtility::logError("Invalid Request. Please try again");
         exit(0);

@@ -92,6 +92,18 @@ final class StsResultApproverTest extends TestCase
         self::assertSame('lab7-john', self::approvedBy('S1', 'lab7-john'));
     }
 
+    /** A facility's contact is the STS's to edit, but the lab's user still approves. */
+    #[RunInSeparateProcess]
+    public function testALabsUserWhoIsAContactStillApproves(): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->insert('user_details', ['user_id' => 'lab7-head', 'user_name' => 'Head', 'testing_lab_id' => self::LAB]);
+        $db->rawQuery("UPDATE facility_details SET contact_person = 'lab7-head' WHERE facility_id = 7");
+
+        self::assertSame('lab7-head', self::approvedBy('S8', 'lab7-head'));
+    }
+
     /** A user a lab sent before users carried a lab, which no STS login claims. */
     #[RunInSeparateProcess]
     public function testAnUnclaimedCopyOfTheLabsApproverIsKept(): void

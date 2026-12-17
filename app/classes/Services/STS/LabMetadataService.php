@@ -246,7 +246,8 @@ final class LabMetadataService
         // could be another user's file, or one another lab is adding at the same
         // time. A file another user has stays theirs, and so does the name.
         $userId = (string) ($data['user_id'] ?? '');
-        $named = basename(str_replace('\\', '/', (string) ($sent['user_signature'] ?? '')));
+        // Exactly the name: a path in front of it stored a name no file has.
+        $named = trim((string) ($sent['user_signature'] ?? ''));
         $signatureFree = ($named === '' || self::isOwnSignatureName($named, $userId))
             && !$this->anotherUsersSignatureNamed($sent);
         if (!$signatureFree) {
@@ -294,6 +295,8 @@ final class LabMetadataService
         } else {
             $this->db->whereRaw(UsersService::UNCLAIMED_ON_STS_SQL);
         }
+        // A facility's contact is the STS's, even when it is one of the lab's users.
+        $this->db->whereRaw('NOT ' . UsersService::FACILITY_CONTACT_SQL);
         $this->db->update('user_details', $data);
     }
 
@@ -309,7 +312,8 @@ final class LabMetadataService
             return null;
         }
         $stored = $this->db->rawQueryOne(
-            'SELECT login_id, testing_lab_id, ' . UsersService::UNCLAIMED_ON_STS_SQL . ' AS unclaimed
+            'SELECT login_id, testing_lab_id, ' . UsersService::UNCLAIMED_ON_STS_SQL . ' AS unclaimed, '
+                . UsersService::FACILITY_CONTACT_SQL . ' AS contact
              FROM user_details WHERE user_id = ?' . ($current ? ' FOR UPDATE' : ''),
             [$userId]
         );
@@ -331,6 +335,9 @@ final class LabMetadataService
         }
         if ($stored === null) {
             return true;
+        }
+        if (!empty($stored['contact'])) {
+            return false;
         }
         $storedLab = (int) ($stored['testing_lab_id'] ?? 0);
         if ($storedLab > 0) {

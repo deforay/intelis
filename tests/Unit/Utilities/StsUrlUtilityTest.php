@@ -41,6 +41,12 @@ final class StsUrlUtilityTest extends TestCase
         );
     }
 
+    /** A lab with an STS configured is past setup, even when the address is wrong. */
+    public function testAnUnusableConfiguredStsGivesNone(): void
+    {
+        self::assertNull(StsUrlUtility::forMetadataSync('https://', 'https://elsewhere.example'));
+    }
+
     public function testDuringSetupTheNamedStsIsUsed(): void
     {
         self::assertSame('https://sts.example', StsUrlUtility::forMetadataSync(null, ' https://sts.example '));
@@ -71,7 +77,8 @@ final class StsUrlUtilityTest extends TestCase
 
         self::assertSame(1, preg_match_all("/\\\$_POST\\['remoteURL'\\]/", $source));
         self::assertMatchesRegularExpression(
-            "/StsUrlUtility::forMetadataSync\\(\\\$remoteURL, \\\$_POST\\['remoteURL'\\] \\?\\? null\\)/",
+            "/StsUrlUtility::forMetadataSync\\(SYSTEM_CONFIG\\['remoteURL'\\] \\?\\? null, "
+                . "\\\$_POST\\['remoteURL'\\] \\?\\? null\\)/",
             $source
         );
     }

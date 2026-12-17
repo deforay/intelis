@@ -17,15 +17,21 @@ use Psr\Http\Message\ServerRequestInterface;
 final class UsersService
 {
     /**
+     * SQL on user_details for a user a facility names as its contact person.
+     * The STS keeps contacts, and a lab takes its copy of one from the STS
+     * whenever it syncs, so the STS's copy is the one both sides end up with.
+     */
+    public const string FACILITY_CONTACT_SQL = "EXISTS (SELECT 1 FROM facility_details"
+        . " WHERE facility_details.contact_person = user_details.user_id)";
+
+    /**
      * SQL on user_details for a user no lab claims on the STS: no lab, no STS
-     * login, and no facility's contact person. A lab may change such a user,
-     * which a lab sent before users carried their lab. A facility's contact is
-     * the STS's: labs download it, and a lab's stale copy came back over it.
+     * login, and no facility's contact. A lab may change such a user, which a
+     * lab sent before users carried their lab.
      */
     public const string UNCLAIMED_ON_STS_SQL = "(COALESCE(user_details.testing_lab_id, 0) = 0"
         . " AND COALESCE(user_details.login_id, '') = ''"
-        . " AND NOT EXISTS (SELECT 1 FROM facility_details"
-        . " WHERE facility_details.contact_person = user_details.user_id))";
+        . " AND NOT " . self::FACILITY_CONTACT_SQL . ")";
 
     /**
      * Pages every signed-in user may open, whatever the role grants. The role
