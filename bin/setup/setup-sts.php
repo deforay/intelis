@@ -271,6 +271,13 @@ try {
         $io->text('Updating STS URL in configuration…');
         try {
             $configService->updateConfig(['remoteURL' => $newRemoteURL]);
+            // A failed write only warns: read the address back, past any cached copy.
+            if (function_exists('opcache_invalidate')) {
+                opcache_invalidate($configService->getConfigFile(), true);
+            }
+            if (($configService->getConfig()['remoteURL'] ?? null) !== $newRemoteURL) {
+                throw new RuntimeException('The STS URL was not saved to the configuration file.');
+            }
             $io->success('STS URL updated successfully to: ' . $newRemoteURL);
         } catch (Throwable $e) {
             // The address did not change, so the token is still its STS's.
