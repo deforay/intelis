@@ -4882,6 +4882,7 @@ CREATE TABLE `s_vlsm_instance` (
   `backup_key_recovery_ready` tinyint(1) NOT NULL DEFAULT '0',
   `last_instrument_activity_id` bigint unsigned DEFAULT NULL,
   `last_instrument_usage_id` bigint unsigned DEFAULT NULL,
+  `sts_token_refused_at` datetime DEFAULT NULL,
   PRIMARY KEY (`vlsm_instance_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -4984,6 +4985,37 @@ LOCK TABLES `specimen_manifests` WRITE;
 UNLOCK TABLES;
 
 --
+-- Table structure for table `sts_setup_keys`
+--
+
+DROP TABLE IF EXISTS `sts_setup_keys`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sts_setup_keys` (
+  `setup_key_id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `key_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `facility_id` int NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `used_at` datetime DEFAULT NULL,
+  `revoked_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `created_by` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`setup_key_id`),
+  UNIQUE KEY `uniq_sts_setup_key_hash` (`key_hash`),
+  KEY `idx_sts_setup_key_facility` (`facility_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sts_setup_keys`
+--
+
+LOCK TABLES `sts_setup_keys` WRITE;
+/*!40000 ALTER TABLE `sts_setup_keys` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sts_setup_keys` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `support`
 --
 
@@ -5058,7 +5090,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.21');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.22');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -7,6 +7,7 @@ use App\Services\LabCapabilityService;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
 use App\Services\STS\MetadataTokenGate;
+use App\Services\STS\TokensService;
 
 $title = _translate("Lab Sync Status");
 require_once APPLICATION_PATH . '/header.php';
@@ -28,6 +29,8 @@ $canViewHistory = $isSTS && _isAllowed('/admin/monitoring/lis-command-history.ph
 // Labs whose release sends no STS token: while any is active, the shared
 // settings still go without one. See MetadataTokenGate.
 $labsWithoutToken = $isSTS ? ContainerRegistry::get(MetadataTokenGate::class)->activeLabsWithoutToken() : 0;
+// Labs the STS refused a token since their last sync: each needs a setup key.
+$labsNeedingSetupKey = $isSTS ? ContainerRegistry::get(TokensService::class)->labsNeedingSetupKey() : [];
 
 /** @var FacilitiesService $facilitiesService */
 $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
@@ -419,6 +422,23 @@ $stateNameList = $geolocationService->getProvinces("yes");
                             ),
                             $labsWithoutToken
                         ); ?>
+                    </div>
+                <?php } ?>
+                <?php if ($labsNeedingSetupKey !== []) { ?>
+                    <div class="alert alert-warning" id="labsNeedingSetupKey">
+                        <?= _translate(
+                            'These labs could not get an STS token, so they cannot sync. '
+                            . 'Create a setup key on the lab\'s edit page, and give it to the lab.'
+                        ); ?>
+                        <ul>
+                            <?php foreach ($labsNeedingSetupKey as $lab) { ?>
+                                <li>
+                                    <a href="/facilities/edit-facility.php?id=<?= base64_encode((string) $lab['facility_id']); ?>">
+                                        <?= htmlspecialchars($lab['facility_name'], ENT_QUOTES, 'UTF-8'); ?></a>
+                                    (<?= _translate('refused on'); ?> <?= htmlspecialchars($lab['refused_at'], ENT_QUOTES, 'UTF-8'); ?>)
+                                </li>
+                            <?php } ?>
+                        </ul>
                     </div>
                 <?php } ?>
                 <!-- Status Summary Cards -->

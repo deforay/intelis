@@ -134,7 +134,7 @@ final class MetadataTokenGateWiringTest extends TestCase
             "/if \\(\\\$existingToken !== ''\\) \\{\\s*\\\$headers\\['X-STS-Token'\\] = \\\$existingToken;/",
             $script
         );
-        $send = self::offset($script, '/\$apiService->post\(\$tokenURL, /');
+        $send = self::offset($script, '/\$apiService->post\(\s*\$tokenURL,/');
         self::assertLessThan($send, self::offset($script, '/\$apiService->setHeaders\(\$headers\);/'));
     }
 }

@@ -52,18 +52,24 @@ try {
     }
     $labId = (int) $labId;
 
-    // Authorize the mint request, strongest proof first. Both are automatic and the
-    // existing fleet (which only sends X-API-KEY) keeps working unchanged:
-    //   1. Possession proof -- the LIS returns its current sts_token in X-STS-Token,
-    //      so a lab that already holds its token authenticates with that token rather
-    //      than the shared, domain-derivable key.
-    //   2. Legacy X-API-KEY  -- the domain-derived key (unchanged behaviour), so older
-    //      LIS instances and brand-new installs still work.
+    // Authorize the mint request, strongest proof first:
+    //   1. Possession proof -- the LIS returns its current sts_token in X-STS-Token.
+    //      That marks the lab connected (TokensService::CONNECTED_KEY).
+    //   2. The X-API-KEY every LIS sends. Anyone who knows the STS address can work
+    //      it out, so it gets a token only for a lab that never proved itself: an
+    //      older LIS that sends no token. A connected lab without its token needs a
+    //      setup key (remote/v2/connect.php).
     $authorized = false;
 
     $presentedStsToken = trim((string) $request->getHeaderLine('X-STS-Token'));
     if ($presentedStsToken !== '' && $stsTokensService->tokenHeldByFacility($presentedStsToken, $labId)) {
         $authorized = true;
+        $stsTokensService->recordTokenShown($labId);
+    }
+
+    if (!$authorized && $stsTokensService->isConnected($labId)) {
+        $stsTokensService->recordRefusal($labId);
+        throw new SystemException("Lab $labId is connected, and no token of its own was sent. It needs a setup key.", 401);
     }
 
     if (!$authorized) {

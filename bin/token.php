@@ -13,6 +13,7 @@ use App\Utilities\JsonUtility;
 use App\Services\CommonService;
 use App\Services\ConfigService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\SyncConsole;
 use App\Registries\ContainerRegistry;
@@ -79,6 +80,16 @@ if (!$cliMode) {
 
 $tokenURL = "$remoteURL/remote/v2/get-token.php";
 
+// When the STS last refused this lab's token. Kept apart from the token, so a
+// database that has not had the column added yet still saves the token.
+$markRefused = static function (?string $when) use ($db): void {
+    try {
+        $db->update('s_vlsm_instance', ['sts_token_refused_at' => $when]);
+    } catch (Throwable) {
+        // Only the monitoring page's notice is lost.
+    }
+};
+
 // Prepare payload with lab ID
 $labId = $general->getSystemConfig('sc_testing_lab_id');
 $payload = [
@@ -104,9 +115,25 @@ try {
 
     $console->line(_translate('Asking the STS for a token...'));
     $wait = $console->wait();
-    $jsonResponse = $apiService->post($tokenURL, json_encode($payload), gzip: true, onProgress: $wait->track());
+    $answer = $apiService->post(
+        $tokenURL,
+        json_encode($payload),
+        gzip: true,
+        returnWithStatusCode: true,
+        onProgress: $wait->track()
+    );
     $wait->done();
-    if (empty($jsonResponse) || $jsonResponse == "[]") {
+    $jsonResponse = (string) ($answer['body'] ?? '');
+    if (($answer['httpStatusCode'] ?? 0) === 401 && $existingToken !== '') {
+        // The STS no longer takes this lab's token: the token on this LIS is not
+        // the lab's any more, as after a restore of an old backup. Only a setup
+        // key connects it again, so say so here and on the monitoring page.
+        $markRefused(DateUtility::getCurrentDateTime());
+        $io->error([
+            _translate('The STS refused this lab\'s token, so this LIS cannot sync.'),
+            _translate('Ask your STS admin for a setup key, then run: sudo intelis sts-setup'),
+        ]);
+    } elseif ($jsonResponse === '' || $jsonResponse == "[]") {
         $console->warn(_translate('The STS sent no answer. The next run asks again.'));
     } else {
         $response = JsonUtility::decodeJson($jsonResponse);
@@ -119,6 +146,7 @@ try {
             $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
             $data['sts_token'] = $newToken;
             $saved = $db->update('s_vlsm_instance', $data) !== false;
+            $markRefused(null);
         } else {
             // An answer without a token never replaces the token this lab holds.
             // The STS sends its error as text, or as a list from older versions.

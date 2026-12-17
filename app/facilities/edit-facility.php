@@ -151,6 +151,12 @@ if ($interfaceApiEnabled && (int) ($facilityInfo['facility_type'] ?? 0) === 2) {
     $interfaceFacilityAccess = ContainerRegistry::get(InterfaceFacilityAccessService::class);
     $showInterfaceConnections = $interfaceFacilityAccess->canManage((int) $id);
 }
+// A setup key gets a lab's token, so only an STS admin sees this.
+$showSetupKey = $general->isSTSInstance() && (int) ($_SESSION['roleId'] ?? 0) === 1
+    && (int) ($facilityInfo['facility_type'] ?? 0) === 2;
+$setupKeyExpiry = $showSetupKey
+    ? ContainerRegistry::get(\App\Services\STS\SetupKeyService::class)->waitingKeyExpiry((int) $id)
+    : null;
 if ($showInterfaceConnections) {
     /** @var InterfaceInstallationService $interfaceInstallationService */
     $interfaceInstallationService = ContainerRegistry::get(InterfaceInstallationService::class);
@@ -1132,6 +1138,10 @@ if ($showInterfaceConnections) {
 
 </div>
 <!-- /.box -->
+
+<?php if ($showSetupKey) {
+    require APPLICATION_PATH . '/facilities/partials/sts-setup-key.php';
+} ?>
 
 <?php if ($showInterfaceConnections) {
     require APPLICATION_PATH . '/facilities/partials/interface-connections.php';

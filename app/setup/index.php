@@ -36,6 +36,7 @@ $db->whereEq('role_id', 1);
 $count = $db->getValue("user_details", "count(*)");
 if ($count != 0) {
   header("Location:/login/login.php");
+  exit;
 }
 
 $shortName = _translate('Lab Sample Management System');
@@ -369,13 +370,20 @@ $testName = TestsService::getTestTypes();
                         value="<?= $general->getRemoteUrl(); ?>" placeholder="<?= _htmlTranslate("STS URL"); ?>"
                         title="<?= _htmlTranslate("Enter the STS URL"); ?>" onchange="checkSTSUrl(this.value);"
                         value="<?= $general->getRemoteURL() ?? ''; ?>">
-                      <span class="input-group-btn">
-                        <button class="btn btn-default" type="button" onclick="getTestingLabs();return false;"><i
-                            class="glyphicon glyphicon-refresh"></i></button>
-                      </span>
                     </div>
                   </div>
                   <div style="margin-bottom: 5px" class="input-group lis">
+                    <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
+                    <input id="setupKey" type="text" class="form-control" name="setupKey" autocomplete="off"
+                      inputmode="numeric" placeholder="<?= _htmlTranslate("Setup key, from your STS admin"); ?>"
+                      title="<?= _htmlTranslate("Enter the setup key your STS admin gave you"); ?>">
+                    <span class="input-group-btn">
+                      <button class="btn btn-default" type="button" id="connectStsButton"
+                        onclick="connectSts();return false;"><?= _translate("Connect"); ?></button>
+                    </span>
+                  </div>
+                  <p class="lis text-success" id="stsConnected" style="display:none;"></p>
+                  <div style="margin-bottom: 5px; display:none;" class="input-group lis-picker">
                     <span class="input-group-addon"><em class="fa-solid fa-flask-vial"></em></span>
                     <select class="form-control select2" id="testingLab" name="testingLab"
                       title="<?php echo _htmlTranslate('Select Testing Lab'); ?>">
@@ -548,13 +556,12 @@ $testName = TestsService::getTestTypes();
           return false;
         }
         if (value == 'stsmode' || value == 'standalone') {
-          $('.lis').hide();
+          $('.lis, .lis-picker').hide();
           $('.lis-input').removeClass('isRequired');
         } else if (value == 'lismode') {
           $('.lis').show();
+          $('#stsConnected').hide();
           $('.lis-input').addClass('isRequired');
-          getTestingLabs();
-          $("#testingLab").select2();
         } else {
           $('.lis, .sts').addClass('hide');
           $('.lis-input,sts-input').removeClass('isRequired');
@@ -562,28 +569,82 @@ $testName = TestsService::getTestTypes();
         }
       }
 
+      var setupCsrfToken = <?= json_encode((string) ($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
+
+      // The setup key names the lab. An STS older than setup keys does not
+      // know them, and then the lab is picked from the STS's list instead.
+      function connectSts() {
+        if ($('#remoteURL').val() == '' || $('#setupKey').val() == '') {
+          alert("<?= _jsTranslate("Enter the STS URL and the setup key."); ?>");
+          return false;
+        }
+        $.blockUI();
+        $.ajax({
+          url: "/setup/connect-sts.php",
+          method: 'POST',
+          dataType: 'json',
+          data: {
+            remoteURL: $('#remoteURL').val(),
+            setupKey: $('#setupKey').val()
+          },
+          headers: {'X-CSRF-Token': setupCsrfToken}
+        }).done(function (data) {
+          if (data.result == 'connected') {
+            $('#stsConnected').text("<?= _jsTranslate("Connected to the STS as lab:"); ?> " + data.labName).show();
+            $('#setupKey').val('').closest('.input-group').hide();
+            downloadMetadata(null);
+            return;
+          }
+          $.unblockUI();
+          if (data.result == 'unsupported') {
+            $('#setupKey').closest('.input-group').hide();
+            $('.lis-picker').show();
+            $("#testingLab").select2();
+            getTestingLabs();
+          } else if (data.result == 'refused') {
+            alert("<?= _jsTranslate("This setup key is wrong, used or expired. Check it, or ask your STS admin for a new one."); ?>");
+            $('#setupKey').focus();
+          } else {
+            alert("<?= _jsTranslate("Could not connect to the STS. Check the STS URL and try again."); ?>");
+          }
+        }).fail(function () {
+          $.unblockUI();
+          alert("<?= _jsTranslate("Could not connect to the STS. Check the STS URL and try again."); ?>");
+        });
+      }
+
+      // Downloads the STS's lists. With a lab picker to fill, onDone fills it.
+      function downloadMetadata(onDone) {
+        $.post("/tasks/remote/sts-metadata-receiver.php", {
+          remoteURL: $('#remoteURL').val()
+        }, function () {
+          if (onDone) {
+            onDone();
+          } else {
+            $.unblockUI();
+          }
+        });
+      }
+
       function getTestingLabs() {
 
         if ($('#instanceType').val() == 'lismode' && $('#remoteURL').val() != "") {
           $.blockUI();
-          $.post("/tasks/remote/sts-metadata-receiver.php", {
-            remoteURL: $('#remoteURL').val()
-          },
-            function (data) {
-              $.post("/setup/get-testing-lab-options.php",
-                function (data) {
-                  if (data != 0) {
-                    $("#testingLab").html(data);
-                  }
-                  $.unblockUI();
-                });
-            });
+          downloadMetadata(function () {
+            $.post("/setup/get-testing-lab-options.php",
+              function (data) {
+                if (data != 0) {
+                  $("#testingLab").html(data);
+                }
+                $.unblockUI();
+              });
+          });
         }
       }
 
       $(document).ready(function () {
 
-        $(".lis").hide();
+        $(".lis, .lis-picker").hide();
 
         changeLabType($('#instanceType').val());
 

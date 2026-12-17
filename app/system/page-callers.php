@@ -2051,10 +2051,12 @@ return [
         '/facilities/edit-facility.php',
     ],
     '/facilities/edit-facility.php' => [
+        '/admin/monitoring/sync-status.php',
         '/facilities/edit-facility-helper.php',
         '/facilities/facilities.php',
         '/facilities/get-facility-details.php',
         '/facilities/interface-connection-action.php',
+        '/facilities/sts-setup-key-action.php',
     ],
     '/facilities/facilities.php' => [
         '/facilities/add-facility.php',
@@ -2086,6 +2088,12 @@ return [
     ],
     '/facilities/partials/interface-connections.php' => [
         '/facilities/edit-facility.php',
+    ],
+    '/facilities/partials/sts-setup-key.php' => [
+        '/facilities/edit-facility.php',
+    ],
+    '/facilities/sts-setup-key-action.php' => [
+        '/facilities/partials/sts-setup-key.php',
     ],
     '/facilities/upload-facilities-helper.php' => [
         '/facilities/upload-facilities.php',
@@ -3828,6 +3836,9 @@ return [
         '/roles/edit-role.php',
     ],
     '/setup/check-sts-url.php' => [
+        '/setup/index.php',
+    ],
+    '/setup/connect-sts.php' => [
         '/setup/index.php',
     ],
     '/setup/get-testing-lab-options.php' => [

@@ -1,0 +1,179 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\STS;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The pages and scripts around setup keys. They load the app bootstrap or ask
+ * a person at a terminal, so the tests cannot drive them. These checks hold
+ * each one to the flow: the integration tests StsSetupKeyTest,
+ * StsConnectEndpointTest, StsGetTokenEndpointTest and LabConnectServiceTest
+ * test what they call.
+ */
+final class SetupKeyWiringTest extends TestCase
+{
+    private static function source(string $path): string
+    {
+        return (string) file_get_contents(dirname(__DIR__, 3) . '/' . $path);
+    }
+
+    private static function offset(string $source, string $pattern): int
+    {
+        self::assertSame(1, preg_match($pattern, $source, $match, PREG_OFFSET_CAPTURE), "no match for $pattern");
+        return $match[0][1];
+    }
+
+    public function testGetTokenRefusesAConnectedLabBeforeItLooksAtTheApiKey(): void
+    {
+        $source = self::source('app/remote/v2/get-token.php');
+
+        $shown = self::offset($source, '/\$stsTokensService->recordTokenShown\(\$labId\);/');
+        $refuse = self::offset($source, '/if \(!\$authorized && \$stsTokensService->isConnected\(\$labId\)\) \{/');
+        $apiKey = self::offset($source, '/\$apiKey = \$request->getHeaderLine\(\'X-API-Key\'\);/');
+        self::assertLessThan($refuse, $shown, 'a lab showing its own token is never refused');
+        self::assertLessThan($apiKey, $refuse);
+        self::assertMatchesRegularExpression(
+            '/isConnected\(\$labId\)\) \{\s*\$stsTokensService->recordRefusal\(\$labId\);\s*'
+                . 'throw new SystemException\([^;]*, 401\);/',
+            $source
+        );
+    }
+
+    public function testTheConnectPageRefusesWith401AndNever404(): void
+    {
+        // The LIS reads 404 as an STS that has no setup keys, and shows its lab picker.
+        $source = self::source('app/remote/v2/connect.php');
+
+        self::assertMatchesRegularExpression(
+            '/if \(\$lab === null\) \{[^}]*throw new SystemException\([^;]*, 401\);/s',
+            $source
+        );
+        self::assertSame(1, substr_count($source, ', 404)'), 'only a server that is not an STS answers 404');
+        self::assertLessThan(
+            self::offset($source, '/->redeem\(/'),
+            self::offset($source, '/RateLimitUtility::exceeded\(/'),
+            'the rate limit comes before any key is tried'
+        );
+    }
+
+    public function testOnlyAnStsAdminManagesSetupKeys(): void
+    {
+        $action = self::source('app/facilities/sts-setup-key-action.php');
+        $guard = self::offset(
+            $action,
+            '/if \(!\$general->isSTSInstance\(\) \|\| \(int\) \(\$_SESSION\[\'roleId\'\] \?\? 0\) !== 1\) \{'
+                . '\s*\$fail\(403,/'
+        );
+        self::assertLessThan(self::offset($action, '/switch \(\$action\)/'), $guard);
+        self::assertStringContainsString("_requirePrivilege('/facilities/edit-facility.php');", $action);
+
+        $page = self::source('app/facilities/edit-facility.php');
+        self::assertMatchesRegularExpression(
+            '/\$showSetupKey = \$general->isSTSInstance\(\) && \(int\) \(\$_SESSION\[\'roleId\'\] \?\? 0\) === 1\s*'
+                . '&& \(int\) \(\$facilityInfo\[\'facility_type\'\] \?\? 0\) === 2;/',
+            $page
+        );
+        self::assertMatchesRegularExpression(
+            "/if \\(\\\$showSetupKey\\) \\{\\s*require APPLICATION_PATH \\. "
+                . "'\\/facilities\\/partials\\/sts-setup-key\\.php';/",
+            $page
+        );
+    }
+
+    public function testTheCliSetupAsksForAKeyOnlyWhenTheLabGetsNoTokenOtherwise(): void
+    {
+        $source = self::source('bin/setup/setup-sts.php');
+
+        // A lab that already gets its token is connected: nothing to ask.
+        $renew = self::offset($source, "/escapeshellarg\\(ROOT_PATH \\. '\\/bin\\/token\\.php'\\) \\. ' --strict'/");
+        self::assertMatchesRegularExpression('/\$connected = \$tokenExit === 0;/', $source);
+        $ask = self::offset($source, "/\\\$io->ask\\('Setup key/");
+        self::assertLessThan($ask, $renew);
+        // A connected lab is asked only to confirm it; a wrong one connects again with a key.
+        $confirm = self::offset($source, "/\\\$connected = \\\$io->confirm\\('Is this the correct lab\\?', true\\);/");
+        $gate = self::offset($source, '/if \(!\$connected\) \{\s*\/\*\* @var LabConnectService/');
+        self::assertLessThan($gate, $confirm);
+        self::assertLessThan($ask, $gate);
+
+        // A wrong key is asked again, a few times. Only an older STS shows the picker.
+        self::assertStringContainsString(
+            'for ($attempt = 1; $attempt <= 5 && !$connected && !$usePicker; $attempt++) {',
+            $source
+        );
+        self::assertMatchesRegularExpression(
+            '/case LabConnectService::UNSUPPORTED:\s*\$usePicker = true;/',
+            $source
+        );
+        self::assertSame(1, substr_count($source, '$usePicker = true;'));
+        $picker = self::offset($source, '/CliPickerUtility::pick\(/');
+        self::assertGreaterThan(self::offset($source, '/if \(\$usePicker\) \{/'), $picker);
+        // The metadata comes after the key, so it comes with the token.
+        self::assertGreaterThan($ask, self::offset($source, '/passthru\(\$metadataCommand/'));
+    }
+
+    public function testTheWebSetupKeepsTheTokenASetupKeyGot(): void
+    {
+        $source = self::source('app/setup/register-process.php');
+
+        $read = self::offset(
+            $source,
+            "/\\\$connectedToken = \\(string\\) \\(\\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)/"
+        );
+        $kept = self::offset($source, "/\\\$data\\['sts_token'\\] = \\\$connectedToken;/");
+        $delete = self::offset($source, "/\\\$db->delete\\('s_vlsm_instance'\\);/");
+        $insert = self::offset($source, "/\\\$db->insert\\('s_vlsm_instance', \\\$data\\);/");
+        self::assertLessThan($delete, $read);
+        self::assertLessThan($insert, $kept);
+    }
+
+    public function testTheWebSetupShowsThePickerOnlyForAnOlderSts(): void
+    {
+        $source = self::source('app/setup/index.php');
+
+        self::assertMatchesRegularExpression(
+            "/if \\(data\\.result == 'unsupported'\\) \\{[^}]*"
+                . "\\\$\\('\\.lis-picker'\\)\\.show\\(\\);[^}]*getTestingLabs\\(\\);/",
+            $source
+        );
+        self::assertSame(1, substr_count($source, 'getTestingLabs();'), 'nothing else loads the picker');
+        self::assertMatchesRegularExpression('/class="input-group lis-picker"/', $source);
+        self::assertMatchesRegularExpression(
+            '/\$count != 0\) \{\s*header\("Location:\/login\/login\.php"\);\s*exit;/',
+            $source
+        );
+
+        $connect = self::source('app/setup/connect-sts.php');
+        self::assertLessThan(
+            self::offset($connect, '/->connect\(/'),
+            self::offset(
+                $connect,
+                "/if \\(\\(int\\) \\\$db->getValue\\('user_details', 'count\\(\\*\\)'\\) !== 0\\) \\{/"
+            ),
+            'once an admin exists the page does nothing'
+        );
+    }
+
+    public function testTokenScriptTellsALabTheStsRefusedToAskForASetupKey(): void
+    {
+        $source = self::source('bin/token.php');
+
+        self::assertMatchesRegularExpression(
+            "/if \\(\\(\\\$answer\\['httpStatusCode'\\] \\?\\? 0\\) === 401 && \\\$existingToken !== ''\\) \\{"
+                . "\\s*(\\/\\/[^\\n]*\\n\\s*)*"
+                . "\\\$markRefused\\(DateUtility::getCurrentDateTime\\(\\)\\);/",
+            $source
+        );
+        self::assertStringContainsString('Ask your STS admin for a setup key', $source);
+        // A saved token clears it, and a database without the column still saves the token.
+        $save = self::offset($source, "/\\\$saved = \\\$db->update\\('s_vlsm_instance', \\\$data\\) !== false;/");
+        self::assertLessThan(self::offset($source, '/\$markRefused\(null\);/'), $save);
+        self::assertMatchesRegularExpression(
+            "/\\\$markRefused = static function \\(\\?string \\\$when\\) use \\(\\\$db\\): void \\{\\s*try \\{/",
+            $source
+        );
+        self::assertStringNotContainsString("\$data['sts_token_refused_at']", $source);
+    }
+}
