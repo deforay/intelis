@@ -81,6 +81,27 @@ final class LabConnectService
         return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => (string) ($body['labName'] ?? '')];
     }
 
+    /**
+     * The lab this LIS is connected as, or null when it still needs a setup
+     * key. Connected means a lab chosen and a token for it, one the STS has
+     * not refused. Without the lab's name in facility_details, its id.
+     */
+    public function connectedLabName(): ?string
+    {
+        $this->db->whereEq('name', 'sc_testing_lab_id');
+        $labId = (int) $this->db->getValue('system_config', 'value');
+        $instance = $this->db->rawQueryOne('SELECT sts_token, sts_token_refused_at FROM s_vlsm_instance LIMIT 1');
+        $token = (string) ($instance['sts_token'] ?? '');
+        if ($labId <= 0 || $token === '' || !empty($instance['sts_token_refused_at'])) {
+            return null;
+        }
+        $name = (string) ($this->db->rawQueryOne(
+            'SELECT facility_name FROM facility_details WHERE facility_id = ?',
+            [$labId]
+        )['facility_name'] ?? '');
+        return $name !== '' ? $name : (string) $labId;
+    }
+
     /** POSTs the key to connect.php, and returns the HTTP status (0 for no answer). */
     private function post(string $stsUrl, string $digits, mixed &$answer = null): int
     {
