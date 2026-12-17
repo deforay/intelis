@@ -264,9 +264,11 @@ final class ResultsService
                     $resultFromLab = array_intersect_key($originalLISRecord, $localDbFieldArray);
 
                     if (isset($originalLISRecord['approved_by_name']) && !empty($originalLISRecord['approved_by_name'])) {
-
-                        $resultFromLab['result_approved_by'] = $this->usersService->getOrCreateUser($originalLISRecord['approved_by_name']);
-                        //$resultFromLab['result_approved_datetime'] ??= DateUtility::getCurrentDateTime();
+                        $resultFromLab['result_approved_by'] = $this->approverOnSts(
+                            $originalLISRecord['result_approved_by'] ?? null,
+                            (string) $originalLISRecord['approved_by_name'],
+                            $labId
+                        );
                     }
 
                     //data_sync = 1 means data sync done. data_sync = 0 means sync is not yet done.
@@ -563,6 +565,27 @@ final class ResultsService
      * @param array<array-key, mixed>    $incoming
      * @param list<string>               $ignored  ids, the parent key and timestamps
      */
+    /**
+     * The STS user who approved a lab's result. The lab sends its approver's
+     * user_id and name. The id is kept when the STS has that user, which it
+     * does once the lab's users have synced. Only then is the approver found by
+     * name, and among the sending lab's users first: by name alone, a lab's
+     * "John Doe" was credited to whichever STS user had that name.
+     */
+    private function approverOnSts(mixed $sentUserId, string $name, mixed $labId): ?string
+    {
+        $sentUserId = trim((string) $sentUserId);
+        if ($sentUserId !== '') {
+            $this->db->reset();
+            $this->db->whereEq('user_id', $sentUserId);
+            if (!empty($this->db->getOne('user_details', ['user_id']))) {
+                return $sentUserId;
+            }
+        }
+        $labId = (int) $labId;
+        return $this->usersService->getOrCreateUser($name, labId: $labId > 0 ? $labId : null);
+    }
+
     private static function sameTestRows(array $existing, array $incoming, array $ignored): bool
     {
         if (count($existing) !== count($incoming)) {
