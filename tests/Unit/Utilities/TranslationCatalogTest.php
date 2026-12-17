@@ -22,7 +22,8 @@ final class TranslationCatalogTest extends TestCase
     protected function setUp(): void
     {
         $this->session = $_SESSION ?? [];
-        TranslationCatalog::reset();
+        // As a web request: those use the cache. One test below runs as the command line.
+        TranslationCatalog::reset(cli: false);
     }
 
     protected function tearDown(): void
@@ -63,8 +64,44 @@ final class TranslationCatalogTest extends TestCase
         file_put_contents($files[0], "<?php return ['" . self::ORIGINAL . "' => 'from the cache'];");
         self::forgetCompiled($files[0]);
         try {
-            TranslationCatalog::reset();
+            TranslationCatalog::reset(cli: false);
             $this->assertSame('from the cache', TranslationCatalog::get('fr_FR')[self::ORIGINAL]);
+        } finally {
+            file_put_contents($files[0], $original);
+            self::forgetCompiled($files[0]);
+        }
+    }
+
+    /**
+     * A command-line run often runs as root (sudo intelis sts-setup, root's crontab).
+     * A cache file or folder it made could not be replaced by the web server.
+     */
+    public function testTheCommandLineReadsTheMoFileAndWritesNoCache(): void
+    {
+        foreach (glob(CACHE_PATH . '/translations/fr_FR-*.php') ?: [] as $file) {
+            unlink($file);
+        }
+        // PHPUnit runs on the command line: the default decides, as in production.
+        TranslationCatalog::reset();
+
+        $this->assertSame(self::FRENCH, TranslationCatalog::get('fr_FR')[self::ORIGINAL] ?? null);
+        $this->assertSame([], glob(CACHE_PATH . '/translations/fr_FR-*.php') ?: []);
+    }
+
+    public function testTheCommandLineIgnoresACacheFileThatExists(): void
+    {
+        TranslationCatalog::reset(cli: false);
+        TranslationCatalog::get('fr_FR');
+        $files = glob(CACHE_PATH . '/translations/fr_FR-*.php') ?: [];
+        $this->assertCount(1, $files);
+        $original = (string) file_get_contents($files[0]);
+        $planted = "<?php return ['" . self::ORIGINAL . "' => 'from the cache'];";
+        file_put_contents($files[0], $planted);
+        self::forgetCompiled($files[0]);
+        try {
+            TranslationCatalog::reset();
+            $this->assertSame(self::FRENCH, TranslationCatalog::get('fr_FR')[self::ORIGINAL]);
+            $this->assertSame($planted, file_get_contents($files[0]));
         } finally {
             file_put_contents($files[0], $original);
             self::forgetCompiled($files[0]);
