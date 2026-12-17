@@ -131,7 +131,16 @@ final class SetupKeyWiringTest extends TestCase
         // Before the address changes, so nothing pairs the new STS with the old token.
         $saved = self::offset($source, "/updateConfig\\(\\['remoteURL' => \\\$newRemoteURL\\]\\)/");
         self::assertLessThan($saved, $dropped);
-        // An address that did not change keeps its token.
+        // An address that did not change keeps its token, also when the write only warned.
+        self::assertMatchesRegularExpression(
+            "/updateConfig\\(\\['remoteURL' => \\\$newRemoteURL\\]\\);\\s*\\/\\/[^\\n]*\\s*"
+                . "if \\(function_exists\\('opcache_invalidate'\\)\\) \\{\\s*"
+                . "opcache_invalidate\\(\\\$configService->getConfigFile\\(\\), true\\);\\s*\\}\\s*"
+                . "if \\(\\(\\\$configService->getConfig\\(\\)\\['remoteURL'\\] \\?\\? null\\) "
+                . "!== \\\$newRemoteURL\\) \\{"
+                . "\\s*throw new RuntimeException\\(/",
+            $source
+        );
         self::assertMatchesRegularExpression(
             "/\\} catch \\(Throwable \\\$e\\) \\{\\s*\\/\\/[^\\n]*\\s*if \\(\\\$oldToken !== null\\) \\{\\s*"
                 . "\\\$db->update\\('s_vlsm_instance', \\['sts_token' => \\\$oldToken\\]\\);/",
