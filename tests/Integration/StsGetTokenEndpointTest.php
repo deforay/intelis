@@ -155,16 +155,17 @@ final class StsGetTokenEndpointTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testALabThatSendsItsTokenGetsNoTokenForTheApiKeyAlone(): void
+    public function testALabThatSendsItsTokenStillGetsOneWithTheApiKey(): void
     {
+        // A replaced machine, or one restored from an old backup, holds no token
+        // the STS takes. It gets one with the API key, as a new lab does.
         $this->boot('lab-11-token', '2099-01-01 00:00:00');
         ContainerRegistry::get(MetadataTokenGate::class)->recordToken(self::LAB);
 
         [$status, $body] = self::drive(self::LAB, ['X-API-Key' => 'test-sts-key']);
 
-        self::assertSame(401, $status, 'anyone can work out the API key from the STS address');
-        self::assertNull($body);
-        self::assertSame('lab-11-token', self::storedToken());
+        self::assertSame(200, $status);
+        self::assertSame('lab-11-token', $body['token']);
     }
 
     #[RunInSeparateProcess]

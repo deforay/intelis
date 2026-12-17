@@ -8,7 +8,6 @@ use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
-use App\Services\STS\MetadataTokenGate;
 use App\Services\STS\TokensService;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\ContainerRegistry;
@@ -65,15 +64,6 @@ try {
     $presentedStsToken = trim((string) $request->getHeaderLine('X-STS-Token'));
     if ($presentedStsToken !== '' && $stsTokensService->tokenHeldByFacility($presentedStsToken, $labId)) {
         $authorized = true;
-    }
-
-    // A lab that sends its token with its metadata runs a release that also
-    // sends it here. The API key comes from the STS address, so anyone could
-    // present it: for such a lab, only its own token gets it a token.
-    /** @var MetadataTokenGate $tokenGate */
-    $tokenGate = ContainerRegistry::get(MetadataTokenGate::class);
-    if (!$authorized && $tokenGate->sendsToken($labId)) {
-        throw new SystemException(MetadataTokenGate::refusal(), 401);
     }
 
     if (!$authorized) {

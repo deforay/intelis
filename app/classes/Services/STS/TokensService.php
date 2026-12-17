@@ -27,6 +27,13 @@ final class TokensService
      */
     public const string PREVIOUS_TOKEN_KEY = 'previousStsTokenHash';
 
+    /**
+     * facility_attributes key: when a request last came with the lab's valid
+     * token. Only such a request writes it, so it shows the lab itself syncs.
+     * It is written at most once an hour, to keep writes off every request.
+     */
+    public const string LAST_TOKEN_SYNC_KEY = 'lastTokenSync';
+
     public function __construct(DatabaseService $db, protected CommonService $commonService)
     {
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
@@ -157,6 +164,7 @@ final class TokensService
 
         // Directly check if the current time is less than the stored expiry
         if (time() < strtotime((string) $result['sts_token_expiry'])) {
+            $this->recordTokenSync($facilityId);
             return true;
         }
 
@@ -171,6 +179,21 @@ final class TokensService
         $this->createToken($facilityId);
 
         return false;
+    }
+
+    /** Records that a request came with the lab's valid token: see LAST_TOKEN_SYNC_KEY. */
+    private function recordTokenSync(int $facilityId): void
+    {
+        $key = '$.' . self::LAST_TOKEN_SYNC_KEY;
+        $now = date('Y-m-d H:i:s');
+        $this->db->rawQuery(
+            "UPDATE {$this->facilitiesTable}
+                SET facility_attributes = JSON_SET(COALESCE(facility_attributes, '{}'), '$key', ?)
+                WHERE facility_id = ?
+                AND COALESCE(STR_TO_DATE(facility_attributes->>'$key', '%Y-%m-%d %H:%i:%s'), '1970-01-01')
+                    < DATE_SUB(?, INTERVAL 1 HOUR)",
+            [$now, $facilityId, $now]
+        );
     }
 
     /**

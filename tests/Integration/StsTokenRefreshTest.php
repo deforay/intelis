@@ -206,14 +206,13 @@ final class StsTokenRefreshTest extends TestCase
 
     public function testATokenHandedOutAgainLeavesTheOneBeforeAlone(): void
     {
-        self::lab('valid-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+        self::lab('old-token', date('Y-m-d H:i:s', strtotime('-1 day')));
+        $current = self::tokens()->createToken(11);
+        self::assertTrue(self::tokens()->tokenHeldByFacility('old-token', 11));
 
-        self::tokens()->createToken(11);
+        self::assertSame($current, self::tokens()->createToken(11));
 
-        $attributes = LegacyAppHarness::db()->rawQueryOne(
-            'SELECT facility_attributes FROM facility_details WHERE facility_id = 11'
-        )['facility_attributes'];
-        self::assertNull($attributes);
+        self::assertTrue(self::tokens()->tokenHeldByFacility('old-token', 11), 'still the token before');
     }
 
     public function testAFirstTokenHasNoneBefore(): void
@@ -226,5 +225,62 @@ final class StsTokenRefreshTest extends TestCase
         self::assertNull(LegacyAppHarness::db()->rawQueryOne(
             'SELECT facility_attributes FROM facility_details WHERE facility_id = 11'
         )['facility_attributes']);
+    }
+
+    private static function lastTokenSync(): ?string
+    {
+        return LegacyAppHarness::db()->rawQueryOne(
+            "SELECT facility_attributes->>'$.lastTokenSync' AS at FROM facility_details WHERE facility_id = 11"
+        )['at'];
+    }
+
+    public function testAValidTokenRecordsThatTheLabSynced(): void
+    {
+        self::lab('valid-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+
+        self::assertTrue(self::tokens()->validateToken('valid-token', 11));
+
+        self::assertNotNull(self::lastTokenSync());
+        self::assertGreaterThan(time() - 60, strtotime((string) self::lastTokenSync()));
+    }
+
+    public function testTheSyncIsRecordedAtMostOnceAnHour(): void
+    {
+        self::lab('valid-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+        $set = static fn(string $at) => LegacyAppHarness::db()->rawQuery(
+            "UPDATE facility_details SET facility_attributes = JSON_OBJECT('lastTokenSync', ?, 'other', 'kept')
+                WHERE facility_id = 11",
+            [$at]
+        );
+
+        $recent = date('Y-m-d H:i:s', strtotime('-50 minutes'));
+        $set($recent);
+        self::tokens()->validateToken('valid-token', 11);
+        self::assertSame($recent, self::lastTokenSync(), 'within the hour: not written again');
+
+        $set(date('Y-m-d H:i:s', strtotime('-70 minutes')));
+        self::tokens()->validateToken('valid-token', 11);
+        self::assertGreaterThan(time() - 60, strtotime((string) self::lastTokenSync()));
+        self::assertSame('kept', LegacyAppHarness::db()->rawQueryOne(
+            "SELECT facility_attributes->>'$.other' AS other FROM facility_details WHERE facility_id = 11"
+        )['other']);
+    }
+
+    /** @return iterable<string, array{string, string}> */
+    public static function requestsThatProveNoSync(): iterable
+    {
+        yield 'a wrong token' => ['valid-token', 'wrong-token'];
+        yield 'an expired token' => ['expired', 'expired'];
+    }
+
+    #[DataProvider('requestsThatProveNoSync')]
+    public function testOnlyAValidTokenRecordsASync(string $stored, string $sent): void
+    {
+        $expiry = $stored === 'expired' ? '-1 day' : '+10 days';
+        self::lab($stored, date('Y-m-d H:i:s', strtotime($expiry)));
+
+        self::assertFalse(self::tokens()->validateToken($sent, 11));
+
+        self::assertNull(self::lastTokenSync());
     }
 }

@@ -61,8 +61,12 @@ if ($remoteURL === '' || $remoteURL === '0') {
 }
 
 // Parse CLI arguments to get the API key using either `-key` or `--key`
-$options = getopt('', ['key:']);
+$options = getopt('', ['key:', 'strict']);
 $apiKey = $options['key'] ?? null;
+// --strict exits with an error when no token was saved. Without it the script
+// exits 0, because install, upgrade and sync-sts run it first and must go on.
+$strict = array_key_exists('strict', $options);
+$saved = false;
 
 if ($apiKey === '' || $apiKey === '0' || $apiKey === [] || $apiKey === false || $apiKey === null) {
     $apiKey = ConfigService::generateAPIKeyForSTS($remoteURL);
@@ -113,7 +117,7 @@ try {
             // off the screen, out of terminal scrollback and screenshots.
             $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
             $data['sts_token'] = $newToken;
-            $db->update('s_vlsm_instance', $data);
+            $saved = $db->update('s_vlsm_instance', $data) !== false;
         } else {
             // An answer without a token never replaces the token this lab holds.
             // The STS sends its error as text, or as a list from older versions.
@@ -132,4 +136,8 @@ try {
         ]
     );
     $io->error("Could not get an STS token. The error log has the details.");
+}
+
+if ($strict && !$saved) {
+    exit(CLI\ERROR);
 }
