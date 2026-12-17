@@ -182,6 +182,7 @@ final class LabMetadataStoreTest extends TestCase
         $db = $this->boot();
         $db->insert('user_details', [
             'user_id' => 'u-1', 'user_name' => 'Old Name', 'testing_lab_id' => 7, 'api_token' => 'sts-token',
+            'api_token_generated_datetime' => '2026-06-01 09:00:00',
             'api_token_exipiration_days' => 30, 'force_password_reset' => 0, 'app_access' => 'no',
         ]);
 
@@ -195,6 +196,7 @@ final class LabMetadataStoreTest extends TestCase
 
         $kept = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
         self::assertSame('sts-token', $kept['api_token']);
+        self::assertSame('2026-06-01 09:00:00', $kept['api_token_generated_datetime'], 'the token keeps its age');
         self::assertSame(30, (int) $kept['api_token_exipiration_days']);
         self::assertSame(0, (int) $kept['force_password_reset']);
         self::assertSame('no', $kept['app_access']);
@@ -249,6 +251,39 @@ final class LabMetadataStoreTest extends TestCase
         $row = $db->rawQueryOne("SELECT user_name, testing_lab_id FROM user_details WHERE user_id = 'u-race'");
         self::assertSame('Lab 8 Name', $row['user_name']);
         self::assertSame(8, (int) $row['testing_lab_id']);
+    }
+
+    /** The lab that lost the race to add a user leaves the winner's signature file. */
+    #[RunInSeparateProcess]
+    public function testALabThatLostTheRaceForAUserLeavesItsSignature(): void
+    {
+        $db = $this->boot();
+        $dir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+        file_put_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png', 'lab 8 signature');
+        $db->insert('user_details', [
+            'user_id' => 'u-race', 'user_name' => 'Lab 8 Name', 'testing_lab_id' => 8,
+            'user_signature' => 'race-sig.png',
+        ]);
+        $sent = self::labUser('u-race', [
+            'user_signature' => 'race-sig.png', 'signature_image_filename' => 'race-sig.png',
+            'signature_image_content' => base64_encode("\x89PNG\r\n\x1a\nlab 7"),
+        ]);
+
+        // Lab 7 read the STS before lab 8's sync added the user.
+        $service = ContainerRegistry::get(LabMetadataService::class);
+        $storeLabUser = \Closure::bind(
+            fn(array $data, array $row, ?array $stored, ?int $labId)
+                => $this->storeLabUser($data, $row, $stored, $labId),
+            $service,
+            LabMetadataService::class
+        );
+        $data = array_diff_key($sent, ['signature_image_content' => 1, 'signature_image_filename' => 1]);
+        $storeLabUser($data + ['testing_lab_id' => 7], $sent, null, 7);
+
+        self::assertSame('lab 8 signature', file_get_contents($dir . DIRECTORY_SEPARATOR . 'race-sig.png'));
     }
 
     #[RunInSeparateProcess]

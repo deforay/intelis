@@ -4881,7 +4881,6 @@ CREATE TABLE `s_vlsm_instance` (
   `backup_key_saved_at` datetime DEFAULT NULL,
   `backup_key_recovery_ready` tinyint(1) NOT NULL DEFAULT '0',
   `last_instrument_activity_id` bigint unsigned DEFAULT NULL,
-  `last_instrument_usage_id` bigint unsigned DEFAULT NULL,
   PRIMARY KEY (`vlsm_instance_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;

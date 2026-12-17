@@ -5,10 +5,33 @@ declare(strict_types=1);
 namespace App\Utilities;
 
 /**
- * Which STS a lab's metadata sync pulls from.
+ * Which STS a lab syncs with.
  */
 final class StsUrlUtility
 {
+    /**
+     * The configured STS address as scheme, host and port, with https when it
+     * names no scheme. Null when it names no host.
+     *
+     * The port was dropped, so an STS on its own port was reached on the
+     * scheme's default one.
+     */
+    public static function base(mixed $configured): ?string
+    {
+        $url = is_string($configured) ? trim($configured) : '';
+        if ($url === '') {
+            return null;
+        }
+        if (!preg_match('~^(?:f|ht)tps?://~i', $url)) {
+            $url = "https://$url";
+        }
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) {
+            return null;
+        }
+        return $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    }
+
     /**
      * The configured STS, or during first setup the one the setup page names.
      *

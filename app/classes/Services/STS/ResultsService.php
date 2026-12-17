@@ -263,10 +263,15 @@ final class ResultsService
                     // and made an insert fail outright on a NOT NULL column.
                     $resultFromLab = array_intersect_key($originalLISRecord, $localDbFieldArray);
 
-                    if (isset($originalLISRecord['approved_by_name']) && !empty($originalLISRecord['approved_by_name'])) {
+                    // An approver id is checked even with no name: a lab's own
+                    // sender sends none for an approver it no longer has.
+                    if (
+                        !empty($originalLISRecord['approved_by_name'])
+                        || !empty($originalLISRecord['result_approved_by'])
+                    ) {
                         $resultFromLab['result_approved_by'] = $this->approverOnSts(
                             $originalLISRecord['result_approved_by'] ?? null,
-                            (string) $originalLISRecord['approved_by_name'],
+                            (string) ($originalLISRecord['approved_by_name'] ?? ''),
                             $labId
                         );
                     }
@@ -571,6 +576,7 @@ final class ResultsService
      * lab's, which it does once the lab's users have synced. Otherwise the
      * approver is found by name, among the sending lab's users first: by name
      * alone, a lab's "John Doe" was credited to whichever STS user had that name.
+     * With no name, an id that is not the lab's is dropped.
      */
     private function approverOnSts(mixed $sentUserId, string $name, mixed $labId): ?string
     {
@@ -589,7 +595,11 @@ final class ResultsService
                 return $sentUserId;
             }
         }
-        return $this->usersService->getOrCreateUser($name, labId: $labId > 0 ? $labId : null);
+        return $this->usersService->getOrCreateUser(
+            $name,
+            labId: $labId > 0 ? $labId : null,
+            unclaimedOnly: true
+        );
     }
 
     private static function sameTestRows(array $existing, array $incoming, array $ignored): bool

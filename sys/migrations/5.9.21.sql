@@ -3,9 +3,8 @@
 
 
 -- Instrument events stored together share one time, so the lab metadata sync
--- pages them by time and then by row id. These hold the id of the last row sent.
+-- pages them by time and then by row id. This holds the id of the last one sent.
 ALTER TABLE `s_vlsm_instance` ADD COLUMN `last_instrument_activity_id` BIGINT UNSIGNED NULL DEFAULT NULL;
-ALTER TABLE `s_vlsm_instance` ADD COLUMN `last_instrument_usage_id` BIGINT UNSIGNED NULL DEFAULT NULL;
 
 -- A LIS sent the STS only its active users with a login, so STS reports showed
 -- no name for a tester an import added or a user who left. Every user goes now,

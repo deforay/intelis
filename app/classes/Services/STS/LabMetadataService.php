@@ -91,14 +91,7 @@ final class LabMetadataService
                                 $data['testing_lab_id'] = $labId;
                             }
 
-                            // From the row as sent: the image is not a column, so it
-                            // was filtered out above and never stored. A file another
-                            // user has stays theirs, and so does the name pointing to it.
-                            if (!$this->saveUserSignature($resultRow)) {
-                                unset($data['user_signature']);
-                            }
-
-                            $this->storeUser($data, $storedUser !== null, $labId);
+                            $this->storeLabUser($data, $resultRow, $storedUser, $labId);
 
                             // Invalidate file cache for users count
                             _invalidateFileCacheByTags(['users_count']);
@@ -240,6 +233,33 @@ final class LabMetadataService
     ];
 
     /**
+     * Store a user a lab sent, with its signature image.
+     *
+     * @param array<string, mixed> $data the user's columns, as the STS stores them
+     * @param array<string, mixed> $sent the row as the lab sent it
+     * @param array<string, mixed>|null $storedUser the STS's user as read before this
+     */
+    private function storeLabUser(array $data, array $sent, ?array $storedUser, ?int $labId): void
+    {
+        // A file another user has stays theirs, and so does the
+        // name pointing to it.
+        $userId = (string) ($data['user_id'] ?? '');
+        $signatureFree = !$this->anotherUsersSignatureNamed($sent);
+        if (!$signatureFree) {
+            unset($data['user_signature']);
+        }
+
+        $this->storeUser($data, $storedUser !== null, $labId);
+
+        // The image is not a column, so it comes from the row as sent.
+        // It is written only once the user is the lab's: a lab that
+        // lost a race to add the same user leaves the winner's file.
+        if ($signatureFree && self::labMayChangeUser($this->storedUser($userId), $userId, $labId)) {
+            $this->saveUserSignature($sent);
+        }
+    }
+
+    /**
      * Writes a lab's user, checking in the write itself that the lab may: two
      * labs sending the same new user at once could otherwise both pass the
      * check made before, and the later write took the user over.
@@ -314,15 +334,21 @@ final class LabMetadataService
      * the signatures folder, or a script, is never written.
      */
     /** @return bool false when another user has the signature file the row names */
-    private function saveUserSignature(array $row): bool
+    /** Whether the signature file the row names is another user's. */
+    private function anotherUsersSignatureNamed(array $row): bool
     {
         $named = basename(str_replace('\\', '/', (string) ($row['user_signature'] ?? '')));
         if ($named !== '' && $this->anotherUsersSignature($named, (string) ($row['user_id'] ?? ''))) {
             LoggerUtility::logWarning('Skipped a user signature whose file another user has', [
                 'user_id' => $row['user_id'] ?? null,
             ]);
-            return false;
+            return true;
         }
+        return false;
+    }
+
+    private function saveUserSignature(array $row): bool
+    {
         if (empty($row['signature_image_content']) || empty($row['signature_image_filename'])) {
             return true;
         }
