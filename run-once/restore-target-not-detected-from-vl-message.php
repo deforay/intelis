@@ -28,7 +28,8 @@ use App\Registries\ContainerRegistry;
  * instrument setting is cleared where it holds such text.
  *
  * Each repaired row is marked unsent and modified now, so the corrected result goes
- * out with the next sync and replaces the wrong one already sent.
+ * out with the next sync and replaces the wrong one already sent. Its printed and
+ * dispatched dates are cleared, so the corrected report goes back in the print queue.
  */
 
 RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
@@ -102,6 +103,10 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             'result' => $result,
             'result_value_text' => 'Target Not Detected',
             'vl_result_category' => $vlService->getVLResultCategory($row['result_status'], $result),
+            // Back in the print queue, as when the interface brings a new result, so
+            // the lab can issue the corrected report.
+            'result_printed_datetime' => null,
+            'result_dispatched_datetime' => null,
             'last_modified_datetime' => DateUtility::getCurrentDateTime(),
             'data_sync' => 0,
         ];

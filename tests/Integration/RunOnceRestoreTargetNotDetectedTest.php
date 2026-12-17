@@ -86,6 +86,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'result_value_text' => $text ?? $result,
             'vl_result_category' => $category,
             'import_machine_file_name' => $importFile,
+            'result_printed_datetime' => self::OLD_MODIFIED,
+            'result_dispatched_datetime' => self::OLD_MODIFIED,
             'last_modified_datetime' => self::OLD_MODIFIED,
             'data_sync' => 1,
         ]);
@@ -95,7 +97,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     private static function sample(string $key): array
     {
         return LegacyAppHarness::db()->rawQueryOne(
-            'SELECT result, result_value_text, vl_result_category, data_sync, last_modified_datetime
+            'SELECT result, result_value_text, vl_result_category, data_sync, last_modified_datetime,
+                    result_printed_datetime, result_dispatched_datetime
                FROM form_vl WHERE unique_id = ?',
             ["U-$key"]
         );
@@ -123,6 +126,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             self::assertSame('Target Not Detected', $row['result_value_text'], $key);
             self::assertSame(0, (int) $row['data_sync'], $key);
             self::assertGreaterThan(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
+            self::assertNull($row['result_printed_datetime'], $key);
+            self::assertNull($row['result_dispatched_datetime'], $key);
         }
 
         self::assertSame('suppressed', self::sample('high')['vl_result_category']);
@@ -138,6 +143,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             self::assertSame($result, $row['result'], $key);
             self::assertSame(1, (int) $row['data_sync'], $key);
             self::assertSame(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
+            self::assertSame(self::OLD_MODIFIED, $row['result_printed_datetime'], $key);
         }
 
         $texts = array_column(
