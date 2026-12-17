@@ -1012,8 +1012,9 @@ tick_while_running() {
 # apt installed a dozen packages, and the operator could not tell it from a
 # hang. Sets captured_out to the command's stdout and stderr and returns its
 # exit status. stdin is /dev/null: under `curl ... | bash` stdin is the rest of
-# this script. Ctrl-C stops the command too, because a background command does
-# not get the terminal's SIGINT and an orphaned apt-get keeps the dpkg lock.
+# this script. The command runs in a process group of its own, and Ctrl-C ends
+# the whole group. A background command ignores the terminal's SIGINT, and
+# killing only its pid left the apt-get it started holding the dpkg lock.
 capture_with_ticker() {
     local message="$1" out_file pid rc=0
     shift
@@ -1022,9 +1023,12 @@ capture_with_ticker() {
         captured_out=$("$@" 2>&1 </dev/null) || rc=$?
         return "$rc"
     fi
-    "$@" </dev/null >"$out_file" 2>&1 &
+    # perl-base is on every Ubuntu machine, and setsid(1) is not on a Mac.
+    # exec keeps the pid, so the pid is also the id of the group.
+    perl -e 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "$ARGV[0]: $!\n"' -- "$@" \
+        </dev/null >"$out_file" 2>&1 &
     pid=$!
-    trap 'kill "$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
+    trap 'kill -TERM -- -"$pid" 2>/dev/null; rm -f "$out_file"; trap - INT; kill -INT $$' INT
     tick_while_running "$message" "$pid"
     wait "$pid" || rc=$?
     trap - INT

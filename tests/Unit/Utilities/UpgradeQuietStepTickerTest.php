@@ -44,8 +44,33 @@ final class UpgradeQuietStepTickerTest extends TestCase
     {
         $screen = self::onTerminal('capture_with_ticker "Switching to PHP 8.5" sleep 2');
 
-        $this->assertStringContainsString('Switching to PHP 8.5', $screen);
-        $this->assertMatchesRegularExpression('/Switching to PHP 8\.5\s+\d+s/', $screen);
+        preg_match_all('/Switching to PHP 8\.5\s+(\d+)s/', $screen, $ticks);
+        $this->assertGreaterThanOrEqual(
+            2,
+            count(array_unique($ticks[1])),
+            "The elapsed time moves while the step runs. Screen: $screen"
+        );
+    }
+
+    /**
+     * Ctrl-C ends what the command started as well. apt-get runs as a child
+     * of switch-php, and left running it keeps the dpkg lock while the
+     * operator runs the update again.
+     */
+    public function testCtrlCStopsWhatTheCommandStarted(): void
+    {
+        $marker = sys_get_temp_dir() . '/ticker-' . bin2hex(random_bytes(6));
+        $child = 'sleep 3; touch ' . escapeshellarg($marker);
+        $calls = 'capture_with_ticker "Working" bash -c ' . escapeshellarg("bash -c '$child'; true") . ' & '
+            . 'sleep 1; kill -INT %1 2>/dev/null || kill -INT $!; wait';
+        $script = self::functions() . 'set -m; ' . $calls;
+
+        exec('bash -c ' . escapeshellarg($script) . ' 2>&1');
+        sleep(4);
+        $survived = file_exists($marker);
+        @unlink($marker);
+
+        $this->assertFalse($survived, 'The grandchild was stopped with the step.');
     }
 
     public function testEveryPhpSwitchShowsTheTicker(): void
