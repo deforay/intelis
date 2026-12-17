@@ -61,11 +61,20 @@ final class UpgradeQuietStepTickerTest extends TestCase
     {
         $marker = sys_get_temp_dir() . '/ticker-' . bin2hex(random_bytes(6));
         $child = 'sleep 3; touch ' . escapeshellarg($marker);
-        $calls = 'capture_with_ticker "Working" bash -c ' . escapeshellarg("bash -c '$child'; true") . ' & '
-            . 'sleep 1; kill -INT %1 2>/dev/null || kill -INT $!; wait';
-        $script = self::functions() . 'set -m; ' . $calls;
+        $script = self::functions()
+            . 'capture_with_ticker "Working" bash -c ' . escapeshellarg("bash -c '$child'; true");
 
-        exec('bash -c ' . escapeshellarg($script) . ' 2>&1');
+        // exec makes the pid bash's own, and the signal reaches it as Ctrl-C
+        // reaches the upgrade: the foreground shell, waiting on the step.
+        $process = proc_open(
+            'exec bash -c ' . escapeshellarg($script),
+            [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            $pipes
+        );
+        self::assertIsResource($process);
+        sleep(1);
+        exec('kill -INT ' . (int) proc_get_status($process)['pid']);
+        proc_close($process);
         sleep(4);
         $survived = file_exists($marker);
         @unlink($marker);
