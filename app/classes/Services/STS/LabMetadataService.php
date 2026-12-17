@@ -242,10 +242,13 @@ final class LabMetadataService
      */
     private function storeLabUser(array $data, array $sent, ?array $storedUser, ?int $labId): void
     {
-        // A file another user has stays theirs, and so does the
-        // name pointing to it.
+        // A user's signature is the file the app names for them. Any other name
+        // could be another user's file, or one another lab is adding at the same
+        // time. A file another user has stays theirs, and so does the name.
         $userId = (string) ($data['user_id'] ?? '');
-        $signatureFree = !$this->anotherUsersSignatureNamed($sent);
+        $named = basename(str_replace('\\', '/', (string) ($sent['user_signature'] ?? '')));
+        $signatureFree = ($named === '' || self::isOwnSignatureName($named, $userId))
+            && !$this->anotherUsersSignatureNamed($sent);
         if (!$signatureFree) {
             unset($data['user_signature']);
         }
@@ -255,8 +258,11 @@ final class LabMetadataService
         // The image is not a column, so it comes from the row as sent.
         // It is written only once the user is the lab's: a lab that
         // lost a race to add the same user leaves the winner's file.
-        if ($signatureFree && self::labMayChangeUser($this->storedUser($userId, current: true), $userId, $labId)) {
-            $this->saveUserSignature($sent);
+        if (
+            $signatureFree && $named !== ''
+            && self::labMayChangeUser($this->storedUser($userId, current: true), $userId, $labId)
+        ) {
+            $this->saveUserSignature($named, $sent['signature_image_content'] ?? null);
         }
     }
 
@@ -352,37 +358,39 @@ final class LabMetadataService
         return false;
     }
 
-    private function saveUserSignature(array $row): bool
+    /**
+     * Writes a user's signature image under its name, which storeLabUser() has
+     * checked is the user's own. The name the lab gives the file is not used.
+     */
+    private function saveUserSignature(string $filename, mixed $encoded): void
     {
-        if (empty($row['signature_image_content']) || empty($row['signature_image_filename'])) {
-            return true;
+        if (empty($encoded)) {
+            return;
         }
-        $filename = basename(str_replace('\\', '/', (string) $row['signature_image_filename']));
-        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        if ($filename === '' || $filename[0] === '.' || !in_array($extension, self::SIGNATURE_EXTENSIONS, true)) {
-            LoggerUtility::logWarning('Skipped a user signature with an unusable file name', [
-                'user_id' => $row['user_id'] ?? null,
-            ]);
-            return true;
-        }
-        $content = base64_decode((string) $row['signature_image_content'], true);
+        $content = base64_decode((string) $encoded, true);
         if ($content === false || $content === '') {
-            return true;
-        }
-
-        // One folder holds every user's signature: a file another user's row
-        // names is theirs, and this user's row cannot replace it.
-        if ($this->anotherUsersSignature($filename, (string) ($row['user_id'] ?? ''))) {
-            LoggerUtility::logWarning('Skipped a user signature whose file another user has', [
-                'user_id' => $row['user_id'] ?? null,
-            ]);
-            return false;
+            return;
         }
 
         $signatureDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature';
         MiscUtility::makeDirectory($signatureDir);
         file_put_contents($signatureDir . DIRECTORY_SEPARATOR . $filename, $content);
-        return true;
+    }
+
+    /**
+     * Whether $name is the file the app names for this user's signature:
+     * usign-{user_id}.{ext}, as every app path has written it since 2022. The
+     * id must need no cleaning: the app drops other characters from the name,
+     * and "a.b" and "ab" would share a file.
+     */
+    private static function isOwnSignatureName(string $name, string $userId): bool
+    {
+        if ($userId === '' || preg_match('/[^A-Za-z0-9_-]/', $userId) === 1) {
+            return false;
+        }
+        $extension = pathinfo($name, PATHINFO_EXTENSION);
+        return in_array(strtolower($extension), self::SIGNATURE_EXTENSIONS, true)
+            && $name === "usign-$userId.$extension";
     }
 
     private function anotherUsersSignature(string $filename, string $userId): bool

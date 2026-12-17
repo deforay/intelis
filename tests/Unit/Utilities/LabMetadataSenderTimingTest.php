@@ -24,5 +24,6 @@ final class LabMetadataSenderTimingTest extends TestCase
         self::assertLessThan($firstRead, $taken, 'before the first table is read');
         self::assertStringContainsString("['last_lab_metadata_sync' => \$syncStartedAt]", $source);
         self::assertSame(1, substr_count($source, "'last_lab_metadata_sync' =>"), 'and nothing else sets it');
+        self::assertSame(1, preg_match_all('/\\$syncStartedAt\s*=[^=]/', $source), 'nor takes the time again');
     }
 }

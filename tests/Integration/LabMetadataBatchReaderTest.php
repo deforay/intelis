@@ -236,12 +236,12 @@ final class LabMetadataBatchReaderTest extends TestCase
      * @param array<string, mixed> $instance
      * @return list<list<int>>
      */
-    private static function runs(array $spec, array &$instance, int $times): array
+    private static function runs(array $spec, array &$instance, int $times, ?string $startedAt = null): array
     {
         $reader = ContainerRegistry::get(LabMetadataBatchReader::class);
         $sent = [];
         for ($i = 0; $i < $times; $i++) {
-            [$rows, $watermarks] = $reader->nextBatch('lab_storage_history', $spec, $instance);
+            [$rows, $watermarks] = $reader->nextBatch('lab_storage_history', $spec, $instance, false, $startedAt);
             $sent[] = array_map(static fn(array $row): int => (int) $row['history_id'], $rows);
             $instance = $watermarks + $instance;
         }
@@ -276,6 +276,20 @@ final class LabMetadataBatchReaderTest extends TestCase
         $this->assertSame([[1, 2], [3]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 2));
         $this->assertSame(['sent_time' => $t1, 'sent_id' => null], $instance);
         $this->assertSame([[1, 2]], self::runs(self::SPEC + ['revisedInPlace' => true], $instance, 1));
+    }
+
+    /** A full batch that ends in the second the run began reads that second again. */
+    #[RunInSeparateProcess]
+    public function testAFullBatchEndingInAnOpenSecondReadsItAgain(): void
+    {
+        $this->boot();
+        $t1 = '2026-11-02 09:00:00';
+        self::history([1 => $t1, 2 => $t1, 3 => $t1]);
+        $spec = self::SPEC + ['revisedInPlace' => true];
+        $instance = ['sent_time' => null, 'sent_id' => null];
+
+        $this->assertSame([[1, 2], [1, 2]], self::runs($spec, $instance, 2, $t1), 'the second is still open');
+        $this->assertSame([[1, 2], [3]], self::runs($spec, $instance, 2, '2026-11-02 09:00:01'), 'and then closed');
     }
 
     /** Before 5.9.21 adds the id watermark, the table waits rather than going round. */

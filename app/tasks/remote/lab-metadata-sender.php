@@ -190,7 +190,7 @@ try {
     $db->whereEq('vlsm_instance_id', $general->getInstanceId());
     $instance = $db->getOne('s_vlsm_instance') ?: [];
     foreach ($batchedTables as $table => $spec) {
-        [$records, $watermarks] = $batchReader->nextBatch($table, $spec, $instance, $forceFlag);
+        [$records, $watermarks] = $batchReader->nextBatch($table, $spec, $instance, $forceFlag, $syncStartedAt);
         if ($records !== []) {
             $payload[$spec['payloadKey']] = $records;
             $batchedWatermarks += $watermarks;
