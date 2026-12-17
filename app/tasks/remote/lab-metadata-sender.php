@@ -104,12 +104,15 @@ try {
             'deltaColumn' => 'received_at',
             'watermark' => 'last_instrument_activity_sync',
             'limit' => 5000,
+            // One store call gives every event the same time.
+            'shared' => true,
         ],
         'instrument_usage_statistics_daily' => [
             'payloadKey' => 'instrumentUsageStatistics',
             'deltaColumn' => 'updated_at',
             'watermark' => 'last_instrument_usage_sync',
             'limit' => 5000,
+            'shared' => true,
         ],
         // Rows are only ever added, so the lab's own id orders them and never ties.
         'lab_storage_history' => [
@@ -152,6 +155,10 @@ try {
     /** @var LabMetadataBatchReader $batchReader */
     $batchReader = ContainerRegistry::get(LabMetadataBatchReader::class);
     $changedSince = $forceFlag ? null : $lastUpdatedOn;
+    // This run's time, taken before any table is read, becomes the last sync's
+    // time. Taken after the upload, it was later than every change saved while
+    // the upload was under way, and the next run never sent those changes.
+    $syncStartedAt = DateUtility::getCurrentDateTime();
 
     foreach ($metadataTables as $table => $payloadKey) {
         $records = $batchReader->changed($table, in_array($table, $sentWhole, true) ? null : $changedSince);
@@ -176,7 +183,14 @@ try {
     $batchedWatermarks = [];
     foreach ($batchedTables as $table => $spec) {
         $sentUpTo = $db->getValue('s_vlsm_instance', $spec['watermark']);
-        $records = $batchReader->next($table, $spec['deltaColumn'], $sentUpTo, $spec['limit'], $forceFlag);
+        $records = $batchReader->next(
+            $table,
+            $spec['deltaColumn'],
+            $sentUpTo,
+            $spec['limit'],
+            $forceFlag,
+            $spec['shared'] ?? false
+        );
 
         if (!empty($records)) {
             $payload[$spec['payloadKey']] = $records;
@@ -252,7 +266,7 @@ try {
     // Only reached when the post above did not throw, so the watermarks advance solely
     // on a delivery STS accepted. Each instrument watermark moves to the last row that
     // was actually sent; a table with nothing new leaves its watermark untouched.
-    $syncUpdate = ['last_lab_metadata_sync' => DateUtility::getCurrentDateTime()];
+    $syncUpdate = ['last_lab_metadata_sync' => $syncStartedAt];
     foreach ($batchedWatermarks as $watermarkColumn => $watermarkValue) {
         if ($watermarkValue !== null) {
             $syncUpdate[$watermarkColumn] = $watermarkValue;
