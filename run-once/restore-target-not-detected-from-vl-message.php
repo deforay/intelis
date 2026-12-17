@@ -6,6 +6,7 @@ require_once __DIR__ . '/../bootstrap.php';
 
 use App\Services\CommonService;
 use App\Services\DatabaseService;
+use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Utilities\RunOnceUtility;
@@ -22,8 +23,9 @@ use App\Registries\ContainerRegistry;
  * this repairs what was stored before that.
  *
  * Target Not Detected was the only analyzer value that setting replaced, so an
- * interfaced row holding the message was a Target Not Detected. Only interfaced rows
- * are changed. The instrument setting is cleared where it holds such text.
+ * interfaced row holding the message was a Target Not Detected. Only interfaced
+ * rows are changed, and their suppression category is worked out again. The
+ * instrument setting is cleared where it holds such text.
  *
  * Each repaired row is marked unsent and modified now, so the corrected result goes
  * out with the next sync and replaces the wrong one already sent.
@@ -32,9 +34,20 @@ use App\Registries\ContainerRegistry;
 RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     /** @var CommonService $general */
     $general = ContainerRegistry::get(CommonService::class);
+    /** @var VlService $vlService */
+    $vlService = ContainerRegistry::get(VlService::class);
 
     $normalise = static fn(mixed $value): string =>
         (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim((string) $value)));
+
+    // Text that reads as a result is never treated as a message: a High VL Message of
+    // "1500" must not turn real 1500 copies/mL results into Target Not Detected.
+    $readsAsResult = static fn(string $text): bool =>
+        !preg_match('/\p{L}{2,}/u', $text)
+        || in_array($text, [
+            'target not detected', 'not detected', 'tnd', 'below detection limit', 'bdl',
+            'fail', 'failed', 'failure', 'error', 'err', 'invalid',
+        ], true);
 
     // The texts the old interpreter could have stored in place of Target Not Detected
     // that are not results: the two PDF messages, and any instrument setting long
@@ -53,35 +66,56 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
             $badTexts[$text] = true;
         }
     }
+    foreach (array_keys($badTexts) as $text) {
+        if ($readsAsResult((string) $text)) {
+            unset($badTexts[$text]);
+        }
+    }
     if ($badTexts === []) {
         return;
     }
 
     // Whitespace can differ between the stored copy and the setting, so the comparison
     // is made here after normalising both. The length floor only narrows the scan.
-    $shortest = min(array_map('mb_strlen', array_keys($badTexts)));
+    // With conversion off, `result` kept the analyzer's value and only result_value_text
+    // took the message, so either column can hold it.
+    $lengths = array_map(static fn($text): int => mb_strlen((string) $text), array_keys($badTexts));
+    $floor = max(1, intdiv(min($lengths), 2));
     $rows = $db->rawQuery(
-        "SELECT vl_sample_id, result
+        "SELECT vl_sample_id, result, result_value_text, result_status
            FROM form_vl
           WHERE import_machine_file_name = 'interface'
-            AND CHAR_LENGTH(result) >= ?",
-        [max(1, intdiv($shortest, 2))]
+            AND (CHAR_LENGTH(result) >= ? OR CHAR_LENGTH(result_value_text) >= ?)",
+        [$floor, $floor]
     ) ?: [];
 
     $repaired = 0;
     foreach ($rows as $row) {
-        if (!isset($badTexts[$normalise($row['result'])])) {
+        $resultIsBad = isset($badTexts[$normalise($row['result'])]);
+        $textIsBad = isset($badTexts[$normalise($row['result_value_text'])]);
+        if (!$resultIsBad && !$textIsBad) {
             continue;
         }
 
-        $db->whereEq('vl_sample_id', $row['vl_sample_id']);
-        $updated = $db->update('form_vl', [
-            'result' => 'Target Not Detected',
+        $result = $resultIsBad ? 'Target Not Detected' : $row['result'];
+        $update = [
+            'result' => $result,
             'result_value_text' => 'Target Not Detected',
+            'vl_result_category' => $vlService->getVLResultCategory($row['result_status'], $result),
             'last_modified_datetime' => DateUtility::getCurrentDateTime(),
             'data_sync' => 0,
-        ]);
-        if ($updated) {
+        ];
+
+        // Only while the row still holds what was read, so an edit made meanwhile stays.
+        $db->whereEq('vl_sample_id', $row['vl_sample_id']);
+        foreach (['result', 'result_value_text'] as $column) {
+            if ($row[$column] === null) {
+                $db->whereNull($column);
+            } else {
+                $db->whereEq($column, $row[$column]);
+            }
+        }
+        if ($db->update('form_vl', $update) && $db->count > 0) {
             $repaired++;
         }
     }

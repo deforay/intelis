@@ -37,7 +37,7 @@ final class VlServiceLowVlResultTextTest extends TestCase
     public function testTheMessageIsRecognisedDespiteCaseAndSpacing(): void
     {
         $interpreted = VlServiceFactory::build(self::CONFIG)
-            ->interpretViralLoadResult('TND', null, "  charge virale élevée \n");
+            ->interpretViralLoadResult('TND', null, "  charge  virale\nélevée ");
 
         $this->assertSame('Target Not Detected', $interpreted['result']);
     }
@@ -63,5 +63,13 @@ final class VlServiceLowVlResultTextTest extends TestCase
             'Below Detection Limit',
             $vlService->interpretViralLoadResult('TND', null, 'Below Detection Limit')['result']
         );
+    }
+
+    public function testAShortLowVlMessageIsRefusedToo(): void
+    {
+        $interpreted = VlServiceFactory::build(['l_vl_msg' => 'Supprimée'] + self::CONFIG)
+            ->interpretViralLoadResult('Target Not Detected', null, 'Supprimée');
+
+        $this->assertSame('Target Not Detected', $interpreted['result']);
     }
 }

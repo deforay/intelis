@@ -53,6 +53,10 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => '< 40',
         ]);
         $db->insert('instruments', [
+            'instrument_id' => 'siemens', 'machine_name' => 'Siemens',
+            'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::HIGH_MESSAGE,
+        ]);
+        $db->insert('instruments', [
             'instrument_id' => 'hologic', 'machine_name' => 'Hologic',
             'max_no_of_samples_in_a_batch' => 94, 'low_vl_result_text' => self::INSTRUMENT_ONLY_TEXT,
         ]);
@@ -65,8 +69,13 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         }
     }
 
-    private static function vlSample(string $key, string $result, ?string $importFile): void
-    {
+    private static function vlSample(
+        string $key,
+        string $result,
+        ?string $importFile,
+        ?string $text = null,
+        ?string $category = null
+    ): void {
         LegacyAppHarness::db()->insert('form_vl', [
             'unique_id' => "U-$key",
             'vlsm_instance_id' => 'test',
@@ -74,7 +83,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'sample_collection_date' => '2026-12-10 09:00:00',
             'result_status' => ACCEPTED,
             'result' => $result,
-            'result_value_text' => $result,
+            'result_value_text' => $text ?? $result,
+            'vl_result_category' => $category,
             'import_machine_file_name' => $importFile,
             'last_modified_datetime' => self::OLD_MODIFIED,
             'data_sync' => 1,
@@ -85,7 +95,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     private static function sample(string $key): array
     {
         return LegacyAppHarness::db()->rawQueryOne(
-            'SELECT result, result_value_text, data_sync, last_modified_datetime FROM form_vl WHERE unique_id = ?',
+            'SELECT result, result_value_text, vl_result_category, data_sync, last_modified_datetime
+               FROM form_vl WHERE unique_id = ?',
             ["U-$key"]
         );
     }
@@ -94,10 +105,13 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     {
         self::vlSample('low', self::LOW_MESSAGE, 'interface');
         self::vlSample('low-spaced', '  ' . mb_strtoupper(self::LOW_MESSAGE) . ' ', 'interface');
-        self::vlSample('high', self::HIGH_MESSAGE, 'interface');
+        self::vlSample('high', self::HIGH_MESSAGE, 'interface', null, 'not suppressed');
         self::vlSample('line-break', str_replace(': ', ":\r\n", self::LOW_MESSAGE), 'interface');
         self::vlSample('instrument-only', self::INSTRUMENT_ONLY_TEXT, 'interface');
         self::vlSample('manual', self::LOW_MESSAGE, null);
+        self::vlSample('file-import', self::LOW_MESSAGE, 'roche-results.xlsx');
+        // Conversion off: the analyzer's value stayed in result, the message went beside it.
+        self::vlSample('text-only', 'TND', 'interface', self::LOW_MESSAGE);
         self::vlSample('number', '1200', 'interface');
 
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
@@ -111,7 +125,15 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             self::assertGreaterThan(self::OLD_MODIFIED, $row['last_modified_datetime'], $key);
         }
 
-        foreach (['manual' => self::LOW_MESSAGE, 'number' => '1200'] as $key => $result) {
+        self::assertSame('suppressed', self::sample('high')['vl_result_category']);
+
+        $textOnly = self::sample('text-only');
+        self::assertSame('TND', $textOnly['result']);
+        self::assertSame('Target Not Detected', $textOnly['result_value_text']);
+        self::assertSame(0, (int) $textOnly['data_sync']);
+
+        $untouched = ['manual' => self::LOW_MESSAGE, 'file-import' => self::LOW_MESSAGE, 'number' => '1200'];
+        foreach ($untouched as $key => $result) {
             $row = self::sample($key);
             self::assertSame($result, $row['result'], $key);
             self::assertSame(1, (int) $row['data_sync'], $key);
@@ -125,6 +147,24 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         );
         self::assertNull($texts['roche']);
         self::assertNull($texts['hologic']);
+        self::assertNull($texts['siemens']);
         self::assertSame('< 40', $texts['abbott']);
+    }
+
+    public function testAMessageThatReadsAsAResultChangesNothing(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = '1500' WHERE name = 'h_vl_msg'");
+        $db->rawQuery("UPDATE global_config SET value = '< 20' WHERE name = 'l_vl_msg'");
+        $db->rawQuery('UPDATE instruments SET low_vl_result_text = NULL');
+        self::vlSample('real-1500', '1500', 'interface');
+        self::vlSample('real-below', '< 20', 'interface');
+
+        $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
+        self::assertSame(0, $run['exit'], $run['output']);
+
+        self::assertSame('1500', self::sample('real-1500')['result']);
+        self::assertSame(1, (int) self::sample('real-1500')['data_sync']);
+        self::assertSame('< 20', self::sample('real-below')['result']);
     }
 }
