@@ -74,7 +74,8 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         string $result,
         ?string $importFile,
         ?string $text = null,
-        ?string $category = null
+        ?string $category = null,
+        ?string $instrumentId = 'roche'
     ): void {
         LegacyAppHarness::db()->insert('form_vl', [
             'unique_id' => "U-$key",
@@ -85,6 +86,7 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
             'result' => $result,
             'result_value_text' => $text ?? $result,
             'vl_result_category' => $category,
+            'instrument_id' => $instrumentId,
             'import_machine_file_name' => $importFile,
             'result_printed_datetime' => self::OLD_MODIFIED,
             'result_dispatched_datetime' => self::OLD_MODIFIED,
@@ -110,7 +112,12 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::vlSample('low-spaced', '  ' . mb_strtoupper(self::LOW_MESSAGE) . ' ', 'interface');
         self::vlSample('high', self::HIGH_MESSAGE, 'interface', null, 'not suppressed');
         self::vlSample('line-break', str_replace(': ', ":\r\n", self::LOW_MESSAGE), 'interface');
-        self::vlSample('instrument-only', self::INSTRUMENT_ONLY_TEXT, 'interface');
+        self::vlSample('instrument-only', self::INSTRUMENT_ONLY_TEXT, 'interface', null, null, 'hologic');
+        // The same text from another instrument did not come from Hologic's setting.
+        self::vlSample('other-instrument', self::INSTRUMENT_ONLY_TEXT, 'interface', null, null, 'abbott');
+        self::vlSample('long-unrelated', 'HIV-1 Detected, repeat on a new sample please', 'interface');
+        // A real count beside a stale text is not a substituted Target Not Detected.
+        self::vlSample('count-and-text', '1500', 'interface', self::LOW_MESSAGE);
         self::vlSample('manual', self::LOW_MESSAGE, null);
         self::vlSample('file-import', self::LOW_MESSAGE, 'roche-results.xlsx');
         // Conversion off: the analyzer's value stayed in result, the message went beside it.
@@ -137,7 +144,14 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertSame('Target Not Detected', $textOnly['result_value_text']);
         self::assertSame(0, (int) $textOnly['data_sync']);
 
-        $untouched = ['manual' => self::LOW_MESSAGE, 'file-import' => self::LOW_MESSAGE, 'number' => '1200'];
+        $untouched = [
+            'manual' => self::LOW_MESSAGE,
+            'file-import' => self::LOW_MESSAGE,
+            'number' => '1200',
+            'other-instrument' => self::INSTRUMENT_ONLY_TEXT,
+            'long-unrelated' => 'HIV-1 Detected, repeat on a new sample please',
+            'count-and-text' => '1500',
+        ];
         foreach ($untouched as $key => $result) {
             $row = self::sample($key);
             self::assertSame($result, $row['result'], $key);
@@ -161,16 +175,17 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
     {
         $db = LegacyAppHarness::db();
         $db->rawQuery("UPDATE global_config SET value = '1500' WHERE name = 'h_vl_msg'");
-        $db->rawQuery("UPDATE global_config SET value = '< 20' WHERE name = 'l_vl_msg'");
+        $db->rawQuery("UPDATE global_config SET value = 'Suppressed' WHERE name = 'l_vl_msg'");
         $db->rawQuery('UPDATE instruments SET low_vl_result_text = NULL');
         self::vlSample('real-1500', '1500', 'interface');
-        self::vlSample('real-below', '< 20', 'interface');
+        self::vlSample('real-suppressed', 'Suppressed', 'interface');
 
         $run = LegacyAppHarness::runCliInProcess('run-once/restore-target-not-detected-from-vl-message.php');
         self::assertSame(0, $run['exit'], $run['output']);
 
         self::assertSame('1500', self::sample('real-1500')['result']);
         self::assertSame(1, (int) self::sample('real-1500')['data_sync']);
-        self::assertSame('< 20', self::sample('real-below')['result']);
+        self::assertSame('Suppressed', self::sample('real-suppressed')['result']);
+        self::assertSame(1, (int) self::sample('real-suppressed')['data_sync']);
     }
 }

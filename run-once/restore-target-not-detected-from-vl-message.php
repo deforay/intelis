@@ -42,48 +42,53 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
         (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim((string) $value)));
 
     // Text that reads as a result is never treated as a message: a High VL Message of
-    // "1500" must not turn real 1500 copies/mL results into Target Not Detected.
+    // "1500" or a Low VL Message of "Suppressed" must not change real results.
     $readsAsResult = static fn(string $text): bool =>
-        !preg_match('/\p{L}{2,}/u', $text)
-        || in_array($text, [
-            'target not detected', 'not detected', 'tnd', 'below detection limit', 'bdl',
-            'fail', 'failed', 'failure', 'error', 'err', 'invalid',
-        ], true);
+        !preg_match('/\p{L}{2,}/u', $text) || $vlService->isRecognisedResultText($text);
 
     // The texts the old interpreter could have stored in place of Target Not Detected
-    // that are not results: the two PDF messages, and any instrument setting long
-    // enough that VlService::lowVlResultText now refuses it.
+    // that are not results. The two PDF messages could come from any instrument; an
+    // instrument's own setting, refused by VlService::lowVlResultText for its length,
+    // only from that instrument. Key: normalised text. Value: null for any instrument,
+    // or the ids of the instruments it came from.
     $badTexts = [];
     foreach (['l_vl_msg', 'h_vl_msg'] as $key) {
         $message = $general->getGlobalConfig($key);
-        if (is_string($message) && trim($message) !== '') {
-            $badTexts[$normalise($message)] = true;
+        if (is_string($message) && !$readsAsResult($normalise($message))) {
+            $badTexts[$normalise($message)] = null;
         }
     }
     $instruments = $db->rawQuery('SELECT instrument_id, low_vl_result_text FROM instruments') ?: [];
     foreach ($instruments as $instrument) {
         $text = $normalise($instrument['low_vl_result_text']);
-        if (mb_strlen($text) > 40) {
-            $badTexts[$text] = true;
+        $tooLong = mb_strlen(trim((string) $instrument['low_vl_result_text'])) > 40;
+        if (!$tooLong || $readsAsResult($text) || (array_key_exists($text, $badTexts) && $badTexts[$text] === null)) {
+            continue;
         }
-    }
-    foreach (array_keys($badTexts) as $text) {
-        if ($readsAsResult((string) $text)) {
-            unset($badTexts[$text]);
-        }
+        $badTexts[$text][] = (string) $instrument['instrument_id'];
     }
     if ($badTexts === []) {
         return;
     }
 
+    $isBad = static function (mixed $value, mixed $instrumentId) use ($badTexts, $normalise): bool {
+        $text = $normalise($value);
+        if (!array_key_exists($text, $badTexts)) {
+            return false;
+        }
+        return $badTexts[$text] === null || in_array((string) $instrumentId, $badTexts[$text], true);
+    };
+
+    // With conversion off, `result` kept the analyzer's value and only result_value_text
+    // took the message. The analyzer's value was then one the old interpreter replaced.
+    $replacedValues = ['target not detected', 'not detected', 'tnd', '-1.00', 'bt'];
+
     // Whitespace can differ between the stored copy and the setting, so the comparison
     // is made here after normalising both. The length floor only narrows the scan.
-    // With conversion off, `result` kept the analyzer's value and only result_value_text
-    // took the message, so either column can hold it.
     $lengths = array_map(static fn($text): int => mb_strlen((string) $text), array_keys($badTexts));
     $floor = max(1, intdiv(min($lengths), 2));
     $rows = $db->rawQuery(
-        "SELECT vl_sample_id, result, result_value_text, result_status
+        "SELECT vl_sample_id, instrument_id, result, result_value_text, result_status
            FROM form_vl
           WHERE import_machine_file_name = 'interface'
             AND (CHAR_LENGTH(result) >= ? OR CHAR_LENGTH(result_value_text) >= ?)",
@@ -92,8 +97,9 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
     $repaired = 0;
     foreach ($rows as $row) {
-        $resultIsBad = isset($badTexts[$normalise($row['result'])]);
-        $textIsBad = isset($badTexts[$normalise($row['result_value_text'])]);
+        $resultIsBad = $isBad($row['result'], $row['instrument_id']);
+        $textIsBad = $isBad($row['result_value_text'], $row['instrument_id'])
+            && ($resultIsBad || in_array($normalise($row['result']), $replacedValues, true));
         if (!$resultIsBad && !$textIsBad) {
             continue;
         }
@@ -113,7 +119,7 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
 
         // Only while the row still holds what was read, so an edit made meanwhile stays.
         $db->whereEq('vl_sample_id', $row['vl_sample_id']);
-        foreach (['result', 'result_value_text'] as $column) {
+        foreach (['result', 'result_value_text', 'result_status'] as $column) {
             if ($row[$column] === null) {
                 $db->whereNull($column);
             } else {
@@ -126,8 +132,9 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     }
 
     foreach ($instruments as $instrument) {
-        if (isset($badTexts[$normalise($instrument['low_vl_result_text'])])) {
+        if ($isBad($instrument['low_vl_result_text'], $instrument['instrument_id'])) {
             $db->whereEq('instrument_id', $instrument['instrument_id']);
+            $db->whereEq('low_vl_result_text', $instrument['low_vl_result_text']);
             $db->update('instruments', ['low_vl_result_text' => null]);
         }
     }

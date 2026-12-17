@@ -1005,6 +1005,16 @@ final class VlService extends AbstractTestService
     }
 
     /**
+     * Whether a text is one the result vocabulary already reads as a VL result, such as
+     * "Target Not Detected", "Suppressed" or "Failed".
+     */
+    public function isRecognisedResultText(string $text): bool
+    {
+        $text = (string) preg_replace('/\s+/u', ' ', mb_strtolower(trim($text)));
+        return in_array($text, $this->suppressedArray, true) || in_array($text, $this->failureCases, true);
+    }
+
+    /**
      * The text stored for an analyzer's "Target Not Detected", from the instrument's
      * Low VL Result Text setting.
      *
