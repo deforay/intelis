@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: windows
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Install InteLIS on a Windows machine
 
@@ -251,10 +251,25 @@ accepts `root` with the new password.
     | --- | --- |
     | Is this STS URL correct? | Press Enter (Yes). |
     | Enter STS URL (or press Enter to skip) | The STS address. Press Enter if the lab has no STS. |
-    | Number to select, text to filter | Type the number of this lab, then press Enter. Type part of the lab name to shorten the list. |
+    | Setup key (or press Enter to stop) | The 16-digit setup key from the STS administrator, for example `4821-0937-5562-1048`. The hyphens are optional. |
 
-    InteLIS asks only the questions that apply. With a single lab on the STS,
-    it selects that lab without asking.
+    InteLIS asks only the questions that apply. Get the setup key from the
+    STS administrator beforehand, as in
+    [Connect a lab to the STS](connect-lab-to-sts.md). After the key, InteLIS
+    prints `Connected to the STS as lab:` and the lab's name.
+
+    ??? failure "If it warns `This setup key is wrong, used or expired`"
+
+        Check the key for typing mistakes, then type it again. InteLIS allows
+        five attempts. If the key still fails, ask the STS administrator for a
+        new one.
+
+    ??? note "If it prints `This STS does not use setup keys yet`"
+
+        The STS runs an older version, so InteLIS asks for the lab instead of
+        a key. At `Number to select, text to filter`, type the number of this
+        lab, then press Enter. Type part of the lab name to shorten the list.
+        With a single lab on the STS, it selects that lab without asking.
 
 43. Wait for `STS setup complete!`.
 
@@ -287,7 +302,7 @@ accepts `root` with the new password.
     | --- | --- |
     | Instance type | **LIS with Remote Ordering Enabled** if the lab sends results to an STS. **Standalone (no Remote Ordering)** if it does not. |
     | STS URL | The STS address. It is filled in from `config.production.php`. |
-    | Testing lab | The lab chosen in step 42. If the list is empty, select the refresh button next to the STS URL. |
+    | Setup key | Nothing to enter. The page shows `Connected to the STS as lab:` and the lab from step 42. If it shows a **Testing lab** list instead, choose the lab from step 42. |
     | Choose Modules to Enable | The tests this lab runs. |
     | Country of installation | The country the lab is in. |
     | Timezone | The lab's time zone. |

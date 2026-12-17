@@ -4,8 +4,8 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Installer InteLIS sur Ubuntu 24.04 ou ultérieur (Ubuntu LTS uniquement)
 
@@ -15,6 +15,10 @@ laboratoire ou comme serveur central.
 La machine doit exécuter **Ubuntu 24.04 LTS ou une version LTS ultérieure** et
 être connectée à internet. Utiliser Ubuntu 26.04 LTS pour une nouvelle
 machine. Le compte utilisé a besoin des droits `sudo`.
+
+Une machine de laboratoire qui envoie ses résultats à un STS a aussi besoin
+d'une clé de configuration fournie par l'administrateur du STS. Voir
+[Connecter un laboratoire au STS](connect-lab-to-sts.md).
 
 InteLIS exige **PHP 8.4 (8.4.27 ou plus récent) ou PHP 8.5 (8.5.12 ou plus récent)**. PHP 8.2, 8.3 et les versions plus
 anciennes ne sont pas pris en charge. Le programme d'installation choisit
@@ -132,11 +136,22 @@ données, suivre plutôt
         | --- | --- |
         | Instance type | **LIS with Remote Ordering Enabled** (LIS avec commande à distance). Si le laboratoire n'a pas de STS, choisir **Standalone (no Remote Ordering)** (autonome, sans commande à distance). |
         | STS URL | Déjà renseignée à l'étape 3. Si elle est vide, saisir l'adresse du STS. |
-        | Testing lab | Le laboratoire que dessert cette machine. La liste vient du STS. Si elle est vide, sélectionner le bouton d'actualisation à côté de l'URL STS. |
+        | Setup key | La clé de configuration à 16 chiffres fournie par l'administrateur du STS, par exemple `4821-0937-5562-1048`. La saisir, puis sélectionner **Connect** (connecter). La page affiche `Connected to the STS as lab:` et le nom du laboratoire. |
         | Modules to enable | Les tests que réalise ce laboratoire. |
         | Country of installation | Le formulaire de demande du pays. |
         | Timezone | Le fuseau horaire du laboratoire. |
         | System language | La langue des écrans. |
+
+        ??? failure "S'il indique `This setup key is wrong, used or expired`"
+
+            Vérifier que la clé ne contient pas de faute de frappe, puis la saisir
+            de nouveau. Si elle échoue toujours, demander une nouvelle clé à
+            l'administrateur du STS.
+
+        ??? note "Si la page affiche une liste **Testing lab** au lieu de la clé de configuration"
+
+            Le STS utilise une version plus ancienne, sans clés de configuration.
+            Choisir dans la liste le laboratoire que dessert cette machine.
 
     9. Sélectionner **Next**.
     10. Sur **Admin Setup** (configuration de l'administrateur),

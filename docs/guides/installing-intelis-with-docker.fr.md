@@ -4,8 +4,8 @@ audience: [system-admin, developer]
 module: [all]
 type: how-to
 platform: docker
-reviewed: 2026-11-20
-reviewed_against: 5.8.10
+reviewed: 2026-12-17
+reviewed_against: 5.9.22
 ---
 # Installer InteLIS avec Docker
 
@@ -16,6 +16,10 @@ La machine a besoin de [Docker](https://docs.docker.com/get-docker/) avec le
 plugin [Docker Compose](https://docs.docker.com/compose/install/), de `git` et
 d'une connexion internet. Les étapes du serveur de laboratoire supposent un
 hôte Ubuntu.
+
+Un serveur de laboratoire qui envoie ses résultats à un STS a aussi besoin
+d'une clé de configuration fournie par l'administrateur du STS. Voir
+[Connecter un laboratoire au STS](connect-lab-to-sts.md).
 
 Le conteneur doit exécuter **PHP 8.4 (8.4.27 ou plus récent) ou PHP 8.5 (8.5.12 ou plus récent)**. PHP 8.2, 8.3 et les
 versions plus anciennes ne sont pas pris en charge. L'image par défaut utilise
@@ -155,11 +159,22 @@ Ubuntu 26.04 LTS avec PHP 8.5.
         | --- | --- |
         | Instance type | **LIS with Remote Ordering Enabled** (LIS avec commande à distance). Si le laboratoire n'a pas de STS, choisir **Standalone (no Remote Ordering)** (autonome, sans commande à distance). |
         | STS URL | L'adresse du STS, par exemple `https://sts.example.org`. La demander au programme national. |
-        | Testing lab | Le laboratoire que dessert ce serveur. Sélectionner le bouton d'actualisation à côté de l'URL STS pour charger la liste depuis le STS. |
+        | Setup key | La clé de configuration à 16 chiffres fournie par l'administrateur du STS, par exemple `4821-0937-5562-1048`. La saisir, puis sélectionner **Connect** (connecter). La page affiche `Connected to the STS as lab:` et le nom du laboratoire. |
         | Modules to enable | Les tests que réalise ce laboratoire. |
         | Country of installation | Le formulaire de demande du pays. |
         | Timezone | Le fuseau horaire du laboratoire. |
         | System language | La langue des écrans. |
+
+        ??? failure "S'il indique `This setup key is wrong, used or expired`"
+
+            Vérifier que la clé ne contient pas de faute de frappe, puis la saisir
+            de nouveau. Si elle échoue toujours, demander une nouvelle clé à
+            l'administrateur du STS.
+
+        ??? note "Si la page affiche une liste **Testing lab** au lieu de la clé de configuration"
+
+            Le STS utilise une version plus ancienne, sans clés de configuration.
+            Choisir dans la liste le laboratoire que dessert cette machine.
 
     12. Sélectionner **Next**.
     13. Sur **Admin Setup** (configuration de l'administrateur),
