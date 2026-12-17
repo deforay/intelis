@@ -132,6 +132,25 @@ class SmartConnectService
     }
 
     /**
+     * The one laboratory this installation sends for, or null.
+     *
+     * Only a LIS sends for one laboratory. An STS sends rows from every
+     * laboratory it serves, so it enrolls without one. Smart Connect stamps a
+     * credential's laboratory on every row it receives, and an STS enrolled
+     * with its own sc_testing_lab_id had every other laboratory's results
+     * stored as that one.
+     */
+    private function ownLabId(): ?string
+    {
+        if (!$this->general->isLISInstance()) {
+            return null;
+        }
+        $labId = trim((string) ($this->general->getSystemConfig('sc_testing_lab_id') ?? ''));
+
+        return $labId === '' ? null : $labId;
+    }
+
+    /**
      * Posts to /api/v2/enroll. Stores the token.
      *
      * 401 means the key is wrong. 403 means the dashboard has no key set.
@@ -146,7 +165,7 @@ class SmartConnectService
         $payload = [
             'enrollment_key' => $this->general->getGlobalConfig('smart_connect_enrollment_key') ?: null,
             'instance_uuid' => $this->general->getInstanceId(),
-            'lab_id' => $this->general->getSystemConfig('sc_testing_lab_id') ?: null,
+            'lab_id' => $this->ownLabId(),
             'facility_code' => $this->db->getValue('s_vlsm_instance', 'instance_facility_code'),
             'label' => $this->db->getValue('s_vlsm_instance', 'instance_facility_name'),
         ];
@@ -314,8 +333,10 @@ class SmartConnectService
 
             $params = [
                 ['name' => 'source', 'contents' => $this->general->isSTSInstance() ? 'STS' : 'LIS'],
-                ['name' => 'labId', 'contents' => $this->general->getSystemConfig('sc_testing_lab_id') ?? null],
             ];
+            if ($this->ownLabId() !== null) {
+                $params[] = ['name' => 'labId', 'contents' => $this->ownLabId()];
+            }
 
             // v2 always takes the v2 code path and ignores this; the legacy
             // endpoints still read it to pick a payload format.
@@ -517,8 +538,10 @@ class SmartConnectService
 
             $params = [
                 ['name' => 'source', 'contents' => $this->general->isSTSInstance() ? 'STS' : 'LIS'],
-                ['name' => 'labId', 'contents' => $this->general->getSystemConfig('sc_testing_lab_id')],
             ];
+            if ($this->ownLabId() !== null) {
+                $params[] = ['name' => 'labId', 'contents' => $this->ownLabId()];
+            }
 
             if (!$useV2) {
                 $params[] = ['name' => 'api-version', 'contents' => 'v2'];
