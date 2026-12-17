@@ -260,11 +260,23 @@ try {
     }
 
     if ($urlChanged && $newRemoteURL !== '') {
+        // The old STS's token is no connection to another STS, and is never sent to one.
+        // With no address before, the token's STS is unknown: it goes too. It goes before
+        // the address changes, so a sync or a stop in between never pairs the two.
+        $oldToken = null;
+        if (!LabConnectService::sameSts($currentRemoteURL, $newRemoteURL)) {
+            $oldToken = $db->getValue('s_vlsm_instance', 'sts_token');
+            $db->update('s_vlsm_instance', ['sts_token' => null]);
+        }
         $io->text('Updating STS URL in configuration…');
         try {
             $configService->updateConfig(['remoteURL' => $newRemoteURL]);
             $io->success('STS URL updated successfully to: ' . $newRemoteURL);
         } catch (Throwable $e) {
+            // The address did not change, so the token is still its STS's.
+            if ($oldToken !== null) {
+                $db->update('s_vlsm_instance', ['sts_token' => $oldToken]);
+            }
             LoggerUtility::logError("Error updating STS URL: " . $e->getMessage(), [
                 'line' => $e->getLine(),
                 'file' => $e->getFile(),
@@ -272,11 +284,6 @@ try {
             ]);
             $io->error('Error updating STS URL. Check logs.');
             throw $e;
-        }
-        // The old STS's token is no connection to another STS, and is never sent to one.
-        // With no address before, the token's STS is unknown: it goes too.
-        if (!LabConnectService::sameSts($currentRemoteURL, $newRemoteURL)) {
-            $db->update('s_vlsm_instance', ['sts_token' => null]);
         }
     }
 
