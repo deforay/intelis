@@ -195,11 +195,11 @@ final class LabConnectServiceTest extends TestCase
     /**
      * What the web setup reads to skip the setup key: a lab, a token, no refusal.
      *
-     * @return iterable<string, array{string, ?string, ?string, ?string}>
+     * @return iterable<string, array{string, string, ?string, ?array{labId: int, labName: ?string}}>
      */
     public static function connectionStates(): iterable
     {
-        yield 'connected' => ['11', 'sts_tok', null, 'Lab Eleven'];
+        yield 'connected' => ['11', 'sts_tok', null, ['labId' => 11, 'labName' => 'Lab Eleven']];
         yield 'no lab chosen' => ['', 'sts_tok', null, null];
         yield 'no token' => ['11', '', null, null];
         yield 'token the STS refused' => ['11', 'sts_tok', '2026-12-01 00:00:00', null];
@@ -210,7 +210,7 @@ final class LabConnectServiceTest extends TestCase
         string $labId,
         string $token,
         ?string $refusedAt,
-        ?string $expected
+        ?array $expected
     ): void {
         $db = LegacyAppHarness::db();
         $db->insert('facility_details', ['facility_id' => 11, 'facility_name' => 'Lab Eleven', 'status' => 'active']);
@@ -220,18 +220,18 @@ final class LabConnectServiceTest extends TestCase
         $db->whereEq('name', 'sc_testing_lab_id');
         $db->update('system_config', ['value' => $labId]);
 
-        self::assertSame($expected, $this->service([])->connectedLabName());
+        self::assertSame($expected, $this->service([])->connectedLab());
     }
 
-    public function testAConnectedLabNotYetInTheFacilityListShowsItsId(): void
+    public function testAConnectedLabNotYetInTheFacilityListHasNoName(): void
     {
         $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
 
-        self::assertSame('11', $this->service([])->connectedLabName());
+        self::assertSame(['labId' => 11, 'labName' => null], $this->service([])->connectedLab());
     }
 
     public function testANewInstallIsNotConnected(): void
     {
-        self::assertNull($this->service([])->connectedLabName());
+        self::assertNull($this->service([])->connectedLab());
     }
 }
