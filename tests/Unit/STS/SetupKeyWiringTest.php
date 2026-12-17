@@ -124,11 +124,19 @@ final class SetupKeyWiringTest extends TestCase
             $source,
             "/if \\("
                 . "!LabConnectService::sameSts\\(\\\$currentRemoteURL, \\\$newRemoteURL\\)\\) \\{\\s*"
+                . "\\\$oldToken = \\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\);\\s*"
                 . "\\\$db->update\\('s_vlsm_instance', \\['sts_token' => null\\]\\);/"
         );
         self::assertLessThan($renew, $dropped);
+        // Before the address changes, so nothing pairs the new STS with the old token.
         $saved = self::offset($source, "/updateConfig\\(\\['remoteURL' => \\\$newRemoteURL\\]\\)/");
-        self::assertGreaterThan($saved, $dropped);
+        self::assertLessThan($saved, $dropped);
+        // An address that did not change keeps its token.
+        self::assertMatchesRegularExpression(
+            "/\\} catch \\(Throwable \\\$e\\) \\{\\s*\\/\\/[^\\n]*\\s*if \\(\\\$oldToken !== null\\) \\{\\s*"
+                . "\\\$db->update\\('s_vlsm_instance', \\['sts_token' => \\\$oldToken\\]\\);/",
+            $source
+        );
         self::assertLessThan($gate, $probe);
         self::assertLessThan($ask, $gate);
 
@@ -261,7 +269,9 @@ final class SetupKeyWiringTest extends TestCase
         );
         self::assertSame(2, substr_count($source, 'showStsConnection();'), 'a mode change and an address change');
         self::assertMatchesRegularExpression(
-            "/function checkSTSUrl\\(url\\) \\{\\s*\\\$\\('#stsConnected'\\)\\.hide\\(\\);/",
+            "/function checkSTSUrl\\(url\\) \\{\\s*\\/\\/[^\\n]*\\s*"
+                . "\\\$\\('#stsConnected, #retryMetadataRow, \\.lis-picker'\\)\\.hide\\(\\);\\s*"
+                . "\\\$\\('#setupKey'\\)\\.closest\\('\\.input-group'\\)\\.show\\(\\);\\s*if \\(url == ''\\)/",
             $source
         );
         // A key's connection is the one that now holds.

@@ -545,8 +545,9 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
       }
 
       function checkSTSUrl(url) {
-
-        $('#stsConnected').hide();
+        // A new address is not yet the connected STS: nothing of that connection shows.
+        $('#stsConnected, #retryMetadataRow, .lis-picker').hide();
+        $('#setupKey').closest('.input-group').show();
         if (url == '') {
           return false;
         }
