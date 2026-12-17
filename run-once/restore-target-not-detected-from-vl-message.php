@@ -150,4 +150,9 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
     }
 
     LoggerUtility::logInfo('restore-target-not-detected-from-vl-message: repaired ' . $repaired . ' VL results');
+
+    // Not recorded as done while a result was skipped, so the next upgrade retries it.
+    if ($keepSettingOf !== []) {
+        throw new RuntimeException('Some VL results changed during the repair; it runs again on the next upgrade');
+    }
 });

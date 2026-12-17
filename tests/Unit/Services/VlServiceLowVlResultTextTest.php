@@ -72,4 +72,15 @@ final class VlServiceLowVlResultTextTest extends TestCase
 
         $this->assertSame('Target Not Detected', $interpreted['result']);
     }
+
+    public function testAnalyzerResultsAndLimitsAreRecognisedAsResultText(): void
+    {
+        $vlService = VlServiceFactory::build(self::CONFIG);
+
+        $results = ['BT', '< inf', '< 2.00E+1', 'HIV-1 Titer Min', 'HIV-1 > Titer Max', 'Suppressed', 'Failed'];
+        foreach ($results as $text) {
+            $this->assertTrue($vlService->isRecognisedResultText($text), $text);
+        }
+        $this->assertFalse($vlService->isRecognisedResultText(self::PDF_MESSAGE));
+    }
 }
