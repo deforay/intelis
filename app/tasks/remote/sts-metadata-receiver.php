@@ -21,6 +21,7 @@ use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Utilities\SyncConsole;
+use App\Utilities\StsUrlUtility;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -87,17 +88,17 @@ if ($cliMode) {
 }
 
 
+$remoteURL = $general->getRemoteURL();
 if ($_POST !== []) {
     try {
         $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
         $forceFlag = $_POST['force'] ?? false;
-        $remoteURL = $_POST['remoteURL'] ?? null;
+        // A request names the STS only during first setup: see StsUrlUtility.
+        $remoteURL = StsUrlUtility::forMetadataSync($remoteURL, $_POST['remoteURL'] ?? null);
     } catch (Throwable) {
         LoggerUtility::logError("Invalid Request. Please try again");
         exit(0);
     }
-} else {
-    $remoteURL = $general->getRemoteURL();
 }
 
 if (empty($remoteURL) || $remoteURL == '') {
