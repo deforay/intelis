@@ -20,6 +20,13 @@ final class TokensService
 
     private ?string $lastValidationFailure = null;
 
+    /**
+     * facility_attributes key: a hash of the token a new one replaced. A lab
+     * renews with it at get-token: the replacement may never have reached it,
+     * as when another sync request found the token expired.
+     */
+    public const string PREVIOUS_TOKEN_KEY = 'previousStsTokenHash';
+
     public function __construct(DatabaseService $db, protected CommonService $commonService)
     {
         $this->db = $db ?? ContainerRegistry::get(DatabaseService::class);
@@ -55,7 +62,14 @@ final class TokensService
         } else {
             $this->db->whereEq('sts_token', $storedToken);
         }
-        $this->db->update($this->facilitiesTable, ['sts_token' => $token, 'sts_token_expiry' => $tokenExpiry]);
+        $data = ['sts_token' => $token, 'sts_token_expiry' => $tokenExpiry];
+        if ($storedToken !== '') {
+            $data['facility_attributes'] = $this->db->func(
+                "JSON_SET(COALESCE(facility_attributes, '{}'), '$." . self::PREVIOUS_TOKEN_KEY . "', ?)",
+                [hash('sha256', $storedToken)]
+            );
+        }
+        $this->db->update($this->facilitiesTable, $data);
         if ($this->db->count > 0) {
             return $token;
         }
@@ -66,27 +80,6 @@ final class TokensService
         return (string) ($current['sts_token'] ?? '');
     }
 
-
-    /**
-     * A new token for the lab in place of $current, the one it holds. Only while
-     * $current is still the stored one: a lab that asks twice gets the token its
-     * first request stored, and no request replaces a token it does not hold.
-     */
-    public function rotateToken(int $facilityId, string $current, int $expiryInDays = 90): string
-    {
-        $token = ApiService::generateAuthToken('sts');
-        $this->db->whereEq('facility_id', $facilityId);
-        $this->db->whereEq('sts_token', $current);
-        $this->db->update($this->facilitiesTable, [
-            'sts_token' => $token,
-            'sts_token_expiry' => date('Y-m-d H:i:s', strtotime("+$expiryInDays days")),
-        ]);
-        if ($this->db->count > 0) {
-            return $token;
-        }
-        $this->db->whereEq('facility_id', $facilityId);
-        return (string) ($this->db->getOne($this->facilitiesTable, ['sts_token'])['sts_token'] ?? '');
-    }
 
     /**
      * Constant-time check that $token is THIS facility's stored sts_token, ignoring
@@ -106,6 +99,25 @@ final class TokensService
         return $result
             && !empty($result['sts_token'])
             && hash_equals((string) $result['sts_token'], (string) $token);
+    }
+
+    /**
+     * Whether $token is the facility's stored token, or the one a new token
+     * last replaced: possession proof at get-token. A lab whose replacement
+     * never reached it still holds the one before.
+     */
+    public function tokenHeldByFacility(?string $token, int $facilityId): bool
+    {
+        if ($this->tokenBelongsToFacility($token, $facilityId)) {
+            return true;
+        }
+        $row = $this->db->rawQueryOne(
+            "SELECT facility_attributes->>'$." . self::PREVIOUS_TOKEN_KEY . "' AS previous
+                FROM {$this->facilitiesTable} WHERE facility_id = ?",
+            [$facilityId]
+        );
+        // Only a token that was stored has a hash here, so no hash is that of ''.
+        return hash_equals((string) ($row['previous'] ?? ''), hash('sha256', (string) $token));
     }
 
     public function validateToken(?string $token, int $facilityId): bool

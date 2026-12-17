@@ -2,14 +2,13 @@
 
 // Command handler: rotate-token
 //
-// Asks the STS for a new bearer token in place of the current one, by running
-// bin/token.php --rotate. The current token is the proof: an STS that has seen
-// this lab send its token gives a token only for it, not for the API key.
+// Refreshes the lab's STS token by running bin/token.php, which sends the
+// current token as its proof. The STS hands out the stored token while it is
+// valid, and a new one once it has expired.
 //
-// Used when STS has reason to suspect the LIS's token is stale or
-// compromised. The token stays until the STS sends a new one, so a failed
-// request leaves the lab syncing with its current token. An older STS answers
-// with the current token, which the lab keeps.
+// The current token stays until the STS sends one: an STS that has seen this
+// lab send its token gives a token only for it, not for the API key, so a lab
+// that cleared it first could not get one back.
 //
 // Expected params: none.
 
@@ -21,8 +20,6 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 $start = microtime(true);
 $details = [];
-$previousToken = (string) $db->getValue('s_vlsm_instance', 'sts_token');
-
 // Ask through bin/token.php, which sends the current token as its proof.
 $scriptPath = ROOT_PATH . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'token.php';
 if (!is_file($scriptPath)) {
@@ -33,7 +30,7 @@ if (!is_file($scriptPath)) {
     ];
 }
 
-$argv = [PHP_BINARY, $scriptPath, '--rotate'];
+$argv = [PHP_BINARY, $scriptPath];
 $descriptorSpec = [
     0 => ['pipe', 'r'],
     1 => ['pipe', 'w'],
@@ -63,8 +60,6 @@ $details['tokenScriptExitCode'] = $exitCode;
 try {
     $newToken = $db->getValue('s_vlsm_instance', 'sts_token');
     $details['tokenRefreshed'] = !empty($newToken);
-    // An older STS answers with the current token.
-    $details['tokenChanged'] = !empty($newToken) && $newToken !== $previousToken;
 } catch (Throwable $e) {
     $details['tokenRefreshed'] = null;
     $details['tokenCheckError'] = $e->getMessage();

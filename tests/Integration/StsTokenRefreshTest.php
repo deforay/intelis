@@ -170,25 +170,61 @@ final class StsTokenRefreshTest extends TestCase
         self::assertSame('', self::tokens()->createToken(99));
     }
 
-    public function testRotateReplacesTheTokenTheLabHolds(): void
+    public function testAReplacedTokenStillProvesTheLab(): void
     {
-        self::lab('current-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+        self::lab('old-token', date('Y-m-d H:i:s', strtotime('-1 day')));
 
-        $token = self::tokens()->rotateToken(11, 'current-token');
+        $token = self::tokens()->createToken(11);
 
-        self::assertNotSame('current-token', $token);
-        self::assertNotSame('', $token);
-        self::assertSame($token, self::stored()['sts_token']);
-        self::assertGreaterThan(strtotime('+80 days'), strtotime((string) self::stored()['sts_token_expiry']));
+        self::assertTrue(self::tokens()->tokenHeldByFacility($token, 11));
+        self::assertTrue(self::tokens()->tokenHeldByFacility('old-token', 11), 'the token it replaced');
+        self::assertFalse(self::tokens()->tokenBelongsToFacility('old-token', 11), 'but it is not the stored one');
+        self::assertFalse(self::tokens()->validateToken('old-token', 11), 'nor does it sync');
     }
 
-    public function testRotateWithATokenNoLongerStoredReplacesNothing(): void
+    /** @return iterable<string, array{?string, int}> */
+    public static function tokensThatProveNothing(): iterable
     {
-        // A second request with the token the first one replaced: it gets the
-        // stored token, and nothing is replaced.
-        self::lab('stored-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+        yield 'a made-up token' => ['made-up-token', 11];
+        yield 'no token' => [null, 11];
+        yield 'an empty token' => ['', 11];
+        yield 'the token before, for another lab' => ['old-token', 8];
+        yield 'the token before, for no lab' => ['old-token', 0];
+    }
 
-        self::assertSame('stored-token', self::tokens()->rotateToken(11, 'replaced-token'));
-        self::assertSame('stored-token', self::stored()['sts_token']);
+    #[DataProvider('tokensThatProveNothing')]
+    public function testOtherTokensProveNothing(?string $token, int $labId): void
+    {
+        self::lab('old-token', date('Y-m-d H:i:s', strtotime('-1 day')));
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 8, 'facility_name' => 'Lab Eight', 'facility_type' => 2, 'status' => 'active',
+        ]);
+        self::tokens()->createToken(11);
+
+        self::assertFalse(self::tokens()->tokenHeldByFacility($token, $labId));
+    }
+
+    public function testATokenHandedOutAgainLeavesTheOneBeforeAlone(): void
+    {
+        self::lab('valid-token', date('Y-m-d H:i:s', strtotime('+10 days')));
+
+        self::tokens()->createToken(11);
+
+        $attributes = LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_attributes FROM facility_details WHERE facility_id = 11'
+        )['facility_attributes'];
+        self::assertNull($attributes);
+    }
+
+    public function testAFirstTokenHasNoneBefore(): void
+    {
+        self::lab(null, null);
+
+        self::tokens()->createToken(11);
+
+        self::assertFalse(self::tokens()->tokenHeldByFacility('', 11));
+        self::assertNull(LegacyAppHarness::db()->rawQueryOne(
+            'SELECT facility_attributes FROM facility_details WHERE facility_id = 11'
+        )['facility_attributes']);
     }
 }

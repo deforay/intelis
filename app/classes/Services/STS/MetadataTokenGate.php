@@ -8,21 +8,29 @@ use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
 
 /**
- * Which labs must send their STS token, on the STS.
- *
- * The STS serves every lab's metadata, and older labs ask for it without a
- * token. A lab that has once sent its own valid token with a metadata request
- * runs a release that always does, so from then on a request without one is
- * not that lab. Its token then comes only for its own token, not for the API
- * key, which anyone can work out from the STS address.
+ * Which metadata requests get the shared secrets, on the STS, and which labs
+ * must renew their token with it.
  *
  * Two settings are one secret for every lab: the patient data key and the
- * Smart Connect enrollment key. Any lab that does not send a token could be
- * named to get them, so they go without a token only while an active lab
- * still runs a release that sends none.
+ * Smart Connect enrollment key. The STS serves older labs, which ask for
+ * metadata without a token, so it cannot ask every request for one.
  *
- * Nothing changes for a lab until it sends its token, so the STS serves older
- * labs as before.
+ * A lab that has once sent its own token with a metadata request runs a
+ * release that always does. From then on:
+ *
+ * - A metadata request for that lab without its token gets no secrets. It
+ *   is still answered, so a lab marked by someone else keeps syncing.
+ * - get-token gives that lab a token only for its token, not for the API
+ *   key, which anyone can work out from the STS address.
+ *
+ * The secrets go without a token only while an active lab still sends none.
+ * A lab is active when its results or requests synced within ACTIVE_DAYS:
+ * those requests carry the lab's token. The metadata heartbeat does not
+ * count, because any request can write it.
+ *
+ * This does not stop a caller that gets a lab's token with the API key
+ * before the lab sends it. That needs an enrollment step the API key cannot
+ * pass.
  */
 final class MetadataTokenGate
 {
@@ -35,19 +43,22 @@ final class MetadataTokenGate
     /** SQL on facility_details: the lab has sent its token with a metadata request. */
     private const string SENDS_TOKEN_SQL = "JSON_EXTRACT(facility_attributes, '$.metadataTokenSince') IS NOT NULL";
 
-    /** A metadata request to refuse: the lab sends its token, and this one has none. */
-    public const string REFUSE = 'refuse';
     /** A metadata request to answer with the shared secrets. */
     public const string WITH_SECRETS = 'with-secrets';
     /** A metadata request to answer without them. */
     public const string WITHOUT_SECRETS = 'without-secrets';
     /**
-     * The lab's first request with its token: answer with the shared secrets,
-     * whatever date the lab asks from. The lab asks for settings changed since
-     * its newest one, so a secret held back from an earlier answer, older than
-     * a setting it did get, would never reach it otherwise.
+     * A request with the lab's token in the first day after its first one:
+     * answer with the shared secrets, whatever date the lab asks from. The
+     * lab asks for settings changed since its newest one, so a secret held
+     * back from an earlier answer, older than a setting it did get, would
+     * never reach it otherwise. A day lets a lab whose first answer was lost
+     * get them on a later sync.
      */
     public const string FIRST_TOKEN = 'first-token';
+
+    /** How long after its first token a lab gets the secrets whatever its date. */
+    public const int FIRST_TOKEN_HOURS = 24;
 
     public function __construct(
         private readonly DatabaseService $db,
@@ -58,13 +69,13 @@ final class MetadataTokenGate
     /**
      * How to answer a metadata request that names $labId and sends $token.
      *
-     * A lab's own token is recorded, so the lab must send it from then
-     * on. A request without one for such a lab is refused. The shared secrets
-     * go with a token, and without one only while an active lab sends none.
+     * A lab's own token is recorded, so the lab must renew its token with it
+     * from then on. The shared secrets go with a token. Without one they go
+     * only while an active lab sends none, and never for a lab that sends one.
      * A request that names no lab, or one this STS does not have, never gets
      * them: a lab in setup gets them on its next sync, once it has a lab.
      *
-     * @return self::REFUSE|self::WITH_SECRETS|self::WITHOUT_SECRETS|self::FIRST_TOKEN
+     * @return self::WITH_SECRETS|self::WITHOUT_SECRETS|self::FIRST_TOKEN
      */
     public function answer(?int $labId, ?string $token): string
     {
@@ -75,15 +86,16 @@ final class MetadataTokenGate
         // it. validateToken would replace an expired one here, and this answer
         // does not carry the new one: the lab would then hold no token we accept.
         if ($this->tokens->tokenBelongsToFacility($token, $labId)) {
-            return $this->recordToken($labId) ? self::FIRST_TOKEN : self::WITH_SECRETS;
+            $this->recordToken($labId);
+            return $this->isNewToToken($labId) ? self::FIRST_TOKEN : self::WITH_SECRETS;
         }
         if ($this->sendsToken($labId)) {
-            return self::REFUSE;
+            return self::WITHOUT_SECRETS;
         }
         return $this->secretsNeedToken() ? self::WITHOUT_SECRETS : self::WITH_SECRETS;
     }
 
-    /** What the STS tells a lab whose request it refuses for want of its token. */
+    /** What get-token tells a caller with the API key for a lab that sends its token. */
     public static function refusal(): string
     {
         return _translate(
@@ -121,12 +133,20 @@ final class MetadataTokenGate
         return empty($row['since']) ? null : (string) $row['since'];
     }
 
-    /**
-     * Records that the lab sent its own token. The first time is kept.
-     *
-     * @return bool whether this was the first time
-     */
-    public function recordToken(int $labId): bool
+    /** Whether the lab first sent its token within FIRST_TOKEN_HOURS. */
+    private function isNewToToken(int $labId): bool
+    {
+        return !empty($this->db->rawQueryOne(
+            "SELECT facility_id FROM facility_details
+                WHERE facility_id = ?
+                AND STR_TO_DATE(facility_attributes->>'$.metadataTokenSince', '%Y-%m-%d %H:%i:%s')
+                    >= DATE_SUB(?, INTERVAL " . self::FIRST_TOKEN_HOURS . ' HOUR)',
+            [$labId, DateUtility::getCurrentDateTime()]
+        ));
+    }
+
+    /** Records that the lab sent its own token. The first time is kept. */
+    public function recordToken(int $labId): void
     {
         $this->db->rawQuery(
             "UPDATE facility_details
@@ -134,13 +154,12 @@ final class MetadataTokenGate
                 WHERE facility_id = ? AND NOT (" . self::SENDS_TOKEN_SQL . ')',
             [DateUtility::getCurrentDateTime(), $labId]
         );
-        return $this->db->count > 0;
     }
 
     /**
      * The global_config rows $rows, the ones the lab asked for, as an answer of
      * answer() sends them: without the shared secrets, as asked, or with the
-     * secrets whatever their date, on the lab's first request with its token.
+     * secrets whatever their date, in the lab's first day with its token.
      *
      * @param list<array<string, mixed>> $rows
      * @return list<array<string, mixed>>
@@ -184,7 +203,8 @@ final class MetadataTokenGate
 
     /**
      * Active labs that have never sent a token: they still need the secrets
-     * without one. A lab is active when it synced within ACTIVE_DAYS.
+     * without one. A lab is active when its results or requests, which carry
+     * its token, synced within ACTIVE_DAYS.
      */
     public function activeLabsWithoutToken(): int
     {
@@ -194,8 +214,8 @@ final class MetadataTokenGate
             'SELECT COUNT(*) AS labs FROM facility_details
                 WHERE facility_type = 2 AND status = \'active\'
                 AND NOT (' . self::SENDS_TOKEN_SQL . ')
-                AND GREATEST(' . $synced('lastHeartBeat') . ', ' . $synced('lastResultsSync') . ', '
-                . $synced('lastRequestsSync') . ') >= DATE_SUB(?, INTERVAL ' . self::ACTIVE_DAYS . ' DAY)',
+                AND GREATEST(' . $synced('lastResultsSync') . ', ' . $synced('lastRequestsSync') . ')
+                    >= DATE_SUB(?, INTERVAL ' . self::ACTIVE_DAYS . ' DAY)',
             [DateUtility::getCurrentDateTime()]
         );
         return (int) ($row['labs'] ?? 0);
@@ -229,7 +249,11 @@ final class MetadataTokenGate
         $this->db->rawQuery(
             "UPDATE facility_details
                 SET sts_token = NULL, sts_token_expiry = NULL,
-                    facility_attributes = JSON_REMOVE(COALESCE(facility_attributes, '{}'), '$.metadataTokenSince')
+                    facility_attributes = JSON_REMOVE(
+                        COALESCE(facility_attributes, '{}'),
+                        '$.metadataTokenSince',
+                        '$." . TokensService::PREVIOUS_TOKEN_KEY . "'
+                    )
                 WHERE facility_id = ? AND facility_type = 2",
             [$labId]
         );
