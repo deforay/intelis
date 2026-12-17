@@ -52,13 +52,20 @@ final class SmartConnectLabIdentityTest extends TestCase
             define('SYSTEM_CONFIG', ['database' => ['db' => $database]]);
         }
         $db = LegacyAppHarness::boot($database, [
-            'system_config', 'global_config', 's_vlsm_instance',
+            'system_config', 'global_config', 's_vlsm_instance', 'r_sample_status', 'form_vl', 'track_api_requests',
             'facility_details', 'geographical_divisions', 'instrument_machines', 'instruments',
         ]);
         $this->booted = true;
+        LegacyAppHarness::seedDefaults('r_sample_status');
+        $db->insert('form_vl', [
+            'unique_id' => 'vl-1', 'sample_code' => 'VL-1', 'result_status' => 7, 'lab_id' => 39,
+            'last_modified_datetime' => '2026-07-01 10:00:00',
+        ]);
         $db->insert('system_config', ['name' => 'sc_user_type', 'value' => $instanceType]);
         $db->insert('system_config', ['name' => 'sc_testing_lab_id', 'value' => '40']);
-        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'the-instance']);
+        $db->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'the-instance', 'vl_last_dash_sync' => '2026-06-01 00:00:00',
+        ]);
         $db->insert('global_config', ['name' => 'vldashboard_url', 'value' => 'https://sc.example']);
         $db->insert('global_config', ['name' => 'smart_connect_enrollment_key', 'value' => 'the-key']);
 
@@ -86,15 +93,17 @@ final class SmartConnectLabIdentityTest extends TestCase
         self::fail('no enrollment was sent');
     }
 
-    private function referenceUploadBody(): string
+    private function uploadBody(string $path): string
     {
         foreach ($this->history as $call) {
-            if ($call['request']->getUri()->getPath() === '/api/v2/metadata') {
+            if ($call['request']->getUri()->getPath() === $path) {
                 return (string) $call['request']->getBody();
             }
         }
-        self::fail('no reference data was sent');
+        self::fail("nothing was sent to $path");
     }
+
+    private const LAB_40 = '/name="labId"\r\n(?:[^\r\n]+\r\n)*\r\n40\r\n/';
 
     #[RunInSeparateProcess]
     public function testAnStsEnrollsWithoutALaboratory(): void
@@ -106,7 +115,29 @@ final class SmartConnectLabIdentityTest extends TestCase
         $enrollment = $this->enrollmentSent();
         self::assertArrayHasKey('lab_id', $enrollment);
         self::assertNull($enrollment['lab_id'], 'an STS sends for every laboratory it serves');
-        self::assertStringNotContainsString('name="labId"', $this->referenceUploadBody());
+        self::assertStringNotContainsString('name="labId"', $this->uploadBody('/api/v2/metadata'));
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnStsSendsResultsWithoutALaboratory(): void
+    {
+        $sc = $this->smartConnect('remoteuser');
+
+        $sc->syncModule('vl');
+
+        self::assertNull($this->enrollmentSent()['lab_id']);
+        $body = $this->uploadBody('/api/v2/vl');
+        self::assertStringNotContainsString('name="labId"', $body);
+    }
+
+    #[RunInSeparateProcess]
+    public function testALisSendsResultsWithItsOwnLaboratory(): void
+    {
+        $sc = $this->smartConnect('vluser');
+
+        $sc->syncModule('vl');
+
+        self::assertMatchesRegularExpression(self::LAB_40, $this->uploadBody('/api/v2/vl'));
     }
 
     #[RunInSeparateProcess]
@@ -117,9 +148,6 @@ final class SmartConnectLabIdentityTest extends TestCase
         $sc->syncMetadata();
 
         self::assertSame('40', $this->enrollmentSent()['lab_id']);
-        self::assertMatchesRegularExpression(
-            '/name="labId"\r\n(?:[^\r\n]+\r\n)*\r\n40\r\n/',
-            $this->referenceUploadBody()
-        );
+        self::assertMatchesRegularExpression(self::LAB_40, $this->uploadBody('/api/v2/metadata'));
     }
 }
