@@ -88,23 +88,33 @@ fi
 # Whatever stops the run, a failed step or Ctrl-C, removes the containers it
 # started: they run privileged, with the host's cgroup tree mounted. Some
 # start in a subshell, so each container's id goes into a file, not a variable.
-started="$(mktemp)"
+# The trap goes in before anything else can fail, so the lock never outlives
+# the run.
+started=""
 sts_ca=""
-# Removes the containers this run started so far, by their ids.
+# Removes the containers this run started so far, by their ids. An id Docker
+# would not remove stays in the file, for the exit to try again and report.
 remove_started() {
-    local id
+    [ -n "$started" ] && [ -f "$started" ] || return 0
+    local id kept=""
     while read -r id; do
-        [ -n "$id" ] && docker rm -f "$id" >/dev/null 2>&1 || true
+        [ -n "$id" ] || continue
+        docker rm -f "$id" >/dev/null 2>&1 || kept+="$id"$'\n'
     done <"$started"
-    : >"$started"
+    printf '%s' "$kept" >"$started"
 }
 cleanup() {
     remove_started
-    rm -f "$started"
+    if [ -n "$started" ] && [ -s "$started" ]; then
+        log "record-casts: could not remove these containers, remove them by hand:"
+        cat "$started" >&2
+    fi
+    [ -z "$started" ] || rm -f "$started"
     [ -z "$sts_ca" ] || rm -f "$sts_ca"
     rmdir "$lock_dir" 2>/dev/null || true
 }
 trap cleanup EXIT
+started="$(mktemp)"
 trap 'exit 130' INT TERM
 
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
