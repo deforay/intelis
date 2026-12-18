@@ -159,7 +159,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 32
+intelis_require_shared_fn_version 33
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1987,22 +1987,10 @@ set_permissions "${lis_path}" "quick"
 # Make intelis command globally accessible
 print info "Setting up intelis command..."
 
-TARGET="/usr/local/bin/intelis"
-SOURCE="${lis_path}/intelis"
-
-if [ -f "${SOURCE}" ]; then
-    # Remove any existing version
-    rm -f "${TARGET}" /usr/bin/intelis 2>/dev/null || true
-
-    # Create symlink and make source executable
-    chmod 755 "${SOURCE}"
-    ln -sf "${SOURCE}" "${TARGET}"
-
-    print success "intelis command installed globally at ${TARGET}"
-    log_action "intelis command installed at ${TARGET}"
+if install_intelis_command "${lis_path}"; then
+    log_action "intelis command installed at /usr/local/bin/intelis"
 else
-    print warning "intelis script not found at ${SOURCE}, skipping setup"
-    log_action "intelis setup skipped — source missing"
+    log_action "intelis command not installed"
 fi
 
 # Ensure www-data owns the var/ (cache) tree before anything runs as www-data.

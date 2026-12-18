@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 32
+intelis_require_shared_fn_version 33
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -2524,15 +2524,7 @@ upgrade_instance() {
     # Make intelis command globally accessible (only for first instance)
     if [ "$instance_num" -eq 1 ]; then
         print info "Setting up intelis command..."
-        local TARGET="/usr/local/bin/intelis"
-        local SOURCE="${lis_path}/intelis"
-
-        if [ -f "${SOURCE}" ]; then
-            rm -f "${TARGET}" /usr/bin/intelis 2>/dev/null || true
-            chmod 755 "${SOURCE}"
-            ln -sf "${SOURCE}" "${TARGET}"
-            print success "intelis command installed globally at ${TARGET}"
-        fi
+        install_intelis_command "${lis_path}" || true
     fi
 
     # Check for config.production.php and its content
@@ -2776,7 +2768,9 @@ upgrade_instance() {
             # are neither launched nor named. If the check fails, fall back to
             # launching them all; each still skips itself when already done.
             local bg_pending bg_check_ok=1
-            bg_pending=$(php "${lis_path}/bin/run-once-pending.php" 2>/dev/null) || bg_check_ok=0
+            # As www-data, like the web server and cron: the install tree is
+            # writable by that account, so PHP from it never runs as root.
+            bg_pending=$(sudo -u www-data php "${lis_path}/bin/run-once-pending.php" 2>/dev/null) || bg_check_ok=0
             for script_path in "${run_once_scripts[@]}"; do
                 local script_name
                 script_name=$(basename "$script_path")
@@ -2800,7 +2794,7 @@ upgrade_instance() {
                     run_once_bg_queue+=("$script_path")
                     continue
                 fi
-                php "$script_path"
+                sudo -u www-data php "$script_path"
                 local run_once_rc=$?
                 case "$run_once_rc" in
                     0)
@@ -2822,7 +2816,8 @@ upgrade_instance() {
                 local script_name bg_log
                 script_name=$(basename "$script_path")
                 bg_log="${run_once_logdir}/${script_name%.php}-$(date +%Y%m%d-%H%M%S).log"
-                nohup php "$script_path" >>"$bg_log" 2>&1 9>&- &
+                sudo -u www-data touch "$bg_log" 2>/dev/null || true
+                nohup sudo -u www-data php "$script_path" >>"$bg_log" 2>&1 9>&- &
                 run_once_bg=$((run_once_bg + 1))
                 run_once_bg_notes+=("${script_name}: started in background, log ${bg_log}")
             done

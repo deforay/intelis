@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=32
+SHARED_FN_VERSION=33
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1248,6 +1248,48 @@ io_walk_jobs() {
     [[ "$cap" =~ ^[1-9][0-9]*$ ]] || cap=4
     (( n > cap )) && n=$cap
     printf '%s\n' "$n"
+}
+
+# Install the intelis command for the installation at $1 as a copy owned by
+# root, never as a symlink. The installation is writable by the web server's
+# account, so a symlink let anyone running code as that account change what
+# the next `sudo intelis` ran as root. The copy holds the installation's path,
+# so it keeps acting on that installation when the machine has more than one.
+install_intelis_command() {
+    local lis_path="$1" target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" source tmp
+    local owner=()
+    [ "$(id -u)" -eq 0 ] && owner=(-o root -g root)
+    source="${lis_path}/intelis"
+    if [ ! -f "$source" ]; then
+        print warning "intelis script not found at ${source}, so the intelis command was not installed"
+        return 1
+    fi
+    case "$lis_path" in
+        *'|'* | *'"'* | *'\'* | *'$'* | *'`'*)
+            print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
+            return 1
+            ;;
+    esac
+    tmp="$(mktemp)" || return 1
+    if ! sed "s|^INSTALLED_APP_DIR=\"\"\$|INSTALLED_APP_DIR=\"${lis_path}\"|" "$source" >"$tmp" ||
+        ! grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" || ! bash -n "$tmp"; then
+        rm -f "$tmp"
+        print warning "Could not prepare the intelis command from ${source}, so it was not installed"
+        return 1
+    fi
+    # rm first: install would write through a symlink left from earlier
+    # versions, into the installation itself.
+    rm -f "$target" 2>/dev/null || true
+    [ "$target" = /usr/local/bin/intelis ] && rm -f /usr/bin/intelis 2>/dev/null
+    if ! install ${owner[@]+"${owner[@]}"} -m 0755 "$tmp" "$target"; then
+        rm -f "$tmp"
+        print warning "Could not install the intelis command at ${target}"
+        return 1
+    fi
+    rm -f "$tmp"
+    chmod 755 "$source" 2>/dev/null || true
+    print success "intelis command installed at ${target}, owned by root"
+    return 0
 }
 
 # Set ACL-based permissions (async by default; pass third arg "sync" to wait).

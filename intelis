@@ -146,8 +146,17 @@ all_installs() {
     return 0
 }
 
+# The installation this copy of the command belongs to. Setup and upgrade copy
+# this file to /usr/local/bin/intelis, owned by root, and write the path here.
+# The command was a symlink into the installation, which the web server's
+# account can write, so anyone running code as that account could change what
+# the next `sudo intelis` ran as root.
+INSTALLED_APP_DIR=""
+
 if [ -f "composer.json" ]; then
     APP_DIR="$(pwd)"
+elif [ -n "$INSTALLED_APP_DIR" ] && looks_like_install "$INSTALLED_APP_DIR"; then
+    APP_DIR="$INSTALLED_APP_DIR"
 else
     APP_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 
