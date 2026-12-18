@@ -155,8 +155,9 @@ final class MetadataTokenGateWiringTest extends TestCase
         );
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
         self::assertStringContainsString("\$strict = in_array('--strict', \$_SERVER['argv'] ?? [], true);", $script);
-        // Before any early exit, so a run with no STS to ask fails too.
-        self::assertSame(2, substr_count($script, 'exit($strict ? CLI\\ERROR : CLI\\OK);'));
+        // Before any early exit, so a run with no STS to ask fails too. The third
+        // is the renewal that found the STS address changed.
+        self::assertSame(3, substr_count($script, 'exit($strict ? CLI\\ERROR : CLI\\OK);'));
         self::assertLessThan(strpos($script, 'if (!$isLIS) {'), strpos($script, '$strict = '));
         // The command reports completed only when the script saved a token.
         self::assertStringContainsString(
