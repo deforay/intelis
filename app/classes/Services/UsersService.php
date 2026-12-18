@@ -1332,23 +1332,22 @@ final class UsersService
         // successful sign-in never cleared the failures before it
         $attempts = $this->failedLoginsSinceLastSuccess((string) $loginId, (int) $intervalMinutes);
 
-        // No request, as from the command line, has no address: '' is the key PHP used for null.
-        $ipAddress = (string) $this->commonService->getClientIpAddress();
+        $key = SecurityService::LOGIN_ATTEMPTS_KEY;
 
         // consider failed if there are 3 or more failed attempts since the last
         // successful one in the last $intervalMinutes minutes
-        $_SESSION[$ipAddress] = [
+        $_SESSION[$key] = [
             'failedAttempts' => 0,
             'lastFailedLogin' => null
         ];
 
         if ($attempts['count'] >= 3) {
-            $_SESSION[$ipAddress]['failedAttempts'] = $attempts['count'];
-            $_SESSION[$ipAddress]['lastFailedLogin'] = $attempts['lastFailed'];
+            $_SESSION[$key]['failedAttempts'] = $attempts['count'];
+            $_SESSION[$key]['lastFailedLogin'] = $attempts['lastFailed'];
         }
 
         // how many continuous failed attempts in the last $intervalMinutes minutes
-        return $_SESSION[$ipAddress]['failedAttempts'];
+        return $_SESSION[$key]['failedAttempts'];
     }
 
     /**

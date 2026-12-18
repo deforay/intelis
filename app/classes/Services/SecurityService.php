@@ -146,20 +146,26 @@ final class SecurityService
         exit;
     }
 
-    public static function checkLoginAttempts($ipAddress): void
+    /**
+     * Where the session keeps its count of failed sign-ins. The session is the
+     * browser's own, so the key names no address: an address on a key would let
+     * a change of proxy, or of the address rules, start the count again.
+     */
+    public const string LOGIN_ATTEMPTS_KEY = 'loginAttempts';
+
+    public static function checkLoginAttempts(): void
     {
-        // No request has no address: '' is the key PHP used for null.
-        $ipAddress = (string) $ipAddress;
+        $key = self::LOGIN_ATTEMPTS_KEY;
         $lockoutPeriod = 15 * 60; // Lockout period in seconds (15 minutes)
 
         if (session_status() !== PHP_SESSION_NONE) {
-            $_SESSION[$ipAddress] ??= [
+            $_SESSION[$key] ??= [
                 'failedAttempts' => 0,
                 'lastFailedLogin' => null
             ];
             // Check if the user is locked out
-            if ($_SESSION[$ipAddress]['failedAttempts'] >= 10) {
-                $lastFailedLoginTimestamp = strtotime((string) $_SESSION[$ipAddress]['lastFailedLogin']);
+            if ($_SESSION[$key]['failedAttempts'] >= 10) {
+                $lastFailedLoginTimestamp = strtotime((string) $_SESSION[$key]['lastFailedLogin']);
                 $timeSinceLastFail = time() - $lastFailedLoginTimestamp;
 
                 if ($timeSinceLastFail < $lockoutPeriod) {
@@ -171,7 +177,7 @@ final class SecurityService
                     );
                 } else {
                     // Lockout period has expired; reset failed attempts
-                    $_SESSION[$ipAddress] = [
+                    $_SESSION[$key] = [
                         'failedAttempts' => 0,
                         'lastFailedLogin' => null
                     ];

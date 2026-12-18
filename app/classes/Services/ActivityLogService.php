@@ -341,22 +341,13 @@ final class ActivityLogService
         return $request instanceof ServerRequestInterface ? $request : null;
     }
 
-    /**
-     * The client's address. getClientIpAddress() refuses private ranges, which
-     * is every user on a lab's own network, so the connection's own address is
-     * the fallback: on a LAN it is the user's machine.
-     */
+    /** The client's address, a private one included: on a lab's own network every user has one. */
     private static function clientIp(?ServerRequestInterface $request): ?string
     {
         if (!$request instanceof ServerRequestInterface) {
             return null;
         }
-        $ip = CommonService::getClientIpAddress($request);
-        if ($ip !== null && $ip !== '') {
-            return $ip;
-        }
-        $remote = (string) ($request->getServerParams()['REMOTE_ADDR'] ?? '');
-        return filter_var($remote, FILTER_VALIDATE_IP) !== false ? $remote : null;
+        return CommonService::getClientIpAddress($request);
     }
 
     /** The mobile app and STS sync call /api/ and /remote/; tasks run from the command line. */

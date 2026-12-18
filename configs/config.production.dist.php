@@ -113,6 +113,13 @@ $systemConfig['security'] = [
     // Capped at session.gc_maxlifetime (php.ini, 28800 on a scripted install)
     // because PHP deletes the session file at that age regardless.
     'session_idle_timeout' => 14400, // 4 hours
+
+    // Proxies whose X-Forwarded-For header names the real client, as IPs or CIDR
+    // ranges. Only needed for a proxy on another machine, such as a load balancer.
+    // This machine and Cloudflare are trusted without being listed. The address
+    // is only recorded (audit trail, login history, logs); it never decides access.
+    // Example: ['10.0.0.5', '192.168.10.0/24']
+    'trusted_proxies' => [],
 ];
 
 return $systemConfig;

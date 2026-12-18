@@ -43,7 +43,7 @@ $_SESSION['logged'] = false;
 $systemInfo = $general->getSystemConfig();
 $ipAddress = $general->getClientIpAddress($request);
 
-SecurityService::checkLoginAttempts($ipAddress);
+SecurityService::checkLoginAttempts();
 
 try {
 

@@ -15,6 +15,7 @@ use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\StsUrlUtility;
 use App\Utilities\CommitShaUtility;
+use App\Utilities\ClientIpUtility;
 use App\Utilities\SpreadsheetUtility;
 use App\Registries\AppRegistry;
 use App\Services\ConfigService;
@@ -250,43 +251,22 @@ final class CommonService
         });
     }
 
+    /**
+     * The client's address, for the audit trail, the login history and the logs.
+     * Never use it to allow or refuse a request. See ClientIpUtility for which
+     * proxies are believed. Null without a request, as from the command line.
+     */
     public static function getClientIpAddress(?ServerRequestInterface $request = null): ?string
     {
         if (!$request instanceof ServerRequestInterface) {
             $request = AppRegistry::get('request');
         }
-
-        $headers = [
-            'CF-Connecting-IP',       // Cloudflare
-            'Client-IP',              // Proxy
-            'X-Forwarded-For',        // Load balancer/proxy
-            'X-Forwarded',            // Proxy
-            'X-Cluster-Client-IP',    // Cluster
-            'Forwarded-For',          // Proxy
-            'Forwarded',              // Proxy
-            'X-Real-IP',              // Common fallback
-        ];
-
-        foreach ($headers as $header) {
-            $headerValue = $request->getHeaderLine($header);
-            if (!empty($headerValue)) {
-                // In case of multiple IPs, take the first
-                $ip = trim(explode(',', (string) $headerValue)[0]);
-                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-                    return $ip;
-                }
-            }
+        if (!$request instanceof ServerRequestInterface) {
+            return null;
         }
 
-        // Fallback: REMOTE_ADDR from server params
-        $serverParams = $request->getServerParams();
-        $remoteAddr = $serverParams['REMOTE_ADDR'] ?? null;
-
-        if ($remoteAddr && filter_var($remoteAddr, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-            return $remoteAddr;
-        }
-
-        return null;
+        $proxies = defined('SYSTEM_CONFIG') ? (SYSTEM_CONFIG['security']['trusted_proxies'] ?? []) : [];
+        return ClientIpUtility::fromRequest($request, is_array($proxies) || is_string($proxies) ? $proxies : []);
     }
 
 
