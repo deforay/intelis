@@ -68,6 +68,16 @@ final class CheckSpreadsheetCellsTest extends TestCase
             'through an alias' => [
                 "use OpenSpout\\Common\\Entity\\Row as SheetRow;\n\$w->addRow(SheetRow::fromValues(\$data));",
             ],
+            'a grouped Row alias' => [
+                "use OpenSpout\\Common\\Entity\\{Row as R, Cell as C};\n\$w->addRow(R::fromValues(['=1']));",
+            ],
+            'a grouped Cell alias' => [
+                "use OpenSpout\\Common\\Entity\\{Row as R, Cell as C};\n\$c = C::fromValue('=1');",
+            ],
+            'an alias in a comma list' => [
+                "use App\\Utilities\\DateUtility, \\OpenSpout\\Common\\Entity\\Row as SheetRow;\n"
+                . "\$r = SheetRow::fromValues(\$d);",
+            ],
             'a Cell alias' => ["use OpenSpout\\Common\\Entity\\Cell as C;\n\$c = C::fromValue(\$v);"],
         ];
     }
@@ -115,6 +125,16 @@ final class CheckSpreadsheetCellsTest extends TestCase
         );
 
         self::assertSame(0, $exit, $out);
+    }
+
+    public function testARelativeFolderKeepsTheExemption(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $command = 'cd ' . escapeshellarg($root) . ' && ' . escapeshellarg(PHP_BINARY) . ' '
+            . escapeshellarg('bin/build/check-spreadsheet-cells.php') . ' app/classes/Utilities';
+        exec($command . ' 2>&1', $out, $code);
+
+        self::assertSame(0, $code, implode("\n", $out));
     }
 
     public function testFilesInSubfoldersAreRead(): void
