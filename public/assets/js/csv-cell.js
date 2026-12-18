@@ -7,12 +7,14 @@
  * leading apostrophe, which marks typed text as text. A plain number such as
  * -2, +1.5 or -3e4 stays as it is.
  *
- * _buttonsHtml5Scripts() prints this script inline, right after the DataTables
- * Buttons HTML5 script, on every page (main.js.php). Running it does two things:
+ * SpreadsheetUtility::buttonsWithCsvGuard() prints this script inline on every
+ * page (main.js.php), after the DataTables Buttons HTML5 script and a hold that
+ * makes CSV buttons refuse to export. Running it does two things:
  *
  * - Every DataTables CSV button (csvHtml5, and 'csv', which resolves to it)
- *   runs its export data through csvSafeData(), after any customizeData the
- *   page gives. A page needs no option for this.
+ *   exports again, its data run through csvSafeData() after any customizeData
+ *   the page gives. A page needs no option for this. If this script does not
+ *   run, the hold stays and CSV buttons refuse to export.
  * - csvDownload(filename, rows) is the one way a page saves a CSV file it
  *   builds itself.
  *
@@ -90,7 +92,9 @@
         if (!csv) {
             return;
         }
-        var action = csv.action;
+        // The hold printed before this script keeps the real action aside.
+        var action = typeof csv.unguardedAction === 'function' ? csv.unguardedAction : csv.action;
+        delete csv.unguardedAction;
         csv.action = function (e, dt, button, config) {
             var options = $.extend({}, config.exportOptions);
             var own = options.customizeData;

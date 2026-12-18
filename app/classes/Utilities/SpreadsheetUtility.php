@@ -102,23 +102,56 @@ final class SpreadsheetUtility
     }
 
     /**
-     * The script tags for the DataTables Buttons HTML5 script, then the CSV
-     * guard (public/assets/js/csv-cell.js) inline right after it.
+     * The script tags that load the DataTables Buttons HTML5 script with its
+     * CSV buttons held safe. Every page loads it this way: check-invariants
+     * refuses that script's file named anywhere but as this method's first argument.
      *
-     * The guard makes every CSV button write formula-like text as text.
-     * Printed inline, it cannot fail to load while the Buttons script loads.
-     * When the guard file cannot be read, this returns nothing, so a page has
-     * no CSV button rather than an unsafe one.
+     * Three scripts, in this order:
+     *
+     * 1. The Buttons HTML5 script, which defines the csvHtml5 button.
+     * 2. csvButtonHold(): the CSV button tells the user export is not
+     *    available, instead of exporting. Printed from here, it cannot go
+     *    missing.
+     * 3. The CSV guard (public/assets/js/csv-cell.js), inline. It puts the
+     *    export back, with each value written as text.
+     *
+     * If the guard file cannot be read, holds a closing script tag, or does
+     * not run (cut short, say), the hold stays: the page and its table work,
+     * and only CSV export is refused.
      */
-    public static function buttonsWithCsvGuard(string $buttonsScriptUrl, string $guardFile): string
-    {
+    public static function buttonsWithCsvGuard(
+        string $buttonsScriptUrl,
+        string $guardFile,
+        string $unavailableMessage
+    ): string {
         static $guards = [];
         $guard = $guards[$guardFile] ??= is_file($guardFile) ? (string) file_get_contents($guardFile) : '';
-        if (!str_contains($guard, 'guardCsvButtons') || stripos($guard, '</script') !== false) {
-            return '';
+        $html = '<script type="text/javascript" src="' . htmlspecialchars($buttonsScriptUrl, ENT_QUOTES) . '"></script>'
+            . "\n" . '<script type="text/javascript">' . self::csvButtonHold($unavailableMessage) . '</script>' . "\n";
+        if ($guard !== '' && stripos($guard, '</script') === false) {
+            $html .= '<script type="text/javascript">' . $guard . '</script>' . "\n";
         }
-        return '<script type="text/javascript" src="' . htmlspecialchars($buttonsScriptUrl, ENT_QUOTES) . '"></script>'
-            . "\n" . '<script type="text/javascript">' . $guard . '</script>' . "\n";
+        return $html;
+    }
+
+    /**
+     * The script that holds the csvHtml5 button until the CSV guard runs. It
+     * keeps the button's own action as unguardedAction, for the guard to
+     * wrap, and puts in an action that shows $message instead.
+     */
+    public static function csvButtonHold(string $message): string
+    {
+        $text = json_encode(
+            $message,
+            JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR
+        );
+        return '(function ($) {'
+            . ' var buttons = $ && $.fn && $.fn.dataTable && $.fn.dataTable.ext && $.fn.dataTable.ext.buttons;'
+            . ' var csv = buttons && buttons.csvHtml5;'
+            . ' if (!csv) { return; }'
+            . ' csv.unguardedAction = csv.action;'
+            . ' csv.action = function () { window.alert(' . $text . '); };'
+            . ' })(window.jQuery);';
     }
 
     /**

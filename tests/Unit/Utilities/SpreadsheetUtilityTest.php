@@ -318,19 +318,18 @@ final class SpreadsheetUtilityTest extends TestCase
         self::assertSame("'=1+1;-2;\"a\"\"b\\\"\"c\"\n", $written);
     }
 
-    public function testTheCsvGuardIsPrintedInlineRightAfterTheButtonsScript(): void
+    public function testTheButtonsScriptComesWithTheHoldThenTheGuard(): void
     {
         $guardFile = dirname(__DIR__, 3) . '/public/assets/js/csv-cell.js';
-        $html = SpreadsheetUtility::buttonsWithCsvGuard('/assets/js/buttons.html5.min.js?v=1&x="', $guardFile);
+        $url = '/assets/js/buttons.html5.min.js?v=1&x="';
+        $html = SpreadsheetUtility::buttonsWithCsvGuard($url, $guardFile, 'No CSV');
 
-        self::assertStringStartsWith(
+        self::assertSame(
             '<script type="text/javascript" src="/assets/js/buttons.html5.min.js?v=1&amp;x=&quot;"></script>' . "\n"
-                . '<script type="text/javascript">',
+                . '<script type="text/javascript">' . SpreadsheetUtility::csvButtonHold('No CSV') . '</script>' . "\n"
+                . '<script type="text/javascript">' . file_get_contents($guardFile) . '</script>' . "\n",
             $html
         );
-        self::assertStringContainsString((string) file_get_contents($guardFile), $html);
-        self::assertStringEndsWith("</script>\n", $html);
-        self::assertSame(2, substr_count($html, '<script'));
     }
 
     /** @return array<string, array{?string}> */
@@ -338,23 +337,40 @@ final class SpreadsheetUtilityTest extends TestCase
     {
         return [
             'no file' => [null],
-            'not the guard' => ['window.x = 1;'],
+            'an empty file' => [''],
             'a closing script tag inside' => ["function guardCsvButtons() {}\n'</SCRIPT>';"],
         ];
     }
 
     #[DataProvider('unusableGuards')]
-    public function testWithoutAUsableGuardNeitherScriptIsPrinted(?string $guard): void
+    public function testWithoutAUsableGuardTheHoldStays(?string $guard): void
     {
         $guardFile = sys_get_temp_dir() . '/intelis-guard-' . bin2hex(random_bytes(4)) . '.js';
         if ($guard !== null) {
             file_put_contents($guardFile, $guard);
         }
         try {
-            $html = SpreadsheetUtility::buttonsWithCsvGuard('/assets/js/buttons.html5.min.js', $guardFile);
-            self::assertSame('', $html);
+            $html = SpreadsheetUtility::buttonsWithCsvGuard('/b.js', $guardFile, 'No CSV');
         } finally {
             @unlink($guardFile);
         }
+
+        self::assertSame(
+            '<script type="text/javascript" src="/b.js"></script>' . "\n"
+                . '<script type="text/javascript">' . SpreadsheetUtility::csvButtonHold('No CSV') . '</script>' . "\n",
+            $html
+        );
+    }
+
+    public function testTheHoldMessageCannotEndItsScript(): void
+    {
+        $hold = SpreadsheetUtility::csvButtonHold("Pas d'export </script><b>\"x\" & y");
+
+        self::assertStringNotContainsString('</script', $hold);
+        self::assertStringNotContainsString('<b>', $hold);
+        self::assertStringContainsString(
+            'window.alert("Pas d\u0027export \u003C\/script\u003E\u003Cb\u003E\u0022x\u0022 \u0026 y")',
+            $hold
+        );
     }
 }

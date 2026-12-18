@@ -27,13 +27,15 @@
  *
  * Rule 3, CSV made in the browser. public/assets/js/csv-cell.js holds the
  * same rule for scripts: it makes every DataTables CSV button safe, and its
- * csvDownload() saves a CSV file a page builds itself. _buttonsHtml5Scripts()
- * prints the Buttons HTML5 script with csv-cell.js inline right after it, so
- * the one cannot load without the other. No other file may name
- * buttons.html5, even in a comment, and no script other than csv-cell.js may
- * name text/csv. In a page, the script is the page's markup; PHP code, such
- * as a Content-Type header, is not read for text/csv. Minified libraries are
- * left out.
+ * csvDownload() saves a CSV file a page builds itself.
+ * SpreadsheetUtility::buttonsWithCsvGuard() loads the Buttons HTML5 script,
+ * then a hold that stops CSV buttons exporting, then csv-cell.js inline, which
+ * lets them export safely. buttons.html5 may be named only as that method's
+ * first argument, _asset('/assets/js/buttons.html5.min.js'); any other
+ * mention fails, a comment too. No script other than csv-cell.js may name
+ * text/csv. In a page, the script is the page's markup; PHP code, such as a
+ * Content-Type header, is not read for text/csv. Minified libraries are left
+ * out.
  *
  * The check stops these calls from coming back by accident. A name built on
  * purpose, such as 'from' . 'Value', is for code review to refuse. The check
@@ -60,8 +62,8 @@ const SOURCE_DIRS = ['app', 'bin', 'sys', 'public', 'scripts', 'run-once', 'dev'
 /** Files allowed to name OpenSpout's own cell builders (rule 1). */
 const EXEMPT_CELLS = ['app/classes/Utilities/SpreadsheetUtility.php', 'bin/build/check-spreadsheet-cells.php'];
 
-/** The one file allowed to name the Buttons HTML5 script (rule 3): it holds _buttonsHtml5Scripts(). */
-const BUTTONS_LOADERS = ['app/system/functions.php'];
+/** The page map generate-page-callers.php writes: it lists the script's file as data, and loads nothing. */
+const PAGE_MAP = 'app/system/page-callers.php';
 
 /** This check: its description names what it looks for. */
 const SELF_PATH = 'bin/build/check-spreadsheet-cells.php';
@@ -218,16 +220,25 @@ function refusedCsvWriting(string $source): array
  *
  * @return list<string>
  */
-function refusedBrowserCsv(string $source, bool $isScript, bool $loadsButtons): array
+function refusedBrowserCsv(string $source, bool $isScript): array
 {
     $lineOf = static fn(int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
     $found = [];
 
-    // (a) Only _buttonsHtml5Scripts() loads the Buttons HTML5 script, which
-    // defines csvHtml5: it prints csv-cell.js inline right after it. Any
-    // mention counts, a comment too, so nothing here needs reading closely.
-    if (!$loadsButtons && preg_match('/buttons\.html5/i', $source, $m, PREG_OFFSET_CAPTURE) === 1) {
-        $found[] = $lineOf($m[0][1]) . ': names the Buttons HTML5 script: print it with _buttonsHtml5Scripts()';
+    // (a) The Buttons HTML5 script, which defines csvHtml5, is named only as
+    // the first argument of SpreadsheetUtility::buttonsWithCsvGuard(), which
+    // prints it with the CSV hold and guard. Any other mention, a comment too,
+    // fails, so nothing here needs reading closely.
+    $loader = '/buttonsWithCsvGuard\(\s*_asset\(\s*([\'"])\/assets\/js\/(buttons\.html5)\.min\.js\1\s*\)/i';
+    preg_match_all($loader, $source, $loads, PREG_OFFSET_CAPTURE);
+    $allowed = array_map(static fn(array $match): int => $match[1], $loads[2]);
+    preg_match_all('/buttons\.html5/i', $source, $mentions, PREG_OFFSET_CAPTURE);
+    foreach ($mentions[0] as [, $offset]) {
+        if (!in_array($offset, $allowed, true)) {
+            $found[] = $lineOf($offset) . ': names the Buttons HTML5 script: load it with '
+                . 'SpreadsheetUtility::buttonsWithCsvGuard()';
+            break;
+        }
     }
 
     // (b) No other script makes a text/csv file. In a page, the script is
@@ -279,9 +290,9 @@ foreach ($dirs as $dir) {
         $read++;
         $source = (string) file_get_contents($path);
         $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
-        $browserCsv = str_ends_with($path, '/' . SELF_PATH)
+        $browserCsv = str_ends_with($path, '/' . SELF_PATH) || str_ends_with($path, '/' . PAGE_MAP)
             ? []
-            : refusedBrowserCsv($source, $isScript, $isOneOf(BUTTONS_LOADERS));
+            : refusedBrowserCsv($source, $isScript);
         foreach ($browserCsv as $call) {
             $csvProblems[] = "$shown:$call";
         }

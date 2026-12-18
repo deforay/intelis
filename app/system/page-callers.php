@@ -160,6 +160,9 @@ return [
         '/system-admin/admin-footer.php',
         '/vl/program-management/add-contact-notes.php',
     ],
+    '/assets/js/buttons.html5.min.js' => [
+        '/assets/js/main.js.php',
+    ],
     '/assets/js/clinic-reports.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',
@@ -168,6 +171,9 @@ return [
         '/hepatitis/management/hepatitis-clinic-report.php',
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
+    ],
+    '/assets/js/csv-cell.js' => [
+        '/assets/js/main.js.php',
     ],
     '/assets/js/data-quality.js' => [
         '/cd4/management/cd4-clinic-report.php',
