@@ -26,8 +26,12 @@ final class OpenApiSpecCoverageTest extends TestCase
     private const string ROUTES = __DIR__ . '/../../../public/api/index.php';
     private const string V11_PAGES = __DIR__ . '/../../../app/api/v1.1';
 
-    /** A route call and its path: ->post('/x', or ->map([...], '/x', */
-    private const string ROUTE_CALL = '->(?:get|post|put|patch|delete|any|map)\(\s*(?:\[[^\]]*\],\s*)?\'([^\']+)\'';
+    /**
+     * A route call: its verb, the methods a map() call lists, and its path in
+     * either kind of quotes. ->post('/x', or ->map(['GET', 'HEAD'], "/x",
+     */
+    private const string ROUTE_CALL
+        = '->(get|post|put|patch|delete|any|map)\(\s*(?:\[([^\]]*)\],\s*)?([\'"])(.+?)\3';
 
     /**
      * Served outside /api/v1.1 and kept only for old clients. They are left out
@@ -53,39 +57,93 @@ final class OpenApiSpecCoverageTest extends TestCase
         return str_starts_with($specPath, '/api/') ? $specPath : '/api/v1.1' . $specPath;
     }
 
-    /** @return list<string> every URL the API serves */
-    private static function servedUrls(): array
+    /**
+     * The routes a Slim front controller registers, top level and in groups.
+     *
+     * @return list<array{method: ?string, url: string}> method null: any method
+     */
+    private static function routesIn(string $source): array
     {
-        $urls = [];
+        $routes = [];
+        $add = static function (array $call, string $prefix) use (&$routes): void {
+            [, $verb, $mapped, , $path] = $call;
+            $methods = match ($verb) {
+                'any' => [null],
+                // HEAD is answered as GET, and the spec documents it as GET
+                'map' => array_diff(array_map(
+                    static fn (string $m): string => strtolower(trim($m, " '\"")),
+                    explode(',', $mapped)
+                ), ['head']),
+                default => [$verb],
+            };
+            foreach ($methods as $method) {
+                $routes[] = ['method' => $method, 'url' => $prefix . $path];
+            }
+        };
 
-        $source = (string) file_get_contents(self::ROUTES);
-        preg_match_all('/\$app' . self::ROUTE_CALL . '/', $source, $m);
-        array_push($urls, ...$m[1]);
+        preg_match_all('/\$app' . self::ROUTE_CALL . '/', $source, $calls, PREG_SET_ORDER);
+        foreach ($calls as $call) {
+            $add($call, '');
+        }
 
-        preg_match_all('/\$app->group\(\s*\'([^\']+)\'.*?\n\}\);/s', $source, $groups, PREG_SET_ORDER);
-        foreach ($groups as [$body, $prefix]) {
-            preg_match_all('/\$group' . self::ROUTE_CALL . '/', $body, $g);
-            foreach ($g[1] as $path) {
-                $urls[] = $prefix . $path;
+        preg_match_all('/\$app->group\(\s*([\'"])(.+?)\1.*?\n\}\);/s', $source, $groups, PREG_SET_ORDER);
+        foreach ($groups as [$body, , $prefix]) {
+            preg_match_all('/\$group' . self::ROUTE_CALL . '/', $body, $calls, PREG_SET_ORDER);
+            foreach ($calls as $call) {
+                $add($call, $prefix);
             }
         }
 
+        return $routes;
+    }
+
+    /** @return list<array{method: ?string, url: string}> every route the API serves */
+    private static function servedRoutes(): array
+    {
+        $routes = self::routesIn((string) file_get_contents(self::ROUTES));
+
+        // A v1.1 page answers whatever method it is sent
         $pages = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator(self::V11_PAGES, \FilesystemIterator::SKIP_DOTS)
         );
         foreach ($pages as $page) {
             if ($page->getExtension() === 'php') {
-                $urls[] = '/api/v1.1' . substr($page->getPathname(), strlen(self::V11_PAGES));
+                $relative = str_replace('\\', '/', substr($page->getPathname(), strlen(self::V11_PAGES)));
+                $routes[] = ['method' => null, 'url' => '/api/v1.1' . $relative];
             }
         }
 
-        return array_values(array_unique($urls));
+        return $routes;
+    }
+
+    public function testReadsEveryFormOfRouteDeclaration(): void
+    {
+        $source = <<<'PHP'
+            $app->post('/api/v2/a', A::class);
+            $app->get("/api/v2/b", B::class);
+            $app->map(['GET', 'HEAD'], '/api/v1.1/health', C::class);
+            $app->any('/api/v1.1/init', function () {});
+            $group = $app->group("/api/v1/x", function (RouteCollectorProxy $group): void {
+                $group->post('/c', D::class);
+                $group->get("/d", E::class)
+                    ->add($m);
+            });
+            PHP;
+
+        self::assertSame([
+            ['method' => 'post', 'url' => '/api/v2/a'],
+            ['method' => 'get', 'url' => '/api/v2/b'],
+            ['method' => 'get', 'url' => '/api/v1.1/health'],
+            ['method' => null, 'url' => '/api/v1.1/init'],
+            ['method' => 'post', 'url' => '/api/v1/x/c'],
+            ['method' => 'get', 'url' => '/api/v1/x/d'],
+        ], self::routesIn($source));
     }
 
     public function testFindsTheRoutesItChecks(): void
     {
-        // A regex that stopped matching would make the next test pass on nothing.
-        $urls = self::servedUrls();
+        // A pattern that stopped matching would make the next test pass on nothing.
+        $urls = array_column(self::servedRoutes(), 'url');
 
         self::assertContains('/api/v2/user/profile', $urls);
         self::assertContains('/api/v1/interface/results', $urls);
@@ -93,17 +151,24 @@ final class OpenApiSpecCoverageTest extends TestCase
         self::assertGreaterThan(30, count($urls));
     }
 
-    public function testEveryServedRouteHasASpecPath(): void
+    public function testEveryServedRouteHasASpecOperation(): void
     {
-        $documented = array_map(self::url(...), array_keys(self::specPaths()));
+        $documented = [];
+        foreach (self::specPaths() as $specPath => $operations) {
+            $documented[self::url($specPath)] = array_map('strtolower', array_keys($operations));
+        }
+
         $missing = [];
-        foreach (self::servedUrls() as $url) {
-            // /api/v1.1/init is a second route to init.php
-            if (in_array($url, $documented, true) || in_array($url . '.php', $documented, true)) {
+        foreach (self::servedRoutes() as ['method' => $method, 'url' => $url]) {
+            if (in_array($url, self::UNDOCUMENTED, true)) {
                 continue;
             }
-            if (!in_array($url, self::UNDOCUMENTED, true)) {
+            // /api/v1.1/init is a second route to init.php
+            $methods = $documented[$url] ?? $documented[$url . '.php'] ?? null;
+            if ($methods === null) {
                 $missing[] = $url;
+            } elseif ($method !== null && !in_array($method, $methods, true)) {
+                $missing[] = strtoupper($method) . ' ' . $url;
             }
         }
 
