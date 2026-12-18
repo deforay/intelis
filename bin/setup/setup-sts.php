@@ -173,8 +173,6 @@ try {
     $options = getopt('k', ['key:']);
     $apiKey = $options['key'] ?? null;
 
-    echo "=== STS Configuration Setup ===" . PHP_EOL . PHP_EOL;
-
     // ---- Step 1: STS URL ---------------------------------------------------
     $currentRemoteURL = rtrim((string) $general->getRemoteURL(), '/');
     $urlChanged = false;
@@ -408,7 +406,7 @@ try {
         throw new RuntimeException("Metadata refresh failed");
     }
 
-    $io->text("✅ <success>Metadata refresh completed successfully.</success>");
+    $io->text("✅ <info>Metadata refresh completed successfully.</info>");
 
     // Lab Selection, only from an STS that does not know setup keys.
     if ($usePicker) {
