@@ -122,6 +122,85 @@ final class InputSanitizerTest extends TestCase
         self::assertSame($stored, InputSanitizer::purifiedAsBefore($typed));
     }
 
+    /**
+     * Analyzer readings reach the STS as JSON text. The purifier deleted
+     * everything after the "<" of "<LDL", and MySQL refused the cut JSON, so
+     * the lab's result was refused on every retry.
+     */
+    public function testAnalyzerReadingsWithATagShapedValueStayValidJson(): void
+    {
+        $readings = '[{"name":"HIV-1","value":"Target Not Detected","flag":"<LDL","unit":null}]';
+
+        $stored = InputSanitizer::clean($readings);
+
+        self::assertTrue(json_validate($stored), $stored);
+        $read = json_decode($stored, true);
+        self::assertSame('<LDL', html_entity_decode($read[0]['flag'], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        self::assertSame('Target Not Detected', $read[0]['value']);
+        self::assertNull($read[0]['unit']);
+    }
+
+    /** The whole request body goes through the same cleaning, as /remote/v2/results.php reads it. */
+    public function testAResultsPushKeepsItsReadings(): void
+    {
+        $body = json_encode([
+            'labId' => 333,
+            'results' => [['sample_code' => 'VL1', 'analyzer_readings' => '[{"name":"Ct","value":"<Titer min"}]']],
+        ]);
+
+        $data = _sanitizeJson($body, true, true);
+
+        $readings = $data['results'][0]['analyzer_readings'];
+        self::assertTrue(json_validate($readings), $readings);
+        self::assertSame('&lt;Titer min', json_decode($readings, true)[0]['value']);
+    }
+
+    /** Only the strings change: numbers, spacing and shape stay as sent. */
+    public function testJsonKeepsEverythingButTheStrings(): void
+    {
+        $sent = '{"0":"<a", "x":{}, "l":[], "n":1.0, "big":9223372036854775809, "e":1E+3, "z":null, "u":"\\u00e9"}';
+
+        self::assertSame(
+            '{"0":"&lt;a", "x":{}, "l":[], "n":1.0, "big":9223372036854775809, "e":1E+3, "z":null, "u":"\\u00e9"}',
+            InputSanitizer::clean($sent)
+        );
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function jsonThatWouldLoseText(): iterable
+    {
+        yield 'a reading clean() keeps only in part' => ['{"value":"<LDL (limit=20)","unit":"<TND"}'];
+        yield 'keys that would become one' => ['{"<LDL":12,"&lt;LDL":34,"flag":"<LDL"}'];
+        yield 'a tag-shaped key' => ['{"<svg/onload=alert(1)>":"<LDL"}'];
+        yield 'a tag' => ['{"a":"<img src=x onerror=alert(1)>","b":"<LDL"}'];
+        yield 'a script' => ['[{"v":"<script>alert(1)</script>"},"<LDL"]'];
+        yield 'a quote breaking out' => ['{"a":"\\"><img src=x onerror=alert(1)>","b":"<TND"}'];
+    }
+
+    /**
+     * A repair that would lose any text is not made, and neither is one of JSON
+     * that holds markup: the value is stored as the purifier stores it, and the
+     * save fails as it did, instead of keeping a reading with part of it gone.
+     */
+    #[DataProvider('jsonThatWouldLoseText')]
+    public function testJsonIsNotRepairedWhenTextWouldBeLost(string $typed): void
+    {
+        $stored = InputSanitizer::clean($typed);
+
+        self::assertSame(InputSanitizer::purifiedAsBefore($typed), $stored);
+        self::assertStringNotContainsString('<', $stored);
+        self::assertStringNotContainsString('>', $stored);
+    }
+
+    /** JSON the purifier left valid is stored as it stored it, so stored rows read the same. */
+    public function testJsonThePurifierKeptIsStoredAsBefore(): void
+    {
+        $values = ['{"a":1,"b":"<x>"}', '[{"name":"HIV-1","value":"< 20"}]', '{ "spaced" : "x" }', '{"u":"\u00e9"}'];
+        foreach ($values as $v) {
+            self::assertSame(InputSanitizer::purifiedAsBefore($v), InputSanitizer::clean($v), $v);
+        }
+    }
+
     public function testATagShapedResultIsKept(): void
     {
         self::assertSame('&lt;LDL', InputSanitizer::clean('<LDL'));
