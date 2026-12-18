@@ -56,6 +56,7 @@
 <script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/buttons.html5.min.js') ?>"></script>
+<script type="text/javascript" src="<?= _asset('/assets/js/csv-cell.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/deforay-dualbox.min.js') ?>"></script>
 

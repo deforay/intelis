@@ -18,10 +18,51 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js/csv-cell.js'), 'utf8');
 
-function load() {
-    const window = {};
+function load(window = {}) {
     vm.runInContext(source, vm.createContext({ window }));
     return window;
+}
+
+/** A stand-in jQuery with the Buttons csvHtml5 button, recording what its action got. */
+function withButtons() {
+    const calls = [];
+    const csvHtml5 = {
+        action(e, dt, button, config) {
+            calls.push({ self: this, e, dt, button, config });
+            return 'done';
+        },
+    };
+    const $ = {
+        extend: (...objects) => Object.assign(...objects),
+        fn: { dataTable: { ext: { buttons: { csvHtml5 } } } },
+    };
+    return { window: { jQuery: $ }, csvHtml5, calls };
+}
+
+/** A stand-in page for csvDownload: records the Blob, the link and the timers. */
+function withPage() {
+    const blobs = [];
+    const links = [];
+    const revoked = [];
+    const timers = [];
+    const window = {
+        Blob: function (parts, options) {
+            blobs.push({ parts, options });
+        },
+        URL: { createObjectURL: () => 'blob:1', revokeObjectURL: (url) => revoked.push(url) },
+        setTimeout: (fn) => timers.push(fn),
+        document: {
+            createElement: () => {
+                const link = { attributes: {}, clicked: 0 };
+                link.setAttribute = (name, value) => { link.attributes[name] = value; };
+                link.click = () => { link.clicked++; };
+                links.push(link);
+                return link;
+            },
+            body: { appendChild: () => {}, removeChild: () => {} },
+        },
+    };
+    return { window, blobs, links, revoked, timers };
 }
 
 const cases = [
@@ -81,4 +122,61 @@ test('csvLine quotes each value, doubles its quotes and keeps formula-like text 
         load().csvLine(['=1+1', 'say "hi"', 'A",=1+1,', '-2', 0, false, null, undefined, '']),
         '"\'=1+1","say ""hi""","A"",=1+1,","-2","0","false","","",""'
     );
+});
+
+test("every csvHtml5 button runs csvSafeData after the page's own customizeData", () => {
+    const { window, csvHtml5, calls } = withButtons();
+    load(window);
+    const seen = [];
+    const config = { exportOptions: { columns: ':visible', customizeData: (data) => seen.push(data.body[0][0]) } };
+
+    const result = csvHtml5.action.call('button-this', 'e', 'dt', 'node', config);
+
+    assert.equal(result, 'done');
+    assert.equal(calls[0].self, 'button-this');
+    assert.deepEqual([calls[0].e, calls[0].dt, calls[0].button], ['e', 'dt', 'node']);
+    const options = calls[0].config.exportOptions;
+    assert.equal(options.columns, ':visible');
+    const data = { header: ['=H'], body: [['=1+1', '-2']] };
+    options.customizeData(data);
+    assert.deepEqual(seen, ['=1+1'], "The page's callback sees the data first");
+    assert.deepEqual(data.header, ["'=H"]);
+    assert.deepEqual(data.body.map((row) => [...row]), [["'=1+1", '-2']]);
+    assert.equal(typeof config.exportOptions.customizeData, 'function', "The page's config is left as it was");
+    assert.notEqual(config.exportOptions.customizeData, options.customizeData);
+});
+
+test('a csvHtml5 button with no exportOptions is made safe too', () => {
+    const { window, csvHtml5, calls } = withButtons();
+    load(window);
+    csvHtml5.action('e', 'dt', 'node', {});
+
+    const data = { body: [['@x']] };
+    calls[0].config.exportOptions.customizeData(data);
+    assert.deepEqual(data.body.map((row) => [...row]), [["'@x"]]);
+});
+
+test('loading the script twice still makes each value safe once', () => {
+    const { window, csvHtml5, calls } = withButtons();
+    load(window);
+    load(window);
+    csvHtml5.action('e', 'dt', 'node', {});
+
+    const data = { body: [['=1']] };
+    calls[0].config.exportOptions.customizeData(data);
+    assert.deepEqual(data.body.map((row) => [...row]), [["'=1"]]);
+});
+
+test('csvDownload saves safe, quoted lines as a CSV file', () => {
+    const page = withPage();
+    load(page.window).csvDownload('snap.csv', [['Name', 'Value'], ['=1+1', 0]]);
+
+    assert.equal(page.blobs.length, 1);
+    assert.deepEqual([...page.blobs[0].parts], ['"Name","Value"\n"\'=1+1","0"']);
+    assert.equal(page.blobs[0].options.type, 'text/csv;charset=utf-8;');
+    assert.deepEqual(page.links[0].attributes, { href: 'blob:1', download: 'snap.csv' });
+    assert.equal(page.links[0].clicked, 1);
+    assert.deepEqual(page.revoked, [], 'The URL stays until the download has started');
+    page.timers.forEach((fn) => fn());
+    assert.deepEqual(page.revoked, ['blob:1']);
 });

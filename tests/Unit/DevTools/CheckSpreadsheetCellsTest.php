@@ -157,6 +157,12 @@ final class CheckSpreadsheetCellsTest extends TestCase
             'fputcsv as a qualified callable' => ["call_user_func('\\fputcsv', \$h, \$row);"],
             'the writer through a namespace alias' => ["use OpenSpout\\Writer as W;\n\$w = new W\\CSV\\Writer();"],
             'the writer through a vendor alias' => ["use OpenSpout as O;\n\$w = new O\\Writer\\CSV\\Writer();"],
+            'fputcsv called on the parent class' => [
+                "class F extends \\SplFileObject\n{\n    function w(\$r) { parent::fputcsv(\$r); }\n}",
+            ],
+            'the writer namespace in a grouped import' => [
+                "use OpenSpout\\Writer\\{CSV as C};\n\$w = new C\\Writer();",
+            ],
             'fputcsv as a callable' => ["array_map('fputcsv', \$rows);"],
             'the OpenSpout CSV writer' => ['$w = new \OpenSpout\Writer\CSV\Writer();'],
             'its import' => ['use OpenSpout\Writer\CSV\Writer as CsvWriter;'],
@@ -187,6 +193,9 @@ final class CheckSpreadsheetCellsTest extends TestCase
             'reading a CSV' => ['$row = fgetcsv($h); $all = str_getcsv($line);'],
             'a comment' => ["// fputcsv(\$h, \$row) and OpenSpout\\Writer\\CSV\\Writer skip the rule"],
             'the XLSX writer' => ['use OpenSpout\Writer\XLSX\Writer; $w = new \OpenSpout\Writer\XLSX\Writer();'],
+            'a class named CSV after a grouped import' => [
+                "use OpenSpout\\Writer\\{WriterInterface};\n\$csv = new CSV();",
+            ],
             'a constant named like it' => ['$x = Csv::FPUTCSV;'],
         ];
     }
@@ -202,21 +211,23 @@ final class CheckSpreadsheetCellsTest extends TestCase
     /** @return array<string, array{string, string}> */
     public static function browserCsvWithoutTheRule(): array
     {
+        $buttons = '<script src="<?= _asset(\'/assets/js/buttons.html5.min.js\') ?>"></script>';
         return [
-            'a CSV button' => [
+            'the Buttons HTML5 script alone' => ['app/page.php', $buttons],
+            'csv-cell.js before it, not after' => [
                 'app/page.php',
-                "<script>\$('#t').DataTable({buttons: [{extend: 'csvHtml5'}]});</script>",
+                '<script src="/assets/js/csv-cell.js"></script>' . "\n" . $buttons,
             ],
-            'two CSV buttons, one safe' => [
-                'app/page.php',
-                "<script>b = [{extend: 'csvHtml5', exportOptions: {customizeData: csvSafeData}},"
-                    . " {extend: 'csvHtml5'}];</script>",
-            ],
-            'a CSV download built by hand' => [
+            'a CSV download built in a page' => [
                 'app/page.php',
                 "<script>new Blob([a.join(',')], {type: 'text/csv;charset=utf-8;'});</script>",
             ],
-            'a CSV button in a script file' => ['app/module.js', "b = [{extend: 'csvHtml5'}];"],
+            'a CSV download in a page, another case' => ['app/page.php', "<script>t = 'Text/CSV';</script>"],
+            'a CSV download in a page, after PHP' => [
+                'app/page.php',
+                "<?php \$x = 1; ?>\n<script>new Blob([s], {type: 'text/csv'});</script>",
+            ],
+            'a CSV download in a script file' => ['app/module.js', "new Blob([s], {type: 'text/csv'});"],
         ];
     }
 
@@ -226,25 +237,30 @@ final class CheckSpreadsheetCellsTest extends TestCase
         [$exit, $out] = $this->check($source, $file);
 
         self::assertSame(1, $exit, $out);
-        self::assertStringContainsString("$file:1: ", $out);
+        self::assertMatchesRegularExpression('#' . preg_quote($file, '#') . ':\d+: #', $out);
         self::assertMatchesRegularExpression('/\b1 CSV writer\(s\)/', $out);
+    }
+
+    public function testItNamesTheLineOfACsvDownloadAfterPhp(): void
+    {
+        [, $out] = $this->check("<?php\n\$x = 1;\n?>\n<p>\n<script>t = 'text/csv';</script>\n");
+
+        self::assertStringContainsString('app/page.php:5: ', $out);
     }
 
     /** @return array<string, array{string, string}> */
     public static function browserCsvWithTheRule(): array
     {
         return [
-            'a safe CSV button' => [
+            'csv-cell.js after the Buttons HTML5 script' => [
                 'app/page.php',
-                "<script>b = [{extend: 'csvHtml5', exportOptions: {customizeData : csvSafeData}}];</script>",
+                '<script src="/assets/js/buttons.html5.min.js"></script>'
+                    . "\n" . '<script src="/assets/js/csv-cell.js"></script>',
             ],
-            'a download built with csvLine' => [
-                'app/page.php',
-                "<script>new Blob([csvLine(h) + '\\n' + csvLine(r)], {type: 'text/csv'});</script>",
-            ],
+            'a download through csvDownload' => ['app/page.php', "<script>csvDownload('a.csv', rows);</script>"],
             'a server download' => ['app/page.php', "<?php header('Content-Type: text/csv');"],
-            'a minified library' => ['app/buttons.html5.min.js', "csvHtml5:{text:'CSV'}"],
-            'the helper itself' => ['public/assets/js/csv-cell.js', "// csvHtml5 and text/csv\n"],
+            'a minified library' => ['app/buttons.html5.min.js', "Blob([a],{type:'text/csv'})"],
+            'the helper itself' => ['public/assets/js/csv-cell.js', "new Blob([t], {type: 'text/csv'});\n"],
         ];
     }
 
