@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=31
+SHARED_FN_VERSION=32
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4478,6 +4478,13 @@ hosts_file_add_local() {
         print warning "Not adding '${name}' to /etc/hosts: that is not a valid hostname."
         log_action "Refused /etc/hosts entry for invalid name: ${name}"
         return 1
+    fi
+
+    # An IP address is never looked up in /etc/hosts, so an entry for one
+    # does nothing: there is nothing to add, whatever the address.
+    if [[ "$name" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+        log_action "No /etc/hosts entry for ${name}: an IP address needs none"
+        return 0
     fi
 
     mapped="$(hosts_file_lookup "$name")"
