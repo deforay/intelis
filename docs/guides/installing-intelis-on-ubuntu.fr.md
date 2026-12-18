@@ -231,11 +231,14 @@ données, suivre plutôt
         | New MySQL root password | Un nouveau mot de passe pour cette machine, saisi deux fois. Le noter. |
         | Is this correct? | Vérifier le récapitulatif, puis appuyer sur Entrée (Yes). |
 
-        ??? failure "S'il indique que l'adresse `already resolves to` une autre adresse"
+        ??? info "S'il demande `Does … reach this server?`"
 
-            Le DNS fait pointer l'adresse web vers une autre machine. Répondre
-            No à `Use … anyway?`. Puis saisir l'adresse correcte, ou appuyer
-            sur Entrée pour utiliser l'adresse IP.
+            L'adresse web pointe vers une adresse que cette machine n'a pas.
+            C'est normal quand un routeur ou un pare-feu redirige cette
+            adresse vers ce serveur. Si c'est le cas, répondre Yes. Si
+            l'adresse appartient à un autre serveur, répondre No. Puis saisir
+            l'adresse correcte, ou appuyer sur Entrée pour utiliser l'adresse
+            IP.
 
         ??? info "S'il demande `Use the same answers as last time and skip the questions?`"
 

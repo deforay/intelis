@@ -209,11 +209,13 @@ instead.
         | New MySQL root password | A new password for this machine, typed twice. Write it down. |
         | Is this correct? | Check the summary, then press Enter (Yes). |
 
-        ??? failure "If it says the address `already resolves to` another address"
+        ??? info "If it asks `Does … reach this server?`"
 
-            DNS points the web address at a different machine. Answer No to
-            `Use … anyway?`. Then type the correct address, or press Enter to
-            use the IP address.
+            The web address resolves to an address this machine does not
+            have. That is normal when a router or firewall forwards that
+            address to this server. If it does, answer Yes. If the address
+            belongs to another server, answer No. Then type the correct
+            address, or press Enter to use the IP address.
 
         ??? info "If it asks `Use the same answers as last time and skip the questions?`"
 

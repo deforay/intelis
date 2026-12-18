@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=29
+SHARED_FN_VERSION=30
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4488,8 +4488,13 @@ hosts_file_add_local() {
 
     resolved="$(dns_resolve_host "$name")"
     if [ -n "$resolved" ] && ! ip_is_local "$resolved"; then
-        print warning "'${name}' already resolves to ${resolved}, which is not this machine."
-        print warning "Not adding it to /etc/hosts. Pointing it here would make this server answer for ${name} and cut this machine off from the real one."
+        # Not a fault. A server behind a router or firewall resolves its own
+        # public name to the router's address, which it does not hold, and
+        # needs no entry. The warning that said "not this machine" read as a
+        # broken DNS record. When the name does belong to another server,
+        # leaving it out is right too.
+        print info "${name} resolves to ${resolved}, an address this machine does not have."
+        print info "That is normal when a router or firewall forwards that address to this server. No /etc/hosts entry is needed."
         log_action "Refused /etc/hosts entry for ${name}: resolves to ${resolved}"
         return 1
     fi
