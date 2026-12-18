@@ -319,4 +319,34 @@ final class TaskRunRecordsTest extends TestCase
             $this->assertTrue(TaskRunRecords::isValidName($name), $name);
         }
     }
+
+    /**
+     * A script that forks itself into the background exits 0 in the process the
+     * scheduler runs, whatever the run does. Scheduled, it must stay in the
+     * foreground so its exit code is recorded.
+     */
+    public function testAScheduledScriptThatForksRunsInTheForeground(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $source = (string) file_get_contents($root . '/sys/cron/ScheduledTasks.php');
+        preg_match_all(
+            '#\$task\(\'[^\']+\', PHP_BINARY \. ["\'] ["\'] \. '
+                . '(BIN_PATH|APPLICATION_PATH) \. ["\']/([^ "\']+\.php)([^"\']*)#',
+            $source,
+            $m,
+            PREG_SET_ORDER
+        );
+        $this->assertGreaterThan(5, count($m));
+
+        $forking = 0;
+        foreach ($m as [, $base, $script, $args]) {
+            $file = $root . ($base === 'BIN_PATH' ? '/bin/' : '/app/') . $script;
+            $this->assertFileExists($file);
+            if (str_contains((string) file_get_contents($file), 'forkToBackground(')) {
+                $forking++;
+                $this->assertContains('--foreground', preg_split('/\s+/', trim($args)) ?: [], $script);
+            }
+        }
+        $this->assertGreaterThan(0, $forking, 'housekeeping forks');
+    }
 }

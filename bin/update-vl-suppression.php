@@ -212,7 +212,8 @@ try {
                         $totalUpdated += count($group['ids']);
                     }
                 } catch (Exception $e) {
-                    // Log bulk update errors
+                    // The rest still run; the run exits non-zero so its record shows it
+                    $exitCode = 1;
                     LoggerUtility::logError("Bulk update failed for " . count($group['ids']) . " records: " . $e->getMessage(), [
                         'sample_ids' => array_slice($group['ids'], 0, 10),
                         'update_data' => $group['data']

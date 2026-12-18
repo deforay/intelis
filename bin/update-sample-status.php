@@ -54,13 +54,15 @@ $lockTargetFile = __FILE__;
 
 // Runs one sweep and reports its count. A failure is logged, and the next
 // sweep still runs: tomorrow's run covers what this one missed.
-$sweepStep = static function (string $name, callable $sweep) use ($isCli, $lockTargetFile): void {
+$sweepFailed = false;
+$sweepStep = static function (string $name, callable $sweep) use ($isCli, $lockTargetFile, &$sweepFailed): void {
     try {
         $count = $sweep();
         if ($isCli) {
             echo "$count sample(s) changed by the $name sweep." . PHP_EOL;
         }
     } catch (Throwable $e) {
+        $sweepFailed = true;
         LoggerUtility::logError("update-sample-status: the $name sweep failed: " . $e->getMessage(), [
             'file' => $e->getFile(),
             'line' => $e->getLine(),
@@ -162,6 +164,7 @@ try {
                     echo "$receiptsFilled lab-registered sample(s) given their collection date as reception date." . PHP_EOL;
                 }
             } catch (Throwable $e) {
+                $sweepFailed = true;
                 LoggerUtility::logError('Reception date sweep failed for ' . $tableName . ': ' . $e->getMessage());
             }
             MiscUtility::touchLockFile($lockTargetFile);
@@ -190,4 +193,6 @@ try {
     MiscUtility::deleteLockFile($lockTargetFile);
 }
 
-exit($exitCode);
+// A sweep that failed leaves the others done, and the run exits non-zero so
+// the scheduler's run record shows it.
+exit($sweepFailed && $exitCode === 0 ? 1 : $exitCode);

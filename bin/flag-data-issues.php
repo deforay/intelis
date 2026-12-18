@@ -77,12 +77,15 @@ if ($testTypes === []) {
 $grandTotal = 0;
 $found = [];
 $incomplete = [];
+$failedTypes = [];
 
 foreach ($testTypes as $testType) {
     try {
         $result = $dataIssues->refresh($testType, $forceFull);
     } catch (Throwable $e) {
-        // One module's scan failing must not cost the others theirs.
+        // One module's scan failing must not cost the others theirs. The run
+        // still exits non-zero, so the scheduler's run record shows it.
+        $failedTypes[] = $testType;
         LoggerUtility::logError("flag-data-issues: $testType failed — " . $e->getMessage(), [
             'file' => $e->getFile(),
             'line' => $e->getLine(),
@@ -131,4 +134,4 @@ MiscUtility::safeCliEcho(
         : "$grandTotal contradictory record(s) found." . PHP_EOL
 );
 
-exit(0);
+exit($failedTypes === [] ? 0 : 1);

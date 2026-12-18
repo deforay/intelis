@@ -129,8 +129,10 @@ $task('backup-configs', PHP_BINARY . ' ' . BIN_PATH . '/backup-configs.php')
     ->timezone($timezone);
 
 
-// Housekeeping — prune old backups, temporary files, logs, and stale DB rows
-$task('housekeeping', PHP_BINARY . ' ' . BIN_PATH . '/housekeeping.php 30')
+// Housekeeping — prune old backups, temporary files, logs, and stale DB rows.
+// --foreground keeps the run in this process, so its exit code is recorded;
+// without it the script forks itself into the background and exits 0.
+$task('housekeeping', PHP_BINARY . ' ' . BIN_PATH . '/housekeeping.php 30 --foreground')
     ->cron('45 0 * * *')
     ->timezone($timezone)
     ->preventOverlapping()

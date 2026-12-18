@@ -265,6 +265,10 @@ $flushSyncStatuses = function () use (
     $skippedIds = [];
 };
 
+// The import failed as a whole: the run exits non-zero, so the scheduler's run
+// record shows it. A single row that fails is logged and is not this.
+$importFailed = false;
+
 try {
     $interfaceData = [];
     //get the value from interfacing DB
@@ -579,6 +583,7 @@ try {
         }
     }
 } catch (Throwable $e) {
+    $importFailed = true;
     $db->connection('default')->rollbackTransaction();
     // Asking for the interface connection when it was never added throws, which here
     // would replace the real error with a misleading one and skip the logging entirely.
@@ -600,6 +605,7 @@ try {
     try {
         $flushSyncStatuses();
     } catch (Throwable $e) {
+        $importFailed = true;
         if ($isCli) {
             echo "Error while syncing interface results. Please check error log for more details." . PHP_EOL;
         }
@@ -629,3 +635,5 @@ try {
     // Delete the lock file after execution completes
     MiscUtility::deleteLockFile($lockFile);
 }
+
+exit($importFailed ? CLI\ERROR : CLI\OK);

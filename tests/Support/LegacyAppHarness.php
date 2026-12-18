@@ -344,6 +344,29 @@ final class LegacyAppHarness
         return ['exit' => proc_close($process), 'output' => $output];
     }
 
+    /**
+     * A vendor/bin folder of stand-ins, for runCliInProcess(): pass the path as
+     * INTELIS_CLI_TEST_VENDOR_BIN. A tool given a number exits with it and does
+     * nothing else; one given a string runs it as PHP. The folder is the test's
+     * own and goes when the process ends.
+     *
+     * @param array<string, int|string> $tools tool name => exit code or PHP code
+     */
+    public static function vendorBinStubs(array $tools): string
+    {
+        $dir = sys_get_temp_dir() . '/intelis-vendor-bin-' . bin2hex(random_bytes(6));
+        mkdir($dir, 0700, true);
+        foreach ($tools as $tool => $body) {
+            $code = is_int($body) ? "exit($body);" : $body;
+            file_put_contents("$dir/$tool", '<?php ' . $code . PHP_EOL);
+        }
+        register_shutdown_function(static function () use ($dir): void {
+            array_map('unlink', glob("$dir/*") ?: []);
+            @rmdir($dir);
+        });
+        return $dir;
+    }
+
     public static function shutdown(): void
     {
         if (self::$database === '' || !self::$db instanceof DatabaseService) {
