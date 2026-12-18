@@ -160,5 +160,5 @@ try {
         header("Location:/vl/requests/upload-storage.php");
     }
 } catch (Throwable $exc) {
-    throw new SystemException(($exc->getMessage()));
+    throw new SystemException($exc->getMessage(), 500, $exc);
 }

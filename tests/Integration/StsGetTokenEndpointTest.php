@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\ErrorHandlers\ErrorResponseGenerator;
 use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\STS\MetadataTokenGate;
 use App\Services\STS\TokensService;
+use App\Utilities\LoggerUtility;
+use Monolog\Handler\TestHandler;
+use Monolog\Level;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -297,5 +301,85 @@ final class StsGetTokenEndpointTest extends TestCase
         self::assertSame(200, $status);
         self::assertNotSame('lab-11-token', $body['token']);
         self::assertSame([], $tokens->labsNeedingSetupKey(), 'showing its token clears the refusal');
+    }
+
+    /**
+     * Drives the page and sends its failure through the error handler, as on a
+     * lab's own server, where the answer shows no exception message.
+     *
+     * @param array<string, string> $headers
+     * @return array{0: int, 1: array<string, mixed>, 2: TestHandler} status, answer, what was logged
+     */
+    private static function refusedAnswer(array $headers, int $labId = self::LAB): array
+    {
+        if (!defined('APPLICATION_ENV')) {
+            define('APPLICATION_ENV', 'production');
+        }
+        $logs = new TestHandler();
+        LoggerUtility::getLogger()->pushHandler($logs);
+        $_SERVER['HTTP_HOST'] = 'tests.local';
+        $_SERVER['REQUEST_URI'] = '/remote/v2/get-token.php';
+        $page = (new ServerRequestFactory())
+            ->createServerRequest('POST', '/remote/v2/get-token.php')
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody((new StreamFactory())->createStream(json_encode(['labId' => $labId])));
+        foreach ($headers as $name => $value) {
+            $page = $page->withHeader($name, $value);
+        }
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $handler->handle($page);
+            self::fail('the lab is refused');
+        } catch (SystemException $e) {
+            self::assertSame([], $logs->getRecords(), 'the page leaves the logging to the error handler');
+            $response = (new ErrorResponseGenerator(false))($e, $page);
+        }
+
+        return [$response->getStatusCode(), json_decode((string) $response->getBody(), true), $logs];
+    }
+
+    #[RunInSeparateProcess]
+    public function testARefusedLabIsToldWhyAndLoggedOnceAsAWarningWithItsLab(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $answer, $logs] = self::refusedAnswer(['X-STS-Token' => 'made-up-token']);
+
+        self::assertSame(401, $status);
+        self::assertStringContainsString('Invalid API Key', $answer['error']['message'], 'the lab sees what to fix');
+        $records = $logs->getRecords();
+        self::assertCount(1, $records);
+        self::assertSame(Level::Warning, $records[0]->level);
+        self::assertSame(self::LAB, $records[0]->context['requested_lab']);
+        self::assertSame($answer['error']['error_id'], $records[0]->context['error_id']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testARefusalThatNamesTheLabsStateIsLoggedButNotShown(): void
+    {
+        // Anyone who knows the STS address can work out the API key, so the
+        // answer must not tell them which labs are connected.
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+        ContainerRegistry::get(TokensService::class)->recordTokenShown(self::LAB);
+
+        [$status, $answer, $logs] = self::refusedAnswer(['X-API-Key' => 'test-sts-key']);
+
+        self::assertSame(403, $status, 'the LIS reads the code as "ask for a setup key"');
+        self::assertStringNotContainsString('connected', $answer['error']['message']);
+        self::assertStringNotContainsString((string) self::LAB, $answer['error']['message']);
+        self::assertStringContainsString('connected', $logs->getRecords()[0]->message, 'the log keeps the reason');
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnUnknownLabIsToldSoWithoutItsIdComingBack(): void
+    {
+        $this->boot('lab-11-token', '2099-01-01 00:00:00');
+
+        [$status, $answer, $logs] = self::refusedAnswer(['X-API-Key' => 'test-sts-key'], 98765);
+
+        self::assertSame(404, $status);
+        self::assertStringContainsString('No lab with this ID', $answer['error']['message']);
+        self::assertStringNotContainsString('98765', $answer['error']['message'], 'the caller\'s ID is not repeated');
+        self::assertSame(98765, $logs->getRecords()[0]->context['requested_lab'], 'the log keeps it');
     }
 }

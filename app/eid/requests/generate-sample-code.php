@@ -4,7 +4,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Services\EidService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 
 
@@ -36,11 +35,5 @@ try {
     echo $eidService->getSampleCode($sampleCodeParams);
   }
 } catch (Throwable $e) {
-  LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
-  LoggerUtility::logError($e->getMessage(), [
-    'file' => $e->getFile(),
-    'line' => $e->getLine(),
-    'trace' => $e->getTraceAsString(),
-  ]);
   throw $e;
 }

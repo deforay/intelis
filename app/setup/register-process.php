@@ -8,7 +8,6 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\ConfigService;
 use App\Services\SystemService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -219,10 +218,5 @@ try {
     }
     header("Location:/login/login.php");
 } catch (Throwable $exc) {
-    LoggerUtility::logError($exc->getFile() . ':' . $exc->getLine() . ':' . $exc->getMessage(), [
-        'exception' => $exc->getMessage(),
-        'line' => $exc->getLine(),
-        'file' => $exc->getFile()
-    ]);
     throw $exc;
 }

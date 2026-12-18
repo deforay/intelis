@@ -5,7 +5,6 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\STS\TokensService;
@@ -37,7 +36,7 @@ try {
     // instances mint rarely (createToken returns a cached token while valid), so
     // this limit is generous and only bites abuse/flooding.
     if (\App\Utilities\RateLimitUtility::exceeded('get-token:' . \App\Utilities\RateLimitUtility::clientIp(), 30, 60)) {
-        throw new SystemException('Too many token requests; please retry shortly.', 429);
+        throw SystemException::refusal(_translate('Too many token requests. Retry in a moment.'), 429);
     }
 
     $data = $apiService->getJsonFromRequest($request, true);
@@ -48,7 +47,7 @@ try {
     $labId = $data['labId'] ?? null;
 
     if (empty($labId)) {
-        throw new SystemException('Lab ID is missing in the request', 400);
+        throw SystemException::refusal(_translate('Lab ID is missing in the request'), 400);
     }
     $labId = (int) $labId;
 
@@ -98,7 +97,7 @@ try {
     }
 
     if (!$authorized) {
-        throw new SystemException('Unauthorized: Invalid API Key', 401);
+        throw SystemException::refusal(_translate('Unauthorized: Invalid API Key'), 401);
     }
 
     $token = $stsTokensService->createToken($labId);
@@ -107,7 +106,7 @@ try {
     if ($token === '') {
         // No lab with this id on this STS. Answer with an error, so the lab
         // keeps the token it holds instead of saving an empty one.
-        throw new SystemException("No lab with id $labId on this STS", 404);
+        throw SystemException::refusal(_translate('No lab with this ID on this STS'), 404);
     }
 
     $payload = [
@@ -118,20 +117,7 @@ try {
     if ($locked ?? false) {
         $db->rollbackTransaction();
     }
-    $payload = [
-        'status' => 'error',
-        'error' => _translate('Unable to process the request')
-    ];
-
-    LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'exception' => $e,
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'stacktrace' => $e->getTraceAsString()
-    ]);
-    throw new SystemException($e->getMessage(), $e->getCode(), $e);
+    throw ApiService::failureForErrorHandler($e, _translate('Unable to process the request'), ['requested_lab' => $labId ?? null, 'transaction_id' => $transactionId ?? null]);
 }
 
 // Every lab fetches its token on every sync run, so this is an empty poll. The

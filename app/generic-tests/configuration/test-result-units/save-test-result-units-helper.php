@@ -2,7 +2,6 @@
 
 use App\Utilities\DateUtility;
 use App\Services\ActivityLogService;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 
 
@@ -57,10 +56,5 @@ try {
     }
     header("location:generic-test-result-units.php");
 } catch (Exception $e) {
-    LoggerUtility::log("error", $e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

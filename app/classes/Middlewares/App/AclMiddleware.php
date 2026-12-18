@@ -65,10 +65,6 @@ class AclMiddleware implements MiddlewareInterface
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $ip = CommonService::getClientIpAddress($request);
-        $currentURI = null;
-        $user = null;
-
         try {
             $currentURI = $this->getCurrentRequestUri();
             $user = $_SESSION['userName'] ?? null;
@@ -94,13 +90,9 @@ class AclMiddleware implements MiddlewareInterface
         } catch (SystemException $e) {
             throw $e;
         } catch (Throwable $e) {
-            LoggerUtility::logError('ACL Middleware error: ' . $e->getMessage(), [
-                'exception' => $e,
-                'uri' => $currentURI ?? 'unknown',
-                'user' => $user ?? 'unknown',
-                'ip' => $ip,
-            ]);
-            throw new SystemException(_translate('Access control error occurred'), 500);
+            // Not logged here: the error handler logs it once, with the error ID,
+            // unwound to $e and the line it came from.
+            throw new SystemException(_translate('Access control error occurred'), 500, $e);
         }
     }
 

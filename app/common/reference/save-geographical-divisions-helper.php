@@ -4,7 +4,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\ActivityLogService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -182,10 +181,5 @@ try {
 	}
 	header("Location:geographical-divisions.php");
 } catch (Throwable $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

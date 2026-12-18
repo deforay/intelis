@@ -3,7 +3,6 @@
 use Psr\Http\Message\ServerRequestInterface;
 use App\Services\VlService;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 
@@ -33,6 +32,5 @@ try {
     echo $vlService->getSampleCode($sampleCodeParams);
   }
 } catch (Throwable $exception) {
-  LoggerUtility::logError("Error while generating Sample ID : " . $exception->getMessage());
   throw $exception;
 }

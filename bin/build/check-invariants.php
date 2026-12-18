@@ -8,8 +8,8 @@
  * run side by side. The list lives here, not in composer.json: a change to
  * composer.json's "extra" would also change composer.lock.
  *
- * One after another they took 5 to 7 seconds, most of it starting PHP eleven
- * times. Side by side they take as long as the slowest one, check-versions.
+ * One after another they took 5 to 7 seconds, most of it starting PHP for
+ * each check. Side by side they take as long as the slowest one, check-versions.
  *
  * The output of each check is printed in the order of the list, whatever order
  * they finish in. A failing check is named, and the script exits 1 when any
@@ -39,6 +39,7 @@ const CHECKS = [
     'check-query-builder',
     'check-sample-links',
     'check-asset-links',
+    'check-page-rethrows',
     'check-shell-loaders',
     'check-versions',
     'check-page-callers',

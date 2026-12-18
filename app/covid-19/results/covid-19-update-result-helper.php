@@ -6,7 +6,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\SampleStatusUtility;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
@@ -296,10 +295,5 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
 
 	header("Location:covid-19-manual-results.php");
 } catch (Exception $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

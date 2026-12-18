@@ -590,11 +590,6 @@ try {
         }
     }
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     // Swallowing this left the user staring at a blank tab with no way to tell a broken
     // worksheet from a slow one. Hand it to the error handler so they get a page and an
     // error ID to quote.

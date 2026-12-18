@@ -35,5 +35,5 @@ try {
 	}
 	header("Location:lab-storage.php");
 } catch (Throwable $exc) {
-	throw new SystemException($exc->getMessage(), 500);
+	throw new SystemException($exc->getMessage(), 500, $exc);
 }

@@ -5,7 +5,6 @@ use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\SystemService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -51,6 +50,5 @@ try {
 
     header("Location:/vl/requests/sample-storage.php");
 } catch (Throwable $exc) {
-    LoggerUtility::logError($exc->getMessage());
-    throw new SystemException(($exc->getMessage()));
+    throw new SystemException($exc->getMessage(), 500, $exc);
 }

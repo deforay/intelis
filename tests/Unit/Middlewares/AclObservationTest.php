@@ -14,12 +14,15 @@ use App\Services\PageAccessRule;
 use App\Services\UsersService;
 use App\Utilities\AclObservationLog;
 use App\Utilities\FileCacheUtility;
+use App\Utilities\LoggerUtility;
+use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionClass;
 use ReflectionProperty;
+use RuntimeException;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 
@@ -221,5 +224,43 @@ final class AclObservationTest extends TestCase
         self::assertTrue($this->send('/global-config/global-config-helper.php', self::AJAX));
 
         self::assertSame('deny', $this->lines()[0][0] ?? null);
+    }
+
+    public function testAPageThatFailsReachesTheErrorHandlerWithItsCauseAndIsNotLoggedHere(): void
+    {
+        AppRegistry::set('currentRequestURI', self::LIST_PAGE);
+        AppRegistry::set('currentRequestBaseName', basename(self::LIST_PAGE));
+        $request = (new ServerRequestFactory())->createServerRequest('GET', 'http://lab.test' . self::LIST_PAGE);
+        $cause = new RuntimeException('The page broke');
+        $page = new class ($cause) implements RequestHandlerInterface {
+            public function __construct(private readonly RuntimeException $cause)
+            {
+            }
+
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                throw $this->cause;
+            }
+        };
+        $middleware = new class (self::users()) extends AclMiddleware {
+            protected function isCli(): bool
+            {
+                return false;
+            }
+        };
+        (new ReflectionProperty(AclMiddleware::class, 'accessRule'))->setValue($middleware, self::rule());
+        $logs = new TestHandler();
+        LoggerUtility::getLogger()->pushHandler($logs);
+
+        try {
+            $middleware->process($request, $page);
+            self::fail('the failure goes on to the error handler');
+        } catch (SystemException $e) {
+            self::assertSame(500, $e->getCode());
+            self::assertSame($cause, $e->getPrevious(), 'the handler logs the page\'s own error and line');
+        } finally {
+            LoggerUtility::getLogger()->popHandler();
+        }
+        self::assertSame([], $logs->getRecords(), 'the error handler logs it once');
     }
 }

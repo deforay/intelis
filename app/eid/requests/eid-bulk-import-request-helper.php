@@ -3,7 +3,6 @@
 use App\Services\EidService;
 use App\Utilities\MiscUtility;
 use App\Utilities\SpreadsheetUtility;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -46,11 +45,5 @@ try {
     }
     header("Location:/eid/requests/eid-requests.php");
 } catch (Exception $e) {
-    LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

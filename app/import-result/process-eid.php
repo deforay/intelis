@@ -8,7 +8,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\TestResultsService;
 use App\Services\TestAttemptService;
@@ -282,10 +281,5 @@ try {
 
     echo "imported-statistics.php";
 } catch (Exception $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString()
-    ]);
     throw $e;
 }

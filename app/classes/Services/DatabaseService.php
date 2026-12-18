@@ -445,6 +445,17 @@ final class DatabaseService extends MysqliDb
      */
     private function bufferedQueryGenerator(string $query, $bindParams = null): Generator
     {
+        try {
+            return yield from $this->bufferedRows($query, $bindParams);
+        } catch (\mysqli_sql_exception $e) {
+            // For the error log, as the other queries record it: the SQL, no values.
+            $this->lastFailedQuery = $query;
+            throw $e;
+        }
+    }
+
+    private function bufferedRows(string $query, $bindParams = null): Generator
+    {
         $this->_query = $query;
         $stmt = $this->_prepareQuery();
 
@@ -1241,7 +1252,8 @@ final class DatabaseService extends MysqliDb
 
             return [$queryResult, max((int) $count, 0)];
         } catch (Throwable $e) {
-            throw new SystemException('Query Execution Failed. SQL: ' . substr($sql, 0, 500) . ' | Error: ' . $e->getMessage(), 500, $e);
+            // The error handler logs the statement, without its values.
+            throw new SystemException('Query Execution Failed: ' . $e->getMessage(), 500, $e);
         }
     }
 

@@ -1,6 +1,5 @@
 <?php
 
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -22,11 +21,5 @@ try {
     $_SESSION['alertMsg'] = "Configuration updated successfully";
     header("Location:test-result-email-config.php");
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

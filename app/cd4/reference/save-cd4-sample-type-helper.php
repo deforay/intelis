@@ -1,7 +1,6 @@
 <?php
 
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Repositories\Reference\ReferenceDataRepository;
 
@@ -35,10 +34,5 @@ try {
 	}
 	header("Location:cd4-sample-type.php");
 } catch (Throwable $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

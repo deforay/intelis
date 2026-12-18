@@ -11,7 +11,6 @@ use App\Services\ApiService;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
@@ -54,13 +53,13 @@ try {
     $failed = $data['failed'] ?? [];
 
     if (empty($labId) || !ctype_digit((string) $labId)) {
-        throw new SystemException('Lab ID is missing in the request', 400);
+        throw SystemException::refusal(_translate('Lab ID is missing in the request'), 400);
     }
     if (empty($testType) || !is_string($testType)) {
-        throw new SystemException('Test Type is missing in the request', 400);
+        throw SystemException::refusal(_translate('Test Type is missing in the request'), 400);
     }
     if (!is_array($saved) || !is_array($failed)) {
-        throw new SystemException('saved and failed must be lists', 400);
+        throw SystemException::refusal(_translate('saved and failed must be lists'), 400);
     }
 
     if (!$stsTokensService->validateToken($authToken, (int) $labId)) {
@@ -103,12 +102,5 @@ try {
         'x-proc-time' => (int) round((microtime(true) - $procStart) * 1000),
     ]);
 } catch (Throwable $e) {
-    $_SESSION['errorDisplayMessage'] = _translate('Unable to process the request receipt');
-    LoggerUtility::logError($e->getMessage(), [
-        'lab' => $labId ?? null,
-        'transactionId' => $transactionId ?? null,
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-    ]);
-    throw new SystemException($e->getMessage(), ($e->getCode() ?: 500), $e);
+    throw ApiService::failureForErrorHandler($e, _translate('Unable to process the request receipt'), ['requested_lab' => $labId ?? null, 'transaction_id' => $transactionId ?? null]);
 }

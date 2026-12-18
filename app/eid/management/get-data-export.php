@@ -8,7 +8,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DataTableUtility;
@@ -286,6 +285,5 @@ try {
 
      echo JsonUtility::encodeUtf8Json($output);
 } catch (Exception $exc) {
-     LoggerUtility::logError($exc->getMessage(), ['trace' => $exc->getTraceAsString()]);
      throw $exc;
 }

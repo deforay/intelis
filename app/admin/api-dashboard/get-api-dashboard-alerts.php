@@ -4,7 +4,6 @@ use App\Utilities\AdminFilterClauseBuilder;
 use App\Services\TestsService;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use Psr\Http\Message\ServerRequestInterface;
@@ -241,13 +240,6 @@ try {
 
     echo $alertsHtml;
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'trace' => $e->getTraceAsString(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_error' => $db->getLastError(),
-        'last_db_query' => $db->getLastQuery()
-    ]);
     MiscUtility::safeCliEcho('<div class="alert-card danger">
         <strong>' . _translate('Error') . '</strong><br>
         ' . _translate('Failed to load alerts') . $e->getMessage() . '

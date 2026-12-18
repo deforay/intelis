@@ -29,7 +29,7 @@ try {
     // Detect if debug mode is enabled
     $debugMode = $systemConfig['system']['debug_mode'] ?? false;
 } catch (Exception $e) {
-    throw new SystemException("Error loading configuration file: Please ensure the config file is present");
+    throw new SystemException("Error loading configuration file: Please ensure the config file is present", 500, $e);
 }
 
 // The container is built with autowiring and no compilation: each class is made

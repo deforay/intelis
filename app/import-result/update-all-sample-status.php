@@ -7,7 +7,6 @@ use const SAMPLE_STATUS\REORDERED_FOR_TESTING;
 use const SAMPLE_STATUS\RECEIVED_AT_CLINIC;
 use const SAMPLE_STATUS\ACCEPTED;
 use App\Exceptions\SystemException;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 
@@ -77,13 +76,5 @@ try {
         'message' => $message,
     ]);
 } catch (Throwable $e) {
-    LoggerUtility::log("error", $e->getMessage(), [
-        'code' => $e->getCode(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-        'last_db_query' => $db?->getLastQuery(),
-        'last_db_error' => $db?->getLastError(),
-    ]);
     throw $e;
 }

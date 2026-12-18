@@ -4,7 +4,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Services\TestsService;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Exceptions\SystemException;
@@ -44,6 +43,5 @@ try {
     }
     $db->update($tableName, $data);
 } catch (Throwable $exc) {
-    LoggerUtility::logError($exc->getMessage(), ['trace' => $exc->getTraceAsString()]);
     throw $exc;
 }

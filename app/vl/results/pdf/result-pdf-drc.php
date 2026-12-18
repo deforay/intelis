@@ -7,7 +7,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\VlResultDisplayUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Helpers\PdfWatermarkHelper;
 use App\Registries\ContainerRegistry;
@@ -428,11 +427,5 @@ try {
 		}
 	}
 } catch (Throwable $e) {
-	LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getCode() . " - " . $e->getMessage(), [
-		'exception' => $e,
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'stacktrace' => $e->getTraceAsString()
-	]);
 	throw $e;
 }

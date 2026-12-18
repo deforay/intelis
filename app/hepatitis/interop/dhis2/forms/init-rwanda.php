@@ -5,7 +5,6 @@
 use App\Interop\Dhis2;
 use JsonMachine\Items;
 use App\Utilities\DateUtility;
-use App\Utilities\LoggerUtility;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
 use JsonMachine\Exception\PathNotFoundException;
 use JsonMachine\Exception\InvalidArgumentException;
@@ -119,9 +118,5 @@ try {
         }
     }
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'line' => $e->getLine(),
-        'file' => $e->getFile()
-    ]);
     throw $e;
 }

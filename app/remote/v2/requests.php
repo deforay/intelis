@@ -7,7 +7,6 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
@@ -60,11 +59,11 @@ try {
     $labId = $data['labId'] ?? null;
     if (!$labId) {
         // Let the generator choose body/headers for 400
-        throw new SystemException('Lab ID is missing in the request', 400);
+        throw SystemException::refusal(_translate('Lab ID is missing in the request'), 400);
     }
     // A number or a numeric string; anything else failed as a TypeError below (500).
     if (filter_var($labId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
-        throw new SystemException('Lab ID in the request is not a lab id', 400);
+        throw SystemException::refusal(_translate('Lab ID in the request is not a lab ID'), 400);
     }
 
     $token = $stsTokensService->validateToken($authToken, $labId);
@@ -112,7 +111,7 @@ try {
     }
 
     if (!$testType) {
-        throw new SystemException('Test Type is missing in the request', 400);
+        throw SystemException::refusal(_translate('Test Type is missing in the request'), 400);
     }
     // A newer lab's cron pull leaves out the rows it sent results for and that
     // nothing has changed since. Older labs, and pulls a lab starts by hand or by
@@ -273,19 +272,7 @@ try {
     }
 } catch (Throwable $e) {
     $db->rollbackTransaction();
-
-    // Optional: set a safe message for prod (error generator reads this)
-    $_SESSION['errorDisplayMessage'] = _translate('Unable to process the request');
-
-    // Log extra context if you want
-    LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'exception'     => $e,
-    ]);
-
-    // Re-throw so ErrorResponseGenerator builds the error JSON + status code
-    throw new SystemException($e->getMessage(), ($e->getCode() ?: 500), $e);
+    throw ApiService::failureForErrorHandler($e, _translate('Unable to process the request'), ['requested_lab' => $labId ?? null, 'transaction_id' => $transactionId ?? null]);
 } finally {
     if (is_resource($body)) {
         fclose($body);

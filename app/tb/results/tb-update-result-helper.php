@@ -6,7 +6,6 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use const SAMPLE_STATUS\PENDING_APPROVAL;
 use App\Utilities\DateUtility;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
@@ -342,10 +341,5 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     header("Location:/tb/results/tb-manual-results.php");
 } catch (Throwable $e) {
     $db->rollbackTransaction();
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

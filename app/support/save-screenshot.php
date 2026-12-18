@@ -124,10 +124,5 @@ try {
 	// Return response
 	echo json_encode($response);
 } catch (Exception $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

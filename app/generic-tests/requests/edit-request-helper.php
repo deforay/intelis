@@ -7,7 +7,6 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Exceptions\SystemException;
@@ -352,12 +351,5 @@ try {
      }
      header("Location:view-requests.php");
 } catch (Throwable $e) {
-     LoggerUtility::logError($e->getMessage(), [
-          'last_query' => $db->getLastQuery(),
-          'last_db_error' => $db->getLastError(),
-          'line' => $e->getLine(),
-          'file' => $e->getFile(),
-          'trace' => $e->getTraceAsString()
-     ]);
      throw new SystemException($e->getMessage(), $e->getCode(), $e);
 }

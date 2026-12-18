@@ -1,6 +1,5 @@
 <?php
 
-use App\Utilities\LoggerUtility;
 use App\Utilities\SingleLineText;
 use App\Services\DatabaseService;
 use App\Services\CommonService;
@@ -81,6 +80,5 @@ try {
         }
         header("Location:roles.php");
 } catch (Exception $exc) {
-        LoggerUtility::logError($exc->getMessage());
         throw $exc;
 }

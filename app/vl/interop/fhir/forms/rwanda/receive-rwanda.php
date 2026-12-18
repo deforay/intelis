@@ -290,7 +290,6 @@ try {
             //echo "<h1>" . $id . "</h1>";
             //LoggerUtility::logError("Error in Receive Rwanda FHIR Script : " . $db->getLastError() . PHP_EOL);
         } catch (Throwable $e) {
-            LoggerUtility::logError("Error in Receive Rwanda FHIR Script : " . $db->getLastError() . PHP_EOL);
             throw new SystemException($e->getMessage(), $e->getCode(), $e);
         }
 

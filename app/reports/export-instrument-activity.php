@@ -7,7 +7,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Utilities\ExportJobUtility;
 use App\Registries\ContainerRegistry;
@@ -177,13 +176,6 @@ try {
 
     echo _downloadToken($filePath);
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'trace' => $e->getTraceAsString(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_error' => $db->getLastError(),
-        'last_db_query' => $db->getLastQuery()
-    ]);
     // Rethrown so the export job is marked failed straight away rather than left running.
     throw $e;
 }

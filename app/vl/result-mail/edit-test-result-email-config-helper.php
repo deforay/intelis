@@ -1,7 +1,6 @@
 <?php
 
 use App\Utilities\MiscUtility;
-use App\Utilities\LoggerUtility;
 use App\Services\SecurityService;
 
 
@@ -23,6 +22,5 @@ try {
     $_SESSION['alertMsg'] = _translate("Test Result Email Config values updated successfully.");
     MiscUtility::redirect("/vl/result-mail/test-result-email-config.php");
 } catch (Throwable $exc) {
-    LoggerUtility::logError($exc->getMessage());
     throw $exc;
 }

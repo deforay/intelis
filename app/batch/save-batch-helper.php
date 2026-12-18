@@ -8,7 +8,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\SecurityService;
 use App\Exceptions\SystemException;
@@ -168,13 +167,5 @@ try {
     if ($e instanceof RedirectException || ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500)) {
         throw $e;
     }
-    LoggerUtility::logError($e->getFile() . ":" . $e->getLine() . ":" . $e->getMessage(), [
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'exception' => $e,
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'stacktrace' => $e->getTraceAsString()
-    ]);
-    throw new SystemException($e->getMessage(), 500);
+    throw new SystemException($e->getMessage(), 500, $e);
 }
