@@ -129,7 +129,7 @@ Run it on the lab's InteLIS machine, never on the STS itself.
             Results and requests follow the lab set here. Change it only when
             the machine was set to the wrong lab.
 
-    4. Check the last line for `STS setup complete!`.
+    4. Check that setup printed `STS setup complete!`.
     5. Run a sync. Use the **Check the connection** situation.
 
 === "Check the connection"

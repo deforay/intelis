@@ -50,8 +50,9 @@ proc answer {text} {
 # Ends the recording on the prompt. Typing exit would leave "exit" as the last
 # thing on screen, which is then the still frame the guide shows. The recorded
 # shell is hung up from outside instead, so the last frame is the result.
-proc finish {} {
-    wait_prompt
+# A scenario that has already read the prompt passes 1.
+proc finish {{at_prompt 0}} {
+    if {!$at_prompt} { wait_prompt }
     sleep 2
     exec pkill -HUP -f {^bash -i$}
     set timeout 30
