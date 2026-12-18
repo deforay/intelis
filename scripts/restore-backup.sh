@@ -213,7 +213,11 @@ ask_secret() {
   local __var=$1 prompt=$2 input
   while true; do
     if [ "$(ui_renderer)" = "gum" ]; then
-      input=$(gum input --password --header "$prompt" 2>/dev/null) || input=""
+      # gum clears its box on enter: the question is printed above it, and the
+      # answer as ******** below, so neither vanishes from the screen.
+      printf '\n \033[1m%s\033[0m\n' "$prompt" >&2
+      input=$(gum input --password 2>/dev/null) || input=""
+      printf '   \033[1;96m›\033[0m ********\n' >&2
     else
       printf '\n \033[1m%s\033[0m\n > ' "$prompt" >&2
       # One * per character typed, so the operator can see the keyboard works.
