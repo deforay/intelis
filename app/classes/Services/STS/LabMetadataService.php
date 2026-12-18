@@ -34,7 +34,15 @@ final class LabMetadataService
     public function storeTables(array $tableInfo, ?int $labId = null, array $instrumentsWithoutControls = []): int
     {
         $counter = 0;
-        foreach (array_keys($tableInfo['table'] ?? []) as $j) {
+        $this->ownedInstruments = [];
+        $this->sharedIds = [];
+        // The lab's instruments and storage first, whatever order the payload has, so
+        // the machines and controls of an instrument it adds find it.
+        $order = array_keys($tableInfo['table'] ?? []);
+        usort($order, static fn(int|string $a, int|string $b): int
+            => (int) !isset(self::LAB_OWNED_TABLES[$tableInfo['table'][$a]])
+            <=> (int) !isset(self::LAB_OWNED_TABLES[$tableInfo['table'][$b]]));
+        foreach ($order as $j) {
             $primaryKey = $checkColumn = $tableInfo['primaryKey'][$j];
             $tableName = $tableInfo['table'][$j];
 
@@ -42,8 +50,16 @@ final class LabMetadataService
             if (empty($emptyTableArray)) {
                 continue;
             }
-            $dataResultSet = $tableInfo['data'][$j];
+            $dataResultSet = $tableInfo['data'][$j] ?? null;
+            if (!is_iterable($dataResultSet)) {
+                continue;
+            }
             $deletedId = [];
+            $controlsNotReplaced = [];
+            if ($tableName === 'instrument_controls') {
+                $dataResultSet = is_array($dataResultSet) ? $dataResultSet : iterator_to_array($dataResultSet, false);
+                $controlsNotReplaced = $this->instrumentsWithMalformedControls($dataResultSet);
+            }
             foreach ($dataResultSet as $resultRow) {
                 $counter++;
                 // A row that is not a row: skipped here, because thrown it would have
@@ -54,22 +70,63 @@ final class LabMetadataService
                 // Only the columns the lab sent that this table has. A column the lab
                 // does not have (it runs an older release) is left alone, not set to NULL.
                 $data = array_intersect_key($resultRow, $emptyTableArray);
+                // A column holds one value. An array or object here would reach the
+                // database layer, which takes some array shapes as SQL, unbound, so the
+                // row is skipped whole, before it can change anything.
+                if (!self::oneValueEach($data)) {
+                    LoggerUtility::logWarning('Skipped a row with a value that is not one value', [
+                        'table' => $tableName,
+                        'lab_id' => $labId,
+                    ]);
+                    continue;
+                }
+                // Ids are strings in these tables. A number would be compared as one,
+                // and 1 then matches both '1' and '01', of two different labs. Only a
+                // whole number: true or 1.0 is no id, and is refused as it was sent.
+                foreach (array_unique(['instrument_id', $primaryKey]) as $idColumn) {
+                    if (is_int($data[$idColumn] ?? null) && $idColumn !== 'config_machine_id') {
+                        $data[$idColumn] = (string) $data[$idColumn];
+                    }
+                }
                 $data['updated_datetime'] = DateUtility::getCurrentDateTime();
 
                 try {
-                    if ($tableName === 'instrument_machines') {
-                        $this->storeMachine($data);
+                    if (isset(self::LAB_OWNED_TABLES[$tableName])) {
+                        $this->storeLabOwnedRow($tableName, $primaryKey, $data, $labId);
+                    } elseif ($tableName === 'instrument_machines') {
+                        $this->storeMachine($data, $labId);
                     } elseif ($tableName === 'lab_storage_history') {
                         $this->storeStorageHistory($data, $resultRow, $labId);
                     } elseif ($tableName === 'instrument_controls') {
+                        // Its controls are deleted and sent again whole: a set with a
+                        // row that cannot be stored leaves the stored set as it is.
                         if (
-                            (in_array($data['instrument_id'], $deletedId)) === false &&
+                            isset($controlsNotReplaced[
+                                $this->controlKey('instrument_id', $data['instrument_id'] ?? '')
+                            ])
+                        ) {
+                            continue;
+                        }
+                        // Written under the id as stored, the one ownership was decided on.
+                        $storedId = $this->ownedInstrumentId($data['instrument_id'] ?? null, $labId, $tableName);
+                        if ($storedId === null) {
+                            continue;
+                        }
+                        $data['instrument_id'] = $storedId;
+                        if (
+                            !isset($deletedId[$this->controlKey('instrument_id', $data['instrument_id'])]) &&
                             !empty($data['instrument_id'])
                         ) {
-                            $deletedId[] = $data['instrument_id'];
+                            $deletedId[$this->controlKey('instrument_id', $data['instrument_id'])] = true;
                             $this->db->reset();
                             $this->db->whereEq('instrument_id', $data['instrument_id']);
                             $this->db->delete($tableName);
+                        }
+                        // A blank count is one not entered, as NULL is; the INT column would make it 0.
+                        foreach (self::CONTROL_COUNTS as $column) {
+                            if (($data[$column] ?? null) === '') {
+                                $data[$column] = null;
+                            }
                         }
                         $this->db->setQueryOption(['IGNORE'])->insert($tableName, $data);
                     } else {
@@ -113,6 +170,13 @@ final class LabMetadataService
                         }
                     }
                 } catch (Throwable $e) {
+                    // After a deadlock the server has rolled back the whole sync, rows
+                    // before this one too; after a lock wait timeout, this statement. Either
+                    // way the sync fails as a whole: the receiver rolls back the rest and
+                    // the lab sends it again, as it is not acknowledged.
+                    if (self::serverRolledBack($e, (int) $this->db->getLastErrno())) {
+                        throw $e;
+                    }
                     LoggerUtility::logError("Error when processing for $tableName : " . $e->getMessage(), [
                         'file' => $e->getFile(),
                         'line' => $e->getLine(),
@@ -127,6 +191,343 @@ final class LabMetadataService
         }
         // Last, so controls the lab deleted while it was collecting the payload go too.
         return $counter + $this->deleteControls($instrumentsWithoutControls, $labId);
+    }
+
+    /**
+     * Tables whose rows belong to one lab, by lab_id. A lab changes only its own rows
+     * and adds new ones; whose a row is comes from the lab's token, never the row.
+     * Matched on the primary key alone, another lab's row with the same id used to be
+     * overwritten, and given to the sending lab.
+     */
+    private const array LAB_OWNED_TABLES = ['instruments' => true, 'lab_storage' => true];
+
+    /** MySQL errors after which the sync cannot be stored whole: deadlock, lock wait timeout. */
+    private const array TRANSACTION_ABORTED = [1213, 1205];
+
+    private static function serverRolledBack(Throwable $e, int $lastErrno): bool
+    {
+        return array_intersect([(int) $e->getCode(), $lastErrno], self::TRANSACTION_ABORTED) !== [];
+    }
+
+    /** The control columns that hold a count. */
+    private const array CONTROL_COUNTS = [
+        'number_of_in_house_controls',
+        'number_of_manufacturer_controls',
+        'number_of_calibrators',
+    ];
+
+    /** @param array<array-key, mixed> $row */
+    private static function oneValueEach(array $row): bool
+    {
+        foreach ($row as $value) {
+            if ($value !== null && !is_scalar($value)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Instruments whose controls cannot all be stored: a row without a test type, with
+     * a count that is not a whole number, or with a value that is not one value.
+     * Their controls are not replaced.
+     *
+     * @param array<array-key, mixed> $rows
+     * @return array<string, true>
+     */
+    private function instrumentsWithMalformedControls(array $rows): array
+    {
+        $malformed = [];
+        $testTypes = [];
+        foreach ($rows as $row) {
+            if (!is_array($row) || !is_scalar($row['instrument_id'] ?? null)) {
+                continue;
+            }
+            $testType = $row['test_type'] ?? null;
+            $countsAreCounts = true;
+            foreach (self::CONTROL_COUNTS as $column) {
+                $count = $row[$column] ?? null;
+                // The columns are MySQL INT: a larger number would be cut down to fit.
+                $range = ['options' => ['min_range' => 0, 'max_range' => 2147483647]];
+                // Not true or 1.000000000000001 either, which PHP would take for 1.
+                $notACount = is_bool($count) || is_float($count)
+                    || filter_var($count, FILTER_VALIDATE_INT, $range) === false;
+                if ($count !== null && $count !== '' && $notACount) {
+                    $countsAreCounts = false;
+                }
+            }
+            // test_type is VARCHAR(255): a longer one would be cut down to fit.
+            $testTypeFits = self::instrumentIdFits($row['instrument_id'])
+                && is_string($testType) && trim($testType) !== '' && mb_strlen($testType) <= 255;
+            $instrument = $this->controlKey('instrument_id', $row['instrument_id']);
+            // A second row for a test type would be dropped by the primary key.
+            $again = $testTypeFits && isset($testTypes[$instrument][$this->controlKey('test_type', $testType)]);
+            if (!$testTypeFits || $again || !self::oneValueEach($row) || !$countsAreCounts) {
+                $malformed[$instrument] = true;
+            } else {
+                $testTypes[$instrument][$this->controlKey('test_type', $testType)] = true;
+            }
+        }
+        return $malformed;
+    }
+
+    /** @var array<string, string> value => its key */
+    private array $controlKeys = [];
+
+    /** @var array<string, array{0: string, 1: string, 2: bool}|null> table.column => charset, collation, pads */
+    private array $collations = [];
+
+    /**
+     * The character set and collation a column has as installed, and whether the
+     * collation pads. Null when not found as plain names.
+     *
+     * @return array{0: string, 1: string, 2: bool}|null
+     */
+    private function collationOf(string $table, string $column): ?array
+    {
+        if (!array_key_exists("$table.$column", $this->collations)) {
+            $found = $this->db->rawQueryOne(
+                'SELECT c.CHARACTER_SET_NAME AS charset, c.COLLATION_NAME AS collation, l.PAD_ATTRIBUTE AS pad
+                    FROM information_schema.COLUMNS c
+                    JOIN information_schema.COLLATIONS l ON l.COLLATION_NAME = c.COLLATION_NAME
+                    WHERE c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = ? AND c.COLUMN_NAME = ?',
+                [$table, $column]
+            );
+            $names = [(string) ($found['charset'] ?? ''), (string) ($found['collation'] ?? '')];
+            $this->collations["$table.$column"] = preg_match('/^\w+$/', $names[0]) === 1
+                && preg_match('/^\w+$/', $names[1]) === 1
+                ? [...$names, ($found['pad'] ?? '') === 'PAD SPACE'] : null;
+        }
+        return $this->collations["$table.$column"];
+    }
+
+    /** @var array<string, bool> table and stored instrument id => whether another id is the same there */
+    private array $sharedIds = [];
+
+    /**
+     * Whether the table takes another stored instrument's id as this one, by its own
+     * collation: an older database can have ids that differ in instruments and are
+     * one id in instrument_controls or instrument_machines. Only other rows are
+     * looked for, so a snapshot without this instrument does not matter. Not a locking
+     * read: an id added since can only be one instrumentIdFits() allows, and those,
+     * letters, digits and dashes, every case-insensitive collation compares alike, so
+     * the instruments key already refuses one that would be the same here.
+     */
+    private function sharesIdWithAnotherInstrument(string $table, string $storedId): bool
+    {
+        $collation = $this->collationOf($table, 'instrument_id');
+        if ($collation === null) {
+            return true;
+        }
+        [$charset, $name] = $collation;
+        return $this->sharedIds["$table\0$storedId"] ??= $this->db->rawQueryOne(
+            "SELECT 1 AS found FROM instruments
+                WHERE CONVERT(instrument_id USING $charset) COLLATE $name
+                    = CONVERT(? USING $charset) COLLATE $name
+                AND CAST(instrument_id AS BINARY) <> CAST(? AS BINARY)
+                LIMIT 1",
+            [$storedId, $storedId]
+        ) !== null;
+    }
+
+    /**
+     * An instrument id or test type as MySQL compares them in its instrument_controls
+     * column, by the collation installed: equal keys are one key to the primary key.
+     */
+    private function controlKey(string $column, mixed $value): string
+    {
+        $value = (string) $value;
+        $collation = $this->collationOf('instrument_controls', $column);
+        if ($collation === null) {
+            return $value;
+        }
+        if ($collation[2]) {
+            // A padding collation compares without trailing spaces; WEIGHT_STRING keeps them.
+            $value = rtrim($value, ' ');
+        }
+        return $this->controlKeys["$column\0$value"] ??= (string) ($this->db->rawQueryOne(
+            "SELECT HEX(WEIGHT_STRING(CONVERT(? USING $collation[0]) COLLATE $collation[1])) AS k",
+            [$value]
+        )['k'] ?? '');
+    }
+
+    /** @var array<string, ?string> instrument id sent => its stored id, if the sending lab's, this call */
+    private array $ownedInstruments = [];
+
+    /**
+     * A row with no lab yet, as a lab on an older release could store one, becomes
+     * the sending lab's, unless claimable() says otherwise. Instrument ids are ULIDs
+     * the STS never sends to labs in their sync: knowing one is the lab's claim to it.
+     * The first lab to claim one keeps it; an administrator can move it on the
+     * instrument's edit page.
+     *
+     * @param array<string, mixed> $data the row, already limited to the table's columns
+     */
+    private function storeLabOwnedRow(string $tableName, string $primaryKey, array $data, ?int $labId): void
+    {
+        $id = $data[$primaryKey] ?? null;
+        // Text or a whole number: true or 1.0 would be compared as a number.
+        if ($labId === null || $labId <= 0 || !(is_string($id) || is_int($id)) || (string) $id === '') {
+            return;
+        }
+        if ($tableName === 'instruments' && !self::instrumentIdFits($id)) {
+            LoggerUtility::logWarning('Skipped an instrument with an id InteLIS does not make', ['lab_id' => $labId]);
+            return;
+        }
+        $data['lab_id'] = $labId;
+
+        $stored = $this->db->rawQueryOne(
+            "SELECT `$primaryKey` AS id, lab_id FROM `$tableName` WHERE `$primaryKey` = ?",
+            [$id]
+        );
+        if ($stored === null) {
+            // Inserted, not upserted: a row another upload added meanwhile is not
+            // overwritten. Not INSERT IGNORE either, which would store a refused value
+            // as its default.
+            $this->ownedInstruments = [];
+            $this->sharedIds = [];
+            if (!$this->insertUnlessDuplicate($tableName, $data)) {
+                return;
+            }
+            // Added meanwhile, by another lab or another upload of this one: the row
+            // as it is now, locked, decides as below. A plain read could still show
+            // the transaction's snapshot, without the row.
+            $stored = $this->db->rawQueryOne(
+                "SELECT `$primaryKey` AS id, lab_id FROM `$tableName` WHERE `$primaryKey` = ? FOR UPDATE",
+                [$id]
+            );
+            if ($stored === null) {
+                return;
+            }
+        }
+        $othersOrUnclaimable = $stored['lab_id'] === null
+            ? !self::claimable($tableName, $stored['id'])
+            : (int) $stored['lab_id'] !== $labId;
+        if ($othersOrUnclaimable) {
+            LoggerUtility::logWarning("Skipped another lab's row a lab sent the STS", [
+                'table' => $tableName,
+                'id' => $id,
+                'lab_id' => $labId,
+                'owner_lab_id' => $stored['lab_id'] === null ? null : (int) $stored['lab_id'],
+            ]);
+            return;
+        }
+        $this->db->rawQuery(
+            // Not the key itself: an id MySQL takes as equal, in another spelling,
+            // would replace the stored one.
+            "UPDATE `$tableName` SET " . implode(', ', array_map(
+                static fn(string $column): string => "`$column` = ?",
+                array_keys($changes = array_diff_key($data, [$primaryKey => true]))
+            )) . " WHERE `$primaryKey` = ? AND (" . (self::claimable($tableName, $stored['id'])
+                // An administrator may clear the lab meanwhile: the rule holds in the write too.
+                ? 'lab_id IS NULL OR lab_id = ?' : 'lab_id = ?') . ')',
+            [...array_values($changes), $stored['id'], $labId]
+        );
+        $this->ownedInstruments = [];
+        $this->sharedIds = [];
+    }
+
+    /**
+     * Whether a row with no lab yet may become the sending lab's. Not an instrument
+     * with a number for an id: labs converted theirs to ULIDs, the STS kept its own,
+     * and every lab numbered its instruments from 1, so the number says nothing
+     * about whose the instrument is.
+     */
+    private static function claimable(string $tableName, mixed $id): bool
+    {
+        return $tableName !== 'instruments' || !is_numeric((string) $id);
+    }
+
+    /**
+     * Inserts the row. True when another row has its key, which is then for the
+     * caller to decide; any other failure throws.
+     *
+     * @param array<string, mixed> $data
+     */
+    private function insertUnlessDuplicate(string $tableName, array $data): bool
+    {
+        try {
+            if ($this->db->insert($tableName, $data) !== false) {
+                return false;
+            }
+        } catch (Throwable $e) {
+            if (!in_array(self::DUPLICATE_KEY, [(int) $e->getCode(), (int) $this->db->getLastErrno()], true)) {
+                throw $e;
+            }
+            return true;
+        }
+        if ((int) $this->db->getLastErrno() !== self::DUPLICATE_KEY) {
+            throw new \RuntimeException("Could not add a row to $tableName: " . $this->db->getLastError());
+        }
+        return true;
+    }
+
+    private const int DUPLICATE_KEY = 1062;
+
+    /**
+     * An instrument id as InteLIS makes them: a ULID with a suffix, or an old number,
+     * so letters, digits and dashes, at most VARCHAR(50). Any other id can equal a
+     * stored one in one table and not in another, as accents, full-width digits,
+     * trailing spaces or older collations decide, or be cut down to another id.
+     */
+    private static function instrumentIdFits(mixed $instrumentId): bool
+    {
+        return (is_string($instrumentId) || is_int($instrumentId))
+            && preg_match('/^[A-Za-z0-9_-]{1,50}$/D', (string) $instrumentId) === 1;
+    }
+
+    /**
+     * The instrument's id as stored, if it is the sending lab's once any claim is
+     * made, and no other instrument's id is the same in the child table to write.
+     */
+    private function ownedInstrumentId(mixed $instrumentId, ?int $labId, string $childTable): ?string
+    {
+        if ($labId === null || $labId <= 0 || !self::instrumentIdFits($instrumentId)) {
+            return null;
+        }
+        $key = (string) $instrumentId;
+        if (!isset($this->ownedInstruments[$key])) {
+            // An instrument with no lab yet becomes the sending lab's here too: a lab
+            // sends an instrument again only when it changes, so its machines and
+            // controls may come without it. Same rule as storeLabOwnedRow().
+            // claimable() on the stored id, as MySQL matches it to the one sent.
+            $stored = $this->db->rawQueryOne(
+                'SELECT instrument_id FROM instruments WHERE instrument_id = ? AND lab_id IS NULL',
+                [$key]
+            );
+            if ($stored !== null && self::claimable('instruments', $stored['instrument_id'])) {
+                $this->db->rawQuery(
+                    'UPDATE instruments SET lab_id = ? WHERE instrument_id = ? AND lab_id IS NULL',
+                    [$labId, $stored['instrument_id']]
+                );
+            }
+            $owned = $this->db->rawQueryOne(
+                // Locked to the end of the sync: an instrument moved to another lab
+                // meanwhile keeps its machines and controls.
+                'SELECT instrument_id FROM instruments WHERE instrument_id = ? AND lab_id = ? FOR UPDATE',
+                [$key, $labId]
+            );
+            $this->ownedInstruments[$key] = $owned === null ? null : (string) $owned['instrument_id'];
+            if ($owned === null) {
+                LoggerUtility::logWarning("Skipped a row for another lab's instrument a lab sent the STS", [
+                    'instrument_id' => $key,
+                    'lab_id' => $labId,
+                ]);
+            }
+        }
+        $storedId = $this->ownedInstruments[$key];
+        if ($storedId === null) {
+            return null;
+        }
+        if ($this->sharesIdWithAnotherInstrument($childTable, $storedId)) {
+            LoggerUtility::logWarning('Skipped a row for an instrument whose id is another one\'s there', [
+                'table' => $childTable,
+                'instrument_id' => $key,
+                'lab_id' => $labId,
+            ]);
+            return null;
+        }
+        return $storedId;
     }
 
     /**
@@ -163,14 +564,31 @@ final class LabMetadataService
      * Before 5.7.78 the key is config_machine_id alone, and another lab's machine
      * with the same id stops the insert rather than being overwritten.
      */
-    private function storeMachine(array $data): void
+    private function storeMachine(array $data, ?int $labId): void
     {
         $instrumentId = $data['instrument_id'] ?? null;
-        $machineId = filter_var($data['config_machine_id'] ?? null, FILTER_VALIDATE_INT);
-        if (empty($instrumentId) || $machineId === false) {
+        $name = $data['config_machine_name'] ?? null;
+        $sentId = $data['config_machine_id'] ?? null;
+        $machineId = is_bool($sentId) || is_float($sentId) ? false : filter_var(
+            $data['config_machine_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 2147483647]]
+        );
+        // config_machine_name is NOT NULL: without one MySQL would store ''.
+        $nameFits = is_string($name) && mb_strlen($name) <= 255;
+        if (empty($instrumentId) || $machineId === false || !$nameFits) {
             // Stored without both, each resend would add another copy.
             return;
         }
+        // After the row is known to be a machine: a malformed row claims nothing. What
+        // makes the instrument the lab's is that it knows the id, not that this
+        // machine is stored, so one the old key drops below still leaves the claim.
+        // Written under the id as stored, the one ownership was decided on.
+        $instrumentId = $this->ownedInstrumentId($instrumentId, $labId, 'instrument_machines');
+        if ($instrumentId === null) {
+            return;
+        }
+        $data['instrument_id'] = $instrumentId;
         $data['config_machine_id'] = $machineId;
 
         $exists = $this->db->rawQueryOne(
