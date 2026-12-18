@@ -274,6 +274,40 @@ final class SampleAccessService
     }
 
     /**
+     * The samples in this batch, after checking the user may print its worksheet.
+     * As batchSamplesTheUserMayChange(), and an empty batch must be the lab's too:
+     * the worksheet prints the batch code and its creator's name. With no samples
+     * to go by, the batch is its creator's lab's, so a lab user may print an
+     * empty batch only when its creator is of the user's lab.
+     *
+     * A batch that does not exist passes: the print pages then say so.
+     *
+     * @return list<int>
+     * @throws SystemException 403
+     */
+    public function batchSamplesTheUserMayPrint(string $testType, int $batchId): array
+    {
+        $own = $this->batchSamplesTheUserMayChange($testType, $batchId);
+        if ($own !== [] || !$this->general->isCloudLisNonAdmin()) {
+            return $own;
+        }
+        $batch = $this->db->rawQueryOne(
+            'SELECT u.testing_lab_id FROM batch_details AS b
+                LEFT JOIN user_details AS u ON u.user_id = b.created_by
+                WHERE b.batch_id = ?',
+            [$batchId]
+        );
+        if (empty($batch)) {
+            return [];
+        }
+        $labId = (int) ($_SESSION['labId'] ?? 0);
+        if ($labId <= 0 || (int) ($batch['testing_lab_id'] ?? 0) !== $labId) {
+            throw new SystemException(_translate('This batch belongs to another lab'), 403);
+        }
+        return [];
+    }
+
+    /**
      * SQL that is true for a sample row the user may not change, or '' when
      * the user may change every sample. The list form of assertCanOpen(), so a
      * list of batches shows only batches the batch pages then open.
