@@ -680,8 +680,4 @@ if (!empty($importNotices)) {
     echo "<script>document.addEventListener('DOMContentLoaded',function(){try{toast.success($noticeJs);}catch(e){alert($noticeJs);}});</script>";
 }
 
-try {
-    require __DIR__ . '/_test-type-form.php';
-} catch (Throwable $e) {
-    throw $e;
-}
+require __DIR__ . '/_test-type-form.php';

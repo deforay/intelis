@@ -22,72 +22,71 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $general = ContainerRegistry::get(CommonService::class);
 
 
-try {
 
-    $tableName = "geographical_divisions";
-    $primaryKey = "geo_id";
+$tableName = "geographical_divisions";
+$primaryKey = "geo_id";
 
-    $aColumns = ['g.geo_name', 'g.geo_code', 'g.geo_status', 'p.geo_name'];
-    $orderColumns = ['g.geo_name', 'g.geo_code', 'p.geo_name', 'g.geo_status'];
-
+$aColumns = ['g.geo_name', 'g.geo_code', 'g.geo_status', 'p.geo_name'];
+$orderColumns = ['g.geo_name', 'g.geo_code', 'p.geo_name', 'g.geo_status'];
 
 
-    [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
+
+[$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
-    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
 
-    $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
-    $sWhere = [];
-    if (!empty($columnSearch) && $columnSearch != '') {
-        $sWhere[] = $columnSearch;
-    }
+$columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
+$sWhere = [];
+if (!empty($columnSearch) && $columnSearch != '') {
+    $sWhere[] = $columnSearch;
+}
 
-    $statusFilter = $_POST['statusFilter'] ?? 'active';
-    $validStatuses = ['active', 'inactive', 'all'];
-    if (!in_array($statusFilter, $validStatuses, true)) {
-        $statusFilter = 'active';
-    }
-    if ($statusFilter !== 'all') {
-        $sWhere[] = "g.geo_status = '$statusFilter'";
-    }
+$statusFilter = $_POST['statusFilter'] ?? 'active';
+$validStatuses = ['active', 'inactive', 'all'];
+if (!in_array($statusFilter, $validStatuses, true)) {
+    $statusFilter = 'active';
+}
+if ($statusFilter !== 'all') {
+    $sWhere[] = "g.geo_status = '$statusFilter'";
+}
 
-    $districtFilter = isset($_POST['districtFilter']) ? (int) $_POST['districtFilter'] : 0;
-    $provinceFilter = isset($_POST['provinceFilter']) ? (int) $_POST['provinceFilter'] : 0;
-    $levelFilter = $_POST['levelFilter'] ?? 'all';
-    $duplicateOnly = $_POST['duplicateOnly'] ?? 'no';
-    $orphanOnly = $_POST['orphanOnly'] ?? 'no';
+$districtFilter = isset($_POST['districtFilter']) ? (int) $_POST['districtFilter'] : 0;
+$provinceFilter = isset($_POST['provinceFilter']) ? (int) $_POST['provinceFilter'] : 0;
+$levelFilter = $_POST['levelFilter'] ?? 'all';
+$duplicateOnly = $_POST['duplicateOnly'] ?? 'no';
+$orphanOnly = $_POST['orphanOnly'] ?? 'no';
 
-    if ($districtFilter > 0) {
-        $sWhere[] = "g.geo_id = $districtFilter";
-    } elseif ($provinceFilter > 0) {
-        $sWhere[] = "(g.geo_parent = $provinceFilter OR g.geo_id = $provinceFilter)";
-    }
+if ($districtFilter > 0) {
+    $sWhere[] = "g.geo_id = $districtFilter";
+} elseif ($provinceFilter > 0) {
+    $sWhere[] = "(g.geo_parent = $provinceFilter OR g.geo_id = $provinceFilter)";
+}
 
-    if ($levelFilter === 'provinces') {
-        $sWhere[] = "g.geo_parent = 0";
-    } elseif ($levelFilter === 'districts') {
-        $sWhere[] = "g.geo_parent != 0";
-    }
+if ($levelFilter === 'provinces') {
+    $sWhere[] = "g.geo_parent = 0";
+} elseif ($levelFilter === 'districts') {
+    $sWhere[] = "g.geo_parent != 0";
+}
 
-    if ($orphanOnly === 'yes') {
-        $sWhere[] = "(g.geo_parent != 0 AND g.geo_status = 'active' AND (p.geo_id IS NULL OR p.geo_status != 'active'))";
-    }
+if ($orphanOnly === 'yes') {
+    $sWhere[] = "(g.geo_parent != 0 AND g.geo_status = 'active' AND (p.geo_id IS NULL OR p.geo_status != 'active'))";
+}
 
-    if ($duplicateOnly === 'yes') {
-        $sWhere[] = "g.geo_status = 'active'";
-        $sWhere[] = "EXISTS (
+if ($duplicateOnly === 'yes') {
+    $sWhere[] = "g.geo_status = 'active'";
+    $sWhere[] = "EXISTS (
                         SELECT 1 FROM geographical_divisions g2
                         WHERE g2.geo_id != g.geo_id
                         AND g2.geo_status = 'active'
                         AND LOWER(REPLACE(REPLACE(TRIM(g2.geo_name), ' ', ''), '-', '')) = LOWER(REPLACE(REPLACE(TRIM(g.geo_name), ' ', ''), '-', ''))
                     )";
-    }
+}
 
-    $whereSql = empty($sWhere) ? ('') : ' WHERE ' . implode(' AND ', $sWhere);
+$whereSql = empty($sWhere) ? ('') : ' WHERE ' . implode(' AND ', $sWhere);
 
 
-    $sQuery = "SELECT
+$sQuery = "SELECT
                     g.geo_id,
                     g.geo_name,
                     g.geo_code,
@@ -99,39 +98,36 @@ try {
                 $whereSql";
 
 
-    if (!empty($sOrder) && $sOrder !== '') {
-        $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
-        $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
-    }
-
-    if (isset($sLimit) && isset($sOffset)) {
-        $sQuery = "$sQuery LIMIT $sOffset,$sLimit";
-    }
-    [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-    $output = [
-        "sEcho" => (int) $_POST['sEcho'],
-        "iTotalRecords" => $resultCount,
-        "iTotalDisplayRecords" => $resultCount,
-        "aaData" => []
-    ];
-
-    foreach ($rResult as $aRow) {
-        $row = [];
-        $row[] = '<span class="geo-division-name" data-district-id="' . (int) $aRow['geo_id'] . '">' . htmlspecialchars((string) $aRow['geo_name']) . '</span>';
-        $row[] = $aRow['geo_code'];
-        $row[] = $aRow['parent_name'] ?? '';
-        $row[] = $aRow['geo_status'];
-        if (_isAllowed("/common/reference/edit-geographical-divisions.php") && $general->isLISInstance() === false) {
-            $row[] = '<a href="/common/reference/edit-geographical-divisions.php?id=' .
-                base64_encode((string) $aRow['geo_id']) .
-                '" class="btn btn-primary btn-xs" style="margin-right:2px;" title="' . _translate("Edit") .
-                '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</a>';
-        }
-        $output['aaData'][] = $row;
-    }
-
-    echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-    throw $e;
+if (!empty($sOrder) && $sOrder !== '') {
+    $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
+    $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
 }
+
+if (isset($sLimit) && isset($sOffset)) {
+    $sQuery = "$sQuery LIMIT $sOffset,$sLimit";
+}
+[$rResult, $resultCount] = $db->getDataAndCount($sQuery);
+
+$output = [
+    "sEcho" => (int) $_POST['sEcho'],
+    "iTotalRecords" => $resultCount,
+    "iTotalDisplayRecords" => $resultCount,
+    "aaData" => []
+];
+
+foreach ($rResult as $aRow) {
+    $row = [];
+    $row[] = '<span class="geo-division-name" data-district-id="' . (int) $aRow['geo_id'] . '">' . htmlspecialchars((string) $aRow['geo_name']) . '</span>';
+    $row[] = $aRow['geo_code'];
+    $row[] = $aRow['parent_name'] ?? '';
+    $row[] = $aRow['geo_status'];
+    if (_isAllowed("/common/reference/edit-geographical-divisions.php") && $general->isLISInstance() === false) {
+        $row[] = '<a href="/common/reference/edit-geographical-divisions.php?id=' .
+            base64_encode((string) $aRow['geo_id']) .
+            '" class="btn btn-primary btn-xs" style="margin-right:2px;" title="' . _translate("Edit") .
+            '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Edit") . '</a>';
+    }
+    $output['aaData'][] = $row;
+}
+
+echo JsonUtility::encodeUtf8Json($output);

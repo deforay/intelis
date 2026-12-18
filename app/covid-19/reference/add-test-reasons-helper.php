@@ -16,18 +16,14 @@ $reasonName = trim((string) _rawInput("testReasonName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$referenceData->save(
-			'test-reason',
-			'covid19',
-			$reasonName,
-			(string) ($_POST['testReasonStatus'] ?? ''),
-			['parent_reason' => (string) ($_POST['parentReason'] ?? '')]
-		);
-		$_SESSION['alertMsg'] = _translate("COVID 19 Test reasons details added successfully");
-	}
-	header("Location:covid19-test-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
+if ($reasonName !== "") {
+	$referenceData->save(
+		'test-reason',
+		'covid19',
+		$reasonName,
+		(string) ($_POST['testReasonStatus'] ?? ''),
+		['parent_reason' => (string) ($_POST['parentReason'] ?? '')]
+	);
+	$_SESSION['alertMsg'] = _translate("COVID 19 Test reasons details added successfully");
 }
+header("Location:covid19-test-reasons.php");

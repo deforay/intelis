@@ -16,18 +16,14 @@ $reasonName = trim((string) _rawInput("testReasonName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$referenceData->save(
-			'test-reason',
-			'tb',
-			$reasonName,
-			(string) ($_POST['testReasonStatus'] ?? ''),
-			['parent_reason' => (string) ($_POST['parentReason'] ?? '')]
-		);
-		$_SESSION['alertMsg'] = _translate("Test reasons details added successfully");
-	}
-	header("Location:tb-test-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
+if ($reasonName !== "") {
+	$referenceData->save(
+		'test-reason',
+		'tb',
+		$reasonName,
+		(string) ($_POST['testReasonStatus'] ?? ''),
+		['parent_reason' => (string) ($_POST['parentReason'] ?? '')]
+	);
+	$_SESSION['alertMsg'] = _translate("Test reasons details added successfully");
 }
+header("Location:tb-test-reasons.php");

@@ -20,91 +20,90 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
-try {
 
-    /** @var CommonService $general */
-    $general = ContainerRegistry::get(CommonService::class);
-
-
-    $testType = $_POST['testType'] ?? 'vl';
-    $resultColumn = "result";
-    if ($testType == "cd4") {
-        $resultColumn = "cd4_result";
-    }
-
-    $resultChangeKey = ($testType == "vl" || $testType == "cd4") ? "reason_for_result_changes" : "reason_for_changing";
-    $resultChangeColumn = " vl.$resultChangeKey";
-
-    $table = TestsService::getTestTableName($testType);
-    $testName = TestsService::getTestName($testType);
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
 
 
-    $rejectionTable = "r_{$testType}_sample_rejection_reasons";
-    /*
-     * Array of database columns which should be read and sent back to DataTables. Use a space where
-     * you want to insert a non-database field (for example a counter or static image)
-     */
-    $orderColumns = $aColumns = [
-        'vl.sample_code',
-        'vl.remote_sample_code',
-        'vl.sample_collection_date',
-        'vl.sample_received_at_lab_datetime',
-        'vl.sample_tested_datetime',
-        "vl.$resultColumn",
-        't_b.user_name',
-        'ins.machine_name',
-        'ts.status_name',
-        'vl.manual_result_entry',
-        'vl.is_sample_rejected',
-        'rs.rejection_reason_name',
-        'result_modified',
-        "$resultChangeColumn",
-        'vl.last_modified_datetime',
-    ];
+$testType = $_POST['testType'] ?? 'vl';
+$resultColumn = "result";
+if ($testType == "cd4") {
+    $resultColumn = "cd4_result";
+}
 
-    /*
-     * Paging
-     */
-    [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
+$resultChangeKey = ($testType == "vl" || $testType == "cd4") ? "reason_for_result_changes" : "reason_for_changing";
+$resultChangeColumn = " vl.$resultChangeKey";
+
+$table = TestsService::getTestTableName($testType);
+$testName = TestsService::getTestName($testType);
 
 
+$rejectionTable = "r_{$testType}_sample_rejection_reasons";
+/*
+ * Array of database columns which should be read and sent back to DataTables. Use a space where
+ * you want to insert a non-database field (for example a counter or static image)
+ */
+$orderColumns = $aColumns = [
+    'vl.sample_code',
+    'vl.remote_sample_code',
+    'vl.sample_collection_date',
+    'vl.sample_received_at_lab_datetime',
+    'vl.sample_tested_datetime',
+    "vl.$resultColumn",
+    't_b.user_name',
+    'ins.machine_name',
+    'ts.status_name',
+    'vl.manual_result_entry',
+    'vl.is_sample_rejected',
+    'rs.rejection_reason_name',
+    'result_modified',
+    "$resultChangeColumn",
+    'vl.last_modified_datetime',
+];
 
-    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+/*
+ * Paging
+ */
+[$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
 
-    $sWhere = [];
-    // A cloud instance serves several labs. Lab users do not see this page in the menu,
-    // but a role with its privilege can open it by its URL, so the rows are scoped here.
-    if ($labScope = $general->labScopeWhere('vl')) {
-        $sWhere[] = $labScope;
-    }
-    if (isset($_POST['sSearch']) && trim((string) $_POST['sSearch']) !== '') {
-        // Each word must match some column. The word groups used to be joined with
-        // nothing between them, so a search of two words was an SQL error.
-        foreach (preg_split('/\s+/', trim((string) $_POST['sSearch'])) as $search) {
-            $likes = [];
-            foreach ($aColumns as $column) {
-                $likes[] = $column . " LIKE '%" . $db->escape($search) . "%'";
-            }
-            $sWhere[] = ' (' . implode(' OR ', $likes) . ') ';
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+
+
+
+$sWhere = [];
+// A cloud instance serves several labs. Lab users do not see this page in the menu,
+// but a role with its privilege can open it by its URL, so the rows are scoped here.
+if ($labScope = $general->labScopeWhere('vl')) {
+    $sWhere[] = $labScope;
+}
+if (isset($_POST['sSearch']) && trim((string) $_POST['sSearch']) !== '') {
+    // Each word must match some column. The word groups used to be joined with
+    // nothing between them, so a search of two words was an SQL error.
+    foreach (preg_split('/\s+/', trim((string) $_POST['sSearch'])) as $search) {
+        $likes = [];
+        foreach ($aColumns as $column) {
+            $likes[] = $column . " LIKE '%" . $db->escape($search) . "%'";
         }
+        $sWhere[] = ' (' . implode(' OR ', $likes) . ') ';
     }
+}
 
 
 
-    if ($testType == "covid19") {
-        $joinCond = " LEFT JOIN covid19_tests as ct ON ct.covid19_id=vl.covid19_id
+if ($testType == "covid19") {
+    $joinCond = " LEFT JOIN covid19_tests as ct ON ct.covid19_id=vl.covid19_id
     LEFT JOIN instruments as ins ON ins.instrument_id=ct.instrument_id";
-    } else {
-        $joinCond = " LEFT JOIN instruments as ins ON ins.instrument_id=vl.instrument_id";
-    }
+} else {
+    $joinCond = " LEFT JOIN instruments as ins ON ins.instrument_id=vl.instrument_id";
+}
 
-    $aWhere = '';
-    $sQuery = '';
+$aWhere = '';
+$sQuery = '';
 
 
-    $sQuery = "SELECT
+$sQuery = "SELECT
                     vl.sample_code,
                     ts.status_name,
                     t_b.user_name as testedByName,
@@ -124,74 +123,71 @@ try {
                 $joinCond
                 LEFT JOIN batch_details as b ON vl.sample_batch_id=b.batch_id";
 
-    [$start_date, $end_date] = DateUtility::convertDateRange($_POST['sampleTestDate'] ?? '', includeTime: true);
+[$start_date, $end_date] = DateUtility::convertDateRange($_POST['sampleTestDate'] ?? '', includeTime: true);
 
-    if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
-        $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-    }
-    if (isset($_POST['sampleBatchCode']) && trim((string) $_POST['sampleBatchCode']) !== '') {
-        $code = $db->escape((string) $_POST['sampleBatchCode']);
-        $sWhere[] = " (vl.sample_code = '$code' OR b.batch_code = '$code') ";
-    }
-
-
-    /* Implode all the where fields for filtering the data */
-    if ($sWhere !== []) {
-        $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
-    }
-
-    if (!empty($sOrder) && $sOrder !== '') {
-        $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-        $sQuery = $sQuery . " ORDER BY " . $sOrder;
-    }
-
-
-    if (isset($sLimit) && isset($sOffset)) {
-        $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-    }
-    $_SESSION['testResultReportsQuery'] = $sQuery;
-
-    [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-
-    /*
-     * Output
-     */
-    $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "calculation" => [], "aaData" => []];
-
-    foreach ($rResult as $key => $aRow) {
-
-        // The reason column holds a history of changes (and, on older records, legacy formats),
-        // not the single object this once assumed -- report the most recent recorded change.
-        $latestChange = MiscUtility::latestResultChangeReason($aRow[$resultChangeKey] ?? null);
-        $row = [];
-        //$row[] = $aRow['f.facility_name'];
-        $row[] = $aRow['sample_code'];
-        $row[] = $aRow['remote_sample_code'];
-        $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'], true);
-        $row[] = DateUtility::humanReadableDateFormat($aRow['sample_received_at_lab_datetime'], true);
-        $row[] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime'], true);
-        $row[] = $aRow[$resultColumn];
-        $row[] = $aRow['testedByName'];
-        $row[] = $aRow['machine_name'];
-        $row[] = $aRow['status_name'];
-        $row[] = $aRow['manual_result_entry'];
-        $row[] = $aRow['is_sample_rejected'];
-        $row[] = $aRow['rejection_reason_name'];
-        $row[] = $aRow["result_modified"];
-        $row[] = $latestChange['msg'] ?? '';
-        $row[] = DateUtility::humanReadableDateFormat($aRow["last_modified_datetime"]);
-        $fileName = $aRow['import_machine_file_name'];
-        if (!empty($aRow['import_machine_file_name']) && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $aRow['import_machine_file_name'])) {
-            $a = "/uploads/imported-results" . DIRECTORY_SEPARATOR . $fileName;
-            $row[] = '<a title="' . $fileName . '" href="' . $a . '" download> Download </a>';
-        } else {
-            $row[] = $fileName;
-        }
-        $output['aaData'][] = $row;
-    }
-
-    echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-    throw $e;
+if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
+    $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
 }
+if (isset($_POST['sampleBatchCode']) && trim((string) $_POST['sampleBatchCode']) !== '') {
+    $code = $db->escape((string) $_POST['sampleBatchCode']);
+    $sWhere[] = " (vl.sample_code = '$code' OR b.batch_code = '$code') ";
+}
+
+
+/* Implode all the where fields for filtering the data */
+if ($sWhere !== []) {
+    $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
+}
+
+if (!empty($sOrder) && $sOrder !== '') {
+    $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+    $sQuery = $sQuery . " ORDER BY " . $sOrder;
+}
+
+
+if (isset($sLimit) && isset($sOffset)) {
+    $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+$_SESSION['testResultReportsQuery'] = $sQuery;
+
+[$rResult, $resultCount] = $db->getDataAndCount($sQuery);
+
+
+/*
+ * Output
+ */
+$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $resultCount, "iTotalDisplayRecords" => $resultCount, "calculation" => [], "aaData" => []];
+
+foreach ($rResult as $key => $aRow) {
+
+    // The reason column holds a history of changes (and, on older records, legacy formats),
+    // not the single object this once assumed -- report the most recent recorded change.
+    $latestChange = MiscUtility::latestResultChangeReason($aRow[$resultChangeKey] ?? null);
+    $row = [];
+    //$row[] = $aRow['f.facility_name'];
+    $row[] = $aRow['sample_code'];
+    $row[] = $aRow['remote_sample_code'];
+    $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'], true);
+    $row[] = DateUtility::humanReadableDateFormat($aRow['sample_received_at_lab_datetime'], true);
+    $row[] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime'], true);
+    $row[] = $aRow[$resultColumn];
+    $row[] = $aRow['testedByName'];
+    $row[] = $aRow['machine_name'];
+    $row[] = $aRow['status_name'];
+    $row[] = $aRow['manual_result_entry'];
+    $row[] = $aRow['is_sample_rejected'];
+    $row[] = $aRow['rejection_reason_name'];
+    $row[] = $aRow["result_modified"];
+    $row[] = $latestChange['msg'] ?? '';
+    $row[] = DateUtility::humanReadableDateFormat($aRow["last_modified_datetime"]);
+    $fileName = $aRow['import_machine_file_name'];
+    if (!empty($aRow['import_machine_file_name']) && file_exists(UPLOAD_PATH . DIRECTORY_SEPARATOR . "imported-results" . DIRECTORY_SEPARATOR . $aRow['import_machine_file_name'])) {
+        $a = "/uploads/imported-results" . DIRECTORY_SEPARATOR . $fileName;
+        $row[] = '<a title="' . $fileName . '" href="' . $a . '" download> Download </a>';
+    } else {
+        $row[] = $fileName;
+    }
+    $output['aaData'][] = $row;
+}
+
+echo JsonUtility::encodeUtf8Json($output);

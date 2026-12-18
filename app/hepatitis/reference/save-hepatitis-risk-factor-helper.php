@@ -20,32 +20,28 @@ $activityLog = ContainerRegistry::get(ActivityLogService::class);
 $activityId = (int) base64_decode((string) ($_POST['riskFactorId'] ?? ''));
 $activityBefore = $activityLog->row('r_hepatitis_risk_factors', 'riskfactor_id', $activityId);
 
-try {
-	if (isset($_POST['riskFactorName']) && trim((string) $_POST['riskFactorName']) !== "") {
-		$data = ['riskfactor_name'         => $_POST['riskFactorName'], 'riskfactor_status'     => $_POST['riskFactorStatus'], 'updated_datetime'     => DateUtility::getCurrentDateTime()];
-		if (isset($_POST['riskFactorId']) && $_POST['riskFactorId'] != "") {
-			$db->whereEq($primaryKey, (string) base64_decode((string) $_POST['riskFactorId']));
-			$lastId = $db->update($tableName, $data);
-		} else {
-			$db->insert($tableName, $data);
-			$lastId = $db->getInsertId();
-		}
-
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("Hepatitis Risk Factor details saved successfully");
-			$activityLog->recordRowSave(
-			    'hepatitis-risk-factor-save',
-			    ($activityBefore === null ? 'Added ' : 'Updated ') . 'Hepatitis risk factor ' . $_POST['riskFactorName'],
-			    'hepatitis-risk-factor',
-			    'r_hepatitis_risk_factors',
-			    'riskfactor_id',
-			    $activityBefore === null ? (int) $db->getInsertId() : $activityId,
-			    'riskfactor_name',
-			    $activityBefore
-			);
-		}
+if (isset($_POST['riskFactorName']) && trim((string) $_POST['riskFactorName']) !== "") {
+	$data = ['riskfactor_name'         => $_POST['riskFactorName'], 'riskfactor_status'     => $_POST['riskFactorStatus'], 'updated_datetime'     => DateUtility::getCurrentDateTime()];
+	if (isset($_POST['riskFactorId']) && $_POST['riskFactorId'] != "") {
+		$db->whereEq($primaryKey, (string) base64_decode((string) $_POST['riskFactorId']));
+		$lastId = $db->update($tableName, $data);
+	} else {
+		$db->insert($tableName, $data);
+		$lastId = $db->getInsertId();
 	}
-	header("Location:hepatitis-risk-factors.php");
-} catch (Exception $e) {
-	throw $e;
+
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("Hepatitis Risk Factor details saved successfully");
+		$activityLog->recordRowSave(
+		    'hepatitis-risk-factor-save',
+		    ($activityBefore === null ? 'Added ' : 'Updated ') . 'Hepatitis risk factor ' . $_POST['riskFactorName'],
+		    'hepatitis-risk-factor',
+		    'r_hepatitis_risk_factors',
+		    'riskfactor_id',
+		    $activityBefore === null ? (int) $db->getInsertId() : $activityId,
+		    'riskfactor_name',
+		    $activityBefore
+		);
+	}
 }
+header("Location:hepatitis-risk-factors.php");

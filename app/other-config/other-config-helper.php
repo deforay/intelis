@@ -10,16 +10,12 @@ $db = ContainerRegistry::get(DatabaseService::class);
 
 $tableName = "other_config";
 
-try {
-    foreach ($_POST as $fieldName => $fieldValue) {
-        if (trim($fieldName) !== '') {
-            $data = ['value' => $fieldValue];
-            $db->whereEq('name', $fieldName);
-            $db->update($tableName, $data);
-        }
+foreach ($_POST as $fieldName => $fieldValue) {
+    if (trim($fieldName) !== '') {
+        $data = ['value' => $fieldValue];
+        $db->whereEq('name', $fieldName);
+        $db->update($tableName, $data);
     }
-    $_SESSION['alertMsg'] = "Configuration updated successfully";
-    header("Location:test-result-email-config.php");
-} catch (Throwable $e) {
-    throw $e;
 }
+$_SESSION['alertMsg'] = "Configuration updated successfully";
+header("Location:test-result-email-config.php");

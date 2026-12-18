@@ -17,75 +17,74 @@ use App\Utilities\ListingFilterClauseBuilder;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
-try {
 
-    /** @var CommonService $general */
-    $general = ContainerRegistry::get(CommonService::class);
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
 
-    /** @var FacilitiesService $facilitiesService */
-    $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
+/** @var FacilitiesService $facilitiesService */
+$facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
-    /** @var SampleAccessService $sampleAccess */
-    $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
-
-
-    $gconfig = $general->getGlobalConfig();
-    $sarr = $general->getSystemConfig();
-
-    $tableName = "form_generic";
-    $primaryKey = "sample_id";
+/** @var SampleAccessService $sampleAccess */
+$sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
 
-    $sampleCode = 'sample_code';
-    $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
+$gconfig = $general->getGlobalConfig();
+$sarr = $general->getSystemConfig();
 
-    $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
-    if ($general->isSTSInstance()) {
-        $sampleCode = 'remote_sample_code';
-    } elseif ($general->isStandaloneInstance()) {
-        $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-        $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
-    }
-    /* Indexed column (used for fast and accurate table cardinality) */
-    $sIndexColumn = $primaryKey;
-
-    $sTable = $tableName;
-
-    [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
+$tableName = "form_generic";
+$primaryKey = "sample_id";
 
 
+$sampleCode = 'sample_code';
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
 
-    $sOrder = "";
-    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'lab_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+if ($general->isSTSInstance()) {
+    $sampleCode = 'remote_sample_code';
+} elseif ($general->isStandaloneInstance()) {
+    $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
+    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
+}
+/* Indexed column (used for fast and accurate table cardinality) */
+$sIndexColumn = $primaryKey;
+
+$sTable = $tableName;
+
+[$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
-    $sWhere = [];
-    if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
-        $searchArray = explode(" ", (string) $_POST['sSearch']);
-        $sWhereSub = "";
-        foreach ($searchArray as $search) {
-            if ($sWhereSub === "") {
-                $sWhereSub .= "(";
-            } else {
-                $sWhereSub .= " AND (";
-            }
-            $colSize = count($aColumns);
 
-            for ($i = 0; $i < $colSize; $i++) {
-                if ($i < $colSize - 1) {
-                    $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape((string) $search) . "%' OR ";
-                } else {
-                    $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape((string) $search) . "%' ";
-                }
-            }
-            $sWhereSub .= ")";
+$sOrder = "";
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+
+
+$sWhere = [];
+if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
+    $searchArray = explode(" ", (string) $_POST['sSearch']);
+    $sWhereSub = "";
+    foreach ($searchArray as $search) {
+        if ($sWhereSub === "") {
+            $sWhereSub .= "(";
+        } else {
+            $sWhereSub .= " AND (";
         }
-        $sWhere[] = $sWhereSub;
+        $colSize = count($aColumns);
+
+        for ($i = 0; $i < $colSize; $i++) {
+            if ($i < $colSize - 1) {
+                $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape((string) $search) . "%' OR ";
+            } else {
+                $sWhereSub .= $aColumns[$i] . " LIKE '%" . $db->escape((string) $search) . "%' ";
+            }
+        }
+        $sWhereSub .= ")";
     }
+    $sWhere[] = $sWhereSub;
+}
 
 
 
-    $sQuery = "SELECT SQL_CALC_FOUND_ROWS
+$sQuery = "SELECT SQL_CALC_FOUND_ROWS
     vl.sample_id,
     vl.sample_code,
     vl.remote_sample_code,
@@ -113,103 +112,100 @@ try {
     LEFT JOIN r_generic_test_reasons as tr ON tr.test_reason_id=vl.reason_for_testing
     LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 
-    $failedStatusIds = [
-        ON_HOLD,
-        LOST_OR_MISSING,
-        TEST_FAILED
-    ];
-    [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
-    if (!empty($_POST['sampleCollectionDate'])) {
-        $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-    }
-    $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
-        'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
-        'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
-        'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
-        'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
-        'vlLab' => ['vl.lab_id', ListingFilterClauseBuilder::INT_LIST],
-        'patientId' => ['vl.patient_id', ListingFilterClauseBuilder::CONTAINS],
-        'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), ListingFilterClauseBuilder::CONTAINS],
-        'manifestCode' => ['vl.sample_package_code', ListingFilterClauseBuilder::EQUALS],
-    ])];
-    if (isset($_POST['status']) && !empty($_POST['status'])) {
-        $sWhere[] =  ' vl.result_status IN (' . $db->inIntList($_POST['status']) . ')';
-    } else {
-        $sWhere[] =  ' vl.result_status IN (' . implode(',', $failedStatusIds) . ')';
-    }
-
-    if (!empty($_SESSION['facilityMap'])) {
-        $sWhere[] = "  vl.facility_id IN (" . $_SESSION['facilityMap'] . ")  ";
-    }
-
-    if ($labScope = $general->labScopeWhere('vl')) {
-        $sWhere[] = $labScope;
-    }
-
-    if ($sWhere !== []) {
-        $sWhere = implode(' AND ', $sWhere);
-        $sQuery = $sQuery . ' WHERE ' . $sWhere;
-    }
-
-
-    if (!empty($sOrder) && $sOrder !== '') {
-        $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-        $sQuery = $sQuery . " ORDER BY " . $sOrder;
-    }
-
-    $_SESSION['genericFailedResultsQuery'] = $sQuery;
-    if (isset($sLimit) && isset($sOffset)) {
-        $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-    }
-    // die($sQuery);
-    $rResult = $db->rawQuery($sQuery);
-
-    /* Data set length after filtering */
-    $aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-    $iTotal = $aResultFilterTotal['totalCount'];
-    $_SESSION['genericFailedResultsQueryCount'] = $iTotal;
-
-    $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iTotal, "aaData" => []];
-    $editRequest = false;
-    if ((_isAllowed("/generic-tests/requests/edit-request.php"))) {
-        $editRequest = true;
-    }
-
-    foreach ($rResult as $aRow) {
-        if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
-            $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
-        } else {
-            $aRow['sample_collection_date'] = '';
-        }
-
-        $patientFname = ($general->crypto('doNothing', $aRow['patient_first_name'], $aRow['patient_id']));
-        $patientMname = ($general->crypto('doNothing', $aRow['patient_middle_name'], $aRow['patient_id']));
-        $patientLname = ($general->crypto('doNothing', $aRow['patient_last_name'], $aRow['patient_id']));
-
-        $row = [];
-        $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['sample_id'] . '"  value="' . $aRow['sample_id'] . '" onchange="resetBtnShowHide();" onclick="toggleTest(this);"  />';
-        $row[] = $aRow['sample_code'];
-        if (!$general->isStandaloneInstance()) {
-            $row[] = $aRow['remote_sample_code'];
-        }
-        $row[] = $aRow['sample_collection_date'];
-        $row[] = $aRow['batch_code'];
-        $row[] = $aRow['patient_id'];
-        $row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
-        $row[] = ($aRow['facility_name']);
-        $row[] = ($aRow['facility_state']);
-        $row[] = ($aRow['facility_district']);
-        $row[] = ($aRow['sample_name']);
-        $row[] = $aRow['result'];
-        $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
-        $row[] = ($aRow['status_name']);
-        if ($editRequest) {
-            $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Failed result retest") . '" onclick="retestSample(\'' . trim($sampleAccess->encode($aRow['sample_id'])) . '\')"><em class="fa-solid fa-arrows-rotate"></em>' . _translate("Retest") . '</a>';
-        }
-
-        $output['aaData'][] = $row;
-    }
-    echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-    throw $e;
+$failedStatusIds = [
+    ON_HOLD,
+    LOST_OR_MISSING,
+    TEST_FAILED
+];
+[$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
+if (!empty($_POST['sampleCollectionDate'])) {
+    $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
 }
+$sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
+    'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
+    'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
+    'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
+    'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
+    'vlLab' => ['vl.lab_id', ListingFilterClauseBuilder::INT_LIST],
+    'patientId' => ['vl.patient_id', ListingFilterClauseBuilder::CONTAINS],
+    'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), ListingFilterClauseBuilder::CONTAINS],
+    'manifestCode' => ['vl.sample_package_code', ListingFilterClauseBuilder::EQUALS],
+])];
+if (isset($_POST['status']) && !empty($_POST['status'])) {
+    $sWhere[] =  ' vl.result_status IN (' . $db->inIntList($_POST['status']) . ')';
+} else {
+    $sWhere[] =  ' vl.result_status IN (' . implode(',', $failedStatusIds) . ')';
+}
+
+if (!empty($_SESSION['facilityMap'])) {
+    $sWhere[] = "  vl.facility_id IN (" . $_SESSION['facilityMap'] . ")  ";
+}
+
+if ($labScope = $general->labScopeWhere('vl')) {
+    $sWhere[] = $labScope;
+}
+
+if ($sWhere !== []) {
+    $sWhere = implode(' AND ', $sWhere);
+    $sQuery = $sQuery . ' WHERE ' . $sWhere;
+}
+
+
+if (!empty($sOrder) && $sOrder !== '') {
+    $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+    $sQuery = $sQuery . " ORDER BY " . $sOrder;
+}
+
+$_SESSION['genericFailedResultsQuery'] = $sQuery;
+if (isset($sLimit) && isset($sOffset)) {
+    $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+// die($sQuery);
+$rResult = $db->rawQuery($sQuery);
+
+/* Data set length after filtering */
+$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
+$iTotal = $aResultFilterTotal['totalCount'];
+$_SESSION['genericFailedResultsQueryCount'] = $iTotal;
+
+$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iTotal, "aaData" => []];
+$editRequest = false;
+if ((_isAllowed("/generic-tests/requests/edit-request.php"))) {
+    $editRequest = true;
+}
+
+foreach ($rResult as $aRow) {
+    if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
+        $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
+    } else {
+        $aRow['sample_collection_date'] = '';
+    }
+
+    $patientFname = ($general->crypto('doNothing', $aRow['patient_first_name'], $aRow['patient_id']));
+    $patientMname = ($general->crypto('doNothing', $aRow['patient_middle_name'], $aRow['patient_id']));
+    $patientLname = ($general->crypto('doNothing', $aRow['patient_last_name'], $aRow['patient_id']));
+
+    $row = [];
+    $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['sample_id'] . '"  value="' . $aRow['sample_id'] . '" onchange="resetBtnShowHide();" onclick="toggleTest(this);"  />';
+    $row[] = $aRow['sample_code'];
+    if (!$general->isStandaloneInstance()) {
+        $row[] = $aRow['remote_sample_code'];
+    }
+    $row[] = $aRow['sample_collection_date'];
+    $row[] = $aRow['batch_code'];
+    $row[] = $aRow['patient_id'];
+    $row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
+    $row[] = ($aRow['facility_name']);
+    $row[] = ($aRow['facility_state']);
+    $row[] = ($aRow['facility_district']);
+    $row[] = ($aRow['sample_name']);
+    $row[] = $aRow['result'];
+    $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
+    $row[] = ($aRow['status_name']);
+    if ($editRequest) {
+        $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Failed result retest") . '" onclick="retestSample(\'' . trim($sampleAccess->encode($aRow['sample_id'])) . '\')"><em class="fa-solid fa-arrows-rotate"></em>' . _translate("Retest") . '</a>';
+    }
+
+    $output['aaData'][] = $row;
+}
+echo JsonUtility::encodeUtf8Json($output);

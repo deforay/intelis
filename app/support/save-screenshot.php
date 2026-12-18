@@ -27,102 +27,98 @@ $_POST = _sanitizeInput($request->getParsedBody());
 $response = ['status' => 0, 'message' => ''];
 $supportId = '';
 
-try {
-	// File upload folder
-	$uploadDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . "support";
-	if (isset($_POST['image']) && trim((string) $_POST['image']) !== "" && (int) base64_decode((string) ($_POST['supportId'] ?? '')) > 0) {
-		// A support id is a number. It names the ticket's upload folder too.
-		$supportId = (int) base64_decode((string) $_POST['supportId']);
+// File upload folder
+$uploadDir = UPLOAD_PATH . DIRECTORY_SEPARATOR . "support";
+if (isset($_POST['image']) && trim((string) $_POST['image']) !== "" && (int) base64_decode((string) ($_POST['supportId'] ?? '')) > 0) {
+	// A support id is a number. It names the ticket's upload folder too.
+	$supportId = (int) base64_decode((string) $_POST['supportId']);
 
-		MiscUtility::makeDirectory($uploadDir . DIRECTORY_SEPARATOR . $supportId);
+	MiscUtility::makeDirectory($uploadDir . DIRECTORY_SEPARATOR . $supportId);
 
-		$data = $_POST['image'];
-		$fileName = 'screenshot-' . uniqid() . '.png';
-		$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $fileName;
+	$data = $_POST['image'];
+	$fileName = 'screenshot-' . uniqid() . '.png';
+	$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $fileName;
 
-		// remove "data:image/png;base64,"
-		$uri = substr((string) $data, strpos((string) $data, ",", 1));
-		// save to file
-		file_put_contents($uploadPath, base64_decode($uri));
+	// remove "data:image/png;base64,"
+	$uri = substr((string) $data, strpos((string) $data, ",", 1));
+	// save to file
+	file_put_contents($uploadPath, base64_decode($uri));
 
-		$fData = ['screenshot_file_name' => $fileName];
-		$db->whereEq('support_id', $supportId);
-		$db->update($tableName, $fData);
-		$response['message'] = _translate("Thank you. Your message has been submitted.");
-	} elseif (trim((string) $_POST['supportId']) !== "") {
-		$supportId = (int) base64_decode((string) $_POST['supportId']);
-		$response['message'] = _translate("Thank you. Your message has been submitted.");
-	}
+	$fData = ['screenshot_file_name' => $fileName];
+	$db->whereEq('support_id', $supportId);
+	$db->update($tableName, $fData);
+	$response['message'] = _translate("Thank you. Your message has been submitted.");
+} elseif (trim((string) $_POST['supportId']) !== "") {
+	$supportId = (int) base64_decode((string) $_POST['supportId']);
+	$response['message'] = _translate("Thank you. Your message has been submitted.");
+}
 
-	//Send mail to support
-	$supportEmail = $general->getGlobalConfig('support_email');
-	if (!empty($supportEmail)) {
-		$sQuery = "SELECT * FROM support WHERE support_id = ?";
-		$sResult = $db->rawQuery($sQuery, [$supportId]);
-		if (isset($sResult[0]['support_id']) && trim((string) $sResult[0]['support_id']) !== "") {
-			$feedback = $sResult[0]['feedback'];
-			$feedbackUrl = $sResult[0]['feedback_url'];
+//Send mail to support
+$supportEmail = $general->getGlobalConfig('support_email');
+if (!empty($supportEmail)) {
+	$sQuery = "SELECT * FROM support WHERE support_id = ?";
+	$sResult = $db->rawQuery($sQuery, [$supportId]);
+	if (isset($sResult[0]['support_id']) && trim((string) $sResult[0]['support_id']) !== "") {
+		$feedback = $sResult[0]['feedback'];
+		$feedbackUrl = $sResult[0]['feedback_url'];
 
-			// Sent through the same mail server and From address as result emails.
-			$from = MailService::configuredSender($db);
+		// Sent through the same mail server and From address as result emails.
+		$from = MailService::configuredSender($db);
 
-			if ($from !== '') {
-				$mailer = MailService::fromSystemConfig();
-				$email = (new Email())->from($from)->subject('Support');
-				foreach (explode(',', (string) $supportEmail) as $address) {
-					if (trim($address) !== '') {
-						$email->addTo(trim($address));
-					}
+		if ($from !== '') {
+			$mailer = MailService::fromSystemConfig();
+			$email = (new Email())->from($from)->subject('Support');
+			foreach (explode(',', (string) $supportEmail) as $address) {
+				if (trim($address) !== '') {
+					$email->addTo(trim($address));
 				}
+			}
 
-				if (trim((string) $sResult[0]['upload_file_name']) !== "") {
-					$file_to_attach = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['upload_file_name'];
-					if (file_exists($file_to_attach)) {
-						$email->attachFromPath($file_to_attach);
-					}
+			if (trim((string) $sResult[0]['upload_file_name']) !== "") {
+				$file_to_attach = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['upload_file_name'];
+				if (file_exists($file_to_attach)) {
+					$email->attachFromPath($file_to_attach);
 				}
-				if (trim((string) $sResult[0]['screenshot_file_name']) !== "") {
-					$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['screenshot_file_name'];
-					if (file_exists($uploadPath)) {
-						$email->attachFromPath($uploadPath);
-					}
+			}
+			if (trim((string) $sResult[0]['screenshot_file_name']) !== "") {
+				$uploadPath = $uploadDir . DIRECTORY_SEPARATOR . $supportId . DIRECTORY_SEPARATOR . $sResult[0]['screenshot_file_name'];
+				if (file_exists($uploadPath)) {
+					$email->attachFromPath($uploadPath);
 				}
+			}
 
-				$message = '';
-				if (isset($feedback) && trim((string) $feedback) !== "") {
-					$feedback = (nl2br((string) $feedback));
-					$url = htmlspecialchars((string) $feedbackUrl, ENT_QUOTES, 'UTF-8', false);
-					$message = "<table cellpadding='0' cellspacing='0' style='width:95%;' border='1'>";
-					$message .= "<tr>";
-					$message .= "<th style='width:15%;'>Feedback</th>";
-					$message .= "<td>" . $feedback . "</td>";
-					$message .= "</tr>";
-					$message .= "<tr>";
-					$message .= "<th>Feedback Url</th>";
-					$message .= "<td><a href='" . $url . "'>" . $url . "</a></td>";
-					$message .= "</tr>";
-					$message .= "</table>";
-				}
-				$email->html($message);
+			$message = '';
+			if (isset($feedback) && trim((string) $feedback) !== "") {
+				$feedback = (nl2br((string) $feedback));
+				$url = htmlspecialchars((string) $feedbackUrl, ENT_QUOTES, 'UTF-8', false);
+				$message = "<table cellpadding='0' cellspacing='0' style='width:95%;' border='1'>";
+				$message .= "<tr>";
+				$message .= "<th style='width:15%;'>Feedback</th>";
+				$message .= "<td>" . $feedback . "</td>";
+				$message .= "</tr>";
+				$message .= "<tr>";
+				$message .= "<th>Feedback Url</th>";
+				$message .= "<td><a href='" . $url . "'>" . $url . "</a></td>";
+				$message .= "</tr>";
+				$message .= "</table>";
+			}
+			$email->html($message);
 
-				try {
-					$mailer->send($email);
-					$sent = true;
-				} catch (Throwable $e) {
-					LoggerUtility::logError('Support email not sent: ' . $e->getMessage());
-					$sent = false;
-				}
-				if ($sent) {
-					$db->whereEq('support_id', $supportId);
-					$db->update($tableName, ['status' => 'sent']);
-					$response['status'] = 1;
-					$response['message'] = _translate("Thank you. Your message has been submitted.");
-				}
+			try {
+				$mailer->send($email);
+				$sent = true;
+			} catch (Throwable $e) {
+				LoggerUtility::logError('Support email not sent: ' . $e->getMessage());
+				$sent = false;
+			}
+			if ($sent) {
+				$db->whereEq('support_id', $supportId);
+				$db->update($tableName, ['status' => 'sent']);
+				$response['status'] = 1;
+				$response['message'] = _translate("Thank you. Your message has been submitted.");
 			}
 		}
 	}
-	// Return response
-	echo json_encode($response);
-} catch (Exception $e) {
-	throw $e;
 }
+// Return response
+echo json_encode($response);

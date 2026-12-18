@@ -9,16 +9,12 @@ use App\Repositories\Reference\ReferenceDataRepository;
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 $result = "";
-try {
-    // Sanitized values from $request object
-    /** @var ServerRequestInterface $request */
-    $request = AppRegistry::get('request');
-    $_POST = _sanitizeInput($request->getParsedBody());
+// Sanitized values from $request object
+/** @var ServerRequestInterface $request */
+$request = AppRegistry::get('request');
+$_POST = _sanitizeInput($request->getParsedBody());
 
-    $ids = explode(",", (string) ($_POST['id'] ?? ''));
-    $referenceData->updateStatus('test-reason', 'eid', $ids, (string) ($_POST['status'] ?? ''));
-    $result = end($ids);
-} catch (Throwable $exc) {
-    throw $exc;
-}
+$ids = explode(",", (string) ($_POST['id'] ?? ''));
+$referenceData->updateStatus('test-reason', 'eid', $ids, (string) ($_POST['status'] ?? ''));
+$result = end($ids);
 echo _escapeRequestValue($result);

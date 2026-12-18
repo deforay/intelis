@@ -24,17 +24,13 @@ $db = ContainerRegistry::get(DatabaseService::class);
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 
-try {
-    ['from' => $from, 'where' => $where] = SourcesOfRequestsReportUtility::reportScope($_POST, $general);
-    $fromWhere = "$from WHERE " . implode(' AND ', $where);
+['from' => $from, 'where' => $where] = SourcesOfRequestsReportUtility::reportScope($_POST, $general);
+$fromWhere = "$from WHERE " . implode(' AND ', $where);
 
-    $output = match ((string) ($_POST['view'] ?? '')) {
-        'clinic' => SourcesOfRequestsReportUtility::byClinic($db, $fromWhere),
-        'trend' => SourcesOfRequestsReportUtility::trend($db, $fromWhere),
-        default => throw new InvalidArgumentException('Unknown view'),
-    };
+$output = match ((string) ($_POST['view'] ?? '')) {
+    'clinic' => SourcesOfRequestsReportUtility::byClinic($db, $fromWhere),
+    'trend' => SourcesOfRequestsReportUtility::trend($db, $fromWhere),
+    default => throw new InvalidArgumentException('Unknown view'),
+};
 
-    echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-    throw $e;
-}
+echo JsonUtility::encodeUtf8Json($output);

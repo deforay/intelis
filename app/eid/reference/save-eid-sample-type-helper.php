@@ -16,23 +16,19 @@ $sampleName = trim((string) _rawInput("sampleName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($sampleName !== "") {
-		$sampleTypeId = (isset($_POST['sampleId']) && $_POST['sampleId'] != "")
-			? (int) base64_decode((string) $_POST['sampleId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'sample-type',
-			'eid',
-			$sampleName,
-			(string) ($_POST['sampleStatus'] ?? ''),
-			rowId: $sampleTypeId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("EID Sample details saved successfully");
-		}
+if ($sampleName !== "") {
+	$sampleTypeId = (isset($_POST['sampleId']) && $_POST['sampleId'] != "")
+		? (int) base64_decode((string) $_POST['sampleId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'sample-type',
+		'eid',
+		$sampleName,
+		(string) ($_POST['sampleStatus'] ?? ''),
+		rowId: $sampleTypeId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("EID Sample details saved successfully");
 	}
-	header("Location:eid-sample-type.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+header("Location:eid-sample-type.php");

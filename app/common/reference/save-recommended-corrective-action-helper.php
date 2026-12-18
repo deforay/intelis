@@ -39,21 +39,17 @@ if ($correctiveActionId) {
 	_requirePrivilege("/common/reference/add-recommended-corrective-action.php?testType=$testType");
 }
 
-try {
-	if ($correctiveAction !== "") {
-		$lastId = $referenceData->save(
-			'corrective-action',
-			'common',
-			$correctiveAction,
-			(string) ($_POST['correctiveActionStatus'] ?? ''),
-			['test_type' => $testType],
-			$correctiveActionId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("Recommended Corrective Action saved successfully");
-		}
+if ($correctiveAction !== "") {
+	$lastId = $referenceData->save(
+		'corrective-action',
+		'common',
+		$correctiveAction,
+		(string) ($_POST['correctiveActionStatus'] ?? ''),
+		['test_type' => $testType],
+		$correctiveActionId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("Recommended Corrective Action saved successfully");
 	}
-	header("Location:recommended-corrective-actions.php?testType=" . urlencode($testType));
-} catch (Throwable $e) {
-	throw $e;
 }
+header("Location:recommended-corrective-actions.php?testType=" . urlencode($testType));

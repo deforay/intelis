@@ -22,6 +22,15 @@
  * as its previous: the handler then logs the new message at the catch, and the
  * original message and line are lost.
  *
+ * And on a catch that only rethrows the caught exception: the exception reaches
+ * the handler the same way without it. Comments in the catch do not count. One
+ * that another catch on the same try follows is kept: it keeps its exceptions
+ * away from that catch.
+ *
+ *     } catch (Throwable $e) {
+ *         throw $e;                                      fails
+ *     }
+ *
  * To add details to the handler's log entry, a page passes them with
  * SystemException::withLogContext(). Service code in app/classes is not read:
  * it also runs from the command line, where no error handler logs for it.
@@ -82,6 +91,10 @@ function pageRethrowProblems(string $source): array
                 $caught = $tokens[$j][1];
             }
         }
+        if ($caught !== null && onlyRethrows($tokens, $j, $caught)) {
+            $problems[] = [$line, 'it only rethrows the caught exception: remove the catch'];
+            continue;
+        }
         $depth = 0;
         $logged = false;
         for ($k = $j; $k < $count; $k++) {
@@ -139,6 +152,34 @@ function pageRethrowProblems(string $source): array
         }
     }
     return $problems;
+}
+
+/**
+ * The catch block opening at $open holds nothing but throw $caught;, comments
+ * aside, and no other catch on the same try comes after it.
+ *
+ * @param array<int, mixed> $tokens
+ */
+function onlyRethrows(array $tokens, int $open, string $caught): bool
+{
+    $k = significantFrom($tokens, $open + 1);
+    if (!is_array($tokens[$k] ?? null) || $tokens[$k][0] !== T_THROW) {
+        return false;
+    }
+    $k = significantFrom($tokens, $k + 1);
+    if (!is_array($tokens[$k] ?? null) || $tokens[$k][0] !== T_VARIABLE || $tokens[$k][1] !== $caught) {
+        return false;
+    }
+    $k = significantFrom($tokens, $k + 1);
+    if (($tokens[$k] ?? null) !== ';') {
+        return false;
+    }
+    $close = significantFrom($tokens, $k + 1);
+    if (($tokens[$close] ?? null) !== '}') {
+        return false;
+    }
+    $next = significantFrom($tokens, $close + 1);
+    return !(is_array($tokens[$next] ?? null) && $tokens[$next][0] === T_CATCH);
 }
 
 /**
@@ -522,8 +563,8 @@ if ($problems !== []) {
     foreach ($problems as $problem) {
         fwrite(STDERR, "check-page-rethrows: {$problem}\n");
     }
-    fwrite(STDERR, "check-page-rethrows: rethrow without logging, the caught exception as the previous of any new one."
-        . " The error handler logs it once, with the error ID.\n");
+    fwrite(STDERR, "check-page-rethrows: rethrow without logging, the caught exception as the previous of any new one,"
+        . " and leave out a catch that only rethrows. The error handler logs it once, with the error ID.\n");
     exit(1);
 }
 

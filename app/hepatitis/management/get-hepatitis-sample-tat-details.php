@@ -21,44 +21,43 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
-try {
 
-	/** @var CommonService $general */
-	$general = ContainerRegistry::get(CommonService::class);
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
 
-	$whereCondition = '';
-	$tableName = "form_hepatitis";
-	$primaryKey = "hepatitis_id";
-
-
-	$sampleCode = $general->isSTSInstance() ? 'remote_sample_code' : 'sample_code';
-	$aColumns = ['vl.' . $sampleCode, "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_received_at_lab_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_tested_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_printed_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_mail_datetime,'%d-%b-%Y')"];
-	$orderColumns = ['vl.' . $sampleCode, 'vl.sample_collection_date', 'vl.sample_received_at_lab_datetime', 'vl.sample_tested_datetime', 'vl.result_printed_datetime', 'vl.result_mail_datetime'];
-
-	/* Indexed column (used for fast and accurate table cardinality) */
-	$sIndexColumn = $primaryKey;
-
-	$sTable = $tableName;
-
-	$sOffset = $sLimit = null;
-	if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
-		$sOffset = (int) $_POST['iDisplayStart'];
-		$sLimit = (int) $_POST['iDisplayLength'];
-	}
+$whereCondition = '';
+$tableName = "form_hepatitis";
+$primaryKey = "hepatitis_id";
 
 
-	$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sampleCode = $general->isSTSInstance() ? 'remote_sample_code' : 'sample_code';
+$aColumns = ['vl.' . $sampleCode, "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_received_at_lab_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_tested_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_printed_datetime,'%d-%b-%Y')", "DATE_FORMAT(vl.result_mail_datetime,'%d-%b-%Y')"];
+$orderColumns = ['vl.' . $sampleCode, 'vl.sample_collection_date', 'vl.sample_received_at_lab_datetime', 'vl.sample_tested_datetime', 'vl.result_printed_datetime', 'vl.result_mail_datetime'];
 
-	$sWhere = [];
-	$columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
-	if (!empty($columnSearch)) {
-		$sWhere[] = $columnSearch;
-	}
+/* Indexed column (used for fast and accurate table cardinality) */
+$sIndexColumn = $primaryKey;
 
+$sTable = $tableName;
+
+$sOffset = $sLimit = null;
+if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
+	$sOffset = (int) $_POST['iDisplayStart'];
+	$sLimit = (int) $_POST['iDisplayLength'];
+}
+
+
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+
+$sWhere = [];
+$columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
+if (!empty($columnSearch)) {
+	$sWhere[] = $columnSearch;
+}
 
 
 
-	$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.sample_collection_date,
+
+$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.sample_collection_date,
 				vl.sample_tested_datetime,
 				vl.sample_received_at_lab_datetime,
 				vl.result_printed_datetime,
@@ -71,103 +70,100 @@ try {
 				LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
 				LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
 				WHERE " . implode(' AND ', TurnaroundTimeUtility::eligibilityConditions('vl', TestsService::getResultColumn('hepatitis')));
-	if ($labScope = $general->labScopeWhere('vl')) {
-		$sQuery .= " AND $labScope";
-	}
-	if ($general->isSTSInstance()) {
-		$whereCondition = '';
-		if (!empty($_SESSION['facilityMap'])) {
-			$whereCondition = " AND vl.facility_id IN (" . $_SESSION['facilityMap'] . ")   ";
-		}
-		$sQuery .= $whereCondition;
-	} else {
-		$sQuery = $sQuery . " AND vl.result_status != " . RECEIVED_AT_CLINIC;
-	}
-	[$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
-
-	[$labStartDate, $labEndDate] = DateUtility::dayRange($_POST['sampleReceivedDateAtLab'] ?? '');
-
-	[$testedStartDate, $testedEndDate] = DateUtility::dayRange($_POST['sampleTestedDate'] ?? '');
-	if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== '') {
-		$sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['batchCode']) . '"';
-	}
-	if (!empty($_POST['sampleCollectionDate'])) {
-		$sWhere[] = " vl.sample_collection_date BETWEEN '" . $db->escape($start_date) . "' AND '" . $db->escape($end_date) . "'";
-	}
-	if (isset($_POST['sampleReceivedDateAtLab']) && trim((string) $_POST['sampleReceivedDateAtLab']) !== '') {
-		$sWhere[] = " vl.sample_received_at_lab_datetime BETWEEN '" . $db->escape($labStartDate) . "' AND '" . $db->escape($labEndDate) . "'";
-	}
-
-	if (isset($_POST['sampleTestedDate']) && trim((string) $_POST['sampleTestedDate']) !== '') {
-		$sWhere[] = " vl.sample_tested_datetime BETWEEN '" . $db->escape($testedStartDate) . "' AND '" . $db->escape($testedEndDate) . "'";
-	}
-	if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
-		$sWhere[] = ' vl.specimen_type = ' . (int) $_POST['sampleType'];
-	}
-	if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
-		$sWhere[] = ' vl.lab_id = ' . (int) $_POST['labName'];
-	}
-	// Reset first so a filterless search does not export the previous
-	// search's filters.
-	$_SESSION['hepatitisTatData'] = [];
-	if ($sWhere !== []) {
-		$_SESSION['hepatitisTatData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
-		$sQuery = $sQuery . ' AND ' . $sWhere;
-	}
-
-	if (!empty($sOrder) && $sOrder !== '') {
-		$_SESSION['hepatitisTatData']['sOrder'] = $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-		$sQuery = $sQuery . " ORDER BY " . $sOrder;
-	}
-
-	if (isset($sLimit) && isset($sOffset)) {
-		$sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-	}
-	$rResult = $db->rawQuery($sQuery);
-
-	$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-	$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
-
-
-	$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
-
-	foreach ($rResult as $aRow) {
-		if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
-			$aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
-		} else {
-			$aRow['sample_collection_date'] = '';
-		}
-		if (isset($aRow['sample_received_at_lab_datetime']) && trim((string) $aRow['sample_received_at_lab_datetime']) !== '' && $aRow['sample_received_at_lab_datetime'] != '0000-00-00 00:00:00') {
-			$aRow['sample_received_at_lab_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_received_at_lab_datetime']);
-		} else {
-			$aRow['sample_received_at_lab_datetime'] = '';
-		}
-		if (isset($aRow['sample_tested_datetime']) && trim((string) $aRow['sample_tested_datetime']) !== '' && $aRow['sample_tested_datetime'] != '0000-00-00 00:00:00') {
-			$aRow['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime']);
-		} else {
-			$aRow['sample_tested_datetime'] = '';
-		}
-		if (isset($aRow['result_printed_datetime']) && trim((string) $aRow['result_printed_datetime']) !== '' && $aRow['result_printed_datetime'] != '0000-00-00 00:00:00') {
-			$aRow['result_printed_datetime'] = DateUtility::humanReadableDateFormat($aRow['result_printed_datetime']);
-		} else {
-			$aRow['result_printed_datetime'] = '';
-		}
-		if (isset($aRow['result_mail_datetime']) && trim((string) $aRow['result_mail_datetime']) !== '' && $aRow['result_mail_datetime'] != '0000-00-00 00:00:00') {
-			$aRow['result_mail_datetime'] = DateUtility::humanReadableDateFormat($aRow['result_mail_datetime']);
-		} else {
-			$aRow['result_mail_datetime'] = '';
-		}
-		$row = [];
-		$row[] = $aRow[$sampleCode];
-		$row[] = $aRow['sample_collection_date'];
-		$row[] = $aRow['sample_received_at_lab_datetime'];
-		$row[] = $aRow['sample_tested_datetime'];
-		$row[] = $aRow['result_printed_datetime'];
-		$row[] = $aRow['result_mail_datetime'];
-		$output['aaData'][] = $row;
-	}
-
-	echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-	throw $e;
+if ($labScope = $general->labScopeWhere('vl')) {
+	$sQuery .= " AND $labScope";
 }
+if ($general->isSTSInstance()) {
+	$whereCondition = '';
+	if (!empty($_SESSION['facilityMap'])) {
+		$whereCondition = " AND vl.facility_id IN (" . $_SESSION['facilityMap'] . ")   ";
+	}
+	$sQuery .= $whereCondition;
+} else {
+	$sQuery = $sQuery . " AND vl.result_status != " . RECEIVED_AT_CLINIC;
+}
+[$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
+
+[$labStartDate, $labEndDate] = DateUtility::dayRange($_POST['sampleReceivedDateAtLab'] ?? '');
+
+[$testedStartDate, $testedEndDate] = DateUtility::dayRange($_POST['sampleTestedDate'] ?? '');
+if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== '') {
+	$sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['batchCode']) . '"';
+}
+if (!empty($_POST['sampleCollectionDate'])) {
+	$sWhere[] = " vl.sample_collection_date BETWEEN '" . $db->escape($start_date) . "' AND '" . $db->escape($end_date) . "'";
+}
+if (isset($_POST['sampleReceivedDateAtLab']) && trim((string) $_POST['sampleReceivedDateAtLab']) !== '') {
+	$sWhere[] = " vl.sample_received_at_lab_datetime BETWEEN '" . $db->escape($labStartDate) . "' AND '" . $db->escape($labEndDate) . "'";
+}
+
+if (isset($_POST['sampleTestedDate']) && trim((string) $_POST['sampleTestedDate']) !== '') {
+	$sWhere[] = " vl.sample_tested_datetime BETWEEN '" . $db->escape($testedStartDate) . "' AND '" . $db->escape($testedEndDate) . "'";
+}
+if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
+	$sWhere[] = ' vl.specimen_type = ' . (int) $_POST['sampleType'];
+}
+if (isset($_POST['labName']) && trim((string) $_POST['labName']) !== '') {
+	$sWhere[] = ' vl.lab_id = ' . (int) $_POST['labName'];
+}
+// Reset first so a filterless search does not export the previous
+// search's filters.
+$_SESSION['hepatitisTatData'] = [];
+if ($sWhere !== []) {
+	$_SESSION['hepatitisTatData']['sWhere'] = $sWhere = implode(" AND ", $sWhere);
+	$sQuery = $sQuery . ' AND ' . $sWhere;
+}
+
+if (!empty($sOrder) && $sOrder !== '') {
+	$_SESSION['hepatitisTatData']['sOrder'] = $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+	$sQuery = $sQuery . " ORDER BY " . $sOrder;
+}
+
+if (isset($sLimit) && isset($sOffset)) {
+	$sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+$rResult = $db->rawQuery($sQuery);
+
+$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
+$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+
+
+$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
+
+foreach ($rResult as $aRow) {
+	if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
+		$aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
+	} else {
+		$aRow['sample_collection_date'] = '';
+	}
+	if (isset($aRow['sample_received_at_lab_datetime']) && trim((string) $aRow['sample_received_at_lab_datetime']) !== '' && $aRow['sample_received_at_lab_datetime'] != '0000-00-00 00:00:00') {
+		$aRow['sample_received_at_lab_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_received_at_lab_datetime']);
+	} else {
+		$aRow['sample_received_at_lab_datetime'] = '';
+	}
+	if (isset($aRow['sample_tested_datetime']) && trim((string) $aRow['sample_tested_datetime']) !== '' && $aRow['sample_tested_datetime'] != '0000-00-00 00:00:00') {
+		$aRow['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime']);
+	} else {
+		$aRow['sample_tested_datetime'] = '';
+	}
+	if (isset($aRow['result_printed_datetime']) && trim((string) $aRow['result_printed_datetime']) !== '' && $aRow['result_printed_datetime'] != '0000-00-00 00:00:00') {
+		$aRow['result_printed_datetime'] = DateUtility::humanReadableDateFormat($aRow['result_printed_datetime']);
+	} else {
+		$aRow['result_printed_datetime'] = '';
+	}
+	if (isset($aRow['result_mail_datetime']) && trim((string) $aRow['result_mail_datetime']) !== '' && $aRow['result_mail_datetime'] != '0000-00-00 00:00:00') {
+		$aRow['result_mail_datetime'] = DateUtility::humanReadableDateFormat($aRow['result_mail_datetime']);
+	} else {
+		$aRow['result_mail_datetime'] = '';
+	}
+	$row = [];
+	$row[] = $aRow[$sampleCode];
+	$row[] = $aRow['sample_collection_date'];
+	$row[] = $aRow['sample_received_at_lab_datetime'];
+	$row[] = $aRow['sample_tested_datetime'];
+	$row[] = $aRow['result_printed_datetime'];
+	$row[] = $aRow['result_mail_datetime'];
+	$output['aaData'][] = $row;
+}
+
+echo JsonUtility::encodeUtf8Json($output);
