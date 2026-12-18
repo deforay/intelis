@@ -159,7 +159,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 29
+intelis_require_shared_fn_version 30
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -739,9 +739,13 @@ _validate_local_hostname() {
 
     resolved="$(dns_resolve_host "$normalized")"
     if [ -n "$resolved" ] && ! ip_is_local "$resolved"; then
-        print warning "${normalized} already resolves to ${resolved}, which is not this machine."
-        print warning "If you use it here, this machine answers for a name that belongs to another server."
-        if ! ask_yes_no "Use ${normalized} anyway?" "no"; then
+        # A server behind a router or firewall resolves its own name to the
+        # router's address, so this is a question, not a fault: only the
+        # operator knows whether that address forwards to this server.
+        ui_note "${normalized} resolves to ${resolved}, an address this machine does not have." \
+            "That is normal when a router or firewall forwards ${resolved} to this server." \
+            "If ${resolved} is another server, use another name: this machine would answer for it."
+        if ! ask_yes_no "Does ${resolved} reach this server?" "no"; then
             return 1
         fi
         log_action "Operator confirmed hostname '${normalized}' despite resolving to ${resolved}"
