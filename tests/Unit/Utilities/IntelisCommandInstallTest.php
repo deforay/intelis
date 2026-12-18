@@ -295,9 +295,9 @@ final class IntelisCommandInstallTest extends TestCase
     {
         $env = ['INTELIS_WWW_ROOT' => $this->dir . '/www'];
         exec('rm -rf ' . escapeshellarg($this->install));
-        $training = $this->makeInstall('a-training');
+        $training = $this->makeInstall('a-Training');
         $this->makeInstall('b-20261201-101010');
-        $this->makeInstall('c_demo');
+        $this->makeInstall('c_DEMO');
         $this->makeInstall('test');
 
         $this->installCommand($training, '', '', $env);
@@ -372,6 +372,20 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame($vlsm . '/intelis', readlink($this->target));
     }
 
+    public function testAnOlderScriptReplacesALinkThatLeadsNowhere(): void
+    {
+        $this->makeInstall('vlsm');
+        symlink($this->dir . '/www/gone/intelis', $this->target);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
+
+        $this->assertSame(
+            'rc=0',
+            $this->installCommand($this->install, '', '', ['INTELIS_WWW_ROOT' => $this->dir . '/www'])
+        );
+
+        $this->assertSame($this->install . '/intelis', readlink($this->target));
+    }
+
     public function testPrimaryRepinsTheCommandAndSavesTheChoice(): void
     {
         $vlsm = $this->makeInstall('vlsm');
@@ -428,10 +442,26 @@ final class IntelisCommandInstallTest extends TestCase
 
     public function testPrimaryWithoutAFolderShowsTheInstallation(): void
     {
-        $out = $this->runPrimary('', 'INSTALLED_APP_DIR=' . escapeshellarg($this->install));
+        $this->installCommand($this->install);
+
+        $out = $this->runPrimary('');
 
         $this->assertStringContainsString("intelis acts on {$this->install}", $out);
+        $this->assertStringNotContainsString('no longer', $out);
         $this->assertStringContainsString('rc=0', $out);
+    }
+
+    public function testPrimaryReportsAnInstallationThatIsGone(): void
+    {
+        $this->installCommand($this->install);
+        exec('rm -rf ' . escapeshellarg($this->install));
+        $this->makeInstall('other');
+        // The command's own folder is not an installation, and no
+        // installation is under /var/www on a test machine.
+        $out = $this->runPrimary('');
+
+        $this->assertStringContainsString("{$this->install}, which is no longer an installation", $out);
+        $this->assertStringNotContainsString("intelis acts on {$this->install}", $out);
     }
 
     private function makeInstall(string $name): string
@@ -452,26 +482,25 @@ final class IntelisCommandInstallTest extends TestCase
     }
 
     /**
-     * Run cmd_primary from the intelis script as root, with the command at
-     * the test's target and the choice saved in the test's folder.
+     * Run `intelis primary` from the installed command as root, through its
+     * dispatcher, from a folder that is not an installation.
      */
-    private function runPrimary(string $path, string $prelude = 'INSTALLED_APP_DIR=""'): string
+    private function runPrimary(string $path): string
     {
-        $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
-        $functions = '';
-        foreach (['looks_like_install', 'cmd_primary'] as $name) {
-            self::assertSame(1, preg_match('/^' . $name . '\(\) \{\n.*?^\}\n/ms', $intelis, $match));
-            $functions .= $match[0];
+        if (!is_file($this->dir . '/stub/id')) {
+            file_put_contents(
+                $this->dir . '/stub/id',
+                "#!/bin/bash\nif [ \"\$1\" = -u ]; then echo 0; else /usr/bin/id \"\$@\"; fi\n"
+            );
+            chmod($this->dir . '/stub/id', 0755);
         }
-        $script = 'id() { echo 0; }' . "\n"
-            . 'say() { printf "%s\n" "$*"; }; info() { say "$@"; }; success() { say "$@"; }' . "\n"
-            . 'warning() { say "$@"; }; error() { say "$@"; }' . "\n"
-            . $prelude . "\n" . 'APP_DIR=/nowhere' . "\n"
-            . 'PRIMARY_FILE=' . escapeshellarg($this->dir . '/primary') . "\n"
-            . 'COMMAND_FILE=' . escapeshellarg($this->target) . "\n"
-            . $functions
-            . 'cmd_primary ' . ($path === '' ? '' : escapeshellarg($path)) . '; echo "rc=$?"';
-        exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
+        $command = 'cd ' . escapeshellarg($this->dir)
+            . ' && PATH=' . escapeshellarg($this->dir . '/stub') . ':"$PATH"'
+            . ' INTELIS_PRIMARY_FILE=' . escapeshellarg($this->dir . '/primary')
+            . ' INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
+            . ' bash ' . escapeshellarg($this->target) . ' primary'
+            . ($path === '' ? '' : ' ' . escapeshellarg($path)) . '; echo "rc=$?"';
+        exec('bash -c ' . escapeshellarg($command) . ' 2>&1', $output);
         return implode("\n", $output);
     }
 
