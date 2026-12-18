@@ -107,7 +107,36 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
 
         $this->asRoot('cmd_provision');
 
-        $this->assertSame([], preg_grep('/download-signing\.key/', $this->log()));
+        $log = $this->log();
+        $this->assertSame([], preg_grep('/download-signing\.key/', $log));
+        $this->assertSame(
+            [],
+            preg_grep('#^chown in ' . preg_quote($this->app, '#') . ': -R .* -- var$#', $log),
+            'No recursive chown covers var/, which holds the key.'
+        );
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function webAccounts(): array
+    {
+        return [
+            'named by intelis' => ['apache', 'apache'],
+            'not named'        => ['', 'www-data'],
+            'not an account'   => ['root;id', 'www-data'],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('webAccounts')]
+    public function testProvisionUsesTheAccountIntelisFound(string $named, string $expected): void
+    {
+        require_once dirname(__DIR__, 3) . '/bin/lib/web-account.php';
+        $before = getenv('INTELIS_WEB_ACCOUNT');
+        putenv($named === '' ? 'INTELIS_WEB_ACCOUNT' : "INTELIS_WEB_ACCOUNT={$named}");
+        try {
+            $this->assertSame($expected, provision_web_account());
+        } finally {
+            putenv($before === false ? 'INTELIS_WEB_ACCOUNT' : "INTELIS_WEB_ACCOUNT={$before}");
+        }
     }
 
     /** A symlinked parent would have root chown a folder outside the installation. */
