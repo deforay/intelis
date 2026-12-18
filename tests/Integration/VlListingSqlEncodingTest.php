@@ -143,6 +143,40 @@ final class VlListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testRequestListBreaksLastModifiedTiesOnTheNewestSample(): void
+    {
+        // VL001 and VL002 were modified in the same second, as a bulk import
+        // leaves them. The sample's id decides, so a page never repeats or skips
+        // a row, and MySQL can read the last-modified index instead of sorting.
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-01 10:00:00'");
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL003'");
+
+        $lastModified = 12;
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
+            'iSortCol_0' => $lastModified, 'sSortDir_0' => 'desc', 'iSortingCols' => 1,
+            "bSortable_$lastModified" => 'true', 'hidesrcofreq' => '',
+        ], '/vl/requests/get-request-list.php');
+        $handler = new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+        $json = json_decode($body, true);
+        self::assertIsArray($json, $body);
+
+        $codes = [];
+        foreach ($json['aaData'] as $row) {
+            preg_match('/VL00\d/', strip_tags((string) $row[0]), $m);
+            $codes[] = $m[0] ?? null;
+        }
+        self::assertSame(
+            'vl.last_modified_datetime DESC, vl.vl_sample_id DESC',
+            $_SESSION['vlRequestData']['sOrder'] ?? null
+        );
+        self::assertSame(['VL003', 'VL002', 'VL001'], $codes);
+        self::assertSame(3, $json['iTotalRecords']);
+    }
+
+    #[RunInSeparateProcess]
     public function testRequestListTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed('/vl/requests/get-request-list.php', [

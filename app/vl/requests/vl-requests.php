@@ -97,7 +97,6 @@ if ($formId == COUNTRY\CAMEROON) {
 	$lastModifiedColumnPosition += 2;
 }
 
-$sampleColumnToSort = ($general->isSTSInstance()) ? 1 : 0;
 
 ?>
 <style>
@@ -1114,9 +1113,10 @@ function fnShowHide(iCol) {
 					},
 				<?php } ?>
 			],
+			// One column: the server breaks ties on the sample's id, which the
+			// last-modified index can read. A second sort column made it sort every row.
 			"order": [
-				[<?= $lastModifiedColumnPosition; ?>, "desc"],
-				[<?= $sampleColumnToSort; ?>, "desc"]
+				[<?= $lastModifiedColumnPosition; ?>, "desc"]
 			],
 			"fnDrawCallback": function () {
 				var checkBoxes = document.getElementsByName("chk[]");

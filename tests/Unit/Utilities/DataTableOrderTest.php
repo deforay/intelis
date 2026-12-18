@@ -58,4 +58,29 @@ final class DataTableOrderTest extends TestCase
     {
         self::assertNull(DataTableUtility::buildOrder([], self::COLUMNS));
     }
+
+    public function testTheTieBreakerComesLastInTheFirstColumnsDirection(): void
+    {
+        $request = [
+            'iSortCol_0' => '3', 'sSortDir_0' => 'desc',
+            'iSortCol_1' => '0', 'sSortDir_1' => 'asc',
+            'iSortingCols' => '2', 'bSortable_3' => 'true', 'bSortable_0' => 'true',
+        ];
+
+        self::assertSame(
+            'patient_name DESC, sample_code ASC, vl.id DESC',
+            DataTableUtility::buildOrder($request, self::COLUMNS, 'vl.id')
+        );
+
+        $request = ['iSortCol_0' => '0', 'iSortingCols' => '1', 'bSortable_0' => 'true'];
+        self::assertSame('sample_code ASC, vl.id ASC', DataTableUtility::buildOrder($request, self::COLUMNS, 'vl.id'));
+    }
+
+    public function testTheTieBreakerIsNotAddedTwiceOrToNoOrder(): void
+    {
+        $request = ['iSortCol_0' => '0', 'sSortDir_0' => 'desc', 'iSortingCols' => '1', 'bSortable_0' => 'true'];
+
+        self::assertSame('sample_code DESC', DataTableUtility::buildOrder($request, self::COLUMNS, 'sample_code'));
+        self::assertNull(DataTableUtility::buildOrder([], self::COLUMNS, 'vl.id'));
+    }
 }
