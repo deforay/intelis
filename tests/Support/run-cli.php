@@ -36,8 +36,9 @@ foreach (
     [
         // A test may hand a script its own bin folder, for jobs it runs
         'BIN_PATH' => getenv('INTELIS_CLI_TEST_BIN_PATH') ?: ROOT_PATH . '/bin',
-        // A test may hand a script a configs folder, such as one with config.interop.php
-        'CONFIG_PATH' => getenv('INTELIS_CLI_TEST_CONFIG_PATH') ?: VAR_PATH . '/configs',
+        // A test may hand a script a configs folder, such as one with config.interop.php.
+        // Otherwise the script gets one of its own, below.
+        'CONFIG_PATH' => getenv('INTELIS_CLI_TEST_CONFIG_PATH') ?: VAR_PATH . '/cli-configs-' . getmypid(),
         'BACKUP_PATH' => VAR_PATH . '/backups',
         'UPLOAD_PATH' => VAR_PATH . '/uploads',
         'LOG_LEVEL' => 'INFO',
@@ -49,6 +50,20 @@ foreach (
     defined($name) || define($name, $value);
 }
 defined('SYSTEM_CONFIG') || define('SYSTEM_CONFIG', $config + ['database' => ['db' => $database]]);
+
+// The config file ConfigService reads and writes (CONFIG_PATH/config.testing.php)
+// holds the config the script runs with, and a script that changes it, such as
+// switch-mode, never changes the repository's configs/.
+if (getenv('INTELIS_CLI_TEST_CONFIG_PATH') === false || getenv('INTELIS_CLI_TEST_CONFIG_PATH') === '') {
+    @mkdir(CONFIG_PATH, 0777, true);
+    file_put_contents(CONFIG_PATH . '/config.testing.php', '<?php return ' . var_export(SYSTEM_CONFIG, true) . ';');
+    register_shutdown_function(static function (): void {
+        foreach (glob(CONFIG_PATH . '/*') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir(CONFIG_PATH);
+    });
+}
 
 LegacyAppHarness::attach($database, $config);
 // Old scripts read $db from bootstrap.php
