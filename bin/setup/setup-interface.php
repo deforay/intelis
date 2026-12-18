@@ -335,6 +335,31 @@ function webAccountName(): ?string
     return null;
 }
 
+/**
+ * The file `sudo intelis interface setup` reads after this wizard, for the
+ * steps that need root. intelis runs this wizard as the web server's account
+ * and does those steps itself, after checking and confirming each one. Null
+ * when this wizard was started some other way.
+ */
+function privilegedRequestsFile(): ?string
+{
+    $file = (string) getenv('INTELIS_PRIVILEGED_REQUESTS');
+
+    return $file !== '' && is_writable($file) ? $file : null;
+}
+
+/** Ask intelis for one root step: fields joined by tabs, one request a line. */
+function requestPrivileged(string $file, string ...$fields): bool
+{
+    foreach ($fields as $field) {
+        if ($field === '' || preg_match('/[\t\r\n]/', $field) === 1) {
+            return false;
+        }
+    }
+
+    return @file_put_contents($file, implode("\t", $fields) . "\n", FILE_APPEND) !== false;
+}
+
 /** True when this process is already root, so nothing has to be elevated. */
 function runningAsRoot(): bool
 {
@@ -400,6 +425,12 @@ function lanAddress(): ?string
 /** @return list<string> */
 function discoverSqliteDatabases(): array
 {
+    // intelis looked as root, which can enter every home folder. The web
+    // server's account, which this runs as then, cannot.
+    if (privilegedRequestsFile() !== null) {
+        return array_values(array_filter(explode("\n", (string) getenv('INTELIS_INTERFACE_DB_FOUND'))));
+    }
+
     // Where Electron puts userData. Same two places bin/interface-migrate.php
     // looks, so the two commands never disagree about which file is the one.
     $candidates = array_merge(
@@ -536,11 +567,15 @@ try {
             $sqlitePath = $prompt->text(
                 'Full path to interface.db',
                 $currentSqlitePath,
-                static function (string $value): ?string {
+                static function (string $value) use ($found): ?string {
                     if ($value === '') {
                         return 'A path is needed.';
                     }
-                    return file_exists($value) ? null : "There is no file at $value";
+                    // A file in a home folder the web server's account cannot
+                    // enter does not exist as far as it can tell.
+                    return file_exists($value) || in_array($value, $found, true)
+                        ? null
+                        : "There is no file at $value";
                 },
                 '/home/OPERATOR/.config/vlsm-interfacing/interface.db'
             );
@@ -556,7 +591,20 @@ try {
         // directory that only its owner can enter is the ordinary case rather
         // than the unusual one.
         $webAccount = webAccountName();
-        if ($webAccount !== null && PHP_OS_FAMILY !== 'Windows') {
+        $requests = privilegedRequestsFile();
+        if ($requests !== null && $webAccount !== null) {
+            // This is the web server's account, so its own answer is the one
+            // that counts. intelis grants the access as root, once it has
+            // checked the file is one it found and the operator has agreed.
+            if (!is_readable($sqlitePath)) {
+                $io->warning("$webAccount cannot read that file, so InteLIS would find nothing in it.");
+                if (requestPrivileged($requests, 'grant-read', $sqlitePath)) {
+                    $io->text('When setup finishes, it asks whether to let ' . $webAccount . ' read it.');
+                } else {
+                    $closingNotes[] = 'Until ' . $webAccount . ' can read ' . $sqlitePath . ', no results will arrive.';
+                }
+            }
+        } elseif ($webAccount !== null && PHP_OS_FAMILY !== 'Windows') {
             $readable = readableBy($webAccount, $sqlitePath);
 
             // Traversal on the directories above the file, read on the file
@@ -764,7 +812,10 @@ try {
 
                 if (!$prompt->confirm('Enter a MySQL administrator account to use?', true)) {
                     $io->error('Setup needs an account that can CREATE DATABASE and CREATE USER.');
-                    $io->text('Try again with <info>sudo intelis interface setup</info>, which can use root over the socket.');
+                    $io->text([
+                        'Where MySQL\'s root signs in without a password, through the socket, create an',
+                        'administrator account with <info>sudo mysql</info> first, then run setup again.',
+                    ]);
                     exit(CLI\ERROR);
                 }
 
@@ -987,8 +1038,12 @@ try {
                         . ', then: sudo systemctl restart mysql';
                 }
 
-                if (CliPickerUtility::hasCommand('ufw')) {
-                    $ufwStatus = (string) @shell_exec('ufw status 2>/dev/null');
+                $requests = privilegedRequestsFile();
+                if ($requests !== null || CliPickerUtility::hasCommand('ufw')) {
+                    // Reading the firewall needs root: intelis read it.
+                    $ufwStatus = $requests !== null
+                        ? (string) getenv('INTELIS_UFW_STATUS')
+                        : (string) @shell_exec('ufw status 2>/dev/null');
                     $firewallActive = stripos($ufwStatus, 'Status: active') !== false;
                     $portOpen = str_contains($ufwStatus, '3306') || str_contains($ufwStatus, (string) $dbPort);
 
@@ -1001,7 +1056,13 @@ try {
                             $io->text('Opening it to any address is wider than a lab needs. An address here would be better.');
                         }
 
-                        if ($prompt->confirm("Open port $dbPort to $from?", $toolAddress !== '%')) {
+                        if ($requests !== null) {
+                            if (requestPrivileged($requests, 'ufw-allow', $from, (string) $dbPort)) {
+                                $io->text("When setup finishes, it asks whether to open port $dbPort to $from.");
+                            } else {
+                                $closingNotes[] = 'Port ' . $dbPort . ' is closed. When you want it open: sudo ' . $rule;
+                            }
+                        } elseif ($prompt->confirm("Open port $dbPort to $from?", $toolAddress !== '%')) {
                             if (runPrivileged($rule)) {
                                 $io->success('Firewall rule added: ' . $rule);
                             } else {

@@ -175,8 +175,8 @@ be connected to the lab network.
             2. At `Which file?`, press Enter. The tool's file is already
                selected. If no file is found, open the tool once, then repeat
                step 9.
-            3. If asked `Grant www-data just enough access to read it?`, press
-               Enter (Yes).
+            3. If setup ends by asking `Let www-data read ...?`, type `y`,
+               then press Enter. The default is No.
 
             Setup creates no database and no account on this route. Do step 11,
             then skip steps 12 to 14 and go on to step 15.
@@ -478,7 +478,7 @@ be connected to the lab network.
         | Name for the account the tool and InteLIS will use | Press Enter (`interfacing`). |
         | Reuse it, and set its password to the one chosen next? | Asked only when the account exists already. Answer **Yes** if an earlier interfacing setup made it. Otherwise press Enter (No) and choose another name. |
         | Password for that account | Press Enter. **Use a generated password** is already selected. |
-        | Open port 3306 to TOOL_IP? | Asked only when the firewall is on and the port is closed. TOOL_IP is the address from step 9. Press Enter (Yes). |
+        | Open TCP port 3306 to TOOL_IP in the firewall? | Asked at the end of setup, only when the firewall is on and the port is closed. TOOL_IP is the address from step 9. Type `y`, then press Enter. The default is No. |
 
         ??? info "If the interfacing database is on another server"
 
