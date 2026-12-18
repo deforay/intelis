@@ -47,6 +47,25 @@ final class MysqlBufferPoolSizeTest extends TestCase
         $this->assertSame(0, $pool % (128 * $poolInstances), 'MySQL allocates the pool asked for');
     }
 
+    /**
+     * Both MySQL version branches write the instance count the pool was rounded
+     * for. With a fixed 16, MySQL rounds a 5 GB machine's 2304 MB up to 4096 MB.
+     */
+    public function testTheUpgradeWritesTheInstancesThePoolWasRoundedFor(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/upgrade.sh');
+
+        preg_match_all('~^\s*mysql_settings\["innodb_buffer_pool_instances"\]=(.*)$~m', $script, $set);
+        $this->assertSame(['"${buffer_pool_instances}"', '"${buffer_pool_instances}"'], $set[1]);
+        $instances = '~^buffer_pool_instances="\$\(mysql_buffer_pool_instances "\$buffer_pool_mb"\)"$~m';
+        $this->assertSame(1, preg_match_all($instances, $script), 'the count is that of the pool written');
+        $this->assertSame(
+            1,
+            preg_match_all('~^buffer_pool_size="\$\{buffer_pool_mb\}M"$~m', $script),
+            'the pool written is the one rounded'
+        );
+    }
+
     /** @return list<int> */
     private static function bash(string $calls): array
     {
