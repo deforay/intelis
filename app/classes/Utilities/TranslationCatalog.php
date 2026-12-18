@@ -125,7 +125,6 @@ final class TranslationCatalog
         if (@file_put_contents($temporary, $php, LOCK_EX) === false) {
             return;
         }
-        @chmod($temporary, 0664);
         if (!@rename($temporary, $cacheFile)) {
             @unlink($temporary);
             return;
