@@ -13,8 +13,8 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 
 /**
- * The Add Batch page reads the label order of each instrument's last batch. An
- * order that cannot be read used to stop the page from opening.
+ * An instrument's last batch can hold a label order that cannot be read. It
+ * used to stop the Add Batch page from opening. The page no longer reads it.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -71,11 +71,8 @@ final class AddBatchLabelOrderTest extends TestCase
     }
 
     /**
-     * Required here rather than run by LegacyRequestHandler, because the page
-     * prints nothing of $machinesLabelOrder.
-     *
-     * @return array{string, array<string, string>, list<string>} the page, its
-     *     $machinesLabelOrder, and the PHP warnings add-batch.php raised
+     * @return array{string, list<string>} the page, and the PHP warnings
+     *     add-batch.php raised
      */
     private static function openPage(): array
     {
@@ -86,7 +83,6 @@ final class AddBatchLabelOrderTest extends TestCase
         AppRegistry::set('request', (new ServerRequestFactory())
             ->createServerRequest('GET', '/batch/add-batch.php')
             ->withQueryParams(['type' => 'vl']));
-        $machinesLabelOrder = [];
         $warnings = [];
         set_error_handler(static function (int $level, string $message, string $file) use (&$warnings): bool {
             if (basename($file) === 'add-batch.php') {
@@ -101,7 +97,7 @@ final class AddBatchLabelOrderTest extends TestCase
             $page = (string) ob_get_clean();
             restore_error_handler();
         }
-        return [$page, $machinesLabelOrder, $warnings];
+        return [$page, $warnings];
     }
 
     /** @return iterable<string, array{string}> */
@@ -117,12 +113,18 @@ final class AddBatchLabelOrderTest extends TestCase
     {
         self::saveBatch('inst-bad', $labelOrder);
 
-        [$page, $orders, $warnings] = self::openPage();
+        [$page, $warnings] = self::openPage();
 
         self::assertStringContainsString('Analyzer Bad', $page);
         self::assertStringContainsString('Analyzer Good', $page);
         self::assertStringContainsString('</html>', $page, 'the whole page is there');
-        self::assertSame(['inst-good' => 's_1,no_of_in_house_controls_1,s_2'], $orders);
         self::assertSame([], $warnings);
+    }
+
+    public function testThePageDoesNotReadTheLastLabelOrder(): void
+    {
+        $page = (string) file_get_contents(APPLICATION_PATH . '/batch/add-batch.php');
+
+        self::assertStringNotContainsString('label_order', $page);
     }
 }
