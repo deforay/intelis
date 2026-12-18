@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Utilities;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * ensure_php_branch_security_floor from shared-functions.sh, run through bash
+ * with every system command stubbed. Each stub writes what it was asked to a
+ * log, so the test sees the order of the steps.
+ */
+final class PhpSecurityFloorSourceTest extends TestCase
+{
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        $base = tempnam(sys_get_temp_dir(), 'php-floor');
+        self::assertIsString($base);
+        unlink($base);
+        mkdir($base);
+        $this->dir = (string) realpath($base);
+    }
+
+    protected function tearDown(): void
+    {
+        exec('rm -rf ' . escapeshellarg($this->dir));
+    }
+
+    /**
+     * A server on the frozen Launchpad PPA never gets the fixed PHP from it,
+     * so the PHP source moves to packages.sury.org before apt runs.
+     */
+    public function testAServerBelowTheFloorMovesToSuryBeforeApt(): void
+    {
+        [$rc, $log] = $this->floor(unfixed: true, suryRc: 0);
+
+        $this->assertSame(0, $rc, 'The fix arrives from packages.sury.org.');
+        $this->assertSame(
+            ['use_sury_repo php', 'apt-get update --allow-releaseinfo-change', 'apt-get install'],
+            $this->steps($log)
+        );
+    }
+
+    public function testAKeyThatCannotBeAddedStillTriesTheCurrentSource(): void
+    {
+        [, $log, $out] = $this->floor(unfixed: true, suryRc: 2);
+
+        $this->assertSame(
+            ['use_sury_repo php', 'apt-get update --allow-releaseinfo-change', 'apt-get install'],
+            $this->steps($log)
+        );
+        $this->assertStringContainsString('Could not add packages.sury.org for PHP', $out);
+    }
+
+    public function testAServerAtTheFloorKeepsItsSource(): void
+    {
+        [$rc, $log] = $this->floor(unfixed: false, suryRc: 0);
+
+        $this->assertSame(0, $rc);
+        $this->assertSame([], $this->steps($log), 'Nothing is changed when PHP already has the fix.');
+    }
+
+    /**
+     * @return array{int, string, string}
+     */
+    private function floor(bool $unfixed, int $suryRc): array
+    {
+        $shared = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/shared-functions.sh');
+        self::assertSame(
+            1,
+            preg_match('/^ensure_php_branch_security_floor\(\) \{\n.*?^\}\n/ms', $shared, $match)
+        );
+        $log = $this->dir . '/log';
+        $fixed = $this->dir . '/fixed';
+        if (!$unfixed) {
+            touch($fixed);
+        }
+        $script = 'LOG=' . escapeshellarg($log) . '; FIXED=' . escapeshellarg($fixed) . "\n"
+            . <<<'BASH'
+            # The servers' bash has mapfile. A Mac's bash 3.2 does not, so stand
+            # in for the one form used: mapfile -t <name>.
+            if ! type mapfile >/dev/null 2>&1; then
+                mapfile() { local _l; eval "$2=()"; while IFS= read -r _l; do eval "$2+=(\"\$_l\")"; done; }
+            fi
+            print() { printf '%s\n' "$*"; }
+            log_action() { :; }
+            php_security_floor() { echo 8.4.27; }
+            # Unfixed until apt installs from packages.sury.org.
+            php_branch_unfixed() { [ -e "$FIXED" ] || echo php8.4-cli; }
+            dpkg-query() { printf 'installed php8.4-cli\n'; }
+            apache_runs_stale_mod_php() { return 1; }
+            php_fpm_runs_stale() { return 1; }
+            systemctl() { return 1; }
+            BASH
+            . "\nuse_sury_repo() { echo \"use_sury_repo \$*\" >>\"\$LOG\"; touch \"\$LOG.sury\"; return $suryRc; }\n"
+            . <<<'BASH'
+            apt-get() {
+                local a
+                for a in "$@"; do
+                    case "$a" in
+                        update) echo "apt-get update --allow-releaseinfo-change" >>"$LOG" ;;
+                        install) echo "apt-get install" >>"$LOG"; [ -e "$LOG.sury" ] && touch "$FIXED" ;;
+                    esac
+                done
+            }
+            BASH
+            . "\n" . $match[0] . 'ensure_php_branch_security_floor 8.4; echo "rc=$?"';
+        exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
+        $out = implode("\n", $output);
+        self::assertSame(1, preg_match('/rc=(\d+)$/', $out, $rc), $out);
+        return [(int) $rc[1], is_file($log) ? (string) file_get_contents($log) : '', $out];
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function steps(string $log): array
+    {
+        return array_values(array_filter(explode("\n", $log)));
+    }
+}
