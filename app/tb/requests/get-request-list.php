@@ -75,7 +75,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, "vl.$primaryKey");
 
 
 
@@ -107,7 +107,11 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 $sQuery = '';
 
-$sQuery = "SELECT vl.*, f.*, l.facility_name as lab_name, rtbr.result as lamResult, ts.status_name, b.batch_code FROM form_tb as vl
+// NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
+// which reads and sorts every sample before keeping one page. Every join
+// below is on a primary key, so without hash joins MySQL reads the sort
+// index and looks up each page row's names.
+$sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*, l.facility_name as lab_name, rtbr.result as lamResult, ts.status_name, b.batch_code FROM form_tb as vl
           LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
           LEFT JOIN facility_details as l ON vl.lab_id=l.facility_id
           LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status

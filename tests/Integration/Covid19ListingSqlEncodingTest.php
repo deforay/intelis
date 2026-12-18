@@ -146,6 +146,22 @@ final class Covid19ListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    {
+        // The key must be this table's own: a wrong name fails the whole query.
+        $codes = $this->listed('/covid-19/requests/get-request-list.php', [
+            'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
+            'hidesrcofreq' => '',
+        ]);
+
+        self::assertNotSame([], $codes);
+        self::assertStringContainsString(
+            'ORDER BY vl.sample_code DESC, vl.covid19_id DESC',
+            (string) ($_SESSION['covid19RequestSearchResultQuery'] ?? '')
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function testRequestListTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed('/covid-19/requests/get-request-list.php', [

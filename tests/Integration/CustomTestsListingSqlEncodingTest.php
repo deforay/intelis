@@ -160,6 +160,22 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    {
+        // The key must be this table's own: a wrong name fails the whole query.
+        $codes = $this->listed('/generic-tests/requests/get-request-list.php', [
+            'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
+            'hidesrcofreq' => '',
+        ]);
+
+        self::assertNotSame([], $codes);
+        self::assertStringContainsString(
+            'ORDER BY vl.sample_code DESC, vl.sample_id DESC',
+            (string) ($_SESSION['genericRequestQuery'] ?? '')
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function testRequestListCastsTheTestTypeToAnId(): void
     {
         // "2 OR 1=1" used to follow `vl.test_type like` unquoted and list every sample.

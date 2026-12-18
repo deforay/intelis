@@ -36,7 +36,7 @@ if ($_SESSION['instance']['type'] !=  'standalone') {
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, 'vl.sample_id');
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
@@ -60,7 +60,11 @@ if ($labScope = $general->labScopeWhere('vl')) {
      $sWhere[] = $labScope;
 }
 
-$sQuery = "SELECT vl.*,
+// NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
+// which reads and sorts every sample before keeping one page. Every join
+// below is on a primary key, so without hash joins MySQL reads the sort
+// index and looks up each page row's names.
+$sQuery = "SELECT /*+ NO_BNL() */ vl.*,
           ty.test_standard_name,
           s.sample_type_name,
           b.batch_code,
