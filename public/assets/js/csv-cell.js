@@ -7,8 +7,8 @@
  * leading apostrophe, which marks typed text as text. A plain number such as
  * -2, +1.5 or -3e4 stays as it is.
  *
- * main.js.php loads this script on every page, right after the DataTables
- * Buttons HTML5 script. Loading it does two things:
+ * _buttonsHtml5Scripts() prints this script inline, right after the DataTables
+ * Buttons HTML5 script, on every page (main.js.php). Running it does two things:
  *
  * - Every DataTables CSV button (csvHtml5, and 'csv', which resolves to it)
  *   runs its export data through csvSafeData(), after any customizeData the
@@ -16,8 +16,8 @@
  * - csvDownload(filename, rows) is the one way a page saves a CSV file it
  *   builds itself.
  *
- * check-spreadsheet-cells refuses a page that loads the Buttons HTML5 script
- * without this one after it, and any other script that names text/csv.
+ * check-spreadsheet-cells refuses the Buttons HTML5 script loaded any other
+ * way, and any other script that names text/csv.
  */
 (function (window) {
     'use strict';
