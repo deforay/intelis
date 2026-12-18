@@ -129,7 +129,8 @@ start_container() {
         --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
         --tmpfs /run --tmpfs /run/lock \
         -v "$PWD/$CASTS_DIR:/casts-src:ro" \
-        "$image" >>"$started"
+        "$image" >>"$started" ||
+        { log "record-casts: could not start $name"; exit 1; }
     local state=""
     for _ in $(seq 1 60); do
         state="$(docker exec "$name" systemctl is-system-running 2>/dev/null || true)"
@@ -213,11 +214,13 @@ start_backup_server() {
 start_sts() {
     local ca_out="$1" key
     docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
-    start_container "$STS_CONTAINER" "$CURRENT_IMAGE" "$NETWORK" sts sts.example.org
-    key="$(docker exec "$STS_CONTAINER" bash /casts/sts-server.sh | tail -n 1)"
+    # This runs in a subshell, where errexit does not hold: every step that
+    # can fail stops it by hand, and the caller's assignment then stops the run.
+    start_container "$STS_CONTAINER" "$CURRENT_IMAGE" "$NETWORK" sts sts.example.org || exit 1
+    key="$(docker exec "$STS_CONTAINER" bash /casts/sts-server.sh | tail -n 1)" || exit 1
     [[ "$key" =~ ^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}$ ]] ||
         { log "record-casts: the STS made no setup key (got: ${key:-nothing})"; exit 1; }
-    docker cp "$STS_CONTAINER:/casts-ca/ca.crt" "$ca_out"
+    docker cp "$STS_CONTAINER:/casts-ca/ca.crt" "$ca_out" || exit 1
     printf '%s\n' "$key"
 }
 
