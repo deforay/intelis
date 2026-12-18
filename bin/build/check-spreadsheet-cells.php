@@ -242,7 +242,9 @@ function loaderArguments(string $source): array
         if (count($call) < 9) {
             continue;
         }
+        // PHP names ignore case. The path is a URL, so it must match exactly.
         $texts = array_map(static fn(array $part): string => strtolower($part[1]), $call);
+        $texts[6] = $call[6][1];
         $path = "'/assets/js/buttons.html5.min.js'";
         $expected = ['\\app\\utilities\\spreadsheetutility', '::', 'buttonswithcsvguard', '(', '_asset', '(', $path, ')'];
         if (

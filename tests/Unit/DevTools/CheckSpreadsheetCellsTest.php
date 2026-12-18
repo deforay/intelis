@@ -280,6 +280,10 @@ final class CheckSpreadsheetCellsTest extends TestCase
                 "s = \"<?= " . self::LOADER . "("
                     . "_asset('/assets/js/buttons.html5.min.js'), \$g) ?>\";",
             ],
+            'the loader with the path in other case' => [
+                'app/page.php',
+                "<?= " . self::LOADER . "(_asset('/assets/js/BUTTONS.HTML5.min.js'), \$g) ?>",
+            ],
             'the loader in a script file' => [
                 'app/module.js',
                 "SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'))",
