@@ -30,6 +30,9 @@
 #   # needs: backup-server
 #                        start a second container as the backup machine, on a
 #                        private network. Its address is in BACKUP_SERVER.
+#   # needs: sts         start a second InteLIS container as the STS, at
+#                        https://sts.example.org on a private network, with
+#                        one lab. Its setup key is in STS_SETUP_KEY.
 #
 # Every recording is checked for leaked secrets and addresses before it is
 # written to docs/. A failed check keeps the old file in docs/ and leaves the
@@ -44,6 +47,7 @@ BASE_IMAGE=intelis-casts:base
 INSTALLED_IMAGE=intelis-casts:installed
 CURRENT_IMAGE=intelis-casts:current
 SERVER_IMAGE=intelis-casts:backup-server
+STS_CONTAINER=intelis-casts-sts
 NETWORK=intelis-casts-net
 
 # The commit the update recording starts from: the last one before migration
@@ -58,7 +62,7 @@ for arg in "$@"; do
     case "$arg" in
         --reinstall) reinstall=true ;;
         --update) update=true ;;
-        -h|--help) sed -n '3,29p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '3,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) scenarios+=("$arg") ;;
     esac
 done
@@ -73,10 +77,13 @@ log() { printf '%s\n' "$*" >&2; }
 
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
 # The hostname is what appears in every shell prompt of every recording.
+# An alias, when given, is a second name the container answers to on the network.
 start_container() {
-    local name="$1" image="$2" network="${3:-bridge}"
+    local name="$1" image="$2" network="${3:-bridge}" host="${4:-intelis-lab}" alias="${5:-}"
+    local alias_args=()
+    [ -n "$alias" ] && alias_args=(--network-alias "$alias")
     docker rm -f "$name" >/dev/null 2>&1 || true
-    docker run -d --name "$name" --hostname intelis-lab --network "$network" \
+    docker run -d --name "$name" --hostname "$host" --network "$network" ${alias_args[@]+"${alias_args[@]}"} \
         --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
         --tmpfs /run --tmpfs /run/lock \
         -v "$PWD/$CASTS_DIR:/casts-src:ro" \
@@ -158,6 +165,20 @@ start_backup_server() {
         intelis-casts-backup-server
 }
 
+# Starts the STS: the current install, made an STS with one lab by
+# sts-server.sh, at https://sts.example.org on the private network. Leaves the
+# certificate authority the lab must trust at $2, and prints the lab's setup key.
+start_sts() {
+    local ca_out="$1" key
+    docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
+    start_container "$STS_CONTAINER" "$CURRENT_IMAGE" "$NETWORK" sts sts.example.org
+    key="$(docker exec "$STS_CONTAINER" bash /casts/sts-server.sh | tail -n 1)"
+    [[ "$key" =~ ^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}$ ]] ||
+        { log "record-casts: the STS made no setup key (got: ${key:-nothing})"; exit 1; }
+    docker cp "$STS_CONTAINER:/casts-ca/ca.crt" "$ca_out"
+    printf '%s\n' "$key"
+}
+
 # Prints the value of a "# key: value" line at the top of a scenario.
 scenario_option() {
     sed -n "s/^# $2: *//p" "$CASTS_DIR/scenarios/$1.exp" | head -n 1
@@ -194,15 +215,26 @@ record() {
     local scenario="$1" container="intelis-casts-$1"
     [ -f "$CASTS_DIR/scenarios/$scenario.exp" ] || { log "record-casts: no scenario $scenario"; exit 1; }
 
-    local image="$CURRENT_IMAGE" network=bridge server_ip=""
+    local image="$CURRENT_IMAGE" network=bridge server_ip="" setup_key="" sts_ca=""
     [ "$(scenario_option "$scenario" base)" = installed ] && image="$INSTALLED_IMAGE"
-    if [ "$(scenario_option "$scenario" needs)" = backup-server ]; then
-        network="$NETWORK"
-        server_ip="$(start_backup_server)"
-    fi
+    case "$(scenario_option "$scenario" needs)" in
+        backup-server)
+            network="$NETWORK"
+            server_ip="$(start_backup_server)"
+            ;;
+        sts)
+            network="$NETWORK"
+            sts_ca="$(mktemp)"
+            setup_key="$(start_sts "$sts_ca")"
+            ;;
+    esac
 
     log "Recording $scenario..."
     start_container "$container" "$image" "$network"
+    if [ -n "$sts_ca" ]; then
+        docker cp "$sts_ca" "$container:/tmp/sts-ca.crt"
+        rm -f "$sts_ca"
+    fi
     docker exec -e BACKUP_SERVER="$server_ip" "$container" \
         bash "/casts/scenarios/$scenario.prepare.sh" >&2
     # The marker file is what stops Ubuntu printing its "To run a command as
@@ -210,18 +242,18 @@ record() {
     docker exec "$container" bash -c 'mkdir -p /tmp/out && chown labuser /tmp/out &&
         sudo -u labuser touch /home/labuser/.sudo_as_admin_successful'
     if ! docker exec -u labuser -w /home/labuser -e HOME=/home/labuser -e USER=labuser \
-            -e BACKUP_SERVER="$server_ip" "$container" expect "/casts/scenarios/$scenario.exp" "/tmp/out/$scenario.cast" \
+            -e BACKUP_SERVER="$server_ip" -e STS_SETUP_KEY="$setup_key" "$container" expect "/casts/scenarios/$scenario.exp" "/tmp/out/$scenario.cast" \
             >"$CASTS_DIR/.$scenario.log" 2>&1; then
         log "record-casts: $scenario failed; last lines of $CASTS_DIR/.$scenario.log:"
         tail -n 30 "$CASTS_DIR/.$scenario.log" >&2
-        docker rm -f "$container" intelis-casts-backup-server >/dev/null 2>&1
+        docker rm -f "$container" intelis-casts-backup-server "$STS_CONTAINER" >/dev/null 2>&1
         exit 1
     fi
 
     local tmp
     tmp="$(mktemp)"
     docker cp "$container:/tmp/out/$scenario.cast" "$tmp"
-    docker rm -f "$container" intelis-casts-backup-server >/dev/null 2>&1
+    docker rm -f "$container" intelis-casts-backup-server "$STS_CONTAINER" >/dev/null 2>&1
     if ! check_for_leaks "$tmp"; then
         mv "$tmp" "$CASTS_DIR/.$scenario.rejected.cast"
         log "record-casts: kept as $CASTS_DIR/.$scenario.rejected.cast for inspection"

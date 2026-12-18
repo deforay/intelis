@@ -1,10 +1,10 @@
 name: Operator paths
 
-# Runs install, update, backup and restore the way a lab operator does: an
-# ordinary account going through sudo, at a real terminal, on a fresh Ubuntu
-# 24.04 machine. It is bin/dev/record-casts, the tool that makes the terminal
-# recordings in the server guides, so a failure here means a guide's steps no
-# longer work.
+# Runs install, update, backup, restore and connecting a lab to its STS the
+# way a lab operator does: an ordinary account going through sudo, at a real
+# terminal, on a fresh Ubuntu 24.04 machine. It is bin/dev/record-casts, the
+# tool that makes the terminal recordings in the server guides, so a failure
+# here means a guide's steps no longer work.
 #
 # The CI that gates every push runs as root or without a terminal, and the
 # scripts take simpler paths there. On 2026-10-29 this path alone found eight

@@ -4,7 +4,7 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-12-17
+reviewed: 2026-12-18
 reviewed_against: 5.9.22
 ---
 # Connecter un laboratoire au STS
@@ -101,11 +101,14 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
        les structures, les laboratoires et les listes depuis le STS. Le
        premier téléchargement peut durer plusieurs minutes sans rien
        afficher.
-    7. Vérifier la dernière ligne :
+    7. Vérifier que la configuration affiche cette ligne. Un vidage du cache
+       et le premier jeton STS la suivent.
 
         ```text
         [OK] STS setup complete!
         ```
+
+        [Connexion d'un laboratoire avec une clé de configuration, de `sudo intelis sts-setup` à `STS setup complete!` et au premier jeton STS. Le STS de l'enregistrement est un serveur de test à `https://sts.example.org` avec un seul laboratoire.](../assets/casts/sts-setup.cast){ .asciicast }
 
     8. Lancer la première synchronisation. Utiliser la situation **Vérifier la
        connexion**.
