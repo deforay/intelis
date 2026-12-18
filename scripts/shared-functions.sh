@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=33
+SHARED_FN_VERSION=34
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1253,26 +1253,41 @@ io_walk_jobs() {
 # Install the intelis command for the installation at $1 as a copy owned by
 # root, never as a symlink. The installation is writable by the web server's
 # account, so a symlink let anyone running code as that account change what
-# the next `sudo intelis` ran as root. The copy holds the installation's path,
-# so it keeps acting on that installation when the machine has more than one.
+# the next `sudo intelis` ran as root. $2 is the script to copy: the
+# downloaded release, which that account cannot write. Without it the copy
+# comes from the installation. When the script has the INSTALLED_APP_DIR=""
+# line, the copy gets the installation's path there, so it keeps acting on
+# that installation when the machine has more than one. An older script
+# without the line finds the installation under /var/www by itself.
 install_intelis_command() {
-    local lis_path="$1" target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" source tmp
+    local lis_path="$1" source="${2:-$1/intelis}"
+    local target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" tmp
     local owner=()
     [ "$(id -u)" -eq 0 ] && owner=(-o root -g root)
-    source="${lis_path}/intelis"
     if [ ! -f "$source" ]; then
         print warning "intelis script not found at ${source}, so the intelis command was not installed"
         return 1
     fi
-    case "$lis_path" in
-        *'|'* | *'"'* | *'\'* | *'$'* | *'`'*)
-            print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
-            return 1
-            ;;
-    esac
     tmp="$(mktemp)" || return 1
-    if ! sed "s|^INSTALLED_APP_DIR=\"\"\$|INSTALLED_APP_DIR=\"${lis_path}\"|" "$source" >"$tmp" ||
-        ! grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" || ! bash -n "$tmp"; then
+    if grep -qx 'INSTALLED_APP_DIR=""' "$source"; then
+        # The path goes inside double quotes in a bash script.
+        case "$lis_path" in
+            *'"'* | *'\'* | *'$'* | *'`'*)
+                rm -f "$tmp"
+                print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
+                return 1
+                ;;
+        esac
+        # awk takes the path from the environment as it is: sed would read
+        # & and \ in it as its own.
+        INTELIS_APP_PATH="$lis_path" awk '
+            !done && $0 == "INSTALLED_APP_DIR=\"\"" { print "INSTALLED_APP_DIR=\"" ENVIRON["INTELIS_APP_PATH"] "\""; done = 1; next }
+            { print }' "$source" >"$tmp"
+        grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" || : >"$tmp"
+    else
+        cat "$source" >"$tmp"
+    fi
+    if [ "$(head -c 2 "$tmp")" != '#!' ] || ! bash -n "$tmp" 2>/dev/null; then
         rm -f "$tmp"
         print warning "Could not prepare the intelis command from ${source}, so it was not installed"
         return 1
@@ -1287,7 +1302,6 @@ install_intelis_command() {
         return 1
     fi
     rm -f "$tmp"
-    chmod 755 "$source" 2>/dev/null || true
     print success "intelis command installed at ${target}, owned by root"
     return 0
 }

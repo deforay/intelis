@@ -67,6 +67,60 @@ final class IntelisCommandInstallTest extends TestCase
             "\nINSTALLED_APP_DIR=\"{$this->install}\"\n",
             (string) file_get_contents($this->target)
         );
+        clearstatcache();
+        $this->assertSame(0755, fileperms($this->target) & 0777, 'Only the owner can write the command.');
+        if (function_exists('posix_getuid') && posix_getuid() === 0) {
+            $this->assertSame(0, fileowner($this->target));
+        }
+    }
+
+    /**
+     * The installation is writable by the web server's account by the time
+     * the command is installed, so the copy comes from the download.
+     */
+    public function testTheCopyComesFromTheSourceGiven(): void
+    {
+        $trusted = $this->dir . '/download-intelis';
+        copy($this->install . '/intelis', $trusted);
+        file_put_contents($this->install . '/intelis', "#!/bin/bash\necho planted\n");
+
+        $this->assertSame('rc=0', $this->installCommand($this->install, $trusted));
+
+        $this->assertStringNotContainsString('planted', (string) file_get_contents($this->target));
+        $this->assertStringContainsString(
+            "\nINSTALLED_APP_DIR=\"{$this->install}\"\n",
+            (string) file_get_contents($this->target)
+        );
+    }
+
+    /** sed would read & in the path as the whole match. */
+    public function testAPathWithAnAmpersandIsKeptAsItIs(): void
+    {
+        $path = $this->dir . '/www/lab&clinic';
+        mkdir($path);
+        copy($this->install . '/intelis', $path . '/intelis');
+
+        $this->assertSame('rc=0', $this->installCommand($path));
+        $this->assertStringContainsString(
+            "\nINSTALLED_APP_DIR=\"{$path}\"\n",
+            (string) file_get_contents($this->target)
+        );
+    }
+
+    /**
+     * A release from before this change has no INSTALLED_APP_DIR line. It
+     * still gets a root-owned copy, which finds the installation itself.
+     */
+    public function testAnOlderScriptIsCopiedAsItIs(): void
+    {
+        $older = "#!/usr/bin/env bash\necho older\n";
+        file_put_contents($this->install . '/intelis', $older);
+        symlink($this->install . '/intelis', $this->target);
+
+        $this->assertSame('rc=0', $this->installCommand($this->install));
+
+        $this->assertFalse(is_link($this->target));
+        $this->assertSame($older, file_get_contents($this->target));
     }
 
     /**
@@ -81,7 +135,7 @@ final class IntelisCommandInstallTest extends TestCase
         $command = 'cd ' . escapeshellarg($this->dir)
             . ' && PATH=' . escapeshellarg($this->dir . '/stub') . ':"$PATH"'
             . ' INTELIS_SCRIPTS_REF=' . str_repeat('a', 40)
-            . ' bash ' . escapeshellarg($this->target) . ' something-else 2>&1';
+            . ' ' . escapeshellarg($this->target) . ' something-else 2>&1';
         $output = (string) shell_exec($command);
 
         $this->assertStringContainsString("composer ran in {$this->install}: something-else", $output);
@@ -109,7 +163,7 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame(1, preg_match_all('/sudo -u www-data php ' . $pending . '/', $upgrade));
     }
 
-    private function installCommand(string $path): string
+    private function installCommand(string $path, string $source = ''): string
     {
         $shared = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/shared-functions.sh');
         self::assertSame(
@@ -119,7 +173,8 @@ final class IntelisCommandInstallTest extends TestCase
         );
         $script = 'print() { :; }' . "\n" . $match[0]
             . 'INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
-            . ' install_intelis_command ' . escapeshellarg($path) . '; echo "rc=$?"';
+            . ' install_intelis_command ' . escapeshellarg($path)
+            . ($source === '' ? '' : ' ' . escapeshellarg($source)) . '; echo "rc=$?"';
         exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
         return (string) end($output);
     }
