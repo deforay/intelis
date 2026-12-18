@@ -107,18 +107,28 @@ class ErrorResponseGenerator
         $origin = ErrorIndexUtility::originOf($exception);
         $cause = $origin['exception'];
 
-        LoggerUtility::logError($errorReason . ' : ' . $exception->getCode() . ' : ' . ($request->getUri() ?? 'UNABLE TO GET URI') . ': ' . $exception->getMessage(), [
+        $message = $errorReason . ' : ' . $exception->getCode() . ' : '
+            . ($request->getUri() ?? 'UNABLE TO GET URI') . ': ' . $exception->getMessage();
+        $context = [
             'error_id' => $errorId,
             'exception_class' => $cause::class,
             'file' => $origin['file'],
             'line' => $origin['line'],
             'thrown_at' => $cause->getFile() . ':' . $cause->getLine(),
-            'sql' => $cause instanceof \mysqli_sql_exception ? self::failedQuery() : null,
-            'stacktrace' => $cause->getTraceAsString(),
             'user_agent' => $request->getHeaderLine('User-Agent'),
             'ip_address' => CommonService::getClientIpAddress($request),
             'session_id' => session_id() ?: 'no-session'
-        ]);
+        ];
+        if ($httpCode >= 400 && $httpCode < 500) {
+            // The request was refused, not failed: a missing page, a bad token, a
+            // bad request. A warning, with no trace: at ERROR they buried the faults.
+            LoggerUtility::logWarning($message, $context);
+        } else {
+            LoggerUtility::logError($message, $context + [
+                'sql' => $cause instanceof \mysqli_sql_exception ? self::failedQuery() : null,
+                'stacktrace' => $cause->getTraceAsString(),
+            ]);
+        }
 
         return $errorId;
     }

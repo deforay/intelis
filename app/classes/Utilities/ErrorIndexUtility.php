@@ -8,7 +8,9 @@ use Throwable;
 
 /**
  * A small SQLite index of error-level log entries, kept next to the daily log
- * files in var/logs/errors.sqlite.
+ * files in var/logs/errors.sqlite. Warnings that carry an error ID (a refused
+ * request, a 4xx) go in too, so the ID on the error page still finds its day.
+ * They never count as recurring errors.
  *
  * The log files stay the record: every entry still goes there, with its full
  * context and trace. This index only answers the questions the files answer
@@ -194,10 +196,12 @@ final class ErrorIndexUtility
                         e.message, e.exception_class, e.file, e.line, e.url, e.commit_sha,
                         (SELECT error_id FROM errors x
                           WHERE x.fingerprint = e.fingerprint AND x.error_id IS NOT NULL AND x.logged_at >= :since
+                            AND x.level <> \'WARNING\'
                           ORDER BY x.id DESC LIMIT 1) AS latest_error_id
                    FROM (SELECT fingerprint, COUNT(*) AS occurrences, MIN(logged_at) AS first_seen,
                                 MAX(logged_at) AS last_seen, MAX(id) AS last_id
-                           FROM errors WHERE logged_at >= :since GROUP BY fingerprint) g
+                           FROM errors WHERE logged_at >= :since AND level <> \'WARNING\'
+                          GROUP BY fingerprint) g
                    JOIN errors e ON e.id = g.last_id
                   ORDER BY g.occurrences DESC, g.last_seen DESC
                   LIMIT :limit'

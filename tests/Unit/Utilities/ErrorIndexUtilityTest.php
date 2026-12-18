@@ -374,7 +374,8 @@ final class ErrorIndexUtilityTest extends TestCase
     {
         $logger = new Logger('test', [new ErrorIndexLogHandler()]);
 
-        $logger->warning('Just a warning', ['error_id' => 'ERR-WWWW-WWWW']);
+        $logger->warning('Just a warning', ['file' => ROOT_PATH . '/app/x.php']);
+        $logger->info('Just a note', ['error_id' => 'ERR-IIII-IIII']);
         $logger->error('Real failure', [
             'error_id' => 'ERR-EEEE-EEEE',
             'exception_class' => 'PDOException',
@@ -383,13 +384,45 @@ final class ErrorIndexUtilityTest extends TestCase
             'ip_address' => '10.0.0.5',
         ]);
 
-        $this->assertNull(ErrorIndexUtility::find('ERR-WWWW-WWWW'));
+        $this->assertNull(ErrorIndexUtility::find('ERR-IIII-IIII'));
+        $this->assertSame([], ErrorIndexUtility::searchDays('Just'), 'a warning without an error ID stays out');
         $row = ErrorIndexUtility::find('ERR-EEEE-EEEE');
         $this->assertNotNull($row);
         $this->assertSame('PDOException', $row['exception_class']);
         $this->assertSame('app/x.php', $row['file']);
         $this->assertSame('10.0.0.5', $row['ip']);
         $this->assertSame('ERROR', $row['level']);
+    }
+
+    public function testHandlerIndexesAWarningThatCarriesAnErrorId(): void
+    {
+        $logger = new Logger('test', [new ErrorIndexLogHandler()]);
+
+        // A refused request: the error page shows the ID, so the ID must find it.
+        $logger->warning('Not Found : 404', ['error_id' => 'ERR-WWWW-WWWW']);
+        $logger->warning('Odd ID', ['error_id' => 42]);
+
+        $row = ErrorIndexUtility::find('ERR-WWWW-WWWW');
+        $this->assertNotNull($row);
+        $this->assertSame('WARNING', $row['level']);
+        $this->assertSame([], ErrorIndexUtility::searchDays('Odd'), 'only a text error ID counts');
+    }
+
+    public function testRecurringCountsErrorsButNotWarnings(): void
+    {
+        $logger = new Logger('test', [new ErrorIndexLogHandler()]);
+        $at = ['file' => ROOT_PATH . '/app/x.php', 'line' => 7];
+
+        $logger->error('Failed', $at + ['error_id' => 'ERR-EEEE-EEE1']);
+        $logger->warning('Refused', $at + ['error_id' => 'ERR-WWWW-WWW1']);
+        $logger->warning('Refused', $at + ['error_id' => 'ERR-WWWW-WWW2']);
+        $logger->warning('Elsewhere', ['file' => ROOT_PATH . '/app/y.php', 'line' => 9, 'error_id' => 'ERR-WWWW-WWW3']);
+
+        $recurring = ErrorIndexUtility::recurring();
+        $this->assertCount(1, $recurring, 'a fingerprint with only warnings is not listed');
+        $this->assertSame(1, (int) $recurring[0]['occurrences']);
+        // The latest ID is an error's, never a warning's.
+        $this->assertSame('ERR-EEEE-EEE1', $recurring[0]['latest_error_id']);
     }
 
     public function testHandlerLetsTheRecordReachTheNextHandler(): void

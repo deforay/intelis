@@ -11,12 +11,25 @@ use Monolog\Handler\AbstractProcessingHandler;
  * Copies error-level log entries into the SQLite error index
  * (see ErrorIndexUtility). It sits beside the file handler, never instead of
  * it, and it never stops the record from reaching the other handlers.
+ *
+ * A warning goes in only with an error ID: a refused request (4xx) shows its ID
+ * on the error page, and the ID must still find the entry.
  */
 final class ErrorIndexLogHandler extends AbstractProcessingHandler
 {
-    public function __construct(Level $level = Level::Error)
+    public function __construct(Level $level = Level::Warning)
     {
         parent::__construct($level, bubble: true);
+    }
+
+    #[\Override]
+    public function isHandling(LogRecord $record): bool
+    {
+        if (!parent::isHandling($record)) {
+            return false;
+        }
+        return $record->level->isHigherThan(Level::Warning)
+            || (isset($record->context['error_id']) && is_string($record->context['error_id']));
     }
 
     protected function write(LogRecord $record): void
