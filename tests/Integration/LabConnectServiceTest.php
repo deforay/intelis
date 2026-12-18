@@ -226,14 +226,42 @@ final class LabConnectServiceTest extends TestCase
         self::assertSame($expected, $this->service([])->connectedLab());
     }
 
-    public function testAConnectedLabNotYetInTheFacilityListHasNoName(): void
+    public function testAConnectedLabNotYetInTheFacilityListHasTheStssName(): void
     {
         LegacyAppHarness::db()->insert('facility_details', [
             'facility_id' => 7, 'facility_name' => 'Lab Seven', 'status' => 'active',
         ]);
         $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
 
-        self::assertSame(['labId' => 11, 'labName' => null], $this->service([])->connectedLab());
+        self::assertSame(['labId' => 11, 'labName' => 'Lab Eleven'], $this->service([])->connectedLab());
+    }
+
+    /**
+     * The facility list can be another STS's, where id 11 is another lab: when
+     * the new STS's lists did not download, the name is still the new STS's.
+     */
+    public function testTheNameIsTheOneTheStsGaveNotTheFacilityLists(): void
+    {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 11, 'facility_name' => 'Old Lab', 'status' => 'active',
+        ]);
+
+        $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
+
+        self::assertSame(['labId' => 11, 'labName' => 'Lab Eleven'], $this->service([])->connectedLab());
+    }
+
+    /** A lab picked from the list after connecting is named by the list, not by the connected lab's name. */
+    public function testTheStssNameIsOnlyForTheLabItWasGivenFor(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('facility_details', ['facility_id' => 7, 'facility_name' => 'Lab Seven', 'status' => 'active']);
+        $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
+
+        $db->whereEq('name', 'sc_testing_lab_id');
+        $db->update('system_config', ['value' => '7']);
+
+        self::assertSame(['labId' => 7, 'labName' => 'Lab Seven'], $this->service([])->connectedLab());
     }
 
     public function testANewInstallIsNotConnected(): void

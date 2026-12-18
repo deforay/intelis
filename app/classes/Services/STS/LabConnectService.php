@@ -29,6 +29,13 @@ final class LabConnectService
     /** probe(): the STS takes setup keys. Ask for one. */
     public const string READY = 'ready';
 
+    /**
+     * The lab's name as the STS gave it on connect, kept with the lab id it
+     * was given for, as JSON: another way of picking the lab changes only the
+     * id, and the name then names another lab.
+     */
+    private const string LAB_NAME = 'sc_testing_lab_name';
+
     public function __construct(
         private readonly DatabaseService $db,
         private readonly ApiService $apiService,
@@ -77,15 +84,19 @@ final class LabConnectService
             return ['result' => self::FAILED];
         }
 
-        $this->saveConnection($labId, $token);
+        $labName = trim((string) ($body['labName'] ?? ''));
+        $this->saveConnection($labId, $token, $labName);
 
-        return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => (string) ($body['labName'] ?? '')];
+        return ['result' => self::CONNECTED, 'labId' => $labId, 'labName' => $labName];
     }
 
     /**
      * The lab this LIS is connected as, or null when it still needs a setup
      * key. Connected means a lab chosen and a token for it, one the STS has
-     * not refused. The name is null until the STS's lists are downloaded.
+     * not refused. The name is the one the STS gave on connect: the facility
+     * list can still be another STS's, whose lab of that id is another lab.
+     * For a lab connected before the name was kept, or by picking it from the
+     * list, the name is the facility list's, and null until it is downloaded.
      *
      * @return array{labId: int, labName: ?string}|null
      */
@@ -98,10 +109,16 @@ final class LabConnectService
         if ($labId <= 0 || $token === '' || !empty($instance['sts_token_refused_at'])) {
             return null;
         }
-        $name = (string) ($this->db->rawQueryOne(
-            'SELECT facility_name FROM facility_details WHERE facility_id = ?',
-            [$labId]
-        )['facility_name'] ?? '');
+        $this->db->whereEq('name', self::LAB_NAME);
+        $given = json_decode((string) $this->db->getValue('system_config', 'value'), true);
+        if (is_array($given) && (int) ($given['labId'] ?? 0) === $labId) {
+            $name = trim((string) ($given['labName'] ?? ''));
+        } else {
+            $name = (string) ($this->db->rawQueryOne(
+                'SELECT facility_name FROM facility_details WHERE facility_id = ?',
+                [$labId]
+            )['facility_name'] ?? '');
+        }
         return ['labId' => $labId, 'labName' => $name !== '' ? $name : null];
     }
 
@@ -179,13 +196,24 @@ final class LabConnectService
         }
     }
 
-    private function saveConnection(int $labId, string $token): void
+    private function saveConnection(int $labId, string $token, string $labName): void
     {
         $this->db->beginTransaction();
         try {
             $this->writeInstance(['sts_token' => $token, 'sts_token_refused_at' => null]);
             $this->db->whereEq('name', 'sc_testing_lab_id');
             $this->db->update('system_config', ['value' => $labId]);
+            // The value column holds 255 characters, the JSON around the name included.
+            $given = json_encode(
+                ['labId' => $labId, 'labName' => mb_substr($labName, 0, 200)],
+                JSON_UNESCAPED_UNICODE
+            );
+            // The migration adds the row. A database not yet migrated gets it here.
+            $this->db->rawQuery(
+                "INSERT INTO system_config (display_name, name, value) VALUES ('Testing Lab Name', ?, ?)
+                    ON DUPLICATE KEY UPDATE value = VALUES(value)",
+                [self::LAB_NAME, $given]
+            );
             $this->db->commitTransaction();
         } catch (\Throwable $e) {
             $this->db->rollbackTransaction();
