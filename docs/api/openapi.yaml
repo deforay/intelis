@@ -1570,7 +1570,7 @@ paths:
               properties:
                 post:
                   type: string
-                  description: JSON-encoded object with userId, userName, email, phoneNo, loginId, role, status, password and interfaceUserName.
+                  description: JSON-encoded object with userId, userName, email, phoneNo and interfaceUserName. loginId, role, status and password are ignored. A new user is created inactive.
             example:
               post: '{"userId":"u-1","userName":"Lab User","email":"lab@example.org","loginId":"lab","role":"2","status":"active"}'
       responses:

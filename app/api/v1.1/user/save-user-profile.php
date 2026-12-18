@@ -118,10 +118,6 @@ try {
         throw new SystemException("The user is a facility's contact person, so only the STS can change it");
     }
 
-    if (!empty($post['status'])) {
-        $data['status'] = $post['status'];
-    }
-
     if (!empty($post['password'])) {
         $data['password'] = $usersService->passwordHash($post['password']);
     }
@@ -190,7 +186,9 @@ try {
         $db->whereEq('user_id', $aRow['user_id']);
         $id = $db->update("user_details", $data);
     } else {
-        $data['status'] ??= 'inactive';
+        // A new user arrives inactive whatever the request says, as on
+        // /api/v2/user/profile: this route accepts any x-api-key.
+        $data['status'] = 'inactive';
         $id = $db->insert("user_details", $data);
     }
 

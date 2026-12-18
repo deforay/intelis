@@ -451,6 +451,19 @@ final class ApiUpdateScopeTest extends TestCase
         self::assertSame('New', $this->users()['new-user']['user_name'] ?? null);
     }
 
+    /** Any x-api-key reaches this route, so it never adds a user who can be active. */
+    #[RunInSeparateProcess]
+    public function testAProfilePostAddsAUserInactiveWhateverItAsks(): void
+    {
+        $response = $this->call(self::PROFILE_PATH, [
+            'x-api-key' => 'key',
+            'post' => json_encode(['userId' => 'new-user', 'userName' => 'New', 'status' => 'active']),
+        ], null);
+
+        self::assertSame('success', $response['status'] ?? null, (string) json_encode($response));
+        self::assertSame('inactive', $this->users()['new-user']['status'] ?? null);
+    }
+
     #[RunInSeparateProcess]
     public function testAFacilitysContactPostsTheirOwnProfile(): void
     {
