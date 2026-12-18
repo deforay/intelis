@@ -6,7 +6,7 @@ use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\MiscUtility;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\SampleCountUtility;
 use App\Utilities\ExportJobUtility;
@@ -188,12 +188,12 @@ $writer->openToFile($filename);
 // Sheet 1: VL - Not Suppressed
 $vlnsSheet = $writer->getCurrentSheet();
 $vlnsSheet->setName('VL - Not Suppressed');
-$writer->addRow(Row::fromValues($headings));
+$writer->addRow(SpreadsheetUtility::row($headings));
 
 // Sheet 2: Virologic Failure
 $vfSheet = $writer->addNewSheetAndMakeItCurrent();
 $vfSheet->setName('Virologic Failure');
-$writer->addRow(Row::fromValues($headings));
+$writer->addRow(SpreadsheetUtility::row($headings));
 
 $rowCount = 0;
 foreach ($grouped as $rows) {
@@ -227,7 +227,7 @@ foreach ($grouped as $rows) {
                $row['daysSincePreviousCollection'] = $previousCollectionDate === null
                     ? ''
                     : (DateUtility::dateDiff($previousCollectionDate, $collectionDate, '%a') ?? '');
-               $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
+               $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', array_values($row))));
                if ($collectionDate !== '' && DateUtility::isDateValid($collectionDate)) {
                     $previousCollectionDate = $collectionDate;
                }
@@ -239,7 +239,7 @@ foreach ($grouped as $rows) {
           $row = $rows[0];
           unset($row['rawCollectionDate']);
           $row['daysSincePreviousCollection'] = '';
-          $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
+          $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', array_values($row))));
      }
 
      $rowCount++;

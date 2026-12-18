@@ -6,7 +6,6 @@ use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\MiscUtility;
 use App\Utilities\SpreadsheetUtility;
-use OpenSpout\Common\Entity\Row;
 
 ini_set('memory_limit', -1);
 set_time_limit(0);
@@ -47,9 +46,9 @@ if (!empty($_POST['batchOrManifestCodeValue'])) {
     if (!empty($sampleResult)) {
         $writer = new \OpenSpout\Writer\XLSX\Writer();
         $writer->openToFile($tempFile);
-        $writer->addRow(Row::fromValues(SpreadsheetUtility::readHeadingRow($originalFile)));
+        $writer->addRow(SpreadsheetUtility::row(SpreadsheetUtility::readHeadingRow($originalFile)));
         foreach ($sampleResult as $data) {
-            $writer->addRow(Row::fromValues(array_values($data)));
+            $writer->addRow(SpreadsheetUtility::row(array_values($data)));
         }
         $writer->close();
 

@@ -5,7 +5,7 @@ use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -46,7 +46,7 @@ if (isset($_SESSION['highViralResult']) && trim((string) $_SESSION['highViralRes
 
      $writer = new Writer();
      $writer->openToFile($filename);
-     $writer->addRow(Row::fromValues($headings));
+     $writer->addRow(SpreadsheetUtility::row($headings));
 
      $vlSampleId = [];
      $resultSet = $db->rawQueryGenerator($_SESSION['highViralResult']);
@@ -90,7 +90,7 @@ if (isset($_SESSION['highViralResult']) && trim((string) $_SESSION['highViralRes
           $row[] = $aRow['i_partner_name'];
           $vlSampleId[] = $aRow['vl_sample_id'];
 
-          $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
+          $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', $row)));
      }
 
      $writer->close();

@@ -3,7 +3,7 @@
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use App\Registries\ContainerRegistry;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use App\Utilities\ExportJobUtility;
@@ -45,11 +45,11 @@ $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . $filename;
 
 $writer = new XlsxWriter();
 $writer->openToFile($filePath);
-$writer->addRow(Row::fromValues($headings));
+$writer->addRow(SpreadsheetUtility::row($headings));
 
 foreach ($db->rawQuery($saved['query'], $saved['params'] ?? []) as $aRow) {
     ExportJobUtility::tick();
-    $writer->addRow(Row::fromValues(array_map('_plainText', [
+    $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
         $aRow['facility_name'],
         $saved['testName'] ?? '',
         $aRow['province'],

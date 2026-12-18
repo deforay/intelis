@@ -6,7 +6,7 @@ use App\Registries\ContainerRegistry;
 use App\Utilities\SampleRejectionUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -51,11 +51,11 @@ if (isset($_SESSION['covid19RejectedSamples']) && trim((string) $_SESSION['covid
 
      $writer = new Writer();
      $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
-     $writer->addRow(Row::fromValues([html_entity_decode($nameValue)]));
-     $writer->addRow(Row::fromValues(['']));
-     $writer->addRow(Row::fromValues(array_map('html_entity_decode', $headings)));
+     $writer->addRow(SpreadsheetUtility::row([html_entity_decode($nameValue)]));
+     $writer->addRow(SpreadsheetUtility::row(['']));
+     $writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', $headings)));
      foreach ($output as $rowData) {
-          $writer->addRow(Row::fromValues(array_map(static fn($value) => is_string($value) ? html_entity_decode($value) : $value, $rowData)));
+          $writer->addRow(SpreadsheetUtility::row(array_map(static fn($value) => is_string($value) ? html_entity_decode($value) : $value, $rowData)));
      }
      $writer->close();
 

@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Psr\Http\Message\ServerRequestInterface;
@@ -271,12 +271,12 @@ try {
     } else {
         $writer = $format === 'xlsx' ? new XlsxWriter() : new CsvWriter();
         $writer->openToFile($filePath);
-        $writer->addRow(Row::fromValues($headings));
+        $writer->addRow(SpreadsheetUtility::row($headings));
         foreach ($rows as $row) {
-            $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', $row)));
         }
         if ($totals !== []) {
-            $writer->addRow(Row::fromValues($totals));
+            $writer->addRow(SpreadsheetUtility::row($totals));
         }
         if (!empty($secondary['rows'])) {
             if ($format === 'xlsx') {
@@ -285,15 +285,15 @@ try {
             } else {
                 // CSV has no sheets; keep the companion table in the same
                 // file, separated by a blank line and its own header row.
-                $writer->addRow(Row::fromValues([]));
-                $writer->addRow(Row::fromValues([$secondary['name']]));
+                $writer->addRow(SpreadsheetUtility::row([]));
+                $writer->addRow(SpreadsheetUtility::row([$secondary['name']]));
             }
-            $writer->addRow(Row::fromValues($secondary['headings']));
+            $writer->addRow(SpreadsheetUtility::row($secondary['headings']));
             foreach ($secondary['rows'] as $row) {
-                $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
+                $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', $row)));
             }
             if (!empty($secondary['totals'])) {
-                $writer->addRow(Row::fromValues($secondary['totals']));
+                $writer->addRow(SpreadsheetUtility::row($secondary['totals']));
             }
         }
         $writer->close();

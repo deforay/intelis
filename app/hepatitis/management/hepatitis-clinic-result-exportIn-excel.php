@@ -6,7 +6,7 @@ use App\Utilities\VlResultDisplayUtility;
 use App\Services\CommonService;
 use App\Utilities\MiscUtility;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -92,9 +92,9 @@ if (isset($_SESSION['hepatitisPositiveResult']) && trim((string) $_SESSION['hepa
 
           $writer = new Writer();
           $writer->openToFile($fileName);
-          $writer->addRow(Row::fromValues($headings));
+          $writer->addRow(SpreadsheetUtility::row($headings));
           foreach ($output as $rowData) {
-               $writer->addRow(Row::fromValues($rowData));
+               $writer->addRow(SpreadsheetUtility::row($rowData));
           }
           $writer->close();
 

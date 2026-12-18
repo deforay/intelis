@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\DateUtility;
@@ -104,23 +104,23 @@ $filename = 'InteLIS-LAB-SYNC-STATUS-' . date('d-M-Y-H-i-s') . '-' . MiscUtility
 $writer = new Writer();
 $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
 $writer->getCurrentSheet()->setName('Lab Sync Status');
-$writer->addRow(Row::fromValues(['Lab Sync Status Report']));
-$writer->addRow(Row::fromValues(['Generated on: ' . DateUtility::humanReadableDateFormat(date('Y-m-d H:i:s'), true)]));
-$writer->addRow(Row::fromValues(['']));
-$writer->addRow(Row::fromValues($headings));
+$writer->addRow(SpreadsheetUtility::row(['Lab Sync Status Report']));
+$writer->addRow(SpreadsheetUtility::row(['Generated on: ' . DateUtility::humanReadableDateFormat(date('Y-m-d H:i:s'), true)]));
+$writer->addRow(SpreadsheetUtility::row(['']));
+$writer->addRow(SpreadsheetUtility::row($headings));
 // Row fills match the colours named in the summary below
 $statusFill = ['Active' => 'C8E6C9', 'Warning' => 'FFF9C4', 'Critical' => 'FFCDD2'];
 foreach ($output as $rowData) {
     $fill = (new Style())->withBackgroundColor($statusFill[$rowData[5]]);
-    $writer->addRow(Row::fromValuesWithStyles(array_map('_plainText', $rowData), array_fill_keys(array_keys($rowData), $fill)));
+    $writer->addRow(SpreadsheetUtility::rowWithStyles(array_map('_plainText', $rowData), array_fill_keys(array_keys($rowData), $fill)));
 }
-$writer->addRow(Row::fromValues(['']));
-$writer->addRow(Row::fromValues(['']));
-$writer->addRow(Row::fromValues(['Summary:']));
-$writer->addRow(Row::fromValues(['Active Labs (Green): ' . $statusSummary['active']]));
-$writer->addRow(Row::fromValues(['Warning Labs (Yellow): ' . $statusSummary['warning']]));
-$writer->addRow(Row::fromValues(['Critical Labs (Red): ' . $statusSummary['critical']]));
-$writer->addRow(Row::fromValues(['Total Labs: ' . (count($output))]));
+$writer->addRow(SpreadsheetUtility::row(['']));
+$writer->addRow(SpreadsheetUtility::row(['']));
+$writer->addRow(SpreadsheetUtility::row(['Summary:']));
+$writer->addRow(SpreadsheetUtility::row(['Active Labs (Green): ' . $statusSummary['active']]));
+$writer->addRow(SpreadsheetUtility::row(['Warning Labs (Yellow): ' . $statusSummary['warning']]));
+$writer->addRow(SpreadsheetUtility::row(['Critical Labs (Red): ' . $statusSummary['critical']]));
+$writer->addRow(SpreadsheetUtility::row(['Total Labs: ' . (count($output))]));
 $writer->close();
 
 echo _downloadToken($filename);

@@ -40,6 +40,7 @@ const CHECKS = [
     'check-sample-links',
     'check-asset-links',
     'check-page-rethrows',
+    'check-spreadsheet-cells',
     'check-shell-loaders',
     'check-versions',
     'check-page-callers',

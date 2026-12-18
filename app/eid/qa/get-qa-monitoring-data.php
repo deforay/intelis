@@ -1,7 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
@@ -112,14 +112,14 @@ try {
             . '-' . date('d-M-Y-H-i-s') . '.xlsx';
         $writer = new XlsxWriter();
         $writer->openToFile($filePath);
-        $writer->addRow(Row::fromValues(array_values($columns)));
+        $writer->addRow(SpreadsheetUtility::row(array_values($columns)));
         foreach ($qaService->streamSamples($filters, $node) as $row) {
             ExportJobUtility::tick();
             $cells = [];
             foreach (array_keys($columns) as $key) {
                 $cells[] = $row[$key];
             }
-            $writer->addRow(Row::fromValues(array_map('_plainText', $cells)));
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', $cells)));
         }
         $writer->close();
         $qaService->logActivity('exported', $filters + ['node' => $node]);

@@ -4,7 +4,7 @@ use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ExportJobUtility;
@@ -70,7 +70,7 @@ $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Patient-Timeline-' . date
 $writer = new Writer();
 $writer->openToFile($filename);
 
-$writer->addRow(Row::fromValues([
+$writer->addRow(SpreadsheetUtility::row([
     _translate('Patient ID'),
     _translate('Patient Name'),
     _translate('Sex'),
@@ -79,7 +79,7 @@ $writer->addRow(Row::fromValues([
     _translate('Last Sample'),
     _translate('Facilities'),
 ]));
-$writer->addRow(Row::fromValues(array_map('_plainText', [
+$writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
     (string) $patient['id'],
     implode(' / ', $patient['names']),
     implode(' / ', $patient['sexes']),
@@ -89,9 +89,9 @@ $writer->addRow(Row::fromValues(array_map('_plainText', [
     implode(', ', $patient['facilities']),
 ])));
 
-$writer->addRow(Row::fromValues([]));
-$writer->addRow(Row::fromValues([_translate('Test History')]));
-$writer->addRow(Row::fromValues([
+$writer->addRow(SpreadsheetUtility::row([]));
+$writer->addRow(SpreadsheetUtility::row([_translate('Test History')]));
+$writer->addRow(SpreadsheetUtility::row([
     _translate('Test Type'),
     _translate('Sample ID'),
     _translate('Sample Collection Date'),
@@ -110,7 +110,7 @@ foreach ($events as $event) {
     $type = $event['type'] === 'generic-tests'
         ? (_plainText((string) $event['note']) ?: _translate('Custom Tests'))
         : ($data['types'][$event['type']] ?? $event['type']);
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         (string) $type,
         _plainText($event['code']),
         $dates([$event['collected']]),

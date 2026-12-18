@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Registries\AppRegistry;
 use App\Utilities\LoggerUtility;
@@ -66,16 +66,16 @@ try {
      $writer = new Writer();
      $writer->openToFile($filePath);
      if ($appliedFilters !== []) {
-          $writer->addRow(Row::fromValues([implode('   ', $appliedFilters)]));
-          $writer->addRow(Row::fromValues([]));
+          $writer->addRow(SpreadsheetUtility::row([implode('   ', $appliedFilters)]));
+          $writer->addRow(SpreadsheetUtility::row([]));
      }
-     $writer->addRow(Row::fromValues($headings));
+     $writer->addRow(SpreadsheetUtility::row($headings));
 
      $totalRejected = 0;
      foreach ($rResult as $aRow) {
           ExportJobUtility::tick();
           $totalRejected += (int) $aRow['total'];
-          $writer->addRow(Row::fromValues(array_map('_plainText', [
+          $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
                $aRow['labname'] ?? '',
                $aRow['facility_name'] ?? '',
                SampleRejectionUtility::reasonLabel($aRow['rejection_reason_name'] ?? null),
@@ -83,8 +83,8 @@ try {
                (int) $aRow['total']
           ])));
      }
-     $writer->addRow(Row::fromValues([]));
-     $writer->addRow(Row::fromValues(['', '', '', _translate("Total"), $totalRejected]));
+     $writer->addRow(SpreadsheetUtility::row([]));
+     $writer->addRow(SpreadsheetUtility::row(['', '', '', _translate("Total"), $totalRejected]));
      $writer->close();
 
      echo _downloadToken($filePath);

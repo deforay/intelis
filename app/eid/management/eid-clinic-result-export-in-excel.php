@@ -6,7 +6,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Utilities\MiscUtility;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -93,9 +93,9 @@ if (isset($_SESSION['eidPositiveResult']) && trim((string) $_SESSION['eidPositiv
 
           $writer = new Writer();
           $writer->openToFile($filename);
-          $writer->addRow(Row::fromValues($headings));
+          $writer->addRow(SpreadsheetUtility::row($headings));
           foreach ($output as $rowData) {
-               $writer->addRow(Row::fromValues($rowData));
+               $writer->addRow(SpreadsheetUtility::row($rowData));
           }
           $writer->close();
 

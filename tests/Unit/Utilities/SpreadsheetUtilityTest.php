@@ -170,4 +170,83 @@ final class SpreadsheetUtilityTest extends TestCase
         $writer->addRows($rows);
         $writer->close();
     }
+
+    /** The sheet1.xml OpenSpout writes for these rows. */
+    private function writtenSheet(Row ...$rows): string
+    {
+        $writer = new Writer();
+        $writer->openToFile($this->path);
+        $writer->addRows($rows);
+        $writer->close();
+
+        // Read the file itself: a reader turns text starting with "=" back
+        // into a formula cell, so only the XML shows how it was written.
+        $zip = new ZipArchive();
+        self::assertTrue($zip->open($this->path));
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        return $sheet;
+    }
+
+    /** @return array<string, array{string}> */
+    public static function formulaLikeText(): array
+    {
+        return [
+            'a hyperlink' => ['=HYPERLINK("http://x","y")'],
+            'a sum' => ['=1+1'],
+            'only the sign' => ['='],
+        ];
+    }
+
+    #[DataProvider('formulaLikeText')]
+    public function testEveryRowBuilderWritesFormulaLikeTextAsText(string $text): void
+    {
+        $style = (new Style())->withFontBold(true);
+        $sheet = $this->writtenSheet(
+            SpreadsheetUtility::row([$text]),
+            SpreadsheetUtility::row([$text], $style),
+            SpreadsheetUtility::rowWithStyles(['a' => $text], ['a' => $style]),
+            new Row([SpreadsheetUtility::cell($text)]),
+        );
+
+        self::assertStringNotContainsString('<f>', $sheet, 'No cell is stored as a formula.');
+        self::assertSame(4, substr_count($sheet, '<t>' . htmlspecialchars($text, ENT_QUOTES | ENT_XML1) . '</t>'));
+    }
+
+    public function testOtherValuesKeepTheirCellType(): void
+    {
+        $date = new DateTimeImmutable('2026-12-18 10:00:00');
+        $row = SpreadsheetUtility::row(['+1', '-2', '@x', 'A=B', 5, 1.5, true, null, '', $date]);
+
+        $types = array_map(static fn(Cell $cell): string => $cell::class, $row->cells);
+        self::assertSame([
+            Cell\StringCell::class, Cell\StringCell::class, Cell\StringCell::class, Cell\StringCell::class,
+            Cell\NumericCell::class, Cell\NumericCell::class, Cell\BooleanCell::class,
+            Cell\EmptyCell::class, Cell\EmptyCell::class, Cell\DateTimeCell::class,
+        ], $types);
+        self::assertSame(range(0, 9), array_keys($row->cells));
+
+        // Keyed values, such as a database row, still make a list of cells.
+        $keyed = SpreadsheetUtility::row(['code' => 'S-1', 'name' => '=x']);
+        self::assertSame([0, 1], array_keys($keyed->cells));
+    }
+
+    public function testStylesAreKept(): void
+    {
+        $bold = (new Style())->withFontBold(true);
+        $italic = (new Style())->withFontItalic(true);
+
+        foreach (SpreadsheetUtility::row(['=x', 'y'], $bold)->cells as $cell) {
+            self::assertSame($bold, $cell->style);
+        }
+
+        $row = SpreadsheetUtility::rowWithStyles(['b' => 'y', 'a' => '=x', 'c' => 3], ['a' => $bold, 'b' => $italic]);
+        self::assertSame(['y', '=x', 3], array_map(static fn(Cell $cell): mixed => $cell->getValue(), $row->cells));
+        self::assertSame($italic, $row->cells[0]->style, 'Styles follow the keys, not the order.');
+        self::assertSame($bold, $row->cells[1]->style);
+        self::assertNotSame($bold, $row->cells[2]->style);
+        self::assertNotSame($italic, $row->cells[2]->style);
+
+        self::assertSame($italic, SpreadsheetUtility::cell('=x', $italic)->style);
+    }
 }

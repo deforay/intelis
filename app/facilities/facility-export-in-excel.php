@@ -5,7 +5,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\ExportJobUtility;
@@ -84,7 +84,7 @@ $writer->openToFile($filename);
 
 // Same columns and order as the bulk upload template, so an export can be
 // edited and uploaded again without rearranging anything.
-$writer->addRow(Row::fromValues(FacilitiesService::bulkUploadHeadings()));
+$writer->addRow(SpreadsheetUtility::row(FacilitiesService::bulkUploadHeadings()));
 
 $resultSet = $db->rawQueryGenerator($sQuery, $params);
 $no = 0;
@@ -104,7 +104,7 @@ foreach ($resultSet as $aRow) {
 		$aRow['longitude'],
 		$aRow['status'],
 	];
-	$writer->addRow(Row::fromValues(array_map(fn($v) => html_entity_decode((string) $v), $row)));
+	$writer->addRow(SpreadsheetUtility::row(array_map(fn($v) => html_entity_decode((string) $v), $row)));
 
 	if (++$no % 5000 === 0) {
 		gc_collect_cycles();
