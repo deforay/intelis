@@ -76,12 +76,17 @@ fi
 log() { printf '%s\n' "$*" >&2; }
 
 # Whatever stops the run, a failed step or Ctrl-C, removes the containers it
-# started: they run privileged, with the host's cgroup tree mounted.
-current_container=""
+# started: they run privileged, with the host's cgroup tree mounted. Only this
+# run's own: another recording may be using the same names. Some start in a
+# subshell, so each container's id goes into a file, not a variable.
+started="$(mktemp)"
 sts_ca=""
 cleanup() {
-    docker rm -f intelis-casts-install intelis-casts-update intelis-casts-backup-server \
-        "$STS_CONTAINER" ${current_container:+"$current_container"} >/dev/null 2>&1 || true
+    local id
+    while read -r id; do
+        [ -n "$id" ] && docker rm -f "$id" >/dev/null 2>&1 || true
+    done <"$started"
+    rm -f "$started"
     [ -z "$sts_ca" ] || rm -f "$sts_ca"
 }
 trap cleanup EXIT
@@ -99,7 +104,7 @@ start_container() {
         --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
         --tmpfs /run --tmpfs /run/lock \
         -v "$PWD/$CASTS_DIR:/casts-src:ro" \
-        "$image" >/dev/null
+        "$image" >>"$started"
     local state=""
     for _ in $(seq 1 60); do
         state="$(docker exec "$name" systemctl is-system-running 2>/dev/null || true)"
@@ -172,7 +177,7 @@ start_backup_server() {
     docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
     docker rm -f intelis-casts-backup-server >/dev/null 2>&1 || true
     docker run -d --name intelis-casts-backup-server --hostname backup-server \
-        --network "$NETWORK" "$SERVER_IMAGE" >/dev/null
+        --network "$NETWORK" "$SERVER_IMAGE" >>"$started"
     docker inspect -f "{{(index .NetworkSettings.Networks \"$NETWORK\").IPAddress}}" \
         intelis-casts-backup-server
 }
@@ -228,7 +233,6 @@ record() {
     [ -f "$CASTS_DIR/scenarios/$scenario.exp" ] || { log "record-casts: no scenario $scenario"; exit 1; }
 
     local image="$CURRENT_IMAGE" network=bridge server_ip="" setup_key=""
-    current_container="$container"
     [ "$(scenario_option "$scenario" base)" = installed ] && image="$INSTALLED_IMAGE"
     case "$(scenario_option "$scenario" needs)" in
         backup-server)

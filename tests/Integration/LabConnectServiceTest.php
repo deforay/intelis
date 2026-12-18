@@ -288,11 +288,11 @@ final class LabConnectServiceTest extends TestCase
     }
 
     /**
-     * Two first saves at once: the second waits for the first to commit, so
-     * an install never gets two instance ids. The other connection is a first
-     * save that has taken its lock and not yet added the row.
+     * A first save that has taken its lock and not yet added the row makes a
+     * second one wait. The lock is the lab id's config row: the empty
+     * table's gap locks alone would let both read no row.
      */
-    public function testASecondSaveWaitsForTheFirstToCommit(): void
+    public function testASecondSaveWaitsOnTheFirstSavesLock(): void
     {
         $other = self::otherConnection();
         $db = LegacyAppHarness::db();
@@ -307,12 +307,46 @@ final class LabConnectServiceTest extends TestCase
                 $waited = true;
             }
             self::assertTrue($waited, 'the second save waits for the first');
-            self::assertSame(0, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+            self::assertSame([], self::committedInstances());
+        } finally {
+            $other->rollback();
+            $other->close();
+            $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+        }
+    }
 
-            // The first one done, the second goes ahead.
+    /**
+     * Two first saves at once: the second waits for the first to commit, then
+     * updates the row the first added, so an install never gets two instance
+     * ids. The other connection is the first save, done the way saveToken()
+     * does it, and not yet committed.
+     */
+    public function testASecondSaveWaitsForTheFirstThenUpdatesItsRow(): void
+    {
+        $other = self::otherConnection();
+        $db = LegacyAppHarness::db();
+        $other->begin_transaction();
+        $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
+        $other->query('SELECT COUNT(*) FROM s_vlsm_instance FOR UPDATE');
+        $other->query("INSERT INTO s_vlsm_instance (vlsm_instance_id, sts_token) VALUES ('first-run', 'sts_first')");
+        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        try {
+            $waited = false;
+            try {
+                $this->service([])->saveToken('sts_second');
+            } catch (\Throwable) {
+                $waited = true;
+            }
+            self::assertTrue($waited, 'the second save waits while the first is open');
+            self::assertSame([], self::committedInstances());
+
+            // The first one committed, the second updates its row.
             $other->commit();
             $this->service([])->saveToken('sts_second');
-            self::assertCount(1, self::committedInstances());
+            self::assertSame(
+                [['vlsm_instance_id' => 'first-run', 'sts_token' => 'sts_second']],
+                self::committedInstances()
+            );
         } finally {
             $other->close();
             $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');
