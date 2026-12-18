@@ -64,22 +64,6 @@ $userNameList = $usersService->getAllUsers(null, 'active', 'drop-down');
 $testPlatformResult = $general->getTestingPlatforms($_GET['type'], scopeToLab: true);
 
 [$maxId, $batchCode] = $batchService->createBatchCode();
-//Set last machine label order
-$machinesLabelOrder = [];
-foreach ($testPlatformResult as $machine) {
-    $lastOrderQuery = "SELECT label_order   FROM batch_details
-                        WHERE machine = ? ORDER BY request_created_datetime DESC";
-    $lastOrderInfo = $db->rawQuery($lastOrderQuery, [$machine['instrument_id']]);
-    if (isset($lastOrderInfo[0]['label_order']) && trim((string) $lastOrderInfo[0]['label_order']) !== '') {
-        $lastOrder = json_decode((string) $lastOrderInfo[0]['label_order'], true);
-        // An order that cannot be read must not stop the page: skip this instrument.
-        if (is_array($lastOrder)) {
-            $machinesLabelOrder[$machine['instrument_id']] = implode(",", $lastOrder);
-        }
-    } else {
-        $machinesLabelOrder[$machine['instrument_id']] = '';
-    }
-}
 $testTypeQuery = "SELECT * FROM r_test_types
                     WHERE test_status='active'
                     ORDER BY test_standard_name ASC";
@@ -187,8 +171,7 @@ $previousMachine = $batchService->getLastInstumentForBatch($_GET['type']);
                             <option value="">
                                 <?php echo _translate("-- Select --"); ?>
                             </option>
-                            <?php foreach ($testPlatformResult as $machine) {
-                                $labelOrder = $machinesLabelOrder[$machine['instrument_id']] ?? ''; ?>
+                            <?php foreach ($testPlatformResult as $machine) { ?>
                                 <option value="<?php echo _sanitizeOutput($machine['instrument_id']); ?>"
                                     <?= ($previousMachine == $machine['instrument_id']) ? 'selected' : '' ?>
                                     data-no-of-samples="<?php echo _sanitizeOutput($machine['max_no_of_samples_in_a_batch']); ?>">
