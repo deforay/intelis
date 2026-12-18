@@ -149,15 +149,34 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame('/nonexistent/old', readlink($this->target));
     }
 
-    public function testAnUnusableRootOwnedFileIsKeptButReported(): void
+    /** @return array<string, array{string, int}> */
+    public static function unusableCommands(): array
     {
-        file_put_contents($this->target, '');
-        chmod($this->target, 0644);
+        return [
+            'empty, can run'          => ['', 0755],
+            'has a script, cannot run' => ["#!/bin/bash\necho protected\n", 0644],
+        ];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('unusableCommands')]
+    public function testAnUnusableRootOwnedFileIsKeptButReported(string $content, int $mode): void
+    {
+        file_put_contents($this->target, $content);
+        chmod($this->target, $mode);
         file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
 
         $this->assertSame('rc=1', $this->installCommand($this->install));
         $this->assertFalse(is_link($this->target));
-        $this->assertSame('', file_get_contents($this->target));
+        $this->assertSame($content, file_get_contents($this->target));
+    }
+
+    public function testAnUnfinishedOlderScriptIsNotLinked(): void
+    {
+        symlink('/nonexistent/old', $this->target);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\nif true; then\n");
+
+        $this->assertSame('rc=1', $this->installCommand($this->install));
+        $this->assertSame('/nonexistent/old', readlink($this->target));
     }
 
     /** awk finished, but its copy is short: the command that was there stays. */
