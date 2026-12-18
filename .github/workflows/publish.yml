@@ -137,10 +137,13 @@ jobs:
           OLD: ${{ steps.publish.outputs.old }}
           SHA: ${{ steps.publish.outputs.sha }}
         run: |
-          # sts-setup and the token script, and the STS side they talk to.
+          # sts-setup and the token script, the Composer commands that run them,
+          # and the STS side they talk to.
           paths=(scripts intelis bin/backup-configs.php sys/migrations composer.lock
-                 bin/setup/setup-sts.php bin/token.php app/classes/Services/STS
-                 app/remote/v2/connect.php app/remote/v2/get-token.php
+                 composer.json bin/setup/setup-sts.php bin/token.php
+                 app/includes/purge-cache.php app/classes/Services/STS
+                 app/api/version.php app/remote/v2/connect.php app/remote/v2/get-token.php
+                 app/remote/remote/sts-metadata-sender.php
                  app/tasks/remote/sts-metadata-receiver.php
                  bin/dev/record-casts bin/dev/casts .github/workflows/operator-paths.yml)
           if [ -n "$OLD" ] && git diff --quiet "$OLD" "$SHA" -- "${paths[@]}"; then

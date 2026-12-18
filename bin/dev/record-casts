@@ -75,10 +75,19 @@ fi
 
 log() { printf '%s\n' "$*" >&2; }
 
+# One recording at a time: runs share the container names, the network and
+# the files they write, so a second run would remove the first one's
+# containers. The lock is a directory, made in one step or not at all.
+tmp_root="${TMPDIR:-/tmp}"
+lock_dir="${tmp_root%/}/intelis-record-casts.lock"
+if ! mkdir "$lock_dir" 2>/dev/null; then
+    log "record-casts: another recording is running (remove $lock_dir if it is not)"
+    exit 1
+fi
+
 # Whatever stops the run, a failed step or Ctrl-C, removes the containers it
-# started: they run privileged, with the host's cgroup tree mounted. Only this
-# run's own: another recording may be using the same names. Some start in a
-# subshell, so each container's id goes into a file, not a variable.
+# started: they run privileged, with the host's cgroup tree mounted. Some
+# start in a subshell, so each container's id goes into a file, not a variable.
 started="$(mktemp)"
 sts_ca=""
 cleanup() {
@@ -88,6 +97,7 @@ cleanup() {
     done <"$started"
     rm -f "$started"
     [ -z "$sts_ca" ] || rm -f "$sts_ca"
+    rmdir "$lock_dir" 2>/dev/null || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT TERM
