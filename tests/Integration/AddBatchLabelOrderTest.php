@@ -17,7 +17,8 @@ use Tests\Support\TestRun;
 
 /**
  * An instrument's last batch can hold a label order that cannot be read. It
- * used to stop the Add Batch page from opening. The page no longer reads it.
+ * used to stop the Add Batch page from opening. The page also ran one query
+ * for each instrument to read that order, and never used it.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
