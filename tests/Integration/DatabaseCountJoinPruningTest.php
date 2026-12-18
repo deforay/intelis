@@ -186,6 +186,17 @@ final class DatabaseCountJoinPruningTest extends TestCase
         self::assertStringNotContainsString('JOIN', $sent, 'both columns of the key');
     }
 
+    public function testANegatedKeyConditionIsCountedWithIt(): void
+    {
+        [$count, $real, $sent] = $this->counted(
+            "SELECT s.id FROM samples s LEFT JOIN batches b ON NOT (b.code = 'B1' AND b.batch_id = s.batch_id)"
+        );
+
+        self::assertSame(7, $real);
+        self::assertSame($real, $count);
+        self::assertStringContainsString('JOIN batches', $sent);
+    }
+
     public function testABigintKeyIsCountedWithIt(): void
     {
         [$count, $real, $sent] = $this->counted('SELECT s.id FROM samples s LEFT JOIN bigs g ON g.id = s.big_id');
