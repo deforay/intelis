@@ -599,9 +599,13 @@ try {
             if (!is_readable($sqlitePath)) {
                 $io->warning("$webAccount cannot read that file, so InteLIS would find nothing in it.");
                 if (requestPrivileged($requests, 'grant-read', $sqlitePath)) {
-                    $io->text('When setup finishes, it asks whether to let ' . $webAccount . ' read it.');
+                    $io->text(sprintf(_translate('When setup finishes, it asks whether to let %s read it.'), $webAccount));
                 } else {
-                    $closingNotes[] = 'Until ' . $webAccount . ' can read ' . $sqlitePath . ', no results will arrive.';
+                    $closingNotes[] = sprintf(
+                        _translate('Until %s can read %s, no results will arrive.'),
+                        $webAccount,
+                        $sqlitePath
+                    );
                 }
             }
         } elseif ($webAccount !== null && PHP_OS_FAMILY !== 'Windows') {
@@ -1057,8 +1061,17 @@ try {
                         }
 
                         if ($requests !== null) {
-                            if (requestPrivileged($requests, 'ufw-allow', $from, (string) $dbPort)) {
-                                $io->text("When setup finishes, it asks whether to open port $dbPort to $from.");
+                            // intelis checks the address before root adds the
+                            // rule, and it takes any, IPv4 or an IPv4 network.
+                            // Any other address gets the command to run instead.
+                            $checkable = $from === 'any'
+                                || filter_var($from, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false;
+                            if ($checkable && requestPrivileged($requests, 'ufw-allow', $from, (string) $dbPort)) {
+                                $io->text(sprintf(
+                                    _translate('When setup finishes, it asks whether to open port %s to %s.'),
+                                    (string) $dbPort,
+                                    $from
+                                ));
                             } else {
                                 $closingNotes[] = 'Port ' . $dbPort . ' is closed. When you want it open: sudo ' . $rule;
                             }

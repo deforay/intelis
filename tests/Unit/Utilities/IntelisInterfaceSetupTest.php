@@ -131,11 +131,33 @@ final class IntelisInterfaceSetupTest extends TestCase
         $this->assertSame(["ufw: allow from {$from} to any port 3306 proto tcp"], $this->log());
     }
 
-    public function testNothingHappensWhenTheOperatorSaysNo(): void
+    /** @return array<string, array{string}> */
+    public static function operatorAnswers(): array
     {
-        $this->apply("grant-read\t{$this->toolDb}\nufw-allow\t10.0.0.5\t3306\n", null, false);
+        return ['no to both' => ["n\nn\n"], 'nothing typed' => [''], 'Enter, the default' => ["\n\n"]];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('operatorAnswers')]
+    public function testNothingHappensUnlessTheOperatorSaysYes(string $answers): void
+    {
+        $this->apply("grant-read\t{$this->toolDb}\nufw-allow\t10.0.0.5\t3306\n", null, $answers);
 
         $this->assertSame([], preg_grep('/^(setfacl|ufw): /', $this->log()));
+    }
+
+    /** The wizard writes the requests. It must not be what answers yes to them. */
+    public function testTheRequestFileCannotAnswerItsOwnQuestions(): void
+    {
+        $this->apply("ufw-allow\t10.0.0.5\t3306\ny\ny\ny\n", null, '');
+
+        $this->assertSame([], preg_grep('/^ufw: /', $this->log()));
+    }
+
+    public function testEachRequestGetsItsOwnAnswer(): void
+    {
+        $this->apply("ufw-allow\t10.0.0.5\t3306\nufw-allow\t10.0.0.6\t3306\n", null, "n\ny\n");
+
+        $this->assertSame(['ufw: allow from 10.0.0.6 to any port 3306 proto tcp'], $this->log());
     }
 
     private function lastSetfacl(): string
@@ -162,25 +184,28 @@ final class IntelisInterfaceSetupTest extends TestCase
         return (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
     }
 
-    /** Run apply_interface_requests on $requests, with the tool database as what root found. */
-    private function apply(string $requests, ?string $found = null, bool $yes = true): string
+    /**
+     * Run apply_interface_requests on $requests, with the tool database as
+     * what root found, and $answers as what the operator types.
+     */
+    private function apply(string $requests, ?string $found = null, string $answers = "y\ny\ny\n"): string
     {
         $file = $this->dir . '/requests';
         file_put_contents($file, $requests);
         return $this->asRoot(
             'apply_interface_requests www-data ' . escapeshellarg($file) . ' '
                 . escapeshellarg($found ?? $this->toolDb),
-            $yes
+            $answers
         );
     }
 
-    private function asRoot(string $calls, bool $yes = true): string
+    private function asRoot(string $calls, string $answers = ''): string
     {
         $intelis = $this->intelis();
         $functions = '';
         foreach (
             ['cmd_interface_setup', 'apply_interface_requests', 'valid_ufw_source', 'root_runner',
-                'run_composer', 'reclaim_runtime_ownership'] as $name
+                'run_composer', 'reclaim_runtime_ownership', 'confirm'] as $name
         ) {
             self::assertSame(1, preg_match('/^' . $name . '\(\) \{.*?^\}\n/ms', $intelis, $match), $name);
             $functions .= $match[0];
@@ -191,12 +216,14 @@ final class IntelisInterfaceSetupTest extends TestCase
             . 'chown() { :; }' . "\n"
             . 'web_user() { printf www-data; }; runtime_owner() { printf www-data; }' . "\n"
             . 'interface_db_candidates() { printf "%s\n" ' . escapeshellarg($this->toolDb) . '; }' . "\n"
-            . 'confirm() { ' . ($yes ? 'return 0' : 'return 1') . '; }' . "\n"
             . 'warning() { echo "warning: $*"; }; success() { echo "ok: $*"; }; notice_sudo() { :; }' . "\n"
             . 'APP_DIR=' . escapeshellarg($this->app) . "\n"
             . $functions
             . 'cd / && ' . $calls . "\n";
-        exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
+        exec(
+            'printf %s ' . escapeshellarg($answers) . ' | bash -c ' . escapeshellarg($script) . ' 2>&1',
+            $output
+        );
         return implode("\n", $output);
     }
 }
