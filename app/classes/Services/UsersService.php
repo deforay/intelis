@@ -44,6 +44,9 @@ final class UsersService
 
     private int $passwordCost = 12;
 
+    /** @var array{0: string, 1: array}|null the last token found, and its user */
+    private ?array $lastTokenUser = null;
+
     /** @var array<string, bool> request => whether the user may open it, this request */
     private array $aclAnswers = [];
 
@@ -656,10 +659,21 @@ final class UsersService
     }
 
 
+    /**
+     * The active user an API token belongs to, or null.
+     *
+     * An API call asks this three times: the token check, the page, and the token
+     * rotation after it. The last answer is kept, so the user is read once. It
+     * lives as long as this service, one web request; the request was let in by
+     * the first answer, and a rotation through updateUserToken() drops it.
+     */
     public function findUserByApiToken(?string $token = null): ?array
     {
         if ($token === null || $token === '' || $token === '0') {
             return null;
+        }
+        if ($this->lastTokenUser !== null && $this->lastTokenUser[0] === $token) {
+            return $this->lastTokenUser[1];
         }
 
         $this->db->whereEq('u.api_token', $token);
@@ -667,12 +681,17 @@ final class UsersService
         $this->db->innerJoin("roles r", "u.role_id=r.role_id");
         $user = $this->db->getOne("$this->table as u");
 
-        // in case of empty access_type, set default access_type
-        // if the instance is STS, set access_type to collection-site
-        // else set access_type to testing-lab
-        if (empty($user['access_type']) || $user['access_type'] == '') {
+        // No user is null: it used to come back as an array holding only access_type.
+        if (empty($user)) {
+            $user = null;
+        } elseif (empty($user['access_type'])) {
+            // in case of empty access_type, set default access_type
+            // if the instance is STS, set access_type to collection-site
+            // else set access_type to testing-lab
             $user['access_type'] = ($this->commonService->isSTSInstance()) ? 'collection-site' : 'testing-lab';
         }
+        // Only a user is kept: a token is no one's until a write makes it someone's.
+        $this->lastTokenUser = $user === null ? $this->lastTokenUser : [$token, $user];
         return $user;
     }
 
@@ -689,15 +708,10 @@ final class UsersService
         return $return;
     }
 
+    /** Whether the token is an active user's, of a role that exists, as findUserByApiToken() needs. */
     public function validateAuthToken(?string $token = null): bool
     {
-        $result = null;
-        if ($token !== null && $token !== '' && $token !== '0') {
-            $this->db->whereEq('api_token', $token);
-            $this->db->whereEq('status', 'active');
-            $result = $this->db->getOne($this->table, 'user_id');
-        }
-        return !empty($result);
+        return $this->findUserByApiToken($token) !== null;
     }
 
     public function handleTokenAuthentication(?string $token, ?string $userId = null): ?array
@@ -751,6 +765,8 @@ final class UsersService
             'api_token_generated_datetime' => DateUtility::getCurrentDateTime(),
         ];
 
+        // The old token is no one's now.
+        $this->lastTokenUser = null;
         $this->db->whereEq('user_id', $userId);
         if (!$this->db->update($this->table, $data)) {
             // Log error or handle failed update scenario
