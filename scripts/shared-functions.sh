@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=28
+SHARED_FN_VERSION=29
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4067,11 +4067,13 @@ ask_choice() {
             "${options[@]}") || chosen=""
         for ((i = 0; i < count; i++)); do
             if [ "$chosen" = "${labels[$i]} — ${descs[$i]}" ]; then
+                _ui_answered "${labels[$i]}"
                 printf -v "$__outvar" '%s' "${keys[$i]}"
                 log_action "${question} -> ${keys[$i]}"
                 return 0
             fi
         done
+        _ui_answered "${labels[$((default_index - 1))]}"
         printf -v "$__outvar" '%s' "$default_key"
         log_action "${question} -> ${default_key} (default)"
         return 0
@@ -4137,9 +4139,12 @@ ask_multi() {
         local chosen
         chosen=$(gum choose --no-limit --height "$((count + 2))" \
             --header "$question" "${items[@]}") || chosen=""
+        printf ' \033[1m%s\033[0m\n' "$question" >&2
         if [ -z "$chosen" ]; then
+            _ui_answered "All"
             printf '%s\n' "${items[@]}"
         else
+            _ui_answered "$(printf '%s' "$chosen" | paste -sd, - | sed 's/,/, /g')"
             printf '%s\n' "$chosen"
         fi
         return 0
@@ -4226,6 +4231,14 @@ _ui_read_line() {
 # own complaint and returns non-zero to re-ask. An invalid answer is never
 # silently swapped for the default — that is how an operator ends up believing
 # they configured something they did not.
+# What was answered, printed under the question. gum clears its input box and
+# menu when enter is pressed, and leaves nothing on screen: the answers looked
+# skipped, and the password prompts vanished entirely. The plain prompts keep
+# what was typed on screen, so they need none of this.
+_ui_answered() {
+    printf '   \033[1;96m›\033[0m %s\n' "$1" >&2
+}
+
 ask_text() {
     local __outvar="$1" default="$2" question="$3" validator="${4:-}" placeholder="${5:-}"
 
@@ -4261,6 +4274,7 @@ ask_text() {
             continue
         fi
 
+        [ "$(ui_renderer)" = "gum" ] && _ui_answered "${reply:-(none)}"
         printf -v "$__outvar" '%s' "$reply"
         return 0
     done
@@ -4314,9 +4328,13 @@ ask_password() {
 
     while true; do
         if [ "$(ui_renderer)" = "gum" ]; then
-            first=$(gum input --password --header "$question") || first=""
+            printf '\n \033[1m%s\033[0m\n' "$question" >&2
+            first=$(gum input --password) || first=""
+            _ui_answered "********"
             if [ -n "$confirm_question" ]; then
-                second=$(gum input --password --header "$confirm_question") || second=""
+                printf ' \033[1m%s\033[0m\n' "$confirm_question" >&2
+                second=$(gum input --password) || second=""
+                _ui_answered "********"
             else
                 second="$first"
             fi
