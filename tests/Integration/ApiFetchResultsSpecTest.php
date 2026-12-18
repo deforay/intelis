@@ -104,6 +104,55 @@ final class ApiFetchResultsSpecTest extends TestCase
         self::assertSame([], self::differences($example, $payload['data'][0], ''));
     }
 
+    /** @return array<string, array{array<string, mixed>, array<string, mixed>, list<string>}> */
+    public static function comparisons(): array
+    {
+        $objects = [['id' => 1, 'name' => 'a']];
+        return [
+            'same fields' => [['a' => 1, 'b' => null], ['b' => 2, 'a' => 'x'], []],
+            'a field only sent' => [['a' => 1], ['a' => 1, 'b' => 2], ['sent but not in the example: b']],
+            'a field only in the example' => [['a' => 1, 'b' => 2], ['a' => 1], ['in the example but not sent: b']],
+            'an empty array sent for a value' => [
+                ['result' => 'negative'],
+                ['result' => []],
+                ['the example shows a value where the API sends empty: result'],
+            ],
+            'an empty array shown for a value' => [
+                ['result' => []],
+                ['result' => 'negative'],
+                ['the example shows empty where the API sends a value: result'],
+            ],
+            'an empty list sent where the example shows objects' => [
+                ['tests' => $objects],
+                ['tests' => []],
+                ['the example shows objects the seeded sample did not get: tests'],
+            ],
+            'an object shown for a list' => [
+                ['tests' => ['id' => 1]],
+                ['tests' => $objects],
+                ['the example shows an object where the API sends a list: tests'],
+            ],
+            'a later example object missing a nested field' => [
+                ['tests' => [['id' => 1, 'name' => 'a'], ['id' => 2]]],
+                ['tests' => $objects],
+                ['sent but not in the example: tests[].name'],
+            ],
+            'an empty list on both sides' => [['tests' => []], ['tests' => []], []],
+            'a list of values' => [['codes' => ['A', 'B']], ['codes' => ['C']], []],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $example
+     * @param array<string, mixed> $sent
+     * @param list<string> $expected
+     */
+    #[DataProvider('comparisons')]
+    public function testComparesFieldsAndShapes(array $example, array $sent, array $expected): void
+    {
+        self::assertSame($expected, self::differences($example, $sent, ''));
+    }
+
     /**
      * Fields that differ between the spec's example row and the row the API sent,
      * here and in each nested list of objects.
