@@ -84,7 +84,7 @@ if ($general->isSTSInstance()) {
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, "vl.$primaryKey");
 
 $columnSearch = DataTableUtility::buildSearchWhereEscaped($_POST, $aColumns);
 
@@ -93,7 +93,11 @@ if (!empty($columnSearch)) {
      $sWhere[] = $columnSearch;
 }
 
-$sQuery = "SELECT
+// NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
+// which reads and sorts every sample before keeping one page (9.5 s for 10
+// rows on 591,582). Every join below is on a primary key, so without hash
+// joins MySQL reads the sort index and looks up each page row's names.
+$sQuery = "SELECT /*+ NO_BNL() */
                vl.vl_sample_id,
                vl.sample_code,
                vl.remote_sample_code,

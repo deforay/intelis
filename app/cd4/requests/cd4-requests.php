@@ -891,9 +891,10 @@ foreach ($sourceOfRequests as $value => $displayText) {
 						},
 				<?php } ?>
 			],
+			// One column: the server breaks ties on the sample's id, which the
+			// last-modified index can read. A second sort column made it sort every row.
 			"order": [
-				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"],
-				[0, "desc"]
+				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
 			],
 			"fnDrawCallback": function () {
 				var checkBoxes = document.getElementsByName("chk[]");

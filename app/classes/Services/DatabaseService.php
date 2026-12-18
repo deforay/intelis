@@ -12,6 +12,8 @@ use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use PhpMyAdmin\SqlParser\Parser;
+use App\Services\Database\UnusedJoinPruner;
+use PhpMyAdmin\SqlParser\Statements\SelectStatement;
 use App\Exceptions\SystemException;
 use PhpMyAdmin\SqlParser\Components\Limit;
 use PhpMyAdmin\SqlParser\Components\Expression;
@@ -68,6 +70,8 @@ final class DatabaseService extends MysqliDb
     private string $sessionCharset = 'utf8mb4';
     private int $countQueryMaxExecutionMs = 10000;
     private array $parserStatementCache = [];
+    /** @var array<string, list<list<string>>> */
+    private array $uniqueKeyCache = [];
 
     public function __construct($host = null, $username = null, $password = null, $db = null, $port = null, $charset = 'utf8mb4')
     {
@@ -1346,7 +1350,12 @@ final class DatabaseService extends MysqliDb
             return $count;
         }
 
-        $countQuerySessionKey = hash('sha256', $sql . json_encode($params));
+        // Keyed by the count query, which has no LIMIT and no ORDER BY, so turning
+        // the pages of one listing counts it once instead of once per page.
+        $countQuerySessionKey = hash(
+            'sha256',
+            $this->buildCountSql($sql, $statementForParsing, false) . json_encode($params)
+        );
         $now = time();
 
         if (
@@ -1380,19 +1389,14 @@ final class DatabaseService extends MysqliDb
         };
 
         try {
-            $countSql = $this->buildCountSql($sql, $statementForParsing, $useMaxExecutionHint);
-            $countResult = $this->rawQueryOne($countSql, $params);
-            $count = (int) ($countResult['totalCount'] ?? 0);
+            $count = $this->countRows($sql, $params, $statementForParsing, $useMaxExecutionHint);
             $updateCachedCount($count);
         } catch (Throwable $countException) {
-            $message = $countException->getMessage();
-            $maxExecutionExceeded = stripos($message, 'maximum statement execution time exceeded') !== false;
+            $maxExecutionExceeded = $this->isMaxExecutionTimeError($countException);
 
             if ($useMaxExecutionHint && $maxExecutionExceeded) {
                 try {
-                    $countSql = $this->buildCountSql($sql, $statementForParsing, false);
-                    $countResult = $this->rawQueryOne($countSql, $params);
-                    $count = (int) ($countResult['totalCount'] ?? 0);
+                    $count = $this->countRows($sql, $params, $statementForParsing, false);
                     $updateCachedCount($count);
                     LoggerUtility::log('warning', 'Count query exceeded MAX_EXECUTION_TIME hint; retried without limit.');
                 } catch (Throwable $retryException) {
@@ -1421,8 +1425,113 @@ final class DatabaseService extends MysqliDb
         return $count;
     }
 
-    private function buildCountSql(string $sql, ?object $statementForParsing = null, bool $useMaxExecutionHint = true): string
+    /**
+     * Count the rows a listing query returns. Counts first without the joins
+     * that cannot change the number (see UnusedJoinPruner). If that query
+     * fails for any reason but its time limit, counts again with every join, as
+     * a dropped join named through an unqualified column fails this way rather
+     * than giving a different number.
+     */
+    private function countRows(string $sql, ?array $params, ?object $statement, bool $useMaxExecutionHint): int
     {
+        $fullSql = $this->buildCountSql($sql, $statement, $useMaxExecutionHint);
+        $leanSql = $this->buildCountSql($sql, $statement, $useMaxExecutionHint, pruneJoins: true);
+
+        if ($leanSql !== $fullSql) {
+            try {
+                return (int) ($this->rawQueryOne($leanSql, $params)['totalCount'] ?? 0);
+            } catch (Throwable $leanException) {
+                if ($this->isMaxExecutionTimeError($leanException)) {
+                    throw $leanException;
+                }
+                LoggerUtility::log('warning', 'Count without unused joins failed; counting with every join.');
+            }
+        }
+
+        return (int) ($this->rawQueryOne($fullSql, $params)['totalCount'] ?? 0);
+    }
+
+    private function isMaxExecutionTimeError(Throwable $e): bool
+    {
+        return stripos($e->getMessage(), 'maximum statement execution time exceeded') !== false;
+    }
+
+    /**
+     * For each table, its unique keys whose columns are all integers that a
+     * double holds exactly, read from the schema once per table.
+     *
+     * @param list<string> $tables
+     * @return array<string, list<list<string>>>
+     */
+    private function exactIntegerUniqueKeys(array $tables): array
+    {
+        $prefix = $this->defConnectionName . "\0";
+        $missing = array_values(array_filter($tables, fn($t) => !isset($this->uniqueKeyCache[$prefix . $t])));
+
+        if ($missing !== []) {
+            $placeholders = implode(',', array_fill(0, count($missing), '?'));
+            try {
+                // Two queries: joining these two views took 100 ms or more on a
+                // lab server, while each alone takes a millisecond or two.
+                $keyRows = $this->rawQuery(
+                    "SELECT TABLE_NAME AS table_name, INDEX_NAME AS index_name, COLUMN_NAME AS column_name
+                       FROM information_schema.STATISTICS
+                      WHERE TABLE_SCHEMA = DATABASE() AND NON_UNIQUE = 0 AND TABLE_NAME IN ($placeholders)
+                      ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX",
+                    $missing
+                );
+                $typeRows = $this->rawQuery(
+                    "SELECT TABLE_NAME AS table_name, COLUMN_NAME AS column_name, LOWER(DATA_TYPE) AS data_type
+                       FROM information_schema.COLUMNS
+                      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ($placeholders)",
+                    $missing
+                );
+            } catch (Throwable) {
+                // Without the keys no join is dropped: the count is slower, not wrong.
+                return [];
+            }
+
+            $types = [];
+            foreach (is_array($typeRows) ? $typeRows : [] as $row) {
+                $types[$row['table_name'] . "\0" . strtolower((string) $row['column_name'])] = $row['data_type'];
+            }
+
+            $indexes = [];
+            foreach (is_array($keyRows) ? $keyRows : [] as $row) {
+                $index = $row['table_name'] . "\0" . $row['index_name'];
+                $indexes[$index]['table'] = $row['table_name'];
+                // A key on an expression has no column, and one on another type
+                // can match many rows; either makes the whole key unusable.
+                $type = $types[$row['table_name'] . "\0" . strtolower((string) $row['column_name'])] ?? null;
+                $exact = $row['column_name'] !== null
+                    && in_array($type, UnusedJoinPruner::EXACT_INTEGER_TYPES, true);
+                $indexes[$index]['usable'] = ($indexes[$index]['usable'] ?? true) && $exact;
+                $indexes[$index]['columns'][] = (string) $row['column_name'];
+            }
+
+            foreach ($missing as $table) {
+                $this->uniqueKeyCache[$prefix . $table] = [];
+            }
+            foreach ($indexes as $index) {
+                if ($index['usable'] && isset($this->uniqueKeyCache[$prefix . $index['table']])) {
+                    $this->uniqueKeyCache[$prefix . $index['table']][] = $index['columns'];
+                }
+            }
+        }
+
+        $keys = [];
+        foreach ($tables as $table) {
+            $keys[$table] = $this->uniqueKeyCache[$prefix . $table] ?? [];
+        }
+        return $keys;
+    }
+
+    private function buildCountSql(
+        string $sql,
+        ?object $statementForParsing = null,
+        bool $useMaxExecutionHint = true,
+        bool $pruneJoins = false
+    ): string {
         $includeHint = $useMaxExecutionHint && $this->countQueryMaxExecutionMs > 0;
         $countExpression = $includeHint
             ? sprintf('/*+ MAX_EXECUTION_TIME(%d) */ COUNT(*) AS totalCount', $this->countQueryMaxExecutionMs)
@@ -1455,6 +1564,17 @@ final class DatabaseService extends MysqliDb
                     }
                     $innerSql = $statementForCount->build();
                     return sprintf('SELECT %s FROM (%s) AS subquery', $countExpression, $innerSql);
+                }
+
+                if ($pruneJoins && $statementForCount instanceof SelectStatement) {
+                    try {
+                        $statementForCount = UnusedJoinPruner::prune(
+                            $statementForCount,
+                            $this->exactIntegerUniqueKeys(...)
+                        );
+                    } catch (Throwable) {
+                        // Keep every join: the count is slower, not wrong.
+                    }
                 }
 
                 $statementForCount->expr = [new Expression($countExpression)];

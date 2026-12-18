@@ -123,8 +123,15 @@ final class DataTableUtility
 
     /**
      * Build ORDER BY safely from DataTables params.
+     *
+     * $tieBreaker, when given, is a unique column added last, in the direction
+     * of the first sort column. Rows that tie keep one order from page to page,
+     * and a sort on an indexed column followed by the primary key can read that
+     * index: InnoDB stores the primary key in every index, so "last modified,
+     * then id" reads 10 rows where "last modified, then sample code" sorted all
+     * of them.
      */
-    public static function buildOrder(array $request, array $orderColumns): ?string
+    public static function buildOrder(array $request, array $orderColumns, ?string $tieBreaker = null): ?string
     {
         if (!isset($request['iSortCol_0'])) {
             return null;
@@ -161,7 +168,15 @@ final class DataTableUtility
             $order[] = $column . ' ' . $dir;
         }
 
-        return $order === [] ? null : implode(', ', $order);
+        if ($order === []) {
+            return null;
+        }
+
+        if ($tieBreaker !== null && !in_array($tieBreaker, array_map(fn($o) => strstr($o, ' ', true), $order), true)) {
+            $order[] = $tieBreaker . (str_ends_with($order[0], ' DESC') ? ' DESC' : ' ASC');
+        }
+
+        return implode(', ', $order);
     }
 
     /**
