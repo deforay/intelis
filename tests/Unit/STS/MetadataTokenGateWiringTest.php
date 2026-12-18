@@ -140,6 +140,19 @@ final class MetadataTokenGateWiringTest extends TestCase
             $service
         );
         self::assertSame(2, substr_count($service, '$this->writeInstance('), 'the token save and the connect');
+        // Both inside their transaction: it holds the lock from the check to the write.
+        self::assertMatchesRegularExpression(
+            "/public function saveToken\\(string \\\$token\\): void\\s*\\{\\s*"
+                . "\\\$this->db->beginTransaction\\(\\);\\s*try \\{\\s*"
+                . "\\\$this->writeInstance\\(\\['sts_token' => \\\$token\\]\\);\\s*"
+                . "\\\$this->db->commitTransaction\\(\\);/",
+            $service
+        );
+        self::assertMatchesRegularExpression(
+            "/private function saveConnection\\(int \\\$labId, string \\\$token\\): void\\s*\\{\\s*"
+                . "\\\$this->db->beginTransaction\\(\\);\\s*try \\{\\s*\\\$this->writeInstance\\(/",
+            $service
+        );
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
         self::assertStringContainsString("\$strict = in_array('--strict', \$_SERVER['argv'] ?? [], true);", $script);
         // Before any early exit, so a run with no STS to ask fails too.
