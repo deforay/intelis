@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=30
+SHARED_FN_VERSION=31
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -4490,11 +4490,15 @@ hosts_file_add_local() {
     if [ -n "$resolved" ] && ! ip_is_local "$resolved"; then
         # Not a fault. A server behind a router or firewall resolves its own
         # public name to the router's address, which it does not hold, and
-        # needs no entry. The warning that said "not this machine" read as a
-        # broken DNS record. When the name does belong to another server,
-        # leaving it out is right too.
+        # usually needs no entry. The warning that said "not this machine" read
+        # as a broken DNS record. The entry is still left out, because the
+        # name may belong to another server. A router that does not loop
+        # traffic back leaves this machine unable to reach itself by that
+        # name, so the operator is told which line to add then.
         print info "${name} resolves to ${resolved}, an address this machine does not have."
-        print info "That is normal when a router or firewall forwards that address to this server. No /etc/hosts entry is needed."
+        print info "That is normal when a router or firewall forwards that address to this server."
+        print info "Not added to /etc/hosts, so this machine reaches ${name} through ${resolved}."
+        print info "If it cannot, because the router does not loop traffic back, add this line to /etc/hosts: 127.0.0.1 ${name}"
         log_action "Refused /etc/hosts entry for ${name}: resolves to ${resolved}"
         return 1
     fi
