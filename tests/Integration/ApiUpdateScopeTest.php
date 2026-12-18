@@ -346,6 +346,23 @@ final class ApiUpdateScopeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testAProfilePostIsTheFirstUseOfARenewedToken(): void
+    {
+        // Renewed: a phone may still be on the token before.
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE user_details SET api_token_previous = 'token-before' WHERE user_id = 'emr-user'"
+        );
+
+        $response = $this->postProfile(['userId' => 'b-posted', 'userName' => 'Renamed']);
+
+        self::assertSame('success', $response['status']);
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT api_token_previous_until FROM user_details WHERE user_id = 'emr-user'"
+        );
+        self::assertNotNull($row['api_token_previous_until'], 'The token before had no end set');
+    }
+
+    #[RunInSeparateProcess]
     public function testAProfilePostByUserIdChangesOnlyThatUser(): void
     {
         $neighbour = $this->users()['a-neighbour'];

@@ -97,7 +97,7 @@ final class AuditTriggerService
      * @var array<string,list<string>>
      */
     public const array SENSITIVE_COLUMNS = [
-        'user_details' => ['api_token', 'password'],
+        'user_details' => ['api_token', 'api_token_previous', 'password'],
     ];
 
     /**

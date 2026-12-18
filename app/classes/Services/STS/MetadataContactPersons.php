@@ -22,6 +22,7 @@ final class MetadataContactPersons
 {
     public const array NOT_SENT = [
         'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
+        'api_token_previous', 'api_token_previous_until',
     ];
 
     public function __construct(private readonly DatabaseService $db)

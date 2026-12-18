@@ -195,6 +195,10 @@ try {
     }
 
     if ($id != false) {
+        if (!empty($user)) {
+            // This route can skip the token check, so it confirms a renewed token itself.
+            $usersService->confirmTokenUse($authToken);
+        }
         $payload = [
             'status' => 'success',
             'timestamp' => time(),

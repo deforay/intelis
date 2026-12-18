@@ -357,6 +357,25 @@ final class ApiV2UserProfileTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testASavedProfileIsTheFirstUseOfARenewedToken(): void
+    {
+        // Renewed: a phone may still be on the token before.
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE user_details SET api_token_previous = 'token-before' WHERE user_id = 'api-user'"
+        );
+
+        ['code' => $code] = $this->post(self::USER_TOKEN, [
+            'profile' => ['userName' => 'My New Name', 'email' => 'api@example.org'],
+        ]);
+
+        self::assertSame(200, $code);
+        $row = LegacyAppHarness::db()->rawQueryOne(
+            "SELECT api_token_previous_until FROM user_details WHERE user_id = 'api-user'"
+        );
+        self::assertNotNull($row['api_token_previous_until'], 'The token before had no end set');
+    }
+
+    #[RunInSeparateProcess]
     public function testMissingNameIsA400WithTheReason(): void
     {
         ['code' => $code, 'payload' => $payload] = $this->post(self::LAB_TOKEN, [

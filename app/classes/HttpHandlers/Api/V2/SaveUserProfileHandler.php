@@ -86,6 +86,10 @@ final readonly class SaveUserProfileHandler
             );
         }
 
+        if ($caller['type'] === 'user') {
+            // This endpoint checks its own token: a renewed one is in use from here.
+            $this->users->confirmTokenUse($token);
+        }
         return ApiV2Response::success($result + ['caller' => $caller['type']]);
     }
 
