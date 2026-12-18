@@ -12,9 +12,9 @@
  *
  * The check reads every PHP file in the folders it is given with PHP's
  * tokenizer, so a call named in a comment or a string does not count. It fails
- * on any static call (Row::, $class::, static::) to a method named fromValue(), fromValues(),
+ * on any call to a method named fromValue(), fromValues(),
  * fromValuesWithStyle() or fromValuesWithStyles(), whatever the class is
- * called. Going by the method name alone means no import, alias or namespace
+ * called and however it is called: Row::, $class::, static:: or $row->. Going by the method name alone means no import, alias or namespace
  * can hide a call. No other class in the code base has methods with these
  * names. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
  * upload fixtures, some with formula cells on purpose. A folder that does not
@@ -63,7 +63,9 @@ function refusedCalls(string $source): array
     $found = [];
     $last = count($tokens) - 2;
     for ($i = 1; $i <= $last; $i++) {
-        if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_DOUBLE_COLON) {
+        // PHP also runs a static method called through an object: $row->fromValues().
+        $operators = [T_DOUBLE_COLON, T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR];
+        if (!is_array($tokens[$i]) || !in_array($tokens[$i][0], $operators, true)) {
             continue;
         }
         $method = $tokens[$i + 1];
@@ -72,7 +74,7 @@ function refusedCalls(string $source): array
         }
         if (in_array(strtolower($method[1]), REFUSED, true)) {
             $class = is_array($tokens[$i - 1]) ? $tokens[$i - 1][1] : $tokens[$i - 1];
-            $found[] = "{$method[2]}: {$class}::{$method[1]}()";
+            $found[] = "{$method[2]}: {$class}{$tokens[$i][1]}{$method[1]}()";
         }
     }
     return $found;
