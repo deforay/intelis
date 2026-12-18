@@ -317,4 +317,44 @@ final class SpreadsheetUtilityTest extends TestCase
         // With no escape character, a backslash before a quote is plain text and the quote is doubled.
         self::assertSame("'=1+1;-2;\"a\"\"b\\\"\"c\"\n", $written);
     }
+
+    public function testTheCsvGuardIsPrintedInlineRightAfterTheButtonsScript(): void
+    {
+        $guardFile = dirname(__DIR__, 3) . '/public/assets/js/csv-cell.js';
+        $html = SpreadsheetUtility::buttonsWithCsvGuard('/assets/js/buttons.html5.min.js?v=1&x="', $guardFile);
+
+        self::assertStringStartsWith(
+            '<script type="text/javascript" src="/assets/js/buttons.html5.min.js?v=1&amp;x=&quot;"></script>' . "\n"
+                . '<script type="text/javascript">',
+            $html
+        );
+        self::assertStringContainsString((string) file_get_contents($guardFile), $html);
+        self::assertStringEndsWith("</script>\n", $html);
+        self::assertSame(2, substr_count($html, '<script'));
+    }
+
+    /** @return array<string, array{?string}> */
+    public static function unusableGuards(): array
+    {
+        return [
+            'no file' => [null],
+            'not the guard' => ['window.x = 1;'],
+            'a closing script tag inside' => ["function guardCsvButtons() {}\n'</SCRIPT>';"],
+        ];
+    }
+
+    #[DataProvider('unusableGuards')]
+    public function testWithoutAUsableGuardNeitherScriptIsPrinted(?string $guard): void
+    {
+        $guardFile = sys_get_temp_dir() . '/intelis-guard-' . bin2hex(random_bytes(4)) . '.js';
+        if ($guard !== null) {
+            file_put_contents($guardFile, $guard);
+        }
+        try {
+            $html = SpreadsheetUtility::buttonsWithCsvGuard('/assets/js/buttons.html5.min.js', $guardFile);
+            self::assertSame('', $html);
+        } finally {
+            @unlink($guardFile);
+        }
+    }
 }

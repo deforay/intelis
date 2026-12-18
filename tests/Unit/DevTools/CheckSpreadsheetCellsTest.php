@@ -213,11 +213,14 @@ final class CheckSpreadsheetCellsTest extends TestCase
     {
         $buttons = '<script src="<?= _asset(\'/assets/js/buttons.html5.min.js\') ?>"></script>';
         return [
-            'the Buttons HTML5 script alone' => ['app/page.php', $buttons],
-            'csv-cell.js before it, not after' => [
+            'the Buttons HTML5 script in a page' => ['app/page.php', $buttons],
+            'with csv-cell.js after it' => [
                 'app/page.php',
-                '<script src="/assets/js/csv-cell.js"></script>' . "\n" . $buttons,
+                $buttons . "\n" . '<script src="/assets/js/csv-cell.js"></script>',
             ],
+            'in a comment' => ['app/page.php', '<!-- <script src="/assets/js/buttons.html5.min.js"></script> -->'],
+            'from PHP' => ['app/page.php', "<?php echo _asset('/assets/js/Buttons.HTML5.min.js');"],
+            'from a script file' => ['app/module.js', "$.getScript('/assets/js/buttons.html5.min.js');"],
             'a CSV download built in a page' => [
                 'app/page.php',
                 "<script>new Blob([a.join(',')], {type: 'text/csv;charset=utf-8;'});</script>",
@@ -252,10 +255,9 @@ final class CheckSpreadsheetCellsTest extends TestCase
     public static function browserCsvWithTheRule(): array
     {
         return [
-            'csv-cell.js after the Buttons HTML5 script' => [
-                'app/page.php',
-                '<script src="/assets/js/buttons.html5.min.js"></script>'
-                    . "\n" . '<script src="/assets/js/csv-cell.js"></script>',
+            'the one loader' => [
+                'app/system/functions.php',
+                "<?php\nfunction _buttonsHtml5Scripts() { return _asset('/assets/js/buttons.html5.min.js'); }",
             ],
             'a download through csvDownload' => ['app/page.php', "<script>csvDownload('a.csv', rows);</script>"],
             'a server download' => ['app/page.php', "<?php header('Content-Type: text/csv');"],
