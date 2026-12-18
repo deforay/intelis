@@ -16,18 +16,14 @@ set setup_key $env(STS_SETUP_KEY)
 wait_prompt
 type_command "sudo intelis sts-setup"
 
-# The first, forced metadata download can be quiet for a while. The run ends
-# with the lab's first STS token, after setup itself is complete.
+# Setup first, to `STS setup complete!`. The first, forced metadata download
+# can be quiet for a while.
 set timeout 600
 expect {
     -re {\[sudo\] password for labuser:}            { sleep 1; send "$sudo_password\r"; exp_continue }
     "Enter STS URL (or press Enter to skip)"         { answer "https://sts.example.org"; exp_continue }
     "Setup key (or press Enter to stop)"             { answer $setup_key; exp_continue }
-    "STS setup complete!"                            { exp_continue }
-    "STS token created:"                             {}
-    "Could not get an STS token"                     { fail "the lab got no STS token" }
-    "The STS sent no answer"                         { fail "the STS gave no token" }
-    "The STS refused this lab's token"               { fail "the STS refused the new token" }
+    "STS setup complete!"                            {}
     "Cannot connect to STS at this URL"              { fail "the STS did not answer" }
     "This STS does not use setup keys yet"           { fail "the STS took no setup key" }
     "This setup key is wrong"                        { fail "the STS refused the setup key" }
@@ -37,4 +33,18 @@ expect {
     eof     { fail "shell ended early" }
 }
 
-finish
+# Then the lab's first STS token, saved, and nothing failing up to the prompt.
+set got_token 0
+set timeout 120
+expect {
+    "STS token created:"                             { set got_token 1; exp_continue }
+    "Could not get an STS token"                     { fail "the lab got no STS token" }
+    "could not save it"                              { fail "the lab did not save its STS token" }
+    "The STS sent no answer"                         { fail "the STS gave no token" }
+    "The STS refused this lab's token"               { fail "the STS refused the new token" }
+    -re {\$ $}                                       { if {!$got_token} { fail "no STS token" } }
+    timeout { fail "no STS token" }
+    eof     { fail "shell ended early" }
+}
+
+finish 1

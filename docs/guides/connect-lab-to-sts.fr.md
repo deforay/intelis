@@ -143,7 +143,7 @@ L'exécuter sur la machine InteLIS du laboratoire, jamais sur le STS lui-même.
             changer seulement quand la machine a été réglée sur le mauvais
             laboratoire.
 
-    4. Vérifier que la dernière ligne contient `STS setup complete!`.
+    4. Vérifier que la configuration affiche `STS setup complete!`.
     5. Lancer une synchronisation. Utiliser la situation **Vérifier la
        connexion**.
 
