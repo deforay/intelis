@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=38
+SHARED_FN_VERSION=39
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1274,7 +1274,7 @@ intelis_chosen_primary() {
 # Copies setup keeps when it replaces an installation (<folder>-YYYYMMDD-HHMMSS)
 # never count. $1 is the folder to look in, /var/www unless a test says.
 intelis_choose_primary() {
-    local root="${1:-/var/www}" dir name preferred="" others="" spares=""
+    local root="${1:-/var/www}" dir name preferred="" others="" spares="" lower
     for dir in "$root/intelis" "$root/vlsm"; do
         intelis_looks_like_install "$dir" && { printf '%s' "$dir"; return 0; }
     done
@@ -1283,7 +1283,8 @@ intelis_choose_primary() {
         name="$(basename "$dir")"
         [[ "$name" =~ -[0-9]{8}-[0-9]{6}$ ]] && continue
         intelis_looks_like_install "$dir" || continue
-        if [[ "$name" =~ (^|[-_.])(training|test|testing|demo|staging|sandbox)([-_.]|$) ]]; then
+        lower="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"
+        if [[ "$lower" =~ (^|[-_.])(training|test|testing|demo|staging|sandbox)([-_.]|$) ]]; then
             [ -n "$spares" ] || spares="$dir"
         else
             [ -n "$others" ] || others="$dir"
@@ -1335,8 +1336,9 @@ install_intelis_command() {
             return 1
         fi
         # A link to another installation's script cannot be checked against
-        # this download, and that installation is the primary: leave it.
-        if [ "$primary" != "$lis_path" ] && { [ -e "$target" ] || [ -L "$target" ]; }; then
+        # this download, and that installation is the primary: leave it,
+        # unless it leads nowhere.
+        if [ "$primary" != "$lis_path" ] && [ -e "$target" ]; then
             print info "intelis command left as it is: it acts on ${primary}."
             return 0
         fi

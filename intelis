@@ -154,20 +154,29 @@ all_installs() {
 # the next `sudo intelis` ran as root.
 INSTALLED_APP_DIR=""
 
+# The installation this command acts on when it is not run from inside one.
+outside_install() {
+    local dir
+    if [ -n "$INSTALLED_APP_DIR" ] && looks_like_install "$INSTALLED_APP_DIR"; then
+        printf '%s' "$INSTALLED_APP_DIR"
+        return 0
+    fi
+    dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+    if [ -f "${dir}/composer.json" ]; then
+        printf '%s' "$dir"
+        return 0
+    fi
+    find_install
+}
+
 if [ -f "composer.json" ]; then
     APP_DIR="$(pwd)"
-elif [ -n "$INSTALLED_APP_DIR" ] && looks_like_install "$INSTALLED_APP_DIR"; then
-    APP_DIR="$INSTALLED_APP_DIR"
 else
-    APP_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-
-    if [ ! -f "${APP_DIR}/composer.json" ]; then
-        APP_DIR="$(find_install)" || {
-            printf '\033[1;91m❌\033[0m No InteLIS installation found under /var/www.\n' >&2
-            printf '   Run this from inside the installation directory, or install InteLIS first.\n' >&2
-            exit 1
-        }
-    fi
+    APP_DIR="$(outside_install)" || {
+        printf '\033[1;91m❌\033[0m No InteLIS installation found under /var/www.\n' >&2
+        printf '   Run this from inside the installation directory, or install InteLIS first.\n' >&2
+        exit 1
+    }
 fi
 
 # --- output -------------------------------------------------------------------
@@ -889,12 +898,16 @@ COMMAND_FILE="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}"
 cmd_primary() {
     local wanted="${1:-}" path self tmp
     if [ -z "$wanted" ]; then
-        if [ -n "$INSTALLED_APP_DIR" ]; then
-            info "intelis acts on ${INSTALLED_APP_DIR}"
-        else
-            info "intelis acts on ${APP_DIR}"
+        if [ -n "$INSTALLED_APP_DIR" ] && ! looks_like_install "$INSTALLED_APP_DIR"; then
+            warning "intelis was set to act on ${INSTALLED_APP_DIR}, which is no longer an installation."
         fi
-        [ -f "$PRIMARY_FILE" ] && info "Chosen with sudo intelis primary: $(head -n 1 "$PRIMARY_FILE")"
+        path="$(outside_install)" || path=""
+        if [ -n "$path" ]; then
+            info "intelis acts on ${path}"
+        else
+            warning "No InteLIS installation found under /var/www."
+        fi
+        [ -f "composer.json" ] && [ "$(pwd)" != "$path" ] && info "Run from $(pwd), it acts on $(pwd)."
         info "To change it: sudo intelis primary <folder>"
         return 0
     fi
