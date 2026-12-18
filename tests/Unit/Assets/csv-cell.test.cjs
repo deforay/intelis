@@ -75,3 +75,10 @@ test('csvSafeData leaves out the parts an export does not have', () => {
     assert.equal(data.footer, null);
     assert.deepEqual(data.body.map((row) => [...row]), [["'=1"]]);
 });
+
+test('csvLine quotes each value, doubles its quotes and keeps formula-like text as text', () => {
+    assert.equal(
+        load().csvLine(['=1+1', 'say "hi"', 'A",=1+1,', '-2', 0, false, null, undefined, '']),
+        '"\'=1+1","say ""hi""","A"",=1+1,","-2","0","false","","",""'
+    );
+});

@@ -10,6 +10,13 @@
  * csvSafeData(data): the same for a DataTables Buttons export, given as the
  * exportOptions customizeData option. It changes the header, body and footer
  * in place.
+ *
+ * csvLine(values): one CSV line for a download the page builds itself. Each
+ * value goes through csvSafeCell(), is quoted, and has its quotes doubled.
+ * null and undefined are written as empty fields, 0 and false as written.
+ *
+ * check-spreadsheet-cells refuses a csvHtml5 button without csvSafeData, and
+ * a text/csv download built without csvLine().
  */
 (function (window) {
     'use strict';
@@ -40,6 +47,14 @@
         }
     }
 
+    function csvLine(values) {
+        return values.map(function (value) {
+            var text = value === null || value === undefined ? '' : String(value);
+            return '"' + csvSafeCell(text).replace(/"/g, '""') + '"';
+        }).join(',');
+    }
+
     window.csvSafeCell = csvSafeCell;
+    window.csvLine = csvLine;
     window.csvSafeData = csvSafeData;
 })(window);
