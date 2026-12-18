@@ -39,7 +39,8 @@ final class UnusedJoinPruner
     /** Integer types whose every value is exact as a double. */
     public const array EXACT_INTEGER_TYPES = ['tinyint', 'smallint', 'mediumint', 'int'];
 
-    private const string NAME = '`?([A-Za-z0-9_$]+)`?';
+    /** "name.column", optionally in backticks: group 1 the name, group 2 the column. */
+    private const string REFERENCE = '`?([A-Za-z0-9_$]+)`?\s*\.\s*`?([A-Za-z0-9_$]+)`?';
 
     /**
      * A copy of the statement without the joins that cannot change its count.
@@ -145,6 +146,12 @@ final class UnusedJoinPruner
     /**
      * Whether the ON clause pins every column of one of the keys.
      *
+     * The clause must be a plain chain of simple pieces joined by AND, read
+     * from its text. A piece may be "column = value", another comparison of a
+     * column with a value, or "column IS [NOT] NULL". Anything else, such as
+     * brackets, NOT, OR, BETWEEN or a function, keeps the join: in
+     * "NOT (b.code = x AND b.id = y)" the "b.id = y" pins nothing.
+     *
      * @param list<list<string>> $keys
      */
     private static function matchesAtMostOneRow(JoinKeyword $join, string $name, array $keys): bool
@@ -153,22 +160,29 @@ final class UnusedJoinPruner
             return false;
         }
 
+        $text = trim(implode(' ', array_map(fn($condition) => $condition->expr, $join->on)));
         $pinned = [];
-        foreach ($join->on as $condition) {
-            if ($condition->isOperator) {
-                if (strtoupper(trim($condition->expr)) !== 'AND' && trim($condition->expr) !== '&&') {
-                    return false;
-                }
+        foreach (preg_split('/\s+AND\s+|\s*&&\s*/i', $text) as $piece) {
+            $piece = trim($piece);
+            if (preg_match('/\A' . self::REFERENCE . '\s+IS\s+(?:NOT\s+)?NULL\z/i', $piece)) {
                 continue;
             }
-            $text = $condition->expr;
-            // An OR inside brackets may not come out as its own operator.
-            if (preg_match('/\b(OR|XOR)\b|\|\|/i', $text)) {
+            $sides = self::comparison($piece);
+            if ($sides === null) {
                 return false;
             }
-            $column = self::pinnedColumn(trim($text, " \t\r\n()"), $name);
-            if ($column !== null) {
-                $pinned[strtolower($column)] = true;
+            [$left, $operator, $right] = $sides;
+            if ($operator !== '=') {
+                continue;
+            }
+            foreach ([[$left, $right], [$right, $left]] as [$column, $value]) {
+                if (
+                    preg_match('/\A' . self::REFERENCE . '\z/', $column, $m)
+                    && strcasecmp($m[1], $name) === 0
+                    && !self::textNames($value, $name)
+                ) {
+                    $pinned[strtolower($m[2])] = true;
+                }
             }
         }
 
@@ -185,26 +199,19 @@ final class UnusedJoinPruner
     }
 
     /**
-     * The joined table's column in "name.column = value" (either way round),
-     * when the value is a column of another table or a plain literal.
+     * "a op b" split into its sides, when each side is a column or a plain
+     * literal and op compares them.
+     *
+     * @return array{0: string, 1: string, 2: string}|null
      */
-    private static function pinnedColumn(string $condition, string $name): ?string
+    private static function comparison(string $piece): ?array
     {
-        $reference = self::NAME . '\s*\.\s*' . self::NAME;
-        $value = "(?:$reference|-?[0-9]+(?:\\.[0-9]+)?|'[^'\\\\]*')";
-        $pairs = [];
-        if (preg_match("/\\A$reference\\s*=\\s*($value)\\z/", $condition, $m)) {
-            $pairs[] = [$m[1], $m[2], $m[3]];
+        $value = '(?:`?[A-Za-z0-9_$]+`?\s*\.\s*`?[A-Za-z0-9_$]+`?|-?[0-9]+(?:\.[0-9]+)?|\'[^\'\\\\]*\')';
+        $pattern = '/\A(?<left>' . $value . ')\s*(?<op>=|<>|!=|<=|>=|<|>)\s*(?<right>' . $value . ')\z/';
+        if (!preg_match($pattern, $piece, $m)) {
+            return null;
         }
-        if (preg_match("/\\A($value)\\s*=\\s*$reference\\z/", $condition, $m)) {
-            $pairs[] = [$m[4], $m[5], $m[1]];
-        }
-        foreach ($pairs as [$table, $column, $other]) {
-            if (strcasecmp($table, $name) === 0 && !self::textNames($other, $name)) {
-                return $column;
-            }
-        }
-        return null;
+        return [$m['left'], $m['op'], $m['right']];
     }
 
     /** Whether the statement, read as text, names the table anywhere. */
