@@ -106,17 +106,20 @@ looks_like_install() {
     [ -f "$1/composer.json" ] && [ -d "$1/public" ] && [ -f "$1/configs/config.production.php" ]
 }
 
+# Where installations live. Tests point this at a folder of their own.
+WWW_ROOT="${INTELIS_WWW_ROOT:-/var/www}"
+
 find_install() {
     local candidate
 
-    for candidate in /var/www/intelis /var/www/vlsm; do
+    for candidate in "$WWW_ROOT/intelis" "$WWW_ROOT/vlsm"; do
         if looks_like_install "$candidate"; then
             printf '%s' "$candidate"
             return 0
         fi
     done
 
-    for candidate in /var/www/*/; do
+    for candidate in "$WWW_ROOT"/*/; do
         candidate="${candidate%/}"
         if looks_like_install "$candidate"; then
             printf '%s' "$candidate"
@@ -138,7 +141,7 @@ all_installs() {
     {
         [ -n "${APP_DIR:-}" ] && ! [[ "$(basename "$APP_DIR")" =~ -[0-9]{8}-[0-9]{6}$ ]] &&
             looks_like_install "$APP_DIR" && readlink -f "$APP_DIR"
-        for candidate in /var/www/*/; do
+        for candidate in "$WWW_ROOT"/*/; do
             candidate="${candidate%/}"
             [[ "$(basename "$candidate")" =~ -[0-9]{8}-[0-9]{6}$ ]] && continue
             looks_like_install "$candidate" && readlink -f "$candidate"
@@ -172,8 +175,9 @@ outside_install() {
 if [ -f "composer.json" ]; then
     APP_DIR="$(pwd)"
 else
-    APP_DIR="$(outside_install)" || {
-        printf '\033[1;91m❌\033[0m No InteLIS installation found under /var/www.\n' >&2
+    # `intelis primary` still runs, to say what is wrong or to fix it.
+    APP_DIR="$(outside_install)" || [ "${1:-}" = primary ] || {
+        printf '\033[1;91m❌\033[0m No InteLIS installation found under %s.\n' "$WWW_ROOT" >&2
         printf '   Run this from inside the installation directory, or install InteLIS first.\n' >&2
         exit 1
     }
@@ -905,7 +909,7 @@ cmd_primary() {
         if [ -n "$path" ]; then
             info "intelis acts on ${path}"
         else
-            warning "No InteLIS installation found under /var/www."
+            warning "No InteLIS installation found under ${WWW_ROOT}."
         fi
         [ -f "composer.json" ] && [ "$(pwd)" != "$path" ] && info "Run from $(pwd), it acts on $(pwd)."
         info "To change it: sudo intelis primary <folder>"

@@ -455,13 +455,28 @@ final class IntelisCommandInstallTest extends TestCase
     {
         $this->installCommand($this->install);
         exec('rm -rf ' . escapeshellarg($this->install));
-        $this->makeInstall('other');
-        // The command's own folder is not an installation, and no
-        // installation is under /var/www on a test machine.
+        $other = $this->makeInstall('other');
+
         $out = $this->runPrimary('');
 
         $this->assertStringContainsString("{$this->install}, which is no longer an installation", $out);
-        $this->assertStringNotContainsString("intelis acts on {$this->install}", $out);
+        $this->assertStringContainsString("intelis acts on $other\n", $out);
+        $this->assertStringEndsWith('rc=0', $out);
+    }
+
+    public function testPrimaryRunsWhenNoInstallationIsLeft(): void
+    {
+        $this->installCommand($this->install);
+        exec('rm -rf ' . escapeshellarg($this->install));
+
+        $out = $this->runPrimary('');
+
+        $this->assertStringContainsString("{$this->install}, which is no longer an installation", $out);
+        $this->assertStringContainsString("No InteLIS installation found under {$this->dir}/www", $out);
+
+        $vlsm = $this->makeInstall('vlsm');
+        $this->assertStringEndsWith('rc=0', $this->runPrimary($vlsm));
+        $this->assertSame($vlsm, $this->pinnedTo());
     }
 
     private function makeInstall(string $name): string
@@ -498,6 +513,7 @@ final class IntelisCommandInstallTest extends TestCase
             . ' && PATH=' . escapeshellarg($this->dir . '/stub') . ':"$PATH"'
             . ' INTELIS_PRIMARY_FILE=' . escapeshellarg($this->dir . '/primary')
             . ' INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
+            . ' INTELIS_WWW_ROOT=' . escapeshellarg($this->dir . '/www')
             . ' bash ' . escapeshellarg($this->target) . ' primary'
             . ($path === '' ? '' : ' ' . escapeshellarg($path)) . '; echo "rc=$?"';
         exec('bash -c ' . escapeshellarg($command) . ' 2>&1', $output);
