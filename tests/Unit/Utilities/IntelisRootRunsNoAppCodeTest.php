@@ -64,6 +64,30 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
         $this->assertSame([], preg_grep('/^composer /', $log), 'Composer never runs as root.');
     }
 
+    public function testADryRunChangesNoOwnership(): void
+    {
+        $this->asRoot('cmd_provision --dry-run');
+
+        $this->assertSame(["sudo in {$this->app}: -u www-data composer provision --dry-run"], $this->log());
+    }
+
+    /**
+     * A root composer run leaves var/cache owned by root, and web_user reads
+     * var/cache first. The account still comes from the rest of the tree.
+     */
+    public function testARootOwnedCacheStillFindsTheAccount(): void
+    {
+        $this->asRoot(
+            'cmd_provision; run_passthrough sync-sts',
+            'web_user() { return 1; }; runtime_owner() { printf apache; }'
+        );
+
+        $log = $this->log();
+        $this->assertContains("sudo in {$this->app}: -u apache composer provision", $log);
+        $this->assertContains("sudo in {$this->app}: -u apache composer sync-sts", $log);
+        $this->assertSame([], preg_grep('/^composer /', $log), 'Composer never runs as root.');
+    }
+
     /** A symlinked parent would have root chown a folder outside the installation. */
     public function testASymlinkedParentFolderIsNotFollowed(): void
     {
@@ -108,8 +132,10 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
     }
 
     /** Run $calls with the intelis functions, as if root, with www-data as the web server account. */
-    private function asRoot(string $calls): string
-    {
+    private function asRoot(
+        string $calls,
+        string $accounts = 'web_user() { printf www-data; }; runtime_owner() { printf www-data; }'
+    ): string {
         $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
         $functions = '';
         foreach (
@@ -123,8 +149,7 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
 
         $script = 'PATH=' . escapeshellarg($this->dir . '/stub') . ':"$PATH"' . "\n"
             . 'id() { if [ "$*" = "-u" ]; then echo 0; else command id "$@"; fi; }' . "\n"
-            . 'web_user() { printf www-data; }' . "\n"
-            . 'runtime_owner() { printf www-data; }' . "\n"
+            . $accounts . "\n"
             . 'warning() { echo "warning: $*"; }; info() { :; }; notice_sudo() { :; }' . "\n"
             . 'APP_DIR=' . escapeshellarg($this->app) . "\n"
             . $lists[0] . $functions
