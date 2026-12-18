@@ -87,6 +87,8 @@ final class CheckSpreadsheetCellsTest extends TestCase
             ],
             'a class held in a variable' => ['$class = Row::class; $class::fromValues($v);'],
             'static' => ['return static::fromValues($v);'],
+            'through an object' => ['$y = $row->fromValues($data);'],
+            'through an object, null-safe' => ['$z = $cell?->fromValue($v);'],
             'a Cell alias' => ["use OpenSpout\\Common\\Entity\\Cell as C;\n\$c = C::fromValue(\$v);"],
         ];
     }
@@ -113,7 +115,6 @@ final class CheckSpreadsheetCellsTest extends TestCase
             'a comment' => ['// Row::fromValues($data) writes "=" text as a formula' . "\n/** Cell::fromValue(\$v) */"],
             'a string' => ['$help = "Row::fromValues($data)";'],
             'a Row built from cells' => ['$w->addRow(new Row($cells));'],
-            'an instance method' => ['$y = $row->fromValues($data); $z = $row?->fromValue($v);'],
             'another Row method' => ['$r = Row::fromCells($cells);'],
         ];
     }
