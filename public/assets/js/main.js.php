@@ -1480,6 +1480,9 @@ $remoteURL = $general->getRemoteURL();
                 body(panel).hide();
                 panel.find('.filter-panel-toggle em').first().removeClass('fa-minus').addClass('fa-plus');
             }
+            // style.css hid the folded body until now; from here hide() and the
+            // slides decide.
+            panel.addClass('filter-panel-ready');
             panel.on('change', '.filter-panel-body', function() {
                 refresh(panel);
             });
