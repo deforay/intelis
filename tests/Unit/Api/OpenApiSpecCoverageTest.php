@@ -69,11 +69,7 @@ final class OpenApiSpecCoverageTest extends TestCase
             [, $verb, $mapped, , $path] = $call;
             $methods = match ($verb) {
                 'any' => [null],
-                // HEAD is answered as GET, and the spec documents it as GET
-                'map' => array_diff(array_map(
-                    static fn (string $m): string => strtolower(trim($m, " '\"")),
-                    explode(',', $mapped)
-                ), ['head']),
+                'map' => self::mappedMethods($mapped),
                 default => [$verb],
             };
             foreach ($methods as $method) {
@@ -95,6 +91,22 @@ final class OpenApiSpecCoverageTest extends TestCase
         }
 
         return $routes;
+    }
+
+    /**
+     * The methods a map() call lists, however the array is laid out. HEAD beside
+     * GET is answered as GET, and the spec documents it as GET.
+     *
+     * @return list<string>
+     */
+    private static function mappedMethods(string $list): array
+    {
+        preg_match_all('/[A-Za-z]+/', $list, $m);
+        $methods = array_map('strtolower', $m[0]);
+        if (in_array('get', $methods, true)) {
+            $methods = array_diff($methods, ['head']);
+        }
+        return array_values(array_unique($methods));
     }
 
     /** @return list<array{method: ?string, url: string}> every route the API serves */
@@ -122,6 +134,11 @@ final class OpenApiSpecCoverageTest extends TestCase
             $app->post('/api/v2/a', A::class);
             $app->get("/api/v2/b", B::class);
             $app->map(['GET', 'HEAD'], '/api/v1.1/health', C::class);
+            $app->map([
+                'GET',
+                'HEAD',
+            ], '/api/v2/e', F::class);
+            $app->map(['HEAD'], '/api/v2/f', G::class);
             $app->any('/api/v1.1/init', function () {});
             $group = $app->group("/api/v1/x", function (RouteCollectorProxy $group): void {
                 $group->post('/c', D::class);
@@ -134,6 +151,8 @@ final class OpenApiSpecCoverageTest extends TestCase
             ['method' => 'post', 'url' => '/api/v2/a'],
             ['method' => 'get', 'url' => '/api/v2/b'],
             ['method' => 'get', 'url' => '/api/v1.1/health'],
+            ['method' => 'get', 'url' => '/api/v2/e'],
+            ['method' => 'head', 'url' => '/api/v2/f'],
             ['method' => null, 'url' => '/api/v1.1/init'],
             ['method' => 'post', 'url' => '/api/v1/x/c'],
             ['method' => 'get', 'url' => '/api/v1/x/d'],
