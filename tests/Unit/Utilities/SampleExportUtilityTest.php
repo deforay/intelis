@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Utilities;
 
+use App\Utilities\InputSanitizer;
 use App\Utilities\SampleExportUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -109,6 +110,15 @@ final class SampleExportUtilityTest extends TestCase
         $this->assertSame('HIV-1 Ct: 26.4; 1006.C IC: 15.70 CN', $readings($row));
         $this->assertNull($readings(['analyzer_readings' => null]));
         $this->assertNull($readings([]), 'an export from before the column existed');
+    }
+
+    /** A reading synced from a lab is stored with "<" as "&lt;", and is written as the lab sent it. */
+    public function testASyncedReadingIsWrittenAsTheLabSentIt(): void
+    {
+        $columns = array_column(SampleExportUtility::analyzerColumns(), 'value', 'heading');
+        $stored = InputSanitizer::clean('[{"name":"Ct","value":"<Titer min","unit":null}]');
+
+        $this->assertSame('Ct: <Titer min', $columns['Analyzer Readings'](['analyzer_readings' => $stored]));
     }
 
     public function testAModuleCanKeepARecordColumnUnderItsOwnHeading(): void

@@ -195,7 +195,11 @@ final class InputSanitizerTest extends TestCase
     /** JSON the purifier left valid is stored as it stored it, so stored rows read the same. */
     public function testJsonThePurifierKeptIsStoredAsBefore(): void
     {
-        $values = ['{"a":1,"b":"<x>"}', '[{"name":"HIV-1","value":"< 20"}]', '{ "spaced" : "x" }', '{"u":"\u00e9"}'];
+        $values = [
+            '{"a":1,"b":"<x>"}', '[{"name":"HIV-1","value":"< 20"}]', '{ "spaced" : "x" }', '{"u":"\u00e9"}',
+            // Escaped, so the purifier sees no "<" and leaves it valid: no repair.
+            '{"v":"\u003cLDL"}',
+        ];
         foreach ($values as $v) {
             self::assertSame(InputSanitizer::purifiedAsBefore($v), InputSanitizer::clean($v), $v);
         }

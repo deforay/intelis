@@ -261,12 +261,14 @@ final class SampleExportUtility
                 if (!is_array($readings) || $readings === []) {
                     return null;
                 }
-                return implode('; ', array_map(
+                // Readings synced from a lab store "<" as "&lt;", as every other
+                // text column does, and are decoded the same way.
+                return html_entity_decode(implode('; ', array_map(
                     static fn(array $reading): string => trim(
                         ($reading['name'] ?? '') . ': ' . ($reading['value'] ?? '') . ' ' . ($reading['unit'] ?? '')
                     ),
                     array_filter($readings, 'is_array')
-                ));
+                )), ENT_QUOTES);
             }, $detail),
         ];
     }
