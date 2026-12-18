@@ -431,34 +431,42 @@ $sqliteSkipped = 0;
 foreach ($sqliteDbCandidates as $dbPath) {
     echo "--- DB: $dbPath ---" . PHP_EOL;
 
-    // SQLite writes its journal next to the file, so it needs the folder too.
-    // `intelis interface migrate` runs this as the web server's account, which
-    // can read the tool's file at most. The tool applies the same migrations
-    // itself each time it starts, so nothing is lost by leaving the file to it.
-    if (!is_writable($dbPath) || !is_writable(dirname($dbPath))) {
-        echo "  Skipped: this account cannot write it. The Interfacing Tool applies these migrations when it starts."
+    // --status and --dry-run only list and preview: they neither open the file
+    // nor need to write it. The dry run used to create the versions table.
+    $readOnly = $showStatus || $dryRun;
+
+    // SQLite writes its journal next to the file, so applying needs the folder
+    // too. `intelis interface migrate` runs this as the web server's account,
+    // which can read the tool's file at most. The tool applies the same
+    // migrations itself each time it starts, so nothing is lost by leaving the
+    // file to it.
+    if (!$readOnly && (!is_writable($dbPath) || !is_writable(dirname($dbPath)))) {
+        echo '  ' . _translate('Skipped: this account cannot write it. The Interfacing Tool applies these migrations when it starts.')
             . PHP_EOL;
         continue;
     }
 
-    try {
-        $pdo = new PDO('sqlite:' . $dbPath);
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    } catch (Throwable $e) {
-        echo "  ERROR: Failed to open DB: " . $e->getMessage() . PHP_EOL;
-        $sqliteErrors++;
-        continue;
-    }
-
-    // Ensure versions table exists for bookkeeping
-    try {
-        $pdo->query('CREATE TABLE IF NOT EXISTS versions (version INTEGER PRIMARY KEY, filename TEXT, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
+    $pdo = null;
+    if (!$readOnly) {
         try {
-            $pdo->query('ALTER TABLE versions ADD COLUMN filename TEXT');
-        } catch (Throwable) {
+            $pdo = new PDO('sqlite:' . $dbPath);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        } catch (Throwable $e) {
+            echo "  ERROR: Failed to open DB: " . $e->getMessage() . PHP_EOL;
+            $sqliteErrors++;
+            continue;
         }
-    } catch (Throwable $e) {
-        echo "  WARN: Could not prepare versions table: " . $e->getMessage() . PHP_EOL;
+
+        // Ensure versions table exists for bookkeeping
+        try {
+            $pdo->query('CREATE TABLE IF NOT EXISTS versions (version INTEGER PRIMARY KEY, filename TEXT, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
+            try {
+                $pdo->query('ALTER TABLE versions ADD COLUMN filename TEXT');
+            } catch (Throwable) {
+            }
+        } catch (Throwable $e) {
+            echo "  WARN: Could not prepare versions table: " . $e->getMessage() . PHP_EOL;
+        }
     }
 
     // Always run all migrations from 001.sql regardless of versions table

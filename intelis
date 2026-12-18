@@ -798,7 +798,10 @@ cmd_interface_setup() {
 # Anything else, or anything that does not check out, is refused.
 apply_interface_requests() {
     local runner="$1" requests="$2" found="$3" action one two extra dir dirs
-    while IFS=$'\t' read -r action one two extra; do
+    # The requests come in on descriptor 3. Standard input stays the
+    # operator's: confirm reads it, and the wizard's file must never be what
+    # answers yes to the wizard's own requests.
+    while IFS=$'\t' read -r -u 3 action one two extra; do
         [ -n "$action" ] || continue
         case "$action" in
             grant-read)
@@ -855,7 +858,7 @@ apply_interface_requests() {
                 warning "Setup asked for something this command does not do: ${action}. Nothing was changed."
                 ;;
         esac
-    done < <(head -n 20 "$requests")
+    done 3< <(head -n 20 "$requests")
 }
 
 # any, an IPv4 address, or an IPv4 network in CIDR form.
