@@ -85,4 +85,30 @@ final class PageNameAccessTest extends TestCase
     {
         self::assertTrue($this->allows('/generic-tests/configuration/add-test-type.php'));
     }
+
+    /** An answer is kept for the request, not in the session, and the old session copy goes. */
+    #[RunInSeparateProcess]
+    public function testAnAnswerIsNotKeptInTheSession(): void
+    {
+        $users = ContainerRegistry::get(UsersService::class);
+        $_SESSION['privileges'] = $users->getAllPrivileges('5')[1];
+        $_SESSION['acl'] = [hash('sha256', '/vl/results/email-results.php') => true];
+
+        self::assertTrue($users->isAllowed('/eid/results/email-results.php'));
+        self::assertFalse($users->isAllowed('/vl/results/email-results.php'), 'not the old session answer');
+        self::assertArrayNotHasKey('acl', $_SESSION);
+    }
+
+    /** An answer for privileges passed in is not the signed-in user's, and is not reused as theirs. */
+    #[RunInSeparateProcess]
+    public function testAnAnswerForOtherPrivilegesIsNotReused(): void
+    {
+        $users = ContainerRegistry::get(UsersService::class);
+        $_SESSION['privileges'] = $users->getAllPrivileges('5')[1];
+        $vl = ['/vl/results/email-results.php' => '/vl/results/email-results.php'];
+
+        self::assertTrue($users->isAllowed('/vl/results/email-results.php', $vl));
+        self::assertFalse($users->isAllowed('/vl/results/email-results.php'));
+        self::assertTrue($users->isAllowed('/vl/results/email-results.php', $vl));
+    }
 }

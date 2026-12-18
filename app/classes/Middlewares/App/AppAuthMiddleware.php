@@ -66,6 +66,17 @@ class AppAuthMiddleware implements MiddlewareInterface
     private const DEFAULT_MAX_IDLE = 14400; // 4 hours
     private const MIN_MAX_IDLE = 300;       // 5 minutes
 
+    /** How stale last_activity may get before a request moves it on; well below MIN_MAX_IDLE. */
+    public const int ACTIVITY_REFRESH_SECONDS = 60;
+
+    /** The last_activity to keep: the stored one, unless it is a minute old or more. */
+    public static function activityToStore(mixed $stored, int $now): int
+    {
+        return is_int($stored) && $now - $stored < self::ACTIVITY_REFRESH_SECONDS && $stored <= $now
+            ? $stored
+            : $now;
+    }
+
     // Session ID regeneration interval (seconds) - prevents session fixation.
     private int $regenInterval = 1800; // 30 minutes
 
@@ -156,15 +167,19 @@ class AppAuthMiddleware implements MiddlewareInterface
 
         $now = time();
         $last = $_SESSION['last_activity'] ?? $now;
-        if (($now - $last) > $this->maxIdle()) {
+        // last_activity moves on once a minute, so the last request may have come up
+        // to a minute after it: timed out a minute late at most, never early.
+        if (($now - $last) > $this->maxIdle() + self::ACTIVITY_REFRESH_SECONDS) {
             $this->expireSession();
             return $isAjax
                 ? $this->jsonExpired()
                 : $this->redirect('/login/login.php?e=timeout');
         }
 
-        // Sliding session: any authenticated request extends the session
-        $_SESSION['last_activity'] = $now;
+        // Sliding session: any authenticated request extends the session. Moved on
+        // at most once a minute: a new second on every request would make PHP write
+        // the whole session every time, where unchanged it writes nothing.
+        $_SESSION['last_activity'] = self::activityToStore($_SESSION['last_activity'] ?? null, $now);
 
         // Periodic session ID regeneration to prevent session fixation
         // Using false to keep old session briefly (avoids race condition with multiple tabs)

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Utilities\MiscUtility;
+use App\Utilities\WebSession;
 use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use Psr\Http\Message\ServerRequestInterface;
@@ -35,29 +36,7 @@ final class SecurityService
 
     public static function restartSession(): void
     {
-        if (PHP_SAPI === 'cli') {
-            return;
-        }
-
-        if (session_status() !== PHP_SESSION_ACTIVE) {
-
-            session_name(INTELIS_SESSION_NAME);
-
-            $isSecure = (
-                (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' && $_SERVER['HTTPS'] !== '0')
-                || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string) $_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
-            );
-
-            session_set_cookie_params([
-                'lifetime' => 0,
-                'path' => '/',
-                'secure' => $isSecure,
-                'httponly' => true,
-                'samesite' => 'Lax'
-            ]);
-
-            session_start();
-        }
+        WebSession::start($_SERVER);
     }
 
     public static function checkContentLength(ServerRequestInterface $request): void
