@@ -13,7 +13,9 @@ $db = ContainerRegistry::get(DatabaseService::class);
 $countSql = "SELECT COUNT(*) as totalCount FROM system_admin";
 $adminCount = (int) $db->rawQueryOne($countSql)['totalCount'];
 if ($adminCount > 0) {
-  header("Location:/system-admin/login/login.php");
+    // Ended here: rendering on would write a new secret key for a setup that is done.
+    header("Location:/system-admin/login/login.php");
+    return;
 }
 
 $path = '/assets/img/remote-bg.jpg';

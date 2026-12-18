@@ -319,4 +319,129 @@ final class SystemAdminLoginTest extends TestCase
             );
         }
     }
+
+    /** Once an administrator exists, the setup page writes no new secret key. */
+    #[RunInSeparateProcess]
+    public function testTheSetupPageWritesNoKeyOnceAnAdministratorExists(): void
+    {
+        @unlink(\CORE\SYSADMIN_SECRET_KEY_FILE);
+
+        self::page('/system-admin/setup/index.php');
+
+        self::assertFileDoesNotExist(\CORE\SYSADMIN_SECRET_KEY_FILE);
+    }
+
+    /** Once an administrator exists, the right key adds no second one, and the key goes. */
+    #[RunInSeparateProcess]
+    public function testTheSetupFormAddsNoAdministratorOnceOneExists(): void
+    {
+        file_put_contents(\CORE\SYSADMIN_SECRET_KEY_FILE, 'the-key');
+        $request = LegacyAppHarness::withPost(
+            ['secretKey' => 'the-key', 'loginid' => 'second', 'password' => 'Second-password-1', 'email' => ''],
+            '/system-admin/setup/register-process.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+
+        $handler->handle($request);
+
+        $logins = array_column(
+            LegacyAppHarness::db()->rawQuery('SELECT system_admin_login FROM system_admin'),
+            'system_admin_login'
+        );
+        self::assertSame(['sysadmin'], $logins);
+        self::assertFileDoesNotExist(\CORE\SYSADMIN_SECRET_KEY_FILE);
+    }
+
+    /** Before the first administrator, the right key still adds one. */
+    #[RunInSeparateProcess]
+    public function testTheSetupFormAddsTheFirstAdministrator(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM system_admin');
+        file_put_contents(\CORE\SYSADMIN_SECRET_KEY_FILE, 'the-key');
+        $request = LegacyAppHarness::withPost(
+            ['secretKey' => 'the-key', 'loginid' => 'first', 'password' => 'First-password-1', 'email' => ''],
+            '/system-admin/setup/register-process.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+
+        $handler->handle($request);
+
+        $logins = array_column(
+            LegacyAppHarness::db()->rawQuery('SELECT system_admin_login FROM system_admin'),
+            'system_admin_login'
+        );
+        self::assertSame(['first'], $logins);
+    }
+
+    private static function register(string $key): void
+    {
+        $request = LegacyAppHarness::withPost(
+            ['secretKey' => $key, 'loginid' => 'first', 'password' => 'First-password-1', 'email' => ''],
+            '/system-admin/setup/register-process.php'
+        );
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $handler->handle($request);
+    }
+
+    private static function administrators(): int
+    {
+        return (int) LegacyAppHarness::db()->rawQueryOne('SELECT COUNT(*) AS n FROM system_admin')['n'];
+    }
+
+    /** @return array<string, array{?string, string}> the key file's content, or none, and the key sent */
+    public static function keysThatAreNotTheKey(): array
+    {
+        return [
+            'a wrong key' => ['the-key', 'not-the-key'],
+            'no key sent' => ['the-key', ''],
+            'no key file and no key sent' => [null, ''],
+            'an empty key file and no key sent' => ["\n", ''],
+        ];
+    }
+
+    /**
+     * Before the first administrator, only the key in the file adds one: not a wrong
+     * key, and not an empty one when there is no file, which used to match ''.
+     * One request a process: the handler runs a page once in a process.
+     */
+    #[RunInSeparateProcess]
+    #[\PHPUnit\Framework\Attributes\DataProvider('keysThatAreNotTheKey')]
+    public function testTheSetupFormNeedsTheKeyInTheFile(?string $keyFile, string $sent): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM system_admin');
+        @unlink(\CORE\SYSADMIN_SECRET_KEY_FILE);
+        if ($keyFile !== null) {
+            file_put_contents(\CORE\SYSADMIN_SECRET_KEY_FILE, $keyFile);
+        }
+
+        self::register($sent);
+
+        self::assertSame(0, self::administrators());
+    }
+
+    /** One submission at a time: while another holds the setup, this one adds nobody. */
+    #[RunInSeparateProcess]
+    public function testTheSetupFormWaitsForAnotherSubmission(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM system_admin');
+        file_put_contents(\CORE\SYSADMIN_SECRET_KEY_FILE, 'the-key');
+        $database = (string) LegacyAppHarness::db()->rawQueryOne('SELECT DATABASE() AS db')['db'];
+        $other = new \mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            $database,
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $other->query("SELECT GET_LOCK(CONCAT('intelis-system-admin-setup:', MD5(DATABASE())), 0)");
+
+        try {
+            self::register('the-key');
+        } finally {
+            $other->close();
+        }
+
+        self::assertSame(0, self::administrators());
+        self::assertFileExists(\CORE\SYSADMIN_SECRET_KEY_FILE);
+    }
 }
