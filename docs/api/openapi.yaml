@@ -1312,6 +1312,152 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/FetchedResult"
+              example:
+                status: success
+                timestamp: 1644844958
+                transactionId: 01J6Z0000000000000000000
+                data:
+                - testRequestId: 1
+                  uniqueId: 85221ea3c053ac3a2b41d92879746a1b
+                  appSampleCode: UNIQVL001
+                  testType: 2
+                  subTests: 
+                  testTypeForm: 
+                  sampleCode: VL21001
+                  remoteSampleCode: 
+                  labAssignedCode: 
+                  externalSampleCode: 
+                  facilityId: 3
+                  facilityName: 'CLINIQUE LA COMPASSION'
+                  province: 'BAS UELE'
+                  facilitySampleId: 
+                  batchCode: 
+                  samplePackageCode: 
+                  testUrgency: normal
+                  fundingSource: 1
+                  fundingSourceName: 'USA Govt'
+                  implementingPartner: '1'
+                  implementingPartnerName: 'EGPAF Kimia'
+                  systemPatientCode: 
+                  patientId: CASE123
+                  firstName: ANbu
+                  middleName: 
+                  lastName: Mario
+                  patientAttendant: 
+                  patientNationality: 
+                  patientAddress: 
+                  patientDob: '1994-03-04'
+                  patientGender: male
+                  patientMobileNumber: 
+                  patientLocation: 
+                  patientProvince: 
+                  patientDistrict: 
+                  patientGroup: 
+                  laboratoryNumber: 
+                  isEncrypted: 'no'
+                  sampleCollectionDate: '2021-09-01 10:36:00'
+                  sampleDispatchedOn: '0000-00-00 00:00:00'
+                  specimenType: 2
+                  treatmentInitiation: 
+                  isPatientPregnant: 
+                  isPatientBreastfeeding: 
+                  pregnancyTrimester: 
+                  consentToReceiveSms: 
+                  clinicianName: 
+                  testRequestedOn: 
+                  clinicianPhone: 
+                  sampleTestingDate: 
+                  testingLabFocalPerson: 
+                  testingLabFocalPersonPhoneNumber: 
+                  sample_received_at_hub_datetime: 
+                  resultDispatchedOn: '0000-00-00 00:00:00'
+                  sampleRejected: 'no'
+                  sampleRejectionFacility: 
+                  rejectionReasonId: 3
+                  recommendedCorrectiveAction: 
+                  rejectionDate: 
+                  requestCreatedBy: 'Lab User'
+                  lastModifiedBy: 
+                  lastModifiedDatetime: '2022-02-14 13:48:34'
+                  requestedDate: '2022-02-14 14:26:41'
+                  patientOtherId: 
+                  patientAgeInYears: 34
+                  patientAgeInMonths: 
+                  treatmentInitiatedDate: 
+                  treatmentIndication: 
+                  treatmentDetails: 
+                  labId: 16
+                  labName: 'CS Mater KASA'
+                  samplesReferredDatetime: 
+                  referringLabId: 
+                  labTechnician: '1'
+                  labContactPerson: 
+                  labPhoneNumber: 
+                  sampleTestedDate: '2021-06-01 04:21:08'
+                  result: '2.36'
+                  resultUnit: 1
+                  finalResultInterpretation: 'Not detected'
+                  resultStatus: 4
+                  approverComments: 
+                  reasonForGenericResultChanges: 
+                  lotNumber: 
+                  lotExpirationDate: 
+                  testedBy: 1723ac39d1fe564254bdc56cb891a81e
+                  approvedBy: 1723ac39d1fe564254bdc56cb891a81e
+                  revisedOn: '0000-00-00 00:00:00'
+                  revisedBy: ''
+                  reviewedBy: ''
+                  reviewedOn: 
+                  testMethods: 
+                  reasonForGenericTest: 
+                  sampleCollectedBy: 
+                  testPlatform: 'Platform A'
+                  testNumber: 1
+                  resultPrintedDate: 
+                  resultPrintedOnStsDatetime: 
+                  resultPrintedOnLisDatetime: 
+                  district: BANDALUNGWA
+                  sampleReceivedDate: '2021-09-04 07:34:00'
+                  rejectionReason: 
+                  isSampleRejected: 'yes'
+                  updatedOn: '2022-02-14 14:26:41'
+                  resultStatusName: Rejected
+                  approvedOn: '2021-09-23 14:01:00'
+                  labTechnicianName: 
+                  genericTests:
+                  - test_id: 1
+                    generic_id: 1
+                    facility_id: 
+                    sub_test_name: 
+                    final_result_unit: 
+                    result_type: 
+                    test_name: PCR
+                    tested_by: 
+                    sample_tested_datetime: '2021-09-03 11:00:00'
+                    testing_platform: 'Platform A'
+                    kit_lot_no: 
+                    kit_expiry_date: 
+                    result: 'Not detected'
+                    final_result: 'Not detected'
+                    result_unit: 
+                    final_result_interpretation: 
+                    updated_datetime: '2021-09-03 11:05:00'
+                    lab_id: 16
+                    specimen_type: 
+                    sample_received_at_lab_datetime: 
+                    is_sample_rejected: 'no'
+                    reason_for_sample_rejection: 
+                    rejection_on: 
+                    result_reviewed_by: 
+                    result_reviewed_datetime: 
+                    result_approved_by: 
+                    result_approved_datetime: 
+                    revised_by: 
+                    revised_on: 
+                    reason_for_result_change: 
+                    comments: 
+                    data_sync: 1
+                  resultVersion: 95d8e2c4a1f07b36
         '500':
           description: Response 500
           content:
@@ -2858,9 +3004,8 @@ paths:
                 timestamp: 1644844958
                 data:
                 - appSampleCode: UNIQVL001
-                  resultVersion: 95d8e2c4a1f07b36
                   uniqueId: 85221ea3c053ac3a2b41d92879746a1b
-                  vlSampleId: 1
+                  testRequestId: 1
                   sampleCode: VL21001
                   remoteSampleCode: 
                   instanceId: kdovwjgvjslvgkd0osy6ae8j710atnk55
@@ -2874,13 +3019,19 @@ paths:
                   patientFirstName: 
                   patientLastName: Reddy
                   gender: male
+                  patientGender: male
+                  healthInsuranceCode: ''
                   dob: '1994-03-12'
+                  patientDob: '1994-03-04'
                   ageInYears: '27'
                   ageInMonths: '6'
                   patientPregnant: 
                   breastfeeding: 
+                  noOfBreastfeedingWeeks: 
+                  trimester: 
                   artNo: TR4578
-                  dateOfArtInitiation: 0000-00-00
+                  patientArtNo: ART-0001
+                  dateOfArtInitiation: '0000-00-00'
                   dateOfArvRegimenChange: 
                   reasonForArvRegimenChange: ''
                   artRegimen: TDF/3TC/Kal
@@ -2889,7 +3040,9 @@ paths:
                   receiveSms: 'no'
                   specimenType: 2
                   arvAdherence: good
-                  stViralTesting: failure
+                  reasonForVLTesting: 1
+                  reasonForVLTestingOther: 
+                  communitySample: 'no'
                   rmTestingLastVLDate: 
                   rmTestingVlValue: 
                   repeatTestingLastVLDate: '2021-09-03'
@@ -2906,50 +3059,51 @@ paths:
                   sampleReceivedAtHubOn: '2021-09-04 07:34:00'
                   sampleReceivedDate: '2021-09-04 07:34:00'
                   sampleTestingDateAtLab: '2021-09-04 07:34:00'
-                  sampleDispatchedOn: 0000-00-00 00:00:00
-                  resultDispatchedOn: 0000-00-00 00:00:00
+                  sampleDispatchedOn: '0000-00-00 00:00:00'
+                  resultDispatchedOn: '0000-00-00 00:00:00'
                   rejectionReasonId: 3
                   rejectionDate: 
                   vlResult: '2.36'
                   result: '2.36'
                   vlLog: 
-                  testedBy: 1723ac39d1fe564254bdc56cb891a81e
-                  approvedBy: 1723ac39d1fe564254bdc56cb891a81e
-                  labComments: some commends
+                  labComments: 'some commends'
                   resultStatus: 4
                   requestCreatedDatetime: '2022-02-14 13:48:34'
                   lastModifiedDatetime: '2022-02-14 13:48:34'
                   manualResultEntry: 'yes'
                   vlResultCategory: rejected
-                  labName: CS Mater KASA
+                  labName: 'CS Mater KASA'
                   district: BANDALUNGWA
-                  reviewedBy: ''
-                  labTechnicianName: 
-                  testedByName: 
-                  reviewedByName: 
-                  approvedByName: 
                   rejectionReason: 
                   provinceName: 'HAUT UELE '
-                  fundingSourceName: USA Govt
-                  implementingPartnerName: EGPAF Kimia
+                  fundingSourceName: 'USA Govt'
+                  implementingPartnerName: 'EGPAF Kimia'
                   resultStatusName: Rejected
                   districtId: 44
-                  facilityName: CLINIQUE LA COMPASSION
+                  facilityName: 'CLINIQUE LA COMPASSION'
                   isSampleRejected: 'yes'
-                  approvedOn: '2021-09-23 14:01:00'
                   revisedBy: ''
                   revisedByName: 
-                  revisedOn: 0000-00-00 00:00:00
+                  revisedOn: '0000-00-00 00:00:00'
+                  testedBy: 1723ac39d1fe564254bdc56cb891a81e
+                  testedByName: 
+                  approvedBy: 1723ac39d1fe564254bdc56cb891a81e
+                  approvedByName: 
+                  approvedOn: '2021-09-23 14:01:00'
+                  reviewedBy: ''
+                  reviewedByName: 
+                  reviewedOn: 
+                  labTechnicianName: 
                   serialNo: '6'
                   isPatientNew: 'no'
                   hasChangedRegimen: 
                   dateDispatchedFromClinicToLab: 
                   viralLoadNo: ''
                   lastViralLoadResult: ''
-                  lastViralLoadTestDate: 0000-00-00
+                  lastViralLoadTestDate: '0000-00-00'
                   dateOfDemand: 
-                  reviewedOn: 
                   reasonForVlResultChanges: 
+                  resultVersion: 95d8e2c4a1f07b36
                 token: 
         '500':
           description: Response 500
@@ -3797,9 +3951,8 @@ paths:
                 timestamp: 1644840289
                 data:
                 - appSampleCode: UNIQEID001
-                  resultVersion: 95d8e2c4a1f07b36
                   uniqueId: ou4xzblq84jghh4nmsjo7g2dvarqyat
-                  eidId: 1
+                  testRequestId: 1
                   sampleCode: EID0122001
                   remoteSampleCode: 
                   instanceId: kdovwjgvjslvgkd0osy6ae8j710atnk55
@@ -3812,20 +3965,21 @@ paths:
                   mothersId: Code455
                   caretakerConsentForContact: Thanakaran
                   caretakerPhoneNumber: '9512364780'
-                  caretakerAddress: 44, South street, S.V.K
+                  caretakerAddress: '44, South street, S.V.K'
                   mothersName: Mery
                   mothersDob: '1989-01-05'
                   mothersMaritalStatus: married
-                  motherTreatment: Nothing,AZT/3TC/NVP,Pregnancy
+                  motherTreatment: 'Nothing,AZT/3TC/NVP,Pregnancy'
                   motherTreatmentOther: Other
                   motherTreatmentInitiationDate: '2022-01-05'
                   childId: Code678
-                  childName: Nom child
+                  childName: 'Nom child'
+                  childSurName: Doe
                   childDob: '2021-11-04'
                   childGender: male
                   healthInsuranceCode: ''
                   childAge: '0.2'
-                  childTreatment: AZT,NVP
+                  childTreatment: 'AZT,NVP'
                   childTreatmentOther: 
                   mothercd4: '8425'
                   motherVlResult: '5.69'
@@ -3836,8 +3990,8 @@ paths:
                   pcrTestReason: Other
                   hasInfantStoppedBreastfeeding: 'yes'
                   ageBreastfeedingStopped: '10'
-                  choiceOfFeeding: Breastfeeding only
-                  isCotrimoxazoleBeingAdministered: Yes, takes CTX everyday
+                  choiceOfFeeding: 'Breastfeeding only'
+                  isCotrimoxazoleBeingAdministered: 'Yes, takes CTX everyday'
                   specimenType: '2'
                   sampleCollectionDate: '2022-01-04 21:13:00'
                   sampleRequestorPhone: '9547863210'
@@ -3854,31 +4008,36 @@ paths:
                   resultDispatchedOn: '2021-09-04 07:34:00'
                   isSampleRejected: 'yes'
                   result: 
-                  testedBy: 22cd19c96f22699d6f6a67ec5eff502c
-                  approvedBy: 22cd19c96f22699d6f6a67ec5eff502c
-                  approvedOn: '2022-01-06 00:00:00'
+                  approverComments: 
                   status: 4
-                  labName: CS TSHISWAKA
+                  labName: 'CS TSHISWAKA'
                   district: BANDALUNGWA
                   districtId: 44
-                  facilityName: CLINIQUE LA COMPASSION
-                  reviewedBy: 
+                  facilityName: 'CLINIQUE LA COMPASSION'
                   resultReviewedDatetime: '2022-01-08 00:00:00'
-                  labTechnicianName: 
+                  revisedBy: 22cd19c96f22699d6f6a67ec5eff502c
+                  revisedByName: 
+                  revisedOn: '2022-01-08 00:00:00'
+                  testedBy: 22cd19c96f22699d6f6a67ec5eff502c
                   testedByName: 
+                  approvedBy: 22cd19c96f22699d6f6a67ec5eff502c
+                  approvedByName: 
+                  approvedOn: '2022-01-06 00:00:00'
+                  reviewedBy: 
+                  reviewedByName: 
+                  reviewedOn: 
+                  labTechnicianName: 
                   sampleRejectionReason: '2'
+                  rejectionReasonId: 3
+                  rejectionReason: 
                   requestCreatedDatetime: '2022-02-14 12:57:41'
                   rejectionDate: '2022-01-08'
                   provinceName: 'HAUT UELE '
                   fundingSourceName: MOH
-                  implementingPartnerName: ICAP Kinshasa
+                  implementingPartnerName: 'ICAP Kinshasa'
                   resultStatusName: Rejected
-                  revisedBy: 22cd19c96f22699d6f6a67ec5eff502c
-                  revisedByName: 
-                  reviewedByName: 
-                  approvedByName: 
-                  revisedOn: '2022-01-08 00:00:00'
                   reasonForEidResultChanges: 
+                  resultVersion: 95d8e2c4a1f07b36
                 token: 
       parameters:
       - in: header
@@ -5715,9 +5874,8 @@ paths:
                 timestamp: 1644845229
                 data:
                 - appSampleCode: AC192021060001
-                  resultVersion: 95d8e2c4a1f07b36
                   uniqueId: ''
-                  tbId: 1
+                  testRequestId: 1
                   sampleCode: TB21001
                   sampleReordered: ''
                   referringUnit: 
@@ -5748,32 +5906,61 @@ paths:
                   rejectionDate: 
                   resultStatus: 6
                   sampleTestedDate: '2021-06-01 04:21:08'
-                  labName: CS LA GRACE-BARUMBU
+                  labName: 'CS LA GRACE-BARUMBU'
                   xpertMtbResult: 
                   sampleRejected: 'no'
                   approverComments: 
                   requestedDate: '2022-02-14 14:26:41'
                   resultPrintedDate: 
                   updatedOn: '2022-02-14 14:26:41'
-                  reviewedBy: 
                   labTechnician: '1'
                   labReceptionPerson: 
-                  labTechnicianName: Admin
-                  testedBy: 4af01ff76ad6ebfddca1d7a2540659ec
-                  testedByName: 
                   rejectionReason: 
                   fundingSource: 3
                   fundingSourceName: MOH
                   implementingPartner: 
                   implementingPartnerName: 
-                  province: BAS UELE
+                  province: 'BAS UELE'
                   provinceId: 1
-                  resultStatusName: Sample Registered at VL Lab
+                  resultStatusName: 'Sample Registered at VL Lab'
                   revisedBy: ''
                   revisedByName: 
-                  revisedOn: 0000-00-00 00:00:00
+                  revisedOn: '0000-00-00 00:00:00'
+                  testedBy: 4af01ff76ad6ebfddca1d7a2540659ec
+                  testedByName: 
+                  approvedBy: 1723ac39d1fe564254bdc56cb891a81e
+                  approvedByName: 
+                  approvedOn: '2021-09-23 14:01:00'
+                  reviewedBy: 
+                  reviewedByName: 
+                  reviewedOn: 
+                  labTechnicianName: Admin
                   reasonFortbResultChanges: 
-                  tbTests: []
+                  tbTests:
+                  - tb_test_id: 1
+                    tb_id: 1
+                    lab_id: 16
+                    specimen_type: '1'
+                    sample_received_at_lab_datetime: '2021-09-02 09:00:00'
+                    is_sample_rejected: 'no'
+                    reason_for_sample_rejection: 
+                    rejection_on: 
+                    test_type: 'Smear Microscopy'
+                    sample_tested_datetime: '2021-09-03 11:00:00'
+                    actual_no: 
+                    test_result: Negative
+                    tested_by: e0d3a8f5-0c1d-4a6b-9b1e-6b9d5f3c2a11
+                    result_reviewed_by: 
+                    result_reviewed_datetime: 
+                    result_approved_by: 
+                    result_approved_datetime: 
+                    revised_by: 
+                    revised_on: 
+                    reason_for_result_change: 
+                    comments: 
+                    updated_datetime: '2021-09-03 11:05:00'
+                    data_sync: 1
+                  resultVersion: 95d8e2c4a1f07b36
                 token: 
         '500':
           description: Response 500
@@ -6252,14 +6439,13 @@ paths:
                 timestamp: 1644838636
                 data:
                 - appSampleCode: 
-                  resultVersion: 95d8e2c4a1f07b36
                   uniqueId: h1wipg6r08p8gaxbpig74rnas7fbxoen
                   covid19Id: 1
                   sampleCode: RDC-21-COV-1221001
                   remoteSampleCode: 
                   externalSampleCode: 
                   facilityId: 5043
-                  facilityName: DIC MASINA
+                  facilityName: 'DIC MASINA'
                   investigatorName: 
                   investigatorPhone: 
                   investigatorEmail: 
@@ -6277,6 +6463,7 @@ paths:
                   patientDob: '2010-12-01'
                   patientGender: male
                   healthInsuranceCode: INSU-CODE
+                  patientEmail: 
                   isPatientPregnant: 
                   patientAge: '11'
                   patientPhoneNumber: 
@@ -6321,53 +6508,59 @@ paths:
                   returnDate: 
                   sampleReceivedDate: '2021-12-16 07:00:00'
                   sampleCondition: adequate
+                  asymptomatic: 'no'
                   isSampleRejected: 'no'
                   result: '2'
+                  testResult: negative
                   ifOtherDiseases: 
                   otherDiseases: 
                   isResultAuthorized: 'yes'
-                  authorizedBy: DR EDITH
+                  authorizedBy: 'DR EDITH'
                   authorizedOn: '2021-12-16'
                   rejectionDate: 
                   resultStatus: 7
                   sampleTestedDate: '2021-12-16 09:00:00'
                   sampleDispatchedOn: 
                   resultDispatchedOn: '2021-12-22 12:51:46'
-                  labName: Institut National de Recherche Biomédical
+                  labName: 'Institut National de Recherche Biomédical'
                   sampleRejected: 'no'
                   isAuthorised: 'yes'
                   approverComments: 
                   requestedDate: '2021-12-16 14:34:56'
                   resultPrintedDate: '2021-12-22 12:51:46'
-                  authorisedOn: '2021-12-16'
-                  authorisedBy: DR EDITH
                   createdOn: '2021-12-16 14:34:56'
                   updatedOn: '2021-12-16 15:58:07'
-                  reviewedBy: Admin
                   labTechnician: '1'
-                  labTechnicianName: 
-                  testedBy: 
-                  testedByName: 
                   rejectionReason: 
+                  rejectionReasonId: 3
                   fundingSource: 
                   fundingSourceName: 
                   implementingPartner: 
                   implementingPartnerName: 
-                  province: BAS UELE
+                  province: 'BAS UELE'
                   provinceId: 1
-                  district: MASINA 2
+                  district: 'MASINA 2'
                   districtId: 299
                   patientProvince: 
                   patientProvinceId: 
                   patientDistrict: 
                   patientDistrictId: 
                   resultStatusName: Accepted
+                  authorisedBy: 'DR EDITH'
+                  authorisedOn: '2021-12-16'
                   revisedBy: ''
                   revisedByName: 
+                  revisedOn: '0000-00-00 00:00:00'
+                  testedBy: 
+                  testedByName: 
+                  approvedBy: 1723ac39d1fe564254bdc56cb891a81e
                   approvedByName: 
+                  approvedOn: '2021-09-23 14:01:00'
+                  reviewedBy: Admin
                   reviewedByName: 
-                  revisedOn: 0000-00-00 00:00:00
-                  patientNationalityName: " ()"
+                  reviewedOn: 
+                  labTechnicianName: 
+                  patientNationalityName: ' ()'
                   reasonForCovid19ResultChanges: 
                   c19Tests:
                   - testId: 1
@@ -6477,16 +6670,13 @@ paths:
                   - covid19_id: 1
                     reasons_id: 1
                     reasons_detected: 'yes'
-                    reason_details: '["Fièvre d''accès brutal (Inferieur ou égale
-                      à 38°C, vérifié à la salle d''urgence, la consultation externe,
-                      ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
+                    reason_details: '["Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
                   c19ReasonDetails:
                     covid19_id: 1
                     reasons_id: 1
                     reasons_detected: 'yes'
-                    reason_details: '["Fièvre d''accès brutal (Inferieur ou égale
-                      à 38°C, vérifié à la salle d''urgence, la consultation externe,
-                      ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
+                    reason_details: '["Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
+                  resultVersion: 95d8e2c4a1f07b36
                 token: 
         '500':
           description: Response 500
