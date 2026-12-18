@@ -149,7 +149,7 @@ final class MetadataTokenGateWiringTest extends TestCase
             $service
         );
         self::assertMatchesRegularExpression(
-            "/private function saveConnection\\(int \\\$labId, string \\\$token\\): void\\s*\\{\\s*"
+            "/private function saveConnection\\(int \\\$labId, string \\\$token, string \\\$labName\\): void\\s*\\{\\s*"
                 . "\\\$this->db->beginTransaction\\(\\);\\s*try \\{\\s*\\\$this->writeInstance\\(/",
             $service
         );
