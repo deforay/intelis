@@ -458,38 +458,72 @@ final class LabConnectServiceTest extends TestCase
      * Two first saves at once: the second waits for the first to commit, then
      * updates the row the first added, so an install never gets two instance
      * ids. The other connection is the first save, done the way saveToken()
-     * does it, and not yet committed.
+     * does it, and not yet committed. The second save runs in a process of its
+     * own, as a process cannot wait on a lock and release it.
      */
     public function testASecondSaveWaitsForTheFirstThenUpdatesItsRow(): void
     {
         $other = self::otherConnection();
-        $db = LegacyAppHarness::db();
         $other->begin_transaction();
         $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
         $other->query('SELECT COUNT(*) FROM s_vlsm_instance FOR UPDATE');
         $other->query("INSERT INTO s_vlsm_instance (vlsm_instance_id, sts_token) VALUES ('first-run', 'sts_first')");
-        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        $second = proc_open(
+            [
+                PHP_BINARY,
+                dirname(__DIR__) . '/Support/save-sts-token.php',
+                TestRun::database(self::DATABASE),
+                'sts_second',
+            ],
+            [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($second);
         try {
-            $waited = false;
-            try {
-                $this->service([])->saveToken('sts_second');
-            } catch (\Throwable $e) {
-                // 1205: the lock wait timed out, so the save waited and gave up.
-                $waited = self::isLockWaitTimeout($e);
+            if (!self::waitForALockWait(10)) {
+                proc_terminate($second);
+                $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+                self::fail("the second save never waited while the first was open: $output");
             }
-            self::assertTrue($waited, 'the second save waits while the first is open');
-            self::assertSame([], self::committedInstances());
 
-            // The first one committed, the second updates its row.
             $other->commit();
-            $this->service([])->saveToken('sts_second');
+            $output = stream_get_contents($pipes[1]) . stream_get_contents($pipes[2]);
+            $code = proc_close($second);
+            $second = null;
+            self::assertSame(0, $code, "the second save goes on and commits: $output");
             self::assertSame(
                 [['vlsm_instance_id' => 'first-run', 'sts_token' => 'sts_second']],
                 self::committedInstances()
             );
         } finally {
+            if ($second !== null) {
+                proc_terminate($second);
+                proc_close($second);
+            }
             $other->close();
-            $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+        }
+    }
+
+    /** Whether a transaction waits on a lock within $seconds. */
+    private static function waitForALockWait(int $seconds): bool
+    {
+        $watch = self::otherConnection();
+        try {
+            $until = microtime(true) + $seconds;
+            do {
+                $waiting = (int) $watch->query(
+                    "SELECT COUNT(*) FROM information_schema.INNODB_TRX WHERE trx_state = 'LOCK WAIT'"
+                )->fetch_row()[0];
+                if ($waiting === 1) {
+                    return true;
+                }
+                // MySQL refreshes INNODB_TRX only once it has gone unread for
+                // 0.1 seconds: a faster poll reads the same stale rows forever.
+                usleep(200_000);
+            } while (microtime(true) < $until);
+            return false;
+        } finally {
+            $watch->close();
         }
     }
 }
