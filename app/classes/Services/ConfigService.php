@@ -13,9 +13,11 @@ final class ConfigService
 
     public function getConfigFile(): string
     {
-        $configFile = ROOT_PATH . "/configs/config." . APPLICATION_ENV . ".php";
+        // CONFIG_PATH is ROOT_PATH/configs, except where a test hands a script its own.
+        $folder = defined('CONFIG_PATH') ? CONFIG_PATH : ROOT_PATH . '/configs';
+        $configFile = $folder . "/config." . APPLICATION_ENV . ".php";
         if (!file_exists($configFile)) {
-            $configFile = ROOT_PATH . "/configs/config.production.php";
+            $configFile = $folder . "/config.production.php";
         }
         return $configFile;
     }

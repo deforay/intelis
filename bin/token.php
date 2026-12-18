@@ -143,6 +143,21 @@ try {
         // Handle the response
         $newToken = trim((string) ($response['token'] ?? ''));
         if (($response['status'] ?? '') === 'success' && $newToken !== '') {
+            // sts-setup may have moved this lab to another STS since the address
+            // above was read: it removes the old STS's token, then saves the new
+            // address. Read the address again from the config file, past any
+            // cached copy, and keep only a token of the STS still configured.
+            /** @var ConfigService $configService */
+            $configService = ContainerRegistry::get(ConfigService::class);
+            if (function_exists('opcache_invalidate')) {
+                opcache_invalidate($configService->getConfigFile(), true);
+            }
+            $configuredNow = (string) ($configService->getConfig()['remoteURL'] ?? '');
+            if (!LabConnectService::sameSts($remoteURL, $configuredNow)) {
+                LoggerUtility::logError('The STS address changed during renewal. The token was not saved.');
+                $io->error(_translate('The STS address changed during renewal. The token was not saved.'));
+                exit(CLI\ERROR);
+            }
             ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);
             // Saved is what reads back, not a statement that ran.
             $saved = (string) $db->getValue('s_vlsm_instance', 'sts_token') === $newToken;
