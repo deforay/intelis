@@ -12,13 +12,22 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class CSRFMiddleware implements MiddlewareInterface
 {
-    // Exclude specific routes from CSRF check
+    // Exclude specific routes from CSRF check. Not /system-admin/*: its pages send
+    // the token as the app's do, and they change the configuration and passwords.
     private array $excludedUris = [
         '/remote/*',
-        '/system-admin/*',
         '/api/*',
         // Add other routes to exclude from the CSRF check here
     ];
+
+    private readonly bool $cli;
+
+    /** @param ?bool $cli whether this is a command-line run; tests pass false */
+    public function __construct(?bool $cli = null)
+    {
+        $this->cli = $cli ?? CommonService::isCliRequest();
+    }
+
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -33,7 +42,7 @@ class CSRFMiddleware implements MiddlewareInterface
         $modifyingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
 
         if (
-            CommonService::isCliRequest() ||
+            $this->cli ||
             $this->isExcludedUri($currentURI) ||
             !in_array($method, $modifyingMethods) ||
             !isset($_SESSION['csrf_token'])

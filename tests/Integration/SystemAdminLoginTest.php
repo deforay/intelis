@@ -233,4 +233,90 @@ final class SystemAdminLoginTest extends TestCase
         self::assertCount(1, $grid['aaData']);
         self::assertSame('alice', $grid['aaData'][0][0]);
     }
+
+    private static function page(string $path): string
+    {
+        $request = LegacyAppHarness::withPost([], $path)->withMethod('GET');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        return (string) $handler->handle($request)->getBody();
+    }
+
+    /** The login form posts the session's CSRF token: system-admin posts are checked for it. */
+    #[RunInSeparateProcess]
+    public function testTheLoginFormSendsTheToken(): void
+    {
+        $_SESSION['csrf_token'] = 'the-token';
+
+        $page = self::page('/system-admin/login/login.php');
+
+        self::assertMatchesRegularExpression(
+            '~<form id="loginForm"[^>]*>\s*<input type="hidden" name="csrf_token"\s+value="the-token" />~',
+            $page
+        );
+    }
+
+    /** The first administrator's form posts the token too, and makes one when the session has none. */
+    #[RunInSeparateProcess]
+    public function testTheSetupFormSendsTheToken(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM system_admin');
+
+        $page = self::page('/system-admin/setup/index.php');
+
+        self::assertNotEmpty($_SESSION['csrf_token'] ?? '');
+        self::assertMatchesRegularExpression(
+            '~<form id="registerForm"[^>]*>\s*<input type="hidden" name="csrf_token"\s+value="'
+                . preg_quote((string) $_SESSION['csrf_token'], '~') . '" />~',
+            $page
+        );
+    }
+
+    /**
+     * A refused token sends the administrator to this page with a message; signed in,
+     * it sends them on to the configuration, which shows it. It must not use it up.
+     */
+    #[RunInSeparateProcess]
+    public function testTheLoginPageKeepsTheMessageForThePageItRedirectsTo(): void
+    {
+        $_SESSION['_systemAdmin'] = ['userId' => 1, 'alertMsg' => 'Your session has expired'];
+
+        self::page('/system-admin/login/login.php');
+
+        self::assertSame('Your session has expired', $_SESSION['_systemAdmin']['alertMsg'] ?? null);
+    }
+
+    /** Before the first administrator, the login page sends setup the message, unused, too. */
+    #[RunInSeparateProcess]
+    public function testTheLoginPageKeepsTheMessageForSetup(): void
+    {
+        LegacyAppHarness::db()->rawQuery('DELETE FROM system_admin');
+        $_SESSION['_systemAdmin'] = ['alertMsg' => 'Your session has expired'];
+
+        self::page('/system-admin/login/login.php');
+
+        self::assertSame('Your session has expired', $_SESSION['_systemAdmin']['alertMsg'] ?? null);
+    }
+
+    /**
+     * Where the login page sends them, and that it ends there. CLI PHP keeps no
+     * headers, so the tests above see only that it ends; this reads where to.
+     */
+    public function testTheLoginPageRedirectsSignedInAdminsAndFirstInstallsOnAndEnds(): void
+    {
+        $source = (string) file_get_contents(ROOT_PATH . '/app/system-admin/login/login.php');
+
+        $redirects = [
+            // Signed in: on to the configuration.
+            "if (!empty(\$_SESSION['_systemAdmin']['userId'])) {" => '/system-admin/edit-config/index.php',
+            // No administrator yet: to setup.
+            'if (count($adminCount) == 0) {' => '/system-admin/setup/index.php',
+        ];
+        foreach ($redirects as $condition => $destination) {
+            self::assertMatchesRegularExpression(
+                '~' . preg_quote($condition, '~') . '\s*header\("Location:' . preg_quote($destination, '~')
+                    . '"\);\s*return;~',
+                $source
+            );
+        }
+    }
 }

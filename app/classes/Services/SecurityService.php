@@ -125,13 +125,28 @@ final class SecurityService
 
         if ($reject) {
             if (CommonService::isAjaxRequest($request) === false) {
-                $_SESSION['alertMsg'] = _translate('Your session has expired or is invalid. Please try again.');
-                header("Location: /login/login.php");
+                $path = $request->getUri()->getPath();
+                $message = _translate('Your session has expired or is invalid. Please try again.');
+                // Each side's login shows the message it keeps: system-admin keeps its own.
+                if (self::csrfRejectedLocation($path) === '/system-admin/login/login.php') {
+                    $_SESSION['_systemAdmin']['alertMsg'] = $message;
+                } else {
+                    $_SESSION['alertMsg'] = $message;
+                }
+                header('Location: ' . self::csrfRejectedLocation($path));
             } else {
                 http_response_code(403);
             }
             exit;
         }
+    }
+
+    /** Where a page whose token was refused sends the browser: the login of its own side. */
+    public static function csrfRejectedLocation(string $path): string
+    {
+        return $path === '/system-admin' || str_starts_with($path, '/system-admin/')
+            ? '/system-admin/login/login.php'
+            : '/login/login.php';
     }
 
     public static function generateCSRF(): void
