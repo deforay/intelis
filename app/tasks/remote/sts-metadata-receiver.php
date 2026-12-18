@@ -17,6 +17,7 @@ if ($cliMode) {
 use JsonMachine\Items;
 use App\Services\ApiService;
 use App\Utilities\DateUtility;
+use App\Exceptions\SystemException;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -25,6 +26,7 @@ use App\Utilities\StsUrlUtility;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
+use App\Registries\AppRegistry;
 use JsonMachine\JsonDecoder\ExtJsonDecoder;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -91,7 +93,8 @@ if ($cliMode) {
 $remoteURL = $general->getRemoteURL();
 if ($_POST !== []) {
     try {
-        $_POST = _sanitizeInput($request->getParsedBody(), nullifyEmptyStrings: true);
+        // The page handler hands a page no $request: it is in the registry.
+        $_POST = _sanitizeInput(AppRegistry::get('request')->getParsedBody(), nullifyEmptyStrings: true);
         $forceFlag = $_POST['force'] ?? false;
         // A request names the STS only during first setup: see StsUrlUtility.
         $remoteURL = StsUrlUtility::forMetadataSync(SYSTEM_CONFIG['remoteURL'] ?? null, $_POST['remoteURL'] ?? null);
@@ -120,6 +123,11 @@ if (false == CommonService::validateStsUrl($remoteURL, $labId)) {
             _translate("Cannot reach the STS at %s. Check the internet connection. Exiting."),
             $remoteURL
         ));
+    } else {
+        // The page handler answers 200 to a page that returns, and the setup
+        // wizard offers to download the lists again only on an error status.
+        // The error handler logs this.
+        throw new SystemException(sprintf(_translate('Cannot reach the STS at %s.'), $remoteURL), 502);
     }
     LoggerUtility::logError("No network connectivity while trying STS medatata sync.");
     return false;
@@ -721,6 +729,10 @@ try {
         'last_db_error' => $db->getLastError(),
         'last_db_query' => $db->getLastQuery()
     ]);
+    if (!$cliMode) {
+        // An error status, so the setup wizard offers to download the lists again.
+        throw new SystemException(_translate('Could not receive metadata from the STS.'), 502, $e);
+    }
 } finally {
     // Only after a run that got through: the error above already said it did not.
     if ($cliMode && !$metadataFailed) {
