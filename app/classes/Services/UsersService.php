@@ -6,6 +6,7 @@ use App\Services\ApiService;
 use App\Utilities\DateUtility;
 use App\Utilities\InputSanitizer;
 use App\Utilities\JsonUtility;
+use App\Utilities\LoggerUtility;
 use App\Utilities\MemoUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\RenamedPages;
@@ -13,6 +14,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 
 final class UsersService
 {
@@ -44,7 +46,17 @@ final class UsersService
 
     private int $passwordCost = 12;
 
-    /** @var array{0: string, 1: array}|null the last token found, and its user */
+    /** Whether user_details has the token before: from the 5.9.23 migration on. */
+    private ?bool $hasPreviousTokenColumns = null;
+
+    /** How long the token before keeps working once the new one has been used. */
+    public const int PREVIOUS_TOKEN_GRACE_DAYS = 7;
+
+    /**
+     * @var array{0: string, 1: array, 2: array{kept: bool, via: bool, token: ?string, until: ?string}}|null
+     *      the last token found, its user, and the token before: whether it was that
+     *      one, and the token before with the time it ends (null: at first use of the new)
+     */
     private ?array $lastTokenUser = null;
 
     /** @var array<string, bool> request => whether the user may open it, this request */
@@ -662,10 +674,11 @@ final class UsersService
     /**
      * The active user an API token belongs to, or null.
      *
-     * An API call asks this three times: the token check, the page, and the token
-     * rotation after it. The last answer is kept, so the user is read once. It
-     * lives as long as this service, one web request; the request was let in by
-     * the first answer, and a rotation through updateUserToken() drops it.
+     * The token is the user's current one, or the one before it while that still
+     * works (see renewToken()). An API call asks this three times: the token check,
+     * the page, and the renewal after it. The last answer is kept, so the user is
+     * read once. It lives as long as this service, one web request; the request was
+     * let in by the first answer, and every token write here drops it.
      */
     public function findUserByApiToken(?string $token = null): ?array
     {
@@ -679,20 +692,53 @@ final class UsersService
         $this->db->whereEq('u.api_token', $token);
         $this->db->whereEq('u.status', 'active');
         $this->db->innerJoin("roles r", "u.role_id=r.role_id");
-        $user = $this->db->getOne("$this->table as u");
+        $user = $this->db->getOne("$this->table as u") ?: null;
+        $viaPrevious = false;
+        if ($user === null) {
+            $user = $this->findUserByPreviousToken($token);
+            $viaPrevious = $user !== null;
+        }
 
         // No user is null: it used to come back as an array holding only access_type.
-        if (empty($user)) {
-            $user = null;
-        } elseif (empty($user['access_type'])) {
+        if ($user === null) {
+            return null;
+        }
+        // The token before is not for the pages; renewal reads it from here.
+        $previous = [
+            // Before the 5.9.23 migration there is nowhere to keep it, so no renewal.
+            'kept' => array_key_exists('api_token_previous', $user),
+            'via' => $viaPrevious,
+            'token' => $user['api_token_previous'] ?? null,
+            'until' => $user['api_token_previous_until'] ?? null,
+        ];
+        unset($user['api_token_previous'], $user['api_token_previous_until']);
+        if (empty($user['access_type'])) {
             // in case of empty access_type, set default access_type
             // if the instance is STS, set access_type to collection-site
             // else set access_type to testing-lab
             $user['access_type'] = ($this->commonService->isSTSInstance()) ? 'collection-site' : 'testing-lab';
         }
-        // Only a user is kept: a token is no one's until a write makes it someone's.
-        $this->lastTokenUser = $user === null ? $this->lastTokenUser : [$token, $user];
+        $this->lastTokenUser = [$token, $user, $previous];
         return $user;
+    }
+
+    /** The active user whose token before the current one is $token, while it still works. */
+    private function findUserByPreviousToken(string $token): ?array
+    {
+        try {
+            return $this->db->rawQueryOne(
+                "SELECT * FROM `$this->table` AS u INNER JOIN roles r ON u.role_id = r.role_id
+                  WHERE u.api_token_previous = ? AND u.status = 'active'
+                    AND (u.api_token_previous_until IS NULL OR u.api_token_previous_until > ?)",
+                [$token, DateUtility::getCurrentDateTime()]
+            ) ?: null;
+        } catch (Throwable $e) {
+            // Before the 5.9.23 migration has added the column: nothing to find, nothing to log.
+            if (!str_contains($e->getMessage(), 'Unknown column')) {
+                LoggerUtility::logError('Could not look up a previous API token', ['error' => $e->getMessage()]);
+            }
+            return null;
+        }
     }
 
     public function findUserByUserId(?string $userId = null, $specificColumns = '*'): ?array
@@ -714,24 +760,38 @@ final class UsersService
         return $this->findUserByApiToken($token) !== null;
     }
 
+    /**
+     * The token a client should use from now on, renewing it when it is due.
+     *
+     * With a token found: 'token_updated' says whether the client must change to
+     * 'new_token', and 'token' is the one to use. $userId is given when signing in
+     * with a password: the user's stored token is passed then, not one a client
+     * sent, and without one the user gets a new token. Otherwise null.
+     */
     public function handleTokenAuthentication(?string $token, ?string $userId = null): ?array
     {
-        $result = $this->findUserByApiToken($token) ?? null;
+        $result = $this->findUserByApiToken($token);
 
-        if ($result !== null && $result !== []) {
-            $tokenExpiration = $result['api_token_exipiration_days'] ?? 0;
-            $lastTokenDate = $result['api_token_generated_datetime'] ?? null;
-
-            if ($this->shouldUpdateToken($tokenExpiration, $lastTokenDate)) {
-                $newToken = $this->updateUserToken($result['user_id']);
-                $result['token_updated'] = ($newToken !== null);
-                $result['new_token'] = $newToken;
-            } else {
-                $result['token_updated'] = false;
-                $result['new_token'] = null;
+        if ($result !== null) {
+            $current = (string) $result['api_token'];
+            $newToken = null;
+            $step = $this->tokenStep($token);
+            if ($step === 'resend') {
+                // The client still has the token before: give it the new one again,
+                // until a call that keeps it comes.
+                $newToken = $current;
+            } elseif ($step === 'confirm') {
+                // Signing in shows no client has the new token.
+                if ($userId === null) {
+                    $this->confirmTokenUse($token);
+                }
+            } elseif ($step === 'renew') {
+                $newToken = $this->renewToken((string) $result['user_id'], $current);
             }
 
-            $result['token'] = $result['api_token'] ?? null;
+            $result['token_updated'] = $newToken !== null;
+            $result['new_token'] = $newToken;
+            $result['token'] = $newToken ?? $current;
         } elseif ($userId !== null) {
             $newToken = $this->updateUserToken($userId);
             $result = [
@@ -746,29 +806,166 @@ final class UsersService
         return $result;
     }
 
-    private function shouldUpdateToken(int $tokenExpiration, ?string $lastTokenDate): bool
+    /**
+     * What a successful call with $token does to it: 'resend' the new token to a
+     * client still on the one before, 'confirm' the first use of a renewed token,
+     * 'renew' a token that is due, or null for nothing. Read from the user already
+     * looked up, so it costs no query beyond that.
+     */
+    private function tokenStep(?string $token): ?string
     {
-        // Tokens with expiration = 0 are tokens that never expire
-        // if $lastTokenDate is empty, the token was manually generated and should not be updated
-        if ($tokenExpiration === 0 || ($lastTokenDate === null || $lastTokenDate === '' || $lastTokenDate === '0')) {
-            return false;
+        $user = $this->findUserByApiToken($token);
+        if ($user === null) {
+            return null;
         }
-
-        return DateUtility::compareDateWithInterval($lastTokenDate, '>', "$tokenExpiration days");
+        $previous = $this->lastTokenUser[2];
+        $previousWorks = $previous['token'] !== null
+            && ($previous['until'] === null || strtotime((string) $previous['until']) > time());
+        if ($previous['via']) {
+            return 'resend';
+        }
+        if ($previousWorks && $previous['until'] === null) {
+            return 'confirm';
+        }
+        // Not while the token before still works: renewing would end it early.
+        if ($previous['kept'] && !$previousWorks && $this->renewalDue($user)) {
+            return 'renew';
+        }
+        return null;
     }
 
+    /** Whether a successful call with $token changes or hands out a token. */
+    public function tokenNeedsAttention(?string $token): bool
+    {
+        return $this->tokenStep($token) !== null;
+    }
+
+    /**
+     * Whether the user's token is old enough to renew: older than their own
+     * api_token_exipiration_days, or the api_token_renewal_days setting when they
+     * have none. 0, or no setting, never renews; nor does a token with no date.
+     *
+     * @param array<string, mixed> $user
+     */
+    private function renewalDue(array $user): bool
+    {
+        $days = $user['api_token_exipiration_days'] ?? null;
+        if ($days === null || $days === '') {
+            $days = $this->commonService->getGlobalConfig('api_token_renewal_days');
+        }
+        $days = filter_var($days, FILTER_VALIDATE_INT);
+        $issued = (string) ($user['api_token_generated_datetime'] ?? '');
+        if ($days === false || $days <= 0 || $issued === '' || $issued === '0') {
+            return false;
+        }
+        $issuedAt = strtotime($issued);
+        return $issuedAt !== false && time() > $issuedAt + $days * 86400;
+    }
+
+    /**
+     * Give the user a new token, and keep $current working beside it until a
+     * client first uses the new one (see startPreviousTokenGrace()). A client that
+     * never takes the new one keeps working as before.
+     *
+     * Two calls renewing at once write once: the second finds the token changed
+     * and hands out the one the first wrote.
+     */
+    private function renewToken(string $userId, string $current): ?string
+    {
+        $newToken = ApiService::generateAuthToken();
+        $this->lastTokenUser = null;
+        $this->db->rawQuery(
+            "UPDATE `$this->table`
+                SET api_token = ?, api_token_generated_datetime = ?,
+                    api_token_previous = ?, api_token_previous_until = NULL
+              WHERE user_id = ? AND api_token = ?",
+            [$newToken, DateUtility::getCurrentDateTime(), $current, $userId, $current]
+        );
+        if ((int) $this->db->count > 0) {
+            return $newToken;
+        }
+        // rawQueryOne, not rawQueryValue: that gives [null] for a NULL token.
+        $renewed = $this->db->rawQueryOne(
+            "SELECT api_token FROM `$this->table` WHERE user_id = ? AND api_token_previous = ?",
+            [$userId, $current]
+        );
+        $token = $renewed['api_token'] ?? null;
+        return is_string($token) && $token !== '' ? $token : null;
+    }
+
+    /**
+     * A client used $token, its user's current token, in a call that succeeded.
+     * On the first such use after a renewal, the token before has
+     * PREVIOUS_TOKEN_GRACE_DAYS left, for other phones signed in as this user.
+     * Endpoints that check tokens themselves, outside ApiAuthMiddleware, call this.
+     */
+    public function confirmTokenUse(?string $token): void
+    {
+        $user = $this->findUserByApiToken($token);
+        $previous = $this->lastTokenUser[2] ?? null;
+        if ($user === null || $previous === null || $previous['via'] || $previous['token'] === null) {
+            return;
+        }
+        if ($previous['until'] === null) {
+            try {
+                $this->startPreviousTokenGrace((string) $user['user_id'], (string) $user['api_token']);
+            } catch (Throwable $e) {
+                // The call's work is done: the next call starts the countdown.
+                LoggerUtility::logError('Could not start a previous API token\'s end', ['error' => $e->getMessage()]);
+            }
+        }
+    }
+
+    /** The token before $current works for PREVIOUS_TOKEN_GRACE_DAYS more, then no more. */
+    private function startPreviousTokenGrace(string $userId, string $current): void
+    {
+        $this->lastTokenUser = null;
+        $until = date('Y-m-d H:i:s', time() + self::PREVIOUS_TOKEN_GRACE_DAYS * 86400);
+        $this->db->rawQuery(
+            "UPDATE `$this->table` SET api_token_previous_until = ?
+              WHERE user_id = ? AND api_token = ?
+                AND api_token_previous IS NOT NULL AND api_token_previous_until IS NULL",
+            [$until, $userId, $current]
+        );
+    }
+
+    /**
+     * The columns that set a new token for a user, by sign-in or by hand: the
+     * token before stops working with the same write.
+     *
+     * Call it before setting the update's where: its first call runs a query,
+     * and a query clears a where still waiting for its update.
+     *
+     * @return array<string, ?string>
+     */
+    public function newTokenColumns(?string $token): array
+    {
+        $columns = [
+            'api_token' => $token,
+            'api_token_generated_datetime' => $token === null ? null : DateUtility::getCurrentDateTime(),
+        ];
+        // Before the 5.9.23 migration there is no token before.
+        $this->hasPreviousTokenColumns ??= $this->db->rawQueryOne(
+            "SHOW COLUMNS FROM `$this->table` LIKE 'api_token_previous'"
+        ) !== null;
+        if ($this->hasPreviousTokenColumns) {
+            $columns['api_token_previous'] = null;
+            $columns['api_token_previous_until'] = null;
+        }
+        return $columns;
+    }
+
+    /** A new token for a user signing in, replacing any they had. */
     private function updateUserToken(string $userId): ?string
     {
         $newToken = ApiService::generateAuthToken();
-        $data = [
-            'api_token' => $newToken,
-            'api_token_generated_datetime' => DateUtility::getCurrentDateTime(),
-        ];
 
-        // The old token is no one's now.
+        // The old token is no one's now. The columns first: their query clears a
+        // pending where, and the update would then reach every user.
+        $columns = $this->newTokenColumns($newToken);
         $this->lastTokenUser = null;
         $this->db->whereEq('user_id', $userId);
-        if (!$this->db->update($this->table, $data)) {
+        if (!$this->db->update($this->table, $columns)) {
             // Log error or handle failed update scenario
             error_log("Failed to update the user token in the database for user ID: $userId");
             return null;

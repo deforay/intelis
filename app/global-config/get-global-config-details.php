@@ -87,7 +87,8 @@ $output = [
 
 foreach ($rResult as $aRow) {
     $row = [];
-    $row[] = $aRow['display_name'];
+    // Labels come from global_config rows: translated when the catalogue has them.
+    $row[] = _htmlTranslate((string) $aRow['display_name']);
     if ($aRow['display_name'] == 'Patient ART Number Date' && $aRow['value'] == 'no') {
         $aRow['value'] = _translate('Month and Year');
     } elseif ($aRow['display_name'] == 'Patient ART Number Date' && $aRow['value'] == 'yes') {

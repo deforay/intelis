@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
+use App\Services\CommonService;
 use App\Services\UsersService;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -77,6 +78,8 @@ final class ApiTokenLookupTest extends TestCase
     public function testTheCheckThePageAndTheRotationReadTheUserOnce(): void
     {
         $users = ContainerRegistry::get(UsersService::class);
+        // Settings are read once and kept in the file cache; only the user counts here.
+        ContainerRegistry::get(CommonService::class)->getGlobalConfig();
         $before = self::statementsSent();
 
         self::assertTrue($users->validateAuthToken('token-1'));

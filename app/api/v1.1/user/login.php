@@ -104,7 +104,7 @@ try {
     // is not stored text and goes back exactly as it is. $userResult keeps the
     // stored form for the activity log below.
     $data['user'] = OutputEscapeUtility::plainTextDeep($userResult);
-    $data['user']['api_token'] = $userResult['api_token'];
+    $data['user']['api_token'] = $tokenData['token'];
     $data['form'] = (int) $general->getGlobalConfig('vl_form');
     $data['api_token'] = $tokenData['token'];
     $data['new_token'] = $tokenData['token_updated'];

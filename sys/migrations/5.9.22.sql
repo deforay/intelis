@@ -25,3 +25,15 @@ ALTER TABLE `s_vlsm_instance` ADD COLUMN `sts_token_refused_at` DATETIME NULL DE
 
 UPDATE `system_config` SET `value` = '5.9.22' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

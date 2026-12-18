@@ -120,6 +120,27 @@ final class ApiLoginEndpointTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testADueTokenIsRenewedInBothPlacesTheAnswerGivesIt(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', [
+            'display_name' => 'Renew API Tokens After Days', 'name' => 'api_token_renewal_days', 'value' => '30',
+            'category' => 'api', 'remote_sync_needed' => 'no', 'status' => 'active',
+        ]);
+        $db->rawQuery(
+            "UPDATE user_details SET api_token_generated_datetime = ? WHERE api_token = 'existing-token'",
+            [date('Y-m-d H:i:s', time() - 40 * 86400)]
+        );
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
+
+        $stored = $db->rawQueryOne("SELECT api_token FROM user_details WHERE login_id = 'labuser'")['api_token'];
+        self::assertNotSame('existing-token', $stored, 'Renewed');
+        self::assertSame($stored, $payload['data']['api_token']);
+        self::assertSame($stored, $payload['data']['user']['api_token']);
+    }
+
+    #[RunInSeparateProcess]
     public function testWrongPasswordAnswersStatusTwo(): void
     {
         $payload = $this->login(['userName' => 'labuser', 'password' => 'wrong']);

@@ -21,6 +21,7 @@ if (PHP_SAPI !== 'cli') {
 use App\Utilities\MiscUtility;
 use App\Services\ApiService;
 use App\Services\DatabaseService;
+use App\Services\UsersService;
 use App\Registries\ContainerRegistry;
 
 $options = getopt("", ["name:", "login:", "facility:", "reset-token"]);
@@ -55,11 +56,14 @@ if ($resetToken) {
     }
 
     $apiToken = ApiService::generateAuthToken();
-    $now = date('Y-m-d H:i:s');
 
-    $db->rawQuery("UPDATE user_details SET api_token = ?, api_token_generated_datetime = ?, updated_datetime = ? WHERE login_id = ?", [
-        $apiToken, $now, $now, $loginId
-    ]);
+    // A reset ends the token before a renewal too, in the same write.
+    /** @var UsersService $usersService */
+    $usersService = ContainerRegistry::get(UsersService::class);
+    // The columns first: their query clears a pending where.
+    $columns = $usersService->newTokenColumns($apiToken) + ['updated_datetime' => date('Y-m-d H:i:s')];
+    $db->whereEq('login_id', $loginId);
+    $db->update('user_details', $columns);
 
     if ($db->getLastErrno() > 0) {
         echo "Error resetting token: " . $db->getLastError() . PHP_EOL;

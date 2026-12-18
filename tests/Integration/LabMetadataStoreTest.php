@@ -248,24 +248,31 @@ final class LabMetadataStoreTest extends TestCase
             'user_id' => 'u-1', 'user_name' => 'Old Name', 'testing_lab_id' => 7, 'api_token' => 'sts-token',
             'api_token_generated_datetime' => '2026-06-01 09:00:00',
             'api_token_exipiration_days' => 30, 'force_password_reset' => 0, 'app_access' => 'no',
+            'api_token_previous' => 'sts-previous', 'api_token_previous_until' => '2026-12-20 09:00:00',
         ]);
 
         self::store(['user_details' => [
             self::labUser('u-1', [
                 'api_token' => 'lab-token', 'api_token_generated_datetime' => '2026-12-01 10:00:00',
                 'api_token_exipiration_days' => 0, 'force_password_reset' => 1, 'app_access' => 'yes',
+                'api_token_previous' => 'lab-previous', 'api_token_previous_until' => null,
             ]),
-            self::labUser('u-new', ['api_token' => 'new-token', 'app_access' => 'yes']),
+            self::labUser('u-new', [
+                'api_token' => 'new-token', 'app_access' => 'yes', 'api_token_previous' => 'lab-previous',
+            ]),
         ]], 7);
 
         $kept = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
         self::assertSame('sts-token', $kept['api_token']);
         self::assertSame('2026-06-01 09:00:00', $kept['api_token_generated_datetime'], 'the token keeps its age');
+        self::assertSame('sts-previous', $kept['api_token_previous']);
+        self::assertSame('2026-12-20 09:00:00', $kept['api_token_previous_until']);
         self::assertSame(30, (int) $kept['api_token_exipiration_days']);
         self::assertSame(0, (int) $kept['force_password_reset']);
         self::assertSame('no', $kept['app_access']);
         $added = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-new'");
         self::assertNull($added['api_token'], 'a new user gets no token from the lab');
+        self::assertNull($added['api_token_previous'], 'nor a token before');
         self::assertSame('no', $added['app_access']);
     }
 

@@ -241,6 +241,27 @@ try {
         // trigger on user_details rejecting the row) must NOT be swallowed by the
         // outer catch and then fall through to a "success" redirect — surface it
         // to the operator and return them to the edit page.
+        if (array_key_exists('api_token', $data)) {
+            $tokenColumns = $usersService->newTokenColumns($data['api_token']);
+            $db->whereEq('user_id', $userId);
+            if ($general->isCloudLisNonAdmin()) {
+                $db->whereEq('testing_lab_id', (int) ($_SESSION['labId'] ?? 0));
+            }
+            $readBack = array_intersect(['api_token', 'api_token_previous'], array_keys($tokenColumns));
+            $stored = $db->getOne('user_details', $readBack) ?: [];
+            // The form sends back the token it showed. That is the current one, or
+            // the one before when the token was renewed while the form was open:
+            // neither is a change. Any other token, or none, starts afresh, and
+            // the token before stops working with the same write.
+            $shown = $data['api_token'] !== null && in_array(
+                (string) $data['api_token'],
+                [(string) ($stored['api_token'] ?? ''), (string) ($stored['api_token_previous'] ?? '')],
+                true
+            );
+            $data = $shown
+                ? array_diff_key($data, $tokenColumns)
+                : array_merge($data, $tokenColumns);
+        }
         $db->whereEq('user_id', $userId);
         if ($general->isCloudLisNonAdmin()) {
             // Checked again at the write: a user moved to another lab since

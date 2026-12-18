@@ -5,7 +5,6 @@ namespace App\Utilities;
 use Exception;
 use Throwable;
 use Carbon\Carbon;
-use Carbon\CarbonInterval;
 use App\Exceptions\SystemException;
 
 final class DateUtility
@@ -326,36 +325,6 @@ final class DateUtility
             return false;
         }
     }
-    /**
-     * Compares a given datetime against a modified datetime by a specified interval.
-     *
-     * @param string $datetime The base datetime for the comparison.
-     * @param string $operator The comparison operator ('>' or '<').
-     * @param string $interval A string describing the interval (e.g., '10 days', '3 months', '-5 years', '2 hours').
-     * @return bool Returns true if the comparison is true, false otherwise.
-     */
-    public static function compareDateWithInterval(string $datetime, string $operator, string $interval): bool
-    {
-        $carbonDate = Carbon::parse(self::normalizeDateString($datetime));
-        $modifiedDate = clone $carbonDate;
-
-        // Check if interval is negative
-        if (str_starts_with($interval, '-')) {
-            // Subtract interval: remove the '-' and subtract
-            $modifiedDate->sub(CarbonInterval::createFromDateString(ltrim($interval, '-')));
-        } else {
-            // Add interval
-            $modifiedDate->add(CarbonInterval::createFromDateString($interval));
-        }
-
-        // Perform the comparison based on the operator
-        return match ($operator) {
-            '>' => $carbonDate->greaterThan($modifiedDate),
-            '<' => $carbonDate->lessThan($modifiedDate),
-            default => throw new SystemException("Invalid comparison operator: $operator. Use '>' or '<'."),
-        };
-    }
-
     /**
      * A date-range filter as the two datetimes that bound the days it names,
      * ready to compare a datetime column against directly.

@@ -2,20 +2,29 @@
 
 namespace App\Middlewares\Api;
 
+use Closure;
 use Override;
 use App\Services\UsersService;
+use App\Utilities\LoggerUtility;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Factory\StreamFactory;
 use Slim\Psr7\Response;
+use Throwable;
 
 readonly class ApiAuthMiddleware implements MiddlewareInterface
 {
-    public function __construct(private UsersService $usersService)
+    /** @var Closure(): (int|false) the status the page set, as http_response_code() gives it */
+    private Closure $pageStatus;
+
+    /** @param ?Closure(): (int|false) $pageStatus tests pass the status a page set */
+    public function __construct(private UsersService $usersService, ?Closure $pageStatus = null)
     {
+        $this->pageStatus = $pageStatus ?? static fn (): int|false => http_response_code();
     }
+
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -41,16 +50,53 @@ readonly class ApiAuthMiddleware implements MiddlewareInterface
 
         // If the token is valid, proceed to the next middleware
         $response = $handler->handle($request);
+        $response = $response->withStatus($this->statusOf($response));
 
-
-        // Check if the token needs to be reset and get the new token
-        $newToken = $this->checkAndResetTokenIfNeeded($token);
-
-        if ($newToken !== null) {
-            $response = self::withRotatedToken($response, $newToken);
+        // A new token goes only into a successful answer: clients read it from
+        // there, and one in an error was lost, with the client still on the old.
+        // The body is read only when the token needs something: an answer can be
+        // tens of megabytes.
+        if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
+            $newToken = null;
+            try {
+                if ($this->usersService->tokenNeedsAttention($token) && !self::saysItFailed($response)) {
+                    $newToken = $this->checkAndResetTokenIfNeeded($token);
+                }
+            } catch (Throwable $e) {
+                // The page's work is done: a renewal that failed waits for the next call.
+                LoggerUtility::logError('Could not renew an API token', ['error' => $e->getMessage()]);
+            }
+            if ($newToken !== null) {
+                $response = self::withRotatedToken($response, $newToken);
+            }
         }
 
-        return $response->withStatus(200);
+        return $response;
+    }
+
+    /**
+     * Whether an answer sent as 200 says in its body that it failed. Older pages
+     * still answer so, with "status": "failed", and some "Failed".
+     */
+    private static function saysItFailed(ResponseInterface $response): bool
+    {
+        $body = json_decode((string) $response->getBody(), true);
+        $status = is_array($body) ? ($body['status'] ?? null) : null;
+        return is_string($status) && strtolower($status) === 'failed';
+    }
+
+    /**
+     * The status to answer with: the response's own, or the one the page set with
+     * http_response_code(). A legacy page's response is always built as 200, and
+     * every answer used to be sent as 200, errors too.
+     */
+    private function statusOf(ResponseInterface $response): int
+    {
+        if ($response->getStatusCode() !== 200) {
+            return $response->getStatusCode();
+        }
+        $set = ($this->pageStatus)();
+        return is_int($set) && $set >= 100 && $set <= 599 ? $set : 200;
     }
 
     /**

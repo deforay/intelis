@@ -18,6 +18,7 @@ final class StsMetadataWriter
     private const array USER_OWNED = [
         'login_id', 'role_id', 'password', 'status', 'api_token', 'api_token_generated_datetime',
         'api_token_exipiration_days', 'force_password_reset', 'app_access',
+        'api_token_previous', 'api_token_previous_until',
     ];
 
     public function __construct(private readonly DatabaseService $db)
