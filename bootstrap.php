@@ -13,28 +13,6 @@ defined('INTELIS_SESSION_NAME')
     || define('INTELIS_SESSION_NAME', 'appSessionv2');
 
 
-if (session_status() === PHP_SESSION_NONE && PHP_SAPI !== 'cli') {
-    session_name(INTELIS_SESSION_NAME);
-
-    // Smart secure detection: also works behind proxies
-    $isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' && $_SERVER['HTTPS'] !== '0')
-        || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https');
-
-    // Set cookie parameters
-    session_set_cookie_params([
-        'lifetime' => 0,          // Session cookie, expires on browser close
-        'path' => '/',            // Available throughout the domain
-        'secure' => $isSecure,    // Only send cookie over HTTPS
-        'httponly' => true,       // JS cannot access session cookie
-        'samesite' => 'Lax'       // Lax is perfect for login forms and redirects
-    ]);
-
-    if (!session_start()) {
-        throw new Exception('Failed to start session');
-    }
-}
-
-
 use App\Services\SystemService;
 use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
@@ -100,6 +78,9 @@ if (PHP_SAPI !== 'cli' && function_exists('opcache_reset')) {
 
 // Set up autoloading
 require_once ROOT_PATH . '/vendor/autoload.php';
+
+// The session, before anything reads it: none for the API and /remote, which use tokens.
+\App\Utilities\WebSession::start($_SERVER);
 
 // Load constants
 require_once __DIR__ . '/app/system/constants.php';

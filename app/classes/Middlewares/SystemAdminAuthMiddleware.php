@@ -6,6 +6,7 @@ use Override;
 use Slim\Psr7\Response;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Middlewares\App\AppAuthMiddleware;
 use App\Exceptions\SystemException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -21,6 +22,14 @@ class SystemAdminAuthMiddleware implements MiddlewareInterface
         '/system-admin/setup/register-process.php',
         // Add other routes to exclude from the authentication check here
     ];
+    private readonly bool $cli;
+
+    /** @param ?bool $cli whether this is a command-line run; tests pass false */
+    public function __construct(?bool $cli = null)
+    {
+        $this->cli = $cli ?? CommonService::isCliRequest();
+    }
+
     #[Override]
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -57,7 +66,8 @@ class SystemAdminAuthMiddleware implements MiddlewareInterface
             // app-side idle timer so cross-app calls made from system-admin pages
             // (e.g. /includes/generate-password.php) do not hit a stale
             // last_activity in AppAuthMiddleware and expire the shared session.
-            $_SESSION['last_activity'] = time();
+            // At most once a minute, as AppAuthMiddleware does.
+            $_SESSION['last_activity'] = AppAuthMiddleware::activityToStore($_SESSION['last_activity'] ?? null, time());
         }
 
         if ($redirect instanceof ResponseInterface) {
@@ -70,7 +80,7 @@ class SystemAdminAuthMiddleware implements MiddlewareInterface
     private function shouldExcludeFromAuthCheck(ServerRequestInterface $request): bool
     {
         $uri = $request->getUri()->getPath();
-        if (CommonService::isCliRequest()) {
+        if ($this->cli) {
             return true;
         }
 

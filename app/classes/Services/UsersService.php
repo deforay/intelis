@@ -44,6 +44,9 @@ final class UsersService
 
     private int $passwordCost = 12;
 
+    /** @var array<string, bool> request => whether the user may open it, this request */
+    private array $aclAnswers = [];
+
     /**
      * Pages where the STS makes, edits, prints and moves Specimen Referral
      * Manifests. A session working as a lab on the STS (Cloud LIS mode) receives
@@ -87,6 +90,8 @@ final class UsersService
 
     public function isAllowed(mixed $currentRequest, mixed $privileges = null): bool
     {
+        // Answers are kept for the signed-in user's own privileges only.
+        $ownPrivileges = $privileges === null;
         $privileges ??= $_SESSION['privileges'] ?? null;
 
         // Checked before the superadmin bypass: on an STS working as a lab, no
@@ -107,11 +112,12 @@ final class UsersService
             return false;
         }
 
-        $sessionKey = hash('sha256', is_string($currentRequest) ? $currentRequest : $currentRequest->getUri());
-
-        // If the result is already stored in the session, return it
-        if (isset($_SESSION['acl'][$sessionKey])) {
-            return $_SESSION['acl'][$sessionKey];
+        // Kept for this request only. In the session it grew by one entry for every
+        // link the user opened, ids and all, and was read and written on every request.
+        unset($_SESSION['acl']);
+        $cacheKey = is_string($currentRequest) ? $currentRequest : (string) $currentRequest->getUri();
+        if ($ownPrivileges && isset($this->aclAnswers[$cacheKey])) {
+            return $this->aclAnswers[$cacheKey];
         }
 
         $isAllowed = false;
@@ -129,7 +135,9 @@ final class UsersService
                 $isAllowed = $this->allowedUnderOldPath($requestArray, $privileges);
             }
         }
-        $_SESSION['acl'][$sessionKey] = $isAllowed;
+        if ($ownPrivileges) {
+            $this->aclAnswers[$cacheKey] = $isAllowed;
+        }
         return $isAllowed;
     }
 
