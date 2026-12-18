@@ -17,9 +17,9 @@ final class PhpSecurityFloorSourceTest extends TestCase
 
     private const APT_STEPS = [
         'use_sury_repo php',
-        'apt-get update --allow-releaseinfo-change',
-        'apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold'
-            . ' install --only-upgrade -y php8.4-cli libapache2-mod-php8.4',
+        'apt-get [update] [--allow-releaseinfo-change]',
+        'apt-get [-o] [Dpkg::Options::=--force-confdef] [-o] [Dpkg::Options::=--force-confold]'
+            . ' [install] [--only-upgrade] [-y] [php8.4-cli] [libapache2-mod-php8.4]',
     ];
 
     protected function setUp(): void
@@ -98,7 +98,17 @@ final class PhpSecurityFloorSourceTest extends TestCase
             php_security_floor() { echo 8.4.27; }
             # Unfixed until apt installs from packages.sury.org.
             php_branch_unfixed() { [ -e "$FIXED" ] || echo php8.4-cli; }
-            dpkg-query() { printf 'installed php8.4-cli\nconfig-files php8.4-gone\ninstalled libapache2-mod-php8.4\n'; }
+            # Answers only for the packages asked for, as dpkg-query does.
+            dpkg-query() {
+                local arg pkg
+                for arg in "$@"; do
+                    [[ "$arg" == -* ]] && continue
+                    for pkg in installed:php8.4-cli config-files:php8.4-gone installed:libapache2-mod-php8.4; do
+                        # shellcheck disable=SC2053
+                        [[ "${pkg#*:}" == $arg ]] && printf '%s %s\n' "${pkg%%:*}" "${pkg#*:}"
+                    done
+                done
+            }
             apache_runs_stale_mod_php() { return 1; }
             php_fpm_runs_stale() { return 1; }
             systemctl() { return 1; }
@@ -108,7 +118,8 @@ final class PhpSecurityFloorSourceTest extends TestCase
             . <<<'BASH'
             # Only packages.sury.org has the fixed PHP.
             apt-get() {
-                echo "apt-get $*" >>"$LOG"
+                # One bracket per argument, so joined arguments show.
+                printf 'apt-get' >>"$LOG"; printf ' [%s]' "$@" >>"$LOG"; echo >>"$LOG"
                 case " $* " in *" install "*) [ -e "$LOG.sury" ] && touch "$FIXED" ;; esac
                 return 0
             }
