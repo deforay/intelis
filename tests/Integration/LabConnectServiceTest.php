@@ -86,10 +86,10 @@ final class LabConnectServiceTest extends TestCase
         );
     }
 
-    private static function connected(int $labId, string $token): Response
+    private static function connected(int $labId, string $token, string $labName = 'Lab Eleven'): Response
     {
         return new Response(200, ['Content-Type' => 'application/json'], json_encode([
-            'status' => 'success', 'labId' => $labId, 'labName' => 'Lab Eleven', 'token' => $token,
+            'status' => 'success', 'labId' => $labId, 'labName' => $labName, 'token' => $token,
         ]));
     }
 
@@ -249,6 +249,51 @@ final class LabConnectServiceTest extends TestCase
         $this->service([self::connected(11, 'sts_new')])->connect('https://sts.example', self::KEY);
 
         self::assertSame(['labId' => 11, 'labName' => 'Lab Eleven'], $this->service([])->connectedLab());
+    }
+
+    /**
+     * An upgraded LIS has the row the 5.9.24 migration added, with no value, so
+     * every connect there updates it. A second connect, as another lab, keeps
+     * that lab's name.
+     */
+    public function testAnUpgradedLisKeepsTheNameOfTheLabItConnectedAsLast(): void
+    {
+        LegacyAppHarness::db()->insert('system_config', [
+            'display_name' => 'Testing Lab Name', 'name' => 'sc_testing_lab_name', 'value' => null,
+        ]);
+
+        $this->service([self::connected(11, 'sts_eleven')])->connect('https://sts.example', self::KEY);
+        $this->service([self::connected(12, 'sts_twelve', 'Lab Twelve')])->connect('https://sts.example', self::KEY);
+
+        self::assertSame(['labId' => 12, 'labName' => 'Lab Twelve'], $this->service([])->connectedLab());
+    }
+
+    /** An STS that sends no name: the facility list names the lab. */
+    public function testAnEmptyNameFromTheStsIsTheFacilityLists(): void
+    {
+        LegacyAppHarness::db()->insert('facility_details', [
+            'facility_id' => 11, 'facility_name' => 'Lab Eleven From The List', 'status' => 'active',
+        ]);
+
+        $this->service([self::connected(11, 'sts_new', '')])->connect('https://sts.example', self::KEY);
+
+        self::assertSame(
+            ['labId' => 11, 'labName' => 'Lab Eleven From The List'],
+            $this->service([])->connectedLab()
+        );
+    }
+
+    /** Accents and slashes are kept as they are, so a name takes no more room than it needs. */
+    public function testTheNameIsSavedUnescaped(): void
+    {
+        $name = 'Laboratoire Régional / Nord';
+
+        $this->service([self::connected(11, 'sts_new', $name)])->connect('https://sts.example', self::KEY);
+
+        $db = LegacyAppHarness::db();
+        $db->whereEq('name', 'sc_testing_lab_name');
+        self::assertSame('{"labId":11,"labName":"' . $name . '"}', $db->getValue('system_config', 'value'));
+        self::assertSame(['labId' => 11, 'labName' => $name], $this->service([])->connectedLab());
     }
 
     /** A lab picked from the list after connecting is named by the list, not by the connected lab's name. */

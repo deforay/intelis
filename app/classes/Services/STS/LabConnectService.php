@@ -111,9 +111,11 @@ final class LabConnectService
         }
         $this->db->whereEq('name', self::LAB_NAME);
         $given = json_decode((string) $this->db->getValue('system_config', 'value'), true);
-        if (is_array($given) && (int) ($given['labId'] ?? 0) === $labId) {
-            $name = trim((string) ($given['labName'] ?? ''));
-        } else {
+        $name = is_array($given) && (int) ($given['labId'] ?? 0) === $labId
+            ? trim((string) ($given['labName'] ?? ''))
+            : '';
+        // No name from the STS: the facility list's.
+        if ($name === '') {
             $name = (string) ($this->db->rawQueryOne(
                 'SELECT facility_name FROM facility_details WHERE facility_id = ?',
                 [$labId]
@@ -206,7 +208,7 @@ final class LabConnectService
             // The value column holds 255 characters, the JSON around the name included.
             $given = json_encode(
                 ['labId' => $labId, 'labName' => mb_substr($labName, 0, 200)],
-                JSON_UNESCAPED_UNICODE
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
             // The migration adds the row. A database not yet migrated gets it here.
             $this->db->rawQuery(
