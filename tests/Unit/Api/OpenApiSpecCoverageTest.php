@@ -142,7 +142,7 @@ final class OpenApiSpecCoverageTest extends TestCase
             ], '/api/v2/e', F::class);
             $app->map(['HEAD'], '/api/v2/f', G::class);
             $app->map(['GET', 'POST'], '/api/v2/g', H::class);
-            $app->map(['POST', 'HEAD' /* GET */ // GET
+            $app->map(['POST', 'HEAD' /* 'GET' */ // 'GET'
             ], '/api/v2/h', I::class);
             $app->any('/api/v1.1/init', function () {});
             $group = $app->group("/api/v1/x", function (RouteCollectorProxy $group): void {
