@@ -60,7 +60,7 @@ readonly class ApiAuthMiddleware implements MiddlewareInterface
             $newToken = null;
             try {
                 if ($this->usersService->tokenNeedsAttention($token) && !self::saysItFailed($response)) {
-                    $newToken = $this->checkAndResetTokenIfNeeded($token);
+                    $newToken = $this->usersService->tokenToSendAfterCall($token);
                 }
             } catch (Throwable $e) {
                 // The page's work is done: a renewal that failed waits for the next call.
@@ -115,11 +115,7 @@ readonly class ApiAuthMiddleware implements MiddlewareInterface
             return $response;
         }
 
-        $decoded['token'] = $newToken;
-        $decoded['new_token'] = $newToken;
-        $decoded['token_updated'] = true;
-
-        $json = json_encode($decoded);
+        $json = json_encode(self::withRotatedTokenFields($decoded, $newToken));
         if ($json === false) {
             return $response;
         }
@@ -127,6 +123,21 @@ readonly class ApiAuthMiddleware implements MiddlewareInterface
         return $response
             ->withBody((new StreamFactory())->createStream($json))
             ->withHeader('Content-Length', (string) strlen($json));
+    }
+
+    /**
+     * An answer's fields with a rotated token in them, under every key a client
+     * reads it from. For a page that builds its answer as an array.
+     *
+     * @param array<mixed> $answer
+     * @return array<mixed>
+     */
+    public static function withRotatedTokenFields(array $answer, string $newToken): array
+    {
+        $answer['token'] = $newToken;
+        $answer['new_token'] = $newToken;
+        $answer['token_updated'] = true;
+        return $answer;
     }
 
     private function getTokenFromAuthorizationHeader(string $authorization): ?string
@@ -144,16 +155,6 @@ readonly class ApiAuthMiddleware implements MiddlewareInterface
         }
 
         return $this->usersService->validateAuthToken($token);
-    }
-
-    private function checkAndResetTokenIfNeeded(string $token): ?string
-    {
-        $user = $this->usersService->handleTokenAuthentication($token);
-        if ($user !== null && $user !== [] && isset($user['token_updated']) && $user['token_updated'] === true) {
-            return $user['new_token'];
-        } else {
-            return null;
-        }
     }
 
     private function shouldExcludeFromAuthCheck(ServerRequestInterface $request): bool

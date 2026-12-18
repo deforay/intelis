@@ -375,6 +375,31 @@ final class ApiV2UserProfileTest extends TestCase
         self::assertNotNull($row['api_token_previous_until'], 'The token before had no end set');
     }
 
+    /** A saved profile renews a token that is due and sends the new one, as other API answers do. */
+    #[RunInSeparateProcess]
+    public function testASavedProfileSendsTheRenewedToken(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', [
+            'display_name' => 'Renew API Tokens After Days', 'name' => 'api_token_renewal_days', 'value' => '30',
+            'category' => 'api', 'remote_sync_needed' => 'no', 'status' => 'active',
+        ]);
+        $db->rawQuery(
+            "UPDATE user_details SET api_token_generated_datetime = ? WHERE user_id = 'api-user'",
+            [date('Y-m-d H:i:s', time() - 40 * 86400)]
+        );
+
+        ['code' => $code, 'payload' => $payload] = $this->post(self::USER_TOKEN, [
+            'profile' => ['userName' => 'My New Name', 'email' => 'api@example.org'],
+        ]);
+
+        self::assertSame(200, $code);
+        $stored = self::user('api-user')['api_token'];
+        self::assertNotSame(self::USER_TOKEN, $stored, 'Renewed');
+        self::assertSame($stored, $payload['token'] ?? null, 'The answer carries the new token');
+        self::assertTrue($payload['token_updated'] ?? null);
+    }
+
     #[RunInSeparateProcess]
     public function testMissingNameIsA400WithTheReason(): void
     {

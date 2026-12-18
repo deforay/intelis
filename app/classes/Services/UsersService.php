@@ -786,7 +786,13 @@ final class UsersService
                     $this->confirmTokenUse($token);
                 }
             } elseif ($step === 'renew') {
-                $newToken = $this->renewToken((string) $result['user_id'], $current);
+                try {
+                    $newToken = $this->renewToken((string) $result['user_id'], $current);
+                } catch (Throwable $e) {
+                    // The current token still works: a renewal that failed waits for
+                    // the next call, and a password sign-in still signs in.
+                    LoggerUtility::logError('Could not renew an API token', ['error' => $e->getMessage()]);
+                }
             }
 
             $result['token_updated'] = $newToken !== null;
@@ -804,6 +810,27 @@ final class UsersService
         }
 
         return $result;
+    }
+
+    /**
+     * The token to send back with the answer to a successful call made with $token,
+     * or null when the client keeps the one it has. Renews a token that is due,
+     * sends the new token again to a client still on the one before, and confirms
+     * the first use of a renewed token. A renewal that fails is logged and waits for
+     * the next call: the call's own work is done.
+     */
+    public function tokenToSendAfterCall(?string $token): ?string
+    {
+        try {
+            if (!$this->tokenNeedsAttention($token)) {
+                return null;
+            }
+            $user = $this->handleTokenAuthentication($token);
+        } catch (Throwable $e) {
+            LoggerUtility::logError('Could not renew an API token', ['error' => $e->getMessage()]);
+            return null;
+        }
+        return ($user['token_updated'] ?? false) === true ? (string) $user['new_token'] : null;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\HttpHandlers\Api\V2;
 
 use App\Http\ApiV2Response;
+use App\Middlewares\Api\ApiAuthMiddleware;
 use App\Services\ApiService;
 use App\Services\STS\TokensService;
 use App\Services\UserProfileSyncService;
@@ -86,11 +87,17 @@ final readonly class SaveUserProfileHandler
             );
         }
 
+        $response = ApiV2Response::success($result + ['caller' => $caller['type']]);
         if ($caller['type'] === 'user') {
-            // This endpoint checks its own token: a renewed one is in use from here.
-            $this->users->confirmTokenUse($token);
+            // This endpoint checks its own token, so it takes the steps the API
+            // middleware takes for other calls: renew a token that is due, send it
+            // again, or confirm a renewed one is in use from here.
+            $newToken = $this->users->tokenToSendAfterCall($token);
+            if ($newToken !== null) {
+                $response = ApiAuthMiddleware::withRotatedToken($response, $newToken);
+            }
         }
-        return ApiV2Response::success($result + ['caller' => $caller['type']]);
+        return $response;
     }
 
     /**
