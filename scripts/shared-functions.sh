@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=37
+SHARED_FN_VERSION=38
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1250,6 +1250,50 @@ io_walk_jobs() {
     printf '%s\n' "$n"
 }
 
+# Whether $1 is an InteLIS installation, as the intelis command judges one.
+intelis_looks_like_install() {
+    [ -f "$1/composer.json" ] && [ -d "$1/public" ] && [ -f "$1/configs/config.production.php" ]
+}
+
+# The installation the operator chose with `sudo intelis primary <folder>`,
+# when it is still an installation. The choice is kept in a file root owns,
+# apart from the command, so every release reads it. Prints nothing otherwise.
+intelis_chosen_primary() {
+    local file="${INTELIS_PRIMARY_FILE:-/etc/intelis/primary}" dir
+    [ -f "$file" ] && [ ! -L "$file" ] || return 0
+    dir="$(head -n 1 "$file")"
+    [ -n "$dir" ] && intelis_looks_like_install "$dir" && printf '%s' "$dir"
+    return 0
+}
+
+# The installation to tie the intelis command to when the operator has not
+# chosen one. The same answer whichever installation an update is working on,
+# so the command no longer follows the last one updated. /var/www/intelis,
+# then /var/www/vlsm, which is where the intelis command
+# looks first. Then any other, a copy for training, testing or a demo last.
+# Copies setup keeps when it replaces an installation (<folder>-YYYYMMDD-HHMMSS)
+# never count. $1 is the folder to look in, /var/www unless a test says.
+intelis_choose_primary() {
+    local root="${1:-/var/www}" dir name preferred="" others="" spares=""
+    for dir in "$root/intelis" "$root/vlsm"; do
+        intelis_looks_like_install "$dir" && { printf '%s' "$dir"; return 0; }
+    done
+    for dir in "$root"/*; do
+        [ -d "$dir" ] || continue
+        name="$(basename "$dir")"
+        [[ "$name" =~ -[0-9]{8}-[0-9]{6}$ ]] && continue
+        intelis_looks_like_install "$dir" || continue
+        if [[ "$name" =~ (^|[-_.])(training|test|testing|demo|staging|sandbox)([-_.]|$) ]]; then
+            [ -n "$spares" ] || spares="$dir"
+        else
+            [ -n "$others" ] || others="$dir"
+        fi
+    done
+    preferred="${others:-$spares}"
+    [ -n "$preferred" ] && printf '%s' "$preferred"
+    return 0
+}
+
 # Install the intelis command for the installation at $1 as a copy owned by
 # root, never as a symlink. The installation is writable by the web server's
 # account, so a symlink let anyone running code as that account change what
@@ -1259,6 +1303,10 @@ io_walk_jobs() {
 # INSTALLED_APP_DIR="" line, so it keeps acting on that installation when the
 # machine has more than one.
 #
+# The installation it is tied to, its primary: the one the operator chose
+# with `sudo intelis primary <folder>`, else intelis_choose_primary's pick.
+# Neither depends on which installation is being updated.
+#
 # A release from before that line finds its installation by searching
 # /var/www, which can pick another installation, so a copy of it could act on
 # the wrong one. A command that is already a root-owned copy stays as it is.
@@ -1267,7 +1315,10 @@ io_walk_jobs() {
 # the installation runs a newer release.
 install_intelis_command() {
     local lis_path="$1" source="${2:-$1/intelis}"
-    local target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" tmp
+    local target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" tmp primary
+    primary="$(intelis_chosen_primary)"
+    [ -n "$primary" ] || primary="$(intelis_choose_primary "${INTELIS_WWW_ROOT:-/var/www}")"
+    [ -n "$primary" ] || primary="$lis_path"
     local owner=()
     [ "$(id -u)" -eq 0 ] && owner=(-o root -g root)
     if [ ! -f "$source" ]; then
@@ -1283,6 +1334,12 @@ install_intelis_command() {
             print warning "${target} is empty or cannot run. This release cannot replace it. Run the update again once the installation has a newer release."
             return 1
         fi
+        # A link to another installation's script cannot be checked against
+        # this download, and that installation is the primary: leave it.
+        if [ "$primary" != "$lis_path" ] && { [ -e "$target" ] || [ -L "$target" ]; }; then
+            print info "intelis command left as it is: it acts on ${primary}."
+            return 0
+        fi
         # The link leads to the installation's copy, so that copy must be the
         # whole downloaded script.
         if [ "$(head -c 2 "$source")" != '#!' ] || ! bash -n "$source" 2>/dev/null ||
@@ -1297,9 +1354,9 @@ install_intelis_command() {
         return 0
     fi
     # The path goes inside double quotes in a bash script.
-    case "$lis_path" in
+    case "$primary" in
         *'"'* | *'\'* | *'$'* | *'`'*)
-            print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
+            print warning "The installation path ${primary} has characters the intelis command cannot hold, so it was not installed"
             return 1
             ;;
     esac
@@ -1307,10 +1364,10 @@ install_intelis_command() {
     # awk takes the path from the environment as it is: sed would read & and
     # \ in it as its own. A copy cut short must not replace the command, so
     # it has to have every line of the script.
-    if ! INTELIS_APP_PATH="$lis_path" awk '
+    if ! INTELIS_APP_PATH="$primary" awk '
             !done && $0 == "INSTALLED_APP_DIR=\"\"" { print "INSTALLED_APP_DIR=\"" ENVIRON["INTELIS_APP_PATH"] "\""; done = 1; next }
             { print }' "$source" >"$tmp" ||
-        ! grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" ||
+        ! grep -qxF "INSTALLED_APP_DIR=\"${primary}\"" "$tmp" ||
         [ "$(wc -l <"$tmp")" -ne "$(wc -l <"$source")" ] ||
         [ "$(head -c 2 "$tmp")" != '#!' ] || ! bash -n "$tmp" 2>/dev/null; then
         rm -f "$tmp"
@@ -1327,7 +1384,7 @@ install_intelis_command() {
         return 1
     fi
     rm -f "$tmp"
-    print success "intelis command installed at ${target}, owned by root"
+    print success "intelis command installed at ${target}, owned by root. It acts on ${primary}."
     return 0
 }
 

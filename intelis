@@ -25,6 +25,7 @@
 #   intelis backup disable
 #   intelis restore          bring a backup back from where it was sent
 #   intelis check            can this machine run and serve InteLIS?
+#   intelis primary          which installation this acts on, and choosing it
 #   intelis health           disk, database, backups: is it well right now?
 #   intelis interface        import whatever the Interfacing Tool is holding
 #   intelis interface setup  connect this machine to the Interfacing Tool
@@ -876,6 +877,79 @@ valid_ufw_source() {
     done
 }
 
+# The installation this command acts on when it is not run from inside one:
+# the machine's primary. `intelis primary` shows it, and `sudo intelis primary
+# <folder>` changes it. The choice is kept in /etc/intelis/primary, which root
+# owns, so every update keeps it, and the command itself is changed at once.
+# Updates otherwise pick one the same way every time: /var/www/intelis, then
+# /var/www/vlsm, then any but a training, test or demo copy.
+PRIMARY_FILE="${INTELIS_PRIMARY_FILE:-/etc/intelis/primary}"
+COMMAND_FILE="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}"
+
+cmd_primary() {
+    local wanted="${1:-}" path self tmp
+    if [ -z "$wanted" ]; then
+        if [ -n "$INSTALLED_APP_DIR" ]; then
+            info "intelis acts on ${INSTALLED_APP_DIR}"
+        else
+            info "intelis acts on ${APP_DIR}"
+        fi
+        [ -f "$PRIMARY_FILE" ] && info "Chosen with sudo intelis primary: $(head -n 1 "$PRIMARY_FILE")"
+        info "To change it: sudo intelis primary <folder>"
+        return 0
+    fi
+
+    path="$(readlink -f "$wanted" 2>/dev/null || true)"
+    if [ -z "$path" ] || ! looks_like_install "$path"; then
+        error "${wanted} is not an InteLIS installation."
+        return 1
+    fi
+    case "$path" in
+        *'"'* | *'\'* | *'$'* | *'`'* | *$'\n'*)
+            error "The intelis command cannot hold the path ${path}."
+            return 1
+            ;;
+    esac
+
+    if [ "$(id -u)" -ne 0 ]; then
+        self="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+        if command -v sudo >/dev/null 2>&1 && root_only_writes "$self" && root_only_writes "$(dirname "$self")"; then
+            notice_sudo
+            sudo ${INTELIS_SCRIPTS_REF:+env "INTELIS_SCRIPTS_REF=$INTELIS_SCRIPTS_REF"} "$self" primary "$path"
+            return $?
+        fi
+        error "Choosing the primary needs administrator rights. Run: sudo intelis primary ${path}"
+        return 1
+    fi
+
+    mkdir -p "$(dirname "$PRIMARY_FILE")" || return 1
+    tmp="$(mktemp "${PRIMARY_FILE}.XXXXXX")" || return 1
+    printf '%s\n' "$path" >"$tmp" && chmod 644 "$tmp" && mv -f "$tmp" "$PRIMARY_FILE" || {
+        rm -f "$tmp"
+        error "Could not save the choice in ${PRIMARY_FILE}."
+        return 1
+    }
+
+    # The command itself, when it is root's copy with the line to change. A
+    # symlink from an older release changes with the next update.
+    if [ -f "$COMMAND_FILE" ] && [ ! -L "$COMMAND_FILE" ] && grep -q '^INSTALLED_APP_DIR=' "$COMMAND_FILE"; then
+        tmp="$(mktemp "${COMMAND_FILE}.XXXXXX")" || return 1
+        if INTELIS_APP_PATH="$path" awk '
+                !done && /^INSTALLED_APP_DIR=/ { print "INSTALLED_APP_DIR=\"" ENVIRON["INTELIS_APP_PATH"] "\""; done = 1; next }
+                { print }' "$COMMAND_FILE" >"$tmp" &&
+            grep -qxF "INSTALLED_APP_DIR=\"${path}\"" "$tmp" &&
+            [ "$(wc -l <"$tmp")" -eq "$(wc -l <"$COMMAND_FILE")" ] && bash -n "$tmp" &&
+            chmod 755 "$tmp" && mv -f "$tmp" "$COMMAND_FILE"; then
+            success "intelis now acts on ${path}."
+            return 0
+        fi
+        rm -f "$tmp"
+        warning "Saved, but the command could not be changed now. The next update changes it."
+        return 0
+    fi
+    success "Saved. intelis acts on ${path} after the next update."
+}
+
 # Composer run by root leaves root-owned files in var/cache that the web server
 # can no longer replace, which is how `composer purge-cache` starts failing and
 # takes post-install down with it. The passthrough above is left exactly as it
@@ -962,6 +1036,7 @@ cmd_help() {
     say "  intelis interface setup  Connect this machine to the Interfacing Tool"
     say ""
     say "  intelis reset-password   Set a new password for a user who cannot sign in"
+    say "  intelis primary          Show or choose the installation intelis acts on"
     say ""
     say "  Anything else is passed to composer, e.g. intelis migrate."
     say "  Use 'intelis composer update' for composer's own update command."
@@ -1066,6 +1141,7 @@ case "$command" in
                         cmd_reset_password "$@" ;;
 
     provision)          cmd_provision "$@" ;;
+    primary)            cmd_primary "$@" ;;
     install|migrate|token|db:collation|audit-triggers-install|purge-cache)
                         run_app_composer "$command" "$@" ;;
 
