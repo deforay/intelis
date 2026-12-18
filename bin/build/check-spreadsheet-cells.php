@@ -30,9 +30,11 @@
  * csvDownload() saves a CSV file a page builds itself.
  * SpreadsheetUtility::buttonsWithCsvGuard() loads the Buttons HTML5 script,
  * then a hold that stops CSV buttons exporting, then csv-cell.js inline, which
- * lets them export safely. buttons.html5 may be named only as that method's
- * first argument, _asset('/assets/js/buttons.html5.min.js'); any other
- * mention fails, a comment too. No script other than csv-cell.js may name
+ * lets them export safely. buttons.html5 may be named only in PHP code, as
+ * the whole first argument of a call that names the class in full:
+ * \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
+ * _asset('/assets/js/buttons.html5.min.js'), ...). Any other mention fails,
+ * a comment too. No script other than csv-cell.js may name
  * text/csv. In a page, the script is the page's markup; PHP code, such as a
  * Content-Type header, is not read for text/csv. Minified libraries are left
  * out.
@@ -216,9 +218,10 @@ function refusedCsvWriting(string $source): array
 
 /**
  * The offsets of "buttons.html5" in PHP code that calls
- * SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), ...).
- * The tokenizer reads the call, so a comment, markup or another function of
- * the same name does not count.
+ * \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), ...),
+ * with the class named in full and the path, in single quotes, as the whole
+ * first argument. The tokenizer reads the call, so a comment, markup or a
+ * method of the same name on another class does not count.
  *
  * @return list<int>
  */
@@ -233,22 +236,19 @@ function loaderArguments(string $source): array
         }
         $offset += strlen($text);
     }
-    $isClass = static function (array $token): bool {
-        $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
-        $parts = explode('\\', $token[1]);
-        return in_array($token[0], $names, true) && strcasecmp(end($parts), 'SpreadsheetUtility') === 0;
-    };
     $allowed = [];
     foreach (array_keys($code) as $i) {
-        $call = array_slice($code, $i, 8);
-        if (count($call) < 8 || !$isClass($call[0])) {
+        $call = array_slice($code, $i, 9);
+        if (count($call) < 9) {
             continue;
         }
-        $texts = array_map(static fn(array $part): string => strtolower($part[1]), array_slice($call, 1));
-        $expected = ['::', 'buttonswithcsvguard', '(', '_asset', '(', "'/assets/js/buttons.html5.min.js'", ')'];
-        $doubleQuoted = $expected;
-        $doubleQuoted[5] = '"/assets/js/buttons.html5.min.js"';
-        if ($texts === $expected || $texts === $doubleQuoted) {
+        $texts = array_map(static fn(array $part): string => strtolower($part[1]), $call);
+        $path = "'/assets/js/buttons.html5.min.js'";
+        $expected = ['\\app\\utilities\\spreadsheetutility', '::', 'buttonswithcsvguard', '(', '_asset', '(', $path, ')'];
+        if (
+            array_slice($texts, 0, 8) === $expected
+            && in_array($texts[8], [',', ')'], true)
+        ) {
             $allowed[] = $call[6][2] + 1 + strlen('/assets/js/');
         }
     }
@@ -270,7 +270,7 @@ function refusedBrowserCsv(string $source, bool $isScript): array
     // the first argument of SpreadsheetUtility::buttonsWithCsvGuard(), which
     // prints it with the CSV hold and guard. Any other mention, a comment too,
     // fails, so nothing here needs reading closely.
-    $allowed = loaderArguments($source);
+    $allowed = $isScript ? [] : loaderArguments($source);
     preg_match_all('/buttons\.html5/i', $source, $mentions, PREG_OFFSET_CAPTURE);
     foreach ($mentions[0] as [, $offset]) {
         if (!in_array($offset, $allowed, true)) {
