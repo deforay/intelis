@@ -25,6 +25,26 @@ if (is_file(__DIR__ . '/.maintenance')) {
     exit;
 }
 
+// A missing static file (a stylesheet, a script, an image, a font) ends here, with
+// a plain 404 and before the app starts. The web server serves every static file
+// that exists, so only a missing one reaches this script. Starting the app for it
+// cost a full bootstrap and a database connection, and one absent icon referenced
+// from a stylesheet did that on every page view.
+$__path = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+if (
+    is_string($__path)
+    && preg_match('/\.(?:css|js|map|png|jpe?g|gif|svg|ico|webp|woff2?|ttf|eot|webmanifest)$/i', $__path) === 1
+) {
+    http_response_code(404);
+    header('Content-Type: text/plain; charset=utf-8');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    // No body: a browser shows none for a missing asset, and the translations
+    // are not loaded yet.
+    exit;
+}
+unset($__path);
+
 use Slim\Factory\ServerRequestCreatorFactory;
 use Slim\ResponseEmitter;
 
