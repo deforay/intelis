@@ -302,6 +302,13 @@ final class SetupKeyWiringTest extends TestCase
     {
         $source = self::source('bin/token.php');
 
+        // A token counts as created once it is saved, never before.
+        self::assertMatchesRegularExpression(
+            "/\\\$saved = \\\$db->update\\('s_vlsm_instance', \\\$data\\) !== false;\\s*if \\(\\\$saved\\) \\{"
+                . "[^}]*\\\$io->success\\('STS token created: '/",
+            $source
+        );
+
         self::assertMatchesRegularExpression(
             "/if \\(\\(\\\$answer\\['httpStatusCode'\\] \\?\\? 0\\) === 403\\) \\{"
                 . "\\s*(\\/\\/[^\\n]*\\n\\s*)*"

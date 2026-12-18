@@ -142,12 +142,16 @@ try {
         // Handle the response
         $newToken = trim((string) ($response['token'] ?? ''));
         if (($response['status'] ?? '') === 'success' && $newToken !== '') {
-            // The first characters are enough to tell tokens apart; the rest stays
-            // off the screen, out of terminal scrollback and screenshots.
-            $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
             $data['sts_token'] = $newToken;
             $saved = $db->update('s_vlsm_instance', $data) !== false;
-            $markRefused(null);
+            if ($saved) {
+                $markRefused(null);
+                // The first characters are enough to tell tokens apart; the rest stays
+                // off the screen, out of terminal scrollback and screenshots.
+                $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
+            } else {
+                $io->error(_translate('The STS sent a token, but this LIS could not save it. The error log has the details.'));
+            }
         } else {
             // An answer without a token never replaces the token this lab holds.
             // The STS sends its error as text, or as a list from older versions.
