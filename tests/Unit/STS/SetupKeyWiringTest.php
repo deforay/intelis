@@ -169,18 +169,13 @@ final class SetupKeyWiringTest extends TestCase
     {
         $source = self::source('app/setup/register-process.php');
 
-        $read = self::offset(
+        // LabConnectServiceTest covers replaceInstance(): it keeps the token, under the token save's locks.
+        self::assertSame(1, substr_count(
             $source,
-            "/\\\$connectedToken = \\(string\\) \\(\\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)/"
-        );
-        $kept = self::offset(
-            $source,
-            "/if \\(\\\$connectedToken !== ''\\) \\{\\s*\\\$data\\['sts_token'\\] = \\\$connectedToken;\\s*\\}/"
-        );
-        $delete = self::offset($source, "/\\\$db->delete\\('s_vlsm_instance'\\);/");
-        $insert = self::offset($source, "/\\\$db->insert\\('s_vlsm_instance', \\\$data\\);/");
-        self::assertLessThan($delete, $read);
-        self::assertLessThan($insert, $kept);
+            '$connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);'
+        ));
+        self::assertStringNotContainsString("\$db->delete('s_vlsm_instance')", $source);
+        self::assertStringNotContainsString("\$db->insert('s_vlsm_instance'", $source);
         // The key named the lab and the STS: nothing posted overrides them.
         self::assertStringContainsString(
             "if (\$connectedToken === '' && isset(\$_POST['testingLab']) && \$_POST['testingLab'] != \"\") {",

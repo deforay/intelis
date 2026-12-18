@@ -12,6 +12,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
+use App\Services\STS\LabConnectService;
 
 // Sanitized values from $request object
 
@@ -96,16 +97,10 @@ try {
             'instance_update_on' => DateUtility::getCurrentDateTime()
         ];
 
-        // A setup key connected this LIS to its STS earlier in setup. Keep the
-        // token that saved, or the lab is refused its next one.
-        $connectedToken = (string) ($db->getValue('s_vlsm_instance', 'sts_token') ?? '');
-        if ($connectedToken !== '') {
-            $data['sts_token'] = $connectedToken;
-        }
-
-        // deleting just in case there is a row already inserted
-        $db->delete('s_vlsm_instance');
-        $db->insert('s_vlsm_instance', $data);
+        // A setup key connected this LIS to its STS earlier in setup, or sts-setup
+        // did meanwhile. The new row keeps the token that saved, or the lab is
+        // refused its next one.
+        $connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);
 
 
         // UPDATING SYSTEM CONFIG TABLE

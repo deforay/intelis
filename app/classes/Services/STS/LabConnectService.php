@@ -173,6 +173,40 @@ final class LabConnectService
     }
 
     /**
+     * Replaces this LIS's instance row with one made of $fields, as the web
+     * setup registers the instance. The STS token the row held stays: a setup
+     * key may have saved it, and the STS has replaced the one before.
+     *
+     * The same locks as writeInstance(), in the same order, so a token saved at
+     * the same time, as by sts-setup, waits until this commits, or this waits
+     * for it and keeps its token. Another order could deadlock the two.
+     *
+     * @param array<string, mixed> $fields
+     * @return string the token kept, or '' when the row held none
+     */
+    public function replaceInstance(array $fields): string
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->db->rawQueryOne("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
+            $this->db->rawQueryOne('SELECT COUNT(*) AS n FROM s_vlsm_instance FOR UPDATE');
+            $token = trim((string) ($this->db->rawQueryOne(
+                'SELECT sts_token FROM s_vlsm_instance LIMIT 1'
+            )['sts_token'] ?? ''));
+            if ($token !== '') {
+                $fields['sts_token'] = $token;
+            }
+            $this->db->rawQuery('DELETE FROM s_vlsm_instance');
+            $this->db->insert('s_vlsm_instance', $fields);
+            $this->db->commitTransaction();
+        } catch (\Throwable $e) {
+            $this->db->rollbackTransaction();
+            throw $e;
+        }
+        return $token;
+    }
+
+    /**
      * Writes the instance row, adding it when there is none. Call inside a
      * transaction.
      *
