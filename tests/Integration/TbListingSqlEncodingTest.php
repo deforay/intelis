@@ -141,6 +141,22 @@ final class TbListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    {
+        // The key must be this table's own: a wrong name fails the whole query.
+        $codes = $this->listed('/tb/requests/get-request-list.php', [
+            'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
+            'hidesrcofreq' => '',
+        ]);
+
+        self::assertNotSame([], $codes);
+        self::assertStringContainsString(
+            'ORDER BY vl.sample_code DESC, vl.tb_id DESC',
+            (string) ($_SESSION['tbRequestSearchResultQuery'] ?? '')
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function testRequestListTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed('/tb/requests/get-request-list.php', [

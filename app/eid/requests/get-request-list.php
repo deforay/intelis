@@ -82,7 +82,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
      $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, "vl.$primaryKey");
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
@@ -91,7 +91,11 @@ if (!empty($columnSearch) && $columnSearch != '') {
      $sWhere[] = $columnSearch;
 }
 
-$sQuery = "SELECT vl.*, f.*,
+// NO_BNL: the lookup tables are tiny, so MySQL picks a hash join for them,
+// which reads and sorts every sample before keeping one page. Every join
+// below is on a primary key, so without hash joins MySQL reads the sort
+// index and looks up each page row's names.
+$sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*,
      b.batch_code,
      ts.status_name,
      f.facility_name,
