@@ -46,6 +46,10 @@ final class InputSanitizer
             return '';
         }
         $purified = self::purifier('')->purify($value);
+        $json = self::cleanJson($value, $purified);
+        if ($json !== null) {
+            return $json;
+        }
         $escaped = preg_replace('/<(?=\p{L}|$)/u', '&lt;', $value);
         if ($escaped === null || $escaped === $value) {
             return $purified;
@@ -53,6 +57,59 @@ final class InputSanitizer
         $kept = self::purifier('')->purify($escaped);
         $read = html_entity_decode($kept, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         return preg_match('/[=>"\'`]/', $read) === 1 ? $purified : $kept;
+    }
+
+    /**
+     * A JSON object or list sent as one text value, with each string in it
+     * cleaned on its own, when the purifier broke it.
+     *
+     * Analyzer readings reach the STS as JSON text, such as
+     * [{"name":"HIV-1","value":"<LDL"}]. The purifier read "<LDL"} as the start
+     * of a tag and deleted the rest of the value, and MySQL refused the cut
+     * JSON. The lab sent the result again every few seconds, failing each time.
+     *
+     * Only the string values are rewritten. Numbers, keys, spacing and shape
+     * stay exactly as sent. A value is rewritten only when clean() keeps all of
+     * its text, as "<LDL" becomes "&lt;LDL", so nothing is lost and no markup is
+     * kept. Null means no such repair: the value is not JSON the purifier
+     * broke, or a key or value would change in a way that loses text. It is
+     * then stored as the purifier alone stores it, as before.
+     */
+    private static function cleanJson(string $value, string $purified): ?string
+    {
+        $first = ltrim($value)[0] ?? '';
+        if (($first !== '{' && $first !== '[') || json_validate($purified) || !json_validate($value)) {
+            return null;
+        }
+
+        $refused = false;
+        $repaired = preg_replace_callback(
+            '/"(?:[^"\\\\]++|\\\\.)*+"/s',
+            static function (array $match) use ($value, &$refused): string {
+                [$literal, $offset] = $match[0];
+                $text = json_decode($literal);
+                $kept = is_string($text) ? self::clean($text) : '';
+                if (!is_string($text) || $kept === $text) {
+                    return $literal;
+                }
+                $isKey = preg_match('/\G\s*:/', $value, $unused, 0, $offset + strlen($literal)) === 1;
+                $read = html_entity_decode($kept, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if ($isKey || $read !== $text) {
+                    $refused = true;
+                    return $literal;
+                }
+                return (string) json_encode($kept, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            },
+            $value,
+            -1,
+            $count,
+            PREG_OFFSET_CAPTURE
+        );
+
+        if ($refused || $repaired === null || !json_validate($repaired)) {
+            return null;
+        }
+        return $repaired;
     }
 
     /**
