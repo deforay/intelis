@@ -16,17 +16,13 @@ $sampleName = trim((string) _rawInput("sampleName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($sampleName !== "") {
-		$referenceData->save(
-			'sample-type',
-			'tb',
-			$sampleName,
-			(string) ($_POST['sampleStatus'] ?? '')
-		);
-		$_SESSION['alertMsg'] = _translate("Sample Type details added successfully");
-	}
-	header("Location:tb-sample-type.php");
-} catch (Throwable $e) {
-	throw $e;
+if ($sampleName !== "") {
+	$referenceData->save(
+		'sample-type',
+		'tb',
+		$sampleName,
+		(string) ($_POST['sampleStatus'] ?? '')
+	);
+	$_SESSION['alertMsg'] = _translate("Sample Type details added successfully");
 }
+header("Location:tb-sample-type.php");

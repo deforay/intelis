@@ -19,31 +19,27 @@ $interpretation = (string) _rawInput("interpretation", "");
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($resultName !== "") {
-		// NULL means the result is available on every instrument.
-		$jsonInstruments = (!empty($_POST['selectedInstruments']))
-			? json_encode(explode(',', (string) $_POST['selectedInstruments']))
-			: null;
-		$resultId = (isset($_POST['resultId']) && $_POST['resultId'] != "")
-			? (int) base64_decode((string) $_POST['resultId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'vl-result',
-			'vl',
-			$resultName,
-			(string) ($_POST['resultStatus'] ?? ''),
-			[
-				'interpretation' => $interpretation,
-				'available_for_instruments' => $jsonInstruments,
-			],
-			$resultId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("VL Results details saved successfully");
-		}
+if ($resultName !== "") {
+	// NULL means the result is available on every instrument.
+	$jsonInstruments = (!empty($_POST['selectedInstruments']))
+		? json_encode(explode(',', (string) $_POST['selectedInstruments']))
+		: null;
+	$resultId = (isset($_POST['resultId']) && $_POST['resultId'] != "")
+		? (int) base64_decode((string) $_POST['resultId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'vl-result',
+		'vl',
+		$resultName,
+		(string) ($_POST['resultStatus'] ?? ''),
+		[
+			'interpretation' => $interpretation,
+			'available_for_instruments' => $jsonInstruments,
+		],
+		$resultId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("VL Results details saved successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-results.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-results.php");

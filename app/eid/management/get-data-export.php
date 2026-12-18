@@ -22,62 +22,61 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-try {
 
 
 
-     /** @var CommonService $general */
-     $general = ContainerRegistry::get(CommonService::class);
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
 
-     /** @var EidService $eidService */
-     $eidService = ContainerRegistry::get(EidService::class);
-     $eidResults = $eidService->getEidResults();
+/** @var EidService $eidService */
+$eidService = ContainerRegistry::get(EidService::class);
+$eidResults = $eidService->getEidResults();
 
-     $sarr = $general->getSystemConfig();
-     $key = (string) $general->getGlobalConfig('key');
-     $formId = (int) $general->getGlobalConfig('vl_form');
-
-
-     $tableName = "form_eid";
-     $primaryKey = "eid_id";
-
-     $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
-     $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
-     $sampleCode = 'sample_code';
-     if ($general->isSTSInstance()) {
-          $sampleCode = 'remote_sample_code';
-     } elseif ($general->isStandaloneInstance()) {
-          $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-          $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
-     }
-     if ($formId == DRC) {
-          $aColumns = array_values(array_diff($aColumns, ['vl.child_name']));
-          $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name']));
-     }
-     /* Indexed column (used for fast and accurate table cardinality) */
-     $sIndexColumn = $primaryKey;
-     $sTable = $tableName;
-     /*
-      * Paging
-      */
-     $sOffset = $sLimit = null;
-     if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
-          $sOffset = (int) $_POST['iDisplayStart'];
-          $sLimit = (int) $_POST['iDisplayLength'];
-     }
-
-     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
-
-     $sWhere = [];
-     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
-     if (!empty($columnSearch)) {
-          $sWhere[] = $columnSearch;
-     }
+$sarr = $general->getSystemConfig();
+$key = (string) $general->getGlobalConfig('key');
+$formId = (int) $general->getGlobalConfig('vl_form');
 
 
+$tableName = "form_eid";
+$primaryKey = "eid_id";
+
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
+$sampleCode = 'sample_code';
+if ($general->isSTSInstance()) {
+     $sampleCode = 'remote_sample_code';
+} elseif ($general->isStandaloneInstance()) {
+     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
+     $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
+}
+if ($formId == DRC) {
+     $aColumns = array_values(array_diff($aColumns, ['vl.child_name']));
+     $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name']));
+}
+/* Indexed column (used for fast and accurate table cardinality) */
+$sIndexColumn = $primaryKey;
+$sTable = $tableName;
+/*
+ * Paging
+ */
+$sOffset = $sLimit = null;
+if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
+     $sOffset = (int) $_POST['iDisplayStart'];
+     $sLimit = (int) $_POST['iDisplayLength'];
+}
+
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+
+$sWhere = [];
+$columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
+if (!empty($columnSearch)) {
+     $sWhere[] = $columnSearch;
+}
 
 
-     $sQuery = "SELECT SQL_CALC_FOUND_ROWS
+
+
+$sQuery = "SELECT SQL_CALC_FOUND_ROWS
                          vl.*,
                          b.batch_code,
                          ts.status_name,
@@ -125,165 +124,162 @@ try {
                          LEFT JOIN r_funding_sources as r_f_s ON r_f_s.funding_source_id=vl.funding_source
                          LEFT JOIN r_implementation_partners as r_i_p ON r_i_p.i_partner_id=vl.implementing_partner
                          LEFT JOIN r_recommended_corrective_actions as r_c_a ON r_c_a.recommended_corrective_action_id=vl.recommended_corrective_action";
-     /* Sample collection date filter */
-     [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
-     /* Sample Received date filter */
-     [$sReceivedDate, $eReceivedDate] = DateUtility::dayRange($_POST['sampleReceivedDate'] ?? '');
-     /* Result dispatch date filter */
-     [$sResultDispatchedDate, $eResultDispatchedDate] = DateUtility::dayRange($_POST['resultDispatchedOn'] ?? '');
-     /* Sample tested date filter */
-     [$sTestDate, $eTestDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
-     /* Print date filter */
-     [$sPrintDate, $ePrintDate] = DateUtility::dayRange($_POST['printDate'] ?? '');
-     /* Sample type filter */
-     if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
-          $sWhere[] = ' vl.specimen_type IN (' . $db->inIntList($_POST['sampleType']) . ')';
-     }
-     if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-          $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['state'] . ' ';
-     }
-     if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-          $sWhere[] = ' f.facility_district_id = ' . (int) $_POST['district'] . ' ';
-     }
-     /* Facility id filter */
-     if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
-          // The page's facility dropdown is a multi-select; a scalar cast kept
-          // only the first choice and silently dropped the rest.
-          $sWhere[] = ' vl.facility_id IN (' . $db->inIntList($_POST['facilityName']) . ')';
-     }
-     /* Testing lab filter */
-     if (isset($_POST['testingLab']) && trim((string) $_POST['testingLab']) !== '') {
-          $sWhere[] = ' vl.lab_id = ' . (int) $_POST['testingLab'];
-     }
-     /* Result filter */
-     if (isset($_POST['result']) && trim((string) $_POST['result']) !== '') {
-          $sWhere[] = ' vl.result like "' . $db->escape((string) $_POST['result']) . '"';
-     }
-     /* Status filter — default to Accepted / Rejected / Awaiting Approval when none picked */
-     $statusFilter = !empty($_POST['status'])
-          ? $db->inIntList($_POST['status'])
-          : implode(',', [SAMPLE_STATUS\ACCEPTED, SAMPLE_STATUS\REJECTED, SAMPLE_STATUS\PENDING_APPROVAL]);
-     $sWhere[] = ' vl.result_status IN (' . $statusFilter . ')';
-     /* Funding src filter */
-     if (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') {
-          $sWhere[] = ' vl.funding_source ="' . $db->escape(base64_decode((string) $_POST['fundingSource'])) . '"';
-     }
-     /* Implementing partner filter */
-     if (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') {
-          $sWhere[] = ' vl.implementing_partner ="' . $db->escape(base64_decode((string) $_POST['implementingPartner'])) . '"';
-     }
-
-     if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== '') {
-          $sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['batchCode']) . '"';
-     }
-
-     if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== '') {
-          $sWhere[] = ' vl.sample_package_code = "' . $db->escape((string) $_POST['manifestCode']) . '"';
-     }
-
-     if (isset($_POST['childId']) && $_POST['childId'] != "") {
-          $sWhere[] = ' vl.child_id like "%' . $db->escapeLike($_POST['childId']) . '%"';
-     }
-     if ($formId != DRC && isset($_POST['childName']) && $_POST['childName'] != "") {
-          $sWhere[] = ' vl.child_name like "%' . $db->escapeLike($_POST['childName']) . '%"';
-     }
-     if (isset($_POST['motherId']) && $_POST['motherId'] != "") {
-          $sWhere[] = ' vl.mother_id like "%' . $db->escapeLike($_POST['motherId']) . '%"';
-     }
-     if ($formId != DRC && isset($_POST['motherName']) && $_POST['motherName'] != "") {
-          $sWhere[] = ' vl.mother_name like "%' . $db->escapeLike($_POST['motherName']) . '%"';
-     }
-
-     /* Date time filters */
-     if (!empty($_POST['sampleCollectionDate'])) {
-          $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-     }
-     if (isset($_POST['sampleReceivedDate']) && trim((string) $_POST['sampleReceivedDate']) !== '') {
-          $sWhere[] = ' vl.sample_received_at_lab_datetime BETWEEN "' . $sReceivedDate . '" AND "' . $eReceivedDate . '"';
-     }
-     if (isset($_POST['resultDispatchedOn']) && trim((string) $_POST['resultDispatchedOn']) !== '') {
-          $sWhere[] = ' vl.result_dispatched_datetime BETWEEN "' . $sResultDispatchedDate . '" AND "' . $eResultDispatchedDate . '"';
-     }
-     if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
-          $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $sTestDate . '" AND "' . $eTestDate . '"';
-     }
-     if (isset($_POST['printDate']) && trim((string) $_POST['printDate']) !== '') {
-          $sWhere[] = ' vl.result_printed_datetime BETWEEN "' . $sPrintDate . '" AND "' . $ePrintDate . '"';
-     }
-
-     if (!empty($_SESSION['facilityMap'])) {
-          $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")   ";
-     }
-
-     if ($labScope = $general->labScopeWhere('vl')) {
-          $sWhere[] = $labScope;
-     }
-
-     if ($sWhere !== []) {
-          $sQuery = $sQuery . ' WHERE result_status is NOT NULL AND' . implode(" AND ", $sWhere);
-     } else {
-          $sQuery .= ' WHERE result_status is NOT NULL ';
-     }
-
-     if (!empty($sOrder) && $sOrder !== '') {
-          $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-          $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
-     }
-     $_SESSION['eidExportResultQuery'] = $sQuery;
-
-     if (isset($sLimit) && isset($sOffset)) {
-          $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-     }
-     //$general->elog($sQuery);
-     $rResult = $db->rawQuery($sQuery);
-     /* Data set length after filtering */
-
-     $aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-     $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
-
-     $_SESSION['eidExportResultQueryCount'] = $iTotal;
-
-
-     $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
-
-     foreach ($rResult as $aRow) {
-
-          $patientFname = ($general->crypto('doNothing', $aRow['child_name'], $aRow['child_id']));
-
-          $row = [];
-          $row[] = $aRow['sample_code'];
-          if (!$general->isStandaloneInstance()) {
-               $row[] = $aRow['remote_sample_code'];
-          }
-          if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
-               $aRow['child_id'] = $general->crypto('decrypt', $aRow['child_id'], $key);
-               $aRow['child_name'] = $general->crypto('decrypt', $aRow['child_name'], $key);
-               $aRow['mother_id'] = $general->crypto('decrypt', $aRow['mother_id'], $key);
-               // $aRow['mother_name'] = $general->crypto('decrypt', $aRow['mother_name'], $key);
-          }
-          $row[] = $aRow['batch_code'];
-          $row[] = $aRow['child_id'];
-          //$row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
-          if ($formId != DRC) {
-               $row[] = trim(($aRow['child_name'] ?? '') . ' ' . ($aRow['child_surname'] ?? ''));
-          }
-          $row[] = ($aRow['facility_name']);
-          $row[] = ($aRow['lab_name']);
-          if ($formId == CAMEROON) {
-               $row[] = ($aRow['lab_assigned_code']);
-          }
-
-          $row[] = $aRow['mother_id'];
-          $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
-          $row[] = ($aRow['status_name']);
-          $row[] = $aRow['funding_source_name'] ?? null;
-          $row[] = $aRow['i_partner_name'] ?? null;
-          $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("View") . '" onclick="convertSearchResultToPdf(' . $aRow['eid_id'] . ')"><em class="fa-solid fa-file-lines"></em> ' . _translate("Result PDF") . '</a>';
-
-          $output['aaData'][] = $row;
-     }
-
-     echo JsonUtility::encodeUtf8Json($output);
-} catch (Exception $exc) {
-     throw $exc;
+/* Sample collection date filter */
+[$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
+/* Sample Received date filter */
+[$sReceivedDate, $eReceivedDate] = DateUtility::dayRange($_POST['sampleReceivedDate'] ?? '');
+/* Result dispatch date filter */
+[$sResultDispatchedDate, $eResultDispatchedDate] = DateUtility::dayRange($_POST['resultDispatchedOn'] ?? '');
+/* Sample tested date filter */
+[$sTestDate, $eTestDate] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
+/* Print date filter */
+[$sPrintDate, $ePrintDate] = DateUtility::dayRange($_POST['printDate'] ?? '');
+/* Sample type filter */
+if (isset($_POST['sampleType']) && trim((string) $_POST['sampleType']) !== '') {
+     $sWhere[] = ' vl.specimen_type IN (' . $db->inIntList($_POST['sampleType']) . ')';
 }
+if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
+     $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['state'] . ' ';
+}
+if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
+     $sWhere[] = ' f.facility_district_id = ' . (int) $_POST['district'] . ' ';
+}
+/* Facility id filter */
+if (isset($_POST['facilityName']) && trim((string) $_POST['facilityName']) !== '') {
+     // The page's facility dropdown is a multi-select; a scalar cast kept
+     // only the first choice and silently dropped the rest.
+     $sWhere[] = ' vl.facility_id IN (' . $db->inIntList($_POST['facilityName']) . ')';
+}
+/* Testing lab filter */
+if (isset($_POST['testingLab']) && trim((string) $_POST['testingLab']) !== '') {
+     $sWhere[] = ' vl.lab_id = ' . (int) $_POST['testingLab'];
+}
+/* Result filter */
+if (isset($_POST['result']) && trim((string) $_POST['result']) !== '') {
+     $sWhere[] = ' vl.result like "' . $db->escape((string) $_POST['result']) . '"';
+}
+/* Status filter — default to Accepted / Rejected / Awaiting Approval when none picked */
+$statusFilter = !empty($_POST['status'])
+     ? $db->inIntList($_POST['status'])
+     : implode(',', [SAMPLE_STATUS\ACCEPTED, SAMPLE_STATUS\REJECTED, SAMPLE_STATUS\PENDING_APPROVAL]);
+$sWhere[] = ' vl.result_status IN (' . $statusFilter . ')';
+/* Funding src filter */
+if (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') {
+     $sWhere[] = ' vl.funding_source ="' . $db->escape(base64_decode((string) $_POST['fundingSource'])) . '"';
+}
+/* Implementing partner filter */
+if (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') {
+     $sWhere[] = ' vl.implementing_partner ="' . $db->escape(base64_decode((string) $_POST['implementingPartner'])) . '"';
+}
+
+if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== '') {
+     $sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['batchCode']) . '"';
+}
+
+if (isset($_POST['manifestCode']) && trim((string) $_POST['manifestCode']) !== '') {
+     $sWhere[] = ' vl.sample_package_code = "' . $db->escape((string) $_POST['manifestCode']) . '"';
+}
+
+if (isset($_POST['childId']) && $_POST['childId'] != "") {
+     $sWhere[] = ' vl.child_id like "%' . $db->escapeLike($_POST['childId']) . '%"';
+}
+if ($formId != DRC && isset($_POST['childName']) && $_POST['childName'] != "") {
+     $sWhere[] = ' vl.child_name like "%' . $db->escapeLike($_POST['childName']) . '%"';
+}
+if (isset($_POST['motherId']) && $_POST['motherId'] != "") {
+     $sWhere[] = ' vl.mother_id like "%' . $db->escapeLike($_POST['motherId']) . '%"';
+}
+if ($formId != DRC && isset($_POST['motherName']) && $_POST['motherName'] != "") {
+     $sWhere[] = ' vl.mother_name like "%' . $db->escapeLike($_POST['motherName']) . '%"';
+}
+
+/* Date time filters */
+if (!empty($_POST['sampleCollectionDate'])) {
+     $sWhere[] = ' vl.sample_collection_date BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
+}
+if (isset($_POST['sampleReceivedDate']) && trim((string) $_POST['sampleReceivedDate']) !== '') {
+     $sWhere[] = ' vl.sample_received_at_lab_datetime BETWEEN "' . $sReceivedDate . '" AND "' . $eReceivedDate . '"';
+}
+if (isset($_POST['resultDispatchedOn']) && trim((string) $_POST['resultDispatchedOn']) !== '') {
+     $sWhere[] = ' vl.result_dispatched_datetime BETWEEN "' . $sResultDispatchedDate . '" AND "' . $eResultDispatchedDate . '"';
+}
+if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
+     $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $sTestDate . '" AND "' . $eTestDate . '"';
+}
+if (isset($_POST['printDate']) && trim((string) $_POST['printDate']) !== '') {
+     $sWhere[] = ' vl.result_printed_datetime BETWEEN "' . $sPrintDate . '" AND "' . $ePrintDate . '"';
+}
+
+if (!empty($_SESSION['facilityMap'])) {
+     $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")   ";
+}
+
+if ($labScope = $general->labScopeWhere('vl')) {
+     $sWhere[] = $labScope;
+}
+
+if ($sWhere !== []) {
+     $sQuery = $sQuery . ' WHERE result_status is NOT NULL AND' . implode(" AND ", $sWhere);
+} else {
+     $sQuery .= ' WHERE result_status is NOT NULL ';
+}
+
+if (!empty($sOrder) && $sOrder !== '') {
+     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+     $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
+}
+$_SESSION['eidExportResultQuery'] = $sQuery;
+
+if (isset($sLimit) && isset($sOffset)) {
+     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+//$general->elog($sQuery);
+$rResult = $db->rawQuery($sQuery);
+/* Data set length after filtering */
+
+$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
+$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+
+$_SESSION['eidExportResultQueryCount'] = $iTotal;
+
+
+$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
+
+foreach ($rResult as $aRow) {
+
+     $patientFname = ($general->crypto('doNothing', $aRow['child_name'], $aRow['child_id']));
+
+     $row = [];
+     $row[] = $aRow['sample_code'];
+     if (!$general->isStandaloneInstance()) {
+          $row[] = $aRow['remote_sample_code'];
+     }
+     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
+          $aRow['child_id'] = $general->crypto('decrypt', $aRow['child_id'], $key);
+          $aRow['child_name'] = $general->crypto('decrypt', $aRow['child_name'], $key);
+          $aRow['mother_id'] = $general->crypto('decrypt', $aRow['mother_id'], $key);
+          // $aRow['mother_name'] = $general->crypto('decrypt', $aRow['mother_name'], $key);
+     }
+     $row[] = $aRow['batch_code'];
+     $row[] = $aRow['child_id'];
+     //$row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
+     if ($formId != DRC) {
+          $row[] = trim(($aRow['child_name'] ?? '') . ' ' . ($aRow['child_surname'] ?? ''));
+     }
+     $row[] = ($aRow['facility_name']);
+     $row[] = ($aRow['lab_name']);
+     if ($formId == CAMEROON) {
+          $row[] = ($aRow['lab_assigned_code']);
+     }
+
+     $row[] = $aRow['mother_id'];
+     $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
+     $row[] = ($aRow['status_name']);
+     $row[] = $aRow['funding_source_name'] ?? null;
+     $row[] = $aRow['i_partner_name'] ?? null;
+     $row[] = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("View") . '" onclick="convertSearchResultToPdf(' . $aRow['eid_id'] . ')"><em class="fa-solid fa-file-lines"></em> ' . _translate("Result PDF") . '</a>';
+
+     $output['aaData'][] = $row;
+}
+
+echo JsonUtility::encodeUtf8Json($output);

@@ -19,27 +19,23 @@ $reasonCode = (string) _rawInput("rejectionReasonCode", "");
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$reasonId = (isset($_POST['rejectionReasonId']) && $_POST['rejectionReasonId'] != "")
-			? (int) base64_decode((string) $_POST['rejectionReasonId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'rejection-reason',
-			'vl',
-			$reasonName,
-			(string) ($_POST['rejectionReasonStatus'] ?? ''),
-			[
-				'rejection_type' => $reasonType,
-				'rejection_reason_code' => $reasonCode,
-			],
-			$reasonId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("VL Sample Rejection Reasons details added successfully");
-		}
+if ($reasonName !== "") {
+	$reasonId = (isset($_POST['rejectionReasonId']) && $_POST['rejectionReasonId'] != "")
+		? (int) base64_decode((string) $_POST['rejectionReasonId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'rejection-reason',
+		'vl',
+		$reasonName,
+		(string) ($_POST['rejectionReasonStatus'] ?? ''),
+		[
+			'rejection_type' => $reasonType,
+			'rejection_reason_code' => $reasonCode,
+		],
+		$reasonId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("VL Sample Rejection Reasons details added successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-sample-rejection-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-sample-rejection-reasons.php");

@@ -17,23 +17,19 @@ $sampleName = trim((string) _rawInput("sampleName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($sampleName !== "") {
-		$sampleTypeId = (isset($_POST['sampleId']) && $_POST['sampleId'] != "")
-			? (int) base64_decode((string) $_POST['sampleId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'sample-type',
-			'vl',
-			$sampleName,
-			(string) ($_POST['sampleStatus'] ?? ''),
-			rowId: $sampleTypeId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("VL Sample details saved successfully");
-		}
+if ($sampleName !== "") {
+	$sampleTypeId = (isset($_POST['sampleId']) && $_POST['sampleId'] != "")
+		? (int) base64_decode((string) $_POST['sampleId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'sample-type',
+		'vl',
+		$sampleName,
+		(string) ($_POST['sampleStatus'] ?? ''),
+		rowId: $sampleTypeId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("VL Sample details saved successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-sample-type.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-sample-type.php");

@@ -28,97 +28,93 @@ $batchService = ContainerRegistry::get(BatchService::class);
 
 
 $tableName = "batch_details";
-try {
-    // The batch id is posted: every sample in the batch must be the user's to change.
-    $batchSampleIds = ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange(
-        (string) ($_POST['type'] ?? 'vl'),
-        (int) ($_POST['batchId'] ?? 0)
-    );
-    $labelOrder = '';
-    if (isset($_POST['sortOrders']) && trim((string) $_POST['sortOrders']) !== '') {
+// The batch id is posted: every sample in the batch must be the user's to change.
+$batchSampleIds = ContainerRegistry::get(SampleAccessService::class)->batchSamplesTheUserMayChange(
+    (string) ($_POST['type'] ?? 'vl'),
+    (int) ($_POST['batchId'] ?? 0)
+);
+$labelOrder = '';
+if (isset($_POST['sortOrders']) && trim((string) $_POST['sortOrders']) !== '') {
 
-        $namesArr = $_POST['controls'];
+    $namesArr = $_POST['controls'];
 
-        foreach ($namesArr as $key => $value) {
-            if ($value == "") {
-                $namesArr[$key] = ucwords(str_replace('no of ', '', str_replace('_', ' ', $key)));
-            }
-        }
-
-        //Saving names of controls
-        $controlNames = json_encode($namesArr, JSON_FORCE_OBJECT);
-
-        $xplodSortOrders = explode(",", (string) $_POST['sortOrders']);
-        // The order names samples as s_<id>. Keep only samples in this batch: an id
-        // from the post that is not would put another sample on the worksheet.
-        $xplodSortOrders = array_values(array_filter($xplodSortOrders, static function (string $entry) use ($batchSampleIds): bool {
-            $parts = explode('_', $entry);
-            return !(count($parts) > 1 && $parts[0] === 's') || in_array((int) $parts[1], $batchSampleIds, true);
-        }));
-        // The order is saved as a list. The worksheets and the positions page give
-        // each entry its plate position (A1 ... H12, 97 ...) from the batch's
-        // position type; neither positions form posts one.
-        $orderArray = $xplodSortOrders;
-
-        // The order is kept as it was checked above. (A loop here used to swap an
-        // entry for a posted field of the same name: control names come in
-        // controls[], so it only let a post rewrite a checked sample entry.)
-        $labelOrder = json_encode($orderArray, JSON_FORCE_OBJECT);
-        $data = [
-            'label_order' => $labelOrder,
-            'control_names' => $controlNames,
-            'last_modified_by' => $_SESSION['userId'],
-            'last_modified_datetime' => DateUtility::getCurrentDateTime()
-        ];
-
-        $batchAttributes = [];
-        if (!empty($_POST['sortBy'])) {
-            $batchAttributes['sort_by'] = $_POST['sortBy'];
-        }
-        if (!empty($_POST['sortType'])) {
-            $batchAttributes['sort_type'] = $_POST['sortType'];
-        }
-
-        // A TB batch can pool its samples for GeneXpert, while its pools are not
-        // fixed. A fixed batch keeps its pool size as well as its pools.
-        $batchInfo = $db->rawQueryOne("SELECT * FROM batch_details WHERE batch_id = ?", [(int) $_POST['batchId']]) ?: [];
-        $poolSize = null;
-        /** @var TbPoolService $tbPoolService */
-        $tbPoolService = ContainerRegistry::get(TbPoolService::class);
-        if (($_POST['type'] ?? '') === 'tb' && isset($_POST['poolSize']) && !$tbPoolService->isBatchLocked($batchInfo)) {
-            $poolSize = (int) $_POST['poolSize'];
-            $batchAttributes['pool_size'] = $poolSize;
-        }
-
-        if ($batchAttributes !== []) {
-            // The sort is replaced as posted. Everything else the batch holds, such as
-            // its pool size and when its pools were printed, is kept.
-            $existingAttributes = json_decode((string) ($batchInfo['batch_attributes'] ?? ''), true);
-            if (is_array($existingAttributes)) {
-                $batchAttributes += array_diff_key($existingAttributes, ['sort_by' => true, 'sort_type' => true]);
-            }
-            $data['batch_attributes'] = json_encode($batchAttributes, true);
-        }
-        $db->whereEq('batch_id', (int) $_POST['batchId']);
-        $db->update($tableName, $data);
-        $_SESSION['alertMsg'] = _translate("Batch Samples Position saved successfully.");
-
-        if (($_POST['type'] ?? '') === 'tb' && isset($_POST['poolSize']) && $poolSize === null) {
-            $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
-        } elseif ($poolSize !== null) {
-            $pooled = $tbPoolService->assignPools(
-                (int) $_POST['batchId'],
-                (string) $batchInfo['batch_code'],
-                TbPoolService::poolsPrintedAt($batchInfo),
-                TbPoolService::sampleIdsInOrder($xplodSortOrders),
-                $poolSize
-            );
-            if (!$pooled) {
-                $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
-            }
+    foreach ($namesArr as $key => $value) {
+        if ($value == "") {
+            $namesArr[$key] = ucwords(str_replace('no of ', '', str_replace('_', ' ', $key)));
         }
     }
-    MiscUtility::redirect("batches.php?type=" . $_POST['type']);
-} catch (Throwable $e) {
-    throw $e;
+
+    //Saving names of controls
+    $controlNames = json_encode($namesArr, JSON_FORCE_OBJECT);
+
+    $xplodSortOrders = explode(",", (string) $_POST['sortOrders']);
+    // The order names samples as s_<id>. Keep only samples in this batch: an id
+    // from the post that is not would put another sample on the worksheet.
+    $xplodSortOrders = array_values(array_filter($xplodSortOrders, static function (string $entry) use ($batchSampleIds): bool {
+        $parts = explode('_', $entry);
+        return !(count($parts) > 1 && $parts[0] === 's') || in_array((int) $parts[1], $batchSampleIds, true);
+    }));
+    // The order is saved as a list. The worksheets and the positions page give
+    // each entry its plate position (A1 ... H12, 97 ...) from the batch's
+    // position type; neither positions form posts one.
+    $orderArray = $xplodSortOrders;
+
+    // The order is kept as it was checked above. (A loop here used to swap an
+    // entry for a posted field of the same name: control names come in
+    // controls[], so it only let a post rewrite a checked sample entry.)
+    $labelOrder = json_encode($orderArray, JSON_FORCE_OBJECT);
+    $data = [
+        'label_order' => $labelOrder,
+        'control_names' => $controlNames,
+        'last_modified_by' => $_SESSION['userId'],
+        'last_modified_datetime' => DateUtility::getCurrentDateTime()
+    ];
+
+    $batchAttributes = [];
+    if (!empty($_POST['sortBy'])) {
+        $batchAttributes['sort_by'] = $_POST['sortBy'];
+    }
+    if (!empty($_POST['sortType'])) {
+        $batchAttributes['sort_type'] = $_POST['sortType'];
+    }
+
+    // A TB batch can pool its samples for GeneXpert, while its pools are not
+    // fixed. A fixed batch keeps its pool size as well as its pools.
+    $batchInfo = $db->rawQueryOne("SELECT * FROM batch_details WHERE batch_id = ?", [(int) $_POST['batchId']]) ?: [];
+    $poolSize = null;
+    /** @var TbPoolService $tbPoolService */
+    $tbPoolService = ContainerRegistry::get(TbPoolService::class);
+    if (($_POST['type'] ?? '') === 'tb' && isset($_POST['poolSize']) && !$tbPoolService->isBatchLocked($batchInfo)) {
+        $poolSize = (int) $_POST['poolSize'];
+        $batchAttributes['pool_size'] = $poolSize;
+    }
+
+    if ($batchAttributes !== []) {
+        // The sort is replaced as posted. Everything else the batch holds, such as
+        // its pool size and when its pools were printed, is kept.
+        $existingAttributes = json_decode((string) ($batchInfo['batch_attributes'] ?? ''), true);
+        if (is_array($existingAttributes)) {
+            $batchAttributes += array_diff_key($existingAttributes, ['sort_by' => true, 'sort_type' => true]);
+        }
+        $data['batch_attributes'] = json_encode($batchAttributes, true);
+    }
+    $db->whereEq('batch_id', (int) $_POST['batchId']);
+    $db->update($tableName, $data);
+    $_SESSION['alertMsg'] = _translate("Batch Samples Position saved successfully.");
+
+    if (($_POST['type'] ?? '') === 'tb' && isset($_POST['poolSize']) && $poolSize === null) {
+        $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
+    } elseif ($poolSize !== null) {
+        $pooled = $tbPoolService->assignPools(
+            (int) $_POST['batchId'],
+            (string) $batchInfo['batch_code'],
+            TbPoolService::poolsPrintedAt($batchInfo),
+            TbPoolService::sampleIdsInOrder($xplodSortOrders),
+            $poolSize
+        );
+        if (!$pooled) {
+            $_SESSION['alertMsg'] = _translate("Batch Samples Position saved. The pools were not changed because a worksheet with them was printed or a pool has a result.");
+        }
+    }
 }
+MiscUtility::redirect("batches.php?type=" . $_POST['type']);

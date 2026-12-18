@@ -201,7 +201,8 @@ against them without running a review.
   error ID, the line it came from, the failed SQL without its values, and the trace. A
   refused request (4xx) is logged as a warning. A page that logs and then rethrows writes
   the failure twice, and its copy has no error ID. To rethrow as another exception, pass
-  the caught one as its previous, or the original message and line are lost. To add
+  the caught one as its previous, or the original message and line are lost. Do not
+  write a catch that only rethrows: leave out the `try`. To add
   details to the log entry, such as the lab a request came from, use
   `SystemException::withLogContext()`. `composer check-page-rethrows` fails on a page
   that logs and rethrows. Service code that also runs from the command line logs its

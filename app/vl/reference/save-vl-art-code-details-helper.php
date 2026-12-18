@@ -18,27 +18,23 @@ $category = (string) _rawInput("category", "");
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($artCode !== "") {
-		$artCodeId = (isset($_POST['artCodeId']) && $_POST['artCodeId'] != "")
-			? (int) base64_decode((string) $_POST['artCodeId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'art-code',
-			'vl',
-			$artCode,
-			(string) ($_POST['artStatus'] ?? ''),
-			[
-				'parent_art' => (string) ($_POST['parentArtCode'] ?? ''),
-				'headings' => $category,
-			],
-			$artCodeId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("Art Code details saved successfully");
-		}
+if ($artCode !== "") {
+	$artCodeId = (isset($_POST['artCodeId']) && $_POST['artCodeId'] != "")
+		? (int) base64_decode((string) $_POST['artCodeId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'art-code',
+		'vl',
+		$artCode,
+		(string) ($_POST['artStatus'] ?? ''),
+		[
+			'parent_art' => (string) ($_POST['parentArtCode'] ?? ''),
+			'headings' => $category,
+		],
+		$artCodeId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("Art Code details saved successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-art-code-details.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-art-code-details.php");

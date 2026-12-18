@@ -29,75 +29,74 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-try {
 
-     /** @var CommonService $general */
-     $general = ContainerRegistry::get(CommonService::class);
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
 
-     $key = (string) $general->getGlobalConfig('key');
+$key = (string) $general->getGlobalConfig('key');
 
-     /** @var FacilitiesService $facilitiesService */
-     $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
+/** @var FacilitiesService $facilitiesService */
+$facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
-     /** @var SampleAccessService $sampleAccess */
-     $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
+/** @var SampleAccessService $sampleAccess */
+$sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
-     $tableName = "form_vl";
-     $primaryKey = "vl_sample_id";
+$tableName = "form_vl";
+$primaryKey = "vl_sample_id";
 
-     $sampleCode = 'sample_code';
-     $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-     $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.result', "vl.last_modified_datetime", 'ts.status_name'];
-     if ($general->isSTSInstance()) {
-          $sampleCode = 'remote_sample_code';
-     } elseif ($general->isStandaloneInstance()) {
-          $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-          $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
-     }
+$sampleCode = 'sample_code';
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.result', "vl.last_modified_datetime", 'ts.status_name'];
+if ($general->isSTSInstance()) {
+     $sampleCode = 'remote_sample_code';
+} elseif ($general->isStandaloneInstance()) {
+     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
+     $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
+}
 
-     /* Indexed column (used for fast and accurate table cardinality) */
-     $sIndexColumn = $primaryKey;
+/* Indexed column (used for fast and accurate table cardinality) */
+$sIndexColumn = $primaryKey;
 
-     $sTable = $tableName;
+$sTable = $tableName;
 
-     [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
+[$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-     $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
-     //echo $sOrder;
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+//echo $sOrder;
 
 
-     $sWhere = [];
-     // if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
-     //      $searchArray = explode(" ", (string) $_POST['sSearch']);
-     //      $sWhereSub = "";
-     //      foreach ($searchArray as $search) {
-     //           if ($sWhereSub == "") {
-     //                $sWhereSub .= " (";
-     //           } else {
-     //                $sWhereSub .= " AND (";
-     //           }
-     //           $colSize = count($aColumns);
+$sWhere = [];
+// if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
+//      $searchArray = explode(" ", (string) $_POST['sSearch']);
+//      $sWhereSub = "";
+//      foreach ($searchArray as $search) {
+//           if ($sWhereSub == "") {
+//                $sWhereSub .= " (";
+//           } else {
+//                $sWhereSub .= " AND (";
+//           }
+//           $colSize = count($aColumns);
 
-     //           for ($i = 0; $i < $colSize; $i++) {
-     //                if ($i < $colSize - 1) {
-     //                     $sWhereSub .= $aColumns[$i] . " LIKE '%" . ($search) . "%' OR ";
-     //                } else {
-     //                     $sWhereSub .= $aColumns[$i] . " LIKE '%" . ($search) . "%' ";
-     //                }
-     //           }
-     //           $sWhereSub .= ") ";
-     //      }
-     //      $sWhere[] = $sWhereSub;
-     // }
+//           for ($i = 0; $i < $colSize; $i++) {
+//                if ($i < $colSize - 1) {
+//                     $sWhereSub .= $aColumns[$i] . " LIKE '%" . ($search) . "%' OR ";
+//                } else {
+//                     $sWhereSub .= $aColumns[$i] . " LIKE '%" . ($search) . "%' ";
+//                }
+//           }
+//           $sWhereSub .= ") ";
+//      }
+//      $sWhere[] = $sWhereSub;
+// }
 
-     $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
+$columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
-     $sWhere = [];
-     if (!empty($columnSearch) && $columnSearch != '') {
-          $sWhere[] = $columnSearch;
-     }
+$sWhere = [];
+if (!empty($columnSearch) && $columnSearch != '') {
+     $sWhere[] = $columnSearch;
+}
 
-     $sQuery = "SELECT vl.vl_sample_id,
+$sQuery = "SELECT vl.vl_sample_id,
                vl.sample_code,
                vl.remote_sample,
                vl.remote_sample_code,
@@ -149,146 +148,143 @@ try {
                LEFT JOIN r_vl_sample_type as s ON s.sample_id=vl.specimen_type
                INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status ";
 
-     [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
-     [$t_start_date, $t_end_date] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
+[$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
+[$t_start_date, $t_end_date] = DateUtility::dayRange($_POST['sampleTestDate'] ?? '');
 
-     $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
-          'batchCode' => ['b.batch_code', ListingFilterClauseBuilder::EQUALS],
-          'manifestCode' => ['vl.sample_package_code', ListingFilterClauseBuilder::EQUALS],
-          'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
-          'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
-          'patientId' => ['vl.patient_art_no', ListingFilterClauseBuilder::CONTAINS],
-          'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), ListingFilterClauseBuilder::CONTAINS],
-     ])];
+$sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
+     'batchCode' => ['b.batch_code', ListingFilterClauseBuilder::EQUALS],
+     'manifestCode' => ['vl.sample_package_code', ListingFilterClauseBuilder::EQUALS],
+     'district' => ['f.facility_district_id', ListingFilterClauseBuilder::EQUALS],
+     'state' => ['f.facility_state_id', ListingFilterClauseBuilder::EQUALS],
+     'patientId' => ['vl.patient_art_no', ListingFilterClauseBuilder::CONTAINS],
+     'patientName' => [ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), ListingFilterClauseBuilder::CONTAINS],
+])];
 
-     if (!empty($_POST['sampleCollectionDate'])) {
-          $sWhere[] = " vl.sample_collection_date BETWEEN '$start_date' AND '$end_date' ";
-     }
-
-     if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
-          $sWhere[] = " vl.sample_tested_datetime BETWEEN '$t_start_date' AND '$t_end_date' ";
-     }
-     $sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
-          'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
-          'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
-          'vlLab' => ['vl.lab_id', ListingFilterClauseBuilder::INT_LIST],
-          'artNo' => ['vl.patient_art_no', ListingFilterClauseBuilder::CONTAINS],
-     ])];
-     if (isset($_POST['status']) && trim((string) $_POST['status']) !== '') {
-          if ($_POST['status'] == 'no_result') {
-               $statusCondition = '  (vl.result is NULL OR vl.result = "") AND vl.result_status = ' . RECEIVED_AT_TESTING_LAB;
-          } elseif ($_POST['status'] == 'result') {
-               $statusCondition = ' (vl.result is NOT NULL AND vl.result != "") ';
-          } else {
-               $statusCondition = ' vl.is_sample_rejected = "yes" AND vl.result_status = ' . REJECTED;
-          }
-          $sWhere[] = $statusCondition;
-     } else {
-          // Only approved results can be printed
-          $sWhere[] = ' ((vl.result_status = ' . ACCEPTED . ' AND vl.result is NOT NULL AND vl.result !="") OR (vl.result_status = ' . REJECTED . ' AND (vl.result is NULL OR vl.result = ""))) AND result_printed_datetime is NULL';
-     }
-     if (isset($_POST['gender']) && trim((string) $_POST['gender']) !== '') {
-          if (trim((string) $_POST['gender']) === "unreported") {
-               $sWhere[] = ' (vl.patient_gender = "unreported" OR vl.patient_gender ="" OR vl.patient_gender IS NULL)';
-          } else {
-               $sWhere[] = ' vl.patient_gender ="' . $db->escape((string) $_POST['gender']) . '"';
-          }
-     }
-     if (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') {
-          $sWhere[] = ' vl.funding_source ="' . $db->escape(base64_decode((string) $_POST['fundingSource'])) . '"';
-     }
-     if (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') {
-          $sWhere[] = ' vl.implementing_partner ="' . $db->escape(base64_decode((string) $_POST['implementingPartner'])) . '"';
-     }
-
-     $sWhere[] = ' vl.sample_code IS NOT NULL ';
-
-     if (!empty($_SESSION['facilityMap'])) {
-          $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
-     }
-
-     if ($labScope = $general->labScopeWhere('vl')) {
-         $sWhere[] = $labScope;
-     }
-
-     if ($sWhere !== []) {
-          // A cancelled sample was called off before testing, so it does not belong
-          // in this list.
-          $sWhere[] = SampleCountUtility::countableWhere('vl');
-          $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
-     }
-
-     if (!empty($sOrder) && $sOrder !== '') {
-          $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-          $sQuery = "$sQuery ORDER BY $sOrder";
-     }
-
-     if (isset($sLimit) && isset($sOffset)) {
-          $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-     }
-
-     [$rResult, $resultCount] = $db->getDataAndCount($sQuery);
-
-     $output = [
-          "sEcho" => (int) $_POST['sEcho'],
-          "iTotalRecords" => $resultCount,
-          "iTotalDisplayRecords" => $resultCount,
-          "aaData" => []
-     ];
-
-     $canRejectSamples = !isset($_POST['vlPrint']) && VlService::canRejectFromListing();
-     $canEditLocked = _isAllowed("/vl/requests/edit-locked-vl-samples");
-
-     foreach ($rResult as $aRow) {
-          $row = [];
-          if (isset($_POST['vlPrint'])) {
-               if (isset($_POST['vlPrint']) && $_POST['vlPrint'] == 'not-print') {
-                    $row[] = '<input type="checkbox" name="chk[]" class="checkRows" id="chk' . $aRow['vl_sample_id'] . '"  value="' . $aRow['vl_sample_id'] . '" onclick="checkedRow(this);"  />';
-               } else {
-                    $row[] = '<input type="checkbox" name="chkPrinted[]" class="checkPrintedRows" id="chkPrinted' . $aRow['vl_sample_id'] . '"  value="' . $aRow['vl_sample_id'] . '" onclick="checkedPrintedRow(this);"  />';
-               }
-               $print = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Print") . '" onclick="generateResultPDF(' . $aRow['vl_sample_id'] . ')"><em class="fa-solid fa-print"></em> ' . _translate("Print") . '</a>';
-          } else {
-               $print = '<a href="' . $sampleAccess->url('/vl/results/update-vl-test-result.php', (int) $aRow['vl_sample_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
-               if (!SampleAccessService::mayEditIfLocked('vl', $aRow)) {
-                    $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em>' . _translate("Locked") . '</a>';
-               }
-               if ($canRejectSamples && VlService::isRejectableFromListing($aRow, $general->isLISInstance(), $canEditLocked)) {
-                    $print .= '<a href="javascript:void(0);" class="btn btn-danger btn-xs reject-sample" style="margin-right: 2px;" title="' . _htmlTranslate("Reject Sample") . '" data-id="' . $sampleAccess->encode((int) $aRow['vl_sample_id']) . '" data-code="' . htmlspecialchars((string) ($aRow['sample_code'] ?: $aRow['remote_sample_code']), ENT_QUOTES) . '"><em class="fa-solid fa-ban"></em> ' . _htmlTranslate("Reject") . '</a>';
-               }
-          }
-
-          $patientFname = $aRow['patient_first_name'] ?? '';
-          $patientMname = $aRow['patient_middle_name'] ?? '';
-          $patientLname = $aRow['patient_last_name'] ?? '';
-          if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
-               $aRow['patient_art_no'] = $general->crypto('decrypt', $aRow['patient_art_no'], $key);
-               $patientFname = $general->crypto('decrypt', $patientFname, $key);
-               $patientMname = $general->crypto('decrypt', $patientMname, $key);
-               $patientLname = $general->crypto('decrypt', $patientLname, $key);
-          }
-
-          $row[] = $aRow['sample_code'];
-          if (!$general->isStandaloneInstance()) {
-               $row[] = $aRow['remote_sample_code'];
-          }
-          $row[] = $aRow['batch_code'];
-          $row[] = $aRow['patient_art_no'];
-          $row[] = "$patientFname $patientMname $patientLname";
-          $row[] = $aRow['facility_name'];
-          $row[] = $aRow['lab_name'];
-          $row[] = $aRow['sample_name'];
-          $row[] = VlResultDisplayUtility::copies($aRow['result']);
-
-          $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
-
-          $row[] = $aRow['last_modified_datetime'];
-          $row[] = $aRow['status_name'];
-          $row[] = $print;
-          $output['aaData'][] = $row;
-     }
-
-     echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-     throw $e;
+if (!empty($_POST['sampleCollectionDate'])) {
+     $sWhere[] = " vl.sample_collection_date BETWEEN '$start_date' AND '$end_date' ";
 }
+
+if (isset($_POST['sampleTestDate']) && trim((string) $_POST['sampleTestDate']) !== '') {
+     $sWhere[] = " vl.sample_tested_datetime BETWEEN '$t_start_date' AND '$t_end_date' ";
+}
+$sWhere = [...$sWhere, ...ListingFilterClauseBuilder::clauses($db, $_POST, [
+     'sampleType' => ['s.sample_id', ListingFilterClauseBuilder::EQUALS],
+     'facilityName' => ['f.facility_id', ListingFilterClauseBuilder::INT_LIST],
+     'vlLab' => ['vl.lab_id', ListingFilterClauseBuilder::INT_LIST],
+     'artNo' => ['vl.patient_art_no', ListingFilterClauseBuilder::CONTAINS],
+])];
+if (isset($_POST['status']) && trim((string) $_POST['status']) !== '') {
+     if ($_POST['status'] == 'no_result') {
+          $statusCondition = '  (vl.result is NULL OR vl.result = "") AND vl.result_status = ' . RECEIVED_AT_TESTING_LAB;
+     } elseif ($_POST['status'] == 'result') {
+          $statusCondition = ' (vl.result is NOT NULL AND vl.result != "") ';
+     } else {
+          $statusCondition = ' vl.is_sample_rejected = "yes" AND vl.result_status = ' . REJECTED;
+     }
+     $sWhere[] = $statusCondition;
+} else {
+     // Only approved results can be printed
+     $sWhere[] = ' ((vl.result_status = ' . ACCEPTED . ' AND vl.result is NOT NULL AND vl.result !="") OR (vl.result_status = ' . REJECTED . ' AND (vl.result is NULL OR vl.result = ""))) AND result_printed_datetime is NULL';
+}
+if (isset($_POST['gender']) && trim((string) $_POST['gender']) !== '') {
+     if (trim((string) $_POST['gender']) === "unreported") {
+          $sWhere[] = ' (vl.patient_gender = "unreported" OR vl.patient_gender ="" OR vl.patient_gender IS NULL)';
+     } else {
+          $sWhere[] = ' vl.patient_gender ="' . $db->escape((string) $_POST['gender']) . '"';
+     }
+}
+if (isset($_POST['fundingSource']) && trim((string) $_POST['fundingSource']) !== '') {
+     $sWhere[] = ' vl.funding_source ="' . $db->escape(base64_decode((string) $_POST['fundingSource'])) . '"';
+}
+if (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPartner']) !== '') {
+     $sWhere[] = ' vl.implementing_partner ="' . $db->escape(base64_decode((string) $_POST['implementingPartner'])) . '"';
+}
+
+$sWhere[] = ' vl.sample_code IS NOT NULL ';
+
+if (!empty($_SESSION['facilityMap'])) {
+     $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
+}
+
+if ($labScope = $general->labScopeWhere('vl')) {
+    $sWhere[] = $labScope;
+}
+
+if ($sWhere !== []) {
+     // A cancelled sample was called off before testing, so it does not belong
+     // in this list.
+     $sWhere[] = SampleCountUtility::countableWhere('vl');
+     $sQuery = $sQuery . ' WHERE ' . implode(" AND ", $sWhere);
+}
+
+if (!empty($sOrder) && $sOrder !== '') {
+     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+     $sQuery = "$sQuery ORDER BY $sOrder";
+}
+
+if (isset($sLimit) && isset($sOffset)) {
+     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+
+[$rResult, $resultCount] = $db->getDataAndCount($sQuery);
+
+$output = [
+     "sEcho" => (int) $_POST['sEcho'],
+     "iTotalRecords" => $resultCount,
+     "iTotalDisplayRecords" => $resultCount,
+     "aaData" => []
+];
+
+$canRejectSamples = !isset($_POST['vlPrint']) && VlService::canRejectFromListing();
+$canEditLocked = _isAllowed("/vl/requests/edit-locked-vl-samples");
+
+foreach ($rResult as $aRow) {
+     $row = [];
+     if (isset($_POST['vlPrint'])) {
+          if (isset($_POST['vlPrint']) && $_POST['vlPrint'] == 'not-print') {
+               $row[] = '<input type="checkbox" name="chk[]" class="checkRows" id="chk' . $aRow['vl_sample_id'] . '"  value="' . $aRow['vl_sample_id'] . '" onclick="checkedRow(this);"  />';
+          } else {
+               $row[] = '<input type="checkbox" name="chkPrinted[]" class="checkPrintedRows" id="chkPrinted' . $aRow['vl_sample_id'] . '"  value="' . $aRow['vl_sample_id'] . '" onclick="checkedPrintedRow(this);"  />';
+          }
+          $print = '<a href="javascript:void(0);" class="btn btn-primary btn-xs" style="margin-right: 2px;" title="' . _translate("Print") . '" onclick="generateResultPDF(' . $aRow['vl_sample_id'] . ')"><em class="fa-solid fa-print"></em> ' . _translate("Print") . '</a>';
+     } else {
+          $print = '<a href="' . $sampleAccess->url('/vl/results/update-vl-test-result.php', (int) $aRow['vl_sample_id']) . '" class="btn btn-success btn-xs" style="margin-right: 2px;" title="' . _translate("Result") . '"><em class="fa-solid fa-pen-to-square"></em> ' . _translate("Enter Result") . '</a>';
+          if (!SampleAccessService::mayEditIfLocked('vl', $aRow)) {
+               $print = '<a href="javascript:void(0);" class="btn btn-default btn-xs" style="margin-right: 2px;" title="' . _translate("Locked") . '" disabled><em class="fa-solid fa-lock"></em>' . _translate("Locked") . '</a>';
+          }
+          if ($canRejectSamples && VlService::isRejectableFromListing($aRow, $general->isLISInstance(), $canEditLocked)) {
+               $print .= '<a href="javascript:void(0);" class="btn btn-danger btn-xs reject-sample" style="margin-right: 2px;" title="' . _htmlTranslate("Reject Sample") . '" data-id="' . $sampleAccess->encode((int) $aRow['vl_sample_id']) . '" data-code="' . htmlspecialchars((string) ($aRow['sample_code'] ?: $aRow['remote_sample_code']), ENT_QUOTES) . '"><em class="fa-solid fa-ban"></em> ' . _htmlTranslate("Reject") . '</a>';
+          }
+     }
+
+     $patientFname = $aRow['patient_first_name'] ?? '';
+     $patientMname = $aRow['patient_middle_name'] ?? '';
+     $patientLname = $aRow['patient_last_name'] ?? '';
+     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
+          $aRow['patient_art_no'] = $general->crypto('decrypt', $aRow['patient_art_no'], $key);
+          $patientFname = $general->crypto('decrypt', $patientFname, $key);
+          $patientMname = $general->crypto('decrypt', $patientMname, $key);
+          $patientLname = $general->crypto('decrypt', $patientLname, $key);
+     }
+
+     $row[] = $aRow['sample_code'];
+     if (!$general->isStandaloneInstance()) {
+          $row[] = $aRow['remote_sample_code'];
+     }
+     $row[] = $aRow['batch_code'];
+     $row[] = $aRow['patient_art_no'];
+     $row[] = "$patientFname $patientMname $patientLname";
+     $row[] = $aRow['facility_name'];
+     $row[] = $aRow['lab_name'];
+     $row[] = $aRow['sample_name'];
+     $row[] = VlResultDisplayUtility::copies($aRow['result']);
+
+     $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
+
+     $row[] = $aRow['last_modified_datetime'];
+     $row[] = $aRow['status_name'];
+     $row[] = $print;
+     $output['aaData'][] = $row;
+}
+
+echo JsonUtility::encodeUtf8Json($output);

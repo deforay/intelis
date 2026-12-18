@@ -17,24 +17,20 @@ $reasonName = trim((string) _rawInput("testReasonName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$reasonId = (isset($_POST['testReasonId']) && $_POST['testReasonId'] != "")
-			? (int) base64_decode((string) $_POST['testReasonId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'test-reason',
-			'vl',
-			$reasonName,
-			(string) ($_POST['testReasonStatus'] ?? ''),
-			['parent_reason' => (string) ($_POST['parentReason'] ?? '')],
-			$reasonId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("VL Test Reason details saved successfully");
-		}
+if ($reasonName !== "") {
+	$reasonId = (isset($_POST['testReasonId']) && $_POST['testReasonId'] != "")
+		? (int) base64_decode((string) $_POST['testReasonId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'test-reason',
+		'vl',
+		$reasonName,
+		(string) ($_POST['testReasonStatus'] ?? ''),
+		['parent_reason' => (string) ($_POST['parentReason'] ?? '')],
+		$reasonId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("VL Test Reason details saved successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-test-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-test-reasons.php");

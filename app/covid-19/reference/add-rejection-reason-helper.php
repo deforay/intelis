@@ -18,21 +18,17 @@ $reasonCode = (string) _rawInput("rejectionReasonCode", "");
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$referenceData->save(
-			'rejection-reason',
-			'covid19',
-			$reasonName,
-			(string) ($_POST['rejectionReasonStatus'] ?? ''),
-			[
-				'rejection_type' => $reasonType,
-				'rejection_reason_code' => $reasonCode,
-			]
-		);
-		$_SESSION['alertMsg'] = _translate("Covid-19 Sample Rejection Reasons details added successfully");
-	}
-	header("Location:covid19-sample-rejection-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
+if ($reasonName !== "") {
+	$referenceData->save(
+		'rejection-reason',
+		'covid19',
+		$reasonName,
+		(string) ($_POST['rejectionReasonStatus'] ?? ''),
+		[
+			'rejection_type' => $reasonType,
+			'rejection_reason_code' => $reasonCode,
+		]
+	);
+	$_SESSION['alertMsg'] = _translate("Covid-19 Sample Rejection Reasons details added successfully");
 }
+header("Location:covid19-sample-rejection-reasons.php");

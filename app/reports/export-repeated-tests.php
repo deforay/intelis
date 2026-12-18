@@ -31,67 +31,62 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-try {
-    // AJAX requests bypass the access control layer, so the page's own
-    // privilege is checked here.
-    _requirePrivilege('/reports/repeated-tests.php');
+// AJAX requests bypass the access control layer, so the page's own
+// privilege is checked here.
+_requirePrivilege('/reports/repeated-tests.php');
 
-    /** @var LabPerformanceIndicatorsService $indicators */
-    $indicators = ContainerRegistry::get(LabPerformanceIndicatorsService::class);
-    $filters = $indicators->resolveFilters($_POST);
+/** @var LabPerformanceIndicatorsService $indicators */
+$indicators = ContainerRegistry::get(LabPerformanceIndicatorsService::class);
+$filters = $indicators->resolveFilters($_POST);
 
-    $outcomes = [
-        'valid_after_retest' => _translate('Valid After Re-test'),
-        'still_failed' => _translate('Still Failed'),
-        'rejected' => _translate('Rejected'),
-        'awaiting_result' => _translate('Awaiting Result'),
-    ];
+$outcomes = [
+    'valid_after_retest' => _translate('Valid After Re-test'),
+    'still_failed' => _translate('Still Failed'),
+    'rejected' => _translate('Rejected'),
+    'awaiting_result' => _translate('Awaiting Result'),
+];
 
-    // The page's column filters (lab, outcome), matched against the values as the
-    // page shows them. Read raw: they are compared as text, never printed, and the
-    // sanitizer would turn "A & B Lab" into "A &amp; B Lab".
-    $rawFilters = _rawInput('columnFilters', []);
-    $rawFilters = is_array($rawFilters) ? $rawFilters : [];
-    $text = static fn(mixed $value): string => is_string($value) ? $value : '';
-    $labFilter = $text($rawFilters['lab'] ?? '');
-    $outcomeFilter = $text($rawFilters['outcome'] ?? '');
+// The page's column filters (lab, outcome), matched against the values as the
+// page shows them. Read raw: they are compared as text, never printed, and the
+// sanitizer would turn "A & B Lab" into "A &amp; B Lab".
+$rawFilters = _rawInput('columnFilters', []);
+$rawFilters = is_array($rawFilters) ? $rawFilters : [];
+$text = static fn(mixed $value): string => is_string($value) ? $value : '';
+$labFilter = $text($rawFilters['lab'] ?? '');
+$outcomeFilter = $text($rawFilters['outcome'] ?? '');
 
-    $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Repeated-Tests-' . date('d-M-Y-H-i-s')
-        . '-' . bin2hex(random_bytes(4)) . '.xlsx';
-    $writer = new XlsxWriter();
-    $writer->openToFile($filePath);
-    $writer->addRow(SpreadsheetUtility::row([
-        _translate('Sample ID'), _translate('Testing Lab'), _translate('Facility Name'),
-        _translate('First Failed On'), _translate('First Failed Result'), _translate('Runs'),
-        _translate('Latest Result'), _translate('Latest Tested On'), _translate('Outcome'),
-    ]));
+$filePath = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Repeated-Tests-' . date('d-M-Y-H-i-s')
+    . '-' . bin2hex(random_bytes(4)) . '.xlsx';
+$writer = new XlsxWriter();
+$writer->openToFile($filePath);
+$writer->addRow(SpreadsheetUtility::row([
+    _translate('Sample ID'), _translate('Testing Lab'), _translate('Facility Name'),
+    _translate('First Failed On'), _translate('First Failed Result'), _translate('Runs'),
+    _translate('Latest Result'), _translate('Latest Tested On'), _translate('Outcome'),
+]));
 
-    $sampleCode = (string) ($_POST['sampleCode'] ?? '');
-    foreach ($db->rawQueryGenerator($indicators->repeatedTestsQuery($filters, $sampleCode)) as $raw) {
-        $sample = LabPerformanceIndicatorsService::repeatedTestRow($raw);
-        if (
-            ($labFilter !== '' && $sample['lab'] !== $labFilter)
-            || ($outcomeFilter !== '' && $sample['outcome'] !== $outcomeFilter)
-        ) {
-            continue;
-        }
-        ExportJobUtility::tick();
-        $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
-            $sample['sampleCode'],
-            $sample['lab'],
-            $sample['facility'],
-            DateUtility::humanReadableDateFormat($sample['firstFailedOn'], true),
-            $sample['firstFailedResult'],
-            $sample['runs'],
-            $sample['latestResult'],
-            DateUtility::humanReadableDateFormat($sample['latestTestedOn'], true),
-            $outcomes[$sample['outcome']] ?? $sample['outcome'],
-        ])));
+$sampleCode = (string) ($_POST['sampleCode'] ?? '');
+foreach ($db->rawQueryGenerator($indicators->repeatedTestsQuery($filters, $sampleCode)) as $raw) {
+    $sample = LabPerformanceIndicatorsService::repeatedTestRow($raw);
+    if (
+        ($labFilter !== '' && $sample['lab'] !== $labFilter)
+        || ($outcomeFilter !== '' && $sample['outcome'] !== $outcomeFilter)
+    ) {
+        continue;
     }
-    $writer->close();
-
-    echo _downloadToken($filePath);
-} catch (Throwable $e) {
-    // Rethrown so the export job is marked failed straight away rather than left running.
-    throw $e;
+    ExportJobUtility::tick();
+    $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
+        $sample['sampleCode'],
+        $sample['lab'],
+        $sample['facility'],
+        DateUtility::humanReadableDateFormat($sample['firstFailedOn'], true),
+        $sample['firstFailedResult'],
+        $sample['runs'],
+        $sample['latestResult'],
+        DateUtility::humanReadableDateFormat($sample['latestTestedOn'], true),
+        $outcomes[$sample['outcome']] ?? $sample['outcome'],
+    ])));
 }
+$writer->close();
+
+echo _downloadToken($filePath);

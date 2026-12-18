@@ -18,21 +18,17 @@ $reasonCode = (string) _rawInput("rejectionReasonCode", "");
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$referenceData->save(
-			'rejection-reason',
-			'tb',
-			$reasonName,
-			(string) ($_POST['rejectionReasonStatus'] ?? ''),
-			[
-				'rejection_type' => $reasonType,
-				'rejection_reason_code' => $reasonCode,
-			]
-		);
-		$_SESSION['alertMsg'] = _translate("TB Sample Rejection Reasons details added successfully");
-	}
-	header("Location:tb-sample-rejection-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
+if ($reasonName !== "") {
+	$referenceData->save(
+		'rejection-reason',
+		'tb',
+		$reasonName,
+		(string) ($_POST['rejectionReasonStatus'] ?? ''),
+		[
+			'rejection_type' => $reasonType,
+			'rejection_reason_code' => $reasonCode,
+		]
+	);
+	$_SESSION['alertMsg'] = _translate("TB Sample Rejection Reasons details added successfully");
 }
+header("Location:tb-sample-rejection-reasons.php");

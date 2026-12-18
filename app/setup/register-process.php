@@ -84,139 +84,135 @@ function changeModuleWithQuotes($moduleArr): string
 }
 
 
-try {
-    if (!empty($userName) && !empty($password)) {
+if (!empty($userName) && !empty($password)) {
 
-        // UPDATING s_vlsm_instance TABLE
+    // UPDATING s_vlsm_instance TABLE
 
-        $data = [
-            'vlsm_instance_id' => MiscUtility::generateULID(),
-            'instance_mac_address' => MiscUtility::getMacAddress(),
-            'instance_added_on' => DateUtility::getCurrentDateTime(),
-            'instance_update_on' => DateUtility::getCurrentDateTime()
-        ];
+    $data = [
+        'vlsm_instance_id' => MiscUtility::generateULID(),
+        'instance_mac_address' => MiscUtility::getMacAddress(),
+        'instance_added_on' => DateUtility::getCurrentDateTime(),
+        'instance_update_on' => DateUtility::getCurrentDateTime()
+    ];
 
-        // A setup key connected this LIS to its STS earlier in setup, or sts-setup
-        // did meanwhile. The new row keeps the token that saved, or the lab is
-        // refused its next one.
-        $connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);
+    // A setup key connected this LIS to its STS earlier in setup, or sts-setup
+    // did meanwhile. The new row keeps the token that saved, or the lab is
+    // refused its next one.
+    $connectedToken = ContainerRegistry::get(LabConnectService::class)->replaceInstance($data);
 
 
-        // UPDATING SYSTEM CONFIG TABLE
-        $instanceType = $_POST['instanceType'];
-        $db->whereEq('name', 'sc_user_type');
-        $db->update("system_config", ['value' => $instanceType]);
+    // UPDATING SYSTEM CONFIG TABLE
+    $instanceType = $_POST['instanceType'];
+    $db->whereEq('name', 'sc_user_type');
+    $db->update("system_config", ['value' => $instanceType]);
 
-        // A setup key named the lab, and its token is for that lab alone.
-        if ($connectedToken === '' && isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
-            $db->whereEq('name', 'sc_testing_lab_id');
-            $db->update("system_config", ['value' => $_POST['testingLab']]);
+    // A setup key named the lab, and its token is for that lab alone.
+    if ($connectedToken === '' && isset($_POST['testingLab']) && $_POST['testingLab'] != "") {
+        $db->whereEq('name', 'sc_testing_lab_id');
+        $db->update("system_config", ['value' => $_POST['testingLab']]);
+    }
+
+
+    // UPDATING CONFIG FILE
+
+    $updatedConfig = [
+        // A token is for the STS that issued it, saved when the key connected.
+        'remoteURL' => $connectedToken !== '' ? $stsURL : $remoteURL,
+        'modules.vl' => in_array('vl', $modulesToEnable),
+        'modules.eid' => in_array('eid', $modulesToEnable),
+        'modules.covid19' => in_array('covid19', $modulesToEnable),
+        'modules.hepatitis' => in_array('hepatitis', $modulesToEnable),
+        'modules.tb' => in_array('tb', $modulesToEnable),
+        'modules.cd4' => in_array('cd4', $modulesToEnable),
+        'modules.generic-tests' => in_array('generic-tests', $modulesToEnable),
+        // Database credentials are written verbatim into config.production.php,
+        // so they must be the raw submitted values. Sanitizing them turned a
+        // password like mko)(*&^ into mko)(*&amp;^ and broke every connection
+        // the installed instance ever made.
+        'database.host' => (empty(_rawInput('dbHostName'))) ? '127.0.0.1' : _rawInput('dbHostName'),
+        'database.username' => (empty(_rawInput('dbUserName'))) ? 'root' : _rawInput('dbUserName'),
+        'database.password' => (empty(_rawInput('dbPassword'))) ? 'zaq12345' : _rawInput('dbPassword'),
+        'database.db' => (empty(_rawInput('dbName'))) ? 'vlsm' : _rawInput('dbName'),
+        'database.port' => (empty(_rawInput('dbPort'))) ? 3306 : _rawInput('dbPort'),
+    ];
+
+    if (isset($instanceType) && trim((string) $instanceType) === 'stsmode') {
+        $updatedConfig['sts.api_key'] = $configService->generateAPIKeyForSTS();
+    }
+
+
+    $configService->updateConfig($updatedConfig);
+
+    // If 'instance' is set in session, unset it
+    if (isset($_SESSION['instance'])) {
+        unset($_SESSION['instance']);
+    }
+    // Clear the file cache
+    (ContainerRegistry::get(FileCacheUtility::class))->clear();
+
+
+    $userPassword = $usersService->passwordHash($password);
+    $userId = MiscUtility::generateUUID();
+
+    $insertData = [
+        'user_id' => $userId,
+        'user_name' => $userName,
+        'email' => $emailId,
+        'login_id' => $loginId,
+        'password' => $userPassword,
+        'user_locale' => $locale,
+        'role_id' => 1,
+        'status' => 'active'
+    ];
+    $db->insert('user_details', $insertData);
+    $usersService->unlockLoginIds();
+
+    $configFields = [
+        'vl_form',
+        'default_time_zone',
+        'app_locale'
+    ];
+
+    foreach ($configFields as $field) {
+        if (isset($_POST[$field]) && !in_array(trim((string) $_POST[$field]), ['', '0'], true)) {
+            $data = ['value' => trim((string) $_POST[$field])];
+            $db->whereEq('name', $field);
+            $id = $db->update('global_config', $data);
         }
+    }
 
+    $modules = array_map("changeModuleWithQuotes", $activeModulesArr);
 
-        // UPDATING CONFIG FILE
+    $activeModules = implode(",", $modules);
 
-        $updatedConfig = [
-            // A token is for the STS that issued it, saved when the key connected.
-            'remoteURL' => $connectedToken !== '' ? $stsURL : $remoteURL,
-            'modules.vl' => in_array('vl', $modulesToEnable),
-            'modules.eid' => in_array('eid', $modulesToEnable),
-            'modules.covid19' => in_array('covid19', $modulesToEnable),
-            'modules.hepatitis' => in_array('hepatitis', $modulesToEnable),
-            'modules.tb' => in_array('tb', $modulesToEnable),
-            'modules.cd4' => in_array('cd4', $modulesToEnable),
-            'modules.generic-tests' => in_array('generic-tests', $modulesToEnable),
-            // Database credentials are written verbatim into config.production.php,
-            // so they must be the raw submitted values. Sanitizing them turned a
-            // password like mko)(*&^ into mko)(*&amp;^ and broke every connection
-            // the installed instance ever made.
-            'database.host' => (empty(_rawInput('dbHostName'))) ? '127.0.0.1' : _rawInput('dbHostName'),
-            'database.username' => (empty(_rawInput('dbUserName'))) ? 'root' : _rawInput('dbUserName'),
-            'database.password' => (empty(_rawInput('dbPassword'))) ? 'zaq12345' : _rawInput('dbPassword'),
-            'database.db' => (empty(_rawInput('dbName'))) ? 'vlsm' : _rawInput('dbName'),
-            'database.port' => (empty(_rawInput('dbPort'))) ? 3306 : _rawInput('dbPort'),
-        ];
-
-        if (isset($instanceType) && trim((string) $instanceType) === 'stsmode') {
-            $updatedConfig['sts.api_key'] = $configService->generateAPIKeyForSTS();
-        }
-
-
-        $configService->updateConfig($updatedConfig);
-
-        // If 'instance' is set in session, unset it
-        if (isset($_SESSION['instance'])) {
-            unset($_SESSION['instance']);
-        }
-        // Clear the file cache
-        (ContainerRegistry::get(FileCacheUtility::class))->clear();
-
-
-        $userPassword = $usersService->passwordHash($password);
-        $userId = MiscUtility::generateUUID();
-
-        $insertData = [
-            'user_id' => $userId,
-            'user_name' => $userName,
-            'email' => $emailId,
-            'login_id' => $loginId,
-            'password' => $userPassword,
-            'user_locale' => $locale,
-            'role_id' => 1,
-            'status' => 'active'
-        ];
-        $db->insert('user_details', $insertData);
-        $usersService->unlockLoginIds();
-
-        $configFields = [
-            'vl_form',
-            'default_time_zone',
-            'app_locale'
-        ];
-
-        foreach ($configFields as $field) {
-            if (isset($_POST[$field]) && !in_array(trim((string) $_POST[$field]), ['', '0'], true)) {
-                $data = ['value' => trim((string) $_POST[$field])];
-                $db->whereEq('name', $field);
-                $id = $db->update('global_config', $data);
-            }
-        }
-
-        $modules = array_map("changeModuleWithQuotes", $activeModulesArr);
-
-        $activeModules = implode(",", $modules);
-
-        $privilegesSql = "SELECT p.privilege_id
+    $privilegesSql = "SELECT p.privilege_id
                             FROM privileges AS p
                             INNER JOIN resources AS r ON r.resource_id=p.resource_id
                             WHERE r.module IN ($activeModules)";
-        $privileges = $db->query($privilegesSql);
-        foreach ($privileges as $privilege) {
-            $privilegeId = (int) $privilege['privilege_id'];
-            $db->rawQuery("INSERT IGNORE INTO roles_privileges_map(role_id,privilege_id) VALUES (?, ?)", [1, $privilegeId]);
-        }
-
-        if (!empty($stsURL) && $general->isLISInstance()) {
-            // Mirror the first admin to the STS as an inactive profile. At setup the
-            // LIS has no STS token yet, so the service falls back to the legacy
-            // endpoint; once a token exists every later push goes through v2.
-            ContainerRegistry::get(\App\Services\UserProfileSyncService::class)->push([
-                'userId' => $userId,
-                'userName' => $insertData['user_name'],
-                'email' => $emailId,
-                'phoneNo' => $insertData['phone_number'] ?? null,
-            ], null, $stsURL);
-        }
-
-        $_SESSION['alertMsg'] = "New admin user added successfully";
-
-        // Store credentials to flash on login page one time
-        $_SESSION['setup_credentials'] = [
-            'loginId' => $loginId,
-            'password' => $password
-        ];
+    $privileges = $db->query($privilegesSql);
+    foreach ($privileges as $privilege) {
+        $privilegeId = (int) $privilege['privilege_id'];
+        $db->rawQuery("INSERT IGNORE INTO roles_privileges_map(role_id,privilege_id) VALUES (?, ?)", [1, $privilegeId]);
     }
-    header("Location:/login/login.php");
-} catch (Throwable $exc) {
-    throw $exc;
+
+    if (!empty($stsURL) && $general->isLISInstance()) {
+        // Mirror the first admin to the STS as an inactive profile. At setup the
+        // LIS has no STS token yet, so the service falls back to the legacy
+        // endpoint; once a token exists every later push goes through v2.
+        ContainerRegistry::get(\App\Services\UserProfileSyncService::class)->push([
+            'userId' => $userId,
+            'userName' => $insertData['user_name'],
+            'email' => $emailId,
+            'phoneNo' => $insertData['phone_number'] ?? null,
+        ], null, $stsURL);
+    }
+
+    $_SESSION['alertMsg'] = "New admin user added successfully";
+
+    // Store credentials to flash on login page one time
+    $_SESSION['setup_credentials'] = [
+        'loginId' => $loginId,
+        'password' => $password
+    ];
 }
+header("Location:/login/login.php");

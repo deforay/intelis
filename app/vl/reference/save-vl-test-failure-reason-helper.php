@@ -17,23 +17,19 @@ $failureReason = trim((string) _rawInput("failureReason", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($failureReason !== "") {
-		$failureId = (isset($_POST['failureId']) && $_POST['failureId'] != "")
-			? (int) base64_decode((string) $_POST['failureId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'test-failure-reason',
-			'vl',
-			$failureReason,
-			(string) ($_POST['status'] ?? ''),
-			rowId: $failureId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("VL Test Failure Reason Saved Successfully");
-		}
+if ($failureReason !== "") {
+	$failureId = (isset($_POST['failureId']) && $_POST['failureId'] != "")
+		? (int) base64_decode((string) $_POST['failureId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'test-failure-reason',
+		'vl',
+		$failureReason,
+		(string) ($_POST['status'] ?? ''),
+		rowId: $failureId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("VL Test Failure Reason Saved Successfully");
 	}
-	MiscUtility::redirect("/vl/reference/vl-test-failure-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+MiscUtility::redirect("/vl/reference/vl-test-failure-reasons.php");

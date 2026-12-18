@@ -161,6 +161,18 @@ final class CheckPageRethrowsTest extends TestCase
                 "try { run(); } catch (Throwable \$e) {\n    throw new SystemException('x', 500, [\$e][0] ?? null);\n}",
                 'without the caught one',
             ],
+            'only rethrows' => [
+                "try { run(); } catch (Throwable \$e) {\n    throw \$e;\n}",
+                'it only rethrows the caught exception: remove the catch',
+            ],
+            'only rethrows, after a comment' => [
+                "try { run(); } catch (Throwable \$e) {\n    // The handler logs it.\n    throw \$e;\n}",
+                'it only rethrows the caught exception: remove the catch',
+            ],
+            'only rethrows, with a finally after it' => [
+                "try { run(); } catch (Throwable \$e) {\n    throw \$e;\n} finally {\n    \$db->close();\n}",
+                'it only rethrows the caught exception: remove the catch',
+            ],
             'a new one holding another variable of the same start' => [
                 "try { run(); } catch (Throwable \$e) {\n    throw new SystemException('x', 500, \$error);\n}",
                 'without the caught one',
@@ -182,6 +194,19 @@ final class CheckPageRethrowsTest extends TestCase
     public static function passingCatches(): array
     {
         return [
+            'only rethrows, with another catch after it' => [
+                "try { run(); } catch (SystemException \$e) {\n    throw \$e;\n} catch (Throwable \$e) {\n"
+                    . "    \$_SESSION['alertMsg'] = 'x';\n}",
+            ],
+            'throws another exception than the one it caught' => [
+                "try { run(); } catch (Throwable \$e) {\n    throw \$pending;\n}",
+            ],
+            'rethrows, then has another statement' => [
+                "try { run(); } catch (Throwable \$e) {\n    throw \$e;\n    \$db->rollbackTransaction();\n}",
+            ],
+            'rolls back, then rethrows' => [
+                "try { run(); } catch (Throwable \$e) {\n    \$db->rollbackTransaction();\n    throw \$e;\n}",
+            ],
             'rethrows as is' => ["try { run(); } catch (Throwable \$e) {\n    \$db->rollbackTransaction();\n   "
                 . " throw \$e;\n}"],
             'rethrows as the previous of a new one' => [

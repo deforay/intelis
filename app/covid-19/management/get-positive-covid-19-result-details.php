@@ -20,169 +20,165 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
-try {
 
-    /** @var CommonService $general */
-    $general = ContainerRegistry::get(CommonService::class);
-    $key = (string) $general->getGlobalConfig('key');
+/** @var CommonService $general */
+$general = ContainerRegistry::get(CommonService::class);
+$key = (string) $general->getGlobalConfig('key');
 
-    $tableName = "form_covid19";
-    $primaryKey = "covid19_id";
+$tableName = "form_covid19";
+$primaryKey = "covid19_id";
 
-    $sampleCode = 'sample_code';
-    $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'f.facility_name', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'vl.patient_id', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_tested_datetime,'%d-%b-%Y')", 'fd.facility_name', 'vl.result'];
-    $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'vl.sample_collection_date', 'vl.sample_tested_datetime', 'fd.facility_name', 'vl.result'];
-    if ($general->isSTSInstance()) {
-        $sampleCode = 'remote_sample_code';
-    } elseif ($general->isStandaloneInstance()) {
-        $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-        $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
-    }
-
-    /* Indexed column (used for fast and accurate table cardinality) */
-    $sIndexColumn = $primaryKey;
-
-    $sTable = $tableName;
-
-    $sOffset = $sLimit = null;
-    if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
-        $sOffset = (int) $_POST['iDisplayStart'];
-        $sLimit = (int) $_POST['iDisplayLength'];
-    }
-
-    /*
-     * Ordering
-     */
-
-    $sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
-
-    $sWhere = [];
-    $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
-    if (!empty($columnSearch)) {
-        $sWhere[] = $columnSearch;
-    }
-
-
-
-    /*
-     * SQL queries.
-     * Get data to display
-     */
-    $sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,f.*,s.*,b.*,fd.facility_name as labName FROM form_covid19 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_covid19_sample_type as s ON s.sample_id=vl.specimen_type LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id where vl.result_status=7 ";
-
-    if (isset($_POST['hvlBatchCode']) && trim((string) $_POST['hvlBatchCode']) !== '') {
-        // The filter is fed by a dropdown of exact batch codes; LIKE made
-        // batch "B1" also match "B12".
-        $sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['hvlBatchCode']) . '"';
-    }
-
-    [$start_date, $end_date] = DateUtility::dayRange($_POST['hvlSampleTestDate'] ?? '');
-    if (isset($_POST['hvlSampleTestDate']) && trim((string) $_POST['hvlSampleTestDate']) !== '') {
-        $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
-    }
-    if (isset($_POST['hvlSampleType']) && $_POST['hvlSampleType'] != '') {
-        $sWhere[] = ' vl.specimen_type = ' . (int) $_POST['hvlSampleType'];
-    }
-    if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
-        $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['state'] . ' ';
-    }
-    if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
-        $sWhere[] = ' f.facility_district_id = ' . (int) $_POST['district'] . ' ';
-    }
-    if (isset($_POST['hvlFacilityName']) && $_POST['hvlFacilityName'] != '') {
-        $sWhere[] = ' f.facility_id IN (' . $db->inIntList($_POST['hvlFacilityName']) . ')';
-    }
-    if (isset($_POST['hvlGender']) && $_POST['hvlGender'] != '') {
-        if (trim((string) $_POST['hvlGender']) === "unreported") {
-            $sWhere[] = ' (vl.patient_gender = "unreported" OR vl.patient_gender ="" OR vl.patient_gender IS NULL)';
-        } else {
-            $sWhere[] = ' (vl.patient_gender IS NOT NULL AND vl.patient_gender ="' . $db->escape((string) $_POST['hvlGender']) . '") ';
-        }
-    }
-    if (isset($_POST['hvlPatientPregnant']) && $_POST['hvlPatientPregnant'] != '') {
-        $sWhere[] = ' vl.is_patient_pregnant = "' . $db->escape((string) $_POST['hvlPatientPregnant']) . '"';
-    }
-    if (isset($_POST['hvlPatientBreastfeeding']) && $_POST['hvlPatientBreastfeeding'] != '') {
-        $sWhere[] = ' vl.is_patient_breastfeeding = "' . $db->escape((string) $_POST['hvlPatientBreastfeeding']) . '"';
-    }
-    $dWhere = '';
-
-    if (!empty($_SESSION['facilityMap'])) {
-        $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
-    }
-
-    if ($labScope = $general->labScopeWhere('vl')) {
-        $sWhere[] = $labScope;
-    }
-
-
-    //$sQuery = $sQuery . ' ' . $sWhere;
-    if ($sWhere !== []) {
-        $sWhere = ' AND ' . implode(' AND ', $sWhere);
-        $sQuery = $sQuery . ' ' . $sWhere;
-    }
-    $sQuery .= ' group by vl.covid19_id';
-
-    if (!empty($sOrder) && $sOrder !== '') {
-        $sOrder = preg_replace('/\s+/', ' ', $sOrder);
-        $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
-    }
-    $_SESSION['covid19PositiveResult'] = $sQuery;
-    if (isset($sLimit) && isset($sOffset)) {
-        $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
-    }
-
-    $rResult = $db->rawQuery($sQuery);
-
-    $aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-    $iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
-    $_SESSION['covid19PositiveResultCount'] = $iTotal;
-
-    /*
-     * Output
-     */
-    $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
-
-    foreach ($rResult as $aRow) {
-        if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
-            $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
-        } else {
-            $aRow['sample_collection_date'] = '';
-        }
-        if (isset($aRow['sample_tested_datetime']) && trim((string) $aRow['sample_tested_datetime']) !== '' && $aRow['sample_tested_datetime'] != '0000-00-00 00:00:00') {
-            $aRow['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime']);
-        } else {
-            $aRow['sample_tested_datetime'] = '';
-        }
-        $decrypt = $aRow['remote_sample'] == 'yes' ? 'remote_sample_code' : 'sample_code';
-        /*$patientFname = $general->crypto('doNothing', $aRow['patient_first_name'], $aRow[$decrypt]);
-    $patientMname = $general->crypto('doNothing', $aRow['patient_middle_name'], $aRow[$decrypt]);
-    $patientLname = $general->crypto('doNothing', $aRow['patient_surname'], $aRow[$decrypt]);*/
-        if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
-            $aRow['patient_id'] = $general->crypto('decrypt', $aRow['patient_id'], $key);
-            $aRow['patient_name'] = $general->crypto('decrypt', $aRow['patient_name'], $key);
-        }
-        $row = [];
-        $row[] = $aRow['sample_code'];
-        if (!$general->isStandaloneInstance()) {
-            $row[] = $aRow['remote_sample_code'];
-        }
-        $row[] = ($aRow['facility_name']);
-        $row[] = $aRow['patient_id'];
-        $row[] = $aRow['patient_name'];
-        $row[] = $aRow['sample_collection_date'];
-        $row[] = $aRow['sample_tested_datetime'];
-        $row[] = $aRow['labName'];
-        $row[] = $aRow['result'];
-        $row[] = '';
-        /* $row[] = '<select class="form-control" name="status" id=' . $aRow['covid19_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
-                            <option value=""> -- Select -- </option>
-                            <option value="yes" ' . ($aRow['contact_complete_status'] == "yes" ? "selected=selected" : "") . '>Yes</option>
-                            <option value="no" ' . ($aRow['contact_complete_status'] == "no" ? "selected=selected" : "") . '>No</option>
-                        </select>'; */
-        $output['aaData'][] = $row;
-    }
-    echo JsonUtility::encodeUtf8Json($output);
-} catch (Throwable $e) {
-    throw $e;
+$sampleCode = 'sample_code';
+$aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'f.facility_name', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'vl.patient_id', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", "DATE_FORMAT(vl.sample_tested_datetime,'%d-%b-%Y')", 'fd.facility_name', 'vl.result'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'vl.sample_collection_date', 'vl.sample_tested_datetime', 'fd.facility_name', 'vl.result'];
+if ($general->isSTSInstance()) {
+    $sampleCode = 'remote_sample_code';
+} elseif ($general->isStandaloneInstance()) {
+    $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
+    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
+
+/* Indexed column (used for fast and accurate table cardinality) */
+$sIndexColumn = $primaryKey;
+
+$sTable = $tableName;
+
+$sOffset = $sLimit = null;
+if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
+    $sOffset = (int) $_POST['iDisplayStart'];
+    $sLimit = (int) $_POST['iDisplayLength'];
+}
+
+/*
+ * Ordering
+ */
+
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+
+$sWhere = [];
+$columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
+if (!empty($columnSearch)) {
+    $sWhere[] = $columnSearch;
+}
+
+
+
+/*
+ * SQL queries.
+ * Get data to display
+ */
+$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,f.*,s.*,b.*,fd.facility_name as labName FROM form_covid19 as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id LEFT JOIN r_covid19_sample_type as s ON s.sample_id=vl.specimen_type LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id where vl.result_status=7 ";
+
+if (isset($_POST['hvlBatchCode']) && trim((string) $_POST['hvlBatchCode']) !== '') {
+    // The filter is fed by a dropdown of exact batch codes; LIKE made
+    // batch "B1" also match "B12".
+    $sWhere[] = ' b.batch_code = "' . $db->escape((string) $_POST['hvlBatchCode']) . '"';
+}
+
+[$start_date, $end_date] = DateUtility::dayRange($_POST['hvlSampleTestDate'] ?? '');
+if (isset($_POST['hvlSampleTestDate']) && trim((string) $_POST['hvlSampleTestDate']) !== '') {
+    $sWhere[] = ' vl.sample_tested_datetime BETWEEN "' . $start_date . '" AND "' . $end_date . '"';
+}
+if (isset($_POST['hvlSampleType']) && $_POST['hvlSampleType'] != '') {
+    $sWhere[] = ' vl.specimen_type = ' . (int) $_POST['hvlSampleType'];
+}
+if (isset($_POST['state']) && trim((string) $_POST['state']) !== '') {
+    $sWhere[] = ' f.facility_state_id = ' . (int) $_POST['state'] . ' ';
+}
+if (isset($_POST['district']) && trim((string) $_POST['district']) !== '') {
+    $sWhere[] = ' f.facility_district_id = ' . (int) $_POST['district'] . ' ';
+}
+if (isset($_POST['hvlFacilityName']) && $_POST['hvlFacilityName'] != '') {
+    $sWhere[] = ' f.facility_id IN (' . $db->inIntList($_POST['hvlFacilityName']) . ')';
+}
+if (isset($_POST['hvlGender']) && $_POST['hvlGender'] != '') {
+    if (trim((string) $_POST['hvlGender']) === "unreported") {
+        $sWhere[] = ' (vl.patient_gender = "unreported" OR vl.patient_gender ="" OR vl.patient_gender IS NULL)';
+    } else {
+        $sWhere[] = ' (vl.patient_gender IS NOT NULL AND vl.patient_gender ="' . $db->escape((string) $_POST['hvlGender']) . '") ';
+    }
+}
+if (isset($_POST['hvlPatientPregnant']) && $_POST['hvlPatientPregnant'] != '') {
+    $sWhere[] = ' vl.is_patient_pregnant = "' . $db->escape((string) $_POST['hvlPatientPregnant']) . '"';
+}
+if (isset($_POST['hvlPatientBreastfeeding']) && $_POST['hvlPatientBreastfeeding'] != '') {
+    $sWhere[] = ' vl.is_patient_breastfeeding = "' . $db->escape((string) $_POST['hvlPatientBreastfeeding']) . '"';
+}
+$dWhere = '';
+
+if (!empty($_SESSION['facilityMap'])) {
+    $sWhere[] = " vl.facility_id IN (" . $_SESSION['facilityMap'] . ")";
+}
+
+if ($labScope = $general->labScopeWhere('vl')) {
+    $sWhere[] = $labScope;
+}
+
+
+//$sQuery = $sQuery . ' ' . $sWhere;
+if ($sWhere !== []) {
+    $sWhere = ' AND ' . implode(' AND ', $sWhere);
+    $sQuery = $sQuery . ' ' . $sWhere;
+}
+$sQuery .= ' group by vl.covid19_id';
+
+if (!empty($sOrder) && $sOrder !== '') {
+    $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+    $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
+}
+$_SESSION['covid19PositiveResult'] = $sQuery;
+if (isset($sLimit) && isset($sOffset)) {
+    $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
+}
+
+$rResult = $db->rawQuery($sQuery);
+
+$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
+$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+$_SESSION['covid19PositiveResultCount'] = $iTotal;
+
+/*
+ * Output
+ */
+$output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
+
+foreach ($rResult as $aRow) {
+    if (isset($aRow['sample_collection_date']) && trim((string) $aRow['sample_collection_date']) !== '' && $aRow['sample_collection_date'] != '0000-00-00 00:00:00') {
+        $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
+    } else {
+        $aRow['sample_collection_date'] = '';
+    }
+    if (isset($aRow['sample_tested_datetime']) && trim((string) $aRow['sample_tested_datetime']) !== '' && $aRow['sample_tested_datetime'] != '0000-00-00 00:00:00') {
+        $aRow['sample_tested_datetime'] = DateUtility::humanReadableDateFormat($aRow['sample_tested_datetime']);
+    } else {
+        $aRow['sample_tested_datetime'] = '';
+    }
+    $decrypt = $aRow['remote_sample'] == 'yes' ? 'remote_sample_code' : 'sample_code';
+    /*$patientFname = $general->crypto('doNothing', $aRow['patient_first_name'], $aRow[$decrypt]);
+$patientMname = $general->crypto('doNothing', $aRow['patient_middle_name'], $aRow[$decrypt]);
+$patientLname = $general->crypto('doNothing', $aRow['patient_surname'], $aRow[$decrypt]);*/
+    if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
+        $aRow['patient_id'] = $general->crypto('decrypt', $aRow['patient_id'], $key);
+        $aRow['patient_name'] = $general->crypto('decrypt', $aRow['patient_name'], $key);
+    }
+    $row = [];
+    $row[] = $aRow['sample_code'];
+    if (!$general->isStandaloneInstance()) {
+        $row[] = $aRow['remote_sample_code'];
+    }
+    $row[] = ($aRow['facility_name']);
+    $row[] = $aRow['patient_id'];
+    $row[] = $aRow['patient_name'];
+    $row[] = $aRow['sample_collection_date'];
+    $row[] = $aRow['sample_tested_datetime'];
+    $row[] = $aRow['labName'];
+    $row[] = $aRow['result'];
+    $row[] = '';
+    /* $row[] = '<select class="form-control" name="status" id=' . $aRow['covid19_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
+                        <option value=""> -- Select -- </option>
+                        <option value="yes" ' . ($aRow['contact_complete_status'] == "yes" ? "selected=selected" : "") . '>Yes</option>
+                        <option value="no" ' . ($aRow['contact_complete_status'] == "no" ? "selected=selected" : "") . '>No</option>
+                    </select>'; */
+    $output['aaData'][] = $row;
+}
+echo JsonUtility::encodeUtf8Json($output);

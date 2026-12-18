@@ -16,24 +16,20 @@ $reasonName = trim((string) _rawInput("testReasonName", ""));
 $referenceData = ContainerRegistry::get(ReferenceDataRepository::class);
 
 
-try {
-	if ($reasonName !== "") {
-		$reasonId = (isset($_POST['testReasonId']) && $_POST['testReasonId'] != "")
-			? (int) base64_decode((string) $_POST['testReasonId'], true)
-			: null;
-		$lastId = $referenceData->save(
-			'test-reason',
-			'cd4',
-			$reasonName,
-			(string) ($_POST['testReasonStatus'] ?? ''),
-			['parent_reason' => (string) ($_POST['parentReason'] ?? '')],
-			$reasonId
-		);
-		if ($lastId > 0) {
-			$_SESSION['alertMsg'] = _translate("CD4 Test Reason details saved successfully");
-		}
+if ($reasonName !== "") {
+	$reasonId = (isset($_POST['testReasonId']) && $_POST['testReasonId'] != "")
+		? (int) base64_decode((string) $_POST['testReasonId'], true)
+		: null;
+	$lastId = $referenceData->save(
+		'test-reason',
+		'cd4',
+		$reasonName,
+		(string) ($_POST['testReasonStatus'] ?? ''),
+		['parent_reason' => (string) ($_POST['parentReason'] ?? '')],
+		$reasonId
+	);
+	if ($lastId > 0) {
+		$_SESSION['alertMsg'] = _translate("CD4 Test Reason details saved successfully");
 	}
-	header("Location:cd4-test-reasons.php");
-} catch (Throwable $e) {
-	throw $e;
 }
+header("Location:cd4-test-reasons.php");
