@@ -20,7 +20,7 @@ final class PhpSecurityFloorSourceTest extends TestCase
         'apt-get [update] [--allow-releaseinfo-change]',
         'apt-get [-o] [Dpkg::Options::=--force-confdef] [-o] [Dpkg::Options::=--force-confold]'
             . ' [install] [--only-upgrade] [-y]'
-            . ' [php8.4-cli] [php8.4-mysql] [libapache2-mod-php8.4]',
+            . ' [php8.4] [php8.4-cli] [php8.4-mysql] [libapache2-mod-php8.4]',
     ];
 
     protected function setUp(): void
@@ -100,8 +100,9 @@ final class PhpSecurityFloorSourceTest extends TestCase
             # Unfixed until apt installs from packages.sury.org.
             php_branch_unfixed() { [ -e "$FIXED" ] || echo php8.4-cli; }
             # Another branch's packages are installed too, and must not be upgraded.
-            PKGS="installed:php8.4-cli installed:php8.4-mysql config-files:php8.4-gone"
-            PKGS+=" installed:libapache2-mod-php8.4 installed:php8.5-cli installed:php-common"
+            PKGS="installed:php8.4 installed:php8.4-cli installed:php8.4-mysql config-files:php8.4-gone"
+            PKGS+=" installed:libapache2-mod-php8.4 installed:libapache2-mod-php8.5"
+            PKGS+=" installed:php8.5-cli installed:php-common"
             # Answers only for the packages asked for, as dpkg-query does.
             dpkg-query() {
                 local arg pkg
