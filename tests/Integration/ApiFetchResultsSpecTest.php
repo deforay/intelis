@@ -124,7 +124,10 @@ final class ApiFetchResultsSpecTest extends TestCase
         foreach (array_intersect(array_keys($example), array_keys($sent)) as $field) {
             $exampleShape = self::shape($example[$field]);
             $sentShape = self::shape($sent[$field]);
-            if ($exampleShape !== $sentShape && $exampleShape !== 'empty' && $sentShape !== 'empty') {
+            // An empty array can stand for an empty list or object, never for a value
+            $emptyCollection = ($exampleShape === 'empty' && $sentShape !== 'a value')
+                || ($sentShape === 'empty' && $exampleShape !== 'a value');
+            if ($exampleShape !== $sentShape && !$emptyCollection) {
                 $found[] = "the example shows $exampleShape where the API sends $sentShape: $where$field";
                 continue;
             }
