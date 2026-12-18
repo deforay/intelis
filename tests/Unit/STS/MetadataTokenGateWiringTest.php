@@ -121,13 +121,20 @@ final class MetadataTokenGateWiringTest extends TestCase
             $script
         );
         // LabConnectServiceTest covers the save. It holds the table while it checks for a row.
-        self::assertLessThan(
-            strpos($script, "\$saved = (string) \$db->getValue('s_vlsm_instance', 'sts_token')"),
-            strpos($script, 'ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);')
+        $saveCall = strpos($script, 'ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);');
+        $readBack = strpos($script, "\$saved = (string) \$db->getValue('s_vlsm_instance', 'sts_token')");
+        self::assertNotFalse($saveCall, 'token.php saves through saveToken()');
+        self::assertNotFalse($readBack);
+        self::assertLessThan($readBack, $saveCall);
+        self::assertMatchesRegularExpression(
+            "/\\} else \\{\\s*LoggerUtility::logError\\('token\\.php: the STS token did not read back/",
+            $script
         );
         $service = self::source('app/classes/Services/STS/LabConnectService.php');
         self::assertMatchesRegularExpression(
             "/private function writeInstance\\(array \\\$fields\\): void\\s*\\{\\s*"
+                . "\\\$this->db->rawQueryOne\\(\"SELECT value FROM system_config "
+                . "WHERE name = 'sc_testing_lab_id' FOR UPDATE\"\\);\\s*"
                 . "\\\$rows = \\(int\\) \\(\\\$this->db->rawQueryOne\\("
                 . "'SELECT COUNT\\(\\*\\) AS n FROM s_vlsm_instance FOR UPDATE'\\)/",
             $service

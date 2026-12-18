@@ -15,6 +15,7 @@ use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Response;
+use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -262,5 +263,43 @@ final class LabConnectServiceTest extends TestCase
         self::assertSame('sts_new', $db->getValue('s_vlsm_instance', 'sts_token'));
         // The install keeps its identity.
         self::assertSame('lis-instance', $db->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+    }
+
+    /**
+     * Two first saves at once: the second waits for the first to commit, so
+     * an install never gets two instance ids. The other connection is a first
+     * save that has taken its lock and not yet added the row.
+     */
+    public function testASecondSaveWaitsForTheFirstToCommit(): void
+    {
+        $other = new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            TestRun::database(self::DATABASE),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+        $db = LegacyAppHarness::db();
+        $other->begin_transaction();
+        $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
+        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        try {
+            $waited = false;
+            try {
+                $this->service([])->saveToken('sts_second');
+            } catch (\Throwable) {
+                $waited = true;
+            }
+            self::assertTrue($waited, 'the second save waits for the first');
+            self::assertSame(0, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+
+            // The first one done, the second goes ahead.
+            $other->commit();
+            $this->service([])->saveToken('sts_second');
+            self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+        } finally {
+            $other->close();
+            $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+        }
     }
 }

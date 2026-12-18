@@ -152,6 +152,7 @@ try {
                 // off the screen, out of terminal scrollback and screenshots.
                 $io->success(sprintf(_translate('STS token created: %s'), substr($newToken, 0, 8) . '…'));
             } else {
+                LoggerUtility::logError('token.php: the STS token did not read back after saving it.');
                 $io->error(_translate('The STS sent a token, but this LIS could not save it. The error log has the details.'));
             }
         } else {
