@@ -6672,8 +6672,10 @@ paths:
                     reasons_detected: 'yes'
                     reason_details: '["Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
                   c19ReasonDetails:
-                  - reasons_detected: 'Contact with a case'
-                    reason_details: 'Household contact'
+                  - reasons_detected: 'Symptoms of COVID-19'
+                    reason_details: 'Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)'
+                  - reasons_detected: 'Symptoms of COVID-19'
+                    reason_details: Rhume
                   resultVersion: 95d8e2c4a1f07b36
                 token: 
         '500':
