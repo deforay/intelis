@@ -124,7 +124,7 @@ final class SampleExportUtilityTest extends TestCase
     /** A value that starts with "=" is written as text, not as a formula that runs when the file is opened. */
     public function testAValueThatLooksLikeAFormulaIsWrittenAsText(): void
     {
-        $file = tempnam(sys_get_temp_dir(), 'export') . '.xlsx';
+        $file = VAR_PATH . '/export-' . bin2hex(random_bytes(6)) . '.xlsx';
         $columns = [
             ['heading' => 'Patient', 'value' => static fn(array $r): string => $r['patient']],
             ['heading' => 'Count', 'value' => static fn(array $r): int => $r['count']],
