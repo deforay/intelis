@@ -4,7 +4,7 @@ audience: [system-admin]
 module: [all]
 type: how-to
 platform: ubuntu
-reviewed: 2026-12-17
+reviewed: 2026-12-18
 reviewed_against: 5.9.22
 ---
 # Connect a lab to the STS
@@ -91,11 +91,14 @@ Run it on the lab's InteLIS machine, never on the STS itself.
     6. Wait for `Refreshing Database Metadata`. Setup downloads the
        facilities, labs and lists from the STS. The first download can run
        for several minutes with no output.
-    7. Check the last line:
+    7. Check that setup printed this line. A cache clear and the first STS
+       token follow it.
 
         ```text
         [OK] STS setup complete!
         ```
+
+        [Connecting a lab with a setup key, from `sudo intelis sts-setup` to `STS setup complete!` and the first STS token. The STS in the recording is a test server at `https://sts.example.org` with one lab.](../assets/casts/sts-setup.cast){ .asciicast }
 
     8. Run the first sync. Use the **Check the connection** situation.
 

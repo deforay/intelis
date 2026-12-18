@@ -1,0 +1,35 @@
+#!/usr/bin/expect -f
+#
+# Connect a lab to its STS with a setup key: `sudo intelis sts-setup`.
+# Shown on docs/guides/connect-lab-to-sts.md, "First connection".
+#
+# The lab has no STS address yet. The STS at https://sts.example.org is a
+# second InteLIS container set up as an STS, with a setup key for one lab.
+# record-casts passes that key in STS_SETUP_KEY.
+#
+# needs: sts
+
+source [file join [file dirname [info script]] common.exp]
+
+set setup_key $env(STS_SETUP_KEY)
+
+wait_prompt
+type_command "sudo intelis sts-setup"
+
+# The first, forced metadata download can be quiet for a while.
+set timeout 600
+expect {
+    -re {\[sudo\] password for labuser:}            { sleep 1; send "$sudo_password\r"; exp_continue }
+    "Enter STS URL (or press Enter to skip)"         { answer "https://sts.example.org"; exp_continue }
+    "Setup key (or press Enter to stop)"             { answer $setup_key; exp_continue }
+    "STS setup complete!"                            {}
+    "Cannot connect to STS at this URL"              { fail "the STS did not answer" }
+    "This STS does not use setup keys yet"           { fail "the STS took no setup key" }
+    "This setup key is wrong"                        { fail "the STS refused the setup key" }
+    "The lab is not connected"                       { fail "the lab did not connect" }
+    "Setup failed"                                   { fail "sts-setup failed" }
+    timeout { fail "sts-setup did not finish" }
+    eof     { fail "shell ended early" }
+}
+
+finish
