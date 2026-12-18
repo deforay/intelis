@@ -156,7 +156,9 @@ try {
             if (!LabConnectService::sameSts($remoteURL, $configuredNow)) {
                 LoggerUtility::logError('The STS address changed during renewal. The token was not saved.');
                 $io->error(_translate('The STS address changed during renewal. The token was not saved.'));
-                exit(CLI\ERROR);
+                // Like every other renewal that saves no token: install, upgrade and
+                // sync-sts must go on, so only --strict makes this an error.
+                exit($strict ? CLI\ERROR : CLI\OK);
             }
             ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);
             // Saved is what reads back, not a statement that ran.

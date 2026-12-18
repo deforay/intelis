@@ -76,9 +76,10 @@ final class TokenRenewalStsChangeTest extends TestCase
      * Runs a renewal that started with $startedWith as the STS address, while
      * the config file names $configured.
      *
+     * @param list<string> $args
      * @return array{exit: int, output: string}
      */
-    private function renew(string $startedWith, string $configured): array
+    private function renew(string $startedWith, string $configured, array $args = []): array
     {
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             's_vlsm_instance', 'system_config', 'global_config', 'facility_details', 'activity_log',
@@ -93,7 +94,7 @@ final class TokenRenewalStsChangeTest extends TestCase
             '<?php return ' . var_export(['remoteURL' => $configured], true) . ';'
         );
 
-        return LegacyAppHarness::runCliInProcess('bin/token.php', [], '', [
+        return LegacyAppHarness::runCliInProcess('bin/token.php', $args, '', [
             'INTELIS_CLI_TEST_CONFIG_PATH' => $this->folder . '/configs',
         ]);
     }
@@ -104,9 +105,19 @@ final class TokenRenewalStsChangeTest extends TestCase
         return $token === null ? null : (string) $token;
     }
 
+    /** Install, upgrade and sync-sts run the renewal without --strict, and must go on. */
     public function testATokenFromAnStsNoLongerConfiguredIsNotSaved(): void
     {
         $run = $this->renew($this->startSts(), 'https://new-sts.example.org');
+
+        self::assertNull(self::savedToken(), $run['output']);
+        self::assertSame(0, $run['exit'], $run['output']);
+        self::assertStringContainsString('The STS address changed during renewal', $run['output']);
+    }
+
+    public function testAStrictRenewalFailsWhenTheStsAddressChanged(): void
+    {
+        $run = $this->renew($this->startSts(), 'https://new-sts.example.org', ['--strict']);
 
         self::assertNull(self::savedToken(), $run['output']);
         self::assertNotSame(0, $run['exit'], $run['output']);
