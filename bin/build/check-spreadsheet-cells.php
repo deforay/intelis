@@ -25,11 +25,13 @@
  * exempt: the app reads its CSV files back, so they keep their values as
  * stored.
  *
- * Rule 3, CSV built in the browser. A page's script follows the same rule
- * through public/assets/js/csv-cell.js: every DataTables csvHtml5 button
- * passes customizeData: csvSafeData, and a page that builds a text/csv
- * download writes its lines with csvLine(). Pages and .js files are read as
- * text for this rule, minified libraries left out.
+ * Rule 3, CSV made in the browser. public/assets/js/csv-cell.js holds the
+ * same rule for scripts: loaded after the DataTables Buttons HTML5 script, it
+ * makes every CSV button safe, and csvDownload() saves a CSV file a page
+ * builds itself. A file that loads the Buttons HTML5 script must load
+ * csv-cell.js after it, and no other script may name text/csv. In a page,
+ * the script is the page's markup; PHP code, such as a Content-Type header,
+ * is not read for this. Minified libraries are left out.
  *
  * The check stops these calls from coming back by accident. A name built on
  * purpose, such as 'from' . 'Value', is for code review to refuse. The check
@@ -164,7 +166,16 @@ function refusedCsvWriting(string $source): array
         => preg_match('/(^|\\\\)(writer\\\\csv|csv\\\\writer)(\\\\|$)/', $name) === 1;
 
     $found = [];
+    $groupPrefix = null;
     foreach ($tokens as $i => $token) {
+        if ($token === '{' && is_array($tokens[$i - 1] ?? null) && $tokens[$i - 1][0] === T_NS_SEPARATOR) {
+            $prefix = $tokens[$i - 2] ?? null;
+            $groupPrefix = is_array($prefix) ? strtolower(ltrim($prefix[1], '\\')) : null;
+            continue;
+        }
+        if ($token === '}') {
+            $groupPrefix = null;
+        }
         if (!is_array($token)) {
             continue;
         }
@@ -180,7 +191,12 @@ function refusedCsvWriting(string $source): array
         }
         $name = strtolower(ltrim($token[1], '\\'));
         $previous = $tokens[$i - 1] ?? null;
-        $isConstant = is_array($previous) && $previous[0] === T_DOUBLE_COLON;
+        // Csv::FPUTCSV is a constant. parent::fputcsv() is a call.
+        $isConstant = is_array($previous) && $previous[0] === T_DOUBLE_COLON && ($tokens[$i + 1] ?? null) !== '(';
+        if ($groupPrefix !== null) {
+            // Inside `use OpenSpout\Writer\{CSV as C}`, CSV means OpenSpout\Writer\CSV.
+            $name = "$groupPrefix\\$name";
+        }
         // Any use of the name, not only a call: `use function fputcsv as emit;` imports it.
         if ($name === 'fputcsv' && !$isConstant) {
             $found[] = "{$token[2]}: {$token[1]}";
@@ -192,26 +208,41 @@ function refusedCsvWriting(string $source): array
 }
 
 /**
- * The CSV a page builds in the browser without csv-cell.js, as "line: what".
- * See rule 3 in the description above. Read as text: the script sits inside
- * a page or a .js file, where PHP's tokenizer does not help.
+ * The CSV a page or script makes in the browser without csv-cell.js, as
+ * "line: what". See rule 3 in the description above.
  *
  * @return list<string>
  */
-function refusedBrowserCsv(string $source): array
+function refusedBrowserCsv(string $source, bool $isScript): array
 {
     $lineOf = static fn(int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
     $found = [];
 
-    preg_match_all('/csvHtml5/', $source, $buttons, PREG_OFFSET_CAPTURE);
-    $safeButtons = preg_match_all('/customizeData\s*:\s*csvSafeData\b/', $source);
-    if (count($buttons[0]) > $safeButtons) {
-        $found[] = $lineOf($buttons[0][0][1]) . ': a csvHtml5 button without customizeData: csvSafeData';
+    // (a) csv-cell.js after the Buttons HTML5 script, which defines csvHtml5.
+    if (preg_match('/buttons\.html5(\.min)?\.js/', $source, $m, PREG_OFFSET_CAPTURE) === 1) {
+        $helper = strpos($source, 'csv-cell.js', $m[0][1]);
+        if ($helper === false) {
+            $found[] = $lineOf($m[0][1]) . ': loads the Buttons HTML5 script without csv-cell.js after it';
+        }
     }
 
-    preg_match_all('/\btype\s*:\s*[\'"]text\/csv/', $source, $blobs, PREG_OFFSET_CAPTURE);
-    if ($blobs[0] !== [] && preg_match('/\bcsvLine\s*\(/', $source) !== 1) {
-        $found[] = $lineOf($blobs[0][0][1]) . ': CSV built for a download without csvLine()';
+    // (b) No other script makes a text/csv file. In a page, the script is
+    // the page's own markup: PHP code, such as a Content-Type header, is not.
+    $scripts = $isScript ? [[$source, 0]] : [];
+    if (!$isScript) {
+        $offset = 0;
+        foreach (token_get_all($source) as $token) {
+            $text = is_array($token) ? $token[1] : $token;
+            if (is_array($token) && $token[0] === T_INLINE_HTML) {
+                $scripts[] = [$text, $offset];
+            }
+            $offset += strlen($text);
+        }
+    }
+    foreach ($scripts as [$text, $start]) {
+        if (preg_match('/text\/csv/i', $text, $m, PREG_OFFSET_CAPTURE) === 1) {
+            $found[] = $lineOf($start + $m[0][1]) . ': makes a text/csv file without csvDownload()';
+        }
     }
     return $found;
 }
@@ -244,7 +275,7 @@ foreach ($dirs as $dir) {
         $read++;
         $source = (string) file_get_contents($path);
         $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
-        foreach (str_ends_with($path, '/' . SELF_PATH) ? [] : refusedBrowserCsv($source) as $call) {
+        foreach (str_ends_with($path, '/' . SELF_PATH) ? [] : refusedBrowserCsv($source, $isScript) as $call) {
             $csvProblems[] = "$shown:$call";
         }
         if ($isScript) {

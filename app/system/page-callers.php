@@ -173,7 +173,7 @@ return [
         '/vl/program-management/vl-clinic-reports.php',
     ],
     '/assets/js/csv-cell.js' => [
-        '/admin/monitoring/audit-trail.php',
+        '/assets/js/main.js.php',
     ],
     '/assets/js/data-quality.js' => [
         '/cd4/management/cd4-clinic-report.php',

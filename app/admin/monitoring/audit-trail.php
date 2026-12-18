@@ -744,7 +744,6 @@ try {
         </section>
     </div>
 
-    <script type="text/javascript" src="<?= _asset('/assets/js/csv-cell.js') ?>"></script>
     <script type="text/javascript">
         $(document).ready(function() {
             // Initialize selectize
@@ -761,8 +760,7 @@ try {
                 buttons: [{
                     extend: 'csvHtml5',
                     exportOptions: {
-                        columns: ':visible',
-                        customizeData: csvSafeData
+                        columns: ':visible'
                     },
                     text: "<?= _translate("Export To CSV", true); ?>",
                     title: <?= _jsEscape('AuditTrailSample-' . ($sampleCode ?? '')); ?>,
@@ -885,23 +883,11 @@ try {
                     return;
                 }
 
-                // Create CSV content
                 const columns = <?php echo json_encode($colArr ?? []); ?>;
-
-                // The headings, then the revision's values
-                const csvContent = csvLine(columns) + '\n' + csvLine(columns.map(col => snapshot[col]));
-
-                // Create download link
-                const blob = new Blob([csvContent], {
-                    type: 'text/csv;charset=utf-8;'
-                });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.setAttribute('href', url);
-                link.setAttribute('download', 'Snapshot_Rev' + revision + '_<?= _jsStringEscape(htmlspecialchars($sampleCode ?? "")) ?>.csv');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
+                csvDownload(
+                    'Snapshot_Rev' + revision + '_<?= _jsStringEscape(htmlspecialchars($sampleCode ?? "")) ?>.csv',
+                    [columns, columns.map(col => snapshot[col])]
+                );
             });
         });
 
