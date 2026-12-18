@@ -127,6 +127,16 @@ final class ApiFetchResultsSpecTest extends TestCase
                 ['tests' => []],
                 ['the example shows objects the seeded sample did not get: tests'],
             ],
+            'objects sent where the example list is empty' => [
+                ['tests' => []],
+                ['tests' => $objects],
+                ['sent a list of objects the example leaves empty: tests'],
+            ],
+            'a field differing inside a nested object' => [
+                ['lab' => ['id' => 1]],
+                ['lab' => ['name' => 'A']],
+                ['in the example but not sent: lab.id', 'sent but not in the example: lab.name'],
+            ],
             'an object shown for a list' => [
                 ['tests' => ['id' => 1]],
                 ['tests' => $objects],
