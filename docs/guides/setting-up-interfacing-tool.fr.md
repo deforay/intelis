@@ -181,8 +181,9 @@ L'automate doit être connecté au réseau du laboratoire.
             2. À `Which file?`, appuyer sur Entrée. Le fichier de l'outil est
                déjà sélectionné. Si aucun fichier n'est trouvé, ouvrir l'outil
                une fois, puis répéter l'étape 9.
-            3. Si la question `Grant www-data just enough access to read it?`
-               est posée, appuyer sur Entrée (Yes).
+            3. Si la configuration se termine par la question
+               `Let www-data read ...?`, taper `y`, puis appuyer sur Entrée.
+               La réponse par défaut est No.
 
             Sur cette voie, la configuration ne crée ni base de données ni
             compte. Faire l'étape 11, puis passer les étapes 12 à 14 et aller à
@@ -498,7 +499,7 @@ L'automate doit être connecté au réseau du laboratoire.
         | Name for the account the tool and InteLIS will use | Appuyer sur Entrée (`interfacing`). |
         | Reuse it, and set its password to the one chosen next? | Posée seulement quand le compte existe déjà. Répondre **Yes** si une configuration précédente de l'interfaçage l'a créé. Sinon, appuyer sur Entrée (No) et choisir un autre nom. |
         | Password for that account | Appuyer sur Entrée. **Use a generated password** est déjà sélectionné. |
-        | Open port 3306 to TOOL_IP? | Posée seulement quand le pare-feu est actif et que le port est fermé. TOOL_IP est l'adresse de l'étape 9. Appuyer sur Entrée (Yes). |
+        | Open TCP port 3306 to TOOL_IP in the firewall? | Posée à la fin de la configuration, seulement quand le pare-feu est actif et que le port est fermé. TOOL_IP est l'adresse de l'étape 9. Taper `y`, puis appuyer sur Entrée. La réponse par défaut est No. |
 
         ??? info "Si la base de données de l'outil d'interface est sur un autre serveur"
 

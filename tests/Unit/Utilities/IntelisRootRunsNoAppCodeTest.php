@@ -181,14 +181,10 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
         $this->assertSame(["chown in {$this->app}/var: -h www-data:www-data -- cache"], $this->log());
     }
 
-    public function testInterfaceSetupStillRunsAsRoot(): void
+    public function testEveryUnnamedCommandGoesThroughThePassthrough(): void
     {
         $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
 
-        $this->assertMatchesRegularExpression(
-            '/setup\|--setup\|config\|configure\) shift; run_composer interface-setup/',
-            $intelis
-        );
         $this->assertMatchesRegularExpression('/\*\)\s+run_passthrough interface "\$@" ;;/', $intelis);
         $this->assertMatchesRegularExpression('/^    \*\)\s+run_passthrough "\$command" "\$@" ;;$/m', $intelis);
         $this->assertMatchesRegularExpression('/^    composer\)\s+run_passthrough "\$@" ;;$/m', $intelis);

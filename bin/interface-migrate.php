@@ -431,6 +431,16 @@ $sqliteSkipped = 0;
 foreach ($sqliteDbCandidates as $dbPath) {
     echo "--- DB: $dbPath ---" . PHP_EOL;
 
+    // SQLite writes its journal next to the file, so it needs the folder too.
+    // `intelis interface migrate` runs this as the web server's account, which
+    // can read the tool's file at most. The tool applies the same migrations
+    // itself each time it starts, so nothing is lost by leaving the file to it.
+    if (!is_writable($dbPath) || !is_writable(dirname($dbPath))) {
+        echo "  Skipped: this account cannot write it. The Interfacing Tool applies these migrations when it starts."
+            . PHP_EOL;
+        continue;
+    }
+
     try {
         $pdo = new PDO('sqlite:' . $dbPath);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

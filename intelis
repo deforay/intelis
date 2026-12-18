@@ -730,6 +730,149 @@ cmd_provision() {
     run_app_composer provision "$@"
 }
 
+# The Interfacing Tool's database files, found by root: the web server's
+# account cannot enter a home folder to look. Only regular files at the path
+# itself, with no symlink on the way, one per line.
+interface_db_candidates() {
+    local file
+    for file in /home/*/.config/vlsm-interfacing/interface.db /root/.config/vlsm-interfacing/interface.db; do
+        [[ "$file" == *$'\n'* ]] && continue
+        [ -f "$file" ] && [ ! -L "$file" ] || continue
+        [ "$(readlink -f "$file" 2>/dev/null)" = "$file" ] || continue
+        printf '%s\n' "$file"
+    done
+}
+
+# Interfacing setup asks questions and writes the configuration as the web
+# server's account, like everything else from the installation. Three steps
+# need root, and root does them here, in this file, which root owns:
+#   - finding the tool's database files under /home and /root;
+#   - reading the firewall's state;
+#   - after the wizard, what it asked for: read access to one of those files,
+#     or a firewall rule. Each request is checked, shown and confirmed first.
+# The wizard writes its requests to a file root made; nothing in it is run as
+# it is written.
+cmd_interface_setup() {
+    local runner found ufw_status dir requests rc self
+    if [ "$(id -u)" -ne 0 ]; then
+        self="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+        if command -v sudo >/dev/null 2>&1 && root_only_writes "$self" && root_only_writes "$(dirname "$self")"; then
+            notice_sudo
+            sudo ${INTELIS_SCRIPTS_REF:+env "INTELIS_SCRIPTS_REF=$INTELIS_SCRIPTS_REF"} "$self" interface setup "$@"
+            return $?
+        fi
+        run_composer interface-setup "$@"
+        return $?
+    fi
+    if ! runner="$(root_runner)"; then
+        # No web server account: a developer's machine, nothing to protect.
+        run_composer interface-setup "$@"
+        return $?
+    fi
+
+    found="$(interface_db_candidates)"
+    ufw_status=""
+    command -v ufw >/dev/null 2>&1 && ufw_status="$(ufw status 2>/dev/null || true)"
+
+    # A folder only root can change, holding a file only the wizard's account
+    # and root can write: the account can fill the file, not swap it.
+    dir="$(mktemp -d)" || return 1
+    chmod 711 "$dir"
+    requests="${dir}/requests"
+    : >"$requests"
+    chown "$runner" "$requests" && chmod 600 "$requests" || { rm -rf "$dir"; return 1; }
+
+    rc=0
+    ( cd "$APP_DIR" && sudo -u "$runner" env "INTELIS_PRIVILEGED_REQUESTS=$requests" \
+        "INTELIS_INTERFACE_DB_FOUND=$found" "INTELIS_UFW_STATUS=$ufw_status" \
+        composer interface-setup "$@" ) || rc=$?
+    [ "$rc" -eq 0 ] && apply_interface_requests "$runner" "$requests" "$found"
+    rm -rf "$dir"
+    return "$rc"
+}
+
+# Carry out what interfacing setup asked root for. Two requests exist:
+#   grant-read <path>       let the web server's account read the tool's
+#                           database: one of the files root found itself
+#   ufw-allow <from> <port> open a TCP port to one address, a network or any
+# Anything else, or anything that does not check out, is refused.
+apply_interface_requests() {
+    local runner="$1" requests="$2" found="$3" action one two extra dir dirs
+    while IFS=$'\t' read -r action one two extra; do
+        [ -n "$action" ] || continue
+        case "$action" in
+            grant-read)
+                if [ -n "$two" ] || ! grep -qxF -- "$one" <<<"$found" || [ ! -f "$one" ] || [ -L "$one" ] ||
+                    [ "$(readlink -f "$one" 2>/dev/null)" != "$one" ]; then
+                    warning "Setup asked to open a file this command did not find: ${one}. Nothing was changed."
+                    continue
+                fi
+                if sudo -u "$runner" test -r "$one" 2>/dev/null; then
+                    continue
+                fi
+                if ! command -v setfacl >/dev/null 2>&1; then
+                    warning "setfacl is not installed, so ${runner} cannot be given read access to ${one}."
+                    continue
+                fi
+                if ! confirm "Let ${runner} read ${one}? InteLIS reads the tool's results there"; then
+                    warning "Not changed. No results arrive until ${runner} can read ${one}."
+                    continue
+                fi
+                # Enter on each folder above the file, read on the file itself.
+                dirs=()
+                dir="$(dirname "$one")"
+                while [ "$dir" != "/" ]; do
+                    dirs=("$dir" "${dirs[@]+"${dirs[@]}"}")
+                    dir="$(dirname "$dir")"
+                done
+                for dir in "${dirs[@]}"; do
+                    setfacl -m "u:${runner}:x" -- "$dir" 2>/dev/null || true
+                done
+                setfacl -m "u:${runner}:r" -- "$one" 2>/dev/null || true
+                if sudo -u "$runner" test -r "$one" 2>/dev/null; then
+                    success "${runner} can read ${one}."
+                else
+                    warning "${runner} still cannot read ${one}. The filesystem may not support ACLs."
+                fi
+                ;;
+            ufw-allow)
+                if [ -n "$extra" ] || ! valid_ufw_source "$one" || ! [[ "$two" =~ ^[0-9]{1,5}$ ]] ||
+                    [ "$two" -lt 1 ] || [ "$two" -gt 65535 ]; then
+                    warning "Setup asked for a firewall rule this command cannot check. Nothing was changed."
+                    continue
+                fi
+                if ! confirm "Open TCP port ${two} to ${one} in the firewall?"; then
+                    warning "Port ${two} stays closed. To open it later: sudo ufw allow from ${one} to any port ${two} proto tcp"
+                    continue
+                fi
+                if ufw allow from "$one" to any port "$two" proto tcp >/dev/null 2>&1; then
+                    success "Firewall: port ${two} open to ${one}."
+                else
+                    warning "The firewall rule could not be added. Run: sudo ufw allow from ${one} to any port ${two} proto tcp"
+                fi
+                ;;
+            *)
+                warning "Setup asked for something this command does not do: ${action}. Nothing was changed."
+                ;;
+        esac
+    done < <(head -n 20 "$requests")
+}
+
+# any, an IPv4 address, or an IPv4 network in CIDR form.
+valid_ufw_source() {
+    local address="$1" bits="" octet
+    [ "$address" = any ] && return 0
+    if [[ "$address" == */* ]]; then
+        bits="${address#*/}"
+        address="${address%/*}"
+        [[ "$bits" =~ ^[0-9]{1,2}$ ]] && [ "$bits" -le 32 ] || return 1
+    fi
+    [[ "$address" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || return 1
+    for octet in ${address//./ }; do
+        [ "$((10#$octet))" -le 255 ] || return 1
+    done
+}
+
 # Composer run by root leaves root-owned files in var/cache that the web server
 # can no longer replace, which is how `composer purge-cache` starts failing and
 # takes post-install down with it. The passthrough above is left exactly as it
@@ -896,15 +1039,14 @@ case "$command" in
     # Named here rather than left to the passthrough because `intelis interface
     # setup` through it would reach bin/interface.php with "setup" as an
     # argument, which that script has no use for and silently ignores — so the
-    # operator would be shown a results import and no wizard at all. The wizard
-    # and migrate run as whoever typed them: the wizard creates a MySQL account
-    # and may open a firewall port, and migrate reads the Interfacing Tool's
-    # database under /root, none of which the web server's account can do. The
-    # import needs none of that.
+    # operator would be shown a results import and no wizard at all. All three
+    # run as the web server's account when root runs them. The wizard's few
+    # root steps are done by cmd_interface_setup itself, and migrate leaves a
+    # tool database it cannot write to the tool, which migrates it on start.
     interface)
         case "${1:-}" in
-            setup|--setup|config|configure) shift; run_composer interface-setup "$@" ;;
-            migrate)                        shift; run_composer interface-migrate "$@" ;;
+            setup|--setup|config|configure) shift; cmd_interface_setup "$@" ;;
+            migrate)                        shift; run_passthrough interface-migrate "$@" ;;
             *)                              run_passthrough interface "$@" ;;
         esac
         ;;
