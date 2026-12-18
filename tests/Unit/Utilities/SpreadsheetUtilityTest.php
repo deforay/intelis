@@ -249,4 +249,58 @@ final class SpreadsheetUtilityTest extends TestCase
 
         self::assertSame($italic, SpreadsheetUtility::cell('=x', $italic)->style);
     }
+
+    /** @return array<string, array{mixed, mixed}> */
+    public static function csvValues(): array
+    {
+        return [
+            'a hyperlink' => ['=HYPERLINK("http://x","y")', '\'=HYPERLINK("http://x","y")'],
+            'a plus sum' => ['+1+1', "'+1+1"],
+            'a minus sum' => ['-1+1', "'-1+1"],
+            'an at sign' => ['@SUM(A1:A2)', "'@SUM(A1:A2)"],
+            'a tab first' => ["\t=1+1", "'\t=1+1"],
+            'a carriage return first' => ["\r=1+1", "'\r=1+1"],
+            'a phone number' => ['+256 772 123456', "'+256 772 123456"],
+            'a lone minus' => ['-', "'-"],
+            'a number with a line break after it' => ["-2\n", "'-2\n"],
+            'a negative number' => ['-2', '-2'],
+            'a signed decimal' => ['+1.5', '+1.5'],
+            'a decimal without a leading digit' => ['-.5', '-.5'],
+            'an exponent' => ['-3e4', '-3e4'],
+            'a trailing dot' => ['-2.', '-2.'],
+            'an equals sign inside' => ['A=B', 'A=B'],
+            'a space first' => [' =1+1', ' =1+1'],
+            'plain text' => ['<LDL', '<LDL'],
+            'empty text' => ['', ''],
+            'an integer' => [-2, -2],
+            'a float' => [-1.5, -1.5],
+            'null' => [null, null],
+        ];
+    }
+
+    #[DataProvider('csvValues')]
+    public function testCsvValue(mixed $value, mixed $expected): void
+    {
+        self::assertSame($expected, SpreadsheetUtility::csvValue($value));
+    }
+
+    public function testCsvRowKeepsKeys(): void
+    {
+        self::assertSame(
+            ['code' => 'S-1', 'name' => "'=x", 'count' => 3],
+            SpreadsheetUtility::csvRow(['code' => 'S-1', 'name' => '=x', 'count' => 3])
+        );
+    }
+
+    public function testPutCsvWritesEachFieldWithItsOptions(): void
+    {
+        $handle = fopen('php://memory', 'w+');
+        SpreadsheetUtility::putCsv($handle, ['=1+1', '-2', 'a"b\\"c'], ';', '"', '');
+        rewind($handle);
+        $written = stream_get_contents($handle);
+        fclose($handle);
+
+        // With no escape character, a backslash before a quote is plain text and the quote is doubled.
+        self::assertSame("'=1+1;-2;\"a\"\"b\\\"\"c\"\n", $written);
+    }
 }

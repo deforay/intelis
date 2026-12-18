@@ -12,6 +12,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\LoggerUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\RunOnceUtility;
+use App\Utilities\SpreadsheetUtility;
 
 /*
  * @run-once-background
@@ -67,13 +68,13 @@ $work = static function (DatabaseService $db) use ($dryRun): void {
         $file = LOG_PATH . '/replayed-results-to-check-' . date('Ymd-His') . '.csv';
         $handle = fopen($file, 'w');
         if ($handle !== false) {
-            fputcsv(
+            SpreadsheetUtility::putCsv(
                 $handle,
                 ['Test', 'Sample code', 'Why it was left', 'Result before the overwrite', 'Result now'],
                 escape: ''
             );
             foreach ($review as $row) {
-                fputcsv($handle, [
+                SpreadsheetUtility::putCsv($handle, [
                     TestsService::getTestName($row['testType']),
                     $row['sampleCode'],
                     $row['why'],

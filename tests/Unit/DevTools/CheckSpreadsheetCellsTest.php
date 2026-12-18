@@ -142,6 +142,85 @@ final class CheckSpreadsheetCellsTest extends TestCase
         self::assertSame(0, $exit, $out);
     }
 
+    /** @return array<string, array{string}> */
+    public static function rawCsvWriting(): array
+    {
+        return [
+            'fputcsv' => ['fputcsv($handle, $row);'],
+            'fputcsv, fully qualified' => ['\fputcsv($handle, $row);'],
+            'fputcsv, another case' => ['FPutCsv($handle, $row);'],
+            'SplFileObject::fputcsv' => ['$file->fputcsv($row);'],
+            'a function of that name, which a call in its namespace would reach' => [
+                "namespace App;\nfunction fputcsv(\$h, array \$r): int { return 0; }",
+            ],
+            'fputcsv as a callable' => ["array_map('fputcsv', \$rows);"],
+            'the OpenSpout CSV writer' => ['$w = new \OpenSpout\Writer\CSV\Writer();'],
+            'its import' => ['use OpenSpout\Writer\CSV\Writer as CsvWriter;'],
+            'its import, another case' => ['use openspout\writer\csv\WRITER;'],
+            'a grouped import' => ['use OpenSpout\Writer\{CSV\Writer};'],
+            'its namespace' => ["use OpenSpout\\Writer\\CSV;\n\$w = new CSV\\Writer();"],
+            'its name as text' => ["\$class = 'OpenSpout\\\\Writer\\\\CSV\\\\Writer';"],
+            'its name as text, single backslashes' => ["\$class = 'OpenSpout\\Writer\\CSV\\Writer';"],
+        ];
+    }
+
+    #[DataProvider('rawCsvWriting')]
+    public function testCsvWritingThatSkipsTheRuleFails(string $code): void
+    {
+        [$exit, $out] = $this->check("<?php\n\n" . $code . "\n");
+
+        self::assertSame(1, $exit, $out);
+        self::assertMatchesRegularExpression('#app/page\.php:\d+: #', $out, 'It names the file and line');
+        self::assertMatchesRegularExpression('/\b[1-9]\d* CSV writer\(s\)/', $out);
+        self::assertStringNotContainsString('call(s)', $out, 'It is not counted as a spreadsheet cell');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function allowedCsvCode(): array
+    {
+        return [
+            'the helpers' => ['SpreadsheetUtility::putCsv($h, $row); $w = new CsvExportWriter();'],
+            'reading a CSV' => ['$row = fgetcsv($h); $all = str_getcsv($line);'],
+            'a comment' => ["// fputcsv(\$h, \$row) and OpenSpout\\Writer\\CSV\\Writer skip the rule"],
+            'the XLSX writer' => ['use OpenSpout\Writer\XLSX\Writer; $w = new \OpenSpout\Writer\XLSX\Writer();'],
+            'a constant named like it' => ['$x = Csv::FPUTCSV;'],
+        ];
+    }
+
+    #[DataProvider('allowedCsvCode')]
+    public function testCsvWritingThatKeepsTheRulePasses(string $code): void
+    {
+        [$exit, $out] = $this->check("<?php\n\n" . $code . "\n");
+
+        self::assertSame(0, $exit, $out);
+    }
+
+    /** @return array<string, array{string, bool}> */
+    public static function csvExemptFiles(): array
+    {
+        // file => whether a spreadsheet cell call there still fails
+        return [
+            'SpreadsheetUtility' => ['app/classes/Utilities/SpreadsheetUtility.php', false],
+            'CsvExportWriter' => ['app/classes/Utilities/CsvExportWriter.php', true],
+            'AuditArchiveService, whose CSV files the app reads back' => [
+                'app/classes/Services/AuditArchiveService.php',
+                true,
+            ],
+        ];
+    }
+
+    #[DataProvider('csvExemptFiles')]
+    public function testTheCsvExemptionCoversOnlyCsvWriting(string $file, bool $cellsStillChecked): void
+    {
+        @mkdir(dirname("{$this->dir}/$file"), 0777, true);
+        [$exit, $out] = $this->check("<?php\n\nfputcsv(\$h, \$r);\nuse OpenSpout\\Writer\\CSV\\Writer;\n", $file);
+        self::assertSame(0, $exit, $out);
+
+        [$exit, $out] = $this->check("<?php\n\nfputcsv(\$h, \$r);\n\$r = Row::fromValues(\$v);\n", $file);
+        self::assertSame($cellsStillChecked ? 1 : 0, $exit, $out);
+        self::assertStringNotContainsString('CSV writer(s)', $out);
+    }
+
     public function testSpreadsheetUtilityItselfIsExempt(): void
     {
         [$exit, $out] = $this->check(

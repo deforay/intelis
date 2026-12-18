@@ -6,6 +6,7 @@ use Generator;
 use Exception;
 use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
+use App\Utilities\SpreadsheetUtility;
 
 class AuditTrailService
 {
@@ -144,7 +145,7 @@ class AuditTrailService
 
     /**
      * Get audit trail history for a sample
-     * 
+     *
      * @param array $sampleData Sample data containing unique_id
      * @param string $testType Test type (vl, eid, covid19, etc.)
      * @param array $options Optional filters and sorting
@@ -194,11 +195,17 @@ class AuditTrailService
                     continue;
                 }
 
-                if (isset($options['from_date']) && strtotime($record['dt_datetime'] ?? '') < strtotime((string) $options['from_date'])) {
+                if (
+                    isset($options['from_date'])
+                    && strtotime($record['dt_datetime'] ?? '') < strtotime((string) $options['from_date'])
+                ) {
                     continue;
                 }
 
-                if (isset($options['to_date']) && strtotime($record['dt_datetime'] ?? '') > strtotime((string) $options['to_date'])) {
+                if (
+                    isset($options['to_date'])
+                    && strtotime($record['dt_datetime'] ?? '') > strtotime((string) $options['to_date'])
+                ) {
                     continue;
                 }
 
@@ -381,7 +388,7 @@ class AuditTrailService
         $output = fopen('php://temp', 'r+');
 
         // Write headers
-        fputcsv($output, $columns);
+        SpreadsheetUtility::putCsv($output, $columns);
 
         // Write data rows
         foreach ($history as $record) {
@@ -394,7 +401,7 @@ class AuditTrailService
                 }
                 $row[] = $value;
             }
-            fputcsv($output, $row);
+            SpreadsheetUtility::putCsv($output, $row);
         }
 
         rewind($output);
