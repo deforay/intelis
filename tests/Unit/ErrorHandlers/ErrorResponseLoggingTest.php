@@ -400,11 +400,13 @@ final class ErrorResponseLoggingTest extends TestCase
         try {
             $save('Patient Name 4711');
         } catch (RuntimeException $cause) {
+            // PHP writes the trace out when it is read: read it under these settings.
+            $asPhpWritesIt = $cause->getTraceAsString();
         } finally {
             ini_set('zend.exception_ignore_args', (string) $ignoreArgs);
             ini_set('zend.exception_string_param_max_len', (string) $maxLength);
         }
-        self::assertStringContainsString('Patient Name', $cause->getTraceAsString(), 'PHP keeps the arguments here');
+        self::assertStringContainsString('Patient Name', $asPhpWritesIt, 'PHP keeps the arguments here');
 
         $errorId = $this->answer(new SystemException('Could not save', 500, $cause));
 
