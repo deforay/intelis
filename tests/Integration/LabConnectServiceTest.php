@@ -275,12 +275,17 @@ final class LabConnectServiceTest extends TestCase
     public function testSavingATokenOnANewInstallAddsOneInstanceRow(): void
     {
         $this->service([])->saveToken('sts_first');
-        $this->service([])->saveToken('sts_second');
+        $first = self::committedInstances();
+        self::assertCount(1, $first);
+        self::assertSame('sts_first', $first[0]['sts_token']);
+        self::assertNotSame('', $first[0]['vlsm_instance_id']);
 
-        $rows = self::committedInstances();
-        self::assertCount(1, $rows);
-        self::assertSame('sts_second', $rows[0]['sts_token']);
-        self::assertNotSame('', $rows[0]['vlsm_instance_id']);
+        // The next save replaces the token and keeps the install's identity.
+        $this->service([])->saveToken('sts_second');
+        self::assertSame(
+            [['vlsm_instance_id' => $first[0]['vlsm_instance_id'], 'sts_token' => 'sts_second']],
+            self::committedInstances()
+        );
     }
 
     public function testSavingATokenReplacesTheOneTheLisHeld(): void
