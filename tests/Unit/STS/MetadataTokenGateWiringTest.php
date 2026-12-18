@@ -120,11 +120,19 @@ final class MetadataTokenGateWiringTest extends TestCase
             "\$saved = (string) \$db->getValue('s_vlsm_instance', 'sts_token') === \$newToken;",
             $script
         );
-        self::assertMatchesRegularExpression(
-            "/if \\(\\(int\\) \\\$db->getValue\\('s_vlsm_instance', 'COUNT\\(\\*\\)'\\) === 0\\) \\{\\s*"
-                . "\\\$db->insert\\('s_vlsm_instance', \\[\\s*'sts_token' => \\\$newToken,/",
-            $script
+        // LabConnectServiceTest covers the save. It holds the table while it checks for a row.
+        self::assertLessThan(
+            strpos($script, "\$saved = (string) \$db->getValue('s_vlsm_instance', 'sts_token')"),
+            strpos($script, 'ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);')
         );
+        $service = self::source('app/classes/Services/STS/LabConnectService.php');
+        self::assertMatchesRegularExpression(
+            "/private function writeInstance\\(array \\\$fields\\): void\\s*\\{\\s*"
+                . "\\\$rows = \\(int\\) \\(\\\$this->db->rawQueryOne\\("
+                . "'SELECT COUNT\\(\\*\\) AS n FROM s_vlsm_instance FOR UPDATE'\\)/",
+            $service
+        );
+        self::assertSame(2, substr_count($service, '$this->writeInstance('), 'the token save and the connect');
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
         self::assertStringContainsString("\$strict = in_array('--strict', \$_SERVER['argv'] ?? [], true);", $script);
         // Before any early exit, so a run with no STS to ask fails too.

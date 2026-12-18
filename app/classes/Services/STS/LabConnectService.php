@@ -137,20 +137,48 @@ final class LabConnectService
         return (int) ($answer['httpStatusCode'] ?? 0);
     }
 
+    /**
+     * Saves this LIS's STS token. A new install has no instance row until the
+     * web setup saves its admin, so this adds it then.
+     */
+    public function saveToken(string $token): void
+    {
+        $this->db->beginTransaction();
+        try {
+            $this->writeInstance(['sts_token' => $token]);
+            $this->db->commitTransaction();
+        } catch (\Throwable $e) {
+            $this->db->rollbackTransaction();
+            throw $e;
+        }
+    }
+
+    /**
+     * Writes the instance row, adding it when there is none. Call inside a
+     * transaction. The locking read holds the whole table, its gaps too, until
+     * the commit: a second run waits, then finds the row, so one install never
+     * gets two instance ids.
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function writeInstance(array $fields): void
+    {
+        $rows = (int) ($this->db->rawQueryOne('SELECT COUNT(*) AS n FROM s_vlsm_instance FOR UPDATE')['n'] ?? 0);
+        if ($rows === 0) {
+            $this->db->insert('s_vlsm_instance', $fields + [
+                'vlsm_instance_id' => MiscUtility::generateULID(),
+                'instance_added_on' => DateUtility::getCurrentDateTime(),
+            ]);
+        } else {
+            $this->db->update('s_vlsm_instance', $fields);
+        }
+    }
+
     private function saveConnection(int $labId, string $token): void
     {
         $this->db->beginTransaction();
         try {
-            $connection = ['sts_token' => $token, 'sts_token_refused_at' => null];
-            // A new install has no instance row until the web setup saves its admin.
-            if ((int) $this->db->getValue('s_vlsm_instance', 'COUNT(*)') === 0) {
-                $this->db->insert('s_vlsm_instance', $connection + [
-                    'vlsm_instance_id' => MiscUtility::generateULID(),
-                    'instance_added_on' => DateUtility::getCurrentDateTime(),
-                ]);
-            } else {
-                $this->db->update('s_vlsm_instance', $connection);
-            }
+            $this->writeInstance(['sts_token' => $token, 'sts_token_refused_at' => null]);
             $this->db->whereEq('name', 'sc_testing_lab_id');
             $this->db->update('system_config', ['value' => $labId]);
             $this->db->commitTransaction();
