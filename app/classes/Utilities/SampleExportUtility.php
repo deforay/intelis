@@ -3,6 +3,8 @@
 namespace App\Utilities;
 
 use App\Services\CommonService;
+use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -79,7 +81,7 @@ final class SampleExportUtility
                 foreach ($columns as $column) {
                     $row[] = $column['value']($details[$id], $no);
                 }
-                $writer->addRow(Row::fromValues($row));
+                $writer->addRow(self::dataRow($row));
                 ExportJobUtility::tick();
             }
             gc_collect_cycles();
@@ -262,7 +264,9 @@ final class SampleExportUtility
                     return null;
                 }
                 // Readings synced from a lab store "<" as "&lt;", as every other
-                // text column does, and are decoded the same way.
+                // text value does, and are decoded as the other text columns are.
+                // A reading a local analyzer sent with an entity in it, which none
+                // is known to do, is decoded too.
                 return html_entity_decode(implode('; ', array_map(
                     static fn(array $reading): string => trim(
                         ($reading['name'] ?? '') . ': ' . ($reading['value'] ?? '') . ' ' . ($reading['unit'] ?? '')
@@ -271,6 +275,25 @@ final class SampleExportUtility
                 )), ENT_QUOTES);
             }, $detail),
         ];
+    }
+
+    /**
+     * A row of sample values, each text written as text.
+     *
+     * OpenSpout writes a value that starts with "=" as a formula. A patient
+     * name or an analyzer reading such as =HYPERLINK(...) then ran as a
+     * formula when the file was opened.
+     *
+     * @param list<mixed> $values
+     */
+    public static function dataRow(array $values): Row
+    {
+        return new Row(array_map(
+            static fn(mixed $value): Cell => is_string($value) && str_starts_with($value, '=')
+                ? new StringCell($value, null)
+                : Cell::fromValue($value),
+            $values
+        ));
     }
 
     /**

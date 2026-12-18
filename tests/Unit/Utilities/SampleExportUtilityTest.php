@@ -121,6 +121,35 @@ final class SampleExportUtilityTest extends TestCase
         $this->assertSame('Ct: <Titer min', $columns['Analyzer Readings'](['analyzer_readings' => $stored]));
     }
 
+    /** A value that starts with "=" is written as text, not as a formula that runs when the file is opened. */
+    public function testAValueThatLooksLikeAFormulaIsWrittenAsText(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'export') . '.xlsx';
+        $columns = [
+            ['heading' => 'Patient', 'value' => static fn(array $r): string => $r['patient']],
+            ['heading' => 'Count', 'value' => static fn(array $r): int => $r['count']],
+        ];
+
+        SampleExportUtility::writeXlsx(
+            $file,
+            [['id' => 1]],
+            'id',
+            static fn(array $ids): array => [1 => ['patient' => '=HYPERLINK("http://x","y")', 'count' => 5]],
+            $columns
+        );
+
+        // Read the sheet itself: a reader turns any text starting with "=" back
+        // into a formula cell, so only the file shows how it was written.
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($file));
+        $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($file);
+
+        $this->assertStringNotContainsString('<f>', $sheet, 'No cell is stored as a formula.');
+        $this->assertStringContainsString('=HYPERLINK(&quot;http://x&quot;,&quot;y&quot;)', $sheet);
+    }
+
     public function testAModuleCanKeepARecordColumnUnderItsOwnHeading(): void
     {
         $headings = array_column(
