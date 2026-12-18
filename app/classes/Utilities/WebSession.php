@@ -57,7 +57,9 @@ final class WebSession
         $isSecure = (!empty($server['HTTPS']) && $server['HTTPS'] !== 'off' && $server['HTTPS'] !== '0')
             || strtolower((string) ($server['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 
-        session_set_cookie_params([
+        // Secure whenever the request came over HTTPS. Labs on a plain-HTTP network
+        // need the cookie without it, or no one there could sign in.
+        session_set_cookie_params([ // NOSONAR php:S2092
             'lifetime' => 0,          // Session cookie, expires on browser close
             'path' => '/',            // Available throughout the domain
             'secure' => $isSecure,    // Only send cookie over HTTPS
