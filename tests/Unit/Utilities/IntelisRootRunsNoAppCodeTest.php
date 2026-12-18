@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Utilities;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The intelis command run as root, through bash with stub commands.
+ *
+ * The installation is writable by the web server's account. Code from it run
+ * as root gives whoever can write it root: `sudo intelis <anything>` used to
+ * run composer, and with it the application, as root. Root's own work on the
+ * installation, giving folders back to the web server's account, must not
+ * follow a symlink that account put there.
+ */
+final class IntelisRootRunsNoAppCodeTest extends TestCase
+{
+    private string $dir;
+    private string $app;
+
+    protected function setUp(): void
+    {
+        $base = tempnam(sys_get_temp_dir(), 'intelis-root');
+        self::assertIsString($base);
+        unlink($base);
+        mkdir($base);
+        $this->dir = (string) realpath($base);
+        $this->app = $this->dir . '/app';
+        mkdir($this->app . '/var/cache', 0777, true);
+        mkdir($this->dir . '/outside/cache', 0777, true);
+        mkdir($this->dir . '/stub');
+        foreach (['sudo', 'chown', 'composer'] as $name) {
+            file_put_contents(
+                "{$this->dir}/stub/{$name}",
+                "#!/bin/bash\necho \"{$name} in \$(pwd -P): \$*\" >> " . escapeshellarg($this->dir . '/log') . "\n"
+            );
+            chmod("{$this->dir}/stub/{$name}", 0755);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        exec('rm -rf ' . escapeshellarg($this->dir));
+    }
+
+    public function testThePassthroughRunsAsTheWebServerAccount(): void
+    {
+        $this->asRoot('run_passthrough sync-sts');
+
+        $this->assertSame(["sudo in {$this->app}: -u www-data composer sync-sts"], $this->log());
+    }
+
+    /** Root gives the folders back, and only then does provision's PHP run, as the web server account. */
+    public function testProvisionRunsItsPhpAsTheWebServerAccount(): void
+    {
+        $this->asRoot('cmd_provision');
+
+        $log = $this->log();
+        $this->assertSame("sudo in {$this->app}: -u www-data composer provision", end($log));
+        $this->assertContains("chown in {$this->app}: -h www-data:www-data -- var", $log);
+        $this->assertContains("chown in {$this->app}/var: -R -h -P www-data:www-data -- cache", $log);
+        $this->assertSame([], preg_grep('/^composer /', $log), 'Composer never runs as root.');
+    }
+
+    /** A symlinked parent would have root chown a folder outside the installation. */
+    public function testASymlinkedParentFolderIsNotFollowed(): void
+    {
+        rename($this->app . '/var', $this->dir . '/var.real');
+        symlink($this->dir . '/outside', $this->app . '/var');
+
+        $output = $this->asRoot('own_runtime_path www-data recursive var/cache');
+
+        $this->assertSame([], $this->log());
+        $this->assertStringContainsString('Could not give var/cache to www-data', $output);
+    }
+
+    /** chown -h changes the symlink itself, never what it points at. */
+    public function testASymlinkedFolderIsChangedAsALink(): void
+    {
+        exec('rm -rf ' . escapeshellarg($this->app . '/var/cache'));
+        symlink($this->dir . '/outside/cache', $this->app . '/var/cache');
+
+        $this->asRoot('own_runtime_path www-data recursive var/cache');
+
+        $this->assertSame(["chown in {$this->app}/var: -h www-data:www-data -- cache"], $this->log());
+    }
+
+    public function testInterfaceSetupStillRunsAsRoot(): void
+    {
+        $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
+
+        $this->assertMatchesRegularExpression(
+            '/setup\|--setup\|config\|configure\) shift; run_composer interface-setup/',
+            $intelis
+        );
+        $this->assertMatchesRegularExpression('/\*\)\s+run_passthrough interface "\$@" ;;/', $intelis);
+        $this->assertMatchesRegularExpression('/^    \*\)\s+run_passthrough "\$command" "\$@" ;;$/m', $intelis);
+        $this->assertMatchesRegularExpression('/^    composer\)\s+run_passthrough "\$@" ;;$/m', $intelis);
+    }
+
+    /** @return list<string> */
+    private function log(): array
+    {
+        $file = $this->dir . '/log';
+        return is_file($file) ? (file($file, FILE_IGNORE_NEW_LINES) ?: []) : [];
+    }
+
+    /** Run $calls with the intelis functions, as if root, with www-data as the web server account. */
+    private function asRoot(string $calls): string
+    {
+        $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
+        $functions = '';
+        foreach (
+            ['own_runtime_path', 'root_runner', 'run_passthrough', 'run_composer', 'reclaim_runtime_ownership',
+                'cmd_provision', 'run_app_composer'] as $name
+        ) {
+            self::assertSame(1, preg_match('/^' . $name . '\(\) \{.*?^\}\n/ms', $intelis, $match), $name);
+            $functions .= $match[0];
+        }
+        self::assertSame(1, preg_match('/^PROVISION_ONCE=.*\nPROVISION_RECURSIVE=.*\n/m', $intelis, $lists));
+
+        $script = 'PATH=' . escapeshellarg($this->dir . '/stub') . ':"$PATH"' . "\n"
+            . 'id() { if [ "$*" = "-u" ]; then echo 0; else command id "$@"; fi; }' . "\n"
+            . 'web_user() { printf www-data; }' . "\n"
+            . 'runtime_owner() { printf www-data; }' . "\n"
+            . 'warning() { echo "warning: $*"; }; info() { :; }; notice_sudo() { :; }' . "\n"
+            . 'APP_DIR=' . escapeshellarg($this->app) . "\n"
+            . $lists[0] . $functions
+            . 'cd / && ' . $calls . "\n";
+        exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
+        return implode("\n", $output);
+    }
+}

@@ -605,13 +605,75 @@ reclaim_runtime_ownership() {
     local runner
     runner="$(runtime_owner)" || return 0
 
-    local d
-    for d in var/cache var/logs; do
-        [ -d "${APP_DIR}/${d}" ] || continue
-        chown -R "${runner}:${runner}" "${APP_DIR}/${d}" 2>/dev/null || true
-    done
-
+    own_runtime_path "$runner" recursive var/cache
+    own_runtime_path "$runner" recursive var/logs
     return 0
+}
+
+# Give one path under the installation to the application's account, as root,
+# without following a symlink anywhere on the way. The account can write the
+# installation, so it can swap a folder for a symlink: a plain `chown -R
+# var/cache` would then hand root's choice of folder to that account. This
+# enters each parent folder and checks it is the real folder expected before
+# going on, so a symlink swapped in later cannot move it. chown -h changes a
+# symlink at the end rather than what it points at, and -R -P never follows
+# one inside.
+own_runtime_path() { # own_runtime_path <account> once|recursive <path relative to APP_DIR>
+    local account="$1" depth="$2" rel="$3"
+    (
+        expected="$(cd -P "$APP_DIR" 2>/dev/null && pwd -P)" || exit 1
+        cd -P "$expected" || exit 1
+        parent="$(dirname "$rel")"
+        if [ "$parent" != "." ]; then
+            IFS=/ read -r -a parts <<<"$parent"
+            for part in "${parts[@]}"; do
+                [ -n "$part" ] || continue
+                expected="${expected}/${part}"
+                cd -P -- "$part" 2>/dev/null || exit 0
+                [ "$(pwd -P)" = "$expected" ] || exit 1
+            done
+        fi
+        name="$(basename "$rel")"
+        [ -e "$name" ] || [ -L "$name" ] || exit 0
+        if [ "$depth" = recursive ] && [ ! -L "$name" ]; then
+            chown -R -h -P "${account}:${account}" -- "$name" 2>/dev/null
+        else
+            chown -h "${account}:${account}" -- "$name" 2>/dev/null
+        fi
+    ) || warning "Could not give ${rel} to ${account}: a symlink in its path leads out of ${APP_DIR}." >&2
+    return 0
+}
+
+# True when only root can change $1: root owns it, and neither its group nor
+# anyone else can write it.
+root_only_writes() {
+    local owner mode
+    owner="$(stat -c %u "$1" 2>/dev/null || stat -f %u "$1" 2>/dev/null)" || return 1
+    mode="$(stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1" 2>/dev/null)" || return 1
+    [ "$owner" = 0 ] && [[ "$mode" =~ ^[0-7]+$ ]] && [ $((8#$mode & 8#022)) -eq 0 ]
+}
+
+# The account to run application code as, when this runs as root. The
+# installation is writable by that account, so its code must never run as
+# root: whoever can write it would get root on the next `sudo intelis`.
+root_runner() {
+    local runner
+    if runner="$(web_user)"; then
+        printf '%s' "$runner"
+        return 0
+    fi
+    id -u www-data >/dev/null 2>&1 || return 1
+    printf 'www-data'
+}
+
+# The passthrough, for anything this file does not name. Run as root, it runs
+# as the application's account instead (root_runner), like run_app_composer.
+run_passthrough() {
+    if [ "$(id -u)" -eq 0 ] && root_runner >/dev/null; then
+        ( cd "$APP_DIR" && sudo -u "$(root_runner)" composer "$@" )
+        return $?
+    fi
+    run_composer "$@"
 }
 
 run_composer() {
@@ -621,26 +683,42 @@ run_composer() {
     return "$rc"
 }
 
-# provision is the one repair that wants root rather than the application's
-# account: it creates the missing directories and then chowns them to
-# invoking-user:www-data, and it can do neither as www-data. It reads the
-# invoking user from SUDO_USER, which sudo sets for us here.
+# provision fixes the folders the application writes to. Ownership needs root,
+# and the application's code must not run as root, so the two are split: root
+# gives the folders to the application's account here, in this file, which
+# root owns. bin/provision.php then runs as that account: it creates what is
+# missing and makes each folder group-writable, which the owner can do. Doing
+# the ownership first also lets the application start when a root-owned
+# var/cache would have stopped it.
+PROVISION_ONCE="var backups public/uploads public/temporary configs var/audit-trail var/metadata var/track-api var/download-signing.key"
+PROVISION_RECURSIVE="var/cache var/logs"
+
 cmd_provision() {
+    local runner path self
     if [ "$(id -u)" -eq 0 ]; then
-        run_composer provision "$@"
+        if ! runner="$(root_runner)"; then
+            # No web server account: a developer's machine, nothing to protect.
+            run_composer provision "$@"
+            return $?
+        fi
+        for path in $PROVISION_ONCE; do own_runtime_path "$runner" once "$path"; done
+        for path in $PROVISION_RECURSIVE; do own_runtime_path "$runner" recursive "$path"; done
+        ( cd "$APP_DIR" && sudo -u "$runner" composer provision "$@" )
         return $?
     fi
 
-    if ! command -v sudo >/dev/null 2>&1; then
-        error "Setting up directories needs administrator rights, and sudo is not installed."
-        error "Log in as root and run 'intelis provision' again."
-        return 1
+    # Not root. Elevate this command only when this file is root's own copy:
+    # sudo on a file another account can write would run that account's
+    # version as root.
+    self="$(readlink -f "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+    if command -v sudo >/dev/null 2>&1 && root_only_writes "$self" && root_only_writes "$(dirname "$self")"; then
+        notice_sudo
+        sudo ${INTELIS_SCRIPTS_REF:+env "INTELIS_SCRIPTS_REF=$INTELIS_SCRIPTS_REF"} "$self" provision "$@"
+        return $?
     fi
 
-    notice_sudo
-    # sudo clears the environment, so the variable is handed over explicitly
-    # rather than exported and hoped for.
-    ( cd "$APP_DIR" && sudo env COMPOSER_ALLOW_SUPERUSER=1 composer provision "$@" )
+    info "Ownership needs root. Run: sudo intelis provision"
+    run_app_composer provision "$@"
 }
 
 # Composer run by root leaves root-owned files in var/cache that the web server
@@ -804,19 +882,21 @@ case "$command" in
                         cmd_doctor "$@" ;;
     menu)               menu ;;
     help|--help|-h)     cmd_help ;;
-    composer)           run_composer "$@" ;;
+    composer)           run_passthrough "$@" ;;
 
     # Named here rather than left to the passthrough because `intelis interface
     # setup` through it would reach bin/interface.php with "setup" as an
     # argument, which that script has no use for and silently ignores — so the
-    # operator would be shown a results import and no wizard at all. Both run as
-    # whoever typed them: the wizard creates a MySQL account and may open a
-    # firewall port, neither of which the web server's account can do.
+    # operator would be shown a results import and no wizard at all. The wizard
+    # and migrate run as whoever typed them: the wizard creates a MySQL account
+    # and may open a firewall port, and migrate reads the Interfacing Tool's
+    # database under /root, none of which the web server's account can do. The
+    # import needs none of that.
     interface)
         case "${1:-}" in
             setup|--setup|config|configure) shift; run_composer interface-setup "$@" ;;
             migrate)                        shift; run_composer interface-migrate "$@" ;;
-            *)                              run_composer interface "$@" ;;
+            *)                              run_passthrough interface "$@" ;;
         esac
         ;;
 
@@ -835,5 +915,5 @@ case "$command" in
     install|migrate|token|db:collation|audit-triggers-install|purge-cache)
                         run_app_composer "$command" "$@" ;;
 
-    *)                  run_composer "$command" "$@" ;;
+    *)                  run_passthrough "$command" "$@" ;;
 esac
