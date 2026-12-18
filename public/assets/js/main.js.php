@@ -55,7 +55,11 @@
 <script type="text/javascript" src="<?= _asset('/assets/js/sqids.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/dataTables.buttons.min.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/jszip.min.js') ?>"></script>
-<?= _buttonsHtml5Scripts() ?>
+<?= \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
+    _asset('/assets/js/buttons.html5.min.js'),
+    WEB_ROOT . '/assets/js/csv-cell.js',
+    _translate('CSV export is not available on this page. Reload the page and try again.')
+) ?>
 <script type="text/javascript" src="<?= _asset('/assets/js/storage.js') ?>"></script>
 <script type="text/javascript" src="<?= _asset('/assets/js/deforay-dualbox.min.js') ?>"></script>
 
