@@ -117,6 +117,24 @@ trap cleanup EXIT
 started="$(mktemp)"
 trap 'exit 130' INT TERM
 
+# Every container a recording starts carries this label, so a later run can
+# tell its own leftovers from another program's container of the same name.
+RUN_LABEL=intelis-record-casts
+
+# Clears the way for a container named $1. A container of that name left by an
+# earlier recording goes. Any other stops the run: it belongs to someone else.
+remove_earlier_container() {
+    local name="$1" label
+    label="$(docker container inspect -f "{{index .Config.Labels \"$RUN_LABEL\"}}" "$name" 2>/dev/null)" ||
+        return 0
+    if [ "$label" != 1 ]; then
+        log "record-casts: a container named $name exists, and record-casts did not start it." \
+            "Remove or rename it, then run again."
+        exit 1
+    fi
+    docker rm -f "$name" >/dev/null 2>&1 || true
+}
+
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
 # The hostname is what appears in every shell prompt of every recording.
 # An alias, when given, is a second name the container answers to on the network.
@@ -124,8 +142,9 @@ start_container() {
     local name="$1" image="$2" network="${3:-bridge}" host="${4:-intelis-lab}" alias="${5:-}"
     local alias_args=()
     [ -n "$alias" ] && alias_args=(--network-alias "$alias")
-    docker rm -f "$name" >/dev/null 2>&1 || true
-    docker run -d --name "$name" --hostname "$host" --network "$network" ${alias_args[@]+"${alias_args[@]}"} \
+    remove_earlier_container "$name"
+    docker run -d --name "$name" --label "$RUN_LABEL=1" --hostname "$host" --network "$network" \
+        ${alias_args[@]+"${alias_args[@]}"} \
         --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw \
         --tmpfs /run --tmpfs /run/lock \
         -v "$PWD/$CASTS_DIR:/casts-src:ro" \
@@ -201,8 +220,8 @@ build_current_image() {
 start_backup_server() {
     docker build -q -t "$SERVER_IMAGE" "$CASTS_DIR/backup-server" >/dev/null
     docker network inspect "$NETWORK" >/dev/null 2>&1 || docker network create "$NETWORK" >/dev/null
-    docker rm -f intelis-casts-backup-server >/dev/null 2>&1 || true
-    docker run -d --name intelis-casts-backup-server --hostname backup-server \
+    remove_earlier_container intelis-casts-backup-server
+    docker run -d --name intelis-casts-backup-server --label "$RUN_LABEL=1" --hostname backup-server \
         --network "$NETWORK" "$SERVER_IMAGE" >>"$started"
     docker inspect -f "{{(index .NetworkSettings.Networks \"$NETWORK\").IPAddress}}" \
         intelis-casts-backup-server
