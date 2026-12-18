@@ -404,6 +404,56 @@ final class LabConnectServiceTest extends TestCase
         }
     }
 
+    /** The web setup's new instance row keeps the token a setup key saved. */
+    public function testReplacingTheInstanceKeepsTheSavedToken(): void
+    {
+        LegacyAppHarness::db()->insert('s_vlsm_instance', [
+            'vlsm_instance_id' => 'old-instance', 'sts_token' => 'sts_kept',
+        ]);
+
+        $kept = $this->service([])->replaceInstance([
+            'vlsm_instance_id' => 'new-instance', 'instance_added_on' => '2026-12-18 10:00:00',
+        ]);
+
+        self::assertSame('sts_kept', $kept);
+        self::assertSame(
+            [['vlsm_instance_id' => 'new-instance', 'sts_token' => 'sts_kept']],
+            self::committedInstances()
+        );
+    }
+
+    /**
+     * Replacing the instance takes the token save's first lock: while a token
+     * save holds it, the replace waits, and gives up with the rows unchanged.
+     */
+    public function testReplacingTheInstanceWaitsOnATokenSavesLock(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'old-instance', 'sts_token' => 'sts_kept']);
+        $other = self::otherConnection();
+        $other->begin_transaction();
+        $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
+        $db->rawQuery('SET SESSION innodb_lock_wait_timeout = 1');
+        try {
+            $waited = false;
+            try {
+                $this->service([])->replaceInstance(['vlsm_instance_id' => 'new-instance']);
+            } catch (\Throwable $e) {
+                // 1205: the lock wait timed out, so the replace waited and gave up.
+                $waited = self::isLockWaitTimeout($e);
+            }
+            self::assertTrue($waited, 'the replace waits for the token save');
+            self::assertSame(
+                [['vlsm_instance_id' => 'old-instance', 'sts_token' => 'sts_kept']],
+                self::committedInstances()
+            );
+        } finally {
+            $other->rollback();
+            $other->close();
+            $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');
+        }
+    }
+
     /**
      * Two first saves at once: the second waits for the first to commit, then
      * updates the row the first added, so an install never gets two instance
