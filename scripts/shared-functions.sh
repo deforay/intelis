@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=39
+SHARED_FN_VERSION=40
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -834,7 +834,7 @@ ensure_php_security_floor() {
 }
 
 ensure_php_branch_security_floor() {
-    local ver="$1" floor before after
+    local ver="$1" floor before after sury_rc=0
     local -a pkgs=()
 
     floor="$(php_security_floor "$ver")"
@@ -850,6 +850,14 @@ ensure_php_branch_security_floor() {
         if [ "${#pkgs[@]}" -eq 0 ]; then
             print warning "No php${ver} packages are installed through apt, so PHP cannot be updated here."
         else
+            # The ondrej Launchpad PPA is frozen, so a server still on it never
+            # gets the fix. Upgrade moves PHP to packages.sury.org only when it
+            # changes the PHP version, so a server staying on its branch is
+            # moved here. Apache is moved the same way on every upgrade.
+            use_sury_repo php || sury_rc=$?
+            if [ "$sury_rc" -eq 2 ]; then
+                print warning "Could not add packages.sury.org for PHP. Trying the PHP update from the current source."
+            fi
             if ! DEBIAN_FRONTEND=noninteractive NEEDRESTART_SUSPEND=1 apt-get update --allow-releaseinfo-change; then
                 print warning "apt-get update failed. Trying the PHP update with the current package lists."
             fi
