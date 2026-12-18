@@ -22,8 +22,8 @@ if (isset($_SESSION['userId'])) {
 
 	/** @var CommonService $commonService */
 	$commonService = ContainerRegistry::get(CommonService::class);
-	$ipAddress = $commonService->getClientIpAddress();
-	$ipSessionData = $_SESSION[$ipAddress] ?? null;
+	$attemptsKey = SecurityService::LOGIN_ATTEMPTS_KEY;
+	$attemptsData = $_SESSION[$attemptsKey] ?? null;
 
 	SecurityService::resetSession();
 	SecurityService::restartSession();
@@ -34,8 +34,8 @@ if (isset($_SESSION['userId'])) {
 	$systemService = ContainerRegistry::get(SystemService::class);
 	$systemService->setLocale($currentLocale);
 
-	if ($ipSessionData !== null) {
-		$_SESSION[$ipAddress] = $ipSessionData;
+	if ($attemptsData !== null) {
+		$_SESSION[$attemptsKey] = $attemptsData;
 	}
 	if (!empty($alertMessage)) {
 		$_SESSION['alertMsg'] = $alertMessage;
@@ -75,16 +75,7 @@ SecurityService::generateCSRF();
 /** @var CommonService $general */
 $general = $commonService ?? ContainerRegistry::get(CommonService::class);
 
-$ipAddress = $general->getClientIpAddress();
-
-if (!isset($_SESSION[$ipAddress])) {
-	$_SESSION[$ipAddress] = [
-		'failedAttempts' => 0,
-		'lastFailedLogin' => null
-	];
-}
-
-SecurityService::checkLoginAttempts($ipAddress);
+SecurityService::checkLoginAttempts();
 
 $logo = $general->getGlobalConfig('logo');
 $systemInfo = $general->getSystemConfig();

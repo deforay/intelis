@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Exceptions\RedirectException;
+use App\Exceptions\SystemException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use App\Services\SecurityService;
 use App\Utilities\DateUtility;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use Slim\Psr7\Factory\ServerRequestFactory;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\TestRun;
 use Throwable;
@@ -99,9 +102,15 @@ final class WebLoginCaptchaTest extends TestCase
     }
 
     /** @param array<string, string> $post */
-    private static function post(string $path, array $post): void
+    private static function post(string $path, array $post, ?string $remoteAddr = null): void
     {
         $request = LegacyAppHarness::withPost($post, $path);
+        if ($remoteAddr !== null) {
+            $request = (new ServerRequestFactory())
+                ->createServerRequest('POST', $path, ['REMOTE_ADDR' => $remoteAddr])
+                ->withParsedBody($post)
+                ->withHeader('User-Agent', 'intelis-tests');
+        }
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         try {
             ob_start();
@@ -235,5 +244,28 @@ final class WebLoginCaptchaTest extends TestCase
 
         self::assertSame('success', $_SESSION['captchaStatus'] ?? null);
         self::assertSame('4821', $_SESSION['captchaCode'] ?? null);
+    }
+
+    /**
+     * Ten failures lock the browser's session for 15 minutes. The sign-in writes
+     * the count under one session key, and the lock reads that key with no
+     * address at all. Keyed by address, a request through another proxy found no
+     * count. The lock is read directly here: a second sign-in cannot run in this
+     * process (the page is loaded once), and runPageInProcess() starts no session,
+     * so the lock would see none there.
+     */
+    #[RunInSeparateProcess]
+    public function testTheCountASignInWritesLocksTheSession(): void
+    {
+        self::failSignIns(10);
+        self::post('/login/login-process.php', ['username' => 'tester', 'password' => 'wrong'], '41.0.0.7');
+
+        try {
+            SecurityService::checkLoginAttempts();
+            self::fail('Ten failures did not lock the session.');
+        } catch (SystemException $e) {
+            self::assertSame(403, $e->getCode());
+            self::assertStringContainsString('Too many failed login attempts', $e->getMessage());
+        }
     }
 }
