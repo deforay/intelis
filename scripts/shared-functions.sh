@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=36
+SHARED_FN_VERSION=37
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1261,8 +1261,9 @@ io_walk_jobs() {
 #
 # A release from before that line finds its installation by searching
 # /var/www, which can pick another installation, so a copy of it could act on
-# the wrong one. A command that is already a root-owned copy stays as it is,
-# and any other gets the symlink it had. The copy replaces the symlink once
+# the wrong one. A command that is already a root-owned copy stays as it is.
+# Otherwise the command is the symlink that release's own setup makes: without
+# it the machine has no intelis command. The copy replaces the symlink once
 # the installation runs a newer release.
 install_intelis_command() {
     local lis_path="$1" source="${2:-$1/intelis}"
@@ -1275,12 +1276,18 @@ install_intelis_command() {
     fi
     if ! grep -qx 'INSTALLED_APP_DIR=""' "$source"; then
         if [ -f "$target" ] && [ ! -L "$target" ]; then
-            print info "intelis command at ${target} kept: this release cannot replace it."
-            return 0
+            if [ -s "$target" ] && [ -x "$target" ]; then
+                print info "intelis command at ${target} kept: this release cannot replace it."
+                return 0
+            fi
+            print warning "${target} is empty or cannot run. This release cannot replace it. Run the update again once the installation has a newer release."
+            return 1
         fi
-        if [ ! -f "${lis_path}/intelis" ] || [ "$(head -c 2 "${lis_path}/intelis")" != '#!' ] ||
-            ! bash -n "${lis_path}/intelis" 2>/dev/null; then
-            print warning "The intelis script at ${lis_path}/intelis is not a complete script, so the intelis command was not changed"
+        # The link leads to the installation's copy, so that copy must be the
+        # whole downloaded script.
+        if [ "$(head -c 2 "$source")" != '#!' ] || ! bash -n "$source" 2>/dev/null ||
+            ! cmp -s "$source" "${lis_path}/intelis"; then
+            print warning "The intelis script at ${lis_path}/intelis does not match the download, so the intelis command was not changed"
             return 1
         fi
         chmod 755 "${lis_path}/intelis" 2>/dev/null || true

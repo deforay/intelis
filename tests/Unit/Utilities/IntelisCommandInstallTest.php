@@ -128,6 +128,7 @@ final class IntelisCommandInstallTest extends TestCase
     public function testAnOlderScriptKeepsARootOwnedCopy(): void
     {
         file_put_contents($this->target, "#!/bin/bash\necho protected\n");
+        chmod($this->target, 0755);
         file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
 
         $this->assertSame('rc=0', $this->installCommand($this->install));
@@ -136,13 +137,27 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame("#!/bin/bash\necho protected\n", file_get_contents($this->target));
     }
 
-    public function testAnIncompleteOlderScriptIsNotLinked(): void
+    /** A short copy that still parses runs and does nothing, so it is refused. */
+    public function testAnOlderScriptCutShortInTheInstallIsNotLinked(): void
     {
         symlink('/nonexistent/old', $this->target);
-        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\nif true; then\n");
+        $download = $this->dir . '/download-intelis';
+        file_put_contents($download, "#!/usr/bin/env bash\necho older\n");
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\n");
+
+        $this->assertSame('rc=1', $this->installCommand($this->install, $download));
+        $this->assertSame('/nonexistent/old', readlink($this->target));
+    }
+
+    public function testAnUnusableRootOwnedFileIsKeptButReported(): void
+    {
+        file_put_contents($this->target, '');
+        chmod($this->target, 0644);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
 
         $this->assertSame('rc=1', $this->installCommand($this->install));
-        $this->assertSame('/nonexistent/old', readlink($this->target));
+        $this->assertFalse(is_link($this->target));
+        $this->assertSame('', file_get_contents($this->target));
     }
 
     /** awk finished, but its copy is short: the command that was there stays. */
