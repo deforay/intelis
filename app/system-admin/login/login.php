@@ -1,11 +1,14 @@
 <?php
 
+// Each redirect ends the page: rendering on would clear the message the next page shows.
 if (!empty($_SESSION['_systemAdmin']['userId'])) {
     header("Location:/system-admin/edit-config/index.php");
+    return;
 }
 $adminCount = $db->rawQuery("SELECT * FROM system_admin as ud");
 if (count($adminCount) == 0) {
     header("Location:/system-admin/setup/index.php");
+    return;
 }
 
 
@@ -75,6 +78,9 @@ $bgColor = $general->isSTSInstance() ? 'red' : 'blue';
                     <div style="display:none" id="login-alert" class="alert alert-danger col-sm-12"></div>
                     <form id="loginForm" name="loginForm" class="form-horizontal" method="post"
                         action="admin-login-process.php" onsubmit="validateNow();return false;">
+                        <?php \App\Services\SecurityService::generateCSRF(); ?>
+                        <input type="hidden" name="csrf_token"
+                            value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
                         <div style="margin-bottom: 5px" class="input-group">
                             <span class="input-group-addon"><em class="fa-solid fa-user"></em></span>
                             <input id="login-username" type="text" class="form-control isRequired" name="username"

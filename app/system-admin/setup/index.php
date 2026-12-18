@@ -78,6 +78,9 @@ fclose($myfile);
           <div style="display:none" id="login-alert" class="alert alert-danger col-sm-12"></div>
           <form id="registerForm" name="registerForm" class="form-horizontal" autocomplete="no" method="post"
             action="/system-admin/setup/register-process.php" onsubmit="validateNow();return false;">
+            <?php \App\Services\SecurityService::generateCSRF(); ?>
+            <input type="hidden" name="csrf_token"
+                value="<?= _escapeRequestValue($_SESSION['csrf_token']); ?>" />
             <div style="margin-bottom: 5px" class="input-group">
               <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
               <input type="text" class="form-control isRequired" id="secretKey" name="secretKey"
