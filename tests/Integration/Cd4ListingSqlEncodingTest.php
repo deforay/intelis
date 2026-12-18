@@ -169,6 +169,26 @@ final class Cd4ListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testRequestListReadsOnePageInKeyOrder(): void
+    {
+        $codes = $this->listed(self::REQUESTS, [
+            'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
+            'hidesrcofreq' => '',
+        ]);
+
+        self::assertSame(['CD4001', 'CD4002', 'CD4003'], $codes);
+        self::assertStringContainsString(
+            'ORDER BY vl.sample_code DESC, vl.cd4_id DESC',
+            (string) ($_SESSION['cd4RequestQuery'] ?? '')
+        );
+        // Without it MySQL hash-joins the tiny lookup tables and sorts every sample.
+        self::assertStringStartsWith(
+            'SELECT /*+ NO_BNL() */',
+            ltrim((string) ($_SESSION['cd4RequestQuery'] ?? ''))
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function testRequestListTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed(self::REQUESTS, [
