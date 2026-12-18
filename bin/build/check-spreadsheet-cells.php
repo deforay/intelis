@@ -14,8 +14,9 @@
  * tokenizer, so a call named in a comment or a string does not count. It fails
  * on any call to a method named fromValue(), fromValues(),
  * fromValuesWithStyle() or fromValuesWithStyles(), whatever the class is
- * called and however it is called: Row::, $class::, static:: or $row->. Going by the method name alone means no import, alias or namespace
- * can hide a call. No other class in the code base has methods with these
+ * called and however it is called: Row::, $class::, static:: or $row->.
+ * Going by the method name alone means no import, alias or namespace can
+ * hide a call. No other class in the code base has methods with these
  * names. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
  * upload fixtures, some with formula cells on purpose. A folder that does not
  * exist fails the check, so a mistyped folder cannot pass by reading nothing.
