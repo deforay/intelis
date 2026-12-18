@@ -142,13 +142,23 @@ try {
         // Handle the response
         $newToken = trim((string) ($response['token'] ?? ''));
         if (($response['status'] ?? '') === 'success' && $newToken !== '') {
-            $data['sts_token'] = $newToken;
-            $saved = $db->update('s_vlsm_instance', $data) !== false;
+            // A new install has no instance row until the web setup saves its admin.
+            if ((int) $db->getValue('s_vlsm_instance', 'COUNT(*)') === 0) {
+                $db->insert('s_vlsm_instance', [
+                    'sts_token' => $newToken,
+                    'vlsm_instance_id' => MiscUtility::generateULID(),
+                    'instance_added_on' => DateUtility::getCurrentDateTime(),
+                ]);
+            } else {
+                $db->update('s_vlsm_instance', ['sts_token' => $newToken]);
+            }
+            // Saved is what reads back, not a statement that ran.
+            $saved = (string) $db->getValue('s_vlsm_instance', 'sts_token') === $newToken;
             if ($saved) {
                 $markRefused(null);
                 // The first characters are enough to tell tokens apart; the rest stays
                 // off the screen, out of terminal scrollback and screenshots.
-                $io->success('STS token created: ' . substr($newToken, 0, 8) . '…');
+                $io->success(sprintf(_translate('STS token created: %s'), substr($newToken, 0, 8) . '…'));
             } else {
                 $io->error(_translate('The STS sent a token, but this LIS could not save it. The error log has the details.'));
             }
