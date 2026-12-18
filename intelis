@@ -658,7 +658,9 @@ root_only_writes() {
 # root: whoever can write it would get root on the next `sudo intelis`.
 root_runner() {
     local runner
-    if runner="$(web_user)"; then
+    # web_user reads var/cache first, which a root composer run can leave owned
+    # by root. runtime_owner also reads public/, var/ and the installation.
+    if runner="$(web_user)" || runner="$(runtime_owner)"; then
         printf '%s' "$runner"
         return 0
     fi
@@ -690,7 +692,10 @@ run_composer() {
 # missing and makes each folder group-writable, which the owner can do. Doing
 # the ownership first also lets the application start when a root-owned
 # var/cache would have stopped it.
-PROVISION_ONCE="var backups public/uploads public/temporary configs var/audit-trail var/metadata var/track-api var/download-signing.key"
+# The download signing key is left to bin/provision.php: it deletes a key the
+# web server's account does not own, and the application makes a new one with
+# mode 0600. Handing the key over here would keep whatever mode it had.
+PROVISION_ONCE="var backups public/uploads public/temporary configs var/audit-trail var/metadata var/track-api"
 PROVISION_RECURSIVE="var/cache var/logs"
 
 cmd_provision() {
@@ -701,8 +706,11 @@ cmd_provision() {
             run_composer provision "$@"
             return $?
         fi
-        for path in $PROVISION_ONCE; do own_runtime_path "$runner" once "$path"; done
-        for path in $PROVISION_RECURSIVE; do own_runtime_path "$runner" recursive "$path"; done
+        # A dry run reports and changes nothing, ownership included.
+        if [[ " $* " != *" --dry-run "* ]]; then
+            for path in $PROVISION_ONCE; do own_runtime_path "$runner" once "$path"; done
+            for path in $PROVISION_RECURSIVE; do own_runtime_path "$runner" recursive "$path"; done
+        fi
         ( cd "$APP_DIR" && sudo -u "$runner" composer provision "$@" )
         return $?
     fi
