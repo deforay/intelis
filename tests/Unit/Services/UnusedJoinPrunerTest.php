@@ -103,6 +103,7 @@ final class UnusedJoinPrunerTest extends TestCase
                 'in brackets' => 'SELECT 1 FROM s vl LEFT JOIN t b ON (b.id = vl.x AND b.k = 1)',
                 'between' => 'SELECT 1 FROM s vl LEFT JOIN t b ON b.k BETWEEN 1 AND 2 AND b.id = vl.x',
                 'or with pipes' => 'SELECT 1 FROM s vl LEFT JOIN t b ON b.id = vl.x || b.k = 1',
+                'AND in a quoted name' => 'SELECT 1 FROM s vl LEFT JOIN t b ON b.`flag = 1 AND b.id` = vl.x',
                 'AND in a string' => "SELECT 1 FROM s vl LEFT JOIN t b ON b.id = vl.x AND b.k = 'a AND b.id = 1'",
             ] as $case => $sql
         ) {
@@ -113,6 +114,12 @@ final class UnusedJoinPrunerTest extends TestCase
             'SELECT COUNT(*) FROM s AS `vl`',
             self::countSql('SELECT 1 FROM s vl LEFT JOIN pair p ON p.b = vl.y AND p.a = vl.x'),
             'every column of the key'
+        );
+
+        self::assertSame(
+            'SELECT COUNT(*) FROM s AS `vl`',
+            self::countSql('SELECT 1 FROM s vl LEFT JOIN t b ON `b`.`id` = `vl`.`x` AND `b`.`k` IS NOT NULL'),
+            'names in backticks'
         );
     }
 

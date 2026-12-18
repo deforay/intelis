@@ -40,7 +40,11 @@ final class UnusedJoinPruner
     public const array EXACT_INTEGER_TYPES = ['tinyint', 'smallint', 'mediumint', 'int'];
 
     /** "name.column", optionally in backticks: group 1 the name, group 2 the column. */
-    private const string REFERENCE = '`?([A-Za-z0-9_$]+)`?\s*\.\s*`?([A-Za-z0-9_$]+)`?';
+    /** A name, either wholly in backticks or not at all. */
+    private const string IDENTIFIER = '(?:`[A-Za-z0-9_$]+`|[A-Za-z0-9_$]+)';
+
+    /** "name.column": group 1 the name, group 2 the column, backticks kept. */
+    private const string REFERENCE = '(' . self::IDENTIFIER . ')\\s*\\.\\s*(' . self::IDENTIFIER . ')';
 
     /**
      * A copy of the statement without the joins that cannot change its count.
@@ -178,10 +182,10 @@ final class UnusedJoinPruner
             foreach ([[$left, $right], [$right, $left]] as [$column, $value]) {
                 if (
                     preg_match('/\A' . self::REFERENCE . '\z/', $column, $m)
-                    && strcasecmp($m[1], $name) === 0
+                    && strcasecmp(trim($m[1], '`'), $name) === 0
                     && !self::textNames($value, $name)
                 ) {
-                    $pinned[strtolower($m[2])] = true;
+                    $pinned[strtolower(trim($m[2], '`'))] = true;
                 }
             }
         }
@@ -206,7 +210,10 @@ final class UnusedJoinPruner
      */
     private static function comparison(string $piece): ?array
     {
-        $value = '(?:`?[A-Za-z0-9_$]+`?\s*\.\s*`?[A-Za-z0-9_$]+`?|-?[0-9]+(?:\.[0-9]+)?|\'[^\'\\\\]*\')';
+        // A backtick or quote left open, as when the split at AND cut through
+        // a quoted name or a string, matches neither, so the join stays.
+        $reference = self::IDENTIFIER . '\\s*\\.\\s*' . self::IDENTIFIER;
+        $value = '(?:' . $reference . '|-?[0-9]+(?:\\.[0-9]+)?|\'[^\'\\\\]*\')';
         $pattern = '/\A(?<left>' . $value . ')\s*(?<op>=|<>|!=|<=|>=|<|>)\s*(?<right>' . $value . ')\z/';
         if (!preg_match($pattern, $piece, $m)) {
             return null;
