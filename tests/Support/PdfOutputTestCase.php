@@ -603,13 +603,15 @@ abstract class PdfOutputTestCase extends TestCase
      * @param array<int, array<string, mixed>> $testChanges generic_test_results columns, by sample id
      * @param list<array{0: int, 1: array<string, mixed>}> $addedTests more test rows: a sample id and
      *     the columns that differ from that sample's test row, added after the changes above
+     * @param array<string, list<array<string, mixed>>> $addedRows rows to add first, by table
      * @return list<string>
      */
     protected function customTestsTablePages(
         array $resultsConfig = [],
         array $sampleChanges = [],
         array $testChanges = [],
-        array $addedTests = []
+        array $addedTests = [],
+        array $addedRows = []
     ): array {
         $this->boot();
         $db = LegacyAppHarness::db();
@@ -618,6 +620,11 @@ abstract class PdfOutputTestCase extends TestCase
         ]);
         $db->rawQuery("DELETE FROM global_config WHERE name = 'generic_tests_table_in_results_pdf'");
         $db->insert('global_config', ['name' => 'generic_tests_table_in_results_pdf', 'value' => 'yes']);
+        foreach ($addedRows as $table => $rows) {
+            foreach ($rows as $row) {
+                $db->insert($table, $row);
+            }
+        }
         // Sample 2 keeps only its Negative test, so it prints as one test, in the table.
         $db->rawQuery("DELETE FROM generic_test_results WHERE generic_id = 2 AND result = 'Positive'");
         $db->rawQuery("UPDATE form_generic SET result = 'Negative' WHERE sample_id = 2");
