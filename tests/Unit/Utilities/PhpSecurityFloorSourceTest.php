@@ -15,6 +15,13 @@ final class PhpSecurityFloorSourceTest extends TestCase
 {
     private string $dir;
 
+    private const APT_STEPS = [
+        'use_sury_repo php',
+        'apt-get update --allow-releaseinfo-change',
+        'apt-get -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold'
+            . ' install --only-upgrade -y php8.4-cli libapache2-mod-php8.4',
+    ];
+
     protected function setUp(): void
     {
         $base = tempnam(sys_get_temp_dir(), 'php-floor');
@@ -39,17 +46,18 @@ final class PhpSecurityFloorSourceTest extends TestCase
 
         $this->assertSame(0, $rc, 'The fix arrives from packages.sury.org.');
         $this->assertSame(
-            ['use_sury_repo php', 'apt-get update --allow-releaseinfo-change', 'apt-get install'],
+            self::APT_STEPS,
             $this->steps($log)
         );
     }
 
     public function testAKeyThatCannotBeAddedStillTriesTheCurrentSource(): void
     {
-        [, $log, $out] = $this->floor(unfixed: true, suryRc: 2);
+        [$rc, $log, $out] = $this->floor(unfixed: true, suryRc: 2);
 
+        $this->assertSame(1, $rc, 'The frozen source has no fix, so the update stops.');
         $this->assertSame(
-            ['use_sury_repo php', 'apt-get update --allow-releaseinfo-change', 'apt-get install'],
+            self::APT_STEPS,
             $this->steps($log)
         );
         $this->assertStringContainsString('Could not add packages.sury.org for PHP', $out);
@@ -90,21 +98,19 @@ final class PhpSecurityFloorSourceTest extends TestCase
             php_security_floor() { echo 8.4.27; }
             # Unfixed until apt installs from packages.sury.org.
             php_branch_unfixed() { [ -e "$FIXED" ] || echo php8.4-cli; }
-            dpkg-query() { printf 'installed php8.4-cli\n'; }
+            dpkg-query() { printf 'installed php8.4-cli\nconfig-files php8.4-gone\ninstalled libapache2-mod-php8.4\n'; }
             apache_runs_stale_mod_php() { return 1; }
             php_fpm_runs_stale() { return 1; }
             systemctl() { return 1; }
             BASH
-            . "\nuse_sury_repo() { echo \"use_sury_repo \$*\" >>\"\$LOG\"; touch \"\$LOG.sury\"; return $suryRc; }\n"
+            . "\nuse_sury_repo() { echo \"use_sury_repo \$*\" >>\"\$LOG\";"
+            . " [ $suryRc -ne 0 ] || touch \"\$LOG.sury\"; return $suryRc; }\n"
             . <<<'BASH'
+            # Only packages.sury.org has the fixed PHP.
             apt-get() {
-                local a
-                for a in "$@"; do
-                    case "$a" in
-                        update) echo "apt-get update --allow-releaseinfo-change" >>"$LOG" ;;
-                        install) echo "apt-get install" >>"$LOG"; [ -e "$LOG.sury" ] && touch "$FIXED" ;;
-                    esac
-                done
+                echo "apt-get $*" >>"$LOG"
+                case " $* " in *" install "*) [ -e "$LOG.sury" ] && touch "$FIXED" ;; esac
+                return 0
             }
             BASH
             . "\n" . $match[0] . 'ensure_php_branch_security_floor 8.4; echo "rc=$?"';
