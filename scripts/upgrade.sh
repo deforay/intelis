@@ -196,7 +196,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 33
+intelis_require_shared_fn_version 34
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -2524,7 +2524,9 @@ upgrade_instance() {
     # Make intelis command globally accessible (only for first instance)
     if [ "$instance_num" -eq 1 ]; then
         print info "Setting up intelis command..."
-        install_intelis_command "${lis_path}" || true
+        # From the staging copy, which only root can write: the
+        # installation is writable by www-data since the permission pass.
+        install_intelis_command "${lis_path}" "${temp_dir}/intelis-master/intelis" || true
     fi
 
     # Check for config.production.php and its content

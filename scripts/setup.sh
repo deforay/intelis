@@ -159,7 +159,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 33
+intelis_require_shared_fn_version 34
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1486,6 +1486,10 @@ rsync -a --info=progress2 "$temp_dir/intelis-master/" "$lis_path/"
 
 # Remove the staged tree (the temp dir itself is swept by the EXIT cleanup trap,
 # along with any tarball-fallback master.tar.gz that lived inside it).
+# Keep the intelis script from the download, which only root can write, for
+# installing the intelis command later: by then the web server's account can
+# write the copy in the installation.
+cp "$temp_dir/intelis-master/intelis" "$temp_dir/intelis-command" 2>/dev/null || true
 rm -rf "$temp_dir/intelis-master/"
 
 log_action "LIS copied to ${lis_path}."
@@ -1987,7 +1991,7 @@ set_permissions "${lis_path}" "quick"
 # Make intelis command globally accessible
 print info "Setting up intelis command..."
 
-if install_intelis_command "${lis_path}"; then
+if install_intelis_command "${lis_path}" "${temp_dir}/intelis-command"; then
     log_action "intelis command installed at /usr/local/bin/intelis"
 else
     log_action "intelis command not installed"
