@@ -16,14 +16,20 @@ set setup_key $env(STS_SETUP_KEY)
 wait_prompt
 type_command "sudo intelis sts-setup"
 
-# Setup first, to `STS setup complete!`. The first, forced metadata download
-# can be quiet for a while.
+# Setup first, to `STS setup complete!`, by way of the setup key: the lab
+# must be asked for it and connect with it. The first, forced metadata
+# download can be quiet for a while.
+set asked_key 0
+set connected 0
 set timeout 600
 expect {
     -re {\[sudo\] password for labuser:}            { sleep 1; send "$sudo_password\r"; exp_continue }
     "Enter STS URL (or press Enter to skip)"         { answer "https://sts.example.org"; exp_continue }
-    "Setup key (or press Enter to stop)"             { answer $setup_key; exp_continue }
-    "STS setup complete!"                            {}
+    "Setup key (or press Enter to stop)"             { set asked_key 1; answer $setup_key; exp_continue }
+    "Connected to the STS as lab: Central Reference Laboratory" { set connected 1; exp_continue }
+    "STS setup complete!" {
+        if {!$asked_key || !$connected} { fail "setup completed without connecting with the setup key" }
+    }
     "Cannot connect to STS at this URL"              { fail "the STS did not answer" }
     "This STS does not use setup keys yet"           { fail "the STS took no setup key" }
     "This setup key is wrong"                        { fail "the STS refused the setup key" }
