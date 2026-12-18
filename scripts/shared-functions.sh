@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=35
+SHARED_FN_VERSION=36
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1260,8 +1260,10 @@ io_walk_jobs() {
 # machine has more than one.
 #
 # A release from before that line finds its installation by searching
-# /var/www, which can pick another installation, so it keeps the symlink it
-# had. The copy replaces it once the installation runs a newer release.
+# /var/www, which can pick another installation, so a copy of it could act on
+# the wrong one. A command that is already a root-owned copy stays as it is,
+# and any other gets the symlink it had. The copy replaces the symlink once
+# the installation runs a newer release.
 install_intelis_command() {
     local lis_path="$1" source="${2:-$1/intelis}"
     local target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" tmp
@@ -1272,7 +1274,15 @@ install_intelis_command() {
         return 1
     fi
     if ! grep -qx 'INSTALLED_APP_DIR=""' "$source"; then
-        [ -f "${lis_path}/intelis" ] || return 1
+        if [ -f "$target" ] && [ ! -L "$target" ]; then
+            print info "intelis command at ${target} kept: this release cannot replace it."
+            return 0
+        fi
+        if [ ! -f "${lis_path}/intelis" ] || [ "$(head -c 2 "${lis_path}/intelis")" != '#!' ] ||
+            ! bash -n "${lis_path}/intelis" 2>/dev/null; then
+            print warning "The intelis script at ${lis_path}/intelis is not a complete script, so the intelis command was not changed"
+            return 1
+        fi
         chmod 755 "${lis_path}/intelis" 2>/dev/null || true
         rm -f "$target" 2>/dev/null || true
         ln -s "${lis_path}/intelis" "$target" || return 1
