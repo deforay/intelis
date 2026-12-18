@@ -711,7 +711,8 @@ cmd_provision() {
             for path in $PROVISION_ONCE; do own_runtime_path "$runner" once "$path"; done
             for path in $PROVISION_RECURSIVE; do own_runtime_path "$runner" recursive "$path"; done
         fi
-        ( cd "$APP_DIR" && sudo -u "$runner" composer provision "$@" )
+        # INTELIS_WEB_ACCOUNT tells provision whose signing key is the right one.
+        ( cd "$APP_DIR" && sudo -u "$runner" env "INTELIS_WEB_ACCOUNT=$runner" composer provision "$@" )
         return $?
     fi
 
