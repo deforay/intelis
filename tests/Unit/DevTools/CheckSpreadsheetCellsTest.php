@@ -78,6 +78,15 @@ final class CheckSpreadsheetCellsTest extends TestCase
                 "use App\\Utilities\\DateUtility, \\OpenSpout\\Common\\Entity\\Row as SheetRow;\n"
                 . "\$r = SheetRow::fromValues(\$d);",
             ],
+            'an alias inside a namespace block' => [
+                "namespace A;\nuse OpenSpout\\Common\\Entity\\Row as R;\nR::fromValues(\$v);\n"
+                . "namespace B;\nuse OpenSpout\\Common\\Entity\\{Cell as R};",
+            ],
+            'a comment inside the import' => [
+                "use OpenSpout\\Common\\Entity\\Row as R /* export */;\nR::fromValues(\$v);",
+            ],
+            'a class held in a variable' => ['$class = Row::class; $class::fromValues($v);'],
+            'static' => ['return static::fromValues($v);'],
             'a Cell alias' => ["use OpenSpout\\Common\\Entity\\Cell as C;\n\$c = C::fromValue(\$v);"],
         ];
     }
@@ -104,7 +113,7 @@ final class CheckSpreadsheetCellsTest extends TestCase
             'a comment' => ['// Row::fromValues($data) writes "=" text as a formula' . "\n/** Cell::fromValue(\$v) */"],
             'a string' => ['$help = "Row::fromValues($data)";'],
             'a Row built from cells' => ['$w->addRow(new Row($cells));'],
-            'another class' => ['$x = Grid::fromValues($data); $y = $row->fromValues($data);'],
+            'an instance method' => ['$y = $row->fromValues($data); $z = $row?->fromValue($v);'],
             'another Row method' => ['$r = Row::fromCells($cells);'],
         ];
     }
@@ -127,14 +136,31 @@ final class CheckSpreadsheetCellsTest extends TestCase
         self::assertSame(0, $exit, $out);
     }
 
-    public function testARelativeFolderKeepsTheExemption(): void
+    public function testARelativeFolderKeepsTheExemptionAndStillReadsTheRest(): void
     {
-        $root = dirname(__DIR__, 3);
-        $command = 'cd ' . escapeshellarg($root) . ' && ' . escapeshellarg(PHP_BINARY) . ' '
-            . escapeshellarg('bin/build/check-spreadsheet-cells.php') . ' app/classes/Utilities';
+        mkdir("{$this->dir}/app/reports");
+        $utility = "{$this->dir}/app/classes/Utilities/SpreadsheetUtility.php";
+        file_put_contents($utility, "<?php\nreturn Cell::fromValue(\$v);\n");
+        file_put_contents("{$this->dir}/app/reports/export.php", "<?php\n\$w->addRow(Row::fromValues(\$d));\n");
+        $command = 'cd ' . escapeshellarg($this->dir) . ' && ' . escapeshellarg(PHP_BINARY) . ' '
+            . escapeshellarg(self::SCRIPT) . ' app';
+        exec($command . ' 2>&1', $out, $code);
+        $out = implode("\n", $out);
+
+        self::assertSame(1, $code, $out);
+        self::assertStringContainsString('app/reports/export.php:2: Row::fromValues()', $out);
+        self::assertStringNotContainsString('SpreadsheetUtility.php', $out);
+        self::assertStringContainsString('1 call(s)', $out);
+    }
+
+    public function testAFolderThatDoesNotExistFails(): void
+    {
+        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(self::SCRIPT) . ' '
+            . escapeshellarg($this->dir . '/no-such-folder');
         exec($command . ' 2>&1', $out, $code);
 
-        self::assertSame(0, $code, implode("\n", $out));
+        self::assertSame(1, $code, implode("\n", $out));
+        self::assertStringContainsString('no such folder', implode("\n", $out));
     }
 
     public function testFilesInSubfoldersAreRead(): void

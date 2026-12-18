@@ -12,10 +12,13 @@
  *
  * The check reads every PHP file in the folders it is given with PHP's
  * tokenizer, so a call named in a comment or a string does not count. It fails
- * on any static call to Cell::fromValue() or Row::fromValues*(), whether the
- * class is named short, qualified, fully qualified or through an alias in a
- * simple, comma-separated or grouped use statement. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
- * upload fixtures, some with formula cells on purpose.
+ * on any static call (Row::, $class::, static::) to a method named fromValue(), fromValues(),
+ * fromValuesWithStyle() or fromValuesWithStyles(), whatever the class is
+ * called. Going by the method name alone means no import, alias or namespace
+ * can hide a call. No other class in the code base has methods with these
+ * names. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
+ * upload fixtures, some with formula cells on purpose. A folder that does not
+ * exist fails the check, so a mistyped folder cannot pass by reading nothing.
  *
  * Usage:
  *   php bin/build/check-spreadsheet-cells.php              app, bin, sys, public, scripts, run-once, dev, configs
@@ -35,15 +38,13 @@ const SOURCE_DIRS = ['app', 'bin', 'sys', 'public', 'scripts', 'run-once', 'dev'
 /** The one file allowed to call OpenSpout's own cell builders. */
 const EXEMPT = 'app/classes/Utilities/SpreadsheetUtility.php';
 
-/** Refused calls, lower case: class => methods. PHP names are case-insensitive. */
-const REFUSED = [
-    'cell' => ['fromvalue'],
-    'row' => ['fromvalues', 'fromvalueswithstyle', 'fromvalueswithstyles'],
-];
+/** Refused static methods, lower case: PHP method names are case-insensitive. */
+const REFUSED = ['fromvalue', 'fromvalues', 'fromvalueswithstyle', 'fromvalueswithstyles'];
 
 $root = dirname(__DIR__, 2);
 $dirs = array_slice($argv, 1);
-if ($dirs === []) {
+$named = $dirs !== [];
+if (!$named) {
     $dirs = array_map(static fn(string $dir): string => "$root/$dir", SOURCE_DIRS);
 }
 
@@ -59,78 +60,39 @@ function refusedCalls(string $source): array
         token_get_all($source),
         static fn($token): bool => !is_array($token) || !in_array($token[0], $ignored, true)
     ));
-    $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
-
-    $aliases = importedNames($source);
-
     $found = [];
-    $last = count($tokens) - 3;
-    for ($i = 0; $i <= $last; $i++) {
-        if (!is_array($tokens[$i]) || !in_array($tokens[$i][0], $names, true)) {
+    $last = count($tokens) - 2;
+    for ($i = 1; $i <= $last; $i++) {
+        if (!is_array($tokens[$i]) || $tokens[$i][0] !== T_DOUBLE_COLON) {
             continue;
         }
-        if (!is_array($tokens[$i + 1]) || $tokens[$i + 1][0] !== T_DOUBLE_COLON) {
+        $method = $tokens[$i + 1];
+        if (!is_array($method) || $method[0] !== T_STRING || ($tokens[$i + 2] ?? null) !== '(') {
             continue;
         }
-        $method = $tokens[$i + 2];
-        if (!is_array($method) || $method[0] !== T_STRING || ($tokens[$i + 3] ?? null) !== '(') {
-            continue;
-        }
-        $parts = explode('\\', strtolower($tokens[$i][1]));
-        $class = end($parts);
-        $class = count($parts) === 1 ? ($aliases[$class] ?? $class) : $class;
-        if (in_array(strtolower($method[1]), REFUSED[$class] ?? [], true)) {
-            $found[] = "{$tokens[$i][2]}: {$tokens[$i][1]}::{$method[1]}()";
+        if (in_array(strtolower($method[1]), REFUSED, true)) {
+            $class = is_array($tokens[$i - 1]) ? $tokens[$i - 1][1] : $tokens[$i - 1];
+            $found[] = "{$method[2]}: {$class}::{$method[1]}()";
         }
     }
     return $found;
 }
 
-/**
- * The names a file's use statements give Row and Cell, lower case: name => class.
- * Reads simple, comma-separated and grouped imports:
- * `use OpenSpout\Common\Entity\Row as R;`, `use A\B, OpenSpout\Common\Entity\Cell;`
- * and `use OpenSpout\Common\Entity\{Row as R, Cell};`.
- *
- * @return array<string, string>
- */
-function importedNames(string $source): array
-{
-    $aliases = [];
-    preg_match_all('/\buse\s+([\\\\\w\s,]*?)(?:\{([^}]*)\})?\s*;/i', $source, $statements, PREG_SET_ORDER);
-    foreach ($statements as $statement) {
-        $prefix = '';
-        $items = explode(',', $statement[1]);
-        if (($statement[2] ?? '') !== '') {
-            $prefix = trim($statement[1]);
-            $items = explode(',', $statement[2]);
-        }
-        foreach ($items as $item) {
-            if (!preg_match('/^\s*([\\\\\w]+)(?:\s+as\s+(\w+))?\s*$/i', $item, $parts)) {
-                continue;
-            }
-            $name = strtolower(ltrim($prefix . $parts[1], '\\'));
-            if (preg_match('/^openspout\\\\common\\\\entity\\\\(row|cell)$/', $name, $class)) {
-                $alias = strtolower($parts[2] ?? '') ?: $class[1];
-                $aliases[$alias] = $class[1];
-            }
-        }
-    }
-    return $aliases;
-}
-
 $problems = [];
+$missing = [];
 $read = 0;
-$exempt = realpath("$root/" . EXEMPT);
 foreach ($dirs as $dir) {
     if (!is_dir($dir)) {
+        if ($named) {
+            $missing[] = $dir;
+        }
         continue;
     }
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
         $path = str_replace('\\', '/', (string) ($file->getRealPath() ?: $file->getPathname()));
         // Compared resolved, so a relative folder argument keeps the exemption.
-        if ($file->getExtension() !== 'php' || $path === $exempt || str_ends_with($path, '/' . EXEMPT)) {
+        if ($file->getExtension() !== 'php' || str_ends_with($path, '/' . EXEMPT)) {
             continue;
         }
         $read++;
@@ -141,14 +103,20 @@ foreach ($dirs as $dir) {
     }
 }
 
+foreach ($missing as $dir) {
+    fwrite(STDERR, "check-spreadsheet-cells: $dir: no such folder.\n");
+}
+foreach ($problems as $problem) {
+    fwrite(STDERR, "check-spreadsheet-cells: $problem\n");
+}
 if ($problems !== []) {
-    foreach ($problems as $problem) {
-        fwrite(STDERR, "check-spreadsheet-cells: $problem\n");
-    }
     fwrite(STDERR, 'check-spreadsheet-cells: ' . count($problems)
         . ' call(s) can write text starting with "=" as a formula. '
         . "Use SpreadsheetUtility::cell(), row() or rowWithStyles() instead.\n");
     exit(1);
 }
 
+if ($missing !== []) {
+    exit(1);
+}
 echo "check-spreadsheet-cells: read $read files, every spreadsheet cell goes through SpreadsheetUtility.\n";
