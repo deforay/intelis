@@ -428,4 +428,48 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Negative (Critical)', $sample1, 'the final result is not critical');
         self::assertStringContainsString('Malaria: Positive (Critical)', $sample1);
     }
+
+    /**
+     * Two tests of sample 1 have its result, Positive. The first test's method
+     * marks Positive critical and the second's does not. One critical test is
+     * enough: the sample's result is critical, whichever test came last. The
+     * notice alone would print either way, since a critical test sets it off.
+     */
+    #[RunInSeparateProcess]
+    public function testASampleResultIsCriticalWhenAnyOfItsTestsWithThatResultIs(): void
+    {
+        $pages = $this->customTestsTablePages(
+            [
+                'result_type' => ['1' => 'qualitative', '2' => 'qualitative'],
+                'sub_test_name' => ['1' => 'Malaria', '2' => 'Malaria'],
+                'methods' => ['1' => [1], '2' => [2]],
+                'qualitative' => [
+                    'expectedResult' => ['2' => ['1' => 'Positive', '2' => 'Negative']],
+                    'critical' => ['1' => ['1' => 'yes', '2' => 'no'], '2' => ['1' => 'no', '2' => 'no']],
+                ],
+            ],
+            [],
+            [1 => ['test_name' => 'Rapid Test']],
+            [[1, ['test_name' => 'Microscopy']]],
+            [
+                'r_generic_test_methods' => [
+                    ['test_method_id' => 1, 'test_method_name' => 'Rapid Test', 'test_method_status' => 'active'],
+                    ['test_method_id' => 2, 'test_method_name' => 'Microscopy', 'test_method_status' => 'active'],
+                ],
+                'generic_test_methods_map' => [
+                    ['test_method_id' => 1, 'test_type_id' => 1],
+                    ['test_method_id' => 2, 'test_type_id' => 1],
+                ],
+            ]
+        );
+        $page = current(array_filter($pages, static fn(string $p): bool => str_contains($p, 'GEN-TEST-0001')));
+        self::assertIsString($page, "sample 1's page");
+
+        self::assertStringContainsString('CRITICAL RESULT', $page);
+        self::assertSame(
+            2,
+            substr_count($page, 'Positive (Critical)'),
+            "on the first test's card and as the sample's result, not on the second test's card"
+        );
+    }
 }

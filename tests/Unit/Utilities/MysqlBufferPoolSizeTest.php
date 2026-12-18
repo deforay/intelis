@@ -64,6 +64,8 @@ final class MysqlBufferPoolSizeTest extends TestCase
             preg_match_all('~^buffer_pool_size="\$\{buffer_pool_mb\}M"$~m', $script),
             'the pool written is the one rounded'
         );
+        preg_match_all('~^\s*\["innodb_buffer_pool_size"\]=(.*)$~m', $script, $pool);
+        $this->assertSame(['"${buffer_pool_size}"'], $pool[1], 'MySQL is given the rounded pool');
     }
 
     /** @return list<int> */

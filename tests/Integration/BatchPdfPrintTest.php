@@ -557,12 +557,17 @@ final class BatchPdfPrintTest extends TestCase
     /**
      * An empty batch has no samples to tell whose it is, so it is its creator's
      * lab's. A lab user prints it only when the creator is of the user's lab: the
-     * worksheet names the batch and its creator.
+     * worksheet names the batch and its creator. A user and a creator with no lab
+     * are of no lab, not of the same one.
      */
     #[RunInSeparateProcess]
     #[DataProvider('emptyBatchProvider')]
-    public function testAnEmptyBatchPrintsOnlyForItsCreatorsLab(string $path, int $userLab, bool $prints): void
-    {
+    public function testAnEmptyBatchPrintsOnlyForItsCreatorsLab(
+        string $path,
+        int $userLab,
+        ?int $creatorLab,
+        bool $prints
+    ): void {
         $this->boot();
         $db = LegacyAppHarness::db();
         $db->insert('system_config', [
@@ -570,7 +575,7 @@ final class BatchPdfPrintTest extends TestCase
         ]);
         $db->insert('user_details', [
             'user_id' => 'creator-7', 'user_name' => 'Lab Seven Creator', 'login_id' => 'seven',
-            'status' => 'active', 'testing_lab_id' => 7,
+            'status' => 'active', 'testing_lab_id' => $creatorLab,
         ]);
         $db->whereEq('batch_id', self::BATCH_ID);
         $db->update('batch_details', ['created_by' => 'creator-7', 'label_order' => null]);
@@ -591,8 +596,9 @@ final class BatchPdfPrintTest extends TestCase
     {
         $cases = [];
         foreach (self::printProvider() as $name => [$path]) {
-            $cases["$name, another lab's user"] = [$path, 8, false];
-            $cases["$name, the creator's lab's user"] = [$path, 7, true];
+            $cases["$name, another lab's user"] = [$path, 8, 7, false];
+            $cases["$name, the creator's lab's user"] = [$path, 7, 7, true];
+            $cases["$name, a user and a creator with no lab"] = [$path, 0, null, false];
         }
         return $cases;
     }
