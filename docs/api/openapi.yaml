@@ -26,14 +26,51 @@ components:
     BearerAuth:
       type: http
       scheme: bearer
-      description: The api_token returned by /user/login.php. When the token
-        expires and is rotated during a call, the JSON response carries the
-        replacement under the top-level keys token and new_token, with
-        token_updated set to true; the client must switch to it for the next call.
+      description: |
+        The api_token returned by /user/login.php. A call with no token, or with a
+        token that is not valid, gets HTTP 401.
+
+        A token renews on its first successful call after it is older than the
+        user's api_token_exipiration_days. When the user has no such value, the
+        api_token_renewal_days setting applies, 30 by default. A value of 0 never
+        renews.
+
+        An answer that carries a new token has it under the top-level keys token
+        and new_token, with token_updated set to true. The client switches to it
+        for its next call. Only a successful answer carries a new token. An error,
+        or an answer whose status is failed, never does.
+
+        The old token keeps working until a client first uses the new one. Until
+        then, every successful answer carries the new token again. After that
+        first use, the old token works for 7 more days, and each successful call
+        made with it carries the new token. This lets other devices signed in as
+        the same user move to the new token. Signing in with a password does not
+        count as a use.
     InterfaceInstallationAuth:
       type: http
       scheme: bearer
       description: Per-installation Interface Tool credential returned once during activation.
+    RecencyKeyAuth:
+      type: http
+      scheme: bearer
+      description: The key set in the recency.authKey configuration of the
+        install. A key shorter than 32 characters counts as no key.
+  responses:
+    ApiUnauthorized:
+      description: The request has no API token, or the token is not valid. See
+        BearerAuth.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              timestamp:
+                type: integer
+          example:
+            error: Unauthorized Access. Please contact your system administrator.
+            timestamp: 1756800000
   schemas:
     ResultVersionCapabilities:
       type: object
@@ -1116,6 +1153,8 @@ paths:
               sampleCollectionDate: []
               sampleStatus: []
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -1247,6 +1286,8 @@ paths:
               offset: 0
               markAsSent: true
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -1349,6 +1390,8 @@ paths:
               limit: 100
               offset: 0
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -1459,6 +1502,8 @@ paths:
                 testTypeForm:
                   patientId: PT-1
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Per-record outcome. status is success, partial or failed for the batch.
           content:
@@ -1487,6 +1532,31 @@ paths:
                   sampleCode: CT08260001
                   status: success
                   action: created
+        '500':
+          description: The request could not be processed. Nothing is saved.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  timestamp:
+                    type: integer
+                  transactionId:
+                    type: string
+                  error:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: string
+              example:
+                status: failed
+                timestamp: 1756800000
+                transactionId: 01J6Z0000000000000000000
+                error: Failed to process this request. Please contact the system administrator if the problem persists
+                data: []
   "/covid-19/add-request.php":
     post:
       tags:
@@ -1496,6 +1566,8 @@ paths:
       description: Kept for older app builds. Identical to /covid-19/save-request.php
         and will be removed in a future API version.
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: See /covid-19/save-request.php
   "/instruments.php":
@@ -1519,6 +1591,8 @@ paths:
         schema:
           type: boolean
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -1550,6 +1624,26 @@ paths:
                 instruments:
                 - name: Abbott m2000
                 - name: Roche Cobas 6800
+        '403':
+          description: labId names a lab outside the facilities the token can see.
+          content:
+            application/json:
+              example:
+                status: failed
+                timestamp: 1756800000
+                transactionId: 01J6Z0000000000000000000
+                error: Lab not in your scope
+                instruments: []
+        '500':
+          description: The instruments could not be read.
+          content:
+            application/json:
+              example:
+                status: failed
+                timestamp: 1756800000
+                transactionId: 01J6Z0000000000000000000
+                error: Failed to process this request. Please contact the system administrator if the problem persists
+                instruments: []
   "/user/save-user-profile.php":
     post:
       tags:
@@ -1574,6 +1668,8 @@ paths:
             example:
               post: '{"userId":"u-1","userName":"Lab User","email":"lab@example.org","loginId":"lab","role":"2","status":"active"}'
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -1720,6 +1816,147 @@ paths:
                   code: server_error
                   message: The profile could not be saved. Please try again later.
                 timestamp: 1756800000
+  "/api/v2/user/verify-login":
+    post:
+      servers:
+      - url: https://example.org
+        description: v2 paths are absolute. They are not under /api/v1.1.
+      tags:
+      - v2
+      summary: Check an InteLIS login and password for Recency
+      description: Lets Recency sign its users in with their InteLIS login and
+        password, so InteLIS is the only place the password is kept. The answer
+        says whether the login and password are right. No session starts, and no
+        API token is issued or renewed. The endpoint is off, and answers 404,
+        unless the install sets recency.authKey. A wrong login and a wrong
+        password get the same answer. Each failure goes into the same login
+        history as the web sign-in. After 5 failures within 15 minutes since the
+        last successful sign-in, the login is locked and the password is not
+        checked. One address may send 60 requests a minute.
+      security:
+      - RecencyKeyAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                loginId:
+                  type: string
+                password:
+                  type: string
+              required:
+              - loginId
+              - password
+            example:
+              loginId: lab.user
+              password: correct-horse-battery
+      responses:
+        '200':
+          description: The login was checked. verified says whether it passed. A
+            failed check is still HTTP 200.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [success]
+                  data:
+                    type: object
+                    properties:
+                      verified:
+                        type: boolean
+                      reason:
+                        type: string
+                        enum: [invalid_credentials, locked, password_reset_required]
+                        description: Present when verified is false.
+                          invalid_credentials covers a wrong login, a wrong
+                          password, an inactive user and a login that two active
+                          users share. password_reset_required means the user
+                          sets a new password in InteLIS first.
+                      user:
+                        type: object
+                        description: Present when verified is true.
+                        properties:
+                          loginId:
+                            type: string
+                          name:
+                            type: string
+                          email:
+                            type: string
+                  timestamp:
+                    type: integer
+              examples:
+                verified:
+                  value:
+                    status: success
+                    data:
+                      verified: true
+                      user:
+                        loginId: lab.user
+                        name: Lab User
+                        email: lab@example.org
+                    timestamp: 1756800000
+                rejected:
+                  value:
+                    status: success
+                    data:
+                      verified: false
+                      reason: invalid_credentials
+                    timestamp: 1756800000
+        '400':
+          description: loginId or password is missing
+          content:
+            application/json:
+              example:
+                status: failed
+                error:
+                  code: invalid_request
+                  message: loginId and password are required.
+                timestamp: 1756800000
+        '401':
+          description: The Bearer token is not the recency.authKey key
+          content:
+            application/json:
+              example:
+                status: failed
+                error:
+                  code: invalid_credential
+                  message: A valid key is required.
+                timestamp: 1756800000
+        '404':
+          description: The install sets no recency.authKey, so the endpoint is off
+          content:
+            application/json:
+              example:
+                status: failed
+                error:
+                  code: not_found
+                  message: Not found.
+                timestamp: 1756800000
+        '429':
+          description: More than 60 requests in a minute from one address
+          content:
+            application/json:
+              example:
+                status: failed
+                error:
+                  code: rate_limited
+                  message: Too many requests. Please try again later.
+                timestamp: 1756800000
+        '500':
+          description: The login could not be checked
+          content:
+            application/json:
+              example:
+                status: failed
+                error:
+                  code: server_error
+                  message: The login could not be checked. Please try again later.
+                timestamp: 1756800000
   "/generate-manifest.php":
     post:
       tags:
@@ -1760,6 +1997,8 @@ paths:
               - RVL1223167765
               - RVL1223167768
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '400':
           description: Response 400
           content:
@@ -1842,8 +2081,13 @@ paths:
       tags:
       - Core API
       summary: Sample Status
-      description: This API provides the status of the given sample. You need to call
-        this API when you need to find the current status of the given sample.
+      description: Returns the current status of the samples the request names.
+        Each value in sampleCode matches a sample code or a remote sample code.
+        Each value in uniqueId matches a unique ID. When the request sends both,
+        a sample must match both. A user mapped to facilities gets only samples
+        from those facilities. A user with no facility map gets samples from
+        every facility, so one integration account can serve every site. A
+        sample outside the user's facilities is left out of data.
       requestBody:
         required: true
         content:
@@ -1859,6 +2103,11 @@ paths:
                   items:
                     type: string
                   description: '["RVL1223167772"]'
+                uniqueId:
+                  type: array
+                  items:
+                    type: string
+                  description: Optional. Unique IDs of the samples.
               required:
               - testType
               - sampleCode
@@ -1867,6 +2116,8 @@ paths:
               sampleCode:
               - RVL1223167772
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '400':
           description: Response 400
           content:
@@ -2441,6 +2692,8 @@ paths:
                   change_datetime: '2022-01-03 12:00:00'
                   changed_by: 4543543534-sdfsdfsdf-dfdfdfdfdfd-dfdf
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -2574,6 +2827,8 @@ paths:
               sampleCollectionDate: []
               sampleStatus: []
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -3361,6 +3616,8 @@ paths:
                   change_datetime: '2022-01-03 12:00:00'
                   changed_by: 4543543534-sdfsdfsdf-dfdfdfdfdfd-dfdf
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -3507,6 +3764,8 @@ paths:
               offset: 0
               markAsSent: true
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -3701,6 +3960,8 @@ paths:
               limit: 100
               offset: 0
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -3862,6 +4123,8 @@ paths:
               - RVL1223167772
               testType: vl
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '400':
           description: Response 400
           content:
@@ -3931,6 +4194,8 @@ paths:
         for Testing etc. You need to call this API before you can use the rest of
         the data.
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -5222,6 +5487,8 @@ paths:
               limit: 100
               offset: 0
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -5417,6 +5684,8 @@ paths:
               offset: 0
               markAsSent: true
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -5841,16 +6110,31 @@ paths:
                   appSampleCode: AC192021060001
                 token: 
         '401':
-          description: Response 401
+          $ref: "#/components/responses/ApiUnauthorized"
+        '500':
+          description: The request could not be processed. Nothing is saved.
           content:
             application/json:
               schema:
                 type: object
-                additionalProperties: true
+                properties:
+                  status:
+                    type: string
+                  timestamp:
+                    type: integer
+                  transactionId:
+                    type: string
+                  error:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      type: string
               example:
                 status: failed
-                timestamp: 1618479280
-                error: Bearer Token Invalid
+                timestamp: 1756800000
+                transactionId: 01J6Z0000000000000000000
+                error: Failed to process this request. Please contact the system administrator if the problem persists
                 data: []
       parameters:
       - in: header
@@ -5937,6 +6221,8 @@ paths:
               offset: 0
               markAsSent: true
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -6293,6 +6579,8 @@ paths:
               limit: 100
               offset: 0
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -17416,6 +17704,8 @@ paths:
                   change_datetime: '2022-01-03 12:00:00'
                   changed_by: 4543543534-sdfsdfsdf-dfdfdfdfdfd-dfdf
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
@@ -17605,6 +17895,8 @@ paths:
                 testType: ''
                 reportFormat: ''
       responses:
+        '401':
+          $ref: "#/components/responses/ApiUnauthorized"
         '200':
           description: Response 200
           content:
