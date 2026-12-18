@@ -387,4 +387,45 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertSame(2, substr_count($positive, 'Positive (Critical)'), 'in the table and as the result');
         self::assertStringNotContainsStringIgnoringCase('critical', $negative);
     }
+
+    /**
+     * Each sub-test prints its own range. Sample 1's quantitative sub-test has a
+     * range and its qualitative one has none, so the qualitative row shows "-".
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsResultsTablePrintsNoRangeForAQualitativeSubTestAfterAQuantitativeOne(): void
+    {
+        $pages = $this->customTestsTablePages(
+            self::NUMBER_AND_ANSWER,
+            [1 => ['sub_tests' => 'Parasite Count##Species Grade', 'result' => '2']],
+            [1 => self::subTest('Parasite Count', '120')],
+            [[1, self::subTest('Species Grade', '2')]]
+        );
+        $page = current(array_filter($pages, static fn(string $p): bool => str_contains($p, 'GEN-TEST-0001')));
+        self::assertIsString($page, "sample 1's page");
+
+        self::assertMatchesRegularExpression('/Parasite Count\s+120\s+100\s*-\s*50\s*-\s*10/', $page);
+        self::assertMatchesRegularExpression('/Species Grade\s+2\s+-\s/', $page, 'no range for an answer');
+    }
+
+    /**
+     * With the results table off, a page shows only the sample's result. Sample 1's
+     * one test is Positive, which is critical, and its final result is Negative:
+     * the page names the critical test result below the final one, so the critical
+     * notice points at a result the page shows.
+     */
+    #[RunInSeparateProcess]
+    public function testCustomTestsReportShowsTheCriticalTestResultTheFinalResultIsNot(): void
+    {
+        $pages = $this->customTestsPageTexts(
+            ['qualitative' => ['critical' => ['1' => ['1' => 'yes', '2' => 'no']]]],
+            [1 => ['result' => 'Negative']]
+        );
+        self::assertCount(2, $pages);
+        [$sample1] = $pages;
+
+        self::assertStringContainsString('CRITICAL RESULT', $sample1);
+        self::assertStringNotContainsString('Negative (Critical)', $sample1, 'the final result is not critical');
+        self::assertStringContainsString('Malaria: Positive (Critical)', $sample1);
+    }
 }
