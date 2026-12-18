@@ -137,8 +137,9 @@ against them without running a review.
   accepts or answers updates it in the same commit: a request field, a response field, an
   HTTP status, or who may call it. `OpenApiSpecCoverageTest` fails when a route or one of
   its methods has no spec entry, or when an endpoint behind the API token check lists no
-  401. It does not compare fields or other statuses. Those rest on the author and the
-  review.
+  401. `ApiFetchResultsSpecTest` fails when a fetch-results endpoint sends a field its
+  example row does not show, or the example shows one the endpoint does not send. Fields
+  of other endpoints, and statuses, rest on the author and the review.
 - **A password handed to MySQL is the weakest of the three ways to give it one.** MySQL reads
   option files before anything passed to it, and the precedence is command line > option file
   > environment. `setup_mysql_config()` writes `/root/.my.cnf` with a password on every
