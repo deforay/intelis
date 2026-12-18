@@ -13,5 +13,5 @@ function provision_web_account(): string
 {
     $named = (string) getenv('INTELIS_WEB_ACCOUNT');
 
-    return preg_match('/^[a-z_][a-z0-9_-]{0,31}$/', $named) === 1 ? $named : 'www-data';
+    return preg_match('/^[a-z_][a-z0-9_-]{0,31}\z/', $named) === 1 ? $named : 'www-data';
 }

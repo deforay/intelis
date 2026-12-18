@@ -123,12 +123,19 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
             'named by intelis' => ['apache', 'apache'],
             'not named'        => ['', 'www-data'],
             'not an account'   => ['root;id', 'www-data'],
+            'trailing newline' => ["apache\n", 'www-data'],
         ];
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('webAccounts')]
     public function testProvisionUsesTheAccountIntelisFound(string $named, string $expected): void
     {
+        $provision = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/provision.php');
+        $this->assertSame(
+            ['$webGroup = provision_web_account();'],
+            array_values(array_map('trim', preg_grep('/\$webGroup\s*=[^=]/', explode("\n", $provision)) ?: [])),
+            'provision takes its web server account from provision_web_account() and nowhere else.'
+        );
         require_once dirname(__DIR__, 3) . '/bin/lib/web-account.php';
         $before = getenv('INTELIS_WEB_ACCOUNT');
         putenv($named === '' ? 'INTELIS_WEB_ACCOUNT' : "INTELIS_WEB_ACCOUNT={$named}");
