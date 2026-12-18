@@ -189,6 +189,9 @@ These are auto-registered into the DI container and can be fetched via `Containe
 - Scheduled jobs are defined in `sys/cron/ScheduledTasks.php`. `crunz.yml` points Crunz
   at that folder.
 - `cron.sh` and `vendor/bin/crunz` run scheduled tasks.
+- Each task runs through `bin/scheduled-task.php`, which records its runs in
+  `var/scheduled-tasks/<task>.json`. `bin/health.php` alerts an administrator when a task
+  has had no successful run since its last scheduled time, and lists every task's last run.
 - CLI scripts live in `bin/` and `app/tasks/` (remote sync, archiving, migrations).
 
 ## Data, Files, and Assets

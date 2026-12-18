@@ -1,10 +1,12 @@
 <?php
 
+use Crunz\Event;
 use Crunz\Schedule;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\SchedulerHeartbeat;
+use App\Utilities\TaskRunRecords;
 
 require_once __DIR__ . '/../../bootstrap.php';
 
@@ -23,14 +25,30 @@ $timezone = $_SESSION['APP_TIMEZONE'] ?? date_default_timezone_get();
 $schedule = new Schedule();
 
 # Touch heartbeat file if Crunz runs. The footer warns an admin when it goes stale.
-touch(VAR_PATH . DIRECTORY_SEPARATOR . SchedulerHeartbeat::HEARTBEAT_FILE);
+# bin/health.php also loads this file, to read each task's schedule; that must
+# not count as the scheduler running.
+if (!defined('SCHEDULED_TASKS_READ_ONLY')) {
+    touch(VAR_PATH . DIRECTORY_SEPARATOR . SchedulerHeartbeat::HEARTBEAT_FILE);
+}
+
+/**
+ * Adds one task, run through bin/scheduled-task.php, which records each run in
+ * var/scheduled-tasks/<name>.json. bin/health.php alerts when a task here stops
+ * succeeding, so a new task is watched with no other change. The name is the
+ * record's: keep it once chosen, or the task's history starts again.
+ *
+ * $env is set for the task, as in "NAME=value NAME2=value".
+ */
+$task = static fn (string $name, string $command, string $env = ''): Event => $schedule->run(
+    TaskRunRecords::command(BIN_PATH, $name, $command, $env)
+);
 
 // Archive Data from Audit Tables
-$schedule->run(PHP_BINARY . " " . APPLICATION_PATH . "/tasks/archive-audit-tables.php")
+$task('archive-audit-tables', PHP_BINARY . " " . APPLICATION_PATH . "/tasks/archive-audit-tables.php")
     ->everySixHours()
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Archiving Audit Tables');
+    ->description(_translate('Archiving Audit Tables'));
 
 // Roll settled per-sample audit files into one archive per month.
 //
@@ -55,68 +73,68 @@ $schedule->run(PHP_BINARY . " " . APPLICATION_PATH . "/tasks/archive-audit-table
 // 05:15 clears both, and also clears the monthly optimize at 04:00 on the 1st,
 // which rebuilds tables and is the one neighbour here that can run long. The
 // tree is then settled well before the 08:00 backup.
-$schedule->run(PHP_BINARY . " " . APPLICATION_PATH . "/tasks/bundle-audit-trail.php")
+$task('bundle-audit-trail', PHP_BINARY . " " . APPLICATION_PATH . "/tasks/bundle-audit-trail.php")
     ->cron('15 5 * * *') // 05:15 daily, clear of 0 */6, 0 */8 and the monthly optimize
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Bundling settled audit files');
+    ->description(_translate('Bundling settled audit files'));
 
 // Generate Sample IDs
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/sample-code-generator.php")
+$task('sample-codes', PHP_BINARY . " " . BIN_PATH . "/sample-code-generator.php")
     ->everyMinute()
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Generating sample codes');
+    ->description(_translate('Generating sample codes'));
 
 
 // === DB-TOOLS SCHEDULES ===
 
 // DB Backup
-$schedule->run(PHP_BINARY . " " . VENDOR_BIN . "/db-tools backup --all")
+$task('db-backup', PHP_BINARY . " " . VENDOR_BIN . "/db-tools backup --all")
     ->everySixHours()
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('DB Tools: backup of both databases every 6 hours');
+    ->description(_translate('DB Tools: backup of both databases every 6 hours'));
 
 // Daily binlog purge
-$schedule->run(PHP_BINARY . " " . VENDOR_BIN . "/db-tools purge-binlogs --days=7")
+$task('db-purge-binlogs', PHP_BINARY . " " . VENDOR_BIN . "/db-tools purge-binlogs --days=7")
     ->cron('5 4 * * *') // 04:05 am daily
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('DB Tools: purge MySQL binary logs older than 7 days');
+    ->description(_translate('DB Tools: purge MySQL binary logs older than 7 days'));
 
 // Weekly maintenance
-$schedule->run(PHP_BINARY . " " . VENDOR_BIN . "/db-tools maintain --all --days=7")
+$task('db-maintain-weekly', PHP_BINARY . " " . VENDOR_BIN . "/db-tools maintain --all --days=7")
     ->cron('0 3 * * 0') // 03:00 am Sundays
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('DB Tools: weekly mysqlcheck (repair/optimize/analyze) + binlog purge');
+    ->description(_translate('DB Tools: weekly mysqlcheck (repair/optimize/analyze) + binlog purge'));
 
 // Monthly deep maintenance (analyze + optimize + purge binlogs)
-$schedule->run(PHP_BINARY . " " . VENDOR_BIN . "/db-tools maintain --all --optimize --days=7")
+$task('db-maintain-monthly', PHP_BINARY . " " . VENDOR_BIN . "/db-tools maintain --all --optimize --days=7")
     ->cron('0 4 1 * *') // 04:00 am on 1st of each month
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('DB Tools: monthly optimize + analyze + binlog purge');
+    ->description(_translate('DB Tools: monthly optimize + analyze + binlog purge'));
 
 
 // Config backup: settings, signatures, report templates, logos and barcode
 // label formats. Every 6 hours, a few minutes after the database dump, so an
 // upload made during the day is in backups/ by the next off-machine copy. It
 // writes a new archive only when something changed.
-$schedule->run(PHP_BINARY . ' ' . BIN_PATH . '/backup-configs.php')
+$task('backup-configs', PHP_BINARY . ' ' . BIN_PATH . '/backup-configs.php')
     ->cron('5 */6 * * *')
-    ->description('Config backup (every 6 hours, when changed)')
+    ->description(_translate('Config backup (every 6 hours, when changed)'))
     ->preventOverlapping()
     ->timezone($timezone);
 
 
 // Housekeeping — prune old backups, temporary files, logs, and stale DB rows
-$schedule->run(PHP_BINARY . ' ' . BIN_PATH . '/housekeeping.php 30')
+$task('housekeeping', PHP_BINARY . ' ' . BIN_PATH . '/housekeeping.php 30')
     ->cron('45 0 * * *')
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Housekeeping: prune old backups, temp files, and stale rows');
+    ->description(_translate('Housekeeping: prune old backups, temp files, and stale rows'));
 
 // System health — disk, MySQL, writable paths, and off-machine backups.
 // It raises an admin alert only when a check changes state, so an instance that
@@ -124,53 +142,53 @@ $schedule->run(PHP_BINARY . ' ' . BIN_PATH . '/housekeeping.php 30')
 // every hour. Off-machine backup staleness in particular has no other way of
 // being noticed: the backup runner records its own failures on the machine, and
 // until now nothing ever read them back.
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/health.php")
+$task('health', PHP_BINARY . " " . BIN_PATH . "/health.php")
     ->hourly()
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('System health checks and admin alerts');
+    ->description(_translate('System health checks and admin alerts'));
 
 // Expiring/Locking Samples
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/update-sample-status.php")
+$task('update-sample-status', PHP_BINARY . " " . BIN_PATH . "/update-sample-status.php")
     ->cron('5 0 * * *')
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Updating sample status to Expired or Locking samples');
+    ->description(_translate('Updating sample status to Expired or Locking samples'));
 
 // Flagging records whose own columns contradict each other. Counts only, never
 // corrects: every contradiction it looks for has had its cause closed, so a
 // count above zero means a new write path has opened one, and a job that
 // quietly repaired them would erase the evidence saying so. Runs after the
 // status updates above, so it sees the day's final state.
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/flag-data-issues.php")
+$task('flag-data-issues', PHP_BINARY . " " . BIN_PATH . "/flag-data-issues.php")
     ->cron('25 0 * * *')
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Flagging contradictory records for the Needs attention card');
+    ->description(_translate('Flagging contradictory records for the Needs attention card'));
 
 // MACHINE INTERFACING
 if (!empty(SYSTEM_CONFIG['interfacing']['enabled']) && SYSTEM_CONFIG['interfacing']['enabled'] === true) {
     // Syncing data from SQLite to MySQL
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/sync-interface-sqlite-mysql.php")
+    $task('interface-sqlite-sync', PHP_BINARY . " " . BIN_PATH . "/sync-interface-sqlite-mysql.php")
         ->everyFiveMinutes()
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Importing data from sqlite db into mysql db');
+        ->description(_translate('Importing data from sqlite db into mysql db'));
 
     // Importing data from interface db into lis db`
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/interface.php")
+    $task('interface-import', PHP_BINARY . " " . BIN_PATH . "/interface.php")
         ->everyMinute()
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Importing data from interface db into local db');
+        ->description(_translate('Importing data from interface db into local db'));
 }
 
 // UPDATE VL RESULT INTERPRETATION
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/update-vl-suppression.php")
+$task('vl-suppression', PHP_BINARY . " " . BIN_PATH . "/update-vl-suppression.php")
     ->everyMinute()
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Updating VL Result Interpretation');
+    ->description(_translate('Updating VL Result Interpretation'));
 
 
 // REMOTE SYNC JOBS START
@@ -178,50 +196,50 @@ if (!empty($general->getRemoteURL()) && $general->isLISInstance() === true) {
     // INTELIS_SCHEDULED_SYNC tells the requests receiver this is the cron run: it
     // stops pulling after its time budget and the next run carries on. A run
     // started by hand runs to the end.
-    $schedule->run('COMPOSER_ALLOW_SUPERUSER=1 INTELIS_SCHEDULED_SYNC=1 composer -d ' . ROOT_PATH . ' run sync-sts -n')
+    $task('sts-sync', 'composer -d ' . ROOT_PATH . ' run sync-sts -n', 'COMPOSER_ALLOW_SUPERUSER=1 INTELIS_SCHEDULED_SYNC=1')
         ->everyFiveMinutes()
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Syncing data to and from STS');
+        ->description(_translate('Syncing data to and from STS'));
 }
 // REMOTE SYNC JOBS END
 
 // Remote command plane retention — runs on both STS + LIS (cheap no-op on LIS).
 // Deletes terminal rows in s_lis_remote_commands older than
 // global_config.remote_command_retention_days (default 90).
-$schedule->run(PHP_BINARY . " " . BIN_PATH . "/prune-remote-commands.php")
+$task('prune-remote-commands', PHP_BINARY . " " . BIN_PATH . "/prune-remote-commands.php")
     ->cron('15 3 * * *') // 03:15 daily
     ->timezone($timezone)
     ->preventOverlapping()
-    ->description('Pruning old rows from s_lis_remote_commands');
+    ->description(_translate('Pruning old rows from s_lis_remote_commands'));
 
 
 
 // Smart-Connect DASHBOARD JOBS START
 
 if (!empty($smartConnectURL)) {
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php metadata")
+    $task('smart-connect-metadata', PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php metadata")
         ->cron('*/20 * * * *')
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Syncing VLSM Reference data from local database to Dashboard');
+        ->description(_translate('Syncing VLSM Reference data from local database to Dashboard'));
 }
 
 
 if (!empty($smartConnectURL) && !empty(SYSTEM_CONFIG['modules']['vl']) && SYSTEM_CONFIG['modules']['vl'] === true) {
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php vl")
+    $task('smart-connect-vl', PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php vl")
         ->cron('*/25 * * * *')
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Syncing VL data from local database to Dashboard');
+        ->description(_translate('Syncing VL data from local database to Dashboard'));
 }
 
 if (!empty($smartConnectURL) && !empty(SYSTEM_CONFIG['modules']['eid']) && SYSTEM_CONFIG['modules']['eid'] === true) {
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php eid")
+    $task('smart-connect-eid', PHP_BINARY . " " . BIN_PATH . "/smart-connect/sync.php eid")
         ->cron('*/30 * * * *')
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Syncing EID data from local database to Dashboard');
+        ->description(_translate('Syncing EID data from local database to Dashboard'));
 }
 // DASHBOARD JOBS END
 
@@ -230,11 +248,11 @@ if (!empty($smartConnectURL) && !empty(SYSTEM_CONFIG['modules']['eid']) && SYSTE
 // Inter-lab referrals run on STS instances; the script self-loops over every
 // active test module that supports referrals.
 if ($general->isSTSInstance()) {
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/referrals.php")
+    $task('referrals', PHP_BINARY . " " . BIN_PATH . "/referrals.php")
         ->everyMinute()
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Updating inter-lab referrals and referral history across active test modules');
+        ->description(_translate('Updating inter-lab referrals and referral history across active test modules'));
 
     // Rejection reason ids are minted per install, so a reason a lab creates from
     // the "Other" box arrives here pointing at nothing. Labs send their reason
@@ -245,11 +263,11 @@ if ($general->isSTSInstance()) {
     // each lab upgrades and syncs, so there is no single moment when the work is
     // complete. Idempotent -- it only touches rows still holding a lab's own id --
     // and --quiet so the nightly run is silent unless it actually rewrote something.
-    $schedule->run(PHP_BINARY . " " . BIN_PATH . "/apply-rejection-reason-map.php --quiet")
+    $task('rejection-reason-map', PHP_BINARY . " " . BIN_PATH . "/apply-rejection-reason-map.php --quiet")
         ->cron('40 3 * * *') // 03:40 daily, after the retention prune at 03:15
         ->timezone($timezone)
         ->preventOverlapping()
-        ->description('Applying labs\' rejection reason ids to samples already stored');
+        ->description(_translate('Applying labs\' rejection reason ids to samples already stored'));
 }
 
 

@@ -9,6 +9,9 @@ declare(strict_types=1);
 use App\Utilities\MiscUtility;
 use App\Services\MailService;
 use App\Utilities\SchedulerHeartbeat;
+use App\Utilities\TaskRunRecords;
+use App\Utilities\LoggerUtility;
+use Crunz\Schedule;
 use App\Services\SystemService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -84,10 +87,22 @@ function setStateAndMaybeAlert(
     callable $onChange
 ): void {
     $old = $state[$key] ?? 'unknown';
-    if ($old !== $newStatus) {
-        $onChange($old, $newStatus);
+    // An $onChange that returns false could not raise its alert: the state
+    // stays, so the next run tries again.
+    if ($old !== $newStatus && $onChange($old, $newStatus) !== false) {
         $state[$key] = $newStatus;
     }
+}
+
+/**
+ * The schedule, read without counting as a run of the scheduler: inside a
+ * function, so the task file's variables stay out of this script's scope.
+ */
+function loadSchedule(string $taskFile): Schedule
+{
+    defined('SCHEDULED_TASKS_READ_ONLY') || define('SCHEDULED_TASKS_READ_ONLY', true);
+    $schedule = require $taskFile;
+    return $schedule instanceof Schedule ? $schedule : new Schedule();
 }
 
 function assertWritableDir(string $dir): bool
@@ -519,6 +534,82 @@ if ($schedulerStatus === 'ok') {
     $okCount++;
 }
 
+// ---- 7b) Each scheduled task ----
+// bin/scheduled-task.php records every run of every task. A task is late when
+// a scheduled time passed, a grace period ago, with no successful run since:
+// it fails on every run, or has stopped running. It alerts once when a task
+// becomes late and once when it succeeds again. Not checked while the
+// scheduler itself is stopped: that is the row above, and one cause.
+$taskRows = [];
+$lateCount = 0;
+$taskReportError = null;
+if ($schedulerStatus === 'ok') {
+    try {
+        $scheduledTasks = TaskRunRecords::tasks(loadSchedule(ROOT_PATH . '/sys/cron/ScheduledTasks.php'));
+        // When each task was first in the schedule, kept with the alert states
+        $seen = is_array($state['task_first_seen'] ?? null) ? $state['task_first_seen'] : [];
+        $firstSeen = [];
+        foreach ($scheduledTasks as $t) {
+            $firstSeen[$t['task']] = (int) ($seen[$t['task']] ?? time());
+        }
+        $state['task_first_seen'] = $firstSeen;
+        $taskRecords = TaskRunRecords::inVar(VAR_PATH);
+        $taskRows = $taskRecords->report($scheduledTasks, new DateTimeImmutable(), null, $firstSeen);
+        // Tasks have run through the wrapper for two hours, yet nothing is
+        // recorded: the records cannot be written, so nothing here can be late.
+        if ($firstSeen !== [] && min($firstSeen) < time() - 7200 && $taskRecords->since() === null) {
+            $taskReportError = _translate('No scheduled task has recorded a run. Check that the web server user can write to')
+                . ' ' . VAR_PATH . '/' . TaskRunRecords::DIRECTORY;
+        }
+    } catch (Throwable $e) {
+        $taskReportError = $e->getMessage();
+        LoggerUtility::logError('health: cannot read the scheduled tasks', ['exception' => $taskReportError]);
+    }
+}
+foreach ($taskRows as $row) {
+    $name = $row['task'];
+    $isLate = $row['state'] === 'late';
+    setStateAndMaybeAlert(
+        $state,
+        "task:$name",
+        // Recovery needs a recorded success since the task's time. A run in
+        // progress, or a missing record, keeps the state it had.
+        $isLate ? 'warn' : ($row['recovered'] ? 'ok' : ($state["task:$name"] ?? 'ok')),
+        function ($old, $new) use ($row, $name): bool {
+            if ($new === 'warn') {
+                $lastSuccess = $row['late']['last_success'] ?? null;
+                return null !== SystemService::insertSystemAlert(
+                    'warn',
+                    'scheduled_task',
+                    sprintf(_translate('Scheduled task "%s" has not succeeded since it was due at %s.'), $row['description'] ?: $name, TaskRunRecords::format((int) $row['late']['due']))
+                        . ' ' . ($lastSuccess === null
+                            ? _translate('It has not succeeded since its runs were first recorded.')
+                            : sprintf(_translate('Its last success started at %s.'), TaskRunRecords::format((int) $lastSuccess))),
+                    ['task' => $name, 'exit' => $row['record']['last']['exit'] ?? null],
+                    'admin'
+                );
+            } elseif ($old === 'warn') {
+                return null !== SystemService::insertSystemAlert(
+                    'info',
+                    'scheduled_task',
+                    sprintf(_translate('Scheduled task "%s" succeeds again.'), $row['description'] ?: $name),
+                    ['task' => $name],
+                    'admin'
+                );
+            }
+            return true;
+        }
+    );
+    if ($isLate) {
+        $lateCount++;
+    }
+}
+if ($lateCount > 0 || $taskReportError !== null) {
+    $warnCount++;
+} elseif ($taskRows !== []) {
+    $okCount++;
+}
+
 // ---- 8) Mail server ----
 // Result emails and support requests go through the mail server in the config
 // file. This check logs in and disconnects. It sends no email. A changed
@@ -607,6 +698,38 @@ foreach ($dirResults as $name => $info) {
 $dirTable->setRows($dirRows);
 $dirTable->render();
 $output->writeln('');
+
+// Scheduled tasks table
+if ($taskReportError !== null) {
+    $output->writeln('<fg=yellow>' . _translate('The scheduled tasks could not be checked:') . '</> ' . $taskReportError);
+    $output->writeln('');
+}
+if ($taskRows !== []) {
+    $taskTable = new Table($output);
+    $taskTable->setHeaderTitle(strtoupper(_translate('Scheduled Tasks')));
+    $taskTable->setHeaders([_translate('Task'), _translate('Status'), _translate('Last run'), _translate('Last success')]);
+    $taskTableRows = [];
+    foreach ($taskRows as $row) {
+        $last = $row['record']['last'] ?? null;
+        $success = $row['record']['last_success']['started'] ?? null;
+        $taskTableRows[] = [
+            $row['task'],
+            match ($row['state']) {
+                'late' => '<fg=red>' . _translate('LATE') . '</>',
+                'failing' => '<fg=yellow>' . _translate('FAILED') . '</>',
+                'running' => _translate('RUNNING'),
+                'waiting' => '<fg=gray>' . _translate('NOT RUN YET') . '</>',
+                default => '<fg=green>' . _translate('OK') . '</>',
+            },
+            $last === null ? '-' : TaskRunRecords::format((int) $last['started']) . ' '
+                . sprintf(_translate('(%d s, exit code %d)'), (int) $last['seconds'], (int) $last['exit']),
+            $success === null ? '-' : TaskRunRecords::format((int) $success),
+        ];
+    }
+    $taskTable->setRows($taskTableRows);
+    $taskTable->render();
+    $output->writeln('');
+}
 
 // Summary
 $output->writeln(str_repeat('=', 60));
