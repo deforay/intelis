@@ -241,6 +241,16 @@ final class LabConnectServiceTest extends TestCase
         self::assertNull($this->service([])->connectedLab());
     }
 
+    private static function isLockWaitTimeout(\Throwable $e): bool
+    {
+        for (; $e !== null; $e = $e->getPrevious()) {
+            if ((int) $e->getCode() === 1205 || str_contains($e->getMessage(), 'Lock wait timeout')) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** A connection of its own: it sees only what the service committed. */
     private static function otherConnection(): mysqli
     {
@@ -303,8 +313,9 @@ final class LabConnectServiceTest extends TestCase
             $waited = false;
             try {
                 $this->service([])->saveToken('sts_second');
-            } catch (\Throwable) {
-                $waited = true;
+            } catch (\Throwable $e) {
+                // 1205: the lock wait timed out, so the save waited and gave up.
+                $waited = self::isLockWaitTimeout($e);
             }
             self::assertTrue($waited, 'the second save waits for the first');
             self::assertSame([], self::committedInstances());
@@ -334,8 +345,9 @@ final class LabConnectServiceTest extends TestCase
             $waited = false;
             try {
                 $this->service([])->saveToken('sts_second');
-            } catch (\Throwable) {
-                $waited = true;
+            } catch (\Throwable $e) {
+                // 1205: the lock wait timed out, so the save waited and gave up.
+                $waited = self::isLockWaitTimeout($e);
             }
             self::assertTrue($waited, 'the second save waits while the first is open');
             self::assertSame([], self::committedInstances());

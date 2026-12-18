@@ -406,7 +406,7 @@ try {
         throw new RuntimeException("Metadata refresh failed");
     }
 
-    $io->text("✅ <info>Metadata refresh completed successfully.</info>");
+    $io->text('✅ <info>' . _translate('Metadata refresh completed successfully.') . '</info>');
 
     // Lab Selection, only from an STS that does not know setup keys.
     if ($usePicker) {

@@ -90,11 +90,16 @@ fi
 # start in a subshell, so each container's id goes into a file, not a variable.
 started="$(mktemp)"
 sts_ca=""
-cleanup() {
+# Removes the containers this run started so far, by their ids.
+remove_started() {
     local id
     while read -r id; do
         [ -n "$id" ] && docker rm -f "$id" >/dev/null 2>&1 || true
     done <"$started"
+    : >"$started"
+}
+cleanup() {
+    remove_started
     rm -f "$started"
     [ -z "$sts_ca" ] || rm -f "$sts_ca"
     rmdir "$lock_dir" 2>/dev/null || true
@@ -274,14 +279,14 @@ record() {
             >"$CASTS_DIR/.$scenario.log" 2>&1; then
         log "record-casts: $scenario failed; last lines of $CASTS_DIR/.$scenario.log:"
         tail -n 30 "$CASTS_DIR/.$scenario.log" >&2
-        docker rm -f "$container" intelis-casts-backup-server "$STS_CONTAINER" >/dev/null 2>&1
+        remove_started
         exit 1
     fi
 
     local tmp
     tmp="$(mktemp)"
     docker cp "$container:/tmp/out/$scenario.cast" "$tmp"
-    docker rm -f "$container" intelis-casts-backup-server "$STS_CONTAINER" >/dev/null 2>&1
+    remove_started
     if ! check_for_leaks "$tmp"; then
         mv "$tmp" "$CASTS_DIR/.$scenario.rejected.cast"
         log "record-casts: kept as $CASTS_DIR/.$scenario.rejected.cast for inspection"
