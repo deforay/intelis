@@ -526,6 +526,13 @@ body.sidebar-collapse .vlsm-sidebar-allbtn {
     min-height: 45px;
 }
 
+/* A panel that starts folded is folded from the first paint. Until
+   FilterPanel.init() runs, after the page has loaded, the body would show
+   and then close. init() marks the panel ready and the slides take over. */
+.filter-panel.filter-panel-collapsed:not(.filter-panel-ready) .filter-panel-body {
+    display: none;
+}
+
 .filter-panel:not(.filter-panel-collapsed) .filter-panel-summary {
     display: none;
 }
