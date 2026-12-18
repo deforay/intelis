@@ -1073,7 +1073,11 @@ try {
                                     $from
                                 ));
                             } else {
-                                $closingNotes[] = 'Port ' . $dbPort . ' is closed. When you want it open: sudo ' . $rule;
+                                $closingNotes[] = sprintf(
+                                    _translate('Port %s is closed. When you want it open: %s'),
+                                    (string) $dbPort,
+                                    'sudo ' . $rule
+                                );
                             }
                         } elseif ($prompt->confirm("Open port $dbPort to $from?", $toolAddress !== '%')) {
                             if (runPrivileged($rule)) {
