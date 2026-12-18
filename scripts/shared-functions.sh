@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=34
+SHARED_FN_VERSION=35
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1255,10 +1255,13 @@ io_walk_jobs() {
 # account, so a symlink let anyone running code as that account change what
 # the next `sudo intelis` ran as root. $2 is the script to copy: the
 # downloaded release, which that account cannot write. Without it the copy
-# comes from the installation. When the script has the INSTALLED_APP_DIR=""
-# line, the copy gets the installation's path there, so it keeps acting on
-# that installation when the machine has more than one. An older script
-# without the line finds the installation under /var/www by itself.
+# comes from the installation. The copy gets the installation's path on its
+# INSTALLED_APP_DIR="" line, so it keeps acting on that installation when the
+# machine has more than one.
+#
+# A release from before that line finds its installation by searching
+# /var/www, which can pick another installation, so it keeps the symlink it
+# had. The copy replaces it once the installation runs a newer release.
 install_intelis_command() {
     local lis_path="$1" source="${2:-$1/intelis}"
     local target="${INTELIS_COMMAND_TARGET:-/usr/local/bin/intelis}" tmp
@@ -1268,26 +1271,31 @@ install_intelis_command() {
         print warning "intelis script not found at ${source}, so the intelis command was not installed"
         return 1
     fi
-    tmp="$(mktemp)" || return 1
-    if grep -qx 'INSTALLED_APP_DIR=""' "$source"; then
-        # The path goes inside double quotes in a bash script.
-        case "$lis_path" in
-            *'"'* | *'\'* | *'$'* | *'`'*)
-                rm -f "$tmp"
-                print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
-                return 1
-                ;;
-        esac
-        # awk takes the path from the environment as it is: sed would read
-        # & and \ in it as its own.
-        INTELIS_APP_PATH="$lis_path" awk '
-            !done && $0 == "INSTALLED_APP_DIR=\"\"" { print "INSTALLED_APP_DIR=\"" ENVIRON["INTELIS_APP_PATH"] "\""; done = 1; next }
-            { print }' "$source" >"$tmp"
-        grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" || : >"$tmp"
-    else
-        cat "$source" >"$tmp"
+    if ! grep -qx 'INSTALLED_APP_DIR=""' "$source"; then
+        [ -f "${lis_path}/intelis" ] || return 1
+        chmod 755 "${lis_path}/intelis" 2>/dev/null || true
+        rm -f "$target" 2>/dev/null || true
+        ln -s "${lis_path}/intelis" "$target" || return 1
+        print info "intelis command linked to ${lis_path}/intelis. It becomes a copy owned by root with a newer release."
+        return 0
     fi
-    if [ "$(head -c 2 "$tmp")" != '#!' ] || ! bash -n "$tmp" 2>/dev/null; then
+    # The path goes inside double quotes in a bash script.
+    case "$lis_path" in
+        *'"'* | *'\'* | *'$'* | *'`'*)
+            print warning "The installation path ${lis_path} has characters the intelis command cannot hold, so it was not installed"
+            return 1
+            ;;
+    esac
+    tmp="$(mktemp)" || return 1
+    # awk takes the path from the environment as it is: sed would read & and
+    # \ in it as its own. A copy cut short must not replace the command, so
+    # it has to have every line of the script.
+    if ! INTELIS_APP_PATH="$lis_path" awk '
+            !done && $0 == "INSTALLED_APP_DIR=\"\"" { print "INSTALLED_APP_DIR=\"" ENVIRON["INTELIS_APP_PATH"] "\""; done = 1; next }
+            { print }' "$source" >"$tmp" ||
+        ! grep -qxF "INSTALLED_APP_DIR=\"${lis_path}\"" "$tmp" ||
+        [ "$(wc -l <"$tmp")" -ne "$(wc -l <"$source")" ] ||
+        [ "$(head -c 2 "$tmp")" != '#!' ] || ! bash -n "$tmp" 2>/dev/null; then
         rm -f "$tmp"
         print warning "Could not prepare the intelis command from ${source}, so it was not installed"
         return 1

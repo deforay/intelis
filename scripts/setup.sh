@@ -159,7 +159,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 34
+intelis_require_shared_fn_version 35
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1489,7 +1489,7 @@ rsync -a --info=progress2 "$temp_dir/intelis-master/" "$lis_path/"
 # Keep the intelis script from the download, which only root can write, for
 # installing the intelis command later: by then the web server's account can
 # write the copy in the installation.
-cp "$temp_dir/intelis-master/intelis" "$temp_dir/intelis-command" 2>/dev/null || true
+cp "$temp_dir/intelis-master/intelis" "$temp_dir/intelis-command" || rm -f "$temp_dir/intelis-command"
 rm -rf "$temp_dir/intelis-master/"
 
 log_action "LIS copied to ${lis_path}."

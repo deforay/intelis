@@ -108,19 +108,48 @@ final class IntelisCommandInstallTest extends TestCase
     }
 
     /**
-     * A release from before this change has no INSTALLED_APP_DIR line. It
-     * still gets a root-owned copy, which finds the installation itself.
+     * A release from before the INSTALLED_APP_DIR line searches /var/www for
+     * its installation and can pick another one, so it keeps its symlink.
      */
-    public function testAnOlderScriptIsCopiedAsItIs(): void
+    public function testAnOlderScriptKeepsItsLink(): void
     {
-        $older = "#!/usr/bin/env bash\necho older\n";
-        file_put_contents($this->install . '/intelis', $older);
-        symlink($this->install . '/intelis', $this->target);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
 
         $this->assertSame('rc=0', $this->installCommand($this->install));
 
-        $this->assertFalse(is_link($this->target));
-        $this->assertSame($older, file_get_contents($this->target));
+        $this->assertTrue(is_link($this->target));
+        $this->assertSame($this->install . '/intelis', readlink($this->target));
+    }
+
+    /** A copy cut short leaves the command that was there. */
+    public function testAFailedCopyLeavesTheCommandAsItWas(): void
+    {
+        file_put_contents($this->target, "#!/bin/bash\necho working\n");
+        file_put_contents(
+            $this->dir . '/stub/awk',
+            "#!/bin/bash\nprintf '#!/usr/bin/env bash\\nINSTALLED_APP_DIR=\"%s\"\\n' \"\$INTELIS_APP_PATH\"\nexit 1\n"
+        );
+        chmod($this->dir . '/stub/awk', 0755);
+
+        $this->assertSame('rc=1', $this->installCommand($this->install, '', $this->dir . '/stub'));
+
+        $this->assertSame("#!/bin/bash\necho working\n", file_get_contents($this->target));
+    }
+
+    /** Both callers copy the downloaded script, never the installation's. */
+    public function testSetupAndUpgradeInstallFromTheDownload(): void
+    {
+        $root = dirname(__DIR__, 3) . '/scripts/';
+        $this->assertSame(1, preg_match_all(
+            '/^if install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-command"; then$/m',
+            (string) file_get_contents($root . 'setup.sh')
+        ));
+        $this->assertSame(1, preg_match_all(
+            '/^\s+install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-master\/intelis" \|\| true$/m',
+            (string) file_get_contents($root . 'upgrade.sh')
+        ));
+        $both = file_get_contents($root . 'setup.sh') . file_get_contents($root . 'upgrade.sh');
+        $this->assertSame(2, preg_match_all('/install_intelis_command "/', $both));
     }
 
     /**
@@ -163,7 +192,7 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame(1, preg_match_all('/sudo -u www-data php ' . $pending . '/', $upgrade));
     }
 
-    private function installCommand(string $path, string $source = ''): string
+    private function installCommand(string $path, string $source = '', string $pathPrefix = ''): string
     {
         $shared = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/shared-functions.sh');
         self::assertSame(
@@ -171,7 +200,8 @@ final class IntelisCommandInstallTest extends TestCase
             preg_match('/^install_intelis_command\(\) \{\n.*?^\}\n/ms', $shared, $match),
             'install_intelis_command is defined in shared-functions.sh.'
         );
-        $script = 'print() { :; }' . "\n" . $match[0]
+        $script = ($pathPrefix === '' ? '' : 'PATH=' . escapeshellarg($pathPrefix) . ':"$PATH"' . "\n")
+            . 'print() { :; }' . "\n" . $match[0]
             . 'INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
             . ' install_intelis_command ' . escapeshellarg($path)
             . ($source === '' ? '' : ' ' . escapeshellarg($source)) . '; echo "rc=$?"';
