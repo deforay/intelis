@@ -102,6 +102,26 @@ final class SpreadsheetUtility
     }
 
     /**
+     * The script tags for the DataTables Buttons HTML5 script, then the CSV
+     * guard (public/assets/js/csv-cell.js) inline right after it.
+     *
+     * The guard makes every CSV button write formula-like text as text.
+     * Printed inline, it cannot fail to load while the Buttons script loads.
+     * When the guard file cannot be read, this returns nothing, so a page has
+     * no CSV button rather than an unsafe one.
+     */
+    public static function buttonsWithCsvGuard(string $buttonsScriptUrl, string $guardFile): string
+    {
+        static $guards = [];
+        $guard = $guards[$guardFile] ??= is_file($guardFile) ? (string) file_get_contents($guardFile) : '';
+        if (!str_contains($guard, 'guardCsvButtons') || stripos($guard, '</script') !== false) {
+            return '';
+        }
+        return '<script type="text/javascript" src="' . htmlspecialchars($buttonsScriptUrl, ENT_QUOTES) . '"></script>'
+            . "\n" . '<script type="text/javascript">' . $guard . '</script>' . "\n";
+    }
+
+    /**
      * An export row, each value written by cell(), all with one style.
      *
      * @param array<array<mixed>|bool|DateInterval|DateTimeInterface|float|int|string|null> $values

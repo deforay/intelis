@@ -788,6 +788,20 @@ function _asset(string $path): string
     return $versions[$path] !== '' ? "{$path}?v={$versions[$path]}" : $path;
 }
 
+/**
+ * The DataTables Buttons HTML5 script, with csv-cell.js inline right after it,
+ * or nothing when csv-cell.js cannot be read. See
+ * SpreadsheetUtility::buttonsWithCsvGuard(). check-spreadsheet-cells refuses
+ * buttons.html5 named anywhere but here.
+ */
+function _buttonsHtml5Scripts(): string
+{
+    return \App\Utilities\SpreadsheetUtility::buttonsWithCsvGuard(
+        _asset('/assets/js/buttons.html5.min.js'),
+        WEB_ROOT . '/assets/js/csv-cell.js'
+    );
+}
+
 function _getFromFileCache(string $key, callable $computeValueCallback, ?array $tags = [], int $expiration = 3600)
 {
     /** @var FileCacheUtility $fileCache */

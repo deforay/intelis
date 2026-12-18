@@ -26,12 +26,14 @@
  * stored.
  *
  * Rule 3, CSV made in the browser. public/assets/js/csv-cell.js holds the
- * same rule for scripts: loaded after the DataTables Buttons HTML5 script, it
- * makes every CSV button safe, and csvDownload() saves a CSV file a page
- * builds itself. A file that loads the Buttons HTML5 script must load
- * csv-cell.js after it, and no other script may name text/csv. In a page,
- * the script is the page's markup; PHP code, such as a Content-Type header,
- * is not read for this. Minified libraries are left out.
+ * same rule for scripts: it makes every DataTables CSV button safe, and its
+ * csvDownload() saves a CSV file a page builds itself. _buttonsHtml5Scripts()
+ * prints the Buttons HTML5 script with csv-cell.js inline right after it, so
+ * the one cannot load without the other. No other file may name
+ * buttons.html5, even in a comment, and no script other than csv-cell.js may
+ * name text/csv. In a page, the script is the page's markup; PHP code, such
+ * as a Content-Type header, is not read for text/csv. Minified libraries are
+ * left out.
  *
  * The check stops these calls from coming back by accident. A name built on
  * purpose, such as 'from' . 'Value', is for code review to refuse. The check
@@ -57,6 +59,9 @@ const SOURCE_DIRS = ['app', 'bin', 'sys', 'public', 'scripts', 'run-once', 'dev'
 
 /** Files allowed to name OpenSpout's own cell builders (rule 1). */
 const EXEMPT_CELLS = ['app/classes/Utilities/SpreadsheetUtility.php', 'bin/build/check-spreadsheet-cells.php'];
+
+/** The one file allowed to name the Buttons HTML5 script (rule 3): it holds _buttonsHtml5Scripts(). */
+const BUTTONS_LOADERS = ['app/system/functions.php'];
 
 /** This check: its description names what it looks for. */
 const SELF_PATH = 'bin/build/check-spreadsheet-cells.php';
@@ -213,17 +218,16 @@ function refusedCsvWriting(string $source): array
  *
  * @return list<string>
  */
-function refusedBrowserCsv(string $source, bool $isScript): array
+function refusedBrowserCsv(string $source, bool $isScript, bool $loadsButtons): array
 {
     $lineOf = static fn(int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
     $found = [];
 
-    // (a) csv-cell.js after the Buttons HTML5 script, which defines csvHtml5.
-    if (preg_match('/buttons\.html5(\.min)?\.js/', $source, $m, PREG_OFFSET_CAPTURE) === 1) {
-        $helper = strpos($source, 'csv-cell.js', $m[0][1]);
-        if ($helper === false) {
-            $found[] = $lineOf($m[0][1]) . ': loads the Buttons HTML5 script without csv-cell.js after it';
-        }
+    // (a) Only _buttonsHtml5Scripts() loads the Buttons HTML5 script, which
+    // defines csvHtml5: it prints csv-cell.js inline right after it. Any
+    // mention counts, a comment too, so nothing here needs reading closely.
+    if (!$loadsButtons && preg_match('/buttons\.html5/i', $source, $m, PREG_OFFSET_CAPTURE) === 1) {
+        $found[] = $lineOf($m[0][1]) . ': names the Buttons HTML5 script: print it with _buttonsHtml5Scripts()';
     }
 
     // (b) No other script makes a text/csv file. In a page, the script is
@@ -275,7 +279,10 @@ foreach ($dirs as $dir) {
         $read++;
         $source = (string) file_get_contents($path);
         $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
-        foreach (str_ends_with($path, '/' . SELF_PATH) ? [] : refusedBrowserCsv($source, $isScript) as $call) {
+        $browserCsv = str_ends_with($path, '/' . SELF_PATH)
+            ? []
+            : refusedBrowserCsv($source, $isScript, $isOneOf(BUTTONS_LOADERS));
+        foreach ($browserCsv as $call) {
             $csvProblems[] = "$shown:$call";
         }
         if ($isScript) {
