@@ -13,8 +13,8 @@
  * The check reads every PHP file in the folders it is given with PHP's
  * tokenizer, so a call named in a comment or a string does not count. It fails
  * on any static call to Cell::fromValue() or Row::fromValues*(), whether the
- * class is named short, qualified, fully qualified or through a `use ... as`
- * alias. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
+ * class is named short, qualified, fully qualified or through an alias in a
+ * simple, comma-separated or grouped use statement. SpreadsheetUtility itself is exempt. tests/ is not read: tests build
  * upload fixtures, some with formula cells on purpose.
  *
  * Usage:
@@ -61,14 +61,7 @@ function refusedCalls(string $source): array
     ));
     $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
 
-    // `use OpenSpout\Common\Entity\Row as R;` makes R mean Row.
-    $aliases = [];
-    $use = '/\buse\s+\\\\?OpenSpout\\\\Common\\\\Entity\\\\(Row|Cell)\s+as\s+(\w+)/i';
-    if (preg_match_all($use, $source, $m, PREG_SET_ORDER)) {
-        foreach ($m as [, $class, $alias]) {
-            $aliases[strtolower($alias)] = strtolower($class);
-        }
-    }
+    $aliases = importedNames($source);
 
     $found = [];
     $last = count($tokens) - 3;
@@ -93,16 +86,51 @@ function refusedCalls(string $source): array
     return $found;
 }
 
+/**
+ * The names a file's use statements give Row and Cell, lower case: name => class.
+ * Reads simple, comma-separated and grouped imports:
+ * `use OpenSpout\Common\Entity\Row as R;`, `use A\B, OpenSpout\Common\Entity\Cell;`
+ * and `use OpenSpout\Common\Entity\{Row as R, Cell};`.
+ *
+ * @return array<string, string>
+ */
+function importedNames(string $source): array
+{
+    $aliases = [];
+    preg_match_all('/\buse\s+([\\\\\w\s,]*?)(?:\{([^}]*)\})?\s*;/i', $source, $statements, PREG_SET_ORDER);
+    foreach ($statements as $statement) {
+        $prefix = '';
+        $items = explode(',', $statement[1]);
+        if (($statement[2] ?? '') !== '') {
+            $prefix = trim($statement[1]);
+            $items = explode(',', $statement[2]);
+        }
+        foreach ($items as $item) {
+            if (!preg_match('/^\s*([\\\\\w]+)(?:\s+as\s+(\w+))?\s*$/i', $item, $parts)) {
+                continue;
+            }
+            $name = strtolower(ltrim($prefix . $parts[1], '\\'));
+            if (preg_match('/^openspout\\\\common\\\\entity\\\\(row|cell)$/', $name, $class)) {
+                $alias = strtolower($parts[2] ?? '') ?: $class[1];
+                $aliases[$alias] = $class[1];
+            }
+        }
+    }
+    return $aliases;
+}
+
 $problems = [];
 $read = 0;
+$exempt = realpath("$root/" . EXEMPT);
 foreach ($dirs as $dir) {
     if (!is_dir($dir)) {
         continue;
     }
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
-        $path = str_replace('\\', '/', $file->getPathname());
-        if ($file->getExtension() !== 'php' || str_ends_with($path, '/' . EXEMPT)) {
+        $path = str_replace('\\', '/', (string) ($file->getRealPath() ?: $file->getPathname()));
+        // Compared resolved, so a relative folder argument keeps the exemption.
+        if ($file->getExtension() !== 'php' || $path === $exempt || str_ends_with($path, '/' . EXEMPT)) {
             continue;
         }
         $read++;
