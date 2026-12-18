@@ -140,7 +140,7 @@ final class EidListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    public function testRequestListReadsOnePageInKeyOrder(): void
     {
         // The key must be this table's own: a wrong name fails the whole query.
         $codes = $this->listed('/eid/requests/get-request-list.php', [
@@ -152,6 +152,11 @@ final class EidListingSqlEncodingTest extends TestCase
         self::assertStringContainsString(
             'ORDER BY vl.sample_code DESC, vl.eid_id DESC',
             (string) ($_SESSION['eidRequestSearchResultQuery'] ?? '')
+        );
+        // Without it MySQL hash-joins the tiny lookup tables and sorts every sample.
+        self::assertStringStartsWith(
+            'SELECT /*+ NO_BNL() */',
+            ltrim((string) ($_SESSION['eidRequestSearchResultQuery'] ?? ''))
         );
     }
 

@@ -111,6 +111,8 @@ $sQuery = '';
 // which reads and sorts every sample before keeping one page. Every join
 // below is on a primary key, so without hash joins MySQL reads the sort
 // index and looks up each page row's names.
+// The count drops the hint with the select list: it has no ORDER BY, and a
+// hash join over the lookups the count still needs is the cheap plan.
 $sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*, l.facility_name as lab_name, rtbr.result as lamResult, ts.status_name, b.batch_code FROM form_tb as vl
           LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
           LEFT JOIN facility_details as l ON vl.lab_id=l.facility_id

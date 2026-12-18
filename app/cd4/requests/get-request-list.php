@@ -78,6 +78,8 @@ if (!empty($columnSearch)) {
 // which reads and sorts every sample before keeping one page (9.5 s for 10
 // rows on 591,582). Every join below is on a primary key, so without hash
 // joins MySQL reads the sort index and looks up each page row's names.
+// The count drops the hint with the select list: it has no ORDER BY, and a
+// hash join over the lookups the count still needs is the cheap plan.
 $sQuery = "SELECT /*+ NO_BNL() */
                vl.cd4_id,
                vl.sample_code,
