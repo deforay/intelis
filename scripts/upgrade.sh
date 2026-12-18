@@ -4,6 +4,9 @@
 # sudo wget -O /usr/local/bin/intelis-update https://raw.githubusercontent.com/deforay/intelis/master/scripts/upgrade.sh && sudo chmod +x /usr/local/bin/intelis-update
 # sudo intelis-update
 #
+# After each upgrade that updates an instance, intelis-update replaces itself
+# with the latest copy from GitHub, so the wget above is needed only once.
+#
 # Options:
 #   -p PATH            Specify the LIS installation path (e.g., -p /var/www/intelis)
 #   -A                 Auto-detect and update ALL intelis installations in /var/www
@@ -3242,5 +3245,98 @@ if [ "$(current_php_branch)" = "8.4" ]; then
     print info "  Move this server to PHP 8.5 with: intelis update --php 8.5"
 fi
 
+# Replace the installed intelis-update with the latest upgrade.sh, so the
+# command that deploys keeps up with the app it deploys. Nothing else refreshes
+# it when it is run directly or by intelis-runner: a server could keep a copy
+# from months back, and a copy from before PHP-FPM support deployed without
+# reloading PHP-FPM, so the sites served the old code until someone did.
+#
+# Only a working copy that differs is installed. It is written beside the
+# installed one and moved into place. Bash reads this script as it runs, and a
+# copy written over it in place made a test run skip its remaining steps and
+# exit 0. Moved, the old file stays open and this run finishes on it. The new
+# copy runs next time.
+#
+# Best-effort: nothing here may fail an upgrade that succeeded, so every step
+# is guarded and the function always returns 0.
+# Usage: refresh_installed_intelis_update <downloaded upgrade.sh> [installed command]
+refresh_installed_intelis_update() {
+    local src="$1" dest="${2:-/usr/local/bin/intelis-update}" tmp
+    [ -f "$src" ] && [ -f "$dest" ] || return 0
+    # A symlink is an admin's own setup: replacing it with a file would undo it.
+    [ -L "$dest" ] && return 0
+    cmp -s "$src" "$dest" && return 0
+    # The function's own name proves it is a current upgrade.sh, not an error
+    # page, and the last line that it was not cut short.
+    if ! grep -q '^refresh_installed_intelis_update()' "$src" 2>/dev/null ||
+        [ "$(tail -n 1 "$src" 2>/dev/null)" != '# intelis-update ends here' ] ||
+        ! bash -n "$src" 2>/dev/null; then
+        print warning "The downloaded intelis-update is not a working script, so ${dest} was left as it was."
+        log_action "Skipped refreshing ${dest}: the download is not a working upgrade.sh"
+        return 0
+    fi
+    tmp="$(mktemp "${dest}.new.XXXXXX" 2>/dev/null)" || tmp=""
+    if [ -z "$tmp" ]; then
+        print warning "Could not write beside ${dest}, so it was left as it was."
+        log_action "Refreshing ${dest} failed: could not write beside it"
+        return 0
+    fi
+    if cp "$src" "$tmp" 2>/dev/null && chmod 755 "$tmp" 2>/dev/null && mv -f "$tmp" "$dest" 2>/dev/null; then
+        print info "Updated ${dest} to the latest version. It is used from the next run."
+        log_action "Refreshed ${dest}"
+    else
+        rm -f "$tmp" 2>/dev/null || true
+        print warning "Could not update ${dest}, so it was left as it was."
+        log_action "Refreshing ${dest} failed"
+    fi
+    return 0
+}
+
+# Downloads the latest upgrade.sh to <file>, from GitHub, as the first install
+# did. The instances and their scripts/ folders belong to www-data, so a copy
+# taken from them could hand a compromised web app a script that root runs
+# next time. HTTPS only, and no redirects, with either tool.
+download_intelis_update() { # download_intelis_update <file>
+    local url="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF:-master}/scripts/upgrade.sh"
+    # wget's -T limits a stall, not the whole download: a link that trickles
+    # bytes would otherwise hold a finished upgrade open, and a remote one past
+    # the runner's time limit.
+    local deadline=()
+    command -v timeout >/dev/null 2>&1 && deadline=(timeout 60)
+    if command -v wget >/dev/null 2>&1; then
+        "${deadline[@]}" wget -q --https-only --max-redirect=0 -T 15 -t 2 -O "$1" "$url" 2>/dev/null
+    elif command -v curl >/dev/null 2>&1; then
+        "${deadline[@]}" curl -fsS --proto '=https' --max-redirs 0 --connect-timeout 15 --max-time 60 --retry 1 -o "$1" "$url" 2>/dev/null
+    else
+        return 1
+    fi
+}
+
+# Refreshes the installed intelis-update after an upgrade that updated at
+# least one instance. Always returns 0.
+# Usage: self_refresh_intelis_update <instances updated> [installed command]
+self_refresh_intelis_update() {
+    local updated="${1:-0}" dest="${2:-/usr/local/bin/intelis-update}" new
+    [ "$updated" -gt 0 ] 2>/dev/null || return 0
+    new="$(mktemp 2>/dev/null)" || new=""
+    if [ -n "$new" ] && download_intelis_update "$new"; then
+        refresh_installed_intelis_update "$new" "$dest"
+    else
+        print warning "Could not download the latest intelis-update, so the installed one was kept."
+        log_action "intelis-update self-refresh skipped: download failed"
+    fi
+    if [ -n "$new" ]; then
+        rm -f "$new" 2>/dev/null || true
+    fi
+    return 0
+}
+
+self_refresh_intelis_update "${#updated_instances[@]}"
+# Counted again, so the total includes the download above
+_total_seconds=$(( $(date +%s) - upgrade_started_at ))
+
 print info "Total time: $(format_duration "${_total_seconds}")"
 log_action "Upgrade finished in $(format_duration "${_total_seconds}")"
+
+# A copy that does not end with this line was cut short: refresh_installed_intelis_update refuses it.
+# intelis-update ends here
