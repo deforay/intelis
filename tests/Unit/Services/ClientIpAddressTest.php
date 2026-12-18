@@ -159,6 +159,16 @@ final class ClientIpAddressTest extends TestCase
         $this->assertSame('10.0.0.5', ClientIpUtility::fromRequest($request, ['10.0.1.0/24']));
     }
 
+    public function testCloudflareRangesAreReadFromTheirFileWithoutTheComments(): void
+    {
+        $ranges = ClientIpUtility::cloudflare();
+
+        $this->assertContains('162.158.0.0/15', $ranges);
+        $this->assertContains('2400:cb00::/32', $ranges);
+        $this->assertSame($ranges, ClientIpUtility::proxyList($ranges), 'every line is a range');
+        $this->assertGreaterThanOrEqual(20, count($ranges));
+    }
+
     public function testAProxyListWithBadEntriesKeepsTheGoodOnes(): void
     {
         $this->assertSame(
