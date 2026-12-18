@@ -883,8 +883,13 @@ try {
                     return;
                 }
 
+                if (typeof window.csvDownload !== 'function') {
+                    alert(<?= json_encode(_translate('CSV export is not available on this page. Reload the page and try again.'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
+                    return;
+                }
+
                 const columns = <?php echo json_encode($colArr ?? []); ?>;
-                csvDownload(
+                window.csvDownload(
                     'Snapshot_Rev' + revision + '_<?= _jsStringEscape(htmlspecialchars($sampleCode ?? "")) ?>.csv',
                     [columns, columns.map(col => snapshot[col])]
                 );

@@ -227,6 +227,38 @@ final class CheckSpreadsheetCellsTest extends TestCase
                 'app/page.php',
                 "<?= SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.js'), \$g, \$m) ?>",
             ],
+            'the loader in a PHP comment' => [
+                'app/page.php',
+                "<?php // SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m)",
+            ],
+            'the loader as text in markup' => [
+                'app/page.php',
+                "<script>buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'));</script>",
+            ],
+            'the loader name on another class' => [
+                'app/page.php',
+                "<?= PageUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
+            ],
+            'the loader name as a function' => [
+                'app/page.php',
+                "<?= buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
+            ],
+            'the loader name on an object' => [
+                'app/page.php',
+                "<?= SpreadsheetUtility->buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
+            ],
+            'the loader without _asset()' => [
+                'app/page.php',
+                "<?= SpreadsheetUtility::buttonsWithCsvGuard(url('/assets/js/buttons.html5.min.js'), \$g, \$m) ?>",
+            ],
+            'the loader with more after the path' => [
+                'app/page.php',
+                "<?= SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js' . \$v), \$g) ?>",
+            ],
+            'the loader in a script file' => [
+                'app/module.js',
+                "SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'))",
+            ],
             'a CSV download built in a page' => [
                 'app/page.php',
                 "<script>new Blob([a.join(',')], {type: 'text/csv;charset=utf-8;'});</script>",
