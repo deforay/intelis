@@ -1,28 +1,35 @@
 <?php
 
 /**
- * Static check: every spreadsheet cell an export writes goes through
- * SpreadsheetUtility::cell(), row() or rowWithStyles().
+ * Static check: every spreadsheet cell and every CSV field an export writes
+ * goes through SpreadsheetUtility, so text from a sample, such as
+ * =HYPERLINK(...), is shown as text and never runs when a lab opens the file.
  *
- * OpenSpout's Cell::fromValue() writes any text that starts with "=" as a
- * formula, and Row::fromValues(), fromValuesWithStyle() and
- * fromValuesWithStyles() call it for every value. A patient name or an
- * analyzer reading such as =HYPERLINK(...) then runs as a formula when a lab
- * opens the export. The helpers write that text as text.
+ * Rule 1, spreadsheet cells. OpenSpout's Cell::fromValue() writes any text
+ * that starts with "=" as a formula, and Row::fromValues(),
+ * fromValuesWithStyle() and fromValuesWithStyles() call it for every value.
+ * Use SpreadsheetUtility::cell(), row() or rowWithStyles() instead. The check
+ * refuses any call to a method with one of these names, whatever the class is
+ * called and however it is called: Row::, $class::, static:: or $row->. Going
+ * by the method name alone means no import, alias or namespace can hide a
+ * call. No other class in the code base has methods with these names. Text
+ * naming one of them, as in a callable such as [Cell::class, 'fromValue'],
+ * 'Row::fromValues' or "{$class}::fromValue", fails too.
  *
- * The check reads every PHP file in the folders it is given with PHP's
- * tokenizer, so a call named in a comment or a string does not count. It fails
- * on any call to a method named fromValue(), fromValues(),
- * fromValuesWithStyle() or fromValuesWithStyles(), whatever the class is
- * called and however it is called: Row::, $class::, static:: or $row->.
- * Going by the method name alone means no import, alias or namespace can
- * hide a call. Text naming one of these methods, as in a callable such as
- * [Cell::class, 'fromValue'], 'Row::fromValues' or "{$class}::fromValue",
- * fails too. The check stops these calls from coming back by accident. A name
- * built on purpose, such as 'from' . 'Value', is for code review to refuse. No other class in the code base has methods with these
- * names. SpreadsheetUtility and this check are exempt. tests/ is not read: tests build
- * upload fixtures, some with formula cells on purpose. A folder that does not
- * exist fails the check, so a mistyped folder cannot pass by reading nothing.
+ * Rule 2, CSV fields. A CSV file has no cell types: Excel runs text starting
+ * with = + - @, a tab or a carriage return. Write CSV rows with
+ * SpreadsheetUtility::putCsv(), or with CsvExportWriter in place of OpenSpout's
+ * CSV writer. The check refuses any fputcsv() call, as a function or a method,
+ * and any name or text naming OpenSpout\Writer\CSV. AuditArchiveService is
+ * exempt: the app reads its CSV files back, so they keep their values as
+ * stored.
+ *
+ * The check stops these calls from coming back by accident. A name built on
+ * purpose, such as 'from' . 'Value', is for code review to refuse. The check
+ * reads every PHP file in the folders it is given with PHP's tokenizer, so a
+ * name in a comment does not count. tests/ is not read: tests build upload
+ * fixtures, some with formula cells on purpose. A folder that does not exist
+ * fails the check, so a mistyped folder cannot pass by reading nothing.
  *
  * Usage:
  *   php bin/build/check-spreadsheet-cells.php              app, bin, sys, public, scripts, run-once, dev, configs
@@ -39,8 +46,16 @@ bin_help_if_requested(__FILE__);
 
 const SOURCE_DIRS = ['app', 'bin', 'sys', 'public', 'scripts', 'run-once', 'dev', 'configs'];
 
-/** The files allowed to name OpenSpout's own cell builders: the helper and this check. */
-const EXEMPT = ['app/classes/Utilities/SpreadsheetUtility.php', 'bin/build/check-spreadsheet-cells.php'];
+/** Files allowed to name OpenSpout's own cell builders (rule 1). */
+const EXEMPT_CELLS = ['app/classes/Utilities/SpreadsheetUtility.php', 'bin/build/check-spreadsheet-cells.php'];
+
+/** Files allowed to write CSV without csvValue() (rule 2). */
+const EXEMPT_CSV = [
+    'app/classes/Utilities/SpreadsheetUtility.php',
+    'app/classes/Utilities/CsvExportWriter.php',
+    'app/classes/Services/AuditArchiveService.php',
+    'bin/build/check-spreadsheet-cells.php',
+];
 
 /** Refused static methods, lower case: PHP method names are case-insensitive. */
 const REFUSED = ['fromvalue', 'fromvalues', 'fromvalueswithstyle', 'fromvalueswithstyles'];
@@ -116,7 +131,51 @@ function refusedCalls(string $source): array
     return $found;
 }
 
+/**
+ * The CSV writing in one file's source that skips csvValue(), as
+ * "line: what". See rule 2 in the description above.
+ *
+ * @return list<string>
+ */
+function refusedCsvWriting(string $source): array
+{
+    $ignored = [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT];
+    $tokens = array_values(array_filter(
+        token_get_all($source),
+        static fn($token): bool => !is_array($token) || !in_array($token[0], $ignored, true)
+    ));
+    $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
+    // OpenSpout\Writer\CSV, or CSV\Writer inside a grouped import of OpenSpout\Writer.
+    $namesCsvWriter = static fn(string $name): bool => str_contains($name, 'writer\\csv')
+        || $name === 'csv\\writer' || str_starts_with($name, 'csv\\writer\\');
+
+    $found = [];
+    foreach ($tokens as $i => $token) {
+        if (!is_array($token)) {
+            continue;
+        }
+        if ($token[0] === T_CONSTANT_ENCAPSED_STRING) {
+            $text = strtolower(str_replace('\\\\', '\\', substr($token[1], 1, -1)));
+            if ($text === 'fputcsv' || $namesCsvWriter(ltrim($text, '\\'))) {
+                $found[] = "{$token[2]}: {$token[1]} names a CSV writer that skips csvValue()";
+            }
+            continue;
+        }
+        if (!in_array($token[0], $names, true)) {
+            continue;
+        }
+        $name = strtolower(ltrim($token[1], '\\'));
+        if ($name === 'fputcsv' && ($tokens[$i + 1] ?? null) === '(') {
+            $found[] = "{$token[2]}: {$token[1]}()";
+        } elseif ($namesCsvWriter($name)) {
+            $found[] = "{$token[2]}: {$token[1]}";
+        }
+    }
+    return $found;
+}
+
 $problems = [];
+$csvProblems = [];
 $missing = [];
 $read = 0;
 foreach ($dirs as $dir) {
@@ -129,15 +188,22 @@ foreach ($dirs as $dir) {
     $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
     foreach ($files as $file) {
         $path = str_replace('\\', '/', (string) ($file->getRealPath() ?: $file->getPathname()));
-        // Compared resolved, so a relative folder argument keeps the exemption.
-        $exempt = array_filter(EXEMPT, static fn(string $file): bool => str_ends_with($path, "/$file"));
-        if ($file->getExtension() !== 'php' || $exempt !== []) {
+        if ($file->getExtension() !== 'php') {
             continue;
         }
+        // Compared resolved, so a relative folder argument keeps the exemption.
+        $isOneOf = static fn(array $files): bool => array_filter(
+            $files,
+            static fn(string $file): bool => str_ends_with($path, "/$file")
+        ) !== [];
         $read++;
-        foreach (refusedCalls((string) file_get_contents($path)) as $call) {
-            $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
+        $source = (string) file_get_contents($path);
+        $shown = str_starts_with($path, "$root/") ? substr($path, strlen("$root/")) : $path;
+        foreach ($isOneOf(EXEMPT_CELLS) ? [] : refusedCalls($source) as $call) {
             $problems[] = "$shown:$call";
+        }
+        foreach ($isOneOf(EXEMPT_CSV) ? [] : refusedCsvWriting($source) as $call) {
+            $csvProblems[] = "$shown:$call";
         }
     }
 }
@@ -152,10 +218,16 @@ if ($problems !== []) {
     fwrite(STDERR, 'check-spreadsheet-cells: ' . count($problems)
         . ' call(s) can write text starting with "=" as a formula. '
         . "Use SpreadsheetUtility::cell(), row() or rowWithStyles() instead.\n");
+}
+foreach ($csvProblems as $problem) {
+    fwrite(STDERR, "check-spreadsheet-cells: $problem\n");
+}
+if ($csvProblems !== []) {
+    fwrite(STDERR, 'check-spreadsheet-cells: ' . count($csvProblems)
+        . ' CSV writer(s) can write text that a spreadsheet program runs as a formula. '
+        . "Use SpreadsheetUtility::putCsv() or CsvExportWriter instead.\n");
+}
+if ($problems !== [] || $csvProblems !== [] || $missing !== []) {
     exit(1);
 }
-
-if ($missing !== []) {
-    exit(1);
-}
-echo "check-spreadsheet-cells: read $read files, every spreadsheet cell goes through SpreadsheetUtility.\n";
+echo "check-spreadsheet-cells: read $read files, every spreadsheet cell and CSV field goes through SpreadsheetUtility.\n";

@@ -483,12 +483,12 @@ final class MiscUtility
 
         // The headings first
         if (!empty($headings)) {
-            fputcsv($handle, $headings, $delimiter, $enclosure);
+            SpreadsheetUtility::putCsv($handle, $headings, $delimiter, $enclosure);
         }
         // Then the data
         if (!empty($data)) {
             foreach ($data as $line) {
-                fputcsv($handle, $line, $delimiter, $enclosure);
+                SpreadsheetUtility::putCsv($handle, $line, $delimiter, $enclosure);
             }
         }
 
@@ -529,7 +529,7 @@ final class MiscUtility
 
         // Write headings
         if ($headings !== []) {
-            fputcsv($handle, $headings, $delimiter, $enclosure);
+            SpreadsheetUtility::putCsv($handle, $headings, $delimiter, $enclosure);
         }
 
         // Stream data rows
@@ -538,7 +538,7 @@ final class MiscUtility
             // Transform row if callback provided
             $row = $rowTransformer ? $rowTransformer($data, $rowCount) : $data;
 
-            fputcsv($handle, $row, $delimiter, $enclosure);
+            SpreadsheetUtility::putCsv($handle, $row, $delimiter, $enclosure);
             $rowCount++;
 
             // Periodic garbage collection for very large datasets

@@ -275,7 +275,7 @@
         "check-shell-loaders": "Check every script in scripts/ loads shared-functions.sh from the same commit and at the version it was written for, and that a change to shared-functions.sh raises that version",
         "check-versions": "Check composer.json, VERSION and the newest migration agree, and that no migration on the stable branch changed",
         "check-counts": "Check every surface that counts rejected samples also excludes cancelled ones, so two screens cannot disagree",
-        "check-spreadsheet-cells": "Check every export cell goes through SpreadsheetUtility, so text starting with = is written as text, not as a formula",
+        "check-spreadsheet-cells": "Check every export cell and CSV field goes through SpreadsheetUtility, so text a spreadsheet program would run as a formula is written as text",
         "check-asset-links": "Check every /assets/ script and stylesheet link in app/ and public/ goes through _asset(), so browsers fetch the new file after an upgrade",
         "check-page-rethrows": "Check no page in app/ logs a failure and rethrows it, or rethrows as a new exception without the original: the error handler logs it once, with the error ID",
         "check-request-output-escaping": "Check no page prints a request value unescaped, or puts htmlspecialchars output inside an inline handler's JS string",

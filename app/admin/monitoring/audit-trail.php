@@ -744,6 +744,7 @@ try {
         </section>
     </div>
 
+    <script type="text/javascript" src="<?= _asset('/assets/js/csv-cell.js') ?>"></script>
     <script type="text/javascript">
         $(document).ready(function() {
             // Initialize selectize
@@ -760,7 +761,8 @@ try {
                 buttons: [{
                     extend: 'csvHtml5',
                     exportOptions: {
-                        columns: ':visible'
+                        columns: ':visible',
+                        customizeData: csvSafeData
                     },
                     text: "<?= _translate("Export To CSV", true); ?>",
                     title: <?= _jsEscape('AuditTrailSample-' . ($sampleCode ?? '')); ?>,
@@ -887,13 +889,13 @@ try {
                 const columns = <?php echo json_encode($colArr ?? []); ?>;
 
                 // Add headers
-                let csvContent = columns.join(',') + '\n';
+                let csvContent = columns.map(col => '"' + csvSafeCell(String(col)).replace(/"/g, '""') + '"').join(',') + '\n';
 
                 // Add data row
                 const row = columns.map(col => {
                     const value = snapshot[col] || '';
                     // Properly escape quotes in CSV
-                    return '"' + String(value).replace(/"/g, '""') + '"';
+                    return '"' + csvSafeCell(String(value)).replace(/"/g, '""') + '"';
                 }).join(',');
 
                 csvContent += row;

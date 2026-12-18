@@ -172,6 +172,9 @@ return [
         '/tb/management/tb-clinic-report.php',
         '/vl/program-management/vl-clinic-reports.php',
     ],
+    '/assets/js/csv-cell.js' => [
+        '/admin/monitoring/audit-trail.php',
+    ],
     '/assets/js/data-quality.js' => [
         '/cd4/management/cd4-clinic-report.php',
         '/covid-19/management/covid-19-clinic-report.php',

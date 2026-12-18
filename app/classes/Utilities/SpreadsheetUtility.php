@@ -15,7 +15,7 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Reader\XLSX\Reader;
 
 /**
- * Reads uploaded spreadsheets and builds export rows with OpenSpout.
+ * Reads uploaded spreadsheets and builds export rows and CSV fields.
  */
 final class SpreadsheetUtility
 {
@@ -38,6 +38,62 @@ final class SpreadsheetUtility
             return new StringCell($value, $style);
         }
         return Cell::fromValue($value, $style);
+    }
+
+    /**
+     * The first characters that make Excel and other spreadsheet programs read
+     * a CSV field as a formula: = + - @, tab and carriage return.
+     */
+    private const array CSV_FORMULA_STARTS = ['=', '+', '-', '@', "\t", "\r"];
+
+    /**
+     * A CSV field that a spreadsheet program shows as text, never runs.
+     *
+     * A CSV file has no cell types, so Excel reads every field as if typed:
+     * =HYPERLINK(...), +1+1, -1+1 or @SUM(...) in a patient name would run.
+     * Text that starts with one of CSV_FORMULA_STARTS gets a leading
+     * apostrophe, which marks typed text as text. A plain number such as -2,
+     * +1.5 or -3e4 stays as it is, so it is still read as a number.
+     */
+    public static function csvValue(mixed $value): mixed
+    {
+        if (
+            !is_string($value)
+            || $value === ''
+            || !in_array($value[0], self::CSV_FORMULA_STARTS, true)
+            || preg_match('/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/D', $value) === 1
+        ) {
+            return $value;
+        }
+        return "'" . $value;
+    }
+
+    /**
+     * A CSV row, each value written by csvValue(), keyed like the values.
+     *
+     * @param array<mixed> $values
+     * @return array<mixed>
+     */
+    public static function csvRow(array $values): array
+    {
+        return array_map(self::csvValue(...), $values);
+    }
+
+    /**
+     * Writes one CSV row with fputcsv(), each value written by csvValue().
+     * Every CSV export writes its rows here or through CsvExportWriter.
+     *
+     * @param resource $handle
+     * @param array<mixed> $values
+     */
+    public static function putCsv(
+        $handle,
+        array $values,
+        string $delimiter = ',',
+        string $enclosure = '"',
+        string $escape = '\\'
+    ): int|false {
+        return fputcsv($handle, self::csvRow($values), $delimiter, $enclosure, $escape);
     }
 
     /**

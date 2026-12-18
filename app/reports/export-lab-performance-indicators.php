@@ -1,7 +1,7 @@
 <?php
 
 use App\Utilities\SpreadsheetUtility;
-use OpenSpout\Writer\CSV\Writer as CsvWriter;
+use App\Utilities\CsvExportWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\JsonUtility;
@@ -269,7 +269,7 @@ try {
         $payload['generatedOn'] = date('Y-m-d H:i:s');
         file_put_contents($filePath, JsonUtility::encodeUtf8Json($payload));
     } else {
-        $writer = $format === 'xlsx' ? new XlsxWriter() : new CsvWriter();
+        $writer = $format === 'xlsx' ? new XlsxWriter() : new CsvExportWriter();
         $writer->openToFile($filePath);
         $writer->addRow(SpreadsheetUtility::row($headings));
         foreach ($rows as $row) {

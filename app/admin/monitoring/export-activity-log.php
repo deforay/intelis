@@ -1,7 +1,7 @@
 <?php
 
 use App\Utilities\SpreadsheetUtility;
-use OpenSpout\Writer\CSV\Writer as CsvWriter;
+use App\Utilities\CsvExportWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -53,7 +53,7 @@ try {
 
     $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-User-Activity-Log-' . date('d-M-Y-H-i-s')
         . '-' . bin2hex(random_bytes(4)) . '.csv';
-    $writer = new CsvWriter();
+    $writer = new CsvExportWriter();
     $writer->openToFile($filePath);
     $writer->addRow(SpreadsheetUtility::row(array_map(_translate(...), [
         'Date and time', 'Action', 'Important', 'Reason', 'Item type', 'Item', 'Changes', 'Details',

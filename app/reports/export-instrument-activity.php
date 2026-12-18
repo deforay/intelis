@@ -1,7 +1,7 @@
 <?php
 
 use App\Utilities\SpreadsheetUtility;
-use OpenSpout\Writer\CSV\Writer as CsvWriter;
+use App\Utilities\CsvExportWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -46,7 +46,7 @@ try {
     // Two exports started in the same second must not write the same file.
     $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . $baseName . '-' . date('d-M-Y-H-i-s')
         . '-' . bin2hex(random_bytes(4)) . '.' . $format;
-    $writer = $format === 'xlsx' ? new XlsxWriter() : new CsvWriter();
+    $writer = $format === 'xlsx' ? new XlsxWriter() : new CsvExportWriter();
     $writer->openToFile($filePath);
 
     if ($section === 'tests') {
