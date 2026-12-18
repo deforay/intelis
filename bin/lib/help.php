@@ -200,6 +200,7 @@ function bin_help_category_map(): array
     return [
         // Scheduled (cron): automation, see sys/cron/ScheduledTasks.php.
         'housekeeping.php' => 'Scheduled (cron)',
+        'scheduled-task.php' => 'Scheduled (cron)',
         'sample-code-generator.php' => 'Scheduled (cron)',
         'backup-configs.php' => 'Scheduled (cron)',
         'update-sample-status.php' => 'Scheduled (cron)',

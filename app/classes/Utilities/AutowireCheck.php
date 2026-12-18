@@ -39,6 +39,8 @@ final class AutowireCheck
         \App\ErrorHandlers\ErrorResponseGenerator::class,
         // Made with `new` in public/index.php with the page's Content Security Policy
         \App\Middlewares\SecurityHeadersMiddleware::class,
+        // Made by TaskRunRecords::inVar() for var/, or a test folder
+        \App\Utilities\TaskRunRecords::class,
     ];
 
     /**
