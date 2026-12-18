@@ -107,6 +107,26 @@ final class StsMetadataReceiverWebFailureTest extends TestCase
         self::assertSame(502, $page['status'], $page['body']);
     }
 
+    /** A request that names no STS: the address posted is no URL, and none is configured. */
+    public function testNoStsAddressIsABadGateway(): void
+    {
+        $page = LegacyAppHarness::runPageInProcess(self::PATH, ['remoteURL' => 'not an address'], []);
+
+        self::assertSame(502, $page['status'], $page['body']);
+    }
+
+    public function testARequestThatCannotBeReadIsABadGateway(): void
+    {
+        $page = LegacyAppHarness::runPageInProcess(
+            self::PATH,
+            ['remoteURL' => 'http://127.0.0.1:' . self::freePort()],
+            [],
+            unreadableBody: true
+        );
+
+        self::assertSame(502, $page['status'], $page['body']);
+    }
+
     public function testAFailedDownloadIsABadGateway(): void
     {
         // force: ask for every list, as the wizard's first download does.

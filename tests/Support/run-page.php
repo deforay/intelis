@@ -15,6 +15,8 @@ declare(strict_types=1);
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
+use Slim\Psr7\Headers;
+use Slim\Psr7\Request;
 use Tests\Support\LegacyAppHarness;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -41,6 +43,23 @@ $_GET = (array) $input['query'];
 $request = LegacyAppHarness::withPost((array) $input['post'], (string) $input['path'])
     ->withQueryParams($_GET)
     ->withHeader('X-Requested-With', 'XMLHttpRequest');
+if (!empty($input['unreadableBody'])) {
+    // The same request, but reading its parsed body throws.
+    $request = new class (
+        $request->getMethod(),
+        $request->getUri(),
+        new Headers($request->getHeaders()),
+        $request->getCookieParams(),
+        $request->getServerParams(),
+        $request->getBody()
+    ) extends Request {
+        #[\Override]
+        public function getParsedBody(): never
+        {
+            throw new RuntimeException('The request body could not be read.');
+        }
+    };
+}
 
 try {
     $response = (new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class)))->handle($request);

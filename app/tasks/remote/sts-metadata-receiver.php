@@ -103,6 +103,12 @@ if ($_POST !== []) {
         $remoteURL = StsUrlUtility::forMetadataSync(SYSTEM_CONFIG['remoteURL'] ?? null, $_POST['remoteURL'] ?? null);
     } catch (Throwable) {
         LoggerUtility::logError("Invalid Request. Please try again");
+        if (!$cliMode) {
+            // An error status, so the setup wizard offers to download the lists again.
+            // Set here, the status stands: exit ends the request before the page
+            // handler builds a response of its own.
+            http_response_code(502);
+        }
         exit(0);
     }
 }
@@ -112,6 +118,10 @@ if (empty($remoteURL) || $remoteURL == '') {
         $io->error(_translate("The STS URL is not set in System Config. Exiting."));
     }
     LoggerUtility::logError("Please check if STS URL is set");
+    if (!$cliMode) {
+        // As above: an error status the setup wizard offers a retry for.
+        http_response_code(502);
+    }
     exit(0);
 }
 
