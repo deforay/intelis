@@ -907,6 +907,12 @@ final class MiscUtility
      *
      * Manual sync debug invocation: pass `--child` yourself to skip the fork
      * and run inline (output to the terminal).
+     *
+     * The scheduler passes `--foreground`: the run takes the same lock, skips
+     * if another run holds it, and then runs in place, so its exit code is the
+     * run's own. A forked run's would always be the parent's 0. The lock is
+     * released when the run exits, unless another run has taken it since. A
+     * long run keeps it with touchLockFile().
      */
     public static function forkToBackground(string $scriptFile, string $logName): void
     {
@@ -923,10 +929,24 @@ final class MiscUtility
             echo "{$logName} is already running in background — skipping.\n";
             exit(0);
         }
+
+        if (in_array('--foreground', $_SERVER['argv'] ?? [], true)) {
+            // The lock names this run, so a run that took it over after it went
+            // stale is not left without one when this run ends.
+            $owner = getmypid() . '-' . bin2hex(random_bytes(8));
+            file_put_contents($lockFile, $owner, LOCK_EX);
+            register_shutdown_function(static function () use ($lockFile, $owner): void {
+                if (@file_get_contents($lockFile) === $owner) {
+                    self::deleteLockFile($lockFile);
+                }
+            });
+            return;
+        }
         // Claim the lock BEFORE forking so a near-simultaneous second parent
         // invocation sees it and exits cleanly. The child refreshes the same
-        // lock as it runs.
-        self::touchLockFile($lockFile);
+        // lock as it runs. Written, not touched: a foreground run whose lock
+        // this takes over then sees it is no longer its own.
+        file_put_contents($lockFile, getmypid() . '-' . bin2hex(random_bytes(8)), LOCK_EX);
 
         $logDir = defined('VAR_PATH') ? VAR_PATH . '/logs' : sys_get_temp_dir();
         if (!is_dir($logDir)) {

@@ -40,6 +40,15 @@ const HOUSEKEEPING_PROTECTED_FILES = ['.htaccess', 'index.php', '.gitkeep', '.hg
 // the detached child, with output redirected to var/logs/housekeeping-<ts>.log.
 MiscUtility::forkToBackground(__FILE__, 'housekeeping');
 
+// Refreshes the lock between steps. Without it a long run's lock looks stale
+// after 15 minutes and a second run starts alongside it.
+$keepLock = static function (): void {
+    $lockFile = MiscUtility::getLockFile(__FILE__);
+    if (is_file($lockFile)) {
+        @touch($lockFile);
+    }
+};
+
 // Create output instance
 $output = new ConsoleOutput();
 
@@ -172,6 +181,7 @@ function cleanupDirectory(string $folder, ?int $duration, ?int $maxSizeBytes, Co
         } catch (Throwable $e) {
             $output->writeln("  <fire>✗ Failed while scanning directory: {$e->getMessage()}</fire>");
             $stats['errors']++;
+            $GLOBALS['housekeepingStepFailures']++;
         }
 
         $elapsed = microtime(true) - $startTime;
@@ -324,6 +334,7 @@ function cleanupDirectory(string $folder, ?int $duration, ?int $maxSizeBytes, Co
             }
         } catch (Throwable $e) {
             $output->writeln("  <fire>✗ Failed to enumerate files: {$e->getMessage()}</fire>");
+            $GLOBALS['housekeepingStepFailures']++;
         }
 
         if ($files !== []) {
@@ -490,11 +501,16 @@ $daysForDbBackups = ($keepForDbBackups !== null)
     ? null
     : (is_numeric($daysEnv) ? (int) $daysEnv : $defaultDuration);
 
+// Steps that failed as a whole; see the exit at the end. Raised from inside
+// cleanupDirectory() through $GLOBALS.
+$housekeepingStepFailures = 0;
+
 $exit = runDbToolsClean($keepForDbBackups, $daysForDbBackups, $output);
 
 if ($exit === 0) {
     $output->writeln("<success>✓ db-tools clean completed</success>\n");
 } else {
+    $housekeepingStepFailures++;
     $output->writeln("<fire>✗ db-tools clean exited with code {$exit}</fire>\n");
 }
 
@@ -527,11 +543,13 @@ $totalStats = [
 ];
 
 // FILE SYSTEM CLEANUP
+$keepLock();
 $output->writeln('<info>FILE SYSTEM CLEANUP</info>');
 $output->writeln(str_repeat('-', 80));
 
 
 foreach ($cleanup as $folder => $config) {
+    $keepLock();
     $duration = $config['duration'] ?? $defaultDuration;
     $maxSize = isset($config['max_size_mb']) ? $config['max_size_mb'] * 1024 * 1024 : null;
 
@@ -556,6 +574,7 @@ $table->setRows([
 $table->render();
 
 // DATABASE CLEANUP
+$keepLock();
 $output->writeln("\n<info>DATABASE CLEANUP</info>");
 $output->writeln(str_repeat('-', 80));
 $output->writeln('');
@@ -601,6 +620,7 @@ $dbStats = [
 ];
 
 foreach ($tablesToCleanup as $table => $config) {
+    $keepLock();
     $output->write("<info>Processing table:</info> <comment>{$table}</comment>... ");
 
     try {
@@ -621,6 +641,7 @@ foreach ($tablesToCleanup as $table => $config) {
         if ($failed) {
             $output->writeln("<fire>✗ ERROR: " . $db->getLastError() . "</fire>");
             $dbStats['errors']++;
+            $housekeepingStepFailures++;
             LoggerUtility::logError("Error deleting from {$table}: " . $db->getLastError());
         } elseif ($deleted > 0) {
             $output->writeln("<success>✓ Deleted {$deleted} rows</success>");
@@ -634,6 +655,7 @@ foreach ($tablesToCleanup as $table => $config) {
     } catch (Throwable $e) {
         $output->writeln("<fire>✗ ERROR: {$e->getMessage()}</fire>");
         $dbStats['errors']++;
+        $housekeepingStepFailures++;
         LoggerUtility::logError("Exception cleaning up {$table}: " . $e->getMessage());
     }
 }
@@ -660,6 +682,7 @@ $table->render();
 // import in temp_sample_import still refers to, however old. If that table
 // cannot be read, nothing is deleted. The off-machine backup keeps a deleted
 // file for 14 more days in .deleted/.
+$keepLock();
 $output->writeln("\n<info>IMPORTED RESULT FILES</info>");
 $output->writeln(str_repeat('-', 80));
 $importDaysEnv = getenv('INTELIS_IMPORTED_RESULTS_DAYS');
@@ -705,6 +728,7 @@ try {
     $totalStats['errors']++;
     $output->writeln("  <fire>✗ {$e->getMessage()}</fire>");
     LoggerUtility::logError('Imported result file cleanup failed: ' . $e->getMessage());
+    $housekeepingStepFailures++;
 }
 
 // ERROR INDEX
@@ -712,6 +736,7 @@ try {
 // var/logs/errors.sqlite indexes error entries by ID and fingerprint. Rows past
 // the retention window go, and the file is compacted once a week. A damaged
 // file is deleted and starts again empty: the log files still hold every entry.
+$keepLock();
 $output->writeln("\n<info>ERROR INDEX</info>");
 $output->writeln(str_repeat('-', 80));
 try {
@@ -727,6 +752,7 @@ try {
     $totalStats['errors']++;
     $output->writeln("  <fire>✗ {$e->getMessage()}</fire>");
     LoggerUtility::logError('Error index cleanup failed: ' . $e->getMessage());
+    $housekeepingStepFailures++;
 }
 
 // API TRACKING BODIES
@@ -738,13 +764,22 @@ try {
 // name. A folder still in the old flat layout is renamed aside in one step --
 // nothing in it is worth keeping, the database rows are -- and deleted at idle
 // I/O priority. This runs last, so a long first purge never holds up the rest.
+$keepLock();
 $output->writeln("\n<info>API TRACKING BODIES</info>");
 $output->writeln(str_repeat('-', 80));
 
 $purgeLockPath = ApiTrackingStorageUtility::root() . DIRECTORY_SEPARATOR . '.purge.lock';
 MiscUtility::makeDirectory(ApiTrackingStorageUtility::root());
 $purgeLock = @fopen($purgeLockPath, 'c');
-if ($purgeLock === false || !flock($purgeLock, LOCK_EX | LOCK_NB)) {
+if ($purgeLock === false) {
+    // The folder cannot be written to, so nothing in it can be cleared either
+    $housekeepingStepFailures++;
+    $output->writeln('<fire>✗ ' . sprintf(
+        _translate('Could not open %s; API tracking bodies not cleared'),
+        $purgeLockPath
+    ) . '</fire>');
+} elseif (!flock($purgeLock, LOCK_EX | LOCK_NB)) {
+    fclose($purgeLock);
     $output->writeln("<info>ℹ Another housekeeping run is already clearing API tracking bodies — skipping</info>");
 } else {
     try {
@@ -757,6 +792,7 @@ if ($purgeLock === false || !flock($purgeLock, LOCK_EX | LOCK_NB)) {
                     : "  <fire>✗ Could not move the old flat {$kind} folder aside</fire>");
                 if ($aside === null) {
                     $totalStats['errors']++;
+                    $housekeepingStepFailures++;
                 }
             }
         }
@@ -785,6 +821,10 @@ if ($purgeLock === false || !flock($purgeLock, LOCK_EX | LOCK_NB)) {
             $removed = count($toDelete) - count($failed);
             $totalStats['dirs_deleted'] += $removed;
             $totalStats['errors'] += count($failed);
+            // A whole day's folder left behind stays behind every night after
+            if ($failed !== []) {
+                $housekeepingStepFailures++;
+            }
             $output->writeln("  <success>✓ Removed {$removed} folder(s) in " . round(microtime(true) - $started, 1) . "s</success>");
             foreach ($failed as $dir) {
                 $output->writeln("  <fire>✗ Could not remove {$dir}</fire>");
@@ -795,6 +835,7 @@ if ($purgeLock === false || !flock($purgeLock, LOCK_EX | LOCK_NB)) {
         $totalStats['errors']++;
         $output->writeln("  <fire>✗ {$e->getMessage()}</fire>");
         LoggerUtility::logError('API tracking body cleanup failed: ' . $e->getMessage());
+        $housekeepingStepFailures++;
     } finally {
         flock($purgeLock, LOCK_UN);
         fclose($purgeLock);
@@ -823,6 +864,11 @@ $table->setRows([
         ? "<fire>" . ($totalStats['errors'] + $dbStats['errors']) . "</fire>"
         : "<success>0</success>"
     ],
+    [
+        'Overall',
+        _translate('Failed Steps'),
+        $housekeepingStepFailures > 0 ? "<fire>{$housekeepingStepFailures}</fire>" : '<success>0</success>',
+    ],
 ]);
 $table->render();
 $output->writeln('');
@@ -832,8 +878,14 @@ LoggerUtility::logInfo("Cleanup script completed", [
     'dirs_deleted' => $totalStats['dirs_deleted'],
     'space_freed_bytes' => $totalStats['bytes_freed'],
     'db_rows_deleted' => $dbStats['rows_deleted'],
-    'total_errors' => $totalStats['errors'] + $dbStats['errors']
+    'total_errors' => $totalStats['errors'] + $dbStats['errors'],
+    'failed_steps' => $housekeepingStepFailures,
 ]);
 
 
-exit(CLI\OK);
+// A step that failed as a whole (a folder that could not be read, a table that
+// could not be pruned) exits non-zero, so the scheduler's run record shows it.
+// A single file that could not be deleted is counted above but does not: such a
+// file, often owned by another user, would fail every night with nothing an
+// administrator could do from the application.
+exit($housekeepingStepFailures > 0 ? CLI\ERROR : CLI\OK);

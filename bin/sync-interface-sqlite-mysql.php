@@ -82,7 +82,9 @@ if (empty($records)) {
     exit(CLI\OK);
 }
 
-// Insert into MySQL and update SQLite
+// Insert into MySQL and update SQLite. A record that fails stays unsynced for
+// the next run; the run still exits non-zero, so the scheduler's record shows it.
+$failedRecords = 0;
 foreach ($records as $record) {
     $mysqlRecord = $record;
     unset($mysqlRecord['mysql_inserted'], $mysqlRecord['id']);
@@ -98,6 +100,7 @@ foreach ($records as $record) {
             echo "✔ Synced record ID {$record['id']}\n";
         }
     } catch (Throwable $e) {
+        $failedRecords++;
         LoggerUtility::logError("❌ Failed to sync record ID {$record['id']}: " . $e->getMessage(), [
             'sqlitePath' => $sqlitePath,
             'line' => $e->getLine(),
@@ -107,4 +110,12 @@ foreach ($records as $record) {
     }
 }
 
+if ($failedRecords > 0) {
+    MiscUtility::consoleError(sprintf(
+        _translate('Resync finished. %d record(s) could not be synced; see the application log.'),
+        $failedRecords
+    ));
+    exit(CLI\ERROR);
+}
 MiscUtility::consoleSuccess('Resync process completed.');
+exit(CLI\OK);

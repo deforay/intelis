@@ -61,8 +61,15 @@ if (!MiscUtility::isLockFileExpired($lockFile)) {
 MiscUtility::touchLockFile($lockFile);
 MiscUtility::setupSignalHandler($lockFile);
 
+// A failed run, or files that could not be bundled, exits non-zero, so the
+// scheduler's run record shows it.
+$exitCode = CLI\OK;
+
 try {
     $result = AuditBundleService::run($batch, $say);
+    if ($result['errors'] > 0) {
+        $exitCode = CLI\ERROR;
+    }
 
     $say(sprintf(
         "Bundled %d file(s) into %d archive(s). %d not settled yet, %d error(s).",
@@ -72,6 +79,7 @@ try {
         $result['errors']
     ));
 } catch (Throwable $e) {
+    $exitCode = CLI\ERROR;
     $say("Audit files could not be bundled. Please check the logs.");
     LoggerUtility::logError($e->getMessage(), [
         'file'  => $e->getFile(),
@@ -81,3 +89,5 @@ try {
 } finally {
     MiscUtility::deleteLockFile(__FILE__);
 }
+
+exit($exitCode);

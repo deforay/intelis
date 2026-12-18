@@ -40,6 +40,9 @@ $progress = static function (string $msg) use ($cliMode): void {
     }
 };
 
+// A failed run exits non-zero, so the scheduler's run record shows it.
+$exitCode = CLI\OK;
+
 try {
     // The legacy audit_form_* tables are no longer read here. They were, first,
     // and one that could not be read stopped the run before the drain below: a lab
@@ -57,6 +60,7 @@ try {
         echo "Archiving process completed." . PHP_EOL;
     }
 } catch (Throwable $e) {
+    $exitCode = CLI\ERROR;
     if ($cliMode) {
         echo "Some or all data could not be archived" . PHP_EOL;
         echo "An internal error occurred. Please check the logs." . PHP_EOL;
@@ -71,3 +75,5 @@ try {
 } finally {
     MiscUtility::deleteLockFile(__FILE__);
 }
+
+exit($exitCode);

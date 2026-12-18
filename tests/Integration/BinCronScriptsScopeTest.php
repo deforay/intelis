@@ -167,8 +167,12 @@ final class BinCronScriptsScopeTest extends TestCase
             ]);
         }
 
-        // --child: housekeeping otherwise forks and runs its real file, outside the test
-        self::runScript('bin/housekeeping.php', ['--child']);
+        // --child: housekeeping otherwise forks and runs its real file, outside the test.
+        // A db-tools that cleans nothing and succeeds.
+        $run = LegacyAppHarness::runCliInProcess('bin/housekeeping.php', ['--child'], '', [
+            'INTELIS_CLI_TEST_VENDOR_BIN' => LegacyAppHarness::vendorBinStubs(['db-tools' => 0]),
+        ]);
+        self::assertSame(0, $run['exit'], $run['output']);
 
         self::assertSame(['new'], array_column(
             $db->rawQuery('SELECT event_type FROM activity_log ORDER BY event_type'),

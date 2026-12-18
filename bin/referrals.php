@@ -52,6 +52,8 @@ MiscUtility::touchLockFile($lockFile);
 MiscUtility::setupSignalHandler($lockFile);
 
 $module = null;
+// A failed run exits non-zero, so the scheduler's run record shows it.
+$exitCode = CLI\OK;
 
 try {
     // 1. Check if script is running in CLI mode
@@ -122,6 +124,7 @@ try {
         }
     }
 } catch (Throwable $e) {
+    $exitCode = CLI\ERROR;
     echo "Error occurred: " . $e->getMessage() . PHP_EOL;
     LoggerUtility::logError($e->getMessage(), [
         'module'        => $module,
@@ -134,3 +137,5 @@ try {
 } finally {
     MiscUtility::deleteLockFile(__FILE__);
 }
+
+exit($exitCode);

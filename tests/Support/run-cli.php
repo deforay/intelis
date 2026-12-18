@@ -43,8 +43,9 @@ foreach (
         'UPLOAD_PATH' => VAR_PATH . '/uploads',
         'LOG_LEVEL' => 'INFO',
         'APPLICATION_ENV' => 'testing',
-        // Empty, so a script never runs a real tool such as db-tools on real folders
-        'VENDOR_BIN' => VAR_PATH . '/vendor-bin',
+        // Empty, so a script never runs a real tool such as db-tools on real folders.
+        // A test may hand a script stand-ins: LegacyAppHarness::vendorBinStubs().
+        'VENDOR_BIN' => getenv('INTELIS_CLI_TEST_VENDOR_BIN') ?: VAR_PATH . '/vendor-bin',
     ] as $name => $value
 ) {
     defined($name) || define($name, $value);
@@ -83,9 +84,14 @@ if ($removed !== 1) {
     exit(1);
 }
 // A script that forks runs its real file again, with the real bootstrap, against
-// the configured database and folders. Only its --child run stays here.
-if (str_contains($source, 'forkToBackground(') && !in_array('--child', $argv, true)) {
-    fwrite(STDERR, "run-cli.php: $script forks into the background. Pass --child to run it here.\n");
+// the configured database and folders. Only its --child or --foreground run,
+// which does not fork, stays here.
+if (
+    str_contains($source, 'forkToBackground(')
+    && !in_array('--child', $argv, true)
+    && !in_array('--foreground', $argv, true)
+) {
+    fwrite(STDERR, "run-cli.php: $script forks into the background. Pass --child or --foreground to run it here.\n");
     exit(1);
 }
 $source = str_replace(
