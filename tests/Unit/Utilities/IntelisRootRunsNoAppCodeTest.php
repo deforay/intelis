@@ -136,6 +136,11 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
             array_values(array_map('trim', preg_grep('/\$webGroup\s*=[^=]/', explode("\n", $provision)) ?: [])),
             'provision takes its web server account from provision_web_account() and nowhere else.'
         );
+        // provision needs a database to start, so it cannot run here: check it
+        // loads the function before it calls it.
+        $loads = strpos($provision, "require_once __DIR__ . '/lib/web-account.php';");
+        $this->assertIsInt($loads, 'provision loads bin/lib/web-account.php.');
+        $this->assertLessThan(strpos($provision, '$webGroup = provision_web_account();'), $loads);
         require_once dirname(__DIR__, 3) . '/bin/lib/web-account.php';
         $before = getenv('INTELIS_WEB_ACCOUNT');
         putenv($named === '' ? 'INTELIS_WEB_ACCOUNT' : "INTELIS_WEB_ACCOUNT={$named}");
