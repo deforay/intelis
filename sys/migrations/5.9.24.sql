@@ -9,3 +9,15 @@ INSERT IGNORE INTO `system_config` (`display_name`, `name`, `value`) VALUES ('Te
 
 UPDATE `system_config` SET `value` = '5.9.24' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
