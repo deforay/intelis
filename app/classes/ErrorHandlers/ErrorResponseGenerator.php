@@ -237,9 +237,13 @@ class ErrorResponseGenerator
         // The value runs to the words MySQL writes after it, not to the next
         // quote: the value can hold one (O'Brien).
         // A word MySQL took for a column can be a value written without quotes
-        // (WHERE art_no = art_4711), and nothing tells the two apart: the name
-        // is not shown. The file, line and trace still point to the query.
-        $message = preg_replace("/(\\bUnknown column )'.*'(?= in '[a-z ]+')/is", "$1'?'", $message) ?? '';
+        // (WHERE art_no = ART12345). Only a column the code's own schema has is
+        // shown: then this database is missing it.
+        $message = preg_replace_callback(
+            "/(\\bUnknown column )'(.*)'(?= in '[a-z ]+')/is",
+            static fn(array $m): string => self::shownColumn($m[1], $m[2]),
+            $message
+        ) ?? '';
         $redacted = preg_replace(
             [
                 "/(\\bentry )'.*'(?= for key '[^']*')/is",
@@ -254,6 +258,36 @@ class ErrorResponseGenerator
             return '(not shown: the message could not be read safely)';
         }
         return self::cutAtUnknownQuote($redacted);
+    }
+
+    /**
+     * The name MySQL could not find, as the log shows it: a column of the code's
+     * schema, written as the code writes columns (lower case, with an underscore:
+     * patient_art_no), else '?'. A one-word column (ward, status) can be a surname
+     * or a place, and a value in capitals (FIRST_LINE) is no column we wrote.
+     * What comes before a dot (vl.) is left out: a value can stand there too.
+     */
+    private static function shownColumn(string $before, string $name): string
+    {
+        $column = preg_match('/^(?:\w+\.)?([a-z0-9]+(?:_[a-z0-9]+)+)$/', $name, $parts) === 1 ? $parts[1] : '';
+        return $column !== '' && self::isExpectedColumn($column) ? "{$before}'{$column}'" : "{$before}'?'";
+    }
+
+    /**
+     * Whether $name is a column sql/init.sql defines: one the code may use. A
+     * value is not one of them.
+     */
+    private static function isExpectedColumn(string $name): bool
+    {
+        static $columns = null;
+        if ($columns === null) {
+            // Read only when a query names a column this database lacks.
+            $sql = @file_get_contents(dirname(__DIR__, 3) . '/sql/init.sql');
+            preg_match_all('/^\\s+`(\\w+)`\\s/m', is_string($sql) ? $sql : '', $found);
+            // Every column there is lower case. One that is not stays hidden.
+            $columns = array_fill_keys($found[1], true);
+        }
+        return isset($columns[$name]);
     }
 
     /**
