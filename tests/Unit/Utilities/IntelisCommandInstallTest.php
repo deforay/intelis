@@ -269,17 +269,252 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame("#!/bin/bash\necho working\n", file_get_contents($this->target));
     }
 
-    private function installCommand(string $path, string $source = '', string $pathPrefix = ''): string
+    public function testTheSameInstallIsChosenWhicheverIsUpdated(): void
     {
-        $shared = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/shared-functions.sh');
-        self::assertSame(
-            1,
-            preg_match('/^install_intelis_command\(\) \{\n.*?^\}\n/ms', $shared, $match),
-            'install_intelis_command is defined in shared-functions.sh.'
+        $training = $this->makeInstall('lab-training');
+        $vlsm = $this->makeInstall('vlsm');
+        $env = ['INTELIS_WWW_ROOT' => $this->dir . '/www'];
+
+        foreach ([$training, $this->install, $vlsm, $training] as $updated) {
+            $this->assertSame('rc=0', $this->installCommand($updated, '', '', $env));
+            $this->assertSame($vlsm, $this->pinnedTo(), "Updating $updated leaves the command on vlsm.");
+        }
+    }
+
+    public function testIntelisComesBeforeVlsm(): void
+    {
+        $this->makeInstall('vlsm');
+        $intelis = $this->makeInstall('intelis');
+
+        $this->installCommand($this->install, '', '', ['INTELIS_WWW_ROOT' => $this->dir . '/www']);
+
+        $this->assertSame($intelis, $this->pinnedTo());
+    }
+
+    public function testTrainingCopiesAndKeptCopiesComeLast(): void
+    {
+        $env = ['INTELIS_WWW_ROOT' => $this->dir . '/www'];
+        exec('rm -rf ' . escapeshellarg($this->install));
+        $training = $this->makeInstall('a-training');
+        $this->makeInstall('b-20261201-101010');
+        $this->makeInstall('c_demo');
+        $this->makeInstall('test');
+
+        $this->installCommand($training, '', '', $env);
+        $this->assertSame($training, $this->pinnedTo(), 'With only spares, the first spare.');
+
+        $main = $this->makeInstall('mainlab');
+        $this->installCommand($training, '', '', $env);
+        $this->assertSame($main, $this->pinnedTo(), 'Any other installation comes first.');
+
+        $this->makeInstall('mainlab-backup');
+        $this->installCommand($training, '', '', $env);
+        $this->assertSame($main, $this->pinnedTo(), 'Then in name order.');
+    }
+
+    public function testTheSavedChoiceComesFirst(): void
+    {
+        $training = $this->makeInstall('lab-training');
+        $this->makeInstall('vlsm');
+        $choice = $this->dir . '/primary';
+        file_put_contents($choice, $training . "\n");
+        $env = ['INTELIS_WWW_ROOT' => $this->dir . '/www', 'INTELIS_PRIMARY_FILE' => $choice];
+
+        $this->installCommand($this->install, '', '', $env);
+
+        $this->assertSame($training, $this->pinnedTo());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unusableChoices(): iterable
+    {
+        yield 'a folder that is not an installation' => ['/var/empty'];
+        yield 'an empty file' => [''];
+        yield 'a link to a file naming an installation' => ['link'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('unusableChoices')]
+    public function testAnUnusableSavedChoiceFallsBackToTheDefault(string $content): void
+    {
+        $vlsm = $this->makeInstall('vlsm');
+        $choice = $this->dir . '/primary';
+        if ($content === 'link') {
+            file_put_contents($this->dir . '/elsewhere', $this->install . "\n");
+            symlink($this->dir . '/elsewhere', $choice);
+        } else {
+            file_put_contents($choice, $content);
+        }
+        $env = ['INTELIS_WWW_ROOT' => $this->dir . '/www', 'INTELIS_PRIMARY_FILE' => $choice];
+
+        $this->assertSame('rc=0', $this->installCommand($this->install, '', '', $env));
+
+        $this->assertSame($vlsm, $this->pinnedTo());
+    }
+
+    /**
+     * An older release cannot pin, so updating another installation must
+     * not move the primary's link onto that installation.
+     */
+    public function testAnOlderScriptLeavesTheLinkOfAnotherPrimary(): void
+    {
+        $vlsm = $this->makeInstall('vlsm');
+        copy(dirname(__DIR__, 3) . '/intelis', $vlsm . '/intelis');
+        symlink($vlsm . '/intelis', $this->target);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
+
+        $this->assertSame(
+            'rc=0',
+            $this->installCommand($this->install, '', '', ['INTELIS_WWW_ROOT' => $this->dir . '/www'])
         );
+
+        $this->assertSame($vlsm . '/intelis', readlink($this->target));
+    }
+
+    public function testPrimaryRepinsTheCommandAndSavesTheChoice(): void
+    {
+        $vlsm = $this->makeInstall('vlsm');
+        $this->installCommand($this->install);
+        $script = (string) file_get_contents($this->target);
+        symlink($vlsm, $this->dir . '/www/current');
+
+        $out = $this->runPrimary($this->dir . '/www/current');
+
+        $this->assertStringContainsString('rc=0', $out);
+        $this->assertSame($vlsm, $this->pinnedTo(), 'The link is resolved to the installation.');
+        $this->assertSame($vlsm . "\n", file_get_contents($this->dir . '/primary'));
+        $this->assertSame(
+            str_replace("INSTALLED_APP_DIR=\"{$this->install}\"", "INSTALLED_APP_DIR=\"$vlsm\"", $script),
+            file_get_contents($this->target),
+            'Only the pinned line changes.'
+        );
+        clearstatcache();
+        $this->assertSame(0755, fileperms($this->target) & 0777);
+        $this->assertSame(0644, fileperms($this->dir . '/primary') & 0777);
+
+        $this->installCommand($this->install, '', '', [
+            'INTELIS_WWW_ROOT' => $this->dir . '/www',
+            'INTELIS_PRIMARY_FILE' => $this->dir . '/primary',
+        ]);
+        $this->assertSame($vlsm, $this->pinnedTo(), 'The next update keeps the choice.');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refusedPrimaries(): iterable
+    {
+        yield 'not an installation' => ['/var/empty'];
+        yield 'missing' => ['/no/such/folder'];
+        yield 'a quote in the path' => ['www/la"b'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('refusedPrimaries')]
+    public function testPrimaryRefusesWhatIsNotAnInstallation(string $path): void
+    {
+        if (str_starts_with($path, 'www/')) {
+            $path = $this->makeInstall(substr($path, 4));
+        }
+        $this->installCommand($this->install);
+        $before = (string) file_get_contents($this->target);
+
+        $out = $this->runPrimary($path);
+
+        $this->assertStringContainsString('rc=1', $out);
+        $this->assertSame($before, file_get_contents($this->target));
+        $this->assertFileDoesNotExist($this->dir . '/primary');
+    }
+
+    public function testPrimaryWithoutAFolderShowsTheInstallation(): void
+    {
+        $out = $this->runPrimary('', 'INSTALLED_APP_DIR=' . escapeshellarg($this->install));
+
+        $this->assertStringContainsString("intelis acts on {$this->install}", $out);
+        $this->assertStringContainsString('rc=0', $out);
+    }
+
+    private function makeInstall(string $name): string
+    {
+        $path = $this->dir . '/www/' . $name;
+        mkdir($path . '/public', 0777, true);
+        mkdir($path . '/configs');
+        file_put_contents($path . '/composer.json', '{}');
+        touch($path . '/configs/config.production.php');
+        return $path;
+    }
+
+    private function pinnedTo(): string
+    {
+        $found = preg_match('/^INSTALLED_APP_DIR="(.*)"$/m', (string) file_get_contents($this->target), $match);
+        self::assertSame(1, $found, 'The command holds an INSTALLED_APP_DIR line.');
+        return $match[1];
+    }
+
+    /**
+     * Run cmd_primary from the intelis script as root, with the command at
+     * the test's target and the choice saved in the test's folder.
+     */
+    private function runPrimary(string $path, string $prelude = 'INSTALLED_APP_DIR=""'): string
+    {
+        $intelis = (string) file_get_contents(dirname(__DIR__, 3) . '/intelis');
+        $functions = '';
+        foreach (['looks_like_install', 'cmd_primary'] as $name) {
+            self::assertSame(1, preg_match('/^' . $name . '\(\) \{\n.*?^\}\n/ms', $intelis, $match));
+            $functions .= $match[0];
+        }
+        $script = 'id() { echo 0; }' . "\n"
+            . 'say() { printf "%s\n" "$*"; }; info() { say "$@"; }; success() { say "$@"; }' . "\n"
+            . 'warning() { say "$@"; }; error() { say "$@"; }' . "\n"
+            . $prelude . "\n" . 'APP_DIR=/nowhere' . "\n"
+            . 'PRIMARY_FILE=' . escapeshellarg($this->dir . '/primary') . "\n"
+            . 'COMMAND_FILE=' . escapeshellarg($this->target) . "\n"
+            . $functions
+            . 'cmd_primary ' . ($path === '' ? '' : escapeshellarg($path)) . '; echo "rc=$?"';
+        exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
+        return implode("\n", $output);
+    }
+
+    /**
+     * Run install_intelis_command. $env sets INTELIS_WWW_ROOT and
+     * INTELIS_PRIMARY_FILE: by default an empty folder and no saved choice, so
+     * the primary is the installation being installed.
+     *
+     * @param array<string, string> $env
+     */
+    private function installCommand(
+        string $path,
+        string $source = '',
+        string $pathPrefix = '',
+        array $env = []
+    ): string {
+        $shared = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/shared-functions.sh');
+        $functions = '';
+        foreach (
+            ['intelis_looks_like_install', 'intelis_chosen_primary', 'intelis_choose_primary',
+                'install_intelis_command'] as $name
+        ) {
+            self::assertSame(
+                1,
+                preg_match('/^' . $name . '\(\) \{\n.*?^\}\n/ms', $shared, $match),
+                "$name is defined in shared-functions.sh."
+            );
+            $functions .= $match[0];
+        }
+        if ($source === '' && !is_file($path . '/intelis')) {
+            $source = dirname(__DIR__, 3) . '/intelis';
+        }
+        $env += [
+            'INTELIS_WWW_ROOT' => $this->dir . '/no-installs',
+            'INTELIS_PRIMARY_FILE' => $this->dir . '/no-choice',
+        ];
+        $assignments = '';
+        foreach ($env as $name => $value) {
+            $assignments .= $name . '=' . escapeshellarg($value) . ' ';
+        }
         $script = ($pathPrefix === '' ? '' : 'PATH=' . escapeshellarg($pathPrefix) . ':"$PATH"' . "\n")
-            . 'print() { :; }' . "\n" . $match[0]
-            . 'INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
+            . 'print() { :; }' . "\n" . $functions
+            . $assignments . 'INTELIS_COMMAND_TARGET=' . escapeshellarg($this->target)
             . ' install_intelis_command ' . escapeshellarg($path)
             . ($source === '' ? '' : ' ' . escapeshellarg($source)) . '; echo "rc=$?"';
         exec('bash -c ' . escapeshellarg($script) . ' 2>&1', $output);
