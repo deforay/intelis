@@ -155,14 +155,19 @@ final class LabConnectService
 
     /**
      * Writes the instance row, adding it when there is none. Call inside a
-     * transaction. The locking read holds the whole table, its gaps too, until
-     * the commit: a second run waits, then finds the row, so one install never
-     * gets two instance ids.
+     * transaction.
+     *
+     * One run at a time, so one install never gets two instance ids. The lab
+     * id's config row is always there, and locking it makes a second run wait
+     * until the first commits. Locking the empty table alone does not: gap
+     * locks do not block each other, so both runs would read no row. The count
+     * is a locking read too, so it sees the row the first run added.
      *
      * @param array<string, mixed> $fields
      */
     private function writeInstance(array $fields): void
     {
+        $this->db->rawQueryOne("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
         $rows = (int) ($this->db->rawQueryOne('SELECT COUNT(*) AS n FROM s_vlsm_instance FOR UPDATE')['n'] ?? 0);
         if ($rows === 0) {
             $this->db->insert('s_vlsm_instance', $fields + [
