@@ -47,8 +47,11 @@ try {
     $flags = array_slice($argv, 1);
     $dryRun = in_array('--dry-run', $flags, true);
 
-    // The web server group. Matches scripts/shared-functions.sh::set_permissions.
-    $webGroup = 'www-data';
+    // The web server's account and group. `sudo intelis provision` names the
+    // account it found, which is apache or nginx on some servers. Otherwise
+    // www-data, as scripts/shared-functions.sh::set_permissions uses.
+    $named = (string) getenv('INTELIS_WEB_ACCOUNT');
+    $webGroup = preg_match('/^[a-z_][a-z0-9_-]{0,31}$/', $named) === 1 ? $named : 'www-data';
     $isRoot = function_exists('posix_geteuid') ? posix_geteuid() === 0 : false;
     // Owner to grant. As root (a developer's `sudo composer provision`), the
     // invoking user. Otherwise this account, which owns what it creates:

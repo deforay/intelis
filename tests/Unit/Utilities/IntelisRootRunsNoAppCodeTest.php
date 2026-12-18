@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  */
 final class IntelisRootRunsNoAppCodeTest extends TestCase
 {
+    private const PROVISION_AS_WWW = '-u www-data env INTELIS_WEB_ACCOUNT=www-data composer provision';
+
     private string $dir;
     private string $app;
 
@@ -58,7 +60,7 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
         $this->asRoot('cmd_provision');
 
         $log = $this->log();
-        $this->assertSame("sudo in {$this->app}: -u www-data composer provision", end($log));
+        $this->assertSame("sudo in {$this->app}: " . self::PROVISION_AS_WWW, end($log));
         $this->assertContains("chown in {$this->app}: -h www-data:www-data -- var", $log);
         $this->assertContains("chown in {$this->app}/var: -R -h -P www-data:www-data -- cache", $log);
         $this->assertSame([], preg_grep('/^composer /', $log), 'Composer never runs as root.');
@@ -68,7 +70,10 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
     {
         $this->asRoot('cmd_provision --dry-run');
 
-        $this->assertSame(["sudo in {$this->app}: -u www-data composer provision --dry-run"], $this->log());
+        $this->assertSame(
+            ["sudo in {$this->app}: " . self::PROVISION_AS_WWW . " --dry-run"],
+            $this->log()
+        );
     }
 
     /**
@@ -83,9 +88,26 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
         );
 
         $log = $this->log();
-        $this->assertContains("sudo in {$this->app}: -u apache composer provision", $log);
+        $this->assertContains(
+            "sudo in {$this->app}: -u apache env INTELIS_WEB_ACCOUNT=apache composer provision",
+            $log
+        );
         $this->assertContains("sudo in {$this->app}: -u apache composer sync-sts", $log);
         $this->assertSame([], preg_grep('/^composer /', $log), 'Composer never runs as root.');
+    }
+
+    /**
+     * chown keeps the key's mode, and a key readable by others is refused.
+     * provision deletes a key the account does not own, and the application
+     * makes a new one with mode 0600.
+     */
+    public function testRootLeavesTheSigningKeyToProvision(): void
+    {
+        touch($this->app . '/var/download-signing.key');
+
+        $this->asRoot('cmd_provision');
+
+        $this->assertSame([], preg_grep('/download-signing\.key/', $this->log()));
     }
 
     /** A symlinked parent would have root chown a folder outside the installation. */
