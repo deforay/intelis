@@ -53,17 +53,20 @@ if (!$named) {
 }
 
 /**
- * Whether interpolated text at $i could end a callable: "{$class}::fromValue".
- * The fragment must hold "::" and end the text, so "fromValue{$index}", a
- * field name, does not count.
+ * Whether text PHP gives as T_ENCAPSED_AND_WHITESPACE could name a callable.
+ * The piece must end the text, and either be the whole text, as in a nowdoc
+ * holding fromValue, or hold "::", as in "{$class}::fromValue". So
+ * "fromValue{$index}" and "{$prefix}fromValue", field names, do not count.
  *
  * @param list<mixed> $tokens
  */
 function endsCallableText(array $tokens, int $i): bool
 {
     $next = $tokens[$i + 1] ?? null;
+    $previous = $tokens[$i - 1] ?? null;
     $ends = $next === '"' || (is_array($next) && $next[0] === T_END_HEREDOC);
-    return $ends && str_contains($tokens[$i][1], '::');
+    $starts = $previous === '"' || (is_array($previous) && $previous[0] === T_START_HEREDOC);
+    return $ends && ($starts || str_contains($tokens[$i][1], '::'));
 }
 
 /**
