@@ -474,9 +474,16 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertStringContainsString("{$this->install}, which is no longer an installation", $out);
         $this->assertStringContainsString("No InteLIS installation found under {$this->dir}/www", $out);
 
-        $vlsm = $this->makeInstall('vlsm');
-        $this->assertStringEndsWith('rc=0', $this->runPrimary($vlsm));
-        $this->assertSame($vlsm, $this->pinnedTo());
+        // An installation outside the folder searched, so nothing is found
+        // until the command is set to it.
+        $elsewhere = $this->dir . '/srv/lab';
+        mkdir($elsewhere . '/public', 0777, true);
+        mkdir($elsewhere . '/configs');
+        file_put_contents($elsewhere . '/composer.json', '{}');
+        touch($elsewhere . '/configs/config.production.php');
+        $this->assertStringEndsWith('rc=0', $this->runPrimary($elsewhere));
+        $this->assertSame($elsewhere, $this->pinnedTo());
+        $this->assertStringContainsString("intelis acts on $elsewhere", $this->runPrimary(''));
     }
 
     private function makeInstall(string $name): string
