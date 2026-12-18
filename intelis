@@ -354,12 +354,9 @@ locate_current_script() { # locate_current_script <script-name.sh> <installed-na
 cmd_update() {
     header "Updating InteLIS"
 
-    # Refresh the updater before running it. Nothing else ever does: setup.sh and
-    # upgrade.sh both install it only when absent, and upgrade.sh cannot replace
-    # itself while it is the file being executed. Left alone, a machine keeps
-    # whatever updater it was first given, forever — which is why the old
-    # instructions had operators re-download it by hand before every update.
-    # Doing it here is that same step, minus the copy-paste.
+    # Refresh the updater before running it, so this run already uses the latest
+    # one. upgrade.sh also replaces itself at the end of an upgrade that updated
+    # an instance, but that copy only takes effect from the next run.
     #
     # Safe to overwrite because it is not running yet; it is invoked below.
     local updater="/usr/local/bin/intelis-update"
