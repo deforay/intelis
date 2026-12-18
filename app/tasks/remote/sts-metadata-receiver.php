@@ -8,7 +8,10 @@ ini_set('memory_limit', -1);
 set_time_limit(0);
 ini_set('max_execution_time', 300000);
 
-$cliMode = php_sapi_name() === 'cli';
+// Run from the command line only when PHP was started on this script. The page
+// handler requires it, also in a CLI process such as a test's.
+$cliMode = php_sapi_name() === 'cli'
+    && realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__;
 
 if ($cliMode) {
     require_once __DIR__ . "/../../../bootstrap.php";
