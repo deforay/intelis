@@ -215,6 +215,47 @@ function refusedCsvWriting(string $source): array
 }
 
 /**
+ * The offsets of "buttons.html5" in PHP code that calls
+ * SpreadsheetUtility::buttonsWithCsvGuard(_asset('/assets/js/buttons.html5.min.js'), ...).
+ * The tokenizer reads the call, so a comment, markup or another function of
+ * the same name does not count.
+ *
+ * @return list<int>
+ */
+function loaderArguments(string $source): array
+{
+    $code = [];
+    $offset = 0;
+    foreach (token_get_all($source) as $token) {
+        $text = is_array($token) ? $token[1] : $token;
+        if (!is_array($token) || $token[0] !== T_WHITESPACE) {
+            $code[] = [is_array($token) ? $token[0] : null, $text, $offset];
+        }
+        $offset += strlen($text);
+    }
+    $isClass = static function (array $token): bool {
+        $names = [T_STRING, T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED];
+        $parts = explode('\\', $token[1]);
+        return in_array($token[0], $names, true) && strcasecmp(end($parts), 'SpreadsheetUtility') === 0;
+    };
+    $allowed = [];
+    foreach (array_keys($code) as $i) {
+        $call = array_slice($code, $i, 8);
+        if (count($call) < 8 || !$isClass($call[0])) {
+            continue;
+        }
+        $texts = array_map(static fn(array $part): string => strtolower($part[1]), array_slice($call, 1));
+        $expected = ['::', 'buttonswithcsvguard', '(', '_asset', '(', "'/assets/js/buttons.html5.min.js'", ')'];
+        $doubleQuoted = $expected;
+        $doubleQuoted[5] = '"/assets/js/buttons.html5.min.js"';
+        if ($texts === $expected || $texts === $doubleQuoted) {
+            $allowed[] = $call[6][2] + 1 + strlen('/assets/js/');
+        }
+    }
+    return $allowed;
+}
+
+/**
  * The CSV a page or script makes in the browser without csv-cell.js, as
  * "line: what". See rule 3 in the description above.
  *
@@ -229,9 +270,7 @@ function refusedBrowserCsv(string $source, bool $isScript): array
     // the first argument of SpreadsheetUtility::buttonsWithCsvGuard(), which
     // prints it with the CSV hold and guard. Any other mention, a comment too,
     // fails, so nothing here needs reading closely.
-    $loader = '/buttonsWithCsvGuard\(\s*_asset\(\s*([\'"])\/assets\/js\/(buttons\.html5)\.min\.js\1\s*\)/i';
-    preg_match_all($loader, $source, $loads, PREG_OFFSET_CAPTURE);
-    $allowed = array_map(static fn(array $match): int => $match[1], $loads[2]);
+    $allowed = loaderArguments($source);
     preg_match_all('/buttons\.html5/i', $source, $mentions, PREG_OFFSET_CAPTURE);
     foreach ($mentions[0] as [, $offset]) {
         if (!in_array($offset, $allowed, true)) {
