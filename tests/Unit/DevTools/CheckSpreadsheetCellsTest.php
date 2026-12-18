@@ -92,6 +92,10 @@ final class CheckSpreadsheetCellsTest extends TestCase
                 '$cells = array_map([\\OpenSpout\\Common\\Entity\\Cell::class, "FROMVALUE"], $v);',
             ],
             'a callable string' => ["\$r = call_user_func('OpenSpout\\\\Common\\\\Entity\\\\Row::fromValues', \$v);"],
+            'an interpolated callable' => [
+                "\$class = Cell::class;\n\$c = array_map(\"{\$class}::fromValue\", ['=1+1']);",
+            ],
+            'a heredoc callable' => ["\$f = <<<TXT\n{\$class}::fromValues\nTXT;\n\$r = \$f(\$v);"],
             'through an object' => ['$y = $row->fromValues($data);'],
             'through an object, null-safe' => ['$z = $cell?->fromValue($v);'],
             'a Cell alias' => ["use OpenSpout\\Common\\Entity\\Cell as C;\n\$c = C::fromValue(\$v);"],

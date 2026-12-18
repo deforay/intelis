@@ -17,7 +17,9 @@
  * called and however it is called: Row::, $class::, static:: or $row->.
  * Going by the method name alone means no import, alias or namespace can
  * hide a call. Text naming one of these methods, as in a callable such as
- * [Cell::class, 'fromValue'] or 'Row::fromValues', fails too. No other class in the code base has methods with these
+ * [Cell::class, 'fromValue'], 'Row::fromValues' or "{$class}::fromValue",
+ * fails too. The check stops these calls from coming back by accident. A name
+ * built on purpose, such as 'from' . 'Value', is for code review to refuse. No other class in the code base has methods with these
  * names. SpreadsheetUtility and this check are exempt. tests/ is not read: tests build
  * upload fixtures, some with formula cells on purpose. A folder that does not
  * exist fails the check, so a mistyped folder cannot pass by reading nothing.
@@ -66,11 +68,17 @@ function refusedCalls(string $source): array
     $last = count($tokens) - 1;
     for ($i = 1; $i <= $last; $i++) {
         // A callable held as text: [Cell::class, 'fromValue'] or 'Row::fromValues'.
-        if (is_array($tokens[$i]) && $tokens[$i][0] === T_CONSTANT_ENCAPSED_STRING) {
-            $text = strtolower(substr($tokens[$i][1], 1, -1));
+        // Interpolated text ("{$class}::fromValue") and heredocs come as T_ENCAPSED_AND_WHITESPACE.
+        $text = match (is_array($tokens[$i]) ? $tokens[$i][0] : null) {
+            T_CONSTANT_ENCAPSED_STRING => substr($tokens[$i][1], 1, -1),
+            T_ENCAPSED_AND_WHITESPACE => $tokens[$i][1],
+            default => null,
+        };
+        if ($text !== null) {
+            $text = strtolower(trim($text));
             $name = str_contains($text, '::') ? substr($text, strrpos($text, '::') + 2) : $text;
             if (in_array($name, REFUSED, true)) {
-                $found[] = "{$tokens[$i][2]}: {$tokens[$i][1]} as a callable";
+                $found[] = "{$tokens[$i][2]}: " . trim($tokens[$i][1]) . ' as a callable';
             }
             continue;
         }
