@@ -172,6 +172,10 @@ final class VlListingSqlEncodingTest extends TestCase
             'vl.last_modified_datetime DESC, vl.vl_sample_id DESC',
             $_SESSION['vlRequestData']['sOrder'] ?? null
         );
+        self::assertStringStartsWith(
+            'SELECT /*+ NO_BNL() */',
+            ltrim((string) ($_SESSION['vlRequestQuery'] ?? ''))
+        );
         self::assertSame(['VL003', 'VL002', 'VL001'], $codes);
         self::assertSame(3, $json['iTotalRecords']);
     }

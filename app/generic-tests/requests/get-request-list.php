@@ -64,6 +64,8 @@ if ($labScope = $general->labScopeWhere('vl')) {
 // which reads and sorts every sample before keeping one page. Every join
 // below is on a primary key, so without hash joins MySQL reads the sort
 // index and looks up each page row's names.
+// The count drops the hint with the select list: it has no ORDER BY, and a
+// hash join over the lookups the count still needs is the cheap plan.
 $sQuery = "SELECT /*+ NO_BNL() */ vl.*,
           ty.test_standard_name,
           s.sample_type_name,

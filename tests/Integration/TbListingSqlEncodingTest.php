@@ -141,7 +141,7 @@ final class TbListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    public function testRequestListReadsOnePageInKeyOrder(): void
     {
         // The key must be this table's own: a wrong name fails the whole query.
         $codes = $this->listed('/tb/requests/get-request-list.php', [
@@ -153,6 +153,11 @@ final class TbListingSqlEncodingTest extends TestCase
         self::assertStringContainsString(
             'ORDER BY vl.sample_code DESC, vl.tb_id DESC',
             (string) ($_SESSION['tbRequestSearchResultQuery'] ?? '')
+        );
+        // Without it MySQL hash-joins the tiny lookup tables and sorts every sample.
+        self::assertStringStartsWith(
+            'SELECT /*+ NO_BNL() */',
+            ltrim((string) ($_SESSION['tbRequestSearchResultQuery'] ?? ''))
         );
     }
 

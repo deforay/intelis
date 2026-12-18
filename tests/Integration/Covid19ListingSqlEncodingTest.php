@@ -146,7 +146,7 @@ final class Covid19ListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testRequestListBreaksSortTiesOnTheSampleKey(): void
+    public function testRequestListReadsOnePageInKeyOrder(): void
     {
         // The key must be this table's own: a wrong name fails the whole query.
         $codes = $this->listed('/covid-19/requests/get-request-list.php', [
@@ -158,6 +158,11 @@ final class Covid19ListingSqlEncodingTest extends TestCase
         self::assertStringContainsString(
             'ORDER BY vl.sample_code DESC, vl.covid19_id DESC',
             (string) ($_SESSION['covid19RequestSearchResultQuery'] ?? '')
+        );
+        // Without it MySQL hash-joins the tiny lookup tables and sorts every sample.
+        self::assertStringStartsWith(
+            'SELECT /*+ NO_BNL() */',
+            ltrim((string) ($_SESSION['covid19RequestSearchResultQuery'] ?? ''))
         );
     }
 
