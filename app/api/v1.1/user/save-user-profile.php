@@ -15,6 +15,7 @@ use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ImageResizeUtility;
+use App\Middlewares\Api\ApiAuthMiddleware;
 
 try {
 
@@ -193,14 +194,19 @@ try {
     }
 
     if ($id != false) {
-        if (!empty($user)) {
-            // This route can skip the token check, so it confirms a renewed token itself.
-            $usersService->confirmTokenUse($authToken);
-        }
         $payload = [
             'status' => 'success',
             'timestamp' => time(),
         ];
+        if (!empty($user)) {
+            // This route can skip the API middleware, so it takes the middleware's
+            // token steps itself: renew a token that is due, send it again, or
+            // confirm a renewed one is in use from here.
+            $newToken = $usersService->tokenToSendAfterCall($authToken);
+            if ($newToken !== null) {
+                $payload = ApiAuthMiddleware::withRotatedTokenFields($payload, $newToken);
+            }
+        }
     } else {
         $payload = [
             'status' => 'failed',

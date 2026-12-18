@@ -362,6 +362,28 @@ final class ApiUpdateScopeTest extends TestCase
         self::assertNotNull($row['api_token_previous_until'], 'The token before had no end set');
     }
 
+    /** A profile post renews a token that is due and sends the new one, as other API answers do. */
+    #[RunInSeparateProcess]
+    public function testAProfilePostSendsTheRenewedToken(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', [
+            'display_name' => 'Renew API Tokens After Days', 'name' => 'api_token_renewal_days', 'value' => '30',
+            'category' => 'api', 'remote_sync_needed' => 'no', 'status' => 'active',
+        ]);
+        $db->rawQuery(
+            "UPDATE user_details SET api_token_generated_datetime = ? WHERE user_id = 'emr-user'",
+            [date('Y-m-d H:i:s', time() - 40 * 86400)]
+        );
+
+        $response = $this->postProfile(['userId' => 'b-posted', 'userName' => 'Renamed']);
+
+        $stored = $db->rawQueryOne("SELECT api_token FROM user_details WHERE user_id = 'emr-user'")['api_token'];
+        self::assertNotSame(self::TOKEN, $stored, 'Renewed');
+        self::assertSame($stored, $response['token'] ?? null, 'The answer carries the new token');
+        self::assertTrue($response['token_updated'] ?? null);
+    }
+
     #[RunInSeparateProcess]
     public function testAProfilePostByUserIdChangesOnlyThatUser(): void
     {

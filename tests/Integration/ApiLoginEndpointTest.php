@@ -140,6 +140,40 @@ final class ApiLoginEndpointTest extends TestCase
         self::assertSame($stored, $payload['data']['user']['api_token']);
     }
 
+    /**
+     * A token renewal that fails does not fail the sign-in: the password was right,
+     * and the user keeps the token they have.
+     */
+    #[RunInSeparateProcess]
+    public function testASignInWorksWhenTheTokenRenewalFails(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('global_config', [
+            'display_name' => 'Renew API Tokens After Days', 'name' => 'api_token_renewal_days', 'value' => '30',
+            'category' => 'api', 'remote_sync_needed' => 'no', 'status' => 'active',
+        ]);
+        $db->rawQuery(
+            "UPDATE user_details SET api_token_generated_datetime = ? WHERE api_token = 'existing-token'",
+            [date('Y-m-d H:i:s', time() - 40 * 86400)]
+        );
+        // The renewal's write fails; nothing else about the user does.
+        $db->mysqli()->query(
+            "CREATE TRIGGER refuse_token_changes BEFORE UPDATE ON user_details FOR EACH ROW
+             BEGIN
+                 IF NOT (NEW.api_token <=> OLD.api_token) THEN
+                     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'token locked';
+                 END IF;
+             END"
+        );
+
+        $payload = $this->login(['userName' => 'labuser', 'password' => 'right-password']);
+
+        self::assertSame(1, $payload['status'], (string) json_encode($payload));
+        self::assertSame('existing-token', $payload['data']['api_token']);
+        $stored = $db->rawQueryOne("SELECT api_token FROM user_details WHERE login_id = 'labuser'")['api_token'];
+        self::assertSame('existing-token', $stored);
+    }
+
     #[RunInSeparateProcess]
     public function testWrongPasswordAnswersStatusTwo(): void
     {
