@@ -16,8 +16,25 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var UsersService $usersService */
 $usersService = ContainerRegistry::get(UsersService::class);
 
+// One submission at a time, from the count to the insert: two with the key must not
+// both find no administrator and both add one. Named per database, as one MySQL
+// server can hold several instances, and hashed, as a lock name is 64 characters at most.
+$setupLock = "CONCAT('intelis-system-admin-setup:', MD5(DATABASE()))";
+if ((int) ($db->rawQueryOne("SELECT GET_LOCK($setupLock, 5) AS locked")['locked'] ?? 0) !== 1) {
+    $_SESSION['_systemAdmin']['alertMsg'] = _translate("Failed to add System Admin. Please try again.");
+    header("Location:/system-admin/setup/index.php");
+    return;
+}
+
 try {
-    $secretKey = file_get_contents(SYSADMIN_SECRET_KEY_FILE);
+    // The first administrator only: once there is one, more are added after signing in.
+    if ((int) $db->rawQueryOne('SELECT COUNT(*) AS n FROM system_admin')['n'] > 0) {
+        MiscUtility::deleteFile(SYSADMIN_SECRET_KEY_FILE);
+        header("Location:/system-admin/login/login.php");
+        return;
+    }
+
+    $secretKey = is_file(SYSADMIN_SECRET_KEY_FILE) ? trim((string) file_get_contents(SYSADMIN_SECRET_KEY_FILE)) : '';
 
     // Secret key and password are read raw: the sanitized copy has been through
     // HTML Purifier, which would break the key comparison and hash a password
@@ -26,7 +43,8 @@ try {
     $submittedKey = (string) _rawInput('secretKey');
     $submittedPassword = _rawInput('password');
 
-    if ($submittedKey == trim($secretKey)) {
+    // No key file, or no key sent, is no match: an unread file is '', as is an empty field.
+    if ($secretKey !== '' && $submittedKey !== '' && hash_equals($secretKey, $submittedKey)) {
         if (!empty($submittedPassword)) {
             $insertData = [
                 'system_admin_email' => $_POST['email'] ?? null,
@@ -50,4 +68,6 @@ try {
         'file' => $exc->getFile(),
         'line' => $exc->getLine()
     ]);
+} finally {
+    $db->rawQuery("SELECT RELEASE_LOCK($setupLock)");
 }
