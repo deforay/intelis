@@ -304,8 +304,8 @@ final class SetupKeyWiringTest extends TestCase
 
         // A token counts as created once it is saved, never before.
         self::assertMatchesRegularExpression(
-            "/\\\$saved = \\\$db->update\\('s_vlsm_instance', \\\$data\\) !== false;\\s*if \\(\\\$saved\\) \\{"
-                . "[^}]*\\\$io->success\\('STS token created: '/",
+            "/\\\$saved = \\(string\\) \\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\) === \\\$newToken;"
+                . "\\s*if \\(\\\$saved\\) \\{[^}]*\\\$io->success\\(sprintf\\(_translate\\('STS token created: %s'\\)/",
             $source
         );
 
@@ -317,7 +317,10 @@ final class SetupKeyWiringTest extends TestCase
         );
         self::assertStringContainsString('Ask your STS admin for a setup key', $source);
         // A saved token clears it, and a database without the column still saves the token.
-        $save = self::offset($source, "/\\\$saved = \\\$db->update\\('s_vlsm_instance', \\\$data\\) !== false;/");
+        $save = self::offset(
+            $source,
+            "/\\\$saved = \\(string\\) \\\$db->getValue\\('s_vlsm_instance', 'sts_token'\\)/"
+        );
         self::assertLessThan(self::offset($source, '/\$markRefused\(null\);/'), $save);
         self::assertMatchesRegularExpression(
             "/\\\$markRefused = static function \\(\\?string \\\$when\\) use \\(\\\$db\\): void \\{\\s*try \\{/",

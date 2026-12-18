@@ -115,7 +115,16 @@ final class MetadataTokenGateWiringTest extends TestCase
 
         self::assertStringContainsString("\$argv = [PHP_BINARY, \$scriptPath, '--strict'];", $handler);
         self::assertMatchesRegularExpression('/if \(\$strict && !\$saved\) \{\s*exit\(CLI\\\\ERROR\);\s*\}/', $script);
-        self::assertStringContainsString("\$saved = \$db->update('s_vlsm_instance', \$data) !== false;", $script);
+        // Saved means the token reads back, also on an install with no instance row yet.
+        self::assertStringContainsString(
+            "\$saved = (string) \$db->getValue('s_vlsm_instance', 'sts_token') === \$newToken;",
+            $script
+        );
+        self::assertMatchesRegularExpression(
+            "/if \\(\\(int\\) \\\$db->getValue\\('s_vlsm_instance', 'COUNT\\(\\*\\)'\\) === 0\\) \\{\\s*"
+                . "\\\$db->insert\\('s_vlsm_instance', \\[\\s*'sts_token' => \\\$newToken,/",
+            $script
+        );
         self::assertStringContainsString("\$options = getopt('', ['key:', 'strict']);", $script);
         self::assertStringContainsString("\$strict = in_array('--strict', \$_SERVER['argv'] ?? [], true);", $script);
         // Before any early exit, so a run with no STS to ask fails too.
