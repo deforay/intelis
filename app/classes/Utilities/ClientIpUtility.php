@@ -33,18 +33,13 @@ final class ClientIpUtility
     public const array LOOPBACK = ['127.0.0.0/8', '::1/128'];
 
     /**
-     * Cloudflare's ranges, from https://www.cloudflare.com/ips/ (2026-12-18).
-     * A range Cloudflare adds later is not trusted until it is added here: the
-     * address recorded is then Cloudflare's, never one a client chose.
+     * Cloudflare's published ranges, one per line, kept as data rather than code.
+     * See the file's header for where they come from.
      */
-    public const array CLOUDFLARE = [
-        '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22',
-        '141.101.64.0/18', '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20',
-        '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
-        '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
-        '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32',
-        '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
-    ];
+    public const string CLOUDFLARE_FILE = 'sys/network/cloudflare-ranges.txt';
+
+    /** @var list<string>|null */
+    private static ?array $cloudflare = null;
 
     /** The first 12 bytes of an IPv4 address written as IPv6, ::ffff:a.b.c.d. */
     private const string MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
@@ -63,7 +58,7 @@ final class ClientIpUtility
             return null;
         }
 
-        $trusted = [...self::LOOPBACK, ...self::CLOUDFLARE, ...self::proxyList($configuredProxies)];
+        $trusted = [...self::LOOPBACK, ...self::cloudflare(), ...self::proxyList($configuredProxies)];
         if (!self::inAny($remote, $trusted)) {
             return $remote;
         }
@@ -84,6 +79,22 @@ final class ClientIpUtility
             }
         }
         return $client;
+    }
+
+    /**
+     * Cloudflare's ranges, read once per request. A missing or unreadable file
+     * trusts none of them, so Cloudflare's own address is recorded.
+     *
+     * @return list<string>
+     */
+    public static function cloudflare(): array
+    {
+        if (self::$cloudflare === null) {
+            $lines = @file(dirname(__DIR__, 3) . '/' . self::CLOUDFLARE_FILE, FILE_IGNORE_NEW_LINES) ?: [];
+            $ranges = array_filter($lines, static fn (string $line): bool => !str_starts_with(ltrim($line), '#'));
+            self::$cloudflare = self::proxyList(array_values($ranges));
+        }
+        return self::$cloudflare;
     }
 
     /**
