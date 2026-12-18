@@ -756,7 +756,9 @@ if (!empty($requestResult)) {
 				}
 				$n++;
 			}
-		} elseif (!empty($genericTestInfo) && $showHideTable === 'yes') {
+		}
+		$resultsTableShown = !$isMultiTest && !empty($genericTestInfo) && $showHideTable === 'yes';
+		if ($resultsTableShown) {
 			// The mPDF renderer has no results table yet: this sample prints with TCPDF.
 			$sampleUsesMpdf = false;
 			$w = 25;
@@ -775,6 +777,8 @@ if (!empty($requestResult)) {
 				$n = 1;
 				foreach ($subTestsList as $key => $subTestName) {
 					$finalResult = [];
+					// Each sub-test's range is its own: a qualitative one has none.
+					$highRange = $thresholdRange = $lowRange = null;
 					$lastLineBorder = '';
 					if (($subTestCnt - 1) == $n) {
 						$lastLineBorder = 'border-bottom-color:black';
@@ -859,6 +863,35 @@ if (!empty($requestResult)) {
 		$report['finalResult'] = $vlResult;
 		$report['rejected'] = $result['result_status'] == REJECTED;
 		$report['finalCritical'] = $sampleResultCritical && $result['result_status'] != REJECTED;
+		// With no cards and no table, the page shows only the sample's result. When a
+		// test result is critical and that one is not, the critical one prints below
+		// it, so the page shows the result its notice speaks of.
+		$report['criticalTests'] = [];
+		if ($hasCriticalResult && !$report['finalCritical'] && !$isMultiTest && !$resultsTableShown) {
+			$subTestNames = [];
+			foreach (explode('##', (string) ($result['sub_tests'] ?? '')) as $listedName) {
+				$subTestNames[strtolower(trim($listedName))] = trim($listedName);
+			}
+			foreach (($genericTestInfo ?: []) as $rowIndex => $row) {
+				if (empty($criticalRows[$rowIndex])) {
+					continue;
+				}
+				$isSubTest = !empty($row['sub_test_name']);
+				$testName = $isSubTest
+					? ($subTestNames[$row['sub_test_name']] ?? (string) $row['sub_test_name'])
+					: (string) ($row['test_name'] ?? '');
+				$decode = static fn($v): string => html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+				$report['criticalTests'][] = [
+					'test' => $decode($testName),
+					'result' => ucwords($decode($isSubTest ? $row['final_result'] : $row['result'])),
+				];
+			}
+			foreach ($report['criticalTests'] as $criticalTest) {
+				$html .= '<table cellpadding="2" cellspacing="0" style="width:100%;"><tr><td style="font-size:10px;color:#000000;">'
+					. '<b>' . htmlspecialchars($criticalTest['test'], ENT_QUOTES, 'UTF-8') . ':</b> '
+					. htmlspecialchars($criticalTest['result'], ENT_QUOTES, 'UTF-8') . $criticalMark . '</td></tr></table>';
+			}
+		}
 		if ($result['reason_for_sample_rejection'] != '') {
 			$report['rejectionReason'] = (string) $result['rejection_reason_name'];
 			$html .= '<table cellpadding="2" cellspacing="0" style="width:100%;"><tr><td style="font-size:10px;font-weight:bold;color:#000000;">' . _translate('Rejection Reason') . ': ' . _sanitizeOutput($result['rejection_reason_name']) . '</td></tr></table>';

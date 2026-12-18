@@ -30,6 +30,7 @@ use Mpdf\Output\Destination;
  *     notices?: list<array{title: string, text: string}>,
  *     sections?: list<array{title: string, fields: list<Field>, comment?: string}>,
  *     finalResult?: string, finalCritical?: bool, interpretation?: string, rejectionReason?: string,
+ *     criticalTests?: list<array{test: string, result: string}>,
  *     signatures?: list<array{role: string, name: string, date: string, signaturePath?: ?string}>,
  *     labComments?: string, printedOn: string, watermark?: ?string, rejected?: bool,
  *     labels: array<string, string>
@@ -185,6 +186,11 @@ final class CustomTestResultMpdf
                 . '<td class="label" style="width:20%;">' . $this->e($l['finalResult']) . '</td>'
                 . '<td class="value">' . $this->e($report['finalResult']) . $critical . '</td>'
                 . '</tr></table>';
+        }
+        // A critical test result the sample's result is not, so the page shows it.
+        foreach ($report['criticalTests'] ?? [] as $test) {
+            $out .= '<div class="note"><b>' . $this->e($test['test']) . ':</b> '
+                . $this->e($test['result']) . ' (' . $this->e($l['critical']) . ')</div>';
         }
         if (($report['rejectionReason'] ?? '') !== '') {
             $out .= '<div class="note"><b>' . $this->e($l['rejectionReason']) . ':</b> '
