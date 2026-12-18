@@ -241,15 +241,36 @@ final class LabConnectServiceTest extends TestCase
         self::assertNull($this->service([])->connectedLab());
     }
 
+    /** A connection of its own: it sees only what the service committed. */
+    private static function otherConnection(): mysqli
+    {
+        return new mysqli(
+            (string) getenv('INTELIS_TEST_DB_HOST'),
+            (string) getenv('INTELIS_TEST_DB_USER'),
+            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
+            TestRun::database(self::DATABASE),
+            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
+        );
+    }
+
+    /** @return list<array{vlsm_instance_id: string, sts_token: ?string}> */
+    private static function committedInstances(): array
+    {
+        $other = self::otherConnection();
+        $rows = $other->query('SELECT vlsm_instance_id, sts_token FROM s_vlsm_instance')->fetch_all(MYSQLI_ASSOC);
+        $other->close();
+        return $rows;
+    }
+
     public function testSavingATokenOnANewInstallAddsOneInstanceRow(): void
     {
         $this->service([])->saveToken('sts_first');
         $this->service([])->saveToken('sts_second');
 
-        $db = LegacyAppHarness::db();
-        self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
-        self::assertSame('sts_second', $db->getValue('s_vlsm_instance', 'sts_token'));
-        self::assertNotSame('', (string) $db->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+        $rows = self::committedInstances();
+        self::assertCount(1, $rows);
+        self::assertSame('sts_second', $rows[0]['sts_token']);
+        self::assertNotSame('', $rows[0]['vlsm_instance_id']);
     }
 
     public function testSavingATokenReplacesTheOneTheLisHeld(): void
@@ -259,10 +280,11 @@ final class LabConnectServiceTest extends TestCase
 
         $this->service([])->saveToken('sts_new');
 
-        self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
-        self::assertSame('sts_new', $db->getValue('s_vlsm_instance', 'sts_token'));
         // The install keeps its identity.
-        self::assertSame('lis-instance', $db->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+        self::assertSame(
+            [['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'sts_new']],
+            self::committedInstances()
+        );
     }
 
     /**
@@ -272,13 +294,7 @@ final class LabConnectServiceTest extends TestCase
      */
     public function testASecondSaveWaitsForTheFirstToCommit(): void
     {
-        $other = new mysqli(
-            (string) getenv('INTELIS_TEST_DB_HOST'),
-            (string) getenv('INTELIS_TEST_DB_USER'),
-            (string) (getenv('INTELIS_TEST_DB_PASS') ?: ''),
-            TestRun::database(self::DATABASE),
-            (int) (getenv('INTELIS_TEST_DB_PORT') ?: 3306)
-        );
+        $other = self::otherConnection();
         $db = LegacyAppHarness::db();
         $other->begin_transaction();
         $other->query("SELECT value FROM system_config WHERE name = 'sc_testing_lab_id' FOR UPDATE");
@@ -296,7 +312,7 @@ final class LabConnectServiceTest extends TestCase
             // The first one done, the second goes ahead.
             $other->commit();
             $this->service([])->saveToken('sts_second');
-            self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+            self::assertCount(1, self::committedInstances());
         } finally {
             $other->close();
             $db->rawQuery('SET SESSION innodb_lock_wait_timeout = DEFAULT');

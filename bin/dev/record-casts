@@ -75,6 +75,18 @@ fi
 
 log() { printf '%s\n' "$*" >&2; }
 
+# Whatever stops the run, a failed step or Ctrl-C, removes the containers it
+# started: they run privileged, with the host's cgroup tree mounted.
+current_container=""
+sts_ca=""
+cleanup() {
+    docker rm -f intelis-casts-install intelis-casts-update intelis-casts-backup-server \
+        "$STS_CONTAINER" ${current_container:+"$current_container"} >/dev/null 2>&1 || true
+    [ -z "$sts_ca" ] || rm -f "$sts_ca"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
 # Privileged with the host cgroup tree: systemd needs both to run as PID 1.
 # The hostname is what appears in every shell prompt of every recording.
 # An alias, when given, is a second name the container answers to on the network.
@@ -215,7 +227,8 @@ record() {
     local scenario="$1" container="intelis-casts-$1"
     [ -f "$CASTS_DIR/scenarios/$scenario.exp" ] || { log "record-casts: no scenario $scenario"; exit 1; }
 
-    local image="$CURRENT_IMAGE" network=bridge server_ip="" setup_key="" sts_ca=""
+    local image="$CURRENT_IMAGE" network=bridge server_ip="" setup_key=""
+    current_container="$container"
     [ "$(scenario_option "$scenario" base)" = installed ] && image="$INSTALLED_IMAGE"
     case "$(scenario_option "$scenario" needs)" in
         backup-server)
@@ -234,6 +247,7 @@ record() {
     if [ -n "$sts_ca" ]; then
         docker cp "$sts_ca" "$container:/tmp/sts-ca.crt"
         rm -f "$sts_ca"
+        sts_ca=""
     fi
     docker exec -e BACKUP_SERVER="$server_ip" "$container" \
         bash "/casts/scenarios/$scenario.prepare.sh" >&2
