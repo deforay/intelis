@@ -19,7 +19,8 @@ final class PhpSecurityFloorSourceTest extends TestCase
         'use_sury_repo php',
         'apt-get [update] [--allow-releaseinfo-change]',
         'apt-get [-o] [Dpkg::Options::=--force-confdef] [-o] [Dpkg::Options::=--force-confold]'
-            . ' [install] [--only-upgrade] [-y] [php8.4-cli] [libapache2-mod-php8.4]',
+            . ' [install] [--only-upgrade] [-y]'
+            . ' [php8.4-cli] [php8.4-mysql] [libapache2-mod-php8.4]',
     ];
 
     protected function setUp(): void
@@ -98,12 +99,15 @@ final class PhpSecurityFloorSourceTest extends TestCase
             php_security_floor() { echo 8.4.27; }
             # Unfixed until apt installs from packages.sury.org.
             php_branch_unfixed() { [ -e "$FIXED" ] || echo php8.4-cli; }
+            # Another branch's packages are installed too, and must not be upgraded.
+            PKGS="installed:php8.4-cli installed:php8.4-mysql config-files:php8.4-gone"
+            PKGS+=" installed:libapache2-mod-php8.4 installed:php8.5-cli installed:php-common"
             # Answers only for the packages asked for, as dpkg-query does.
             dpkg-query() {
                 local arg pkg
                 for arg in "$@"; do
                     [[ "$arg" == -* ]] && continue
-                    for pkg in installed:php8.4-cli config-files:php8.4-gone installed:libapache2-mod-php8.4; do
+                    for pkg in $PKGS; do
                         # shellcheck disable=SC2053
                         [[ "${pkg#*:}" == $arg ]] && printf '%s %s\n' "${pkg%%:*}" "${pkg#*:}"
                     done
