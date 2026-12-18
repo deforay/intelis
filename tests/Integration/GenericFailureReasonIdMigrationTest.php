@@ -72,8 +72,8 @@ final class GenericFailureReasonIdMigrationTest extends TestCase
             )"
         );
         $db->rawQuery(
-            "INSERT INTO r_generic_test_failure_reasons (failure_id, failure_reason, test_failure_reason)
-             VALUES (7, 'Old', 'Seven'), (12, 'Old', 'Twelve')"
+            "INSERT INTO r_generic_test_failure_reasons (failure_id, failure_reason, status, test_failure_reason)
+             VALUES (7, 'Old seven', 'inactive', 'Seven'), (12, 'Old twelve', 'active', 'Twelve')"
         );
         $db->rawQuery(
             'INSERT INTO generic_test_failure_reason_map (test_failure_reason_id, test_type_id) VALUES (7, 1)'
@@ -95,6 +95,17 @@ final class GenericFailureReasonIdMigrationTest extends TestCase
             )['test_failure_reason'],
             'The mapping still finds its reason.'
         );
+        // The copy step reads the old names and statuses after the rename.
+        self::assertSame(
+            [['7', 'Old seven', 'inactive'], ['12', 'Old twelve', 'active']],
+            array_map(
+                static fn(array $r): array => array_map('strval', array_values($r)),
+                $db->rawQuery(
+                    'SELECT test_failure_reason_id, failure_reason, status
+                       FROM r_generic_test_failure_reasons ORDER BY test_failure_reason_id'
+                )
+            )
+        );
         $db->insert('r_generic_test_failure_reasons', ['test_failure_reason' => 'New']);
         self::assertSame(13, (int) $db->getInsertId(), 'New ids still count up from the old ones.');
     }
@@ -104,15 +115,11 @@ final class GenericFailureReasonIdMigrationTest extends TestCase
         self::$db->insert('r_generic_test_failure_reasons', [
             'test_failure_reason_id' => 4, 'test_failure_reason_code' => 'x', 'test_failure_reason' => 'Reason',
         ]);
+        $before = self::$db->rawQueryOne('SHOW CREATE TABLE r_generic_test_failure_reasons');
 
         $this->runMigration();
 
-        // Only the next id differs, from the row added above.
-        self::assertSame(self::$create, (string) preg_replace(
-            '/ AUTO_INCREMENT=\d+/',
-            '',
-            (string) self::$db->rawQueryOne('SHOW CREATE TABLE r_generic_test_failure_reasons')['Create Table']
-        ));
+        self::assertSame($before, self::$db->rawQueryOne('SHOW CREATE TABLE r_generic_test_failure_reasons'));
         self::assertSame('Reason', self::$db->rawQueryOne(
             'SELECT test_failure_reason FROM r_generic_test_failure_reasons WHERE test_failure_reason_id = 4'
         )['test_failure_reason']);
