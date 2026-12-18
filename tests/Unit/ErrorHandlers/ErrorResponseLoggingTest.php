@@ -290,6 +290,42 @@ final class ErrorResponseLoggingTest extends TestCase
                 "Unknown column 'ART12345' in 'where clause'",
                 "Unknown column '?' in 'where clause'",
             ],
+            'a column the schema has, missing here' => [
+                "Unknown column 'patient_art_no' in 'field list'",
+                "Unknown column 'patient_art_no' in 'field list'",
+            ],
+            'a schema column with its table' => [
+                "Unknown column 'vl.patient_art_no' in 'where clause'",
+                "Unknown column 'patient_art_no' in 'where clause'",
+            ],
+            'a value before a schema column' => [
+                "Unknown column 'ART12345.patient_art_no' in 'where clause'",
+                "Unknown column 'patient_art_no' in 'where clause'",
+            ],
+            'a value before a one-word column' => [
+                "Unknown column 'ART12345.id' in 'where clause'",
+                "Unknown column '?' in 'where clause'",
+            ],
+            'a surname that is also a one-word column' => [
+                "Unknown column 'Ward' in 'where clause'",
+                "Unknown column '?' in 'where clause'",
+            ],
+            'a value that looks like a placeholder' => [
+                "Doppelter Eintrag '?.ART12345' für Schlüssel 'PRIMARY'",
+                "Doppelter Eintrag '?' ...",
+            ],
+            'a value before a value' => [
+                "Unknown column 'ART12345.art_4711' in 'where clause'",
+                "Unknown column '?' in 'where clause'",
+            ],
+            'a schema column in capitals is not one we wrote' => [
+                "Unknown column 'PATIENT_ART_NO' in 'field list'",
+                "Unknown column '?' in 'field list'",
+            ],
+            'a value in capitals named like a column' => [
+                "Unknown column 'FIRST_LINE' in 'where clause'",
+                "Unknown column '?' in 'where clause'",
+            ],
             'a value shaped like a column' => [
                 "Unknown column 'art_4711' in 'where clause'",
                 "Unknown column '?' in 'where clause'",
