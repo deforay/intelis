@@ -1419,8 +1419,8 @@ paths:
                   district: BANDALUNGWA
                   sampleReceivedDate: '2021-09-04 07:34:00'
                   rejectionReason: 
-                  isSampleRejected: 'yes'
-                  updatedOn: '2022-02-14 14:26:41'
+                  isSampleRejected: 'no'
+                  updatedOn: '2022-02-14 13:48:34'
                   resultStatusName: Rejected
                   approvedOn: '2021-09-23 14:01:00'
                   labTechnicianName: 
@@ -3022,7 +3022,7 @@ paths:
                   patientGender: male
                   healthInsuranceCode: ''
                   dob: '1994-03-12'
-                  patientDob: '1994-03-04'
+                  patientDob: '1994-03-12'
                   ageInYears: '27'
                   ageInMonths: '6'
                   patientPregnant: 
@@ -3030,7 +3030,7 @@ paths:
                   noOfBreastfeedingWeeks: 
                   trimester: 
                   artNo: TR4578
-                  patientArtNo: ART-0001
+                  patientArtNo: TR4578
                   dateOfArtInitiation: '0000-00-00'
                   dateOfArvRegimenChange: 
                   reasonForArvRegimenChange: ''
@@ -3097,7 +3097,7 @@ paths:
                   serialNo: '6'
                   isPatientNew: 'no'
                   hasChangedRegimen: 
-                  dateDispatchedFromClinicToLab: 
+                  dateDispatchedFromClinicToLab: '0000-00-00 00:00:00'
                   viralLoadNo: ''
                   lastViralLoadResult: ''
                   lastViralLoadTestDate: '0000-00-00'
@@ -4025,10 +4025,10 @@ paths:
                   approvedOn: '2022-01-06 00:00:00'
                   reviewedBy: 
                   reviewedByName: 
-                  reviewedOn: 
+                  reviewedOn: '2022-01-08 00:00:00'
                   labTechnicianName: 
                   sampleRejectionReason: '2'
-                  rejectionReasonId: 3
+                  rejectionReasonId: '2'
                   rejectionReason: 
                   requestCreatedDatetime: '2022-02-14 12:57:41'
                   rejectionDate: '2022-01-08'
@@ -6511,7 +6511,7 @@ paths:
                   asymptomatic: 'no'
                   isSampleRejected: 'no'
                   result: '2'
-                  testResult: negative
+                  testResult: '2'
                   ifOtherDiseases: 
                   otherDiseases: 
                   isResultAuthorized: 'yes'
@@ -6672,10 +6672,8 @@ paths:
                     reasons_detected: 'yes'
                     reason_details: '["Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
                   c19ReasonDetails:
-                    covid19_id: 1
-                    reasons_id: 1
-                    reasons_detected: 'yes'
-                    reason_details: '["Fièvre d''accès brutal (Inferieur ou égale à 38°C, vérifié à la salle d''urgence, la consultation externe, ou l''hôpital) ET(cochez une ou deux des cases suivantes)","Rhume"]'
+                  - reasons_detected: 'Contact with a case'
+                    reason_details: 'Household contact'
                   resultVersion: 95d8e2c4a1f07b36
                 token: 
         '500':

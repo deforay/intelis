@@ -122,6 +122,16 @@ final class ApiFetchResultsSpecTest extends TestCase
             $found[] = "in the example but not sent: $where$field";
         }
         foreach (array_intersect(array_keys($example), array_keys($sent)) as $field) {
+            $exampleShape = self::shape($example[$field]);
+            $sentShape = self::shape($sent[$field]);
+            if ($exampleShape !== $sentShape && $exampleShape !== 'empty' && $sentShape !== 'empty') {
+                $found[] = "the example shows $exampleShape where the API sends $sentShape: $where$field";
+                continue;
+            }
+            if ($exampleShape === 'an object' && $sentShape === 'an object') {
+                array_push($found, ...self::differences($example[$field], $sent[$field], $where . $field . '.'));
+                continue;
+            }
             $exampleRows = self::objects($example[$field]);
             $sentRows = self::objects($sent[$field]);
             if ($exampleRows === [] && $sentRows === []) {
@@ -141,6 +151,17 @@ final class ApiFetchResultsSpecTest extends TestCase
         $found = array_values(array_unique($found));
         sort($found);
         return $found;
+    }
+
+    /** What a value is, in words, for the shapes that hold fields. */
+    private static function shape(mixed $value): string
+    {
+        return match (true) {
+            !is_array($value) => 'a value',
+            $value === [] => 'empty',
+            !array_is_list($value) => 'an object',
+            default => 'a list',
+        };
     }
 
     /** @return list<array<string, mixed>> the objects of a list of objects, or none */
@@ -245,10 +266,17 @@ final class ApiFetchResultsSpecTest extends TestCase
                     'comorbidity_id' => 1,
                     'comorbidity_detected' => 'yes',
                 ]);
+                // c19ReasonDetails comes back only for a reason the reference table knows
+                $db->insert('r_covid19_test_reasons', [
+                    'test_reason_id' => 1,
+                    'test_reason_name' => 'Contact with a case',
+                    'test_reason_status' => 'active',
+                ]);
                 $db->insert('covid19_reasons_for_testing', [
                     'covid19_id' => $id,
                     'reasons_id' => 1,
                     'reasons_detected' => 'yes',
+                    'reason_details' => '["Household contact"]',
                 ]);
                 break;
             case 'generic-tests':
