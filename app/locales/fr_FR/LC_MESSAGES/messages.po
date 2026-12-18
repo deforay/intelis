@@ -46278,6 +46278,11 @@ msgstr "Par exemple < 20 ou Target Not Detected"
 msgid "Stored as the result when the analyzer reports Target Not Detected, Not Detected or TND, for example < 20. Leave empty to keep Target Not Detected. The Low Viral Load Message for the result PDF is set in General Configuration, not here."
 msgstr "Enregistré comme résultat quand l'automate renvoie Target Not Detected, Not Detected ou TND, par exemple < 20. Laisser vide pour garder Target Not Detected. Le message de faible charge virale du PDF de résultat se règle dans la Configuration générale, pas ici."
 
+msgid "CSV export is not available on this page. Reload the page and try again."
+msgstr ""
+"L'exportation au format CSV n'est pas disponible sur cette page. Rechargez "
+"la page et réessayez."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"
