@@ -235,14 +235,21 @@ final class LegacyAppHarness
      * A page that refuses a request often ends with exit, which would end the
      * test process too. In a separate process, exit only ends that process.
      * The page sees the database boot() created and the session and POST given.
+     * With $unreadableBody, reading the request's parsed body throws, as for a
+     * body the server could not parse; $_POST still holds $post.
      *
      * @param array<string, mixed> $post
      * @param array<string, mixed> $session
      * @param array<string, mixed> $query
      * @return array{status: int, body: string}
      */
-    public static function runPageInProcess(string $path, array $post, array $session, array $query = []): array
-    {
+    public static function runPageInProcess(
+        string $path,
+        array $post,
+        array $session,
+        array $query = [],
+        bool $unreadableBody = false
+    ): array {
         if (self::$database === '') {
             throw new RuntimeException('Harness has not been booted.');
         }
@@ -253,6 +260,7 @@ final class LegacyAppHarness
             'post' => $post,
             'session' => $session,
             'query' => $query,
+            'unreadableBody' => $unreadableBody,
         ], JSON_THROW_ON_ERROR);
 
         $process = proc_open(
