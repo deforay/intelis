@@ -121,19 +121,42 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertSame($this->install . '/intelis', readlink($this->target));
     }
 
-    /** A copy cut short leaves the command that was there. */
-    public function testAFailedCopyLeavesTheCommandAsItWas(): void
+    /**
+     * An older release cannot pin the installation, so it must not swap a
+     * root-owned copy back to a link the web server's account can change.
+     */
+    public function testAnOlderScriptKeepsARootOwnedCopy(): void
     {
-        file_put_contents($this->target, "#!/bin/bash\necho working\n");
-        file_put_contents(
-            $this->dir . '/stub/awk',
-            "#!/bin/bash\nprintf '#!/usr/bin/env bash\\nINSTALLED_APP_DIR=\"%s\"\\n' \"\$INTELIS_APP_PATH\"\nexit 1\n"
-        );
-        chmod($this->dir . '/stub/awk', 0755);
+        file_put_contents($this->target, "#!/bin/bash\necho protected\n");
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\necho older\n");
 
-        $this->assertSame('rc=1', $this->installCommand($this->install, '', $this->dir . '/stub'));
+        $this->assertSame('rc=0', $this->installCommand($this->install));
 
-        $this->assertSame("#!/bin/bash\necho working\n", file_get_contents($this->target));
+        $this->assertFalse(is_link($this->target));
+        $this->assertSame("#!/bin/bash\necho protected\n", file_get_contents($this->target));
+    }
+
+    public function testAnIncompleteOlderScriptIsNotLinked(): void
+    {
+        symlink('/nonexistent/old', $this->target);
+        file_put_contents($this->install . '/intelis', "#!/usr/bin/env bash\nif true; then\n");
+
+        $this->assertSame('rc=1', $this->installCommand($this->install));
+        $this->assertSame('/nonexistent/old', readlink($this->target));
+    }
+
+    /** awk finished, but its copy is short: the command that was there stays. */
+    public function testAShortCopyLeavesTheCommandAsItWas(): void
+    {
+        $this->stubAwk("printf '#!/usr/bin/env bash\\nINSTALLED_APP_DIR=\"%s\"\\n' \"\$INTELIS_APP_PATH\"\nexit 0");
+        $this->assertCommandKeptAfterFailedCopy();
+    }
+
+    /** awk failed, though its copy looks whole: the command that was there stays. */
+    public function testAFailedAwkLeavesTheCommandAsItWas(): void
+    {
+        $this->stubAwk('PATH="${PATH#*:}" awk "$@"' . "\nexit 1");
+        $this->assertCommandKeptAfterFailedCopy();
     }
 
     /** Both callers copy the downloaded script, never the installation's. */
@@ -144,6 +167,12 @@ final class IntelisCommandInstallTest extends TestCase
             '/^if install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-command"; then$/m',
             (string) file_get_contents($root . 'setup.sh')
         ));
+        $this->assertSame(1, preg_match_all(
+            '/^cp "\$temp_dir\/intelis-master\/intelis" "\$temp_dir\/intelis-command"'
+                . ' \|\| rm -f "\$temp_dir\/intelis-command"\n'
+                . 'rm -rf "\$temp_dir\/intelis-master\/"$/m',
+            (string) file_get_contents($root . 'setup.sh')
+        ), 'Setup keeps the downloaded script before it deletes the download.');
         $this->assertSame(1, preg_match_all(
             '/^\s+install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-master\/intelis" \|\| true$/m',
             (string) file_get_contents($root . 'upgrade.sh')
@@ -190,6 +219,20 @@ final class IntelisCommandInstallTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\$\(php\s+' . $pending . '/', $upgrade);
         $this->assertSame(2, preg_match_all('/sudo -u www-data php "\$script_path"/', $upgrade));
         $this->assertSame(1, preg_match_all('/sudo -u www-data php ' . $pending . '/', $upgrade));
+    }
+
+    private function stubAwk(string $body): void
+    {
+        file_put_contents($this->dir . '/stub/awk', "#!/bin/bash\n" . $body . "\n");
+        chmod($this->dir . '/stub/awk', 0755);
+    }
+
+    private function assertCommandKeptAfterFailedCopy(): void
+    {
+        file_put_contents($this->target, "#!/bin/bash\necho working\n");
+
+        $this->assertSame('rc=1', $this->installCommand($this->install, '', $this->dir . '/stub'));
+        $this->assertSame("#!/bin/bash\necho working\n", file_get_contents($this->target));
     }
 
     private function installCommand(string $path, string $source = '', string $pathPrefix = ''): string
