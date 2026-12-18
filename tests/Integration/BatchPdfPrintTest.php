@@ -93,7 +93,7 @@ final class BatchPdfPrintTest extends TestCase
      */
     #[RunInSeparateProcess]
     #[DataProvider('headerProvider')]
-    public function testOnlyTheColumnsTheWorksheetUsesAreRead(string $path, array $printed, array $joined): void
+    public function testOnlyTheColumnsTheWorksheetUsesAreRead(string $path, array $printed, array $columns): void
     {
         $this->boot();
         $db = LegacyAppHarness::db();
@@ -115,9 +115,8 @@ final class BatchPdfPrintTest extends TestCase
         [$body, $batch] = self::printAndReadBatch($path);
 
         self::assertSame(self::BATCH_CODE, $batch['batch_code'] ?? null);
-        self::assertArrayNotHasKey('password', $batch);
-        $ofBatch = array_column($db->rawQuery('SHOW COLUMNS FROM batch_details'), 'Field');
-        self::assertSame($joined, array_values(array_diff(array_keys($batch), $ofBatch)));
+        // Exactly these, so a query back on b_d.* or u.* fails here.
+        self::assertSame($columns, array_keys($batch));
         $text = self::pdfText($body);
         if ($text !== null) {
             foreach ($printed as $item) {
@@ -132,13 +131,19 @@ final class BatchPdfPrintTest extends TestCase
             'the worksheet' => [
                 '/batch/generate-batch-pdf.php',
                 [self::BATCH_CODE, 'Created By : Asha Creator', 'Result On : 01-Oct-2026 10:00'],
-                ['user_name'],
+                [
+                    'batch_code', 'machine', 'position_type', 'label_order', 'control_names',
+                    'batch_attributes', 'printed_datetime', 'user_name',
+                ],
             ],
             // The compact header names no creator.
             'the compact worksheet' => [
                 '/batch/generate-compact-batch-pdf.php',
                 [self::BATCH_CODE . ' (01-Oct-2026 09:00', 'Lab Assigned Batch Code: LAB-0003'],
-                [],
+                [
+                    'batch_code', 'lab_assigned_batch_code', 'request_created_datetime', 'machine',
+                    'position_type', 'label_order', 'control_names', 'batch_attributes', 'printed_datetime',
+                ],
             ],
         ];
     }
@@ -547,6 +552,49 @@ final class BatchPdfPrintTest extends TestCase
             'one control, numeric positions' => ['numeric', 0],
             'one control, alpha-numeric positions' => ['alpha-numeric', 0],
         ];
+    }
+
+    /**
+     * An empty batch has no samples to tell whose it is, so it is its creator's
+     * lab's. A lab user prints it only when the creator is of the user's lab: the
+     * worksheet names the batch and its creator.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('emptyBatchProvider')]
+    public function testAnEmptyBatchPrintsOnlyForItsCreatorsLab(string $path, int $userLab, bool $prints): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->insert('system_config', [
+            'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',
+        ]);
+        $db->insert('user_details', [
+            'user_id' => 'creator-7', 'user_name' => 'Lab Seven Creator', 'login_id' => 'seven',
+            'status' => 'active', 'testing_lab_id' => 7,
+        ]);
+        $db->whereEq('batch_id', self::BATCH_ID);
+        $db->update('batch_details', ['created_by' => 'creator-7', 'label_order' => null]);
+        $db->whereEq('vl_sample_id', 1);
+        $db->update('form_vl', ['sample_batch_id' => null]);
+        LegacyAppHarness::withSession(['roleId' => 2, 'accessType' => 'testing-lab', 'labId' => $userLab]);
+
+        if (!$prints) {
+            $this->expectException(SystemException::class);
+            $this->expectExceptionCode(403);
+        }
+        $body = $this->print($path, MiscUtility::sqid(self::BATCH_ID));
+
+        self::assertStringStartsWith('%PDF-', $body);
+    }
+
+    public static function emptyBatchProvider(): array
+    {
+        $cases = [];
+        foreach (self::printProvider() as $name => [$path]) {
+            $cases["$name, another lab's user"] = [$path, 8, false];
+            $cases["$name, the creator's lab's user"] = [$path, 7, true];
+        }
+        return $cases;
     }
 
     #[RunInSeparateProcess]

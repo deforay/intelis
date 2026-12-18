@@ -42,10 +42,10 @@ try {
     if (empty($id) || !is_numeric($id)) {
         throw new SystemException(_translate('Invalid Batch'), 500);
     }
-    // The batch id is in the link: every sample in the batch must be the user's.
+    // The batch id is in the link: every sample in the batch, or an empty batch, must be the user's.
     // Printing marks the batch, and a TB batch's pools, as printed.
     $batchSampleIds = ContainerRegistry::get(SampleAccessService::class)
-        ->batchSamplesTheUserMayChange((string) $_GET['type'], (int) $id);
+        ->batchSamplesTheUserMayPrint((string) $_GET['type'], (int) $id);
 
     $testTableData = TestsService::getAllData($_GET['type']);
 
