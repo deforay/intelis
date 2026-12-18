@@ -77,9 +77,9 @@ log() { printf '%s\n' "$*" >&2; }
 
 # One recording at a time: runs share the container names, the network and
 # the files they write, so a second run would remove the first one's
-# containers. The lock is a directory, made in one step or not at all.
-tmp_root="${TMPDIR:-/tmp}"
-lock_dir="${tmp_root%/}/intelis-record-casts.lock"
+# containers. The lock is a directory, made in one step or not at all, at a
+# fixed path every run on this machine shares, whatever its TMPDIR.
+lock_dir=/tmp/intelis-record-casts.lock
 if ! mkdir "$lock_dir" 2>/dev/null; then
     log "record-casts: another recording is running (remove $lock_dir if it is not)"
     exit 1
