@@ -7,7 +7,7 @@
 
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 use App\Registries\ContainerRegistry;
@@ -47,13 +47,13 @@ $filename = 'InteLIS-' . strtoupper($testType) . '-' . $reportName . '-Target-Re
 
 $writer = new Writer();
 $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
-$writer->addRow(Row::fromValues([$reportTitle]));
-$writer->addRow(Row::fromValues([
+$writer->addRow(SpreadsheetUtility::row([$reportTitle]));
+$writer->addRow(SpreadsheetUtility::row([
     _translate('Date Range') . ': ' . date('d-M-Y', strtotime($filters['from']))
         . ' - ' . date('d-M-Y', strtotime($filters['to'])),
 ]));
-$writer->addRow(Row::fromValues(['']));
-$writer->addRow(Row::fromValues(array_column(_testingTargetColumns($targetKind), 0)));
+$writer->addRow(SpreadsheetUtility::row(['']));
+$writer->addRow(SpreadsheetUtility::row(array_column(_testingTargetColumns($targetKind), 0)));
 $yes = _translate('Yes');
 $no = _translate('No');
 foreach ($rows as $row) {
@@ -61,7 +61,7 @@ foreach ($rows as $row) {
     $cells = _testingTargetCells($row, $targetKind, $yes, $no);
     $cells[0] = html_entity_decode((string) $cells[0], ENT_QUOTES, 'UTF-8');
     $cells[1] = _testingTargetMonth((string) $cells[1]);
-    $writer->addRow(Row::fromValues($cells));
+    $writer->addRow(SpreadsheetUtility::row($cells));
 }
 $writer->close();
 

@@ -4,7 +4,7 @@ use App\Utilities\DateUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use OpenSpout\Writer\Exception\InvalidSheetNameException;
 use App\Utilities\SampleCountUtility;
@@ -153,9 +153,9 @@ foreach ($excelResultSet as $vlLab => $labResult) {
     }
 
     $decode = static fn($value): string => html_entity_decode((string) $value, ENT_QUOTES, 'UTF-8');
-    $writer->addRow(Row::fromValues(array_map($decode, ['', 'Reported Date ', $_POST['reportedDate'], 'Lab Name ', $vlLab])));
-    $writer->addRow(Row::fromValues(array_map($decode, ['', 'Province/State ', 'District/County ', 'Site Name ', 'Facility ID ', 'No. of Rejections ', 'Viral Load Result- Peds ', '', 'Viral Load Result- Adults ', '', '', '', 'Viral Load Results- Pregnant/Breastfeeding Women ', '', 'Age/Sex Unknown ', '', 'Totals ', '', 'Total Registered ', 'Comments '])));
-    $writer->addRow(Row::fromValues(array_map($decode, ['', '', '', '', '', '', '<15 yrs <=1000 copies/mL ', '<15 yrs >1000 copies/mL ', '>15yrs Male <=1000 copies/mL ', '>15yrs Male >1000 copies/mL ', '>15yrs Female <=1000 copies/mL ', '>15yrs  Female >1000 copies/mL ', '<= 1000 copies/mL ', '> 1000 copies/mL ', 'Unknown Age/Sex <= 1000ml ', 'Unknown Age/Sex > 1000ml ', '<= 1000 copies/mL ', '> 1000 copies/mL '])));
+    $writer->addRow(SpreadsheetUtility::row(array_map($decode, ['', 'Reported Date ', $_POST['reportedDate'], 'Lab Name ', $vlLab])));
+    $writer->addRow(SpreadsheetUtility::row(array_map($decode, ['', 'Province/State ', 'District/County ', 'Site Name ', 'Facility ID ', 'No. of Rejections ', 'Viral Load Result- Peds ', '', 'Viral Load Result- Adults ', '', '', '', 'Viral Load Results- Pregnant/Breastfeeding Women ', '', 'Age/Sex Unknown ', '', 'Totals ', '', 'Total Registered ', 'Comments '])));
+    $writer->addRow(SpreadsheetUtility::row(array_map($decode, ['', '', '', '', '', '', '<15 yrs <=1000 copies/mL ', '<15 yrs >1000 copies/mL ', '>15yrs Male <=1000 copies/mL ', '>15yrs Male >1000 copies/mL ', '>15yrs Female <=1000 copies/mL ', '>15yrs  Female >1000 copies/mL ', '<= 1000 copies/mL ', '> 1000 copies/mL ', 'Unknown Age/Sex <= 1000ml ', 'Unknown Age/Sex > 1000ml ', '<= 1000 copies/mL ', '> 1000 copies/mL '])));
 
     $output = [];
     $r = 1;
@@ -212,7 +212,7 @@ foreach ($excelResultSet as $vlLab => $labResult) {
     }
 
     foreach ($output as $rowData) {
-        $writer->addRow(Row::fromValues(array_map(static fn($value) => is_string($value) ? html_entity_decode($value) : $value, $rowData)));
+        $writer->addRow(SpreadsheetUtility::row(array_map(static fn($value) => is_string($value) ? html_entity_decode($value) : $value, $rowData)));
     }
     $c++;
 }

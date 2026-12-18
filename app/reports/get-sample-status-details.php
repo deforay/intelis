@@ -1,7 +1,7 @@
 <?php
 
 use Psr\Http\Message\ServerRequestInterface;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
@@ -46,10 +46,10 @@ try {
             . '-' . date('d-M-Y-H-i-s') . '.xlsx';
         $writer = new XlsxWriter();
         $writer->openToFile($filePath);
-        $writer->addRow(Row::fromValues(array_values($columns)));
+        $writer->addRow(SpreadsheetUtility::row(array_values($columns)));
         foreach ($details->streamSamples($req) as $row) {
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues(array_map('_plainText', array_values($row))));
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', array_values($row))));
         }
         $writer->close();
         echo _downloadToken($filePath);

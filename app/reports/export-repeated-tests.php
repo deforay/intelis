@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\DateUtility;
@@ -60,7 +60,7 @@ try {
         . '-' . bin2hex(random_bytes(4)) . '.xlsx';
     $writer = new XlsxWriter();
     $writer->openToFile($filePath);
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         _translate('Sample ID'), _translate('Testing Lab'), _translate('Facility Name'),
         _translate('First Failed On'), _translate('First Failed Result'), _translate('Runs'),
         _translate('Latest Result'), _translate('Latest Tested On'), _translate('Outcome'),
@@ -76,7 +76,7 @@ try {
             continue;
         }
         ExportJobUtility::tick();
-        $writer->addRow(Row::fromValues(array_map('_plainText', [
+        $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
             $sample['sampleCode'],
             $sample['lab'],
             $sample['facility'],

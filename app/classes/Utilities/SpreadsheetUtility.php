@@ -4,17 +4,70 @@ declare(strict_types=1);
 
 namespace App\Utilities;
 
+use DateInterval;
+use DateTimeInterface;
 use InvalidArgumentException;
 use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Cell\FormulaCell;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
+use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Reader\XLSX\Reader;
 
 /**
- * Reads uploaded spreadsheets with OpenSpout.
+ * Reads uploaded spreadsheets and builds export rows with OpenSpout.
  */
 final class SpreadsheetUtility
 {
+    /**
+     * A cell that holds the value as written, never as a formula.
+     *
+     * OpenSpout's Cell::fromValue() writes any text that starts with "=" as a
+     * formula. A patient name or an analyzer reading such as =HYPERLINK(...)
+     * then runs when the lab opens the file. Every export cell goes through
+     * here instead; check-invariants refuses Cell::fromValue() and
+     * Row::fromValues*() anywhere else.
+     *
+     * @param array<mixed>|bool|DateInterval|DateTimeInterface|float|int|string|null $value
+     */
+    public static function cell(
+        array|bool|DateInterval|DateTimeInterface|float|int|string|null $value,
+        ?Style $style = null
+    ): Cell {
+        if (is_string($value) && str_starts_with($value, '=')) {
+            return new StringCell($value, $style);
+        }
+        return Cell::fromValue($value, $style);
+    }
+
+    /**
+     * An export row, each value written by cell(), all with one style.
+     *
+     * @param array<array<mixed>|bool|DateInterval|DateTimeInterface|float|int|string|null> $values
+     */
+    public static function row(array $values, ?Style $style = null): Row
+    {
+        return new Row(array_values(array_map(
+            static fn(mixed $value): Cell => self::cell($value, $style),
+            $values
+        )));
+    }
+
+    /**
+     * An export row with a style per column, keyed like the values.
+     *
+     * @param array<array<mixed>|bool|DateInterval|DateTimeInterface|float|int|string|null> $values
+     * @param array<Style> $styles
+     */
+    public static function rowWithStyles(array $values, array $styles): Row
+    {
+        $cells = [];
+        foreach ($values as $key => $value) {
+            $cells[] = self::cell($value, $styles[$key] ?? null);
+        }
+        return new Row($cells);
+    }
+
     /**
      * Rows of the first sheet, heading row and blank rows left out, each keyed by
      * column letter ('A', 'B', ... 'AA') with cells as text, or null when empty.

@@ -3,8 +3,6 @@
 namespace App\Utilities;
 
 use App\Services\CommonService;
-use OpenSpout\Common\Entity\Cell;
-use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -54,7 +52,7 @@ final class SampleExportUtility
         $writer->openToFile($filename);
 
         foreach ($preamble as $row) {
-            $writer->addRow(Row::fromValues($row));
+            $writer->addRow(SpreadsheetUtility::row($row));
         }
 
         $headings = array_map(
@@ -67,7 +65,7 @@ final class SampleExportUtility
                 $headings
             );
         }
-        $writer->addRow(Row::fromValues($headings));
+        $writer->addRow(SpreadsheetUtility::row($headings));
 
         $no = 0;
         $writeChunk = static function (array $ids) use (&$no, $writer, $fetchDetails, $columns): void {
@@ -278,22 +276,13 @@ final class SampleExportUtility
     }
 
     /**
-     * A row of sample values, each text written as text.
-     *
-     * OpenSpout writes a value that starts with "=" as a formula. A patient
-     * name or an analyzer reading such as =HYPERLINK(...) then ran as a
-     * formula when the file was opened.
+     * A row of sample values, each text written as text (see SpreadsheetUtility::cell()).
      *
      * @param list<mixed> $values
      */
     public static function dataRow(array $values): Row
     {
-        return new Row(array_map(
-            static fn(mixed $value): Cell => is_string($value) && str_starts_with($value, '=')
-                ? new StringCell($value, null)
-                : Cell::fromValue($value),
-            $values
-        ));
+        return SpreadsheetUtility::row($values);
     }
 
     /**

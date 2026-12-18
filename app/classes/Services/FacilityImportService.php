@@ -6,7 +6,7 @@ use Throwable;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\LoggerUtility;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Reader\XLSX\Reader;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -206,7 +206,7 @@ final class FacilityImportService
             $tmp = $path . '.' . MiscUtility::generateRandomString(8) . '.tmp';
             $writer = new Writer();
             $writer->openToFile($tmp);
-            $writer->addRow(Row::fromValues($headings));
+            $writer->addRow(SpreadsheetUtility::row($headings));
             $writer->close();
             rename($tmp, $path);
         }
@@ -221,9 +221,9 @@ final class FacilityImportService
     {
         $writer = new Writer();
         $writer->openToFile($filePath);
-        $writer->addRow(Row::fromValues([...FacilitiesService::bulkUploadHeadings(), _translate('Problems')]));
+        $writer->addRow(SpreadsheetUtility::row([...FacilitiesService::bulkUploadHeadings(), _translate('Problems')]));
         foreach ($rows as $row) {
-            $writer->addRow(Row::fromValues([...$row['values'], implode(' ', [...$row['messages'], ...($row['warnings'] ?? [])])]));
+            $writer->addRow(SpreadsheetUtility::row([...$row['values'], implode(' ', [...$row['messages'], ...($row['warnings'] ?? [])])]));
         }
         $writer->close();
     }

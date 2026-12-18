@@ -18,7 +18,7 @@ use App\Services\FacilitiesService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\TurnaroundTimeUtility;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use App\Services\CommonService;
@@ -679,12 +679,12 @@ abstract class AbstractTestService
         $writer = new XlsxWriter();
         $writer->openToFile($filename);
 
-        $writer->addRow(Row::fromValuesWithStyle([$fileLabel . ' ' . _translate('Turnaround Time Report')], $headerStyle));
+        $writer->addRow(SpreadsheetUtility::row([$fileLabel . ' ' . _translate('Turnaround Time Report')], $headerStyle));
         if ($appliedFilters !== []) {
-            $writer->addRow(Row::fromValues([implode('   ', $appliedFilters)]));
+            $writer->addRow(SpreadsheetUtility::row([implode('   ', $appliedFilters)]));
         }
-        $writer->addRow(Row::fromValues([]));
-        $writer->addRow(Row::fromValuesWithStyle($headings, $headerStyle));
+        $writer->addRow(SpreadsheetUtility::row([]));
+        $writer->addRow(SpreadsheetUtility::row($headings, $headerStyle));
 
         foreach ($this->db->rawQueryGenerator($sql, $params) as $aRow) {
             ExportJobUtility::tick();
@@ -693,7 +693,7 @@ abstract class AbstractTestService
                 $value = $aRow[$column] ?? '';
                 $values[] = $isDate ? DateUtility::humanReadableDateFormat($value ?? '') : $value;
             }
-            $writer->addRow(Row::fromValues($values));
+            $writer->addRow(SpreadsheetUtility::row($values));
         }
 
         $writer->close();

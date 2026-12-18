@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
@@ -55,7 +55,7 @@ try {
         . '-' . bin2hex(random_bytes(4)) . '.csv';
     $writer = new CsvWriter();
     $writer->openToFile($filePath);
-    $writer->addRow(Row::fromValues(array_map(_translate(...), [
+    $writer->addRow(SpreadsheetUtility::row(array_map(_translate(...), [
         'Date and time', 'Action', 'Important', 'Reason', 'Item type', 'Item', 'Changes', 'Details',
         'User', 'Email', 'Role', 'Context', 'IP address', 'Browser', 'Channel', 'Page', 'Session hash', 'Request ID',
     ])));
@@ -87,7 +87,7 @@ try {
                 $details[] = $item['list']['title'] . ': ' . implode('; ', $item['list']['rows']);
             }
 
-            $writer->addRow(Row::fromValues(array_map($cell, array_map('_plainText', [
+            $writer->addRow(SpreadsheetUtility::row(array_map($cell, array_map('_plainText', [
                 $item['timestamp'],
                 $item['action'],
                 $item['important'] ? _translate('Yes') : '',

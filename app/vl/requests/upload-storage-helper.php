@@ -10,7 +10,6 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
 use App\Utilities\JsonUtility;
 
 /** @var DatabaseService $db */
@@ -141,9 +140,9 @@ try {
                 $filename = TEMP_PATH . '/INCORRECT-STORAGE-ROWS-' . MiscUtility::generateRandomString(12) . '.xlsx';
                 $writer = new \OpenSpout\Writer\XLSX\Writer();
                 $writer->openToFile($filename);
-                $writer->addRow(Row::fromValues(SpreadsheetUtility::readHeadingRow(WEB_ROOT . '/files/storage/storage-bulk-upload.xlsx')));
+                $writer->addRow(SpreadsheetUtility::row(SpreadsheetUtility::readHeadingRow(WEB_ROOT . '/files/storage/storage-bulk-upload.xlsx')));
                 foreach ($storageNotAdded as $rowData) {
-                    $writer->addRow(Row::fromValues(array_values($rowData)));
+                    $writer->addRow(SpreadsheetUtility::row(array_values($rowData)));
                 }
                 $writer->close();
             }

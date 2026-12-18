@@ -1,6 +1,6 @@
 <?php
 
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\CSV\Writer as CsvWriter;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Psr\Http\Message\ServerRequestInterface;
@@ -64,7 +64,7 @@ try {
             _translate('Failed Runs Re-tested'), _translate('Samples'), _translate('Valid First Time'),
             _translate('Valid After Re-test'), _translate('Still Failed'),
         ];
-        $writer->addRow(Row::fromValues($headings));
+        $writer->addRow(SpreadsheetUtility::row($headings));
         $notRecorded = _translate('Not recorded');
         // The page's column filters (lab, instrument, assay), matched against the
         // values as the page shows them. Read raw: they are compared as text, never
@@ -86,7 +86,7 @@ try {
             }
             ExportJobUtility::tick();
             $kept[] = $r;
-            $writer->addRow(Row::fromValues(array_map('_plainText', [
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
                 $r['lab'], $r['instrumentType'], $instrument, $r['model'], $r['serial'], $assay,
                 $r['tested'], $r['valid'], $r['failed'], $r['failureRate'], $r['retested'],
                 $r['samples'], $r['validFirstTime'], $r['validAfterRetest'], $r['stillFailed'],
@@ -98,7 +98,7 @@ try {
         if (count($rawRows) > 1) {
             $tested = (int) array_sum(array_column($rawRows, 'tested'));
             $failed = (int) array_sum(array_column($rawRows, 'failed'));
-            $writer->addRow(Row::fromValues([
+            $writer->addRow(SpreadsheetUtility::row([
                 _translate('Total'), '', '', '', '', '', $tested, $tested - $failed, $failed,
                 $tested > 0 ? round($failed * 100 / $tested, 2) : null,
                 (int) array_sum(array_column($rawRows, 'retested')),
@@ -115,9 +115,9 @@ try {
         if ($writer instanceof XlsxWriter) {
             $writer->addNewSheetAndMakeItCurrent()->setName(_translate('Failure Messages'));
         } else {
-            $writer->addRow(Row::fromValues([]));
+            $writer->addRow(SpreadsheetUtility::row([]));
         }
-        $writer->addRow(Row::fromValues([
+        $writer->addRow(SpreadsheetUtility::row([
             _translate('Testing Lab'), _translate('Instrument'), _translate('Assay'), _translate('Analyzer Message'),
             _translate('Failed or Invalid'),
         ]));
@@ -133,7 +133,7 @@ try {
                 }
             }
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues(array_map('_plainText', [
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
                 ...$shown, $failure['message'] !== '' ? $failure['message'] : $notRecorded, $failure['failed'],
             ])));
         }
@@ -161,10 +161,10 @@ try {
             _translate('Failure Code'), _translate('Protocol'), _translate('Connection Mode'),
             _translate('App Version'),
         ];
-        $writer->addRow(Row::fromValues($headings));
+        $writer->addRow(SpreadsheetUtility::row($headings));
         foreach ($db->rawQueryGenerator($sQuery) as $r) {
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues(array_map('_plainText', [
+            $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
                 DateUtility::humanReadableDateFormat($r['occurred_at'], true),
                 $r['facility_name'], $r['instrument_id'], $r['machine_type'], $r['event_type'],
                 $r['outcome'], $r['failure_code'], $r['protocol'], $r['connection_mode'],

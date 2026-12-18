@@ -7,7 +7,6 @@ namespace App\Utilities;
 use App\Services\TestsService;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
-use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
 /**
@@ -175,10 +174,10 @@ final class SampleTestingReportUtility
 
         $writer = new Writer();
         $writer->openToFile($filename);
-        $writer->addRow(Row::fromValues(array_values(self::columns())));
+        $writer->addRow(SpreadsheetUtility::row(array_values(self::columns())));
         foreach ($db->rawQueryGenerator($sql) as $row) {
             ExportJobUtility::tick();
-            $writer->addRow(Row::fromValues(self::exportRow($row)));
+            $writer->addRow(SpreadsheetUtility::row(self::exportRow($row)));
         }
         $writer->close();
 

@@ -4,7 +4,7 @@ use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Utilities\DateUtility;
-use OpenSpout\Common\Entity\Cell;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Border;
@@ -511,7 +511,7 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
         for ($c = 0; $c <= 12; $c++) {
             $cell = $grid[$r][$c] ?? [];
             $hasValue = $hasValue || isset($cell['value']);
-            $cells[] = Cell::fromValue($cell['value'] ?? null, isset($cell['style']) ? $toStyle($cell['style']) : null);
+            $cells[] = SpreadsheetUtility::cell($cell['value'] ?? null, isset($cell['style']) ? $toStyle($cell['style']) : null);
         }
         // OpenSpout skips a row whose cells are all empty, and its fills and
         // borders with it. An empty string in the first styled cell keeps it.

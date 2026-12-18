@@ -6,7 +6,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
 use Psr\Http\Message\ServerRequestInterface;
@@ -232,14 +232,14 @@ $headerStyle = (new Style())->withFontBold(true);
 $summarySheet = $writer->getCurrentSheet();
 $summarySheet->setName(_translate('Summary'));
 
-$writer->addRow(Row::fromValues([_translate('PMTCT Cascade Report')]));
-$writer->addRow(Row::fromValues([_translate('Generated'), date('d-M-Y H:i:s')]));
-$writer->addRow(Row::fromValues([_translate('Filter: EID Sample Collection Date'), $_POST['sampleCollectionDate'] ?? _translate('All dates')]));
-$writer->addRow(Row::fromValues([_translate('Filter: Province'), !empty($_POST['provinceId']) ? (string) $_POST['provinceId'] : _translate('All')]));
-$writer->addRow(Row::fromValues([_translate('Filter: Testing Lab'), !empty($_POST['labName']) ? (string) $_POST['labName'] : _translate('All')]));
-$writer->addRow(Row::fromValues([])); // spacer
+$writer->addRow(SpreadsheetUtility::row([_translate('PMTCT Cascade Report')]));
+$writer->addRow(SpreadsheetUtility::row([_translate('Generated'), date('d-M-Y H:i:s')]));
+$writer->addRow(SpreadsheetUtility::row([_translate('Filter: EID Sample Collection Date'), $_POST['sampleCollectionDate'] ?? _translate('All dates')]));
+$writer->addRow(SpreadsheetUtility::row([_translate('Filter: Province'), !empty($_POST['provinceId']) ? (string) $_POST['provinceId'] : _translate('All')]));
+$writer->addRow(SpreadsheetUtility::row([_translate('Filter: Testing Lab'), !empty($_POST['labName']) ? (string) $_POST['labName'] : _translate('All')]));
+$writer->addRow(SpreadsheetUtility::row([])); // spacer
 
-$writer->addRow(Row::fromValuesWithStyle([_translate('Indicator'), _translate('Value')], $headerStyle));
+$writer->addRow(SpreadsheetUtility::row([_translate('Indicator'), _translate('Value')], $headerStyle));
 $summaryRows = [
     [_translate('Children with a mother ID recorded on EID'),                  $summary['totalChildrenWithMotherId']],
     [_translate('Children with matching mother in VL data'),                   $summary['matchedChildren']],
@@ -262,7 +262,7 @@ $summaryRows = [
     [_translate('Note'), _translate('Children are counted once each, by Child ID. A mother\'s VL status is her latest VL result.')],
 ];
 foreach ($summaryRows as $r) {
-    $writer->addRow(Row::fromValues($r));
+    $writer->addRow(SpreadsheetUtility::row($r));
 }
 
 
@@ -309,7 +309,7 @@ $eidHeaders = [
     _translate('Mother Has VL Match'),
     _translate('VL Tests for Mother'),
 ];
-$writer->addRow(Row::fromValuesWithStyle($eidHeaders, $headerStyle));
+$writer->addRow(SpreadsheetUtility::row($eidHeaders, $headerStyle));
 
 $eidSql = "SELECT
         e.eid_id,
@@ -341,7 +341,7 @@ $rowCount = 0;
 foreach ($db->rawQueryGenerator($eidSql) as $r) {
     $motherKey = PmtctCascadeUtility::idKey($r['mother_id'] ?? '');
     $vlCount = ($motherKey !== '') ? ($vlCountByMother[$motherKey] ?? 0) : 0;
-    $writer->addRow(Row::fromValues(array_map('_plainText', [
+    $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
         // Child
         $r['child_id'] ?? '',
         pmtctExportFormatDate($r['child_dob'] ?? null),
@@ -414,7 +414,7 @@ $vlHeaders = [
     _translate('VL Facility'),
     _translate('Matched EID Records for Mother'),
 ];
-$writer->addRow(Row::fromValuesWithStyle($vlHeaders, $headerStyle));
+$writer->addRow(SpreadsheetUtility::row($vlHeaders, $headerStyle));
 
 $vlSql = "SELECT
         v.patient_art_no,
@@ -452,7 +452,7 @@ foreach ($db->rawQueryGenerator($vlSql) as $r) {
     $patientName = trim(($r['patient_first_name'] ?? '') . ' ' . ($r['patient_last_name'] ?? ''));
     $motherKey = PmtctCascadeUtility::idKey($r['patient_art_no'] ?? '');
     $matchedEidCount = ($motherKey !== '') ? ($eidCountByMother[$motherKey] ?? 0) : 0;
-    $writer->addRow(Row::fromValues(array_map('_plainText', [
+    $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
         $r['patient_art_no'] ?? '',
         $patientName,
         pmtctExportFormatDate($r['patient_dob'] ?? null),
@@ -507,7 +507,7 @@ $historyHeaders = [
     _translate('Mother VL Test Date at This Test'),
     _translate('Mother Had High VL in 9 Months Before Birth'),
 ];
-$writer->addRow(Row::fromValuesWithStyle($historyHeaders, $headerStyle));
+$writer->addRow(SpreadsheetUtility::row($historyHeaders, $headerStyle));
 
 // Split the child set into "has a Child ID" (history keyed on it) and
 // "no Child ID" (single EID record, keyed on eid_id).
@@ -559,7 +559,7 @@ $writeHistoryRows = static function (array $rows) use ($writer, $positiveChildre
             default => _translate('Unknown (no DOB)'),
         };
 
-        $writer->addRow(Row::fromValues(array_map('_plainText', [
+        $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', [
             $childId,
             pmtctExportFormatDate($r['child_dob'] ?? null),
             $r['child_gender'] ?? '',

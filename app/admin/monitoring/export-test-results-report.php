@@ -6,7 +6,7 @@ use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -93,11 +93,11 @@ $filename = 'InteLIS-SAMPLEWISE-REPORT-' . date('d-M-Y-H-i-s') . '-' . MiscUtili
 
 $writer = new Writer();
 $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
-$writer->addRow(Row::fromValues([html_entity_decode($nameValue)]));
-$writer->addRow(Row::fromValues(['']));
-$writer->addRow(Row::fromValues(array_map('html_entity_decode', $headings)));
+$writer->addRow(SpreadsheetUtility::row([html_entity_decode($nameValue)]));
+$writer->addRow(SpreadsheetUtility::row(['']));
+$writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', $headings)));
 foreach ($output as $rowData) {
-    $writer->addRow(Row::fromValues($rowData));
+    $writer->addRow(SpreadsheetUtility::row($rowData));
 }
 $writer->close();
 

@@ -7,7 +7,7 @@ use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\ExportJobUtility;
 use App\Utilities\SourcesOfRequestsReportUtility;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 
 // AJAX requests skip the page ACL, so this checks the report's own privilege.
@@ -49,7 +49,7 @@ $writer->openToFile($filename);
 
 // The summary as the page shows it, with each percentage in its own column.
 $writer->getCurrentSheet()->setName(_translate('Summary by Source'));
-$writer->addRow(Row::fromValues(array_map('html_entity_decode', [
+$writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', [
     _translate('Source of Request'),
     _translate('Requested'),
     _translate('Received at Lab'),
@@ -67,7 +67,7 @@ $writer->addRow(Row::fromValues(array_map('html_entity_decode', [
 ])));
 $percent = fn(int $count, int $of): ?float => $of > 0 ? round($count * 100 / $of, 1) : null;
 foreach ([...$summary['rows'], $summary['total']] as $row) {
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         $row['label'],
         $row['requested'],
         $row['received'],
@@ -89,7 +89,7 @@ foreach ([...$summary['rows'], $summary['total']] as $row) {
 // The clinic breakdown, one column per source.
 $clinics = SourcesOfRequestsReportUtility::byClinic($db, $summaryFrom);
 $writer->addNewSheetAndMakeItCurrent()->setName(_translate('By Clinic'));
-$writer->addRow(Row::fromValues(array_map('html_entity_decode', [
+$writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', [
     _translate('Clinic'),
     _translate('Requested'),
     ...array_column($clinics['sources'], 'label'),
@@ -101,7 +101,7 @@ $writer->addRow(Row::fromValues(array_map('html_entity_decode', [
     _translate('Median Days to Return'),
 ])));
 foreach ([...$clinics['rows'], $clinics['total']] as $row) {
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         $row['label'],
         $row['requested'],
         ...array_map(fn(array $source): int => $row['bySource'][$source['source']] ?? 0, $clinics['sources']),
@@ -119,12 +119,12 @@ $trend = SourcesOfRequestsReportUtility::trend($db, $summaryFrom);
 $writer->addNewSheetAndMakeItCurrent()->setName(
     $trend['unit'] === 'week' ? _translate('Requests by Week') : _translate('Requests by Month')
 );
-$writer->addRow(Row::fromValues(array_map('html_entity_decode', [
+$writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', [
     $trend['unit'] === 'week' ? _translate('Week Starting') : _translate('Month'),
     ...array_column($trend['series'], 'label'),
 ])));
 foreach ($trend['periods'] as $index => $period) {
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         $period,
         ...array_map(fn(array $series): int => $series['data'][$index], $trend['series']),
     ]));
@@ -132,7 +132,7 @@ foreach ($trend['periods'] as $index => $period) {
 
 // Every sample listed, with the detail the page leaves out.
 $writer->addNewSheetAndMakeItCurrent()->setName(_translate('Samples'));
-$writer->addRow(Row::fromValues(array_map('html_entity_decode', [
+$writer->addRow(SpreadsheetUtility::row(array_map('html_entity_decode', [
     _translate("LIS Sample ID"),
     _translate("STS Sample ID"),
     _translate("External ID"),
@@ -153,7 +153,7 @@ $writer->addRow(Row::fromValues(array_map('html_entity_decode', [
 $no = 0;
 foreach ($db->rawQueryGenerator($_SESSION['samplewiseReportsQuery']) as $aRow) {
     ExportJobUtility::tick();
-    $writer->addRow(Row::fromValues([
+    $writer->addRow(SpreadsheetUtility::row([
         $aRow['sample_code'],
         $aRow['remote_sample_code'],
         $aRow['external_sample_code'] ?: $aRow['app_sample_code'],

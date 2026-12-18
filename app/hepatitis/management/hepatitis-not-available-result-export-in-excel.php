@@ -5,7 +5,7 @@ use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
+use App\Utilities\SpreadsheetUtility;
 use OpenSpout\Writer\XLSX\Writer;
 use App\Utilities\ExportJobUtility;
 
@@ -41,7 +41,7 @@ if (isset($_SESSION['hepatitisResultNotAvailable']) && trim((string) $_SESSION['
 
     $writer = new Writer();
     $writer->openToFile($filename);
-    $writer->addRow(Row::fromValues($headings));
+    $writer->addRow(SpreadsheetUtility::row($headings));
 
     $resultSet = $db->rawQueryGenerator($_SESSION['hepatitisResultNotAvailable']);
     foreach ($resultSet as $aRow) {
@@ -63,7 +63,7 @@ if (isset($_SESSION['hepatitisResultNotAvailable']) && trim((string) $_SESSION['
         $row[] = $aRow['labName'];
         $row[] = $aRow['status_name'];
 
-        $writer->addRow(Row::fromValues(array_map('_plainText', $row)));
+        $writer->addRow(SpreadsheetUtility::row(array_map('_plainText', $row)));
     }
 
     $writer->close();

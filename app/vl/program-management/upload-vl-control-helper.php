@@ -13,7 +13,6 @@ use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\InstrumentsService;
 use App\Registries\ContainerRegistry;
-use OpenSpout\Common\Entity\Row;
 
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
@@ -141,9 +140,9 @@ try {
                         $filename = TEMP_PATH . '/INCORRECT-CONTROLS-ROWS-' . MiscUtility::generateRandomString(12) . '.xlsx';
                         $writer = new \OpenSpout\Writer\XLSX\Writer();
                         $writer->openToFile($filename);
-                        $writer->addRow(Row::fromValues(SpreadsheetUtility::readHeadingRow(WEB_ROOT . '/files/controls/VL_Controls_Bulk_Upload_Excel_Format.xlsx')));
+                        $writer->addRow(SpreadsheetUtility::row(SpreadsheetUtility::readHeadingRow(WEB_ROOT . '/files/controls/VL_Controls_Bulk_Upload_Excel_Format.xlsx')));
                         foreach ($facilityNotAdded as $rowData) {
-                            $writer->addRow(Row::fromValues(array_values($rowData)));
+                            $writer->addRow(SpreadsheetUtility::row(array_values($rowData)));
                         }
                         $writer->close();
                     }
