@@ -130,7 +130,14 @@ final class IntelisRootRunsNoAppCodeTest extends TestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('webAccounts')]
     public function testProvisionUsesTheAccountIntelisFound(string $named, string $expected): void
     {
-        $provision = (string) file_get_contents(dirname(__DIR__, 3) . '/bin/provision.php');
+        // The code without its comments, so a line commented out does not count.
+        $provision = '';
+        foreach (token_get_all((string) file_get_contents(dirname(__DIR__, 3) . '/bin/provision.php')) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+            $provision .= is_array($token) ? $token[1] : $token;
+        }
         $this->assertSame(
             ['$webGroup = provision_web_account();'],
             array_values(array_map('trim', preg_grep('/\$webGroup\s*=[^=]/', explode("\n", $provision)) ?: [])),
