@@ -292,6 +292,20 @@ final class SpreadsheetUtilityTest extends TestCase
         );
     }
 
+    public function testPutCsvDoublesEveryQuoteSoNoFieldEndsEarly(): void
+    {
+        $handle = fopen('php://memory', 'w+');
+        SpreadsheetUtility::putCsv($handle, ['A\\",=1+1,', 'B']);
+        rewind($handle);
+        $written = (string) stream_get_contents($handle);
+        rewind($handle);
+        $read = fgetcsv($handle, escape: '');
+        fclose($handle);
+
+        self::assertSame("\"A\\\"\",=1+1,\",B\n", $written);
+        self::assertSame(['A\\",=1+1,', 'B'], $read, 'A reader that follows RFC 4180 gets the same two fields back');
+    }
+
     public function testPutCsvWritesEachFieldWithItsOptions(): void
     {
         $handle = fopen('php://memory', 'w+');

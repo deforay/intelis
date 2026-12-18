@@ -83,6 +83,11 @@ final class SpreadsheetUtility
      * Writes one CSV row with fputcsv(), each value written by csvValue().
      * Every CSV export writes its rows here or through CsvExportWriter.
      *
+     * There is no escape character by default, as RFC 4180 and Excel expect:
+     * a quote inside a field is always doubled. With PHP's default backslash,
+     * a field such as A\",=1+1 closed its quotes early and put =1+1 in a
+     * cell of its own.
+     *
      * @param resource $handle
      * @param array<mixed> $values
      */
@@ -91,7 +96,7 @@ final class SpreadsheetUtility
         array $values,
         string $delimiter = ',',
         string $enclosure = '"',
-        string $escape = '\\'
+        string $escape = ''
     ): int|false {
         return fputcsv($handle, self::csvRow($values), $delimiter, $enclosure, $escape);
     }

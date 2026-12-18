@@ -888,17 +888,8 @@ try {
                 // Create CSV content
                 const columns = <?php echo json_encode($colArr ?? []); ?>;
 
-                // Add headers
-                let csvContent = columns.map(col => '"' + csvSafeCell(String(col)).replace(/"/g, '""') + '"').join(',') + '\n';
-
-                // Add data row
-                const row = columns.map(col => {
-                    const value = snapshot[col] || '';
-                    // Properly escape quotes in CSV
-                    return '"' + csvSafeCell(String(value)).replace(/"/g, '""') + '"';
-                }).join(',');
-
-                csvContent += row;
+                // The headings, then the revision's values
+                const csvContent = csvLine(columns) + '\n' + csvLine(columns.map(col => snapshot[col]));
 
                 // Create download link
                 const blob = new Blob([csvContent], {
