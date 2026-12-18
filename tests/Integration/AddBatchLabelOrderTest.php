@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Registries\AppRegistry;
+use App\Registries\ContainerRegistry;
+use App\Utilities\FileCacheUtility;
+use App\Utilities\MemoUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -121,10 +124,40 @@ final class AddBatchLabelOrderTest extends TestCase
         self::assertSame([], $warnings);
     }
 
-    public function testThePageDoesNotReadTheLastLabelOrder(): void
+    /** @return array{int, string} the queries one opening of the page ran, and the page */
+    private static function queriesToOpen(): array
     {
-        $page = (string) file_get_contents(APPLICATION_PATH . '/batch/add-batch.php');
+        // A query with bound values is a prepared statement: MySQL counts it apart.
+        $count = static fn(): int => array_sum(array_map(
+            static fn(array $row): int => (int) $row['Value'],
+            LegacyAppHarness::db()->rawQuery(
+                "SHOW SESSION STATUS WHERE Variable_name IN ('Com_select', 'Com_stmt_execute')"
+            )
+        ));
+        // Both counted openings start with empty caches, so they compare alike.
+        MemoUtility::clear();
+        ContainerRegistry::get(FileCacheUtility::class)->clear();
+        $before = $count();
+        [$page] = self::openPage();
+        return [$count() - $before, $page];
+    }
 
-        self::assertStringNotContainsString('label_order', $page);
+    #[RunInSeparateProcess]
+    public function testThePageRunsNoQueryForEachInstrument(): void
+    {
+        // The first opening runs a few one-time queries. Count from the second.
+        self::queriesToOpen();
+        [$few] = self::queriesToOpen();
+        foreach (range(1, 4) as $n) {
+            LegacyAppHarness::db()->insert('instruments', [
+                'instrument_id' => "inst-$n", 'machine_name' => "Analyzer $n", 'max_no_of_samples_in_a_batch' => 94,
+                'status' => 'active',
+            ]);
+        }
+
+        [$many, $page] = self::queriesToOpen();
+
+        self::assertStringContainsString('Analyzer 4', $page, 'the page lists the new instruments');
+        self::assertSame($few, $many, 'four more instruments add no query');
     }
 }
