@@ -49,8 +49,17 @@ try {
 
     // The web server group. Matches scripts/shared-functions.sh::set_permissions.
     $webGroup = 'www-data';
-    // Owner to grant, robust under sudo: invoking user, else current, else root.
-    $owner = getenv('SUDO_USER') ?: (getenv('USER') ?: 'root');
+    $isRoot = function_exists('posix_geteuid') ? posix_geteuid() === 0 : false;
+    // Owner to grant. As root (a developer's `sudo composer provision`), the
+    // invoking user. Otherwise this account, which owns what it creates:
+    // `sudo intelis provision` runs this as the web server's account, where
+    // SUDO_USER names root.
+    $self = function_exists('posix_getpwuid') && function_exists('posix_geteuid')
+        ? (posix_getpwuid(posix_geteuid())['name'] ?? null)
+        : null;
+    $owner = $isRoot
+        ? (getenv('SUDO_USER') ?: 'root')
+        : ($self ?? (getenv('USER') ?: 'root'));
 
     // Directories the app writes to at runtime. Roots are enough — runtime code
     // lazily creates leaf subdirs (audit-trail/<type>, uploads/lab, logs/db…),
@@ -71,7 +80,6 @@ try {
     // De-dup while preserving order (constants can overlap in odd layouts).
     $required = array_values(array_unique($required));
 
-    $isRoot = function_exists('posix_geteuid') ? posix_geteuid() === 0 : false;
     $haveGroup = function_exists('posix_getgrnam') && posix_getgrnam($webGroup) !== false;
 
     $io->title('Provision runtime directories');
@@ -96,8 +104,8 @@ try {
     } else {
         $io->text([
             "Creating any missing directories, owned by <info>$owner</info>.",
-            'Ownership and group-write need root — setup.sh and upgrade.sh apply those,'
-                . ' or re-run this with sudo.',
+            'Folders another account owns need root: run sudo intelis provision,'
+                . ' which gives them to the web server\'s account first.',
         ]);
     }
 
@@ -191,7 +199,7 @@ try {
         MiscUtility::consoleWarn(array_merge(
             ['Provisioning completed with warnings:'],
             array_map(static fn(string $p): string => "  - $p", $problems),
-            $isRoot ? [] : ['Re-run as root (or via the composer hook under sudo) to fix ownership.']
+            $isRoot ? [] : ['Run sudo intelis provision to fix ownership.']
         ));
         LoggerUtility::logWarning('provision: completed with warnings', ['problems' => $problems]);
         exit(CLI\OK);
