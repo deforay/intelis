@@ -202,6 +202,47 @@ final class RunOnceRestoreTargetNotDetectedTest extends TestCase
         self::assertSame(self::LOW_MESSAGE, $roche['low_vl_result_text']);
     }
 
+    /**
+     * A standalone instance receives analyzer results too. Its own script repairs
+     * them, as the LIS script does on a lab.
+     */
+    public function testAStandaloneInstanceRepairsItsResults(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'standalone' WHERE name = 'sc_user_type'");
+        self::vlSample('standalone-low', self::LOW_MESSAGE, 'interface');
+
+        $run = LegacyAppHarness::runCliInProcess(
+            'run-once/restore-target-not-detected-from-vl-message-standalone.php'
+        );
+        self::assertSame(0, $run['exit'], $run['output']);
+
+        $row = self::sample('standalone-low');
+        self::assertSame('Target Not Detected', $row['result']);
+        self::assertSame('Target Not Detected', $row['result_value_text']);
+        self::assertSame('suppressed', $row['vl_result_category']);
+        $roche = $db->rawQueryOne("SELECT low_vl_result_text FROM instruments WHERE instrument_id = 'roche'");
+        self::assertNull($roche['low_vl_result_text'], 'the setting that held the message is cleared');
+    }
+
+    /** The standalone script leaves an STS's results alone, as the LIS script does. */
+    public function testTheStandaloneRepairLeavesAnStsAlone(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE system_config SET value = 'remoteuser' WHERE name = 'sc_user_type'");
+        self::vlSample('sts-low', self::LOW_MESSAGE, 'interface');
+
+        $run = LegacyAppHarness::runCliInProcess(
+            'run-once/restore-target-not-detected-from-vl-message-standalone.php'
+        );
+        self::assertSame(0, $run['exit'], $run['output']);
+
+        $row = self::sample('sts-low');
+        self::assertSame(self::LOW_MESSAGE, $row['result']);
+        self::assertSame(1, (int) $row['data_sync']);
+        self::assertSame(self::OLD_MODIFIED, $row['last_modified_datetime']);
+    }
+
     public function testAMessageThatReadsAsAResultChangesNothing(): void
     {
         $db = LegacyAppHarness::db();
