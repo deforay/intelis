@@ -53,6 +53,20 @@ if (!$named) {
 }
 
 /**
+ * Whether interpolated text at $i could end a callable: "{$class}::fromValue".
+ * The fragment must hold "::" and end the text, so "fromValue{$index}", a
+ * field name, does not count.
+ *
+ * @param list<mixed> $tokens
+ */
+function endsCallableText(array $tokens, int $i): bool
+{
+    $next = $tokens[$i + 1] ?? null;
+    $ends = $next === '"' || (is_array($next) && $next[0] === T_END_HEREDOC);
+    return $ends && str_contains($tokens[$i][1], '::');
+}
+
+/**
  * The refused calls in one file's source, as "line: Class::method()".
  *
  * @return list<string>
@@ -71,7 +85,7 @@ function refusedCalls(string $source): array
         // Interpolated text ("{$class}::fromValue") and heredocs come as T_ENCAPSED_AND_WHITESPACE.
         $text = match (is_array($tokens[$i]) ? $tokens[$i][0] : null) {
             T_CONSTANT_ENCAPSED_STRING => substr($tokens[$i][1], 1, -1),
-            T_ENCAPSED_AND_WHITESPACE => $tokens[$i][1],
+            T_ENCAPSED_AND_WHITESPACE => endsCallableText($tokens, $i) ? $tokens[$i][1] : null,
             default => null,
         };
         if ($text !== null) {
