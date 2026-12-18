@@ -6,7 +6,6 @@ use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use const SAMPLE_STATUS\REJECTED;
 use App\Helpers\PdfWatermarkHelper;
 use App\Registries\ContainerRegistry;
@@ -469,12 +468,5 @@ try {
         }
     }
 } catch (Throwable $e) {
-    LoggerUtility::log("error", $e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

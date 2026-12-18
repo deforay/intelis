@@ -19,7 +19,6 @@
 
 use App\Services\CommonService;
 use App\Utilities\MiscUtility;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\AppRegistry;
 use App\Registries\ContainerRegistry;
@@ -684,6 +683,5 @@ if (!empty($importNotices)) {
 try {
     require __DIR__ . '/_test-type-form.php';
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
     throw $e;
 }

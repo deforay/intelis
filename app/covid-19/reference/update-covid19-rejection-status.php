@@ -2,7 +2,6 @@
 
 use Psr\Http\Message\ServerRequestInterface;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Repositories\Reference\ReferenceDataRepository;
 
@@ -20,7 +19,6 @@ try {
     $referenceData->updateStatus('rejection-reason', 'covid19', $ids, (string) ($_POST['status'] ?? ''));
     $result = end($ids);
 } catch (Throwable $exc) {
-    LoggerUtility::logError($exc->getMessage());
     throw $exc;
 }
 echo _escapeRequestValue($result);

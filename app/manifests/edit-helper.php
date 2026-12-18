@@ -7,7 +7,6 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
@@ -216,13 +215,6 @@ try {
     }
 } catch (Throwable $e) {
     $db->rollbackTransaction();
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError()
-    ]);
     throw $e;
 }
 

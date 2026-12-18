@@ -6,7 +6,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Services\TestsService;
@@ -145,13 +144,5 @@ try {
 
 	echo JsonUtility::encodeUtf8Json($output);
 } catch (Exception $e) {
-	LoggerUtility::logError($e->getMessage(), [
-		'code' => $e->getCode(),
-		'line' => $e->getLine(),
-		'file' => $e->getFile(),
-		'last_db_query' => $db->getLastQuery(),
-		'last_db_error' => $db->getLastError(),
-		'trace' => $e->getTraceAsString()
-	]);
 	throw $e;
 }

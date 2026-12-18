@@ -10,7 +10,6 @@ use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\SampleAccessService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
@@ -482,13 +481,5 @@ try {
      }
      echo JsonUtility::encodeUtf8Json($output);
 } catch (Throwable $e) {
-     LoggerUtility::logError($e->getMessage(), [
-          'exception' => $e,
-          'file' => $e->getFile(),
-          'line' => $e->getLine(),
-          'last_db_query' => $db->getLastQuery(),
-          'last_db_error' => $db->getLastError(),
-          'stacktrace' => $e->getTraceAsString()
-     ]);
      throw $e;
 }

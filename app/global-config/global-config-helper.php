@@ -8,7 +8,6 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\ActivityLogService;
 use App\Services\SystemService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
@@ -232,11 +231,5 @@ try {
     ]);
     header("Location:/global-config/edit-global-config.php");
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getFile() . ':' . $e->getLine() . ":" . $db->getLastError());
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

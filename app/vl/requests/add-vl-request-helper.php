@@ -482,13 +482,5 @@ try {
     if ($e instanceof SystemException && $e->getCode() >= 400 && $e->getCode() < 500) {
         throw $e;
     }
-    LoggerUtility::logError($e->getMessage(), [
-        'code' => $e->getCode(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw new SystemException($e->getMessage(), 500, $e);
 }

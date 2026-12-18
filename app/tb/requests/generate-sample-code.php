@@ -3,7 +3,6 @@
 use App\Services\TbService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -36,12 +35,5 @@ try {
         echo $tbService->getSampleCode($sampleCodeParams);
     }
 } catch (Throwable $e) {
-    LoggerUtility::log("error", "Error while generating Sample ID : " . $e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

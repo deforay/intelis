@@ -9,7 +9,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
 use App\Services\UsersService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DataTableUtility;
@@ -281,13 +280,5 @@ try {
 
     echo json_encode($output);
 } catch (Exception $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'code' => $e->getCode(),
-        'last_db_query' => $db->getLastQuery(),
-        'las_db_error' => $db->getLastError(),
-        'trace' => $e->getTraceAsString()
-    ]);
     throw $e;
 }

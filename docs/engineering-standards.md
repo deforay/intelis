@@ -194,10 +194,19 @@ against them without running a review.
   `ErrorResponseGenerator`, which renders the styled page
   for a browser, JSON for an AJAX caller, and logs both with an error ID the user can quote.
   A terminal `try/catch` that only logs bypasses all of that and returns a blank 200: the
-  page looks like it worked. Log and rethrow, or handle it visibly (flash message plus
-  redirect). Swallowing is only correct where the failure is genuinely optional, and that
-  belongs in service code, not at the bottom of a page. Log `$e->getFile()`/`$e->getLine()`,
-  never `__FILE__`/`__LINE__` — the latter records the catch, not the failure.
+  page looks like it worked. Rethrow, or handle it visibly (flash message plus redirect).
+  Swallowing is only correct where the failure is genuinely optional, and that belongs in
+  service code, not at the bottom of a page.
+- **A page rethrows without logging.** The error handler logs the failure once, with the
+  error ID, the line it came from, the failed SQL without its values, and the trace. A
+  refused request (4xx) is logged as a warning. A page that logs and then rethrows writes
+  the failure twice, and its copy has no error ID. To rethrow as another exception, pass
+  the caught one as its previous, or the original message and line are lost. To add
+  details to the log entry, such as the lab a request came from, use
+  `SystemException::withLogContext()`. `composer check-page-rethrows` fails on a page
+  that logs and rethrows. Service code that also runs from the command line logs its
+  own failures: no error handler sees them there. Log `$e->getFile()`/`$e->getLine()`,
+  never `__FILE__`/`__LINE__`: the latter records the catch, not the failure.
 
 ## 4. Before you push
 

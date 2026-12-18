@@ -3,7 +3,6 @@
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Exceptions\SystemException;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Repositories\Reference\ReferenceDataRepository;
 
@@ -56,10 +55,5 @@ try {
 	}
 	header("Location:recommended-corrective-actions.php?testType=" . urlencode($testType));
 } catch (Throwable $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

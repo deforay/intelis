@@ -4,6 +4,7 @@ namespace App\ErrorHandlers;
 
 use Throwable;
 use App\Utilities\MiscUtility;
+use App\Exceptions\SystemException;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
@@ -27,6 +28,7 @@ class ErrorResponseGenerator
             401 => _translate('Unauthorized'),
             400 => _translate('Bad Request'),
             503 => _translate('Service Unavailable'),
+            429 => _translate('Too Many Requests'),
             504 => _translate('Gateway Timeout'),
         ];
 
@@ -38,6 +40,7 @@ class ErrorResponseGenerator
             401 => _translate('Please log in to access this resource.'),
             400 => _translate('The request contains invalid or missing information.'),
             503 => _translate('The service is temporarily unavailable. Please try again later.'),
+            429 => _translate('Too many requests. Wait a moment, then try again.'),
             504 => _translate('The request took too long to process. Please try again.'),
         ];
     }
@@ -106,9 +109,13 @@ class ErrorResponseGenerator
         // handler's. Log the original, and the line of our code it came from.
         $origin = ErrorIndexUtility::originOf($exception);
         $cause = $origin['exception'];
+        // A database message quotes values. Any other message is ours, and its
+        // quotes name things worth keeping ("the token for lab '...' expired").
+        $fromDatabase = self::fromDatabase($exception);
+        $text = static fn(string $m): string => $fromDatabase ? self::messageWithoutValues($m) : $m;
 
         $message = $errorReason . ' : ' . $exception->getCode() . ' : '
-            . ($request->getUri() ?? 'UNABLE TO GET URI') . ': ' . $exception->getMessage();
+            . ($request->getUri() ?? 'UNABLE TO GET URI') . ': ' . $text($exception->getMessage());
         $context = [
             'error_id' => $errorId,
             'exception_class' => $cause::class,
@@ -119,28 +126,186 @@ class ErrorResponseGenerator
             'ip_address' => CommonService::getClientIpAddress($request),
             'session_id' => session_id() ?: 'no-session'
         ];
+        // A wrapper with a message of its own ('Access control error occurred')
+        // would otherwise hide the reason: the message above is the wrapper's.
+        if ($cause !== $exception && $cause->getMessage() !== $exception->getMessage()) {
+            $context['cause'] = $text($cause->getMessage());
+        }
         if ($httpCode >= 400 && $httpCode < 500) {
             // The request was refused, not failed: a missing page, a bad token, a
             // bad request. A warning, with no trace: at ERROR they buried the faults.
-            LoggerUtility::logWarning($message, $context);
+            LoggerUtility::logWarning($message, $context + self::pageContext($exception));
         } else {
-            LoggerUtility::logError($message, $context + [
-                'sql' => $cause instanceof \mysqli_sql_exception ? self::failedQuery() : null,
-                'stacktrace' => $cause->getTraceAsString(),
-            ]);
+            $context += [
+                'sql' => $cause instanceof \mysqli_sql_exception ? self::failedQuery($cause->getCode()) : null,
+                'stacktrace' => self::traceWithoutArguments($cause),
+            ];
+            LoggerUtility::logError($message, $context + self::pageContext($exception));
         }
 
         return $errorId;
     }
 
+    /**
+     * The details pages attached to the exception (SystemException::withLogContext),
+     * outermost first. The handler's own fields above win over them.
+     *
+     * @return array<string, mixed>
+     */
+    private static function pageContext(Throwable $exception): array
+    {
+        $context = [];
+        for ($e = $exception; $e !== null; $e = $e->getPrevious()) {
+            if ($e instanceof SystemException) {
+                $context += $e->logContext();
+            }
+        }
+        return $context;
+    }
+
     /** The statement that failed, as prepared (placeholders, no values). */
-    private static function failedQuery(): ?string
+    /**
+     * The failure came from MySQL: a mysqli exception in the chain, or one our
+     * database code threw with MySQL's message in it.
+     */
+    private static function fromDatabase(Throwable $e): bool
+    {
+        for (; $e !== null; $e = $e->getPrevious()) {
+            $file = $e->getFile();
+            if (
+                $e instanceof \mysqli_sql_exception
+                || str_contains($file, '/app/classes/Services/DatabaseService.php')
+                || str_contains($file, '/app/classes/Services/Database/')
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function failedQuery(int $errorCode): ?string
     {
         try {
-            return ContainerRegistry::get(DatabaseService::class)->getLastFailedQuery();
+            return self::withoutValues(ContainerRegistry::get(DatabaseService::class)->getLastFailedQuery(), $errorCode);
         } catch (Throwable) {
             return null;
         }
+    }
+
+    /**
+     * The failed statement, as far as it can be shown without a value. A bound
+     * value never reaches the statement, so a statement with placeholders is
+     * shown whole, with any number in it replaced by '?'. A page that writes a
+     * value into the SQL itself, escaped or not, could put a patient name in the
+     * log, and badly quoted SQL cannot be told apart from good: such a statement
+     * is shown only up to its first quote or comment.
+     */
+    public static function withoutValues(?string $sql, int $errorCode = 0): ?string
+    {
+        if ($sql === null) {
+            return null;
+        }
+        // MySQL could not read the statement (1064) or took a word in it for a
+        // column (1054): a value written without quotes looks like a name, so
+        // only the first word is shown.
+        if (in_array($errorCode, [1054, 1064], true)) {
+            $verb = preg_match('/^\s*([a-z]+)/i', $sql, $first) === 1 ? strtoupper($first[1]) . ' ' : '';
+            return $verb . '... (not shown: MySQL could not read it, so a value in it can have no quotes)';
+        }
+        $cut = strlen($sql);
+        foreach (["'", '"', '#', '/*', '--'] as $start) {
+            $at = strpos($sql, $start);
+            if ($at !== false && $at < $cut) {
+                $cut = $at;
+            }
+        }
+        // Decimal, scientific, hexadecimal and binary numbers. (X'..' and b'..'
+        // start with a quote, so they are past the cut.)
+        $number = '/(?<![\w.$])(?:0x[0-9a-f]+|0b[01]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(?![\w.])/i';
+        $shown = preg_replace($number, '?', substr($sql, 0, $cut))
+            ?? '';
+        return $cut < strlen($sql) ? rtrim($shown) . ' ... (the rest is not shown: it can hold values)' : $shown;
+    }
+
+    /**
+     * A database error message without the value it quotes: MySQL writes the
+     * value into "Duplicate entry '...'" and "Incorrect ... value: '...'". The
+     * names of tables, columns and keys stay.
+     */
+    public static function messageWithoutValues(string $message): string
+    {
+        // The value runs to the words MySQL writes after it, not to the next
+        // quote: the value can hold one (O'Brien).
+        // A word MySQL took for a column can be a value written without quotes
+        // (WHERE art_no = art_4711), and nothing tells the two apart: the name
+        // is not shown. The file, line and trace still point to the query.
+        $message = preg_replace("/(\\bUnknown column )'.*'(?= in '[a-z ]+')/is", "$1'?'", $message) ?? '';
+        $redacted = preg_replace(
+            [
+                "/(\\bentry )'.*'(?= for key '[^']*')/is",
+                "/(\\bvalue:? )'.*'(?= for (?:column|function) )/is",
+                // A syntax error quotes the SQL from where it went wrong.
+                "/(\\bnear )'.*'(?= at line \\d+)/is",
+            ],
+            "$1'?'",
+            $message
+        );
+        if ($redacted === null) {
+            return '(not shown: the message could not be read safely)';
+        }
+        return self::cutAtUnknownQuote($redacted);
+    }
+
+    /**
+     * The message up to the first quoted text that is not a name: a quote after
+     * "key", "column", "table" and the like holds a name, and '?' is a value
+     * already taken out. Any other quote can hold a value, in any message and in
+     * any language MySQL writes them in ("Doppelter Eintrag '...'"), so nothing
+     * from it on is shown.
+     */
+    private static function cutAtUnknownQuote(string $message): string
+    {
+        $offset = 0;
+        // A quote that opens: not one inside a word (can't, O'Brien).
+        while (preg_match("/(?<!\\w)'/", $message, $found, PREG_OFFSET_CAPTURE, $offset) === 1) {
+            $at = $found[0][1];
+            $rest = substr($message, $at);
+            $before = substr($message, 0, $at);
+            if (str_starts_with($rest, "'?'")) {
+                $offset = $at + 3;
+                continue;
+            }
+            $name = "/^'[\\w$ .-]{0,64}'(?!\\w)/";
+            $namedBy = '/\\b(?:key|column|table|database|schema|function|procedure|field|index|constraint) $/i';
+            // "Unknown column 'x' in 'field list'": after "in", only a part of the statement.
+            $part = "/^'[a-z ]{1,20} (?:list|clause)'(?!\\w)/";
+            if (
+                (preg_match($namedBy, $before) === 1 && preg_match($name, $rest, $quoted) === 1)
+                || (preg_match('/\\bin $/', $before) === 1 && preg_match($part, $rest, $quoted) === 1)
+            ) {
+                $offset = $at + strlen($quoted[0]);
+                continue;
+            }
+            return $before . "'?' ...";
+        }
+        return $message;
+    }
+
+    /**
+     * The trace as getTraceAsString() writes it, without the arguments of each
+     * call: where PHP keeps them (zend.exception_ignore_args off), a call such as
+     * save('Patient Name') would put the value in the log.
+     */
+    public static function traceWithoutArguments(Throwable $e): string
+    {
+        $lines = [];
+        foreach ($e->getTrace() as $i => $frame) {
+            $place = isset($frame['file']) ? $frame['file'] . '(' . ($frame['line'] ?? '?') . ')' : '[internal function]';
+            $call = ($frame['class'] ?? '') . ($frame['type'] ?? '') . ($frame['function'] ?? '');
+            $lines[] = "#$i $place: $call()";
+        }
+        $lines[] = '#' . count($lines) . ' {main}';
+        return implode("\n", $lines);
     }
 
     private function handleApiErrorResponse(Throwable $exception, ResponseInterface $response, int $httpCode, string $errorId): ResponseInterface

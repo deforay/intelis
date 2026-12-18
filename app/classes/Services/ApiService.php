@@ -17,6 +17,7 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use GuzzleHttp\RequestOptions;
 use App\Utilities\LoggerUtility;
+use App\Exceptions\SystemException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Exception\ResponseException;
 use GuzzleHttp\Exception\NetworkException;
@@ -642,6 +643,47 @@ final class ApiService
                 @unlink($partFile);
             }
         }
+    }
+
+    /**
+     * The failure an STS endpoint hands to the error handler, which logs it once,
+     * with the error ID, and answers the lab.
+     *
+     * A refusal made with SystemException::refusal() keeps its own message, so the
+     * lab sees what to fix: a missing lab ID, a key that is not valid. In
+     * production anything else answers with $safeMessage, never its own message:
+     * a refusal can name a lab or its token state, which the caller has not shown
+     * it may know.
+     *
+     * @param array<string, mixed> $logContext details for the log, such as the lab
+     *   the request named. They come from the request: only an ID-shaped value is
+     *   kept, so a request cannot put anything else in the log through them.
+     */
+    public static function failureForErrorHandler(Throwable $e, string $safeMessage, array $logContext = []): SystemException
+    {
+        $code = (int) $e->getCode();
+        $public = $e instanceof SystemException ? $e->publicMessage() : null;
+        $shown = $public !== null && $code >= 400 && $code < 500;
+        $_SESSION['errorDisplayMessage'] = $shown ? $public : $safeMessage;
+
+        return (new SystemException($e->getMessage(), $code ?: 500, $e))->withLogContext(self::idsOnly($logContext));
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     * @return array<string, int|string|null>
+     */
+    private static function idsOnly(array $values): array
+    {
+        $ids = [];
+        foreach ($values as $name => $value) {
+            $ids[$name] = match (true) {
+                is_int($value) => $value,
+                is_string($value) && preg_match('/^[A-Za-z0-9._:-]{1,64}$/', $value) === 1 => $value,
+                default => null,
+            };
+        }
+        return $ids;
     }
 
     public static function generateJsonResponse(mixed $payload, ServerRequestInterface $request, array $extraHeaders = []): string

@@ -6,7 +6,6 @@ use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Utilities\ResultSyncAcknowledgement;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
@@ -51,16 +50,16 @@ try {
     $ackByUniqueId = ($data['ackFormat'] ?? null) === ResultSyncAcknowledgement::UNIQUE_ID;
 
     if (empty($labId)) {
-        throw new SystemException('Lab ID is missing in the request', 400);
+        throw SystemException::refusal(_translate('Lab ID is missing in the request'), 400);
     }
     // Labs send it as a number or a numeric string. Anything else is a malformed
     // request, not a server error: it failed as a TypeError further down and came
     // back 500, which reads as the STS being down.
     if (filter_var($labId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
-        throw new SystemException('Lab ID in the request is not a lab id', 400);
+        throw SystemException::refusal(_translate('Lab ID in the request is not a lab ID'), 400);
     }
     if (empty($testType)) {
-        throw new SystemException('Test Type is missing in the request', 400);
+        throw SystemException::refusal(_translate('Test Type is missing in the request'), 400);
     }
 
     $token = $stsTokensService->validateToken($authToken, $labId);
@@ -131,20 +130,5 @@ try {
 
     echo ApiService::generateJsonResponse($payload, $request, $responseHeaders);
 } catch (Throwable $e) {
-    // Optional user-facing safe message, read by ErrorResponseGenerator in prod
-    $_SESSION['errorDisplayMessage'] = _translate('Unable to process the results');
-
-    // Log with context (guard undefineds)
-    LoggerUtility::logError($e->getMessage(), [
-        'lab' => $labId ?? null,
-        'transactionId' => $transactionId ?? null,
-        'last_db_error' => isset($db) ? $db->getLastError() : null,
-        'last_db_query' => isset($db) ? $db->getLastQuery() : null,
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
-
-    // Rethrow so ErrorResponseGenerator returns structured JSON + status
-    throw new SystemException($e->getMessage(), ($e->getCode() ?: 500), $e);
+    throw ApiService::failureForErrorHandler($e, _translate('Unable to process the results'), ['requested_lab' => $labId ?? null, 'transaction_id' => $transactionId ?? null]);
 }

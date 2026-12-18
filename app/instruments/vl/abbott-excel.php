@@ -6,7 +6,6 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Services\InstrumentsService;
@@ -256,10 +255,5 @@ try {
 
     header("Location:/import-result/imported-results.php?t=$type");
 } catch (Exception $e) {
-    LoggerUtility::log("error", $e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

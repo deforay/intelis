@@ -12,7 +12,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\HepatitisService;
 use App\Registries\ContainerRegistry;
@@ -191,12 +190,5 @@ try {
 
     echo JsonUtility::encodeUtf8Json($output);
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'trace' => $e->getTraceAsString(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_error' => $db->getLastError(),
-        'last_db_query' => $db->getLastQuery(),
-    ]);
     throw $e;
 }

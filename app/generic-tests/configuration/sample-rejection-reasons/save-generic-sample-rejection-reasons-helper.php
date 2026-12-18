@@ -52,10 +52,5 @@ try {
 	}
 	header("Location:generic-sample-rejection-reasons.php");
 } catch (Exception $e) {
-	LoggerUtility::log("error", $e->getMessage(), [
-		'file' => $e->getFile(),
-		'line' => $e->getLine(),
-		'trace' => $e->getTraceAsString(),
-	]);
 	throw $e;
 }

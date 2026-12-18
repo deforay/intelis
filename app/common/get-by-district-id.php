@@ -3,7 +3,6 @@
 use Psr\Http\Message\ServerRequestInterface;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\GeoLocationsService;
 
@@ -49,12 +48,5 @@ try {
         echo JsonUtility::encodeUtf8Json($list);
     }
 } catch (Throwable $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'trace' => $e->getTraceAsString(),
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'last_db_error' => $db->getLastError(),
-        'last_db_query' => $db->getLastQuery()
-    ]);
     throw $e;
 }

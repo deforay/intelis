@@ -9,7 +9,6 @@ use App\Services\GenericTestsService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
@@ -373,12 +372,5 @@ try {
     header("Location:generic-test-results.php");
 } catch (Throwable $e) {
     $db->rollbackTransaction();
-    LoggerUtility::logError($e->getMessage(), [
-        'last_query' => $db->getLastQuery(),
-        'last_db_error' => $db->getLastError(),
-        'line' => $e->getLine(),
-        'file' => $e->getFile(),
-        'trace' => $e->getTraceAsString()
-    ]);
     throw new SystemException($e->getMessage(), $e->getCode(), $e);
 }

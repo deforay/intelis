@@ -7,7 +7,6 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
-use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use App\Services\InstrumentsService;
 use App\Services\TestResultsService;
@@ -117,10 +116,5 @@ try {
 
     header("Location:/import-result/imported-results.php?t=$type");
 } catch (Exception $e) {
-    LoggerUtility::logError($e->getMessage(), [
-        'file' => $e->getFile(),
-        'line' => $e->getLine(),
-        'trace' => $e->getTraceAsString(),
-    ]);
     throw $e;
 }

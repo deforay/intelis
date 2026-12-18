@@ -164,5 +164,5 @@ try {
     }
     MiscUtility::redirect("/vl/program-management/upload-vl-control.php?total=$total&notAdded=$notAdded" . '&link=' . ($filename === '' ? '' : rawurlencode(_downloadToken($filename))));
 } catch (Exception $exc) {
-    throw new SystemException(($exc->getMessage()));
+    throw new SystemException($exc->getMessage(), 500, $exc);
 }

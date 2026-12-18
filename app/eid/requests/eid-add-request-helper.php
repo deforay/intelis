@@ -410,5 +410,5 @@ try {
 	if ($exc instanceof SystemException && $exc->getCode() >= 400 && $exc->getCode() < 500) {
 		throw $exc;
 	}
-	throw new SystemException($exc->getMessage(), 500);
+	throw new SystemException($exc->getMessage(), 500, $exc);
 }

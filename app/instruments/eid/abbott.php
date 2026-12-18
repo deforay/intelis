@@ -8,7 +8,6 @@ use App\Services\UsersService;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
-use App\Utilities\LoggerUtility;
 use App\Exceptions\SystemException;
 use App\Services\InstrumentsService;
 use App\Services\TestResultsService;
@@ -204,6 +203,5 @@ try {
 
     header("Location:/import-result/imported-results.php?t=$type");
 } catch (Exception $exc) {
-    LoggerUtility::logError($exc->getMessage());
     throw $exc;
 }

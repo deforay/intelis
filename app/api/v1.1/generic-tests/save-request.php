@@ -81,8 +81,8 @@ try {
         if (empty($input)) {
             throw new PathNotFoundException();
         }
-    } catch (PathNotFoundException | Throwable) {
-        throw new SystemException("Invalid request");
+    } catch (PathNotFoundException | Throwable $e) {
+        throw new SystemException("Invalid request", 400, $e);
     }
 
     $user = null;
