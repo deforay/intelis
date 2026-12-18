@@ -239,4 +239,28 @@ final class LabConnectServiceTest extends TestCase
     {
         self::assertNull($this->service([])->connectedLab());
     }
+
+    public function testSavingATokenOnANewInstallAddsOneInstanceRow(): void
+    {
+        $this->service([])->saveToken('sts_first');
+        $this->service([])->saveToken('sts_second');
+
+        $db = LegacyAppHarness::db();
+        self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+        self::assertSame('sts_second', $db->getValue('s_vlsm_instance', 'sts_token'));
+        self::assertNotSame('', (string) $db->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+    }
+
+    public function testSavingATokenReplacesTheOneTheLisHeld(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('s_vlsm_instance', ['vlsm_instance_id' => 'lis-instance', 'sts_token' => 'sts_old']);
+
+        $this->service([])->saveToken('sts_new');
+
+        self::assertSame(1, (int) $db->getValue('s_vlsm_instance', 'COUNT(*)'));
+        self::assertSame('sts_new', $db->getValue('s_vlsm_instance', 'sts_token'));
+        // The install keeps its identity.
+        self::assertSame('lis-instance', $db->getValue('s_vlsm_instance', 'vlsm_instance_id'));
+    }
 }

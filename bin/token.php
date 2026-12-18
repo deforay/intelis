@@ -17,6 +17,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Utilities\SyncConsole;
 use App\Registries\ContainerRegistry;
+use App\Services\STS\LabConnectService;
 
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
@@ -142,16 +143,7 @@ try {
         // Handle the response
         $newToken = trim((string) ($response['token'] ?? ''));
         if (($response['status'] ?? '') === 'success' && $newToken !== '') {
-            // A new install has no instance row until the web setup saves its admin.
-            if ((int) $db->getValue('s_vlsm_instance', 'COUNT(*)') === 0) {
-                $db->insert('s_vlsm_instance', [
-                    'sts_token' => $newToken,
-                    'vlsm_instance_id' => MiscUtility::generateULID(),
-                    'instance_added_on' => DateUtility::getCurrentDateTime(),
-                ]);
-            } else {
-                $db->update('s_vlsm_instance', ['sts_token' => $newToken]);
-            }
+            ContainerRegistry::get(LabConnectService::class)->saveToken($newToken);
             // Saved is what reads back, not a statement that ran.
             $saved = (string) $db->getValue('s_vlsm_instance', 'sts_token') === $newToken;
             if ($saved) {
