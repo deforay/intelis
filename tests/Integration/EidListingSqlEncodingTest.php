@@ -140,7 +140,7 @@ final class EidListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testRequestListReadsOnePageInKeyOrder(): void
+    public function testRequestListQueryKeepsItsNoHashJoinHintAndKeyTiebreak(): void
     {
         // The key must be this table's own: a wrong name fails the whole query.
         $codes = $this->listed('/eid/requests/get-request-list.php', [

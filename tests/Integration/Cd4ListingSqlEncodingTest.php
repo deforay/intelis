@@ -169,7 +169,7 @@ final class Cd4ListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testRequestListReadsOnePageInKeyOrder(): void
+    public function testRequestListQueryKeepsItsNoHashJoinHintAndKeyTiebreak(): void
     {
         $codes = $this->listed(self::REQUESTS, [
             'iSortCol_0' => 0, 'sSortDir_0' => 'desc', 'iSortingCols' => 1, 'bSortable_0' => 'true',
