@@ -20,7 +20,7 @@ $key = (string) $general->getGlobalConfig('key');
 
 /** @var TbService $tbService */
 $tbService = ContainerRegistry::get(TbService::class);
-$tbResults = $tbService->getTbResults();
+$tbResults = $tbService->getResultLabels();
 
 $tableName = "form_tb";
 $primaryKey = "tb_id";

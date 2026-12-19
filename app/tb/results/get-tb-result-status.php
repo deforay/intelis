@@ -26,7 +26,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 /** @var TbService $tbService */
 $tbService = ContainerRegistry::get(TbService::class);
-$tbResults = $tbService->getTbResults();
+$tbResults = $tbService->getResultLabels();
 
 
 $key = (string) $general->getGlobalConfig('key');

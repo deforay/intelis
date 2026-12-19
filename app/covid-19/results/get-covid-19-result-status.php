@@ -19,7 +19,7 @@ $key = (string) $general->getGlobalConfig('key');
 
 /** @var Covid19Service $covid19Service */
 $covid19Service = ContainerRegistry::get(Covid19Service::class);
-$covid19Results = $covid19Service->getCovid19Results();
+$covid19Results = $covid19Service->getResultLabels();
 
 
 $tableName = "form_covid19";

@@ -32,7 +32,7 @@ $sarr = $general->getSystemConfig();
 
 /** @var TbService $tbService */
 $tbService = ContainerRegistry::get(TbService::class);
-$tbResults = $tbService->getTbResults() ?? [];
+$tbResults = $tbService->getResultLabels() ?? [];
 
 $tableName = "form_tb";
 $primaryKey = "tb_id";

@@ -16,7 +16,7 @@ $general = $general ?? ContainerRegistry::get(CommonService::class);
 /** @var DatabaseService $db */
 $db = $db ?? ContainerRegistry::get(DatabaseService::class);
 
-$covid19Results = ContainerRegistry::get(Covid19Service::class)->getCovid19Results();
+$covid19Results = ContainerRegistry::get(Covid19Service::class)->getResultLabels();
 
 $manifestGrid = [
     'select' => "SELECT * FROM form_covid19 as vl

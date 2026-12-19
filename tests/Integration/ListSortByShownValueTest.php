@@ -248,6 +248,28 @@ final class ListSortByShownValueTest extends TestCase
     }
 
     /**
+     * TB ships two results labelled "Positive" (1 and 4). A sample with either
+     * shows "Positive" and sorts as "Positive", after "Negative". The lookup
+     * kept one code per label, so code 1 showed and sorted as "1".
+     */
+    #[RunInSeparateProcess]
+    public function testTwoTbCodesWithOneLabelBothShowIt(): void
+    {
+        $endpoint = '/tb/results/get-tb-result-status.php';
+        self::boot($endpoint, 'tb');
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO r_tb_results (result_id, result, status) VALUES (1, 'Positive', 'active')"
+        );
+        self::seed('tb', 'S001', ['result' => '1']);
+        self::seed('tb', 'S002', ['result' => '2']);
+
+        $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
+
+        self::assertSame(['S002', 'S001'], self::codes($rows));
+        self::assertContains('Positive', $rows[1], json_encode($rows[1]));
+    }
+
+    /**
      * A TB result with no label is shown by its code, and sorts by it: "10"
      * before "7". Sorted as an empty label, "7" came first.
      */

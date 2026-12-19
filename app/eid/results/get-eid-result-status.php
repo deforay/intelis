@@ -24,7 +24,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 /** @var EidService $eidService */
 $eidService = ContainerRegistry::get(EidService::class);
-$eidResults = $eidService->getEidResults();
+$eidResults = $eidService->getResultLabels();
 
 
 $tableName = "form_eid";

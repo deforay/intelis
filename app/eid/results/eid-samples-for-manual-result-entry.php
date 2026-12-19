@@ -39,7 +39,7 @@ $eidService = ContainerRegistry::get(EidService::class);
 
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
-$eidResults = $eidService->getEidResults();
+$eidResults = $eidService->getResultLabels();
 
 $tableName = "form_eid";
 $primaryKey = "eid_id";

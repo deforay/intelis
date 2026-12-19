@@ -16,7 +16,7 @@ $general = $general ?? ContainerRegistry::get(CommonService::class);
 /** @var DatabaseService $db */
 $db = $db ?? ContainerRegistry::get(DatabaseService::class);
 
-$tbResults = ContainerRegistry::get(TbService::class)->getTbResults();
+$tbResults = ContainerRegistry::get(TbService::class)->getResultLabels();
 
 $manifestGrid = [
     'select' => "SELECT vl.sample_collection_date,
