@@ -291,39 +291,39 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 							class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>
-									<th>
+									<th data-name="sample_code">
 										<?php echo _translate("Sample ID"); ?>
 									</th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th>
+										<th data-name="remote_sample_code">
 											<?php echo _translate("Remote Sample ID"); ?>
 										</th>
 									<?php } ?>
-									<th>
+									<th data-name="batch_code">
 										<?php echo _translate("Batch Code"); ?>
 									</th>
-									<th>
+									<th data-name="patient_id">
 										<?php echo _translate("Unique ART No"); ?>
 									</th>
-									<th>
+									<th data-name="patient_name">
 										<?php echo _translate("Patient's Name"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="facility">
 										<?php echo _translate("Facility Name"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="testing_lab">
 										<?php echo _translate("Testing Lab"); ?>
 									</th>
-									<th>
+									<th data-name="sample_type">
 										<?php echo _translate("Sample Type"); ?>
 									</th>
-									<th>
+									<th data-name="result">
 										<?php echo _translate("Result"); ?>
 									</th>
-									<th>
+									<th data-name="last_modified">
 										<?php echo _translate("Modified On"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="status">
 										<?php echo _translate("Status"); ?>
 									</th>
 									<th>
@@ -486,7 +486,7 @@ if ($lastUrl1 != '' || $lastUrl2 != '') {
 			},
 			],
 			"aaSorting": [
-				[<?= ($general->isStandaloneInstance()) ? 8 : 9; ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"bProcessing": true,
 			"bServerSide": true,

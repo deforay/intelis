@@ -7,6 +7,7 @@ use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DataTableUtility;
+use App\Utilities\ListingFilterClauseBuilder;
 
 
 
@@ -32,17 +33,29 @@ $primaryKey = "eid_id";
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'vl.mother_name', 'f.facility_name', 'f.facility_code', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'vl.mother_name', 'f.facility_name', 'f.facility_code', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'            => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code'     => 'vl.remote_sample_code',
+    'sample_collection_date' => 'vl.sample_collection_date',
+    'batch_code'             => 'b.batch_code',
+    'child_id'               => 'vl.child_id',
+    'child_name'             => ListingFilterClauseBuilder::fullName('vl.child_name', 'vl.child_surname'),
+    'mother_id'              => 'vl.mother_id',
+    'mother_name'            => 'vl.mother_name',
+    'facility'               => 'f.facility_name',
+    'result'                 => 'vl.result',
+    'last_modified'          => 'vl.last_modified_datetime',
+];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 
 if ($formId == DRC) {
     $aColumns = array_values(array_diff($aColumns, ['vl.child_name', 'vl.mother_name']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name', 'vl.mother_name']));
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -57,7 +70,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 }
 
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.eid_id');
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
@@ -69,7 +82,15 @@ if (!empty($columnSearch) && $columnSearch != '') {
 
 
 
-$sQuery = "SELECT vl.*,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. That suits the filters most
+// samples match. The results waiting for review are a few hundred samples among
+// every sample received: those are read through the result_status index and sorted.
+$waitingForReview = ($_POST['statusFilter'] ?? '') === 'notApprovedOrRejected';
+$hint = $waitingForReview ? 'NO_BNL() JOIN_PREFIX(vl) INDEX(vl result_status)' : 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.*,
                 f.facility_name,
                 b.batch_code
             FROM form_eid as vl
@@ -100,7 +121,7 @@ $cancellableFilter = (isset($_POST['statusFilter']) && $_POST['statusFilter'] ==
 if (isset($_POST['statusFilter']) && $_POST['statusFilter'] != '') {
     if ($_POST['statusFilter'] == 'approvedOrRejected') {
         $sWhere[] =  ' vl.result_status IN (4,7)';
-    } elseif ($_POST['statusFilter'] == 'notApprovedOrRejected') {
+    } elseif ($waitingForReview) {
         //$sWhere[] = ' vl.result_status NOT IN (4,7)';
         $sWhere[] = ' vl.result_status IN (6,8)';
     } elseif ($cancellableFilter) {
@@ -157,15 +178,8 @@ foreach ($rResult as $aRow) {
         $aRow['sample_collection_date'] = '';
     }
 
-    $childName = ($general->crypto('doNothing', $aRow['child_name'], $aRow['child_id']));
 
 
-    $status = '<select class="form-control"  name="status[]" id="' . $aRow['eid_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . (int) $aRow['result_status'] . ')">
-               <option value="">' . _translate("-- Select --") . '</option>
-               <option value="7" ' . ($aRow['result_status'] == "7" ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
-               <option value="4" ' . ($aRow['result_status'] == "4"  ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>
-               <option value="2" ' . ($aRow['result_status'] == "2"  ? "selected=selected" : "") . '>' . _translate("Lost") . '</option>
-               </select><br><br>';
 
     $row = [];
     $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['eid_id'] . '"  value="' . $aRow['eid_id'] . '" onclick="toggleTest(this);"  />';
@@ -176,6 +190,7 @@ foreach ($rResult as $aRow) {
     if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
         $aRow['child_id'] = $general->crypto('decrypt', $aRow['child_id'], $key);
         $aRow['child_name'] = $general->crypto('decrypt', $aRow['child_name'], $key);
+        $aRow['child_surname'] = $general->crypto('decrypt', $aRow['child_surname'], $key);
         $aRow['mother_id'] = $general->crypto('decrypt', $aRow['mother_id'], $key);
         $aRow['mother_name'] = $general->crypto('decrypt', $aRow['mother_name'], $key);
     }
@@ -190,9 +205,8 @@ foreach ($rResult as $aRow) {
         $row[] = $aRow['mother_name'];
     }
     $row[] = ($aRow['facility_name']);
-    $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
+    $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
-   // $row[] = $status;
 
     $output['aaData'][] = $row;
 }

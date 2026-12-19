@@ -240,43 +240,43 @@ $lastUrl2 = '';
 							class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>
-									<th>
+									<th data-name="sample_code">
 										<?php echo _translate("Sample ID"); ?>
 									</th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th>
+										<th data-name="remote_sample_code">
 											<?php echo _translate("Remote Sample ID"); ?>
 										</th>
 									<?php } ?>
-									<th>
+									<th data-name="batch_code">
 										<?php echo _translate("Batch Code"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="facility">
 										<?php echo _translate("Facility Name"); ?>
 									</th>
-									<th>
+									<th data-name="child_id">
 										<?php echo _translate("Child's ID"); ?>
 									</th>
 									<?php if ($formId != DRC) { ?>
-									<th>
+									<th data-name="child_name">
 										<?php echo _translate("Child's Name"); ?>
 									</th>
 									<?php } ?>
-									<th>
+									<th data-name="mother_id">
 										<?php echo _translate("Mother's ID"); ?>
 									</th>
 									<?php if ($formId != DRC) { ?>
-									<th>
+									<th data-name="mother_name">
 										<?php echo _translate("Mother's Name"); ?>
 									</th>
 									<?php } ?>
-									<th>
+									<th data-name="result">
 										<?php echo _translate("Result"); ?>
 									</th>
-									<th>
+									<th data-name="last_modified">
 										<?php echo _translate("Modified On"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="status">
 										<?php echo _translate("Status"); ?>
 									</th>
 									<th>
@@ -420,7 +420,7 @@ $lastUrl2 = '';
 			}
 			],
 			"aaSorting": [
-				[<?= ($general->isStandaloneInstance() ? 8 : 9) - ($formId == DRC ? 2 : 0); ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"bProcessing": true,
 			"bServerSide": true,
