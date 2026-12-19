@@ -61,14 +61,16 @@ final class SyncConsoleDuringTest extends TestCase
     {
         $shownMeanwhile = '';
         $result = $this->console()->during('Reading the database', function () use (&$shownMeanwhile): string {
-            usleep(1_700_000); // a blocking query: no PHP runs meanwhile
+            usleep(2_700_000); // a blocking query: no PHP runs meanwhile
             // Read while the work is still running: the line must move during it, not after.
             $shownMeanwhile = $this->written();
             return 'rows';
         });
 
         self::assertSame('rows', $result);
+        // It keeps moving, not just one tick: a minute-long query must not look frozen.
         self::assertStringContainsString('Reading the database... 1s', $shownMeanwhile);
+        self::assertStringContainsString('Reading the database... 2s', $shownMeanwhile);
         $shown = $this->written();
         // The parent never drew the line, yet clears it: spaces, then back to the start.
         self::assertMatchesRegularExpression('/\r +\r$/', $shown, 'the line is cleared for what follows');
@@ -99,7 +101,7 @@ final class SyncConsoleDuringTest extends TestCase
         $shownMeanwhile = '';
         $batches = (function () use (&$shownMeanwhile) {
             yield 0 => 'first';
-            usleep(1_400_000); // reading the next batch
+            usleep(2_400_000); // reading the next batch
             $shownMeanwhile = $this->written();
             yield 1 => 'second';
         })();
@@ -111,6 +113,34 @@ final class SyncConsoleDuringTest extends TestCase
 
         self::assertSame(['first', 'second'], $seen);
         self::assertStringContainsString('Preparing the next batch... 1s', $shownMeanwhile);
+        self::assertStringContainsString('Preparing the next batch... 2s', $shownMeanwhile);
+    }
+
+    public function testWithABarTheWaitIsTheBarsMessageAndTheBarComesBack(): void
+    {
+        $console = $this->console();
+        $bar = $console->progress(10, 'Sending results');
+        $bar->advance();
+
+        $shownMeanwhile = '';
+        $console->during('Marking as sent', function () use (&$shownMeanwhile): void {
+            usleep(1_700_000);
+            $shownMeanwhile = $this->written();
+        }, $bar);
+
+        // Drawn inside the bar ("] 10% ... Marking as sent... 1s"), not as a line over it.
+        self::assertMatchesRegularExpression(
+            '/\] +\d+%[^\r\n\e]*Marking as sent\.\.\. 1s/',
+            $shownMeanwhile
+        );
+        // Afterwards the bar shows its own message again.
+        $redraws = array_filter(
+            preg_split('/[\r\n]|\e\[\d*[GK]/', $this->written()),
+            static fn(string $redraw): bool => trim($redraw) !== ''
+        );
+        $last = (string) end($redraws);
+        self::assertStringContainsString('Sending results', $last);
+        self::assertStringNotContainsString('Marking as sent', $last);
     }
 
     public function testEachTakesAnArray(): void
