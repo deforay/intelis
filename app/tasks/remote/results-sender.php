@@ -61,7 +61,7 @@ $isLIS = $general->isLISInstance();
 if (false == $isLIS) {
     LoggerUtility::logError("This instance is not configured as LIS. Exiting.");
     if ($cliMode) {
-        $io->error("This instance is not configured as LIS. Exiting.");
+        $io->error(_translate('This instance is not configured as LIS. Exiting.'));
     }
     exit(0);
 }
@@ -70,7 +70,7 @@ if (false == $isLIS) {
 if (null == $labId || '' == $labId) {
     LoggerUtility::logError("Please check if Testing Lab ID is set");
     if ($cliMode) {
-        $io->error("Testing Lab ID is not set in System Config. Exiting.");
+        $io->error(_translate('Testing Lab ID is not set in System Config. Exiting.'));
     }
     exit(0);
 }
@@ -155,14 +155,14 @@ if ($cliMode) {
     if (in_array('-h', $args) || in_array('--help', $args) || in_array('help', $args)) {
         showHelp($io);
     }
-    $io->title("Sending results to the STS");
+    $io->title(_translate('Sending results to the STS'));
 }
 $remoteURL = $general->getRemoteURL();
 
 if (empty($remoteURL)) {
     LoggerUtility::logError("Please check if STS URL is set");
     if ($cliMode) {
-        $io->error("STS URL is not set in System Config. Exiting.");
+        $io->error(_translate('STS URL is not set in System Config. Exiting.'));
     }
     exit(0);
 }
@@ -204,7 +204,7 @@ if ($cliMode) {
             $value = $awaitingPayloadBytes ? $arg : substr($arg, strlen('--max-payload-bytes='));
             $validated = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($validated === false) {
-                $io->error("Payload byte limit must be a positive integer. Received: $value");
+                $io->error(sprintf(_translate('Payload byte limit must be a positive integer. Received: %s'), $value));
                 exit(1);
             }
             $maxPayloadBytes = $validated;
@@ -227,7 +227,7 @@ if ($cliMode) {
         if ($awaitingTestType) {
             $moduleCandidate = strtolower($arg);
             if (!in_array($moduleCandidate, $validModules, true)) {
-                $io->error("Invalid test type specified for -t/--test: $arg");
+                $io->error(sprintf(_translate('Invalid test type specified for %s: %s'), '-t/--test', $arg));
                 exit(1);
             }
             $forceSyncModule = $moduleCandidate;
@@ -237,7 +237,7 @@ if ($cliMode) {
 
         if ($awaitingChunkSize) {
             if (!ctype_digit($arg) || (int) $arg < 1) {
-                $io->error("Chunk size must be a positive integer. Received: $arg");
+                $io->error(sprintf(_translate('Chunk size must be a positive integer. Received: %s'), $arg));
                 exit(1);
             }
             $chunkSize = max(1, (int) $arg);
@@ -260,7 +260,7 @@ if ($cliMode) {
             $value = substr($arg, strlen('--wait-for-lock='));
             $validated = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             if ($validated === false) {
-                $io->error("Lock wait must be a positive number of seconds. Received: $value");
+                $io->error(sprintf(_translate('Lock wait must be a positive number of seconds. Received: %s'), $value));
                 exit(1);
             }
             $waitForLockSeconds = $validated;
@@ -275,14 +275,14 @@ if ($cliMode) {
         } elseif (str_starts_with($arg, '--test=')) {
             $moduleCandidate = strtolower(substr($arg, strlen('--test=')));
             if (!in_array($moduleCandidate, $validModules, true)) {
-                $io->error("Invalid test type specified for --test: $moduleCandidate");
+                $io->error(sprintf(_translate('Invalid test type specified for %s: %s'), '--test', $moduleCandidate));
                 exit(1);
             }
             $forceSyncModule = $moduleCandidate;
         } elseif (str_starts_with($arg, '--chunk-size=')) {
             $value = substr($arg, strlen('--chunk-size='));
             if (!ctype_digit($value) || (int) $value < 1) {
-                $io->error("Chunk size must be a positive integer. Received: $value");
+                $io->error(sprintf(_translate('Chunk size must be a positive integer. Received: %s'), $value));
                 exit(1);
             }
             $chunkSize = max(1, (int) $value);
@@ -293,52 +293,55 @@ if ($cliMode) {
         } elseif (in_array(strtolower($arg), $validModules, true)) {
             $forceSyncModule = strtolower($arg);
         } else {
-            $io->error("Invalid argument: $arg");
+            $io->error(sprintf(_translate('Invalid argument: %s'), $arg));
             exit(1);
         }
     }
 
     if ($awaitingPayloadBytes) {
-        $io->error('Missing value after --max-payload-bytes');
+        $io->error(sprintf(_translate('Missing value after %s'), '--max-payload-bytes'));
         exit(1);
     }
 
     if ($awaitingStatuses) {
-        $io->error('Missing value after --status');
+        $io->error(sprintf(_translate('Missing value after %s'), '--status'));
         exit(1);
     }
 
     if ($awaitingTestType) {
-        $io->error("Missing test type value after -t/--test");
+        $io->error(sprintf(_translate('Missing test type value after %s'), '-t/--test'));
         exit(1);
     }
 
     if ($awaitingChunkSize) {
-        $io->error("Missing chunk size value after -c/--chunk-size");
+        $io->error(sprintf(_translate('Missing chunk size value after %s'), '-c/--chunk-size'));
         exit(1);
     }
 
     if ($syncSinceDate !== null) {
         $syncSinceDate = DateUtility::getDateTime($syncSinceDate, 'Y-m-d H:i:s');
-        $io->text("Results changed since: $syncSinceDate");
+        $io->text(sprintf(_translate('Results changed since: %s'), $syncSinceDate));
     }
 
     if ($forceSyncModule !== null) {
-        $io->text("Test type: $forceSyncModule");
+        $io->text(sprintf(_translate('Test type: %s'), $forceSyncModule));
     }
 
     if ($statuses !== null) {
-        $io->text('Statuses: '
+        $io->text(_translate('Statuses:') . ' '
             . implode(', ', array_keys(array_intersect(SampleStatusUtility::SENDABLE_STATUS_NAMES, $statuses))));
     }
 
-    $io->text("Up to $chunkSize samples per batch");
+    $io->text(sprintf(_translate('Up to %d samples per batch'), $chunkSize));
     if ($io->isVerbose()) {
-        $io->comment("Maximum JSON bytes before gzip: $maxPayloadBytes (except oversized single samples)");
+        $io->comment(sprintf(
+            _translate('Maximum JSON bytes before gzip: %d (except oversized single samples)'),
+            $maxPayloadBytes
+        ));
     }
 
     if ($isDryRun) {
-        $io->warning('Dry run: nothing goes to the STS and no sample is marked as sent.');
+        $io->warning(_translate('Dry run: nothing goes to the STS and no sample is marked as sent.'));
     }
 }
 
@@ -355,7 +358,10 @@ $senderLock = @fopen($senderLockPath, 'c') ?: @fopen($senderLockPath, 'r');
 $lockAcquired = $senderLock !== false && flock($senderLock, LOCK_EX | LOCK_NB);
 if ($senderLock !== false && !$lockAcquired && $waitForLockSeconds !== null) {
     if ($cliMode) {
-        $io->text("Another results sending run is in progress. Waiting up to {$waitForLockSeconds}s...");
+        $io->text(sprintf(
+            _translate('Another results sending run is in progress. Waiting up to %ds...'),
+            $waitForLockSeconds
+        ));
     }
     $deadline = time() + $waitForLockSeconds;
     while (!$lockAcquired && time() < $deadline) {
@@ -371,8 +377,8 @@ if ($senderLock === false) {
     LoggerUtility::logInfo('Results sender is already running. ' . ($waited ? 'Gave up waiting.' : 'Exiting.'));
     if ($cliMode) {
         $io->warning($waited
-            ? 'Another results sending run is still in progress. Nothing was sent. Try again later.'
-            : 'Another results sending run is already in progress. Exiting.');
+            ? _translate('Another results sending run is still in progress. Nothing was sent. Try again later.')
+            : _translate('Another results sending run is already in progress. Exiting.'));
     }
     exit($waited ? RESULTS_SENDER_EXIT_LOCKED : 0);
 }
@@ -460,8 +466,12 @@ try {
                 'last_db_error' => $db->getLastError(),
             ]);
             if ($cliMode) {
-                $io->error(strtoupper($testType) . ' sending failed: ' . rtrim($e->getMessage(), '.')
-                    . '. The next run sends these results again. Moving on to the next test type.');
+                $io->error(sprintf(
+                    _translate('%s sending failed: %s. The next run sends these results again.'
+                        . ' Moving on to the next test type.'),
+                    strtoupper($testType),
+                    rtrim($e->getMessage(), '.')
+                ));
             }
         }
     }
@@ -469,19 +479,19 @@ try {
     // Final sync timestamp update
     if ($isDryRun) {
         if ($cliMode) {
-            $io->success("Dry run complete. Nothing was sent and nothing was updated.");
+            $io->success(_translate('Dry run complete. Nothing was sent and nothing was updated.'));
         }
     } else {
         if ($cliMode) {
-            $io->section("Finishing");
-            $io->text("Saving the time of this run...");
+            $io->section(_translate('Finishing'));
+            $io->text(_translate('Saving the time of this run...'));
         }
         $tFinal = MiscUtility::startTimer();
         $instanceId = $general->getInstanceId();
         $db->whereEq('vlsm_instance_id', (string) $instanceId);
         $db->update('s_vlsm_instance', ['last_remote_results_sync' => DateUtility::getCurrentDateTime()]);
         if ($cliMode) {
-            $io->text("Done in " . MiscUtility::elapsedTime($tFinal) . "s.");
+            $io->text(sprintf(_translate('Done in %ss.'), MiscUtility::elapsedTime($tFinal)));
         }
     }
 } catch (Exception $e) {
