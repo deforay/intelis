@@ -276,6 +276,19 @@ final class HepatitisListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testResultStatusStillListsARejectedSampleWithNoCount(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_hepatitis SET result_status = 4, hcv_vl_count = '', hbv_vl_count = NULL"
+            . " WHERE sample_code = 'HEP002'"
+        );
+
+        self::assertSame(['HEP001', 'HEP002'], $this->listed('/hepatitis/results/get-hepatitis-result-status.php', [
+            'statusFilter' => 'approvedOrRejected',
+        ]));
+    }
+
+    #[RunInSeparateProcess]
     public function testManualResultEntryTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed('/hepatitis/results/hepatitis-samples-for-manual-result-entry.php', [

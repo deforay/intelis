@@ -111,8 +111,9 @@ if ($labScope = $general->labScopeWhere('vl')) {
 
 // Untested samples (no viral load count yet) are still cancellable.
 if (!$cancellableFilter) {
-    // A count that is NULL fails != '' too, so this needs no IS NOT NULL.
-    $sWhere[] = " (vl.hcv_vl_count != '' OR vl.hbv_vl_count != '') ";
+    // A count that is NULL fails != '' too, so this needs no IS NOT NULL. A
+    // rejected sample has no count, and its result PDF still has a page.
+    $sWhere[] = " (vl.hcv_vl_count != '' OR vl.hbv_vl_count != '' OR vl.result_status = " . REJECTED . ") ";
 }
 
 /* Implode all the where fields for filtering the data */
