@@ -292,6 +292,25 @@ final class ListSortByShownValueTest extends TestCase
     }
 
     /**
+     * Labels are stored with < > & encoded and shown decoded. "< 40" sorts
+     * before "> 40" as shown. Sorted as stored, "&gt; 40" came first.
+     */
+    #[RunInSeparateProcess]
+    public function testAnEncodedLabelSortsAsShown(): void
+    {
+        $endpoint = '/tb/results/get-tb-result-status.php';
+        self::boot($endpoint, 'tb');
+        LegacyAppHarness::db()->rawQuery("UPDATE r_tb_results SET result = '&lt; 40' WHERE result_id = 2");
+        LegacyAppHarness::db()->rawQuery("UPDATE r_tb_results SET result = '&gt; 40' WHERE result_id = 4");
+        self::seed('tb', 'S001', ['result' => '4']);
+        self::seed('tb', 'S002', ['result' => '2']);
+
+        $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
+
+        self::assertSame(['S002', 'S001'], self::codes($rows));
+    }
+
+    /**
      * A TB result with no label is shown by its code, and sorts by it: "10"
      * before "7". Sorted as an empty label, "7" came first.
      */

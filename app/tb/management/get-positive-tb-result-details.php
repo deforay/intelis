@@ -182,7 +182,7 @@ foreach ($rResult as $aRow) {
     $row[] = $aRow['sample_collection_date'];
     $row[] = $aRow['sample_tested_datetime'];
     $row[] = $aRow['labName'];
-    $row[] = $aRow['lamResult'];
+    $row[] = _escapeRequestValue($aRow['lamResult'] ?? '');
     $row[] = '';
     /* $row[] = '<select class="form-control" name="status" id=' . $aRow['tb_id'] . ' title="Select status" onchange="updateStatus(this.id,this.value)">
                         <option value=""> -- Select -- </option>

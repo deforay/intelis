@@ -180,7 +180,8 @@ final class Covid19ExportService extends AbstractSampleExportService
             X::date(_translate('Sample Tested On'), 'sample_tested_datetime'),
             X::column(_translate('Result'), function (array $r) use (&$results): mixed {
                 $results ??= $this->covid19Service->getResultLabels();
-                return $results[(string) $r['result']] ?? $r['result'];
+                $label = $results[(string) $r['result']] ?? $r['result'];
+                return is_string($label) ? html_entity_decode($label, ENT_QUOTES) : $label;
             }),
             X::date(_translate('Date Result Dispatched'), 'result_printed_datetime'),
             X::text(_translate('Comments'), 'lab_tech_comments'),

@@ -115,8 +115,11 @@ final class EidExportService extends AbstractSampleExportService
             X::text(_translate('Assay'), 'assay_name', $detail),
             ...X::analyzerColumns(),
             X::date(_translate('Sample Tested On'), 'sample_tested_datetime', true),
-            // One stored code: a code can hold a comma.
-            X::label(_translate('Result'), 'result', $eidResults),
+            // One stored code, as a code can hold a comma, shown translated.
+            X::label(_translate('Result'), 'result', array_map(
+                static fn(?string $label): ?string => $label === null ? null : _translate($label),
+                $eidResults
+            )),
             X::text(_translate('Comments'), 'lab_tech_comments', $notDrc),
             ...X::recordColumns(),
         ];
