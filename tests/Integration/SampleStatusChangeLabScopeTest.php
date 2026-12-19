@@ -174,15 +174,26 @@ final class SampleStatusChangeLabScopeTest extends SampleLabScopeTestCase
     public function testAcceptingTheOperatorsOwnFailedResultGoesThrough(): void
     {
         $own = self::seed('vl', self::LAB, ['result_status' => TEST_FAILED, 'result' => '1200']);
+        // Lists cache their counts only in a live session.
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        ini_set('session.save_path', sys_get_temp_dir());
+        session_start();
         self::signIn();
         $_SESSION['privileges'] = ['/vl/requests/edit-vl-request.php' => 'yes'];
+        $_SESSION['queryCounters'] = ['failed' => ['count' => 1, 'timestamp' => time()]];
 
-        $refusal = self::drive('/vl/results/accept-failed-result.php', [
-            'bulkIds' => 'true', 'vlId' => [(string) $own],
-        ]);
+        try {
+            $refusal = self::drive('/vl/results/accept-failed-result.php', [
+                'bulkIds' => 'true', 'vlId' => [(string) $own],
+            ]);
 
-        self::assertNull($refusal);
-        self::assertSame(ACCEPTED, (int) self::row('vl', $own)['result_status']);
+            self::assertNull($refusal);
+            self::assertSame(ACCEPTED, (int) self::row('vl', $own)['result_status']);
+            self::assertArrayNotHasKey('queryCounters', $_SESSION, 'the failed list counts again');
+        } finally {
+            session_destroy();
+        }
     }
 
     #[RunInSeparateProcess]

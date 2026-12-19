@@ -155,6 +155,25 @@ final class RetestLabScopeTest extends TestCase
         $this->assertSame(RECEIVED_AT_TESTING_LAB, self::statusOf($b));
     }
 
+    /** The failed list cached its count. A retest moves samples off it, so the next draw counts again. */
+    #[RunInSeparateProcess]
+    public function testARetestDropsTheCachedListCounts(): void
+    {
+        $failed = $this->seedFailed('C-1', 5);
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        ini_set('session.save_path', sys_get_temp_dir());
+        session_start();
+        $_SESSION['queryCounters'] = ['failed' => ['count' => 1, 'timestamp' => time()]];
+
+        try {
+            (new TestAttemptService(LegacyAppHarness::db()))->resetForRetest('vl', [$failed], RECEIVED_AT_TESTING_LAB);
+            $this->assertArrayNotHasKey('queryCounters', $_SESSION);
+        } finally {
+            session_destroy();
+        }
+    }
+
     /**
      * A retest clears the result on the lab. Unless the row is marked unsent, the
      * STS keeps showing the failed result and the next pull brings it back.

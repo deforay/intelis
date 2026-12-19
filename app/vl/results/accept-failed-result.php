@@ -132,6 +132,8 @@ try {
         }
     }
 
+    // The lists count again: the samples just moved between them.
+    $db->forgetCachedCounts();
     echo $updated;
 } catch (Throwable $e) {
     throw new SystemException($e->getMessage(), $e->getCode(), $e);
