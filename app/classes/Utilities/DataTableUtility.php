@@ -148,6 +148,7 @@ final class DataTableUtility
 
         $order = [];
         $sorted = [];
+        $stored = [];
         // A list sorts by at most every one of its columns. A larger count is
         // not a real request, and an unbounded one would keep the loop running.
         $sortingCols = min(isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0, count($orderColumns));
@@ -177,6 +178,9 @@ final class DataTableUtility
 
             $sorted[] = $column;
             $order[] = self::identifyingSort($column) . ' ' . $dir;
+            if (self::identifyingSort($column) !== $column) {
+                $stored[] = "$column $dir";
+            }
         }
 
         if ($order === []) {
@@ -185,6 +189,9 @@ final class DataTableUtility
 
         if ($tieBreaker !== null && !in_array($tieBreaker, $sorted, true)) {
             $order[] = $tieBreaker . (str_ends_with($order[0], ' DESC') ? ' DESC' : ' ASC');
+        }
+        if ($tieBreaker === null) {
+            $order = [...$order, ...array_unique($stored)];
         }
 
         return implode(', ', $order);
@@ -220,6 +227,7 @@ final class DataTableUtility
         $order = [];
         $used = [];
         $ties = [];
+        $stored = [];
         $direction = null;
         for ($i = 0; $i < $sortingCols; $i++) {
             $columnIndex = (int) ($request['iSortCol_' . $i] ?? -1);
@@ -238,6 +246,9 @@ final class DataTableUtility
             if (!isset($used[$column])) {
                 $used[$column] = true;
                 $order[] = self::identifyingSort($column) . " $dir";
+                if (self::identifyingSort($column) !== $column) {
+                    $stored[$column] ??= "$column $dir";
+                }
             }
             foreach ($mapped as $tie) {
                 $ties[] = [$tie, $dir];
@@ -253,10 +264,16 @@ final class DataTableUtility
             if (!isset($used[$tie])) {
                 $used[$tie] = true;
                 $order[] = self::identifyingSort($tie) . " $dir";
+                if (self::identifyingSort($tie) !== $tie) {
+                    $stored[$tie] ??= "$tie $dir";
+                }
             }
         }
         if ($tieBreaker !== null && !isset($used[$tieBreaker])) {
             $order[] = "$tieBreaker $direction";
+        }
+        if ($tieBreaker === null) {
+            $order = [...$order, ...array_values($stored)];
         }
 
         return implode(', ', $order);
@@ -270,18 +287,23 @@ final class DataTableUtility
      * so a sort on the id puts the rows in an order the user cannot follow.
      * $labels maps each code to the label shown for it. A code with no label
      * is shown as it is stored, and sorts the same way. A code matches byte for
-     * byte, as the list's own lookup matches it: "A-POS" is not "a-pos".
+     * byte, as the list's own lookup matches it: "A-POS" is not "a-pos". Codes
+     * go in as hex, so a caller that folds the whitespace of its ORDER BY cannot
+     * change one. A code whose label is NULL is shown as stored, so it is left
+     * to the fallback.
      *
-     * @param array<int|string, string> $labels
+     * @param array<int|string, ?string> $labels
      */
     public static function byLabel(DatabaseService $db, string $column, array $labels): string
     {
-        if ($labels === []) {
-            return $column;
-        }
         $cases = [];
         foreach ($labels as $code => $label) {
-            $cases[] = 'WHEN ' . $db->quote((string) $code) . ' THEN ' . $db->quote((string) $label);
+            if ($label !== null) {
+                $cases[] = "WHEN X'" . bin2hex((string) $code) . "' THEN " . $db->quote($label);
+            }
+        }
+        if ($cases === []) {
+            return $column;
         }
         return "CASE CAST($column AS BINARY) " . implode(' ', $cases) . " ELSE $column END";
     }
@@ -294,6 +316,11 @@ final class DataTableUtility
      * text sort by their value, and encrypted rows sort together where empty
      * values go. The flag is read from the table the column belongs to (its
      * alias), or unqualified for an unqualified column.
+     *
+     * Encrypted rows then tie. A sort with no unique tie-breaker ends with the
+     * stored values: each ciphertext differs, so tied rows keep one order from
+     * page to page. With a tie-breaker it is left out, so a sort on an indexed
+     * expression and the primary key still reads that index.
      */
     private static function identifyingSort(string $column): string
     {

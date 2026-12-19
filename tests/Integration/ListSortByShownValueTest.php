@@ -159,19 +159,74 @@ final class ListSortByShownValueTest extends TestCase
      * A code matches its label byte for byte, as the list's lookup matches it.
      * "A-POS" is not the code "a-pos", so it shows as stored and sorts as stored,
      * before "Negative". Matched without regard to case, it sorted as "Positive".
+     *
+     * @param array<string, string> $post
      */
     #[RunInSeparateProcess]
-    public function testACodeInAnotherCaseSortsAsStored(): void
+    #[DataProvider('caseLists')]
+    public function testACodeInAnotherCaseSortsAsStored(
+        string $endpoint,
+        string $type,
+        string|int $sort,
+        array $post
+    ): void {
+        self::boot($endpoint, $type);
+        self::seed($type, 'S001', ['result' => 'b-neg']);
+        self::seed($type, 'S002', ['result' => 'a-pos']);
+        self::seed($type, 'S003', ['result' => 'A-POS']);
+
+        $rows = self::rows($endpoint, $sort, 'asc', $post);
+
+        self::assertSame(['S003', 'S001', 'S002'], self::codes($rows));
+    }
+
+    /** @return iterable<string, array{string, string, string|int, array<string, string>}> */
+    public static function caseLists(): iterable
+    {
+        yield 'eid Result Status' => ['/eid/results/get-eid-result-status.php', 'eid', 'result',
+            ['statusFilter' => 'cancellable']];
+        yield 'covid19 requests' => ['/covid-19/requests/get-request-list.php', 'covid19', 10,
+            ['hidesrcofreq' => '']];
+    }
+
+    /**
+     * A code holding a run of spaces matches its label. The list folds the
+     * whitespace of its ORDER BY, which changed the code when it was quoted.
+     */
+    #[RunInSeparateProcess]
+    public function testACodeWithARunOfSpacesSortsByItsLabel(): void
     {
         $endpoint = '/eid/results/get-eid-result-status.php';
         self::boot($endpoint, 'eid');
+        LegacyAppHarness::db()->insert('r_eid_results', [
+            'result_id' => 'x  y', 'result' => 'Alpha', 'status' => 'active',
+        ]);
         self::seed('eid', 'S001', ['result' => 'b-neg']);
-        self::seed('eid', 'S002', ['result' => 'a-pos']);
-        self::seed('eid', 'S003', ['result' => 'A-POS']);
+        self::seed('eid', 'S002', ['result' => 'x  y']);
 
         $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
 
-        self::assertSame(['S003', 'S001', 'S002'], self::codes($rows));
+        self::assertSame(['S002', 'S001'], self::codes($rows));
+    }
+
+    /**
+     * A TB result with no label is shown by its code, and sorts by it: "10"
+     * before "7". Sorted as an empty label, "7" came first.
+     */
+    #[RunInSeparateProcess]
+    public function testAResultWithANullLabelSortsByItsCode(): void
+    {
+        $endpoint = '/tb/results/get-tb-result-status.php';
+        self::boot($endpoint, 'tb');
+        LegacyAppHarness::db()->rawQuery(
+            "INSERT INTO r_tb_results (result_id, result, status) VALUES (7, NULL, 'active')"
+        );
+        self::seed('tb', 'S001', ['result' => '7']);
+        self::seed('tb', 'S002', ['result' => '10']);
+
+        $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
+
+        self::assertSame(['S002', 'S001'], self::codes($rows));
     }
 
     /** @return iterable<string, array{string, string, int, array<string, string>}> */
