@@ -330,7 +330,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
      // The label of the result, as the list sorts it, or the result as stored.
-     $row[] = $aRow['resultTxt'] ?? $aRow['result'];
+     $row[] = _escapeRequestValue($aRow['resultTxt'] ?? $aRow['result'] ?? '');
      $row[] = $aRow['last_modified_datetime'];
      $row[] = ($aRow['status_name']);
 

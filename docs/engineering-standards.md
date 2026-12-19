@@ -166,9 +166,9 @@ against them without running a review.
   does not raise, which is a good way to reach the wrong conclusion.
 - **Never copy a `COLLATE` clause out of `sql/init.sql` into a migration.** The seed is a
   MySQL 8 dump, so its definitions carry `COLLATE utf8mb4_0900_ai_ci` — a collation that
-  exists only on MySQL 8, and fails with 1273 anywhere else. The floor is 8.0 and every
-  instance in the field meets it, but "may work and is not guaranteed" is not the same as
-  "cannot be there", and a `CREATE TABLE` that fails takes the whole upgrade down with it.
+  exists only on MySQL 8, and fails with 1273 anywhere else. The floor is 8.0.13, which
+  the functional indexes of 5.9.28 need, and every instance in the field meets it, but
+  "may work and is not guaranteed" is not the same as "cannot be there", and a `CREATE TABLE` that fails takes the whole upgrade down with it.
   Leave the clause off and each server applies its own default for `utf8mb4`: a fresh
   MySQL 8 install still lands on exactly the collation the seed declares, and
   `composer db:collation` is what brings an installation into line.

@@ -50,6 +50,7 @@ $manifestGrid = [
                     INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
                     LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id",
     'aColumns' => $aColumns,
+    'primaryKey' => 'vl.eid_id',
     'orderColumns' => $orderColumns,
     'manifestWhere' => fn(string $code): string => " vl.sample_package_code = '$code'",
     'rowMapper' => function (array $aRow) use ($general, $eidResults, $formId): array {
