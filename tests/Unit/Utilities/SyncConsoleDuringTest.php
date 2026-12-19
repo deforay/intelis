@@ -130,7 +130,7 @@ final class SyncConsoleDuringTest extends TestCase
 
         // Drawn inside the bar ("] 10% ... Marking as sent... 1s"), not as a line over it.
         self::assertMatchesRegularExpression(
-            '/\] +\d+%[^\r\n\e]*Marking as sent\.\.\. 1s/',
+            '/\] +10%[^\r\n\e]*Marking as sent\.\.\. 1s/',
             $shownMeanwhile
         );
         // Afterwards the bar shows its own message again.
@@ -139,6 +139,7 @@ final class SyncConsoleDuringTest extends TestCase
             static fn(string $redraw): bool => trim($redraw) !== ''
         );
         $last = (string) end($redraws);
+        self::assertStringContainsString(' 10%', $last, 'the bar keeps where it got to');
         self::assertStringContainsString('Sending results', $last);
         self::assertStringNotContainsString('Marking as sent', $last);
     }
