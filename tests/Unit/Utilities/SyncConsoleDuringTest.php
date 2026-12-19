@@ -59,14 +59,17 @@ final class SyncConsoleDuringTest extends TestCase
 
     public function testALongQueryShowsALiveLineAndLeavesItClear(): void
     {
-        $result = $this->console()->during('Reading the database', function (): string {
+        $shownMeanwhile = '';
+        $result = $this->console()->during('Reading the database', function () use (&$shownMeanwhile): string {
             usleep(1_700_000); // a blocking query: no PHP runs meanwhile
+            // Read while the work is still running: the line must move during it, not after.
+            $shownMeanwhile = $this->written();
             return 'rows';
         });
 
         self::assertSame('rows', $result);
+        self::assertStringContainsString('Reading the database... 1s', $shownMeanwhile);
         $shown = $this->written();
-        self::assertStringContainsString('Reading the database... 1s', $shown);
         // The parent never drew the line, yet clears it: spaces, then back to the start.
         self::assertMatchesRegularExpression('/\r +\r$/', $shown, 'the line is cleared for what follows');
         self::assertSame(-1, pcntl_waitpid(-1, $status, WNOHANG), 'no child left');
@@ -93,9 +96,11 @@ final class SyncConsoleDuringTest extends TestCase
 
     public function testEachYieldsEveryItemAndShowsTheSlowStep(): void
     {
-        $batches = (static function () {
+        $shownMeanwhile = '';
+        $batches = (function () use (&$shownMeanwhile) {
             yield 0 => 'first';
             usleep(1_400_000); // reading the next batch
+            $shownMeanwhile = $this->written();
             yield 1 => 'second';
         })();
 
@@ -105,7 +110,7 @@ final class SyncConsoleDuringTest extends TestCase
         }
 
         self::assertSame(['first', 'second'], $seen);
-        self::assertStringContainsString('Preparing the next batch... 1s', $this->written());
+        self::assertStringContainsString('Preparing the next batch... 1s', $shownMeanwhile);
     }
 
     public function testEachTakesAnArray(): void
