@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -450,24 +451,39 @@ final class Cd4ListingSqlEncodingTest extends TestCase
     ];
 
     #[RunInSeparateProcess]
-    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    #[DataProvider('lastModifiedSorts')]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(string $direction, array $expected): void
     {
         $db = LegacyAppHarness::db();
         $db->rawQuery(
-            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'CD4001'"
+            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'CD4001'"
         );
         $db->rawQuery(
-            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'CD4002'"
+            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'CD4002'"
         );
 
-        self::assertSame(['CD4002', 'CD4001'], NamedSortProbe::codes(
+        self::assertSame($expected, NamedSortProbe::codes(
             '/cd4/results/get-results-for-print.php',
             self::PRINT_COLUMNS,
             'last_modified',
-            'desc',
+            $direction,
             '/CD400\d/',
             ['vlPrint' => 'not-print']
         ));
+    }
+
+    /**
+     * Sample 001 is modified after 002, so neither order matches a sort by
+     * sample code in both directions.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function lastModifiedSorts(): array
+    {
+        return [
+            'newest first' => ['desc', ['CD4001', 'CD4002']],
+            'oldest first' => ['asc', ['CD4002', 'CD4001']],
+        ];
     }
 
     #[RunInSeparateProcess]
@@ -483,5 +499,30 @@ final class Cd4ListingSqlEncodingTest extends TestCase
         $query = (string) ($_SESSION['cd4ResultQuery'] ?? '');
         self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
         self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.cd4_id DESC', $query);
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportShowsEachCd4ResultAsText(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_cd4 SET cd4_result = '<350 & falling' WHERE sample_code = 'CD4002'"
+        );
+
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
+        ], '/cd4/management/get-data-export.php');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+        $json = json_decode($body, true);
+        self::assertIsArray($json, "Endpoint did not return JSON: $body");
+
+        $cells = [];
+        foreach ($json['aaData'] ?? [] as $row) {
+            if ($row[0] === 'CD4002') {
+                $cells = $row;
+            }
+        }
+        // The grid renders each cell as HTML, so a bare < would hide the result.
+        self::assertContains('&lt;350 &amp; falling', $cells, $body);
     }
 }

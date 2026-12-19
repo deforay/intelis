@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
@@ -349,24 +350,39 @@ final class TbListingSqlEncodingTest extends TestCase
     ];
 
     #[RunInSeparateProcess]
-    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    #[DataProvider('lastModifiedSorts')]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(string $direction, array $expected): void
     {
         $db = LegacyAppHarness::db();
         $db->rawQuery(
-            "UPDATE form_tb SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'TB001'"
+            "UPDATE form_tb SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'TB001'"
         );
         $db->rawQuery(
-            "UPDATE form_tb SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'TB002'"
+            "UPDATE form_tb SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'TB002'"
         );
 
-        self::assertSame(['TB002', 'TB001'], NamedSortProbe::codes(
+        self::assertSame($expected, NamedSortProbe::codes(
             '/tb/results/get-results-for-print.php',
             self::PRINT_COLUMNS,
             'last_modified',
-            'desc',
+            $direction,
             '/TB00\d/',
             ['vlPrint' => 'not-print']
         ));
+    }
+
+    /**
+     * Sample 001 is modified after 002, so neither order matches a sort by
+     * sample code in both directions.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function lastModifiedSorts(): array
+    {
+        return [
+            'newest first' => ['desc', ['TB001', 'TB002']],
+            'oldest first' => ['asc', ['TB002', 'TB001']],
+        ];
     }
 
     #[RunInSeparateProcess]

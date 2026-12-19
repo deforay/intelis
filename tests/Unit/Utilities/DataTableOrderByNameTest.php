@@ -71,6 +71,20 @@ final class DataTableOrderByNameTest extends TestCase
         );
     }
 
+    public function testIndexTieBreakersComeAfterEverySortTheUserAskedFor(): void
+    {
+        // Sample ID, then Last Modified: two samples with one code at two
+        // facilities must be ordered by date, not by facility.
+        $request = self::request('sample_code,status,last_modified', 0, 'asc', [
+            'iSortingCols' => '2', 'iSortCol_1' => '2', 'sSortDir_1' => 'desc', 'bSortable_2' => 'true',
+        ]);
+
+        self::assertSame(
+            'vl.sample_code ASC, vl.last_modified_datetime DESC, vl.facility_id ASC, vl.id ASC',
+            DataTableUtility::buildOrderByName($request, self::COLUMNS, 'vl.id')
+        );
+    }
+
     public function testAColumnThatIsNotSortableOrHasNoKnownNameAddsNothing(): void
     {
         // The checkbox column has no name; "result" is not in the map; status is
