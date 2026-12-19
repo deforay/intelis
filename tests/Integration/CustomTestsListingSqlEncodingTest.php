@@ -432,10 +432,15 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         );
         $this->seed([
             'sample_code' => 'GEN005', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
+            'patient_last_name' => 'Zed',
+        ]);
+        // Seeded last: without the surname the two Bens would keep id order.
+        $this->seed([
+            'sample_code' => 'GEN006', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
             'patient_last_name' => 'Aaron',
         ]);
 
-        self::assertSame(['GEN002', 'GEN001', 'GEN005'], NamedSortProbe::codes(
+        self::assertSame(['GEN002', 'GEN001', 'GEN006', 'GEN005'], NamedSortProbe::codes(
             '/generic-tests/results/get-generic-results-for-approval.php',
             self::APPROVAL_COLUMNS,
             'patient_name',

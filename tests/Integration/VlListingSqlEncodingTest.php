@@ -325,10 +325,15 @@ final class VlListingSqlEncodingTest extends TestCase
         );
         $this->seed([
             'sample_code' => 'VL005', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
+            'patient_last_name' => 'Zed',
+        ]);
+        // Seeded last: without the surname the two Bens would keep id order.
+        $this->seed([
+            'sample_code' => 'VL006', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
             'patient_last_name' => 'Aaron',
         ]);
 
-        self::assertSame(['VL002', 'VL001', 'VL005'], NamedSortProbe::codes(
+        self::assertSame(['VL002', 'VL001', 'VL006', 'VL005'], NamedSortProbe::codes(
             '/vl/results/get-vl-results-for-approval.php',
             self::APPROVAL_COLUMNS,
             'patient_name',
