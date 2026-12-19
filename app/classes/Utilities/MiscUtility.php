@@ -1445,6 +1445,86 @@ final class MiscUtility
         $bar->display();   // restore bar to the console
     }
 
+    /**
+     * Run $work while keeping the bar's clock moving.
+     *
+     * The bar repaints only when PHP code runs, so a single long SQL statement froze
+     * the elapsed time and the bar looked stuck. A blocked mysqlnd read retries its
+     * own interrupted calls, so a signal handler would not run until the statement
+     * ended either. Instead a forked child repaints the bar every $interval seconds
+     * while the parent waits, and is stopped before $work returns or throws, so it
+     * never writes over anything the parent prints next.
+     *
+     * The child shares the parent's database socket. It never touches it, and it
+     * leaves by SIGKILL rather than exit(), so no destructor sends COM_QUIT on the
+     * parent's connection. Without pcntl/posix (Windows, some builds) $work simply
+     * runs as before.
+     *
+     * @template T
+     * @param callable():T $work
+     * @return T
+     */
+    public static function spinnerKeepAlive(?ProgressBar $bar, callable $work, float $interval = 0.5): mixed
+    {
+        $pid = $bar instanceof ProgressBar ? self::startSpinnerRepainter($bar, $interval) : null;
+        try {
+            return $work();
+        } finally {
+            if ($pid !== null) {
+                posix_kill($pid, SIGTERM);
+                pcntl_waitpid($pid, $status);
+                $bar->display();
+            }
+        }
+    }
+
+    /** Fork a child that repaints $bar until told to stop. Returns its pid, or null when it cannot. */
+    private static function startSpinnerRepainter(ProgressBar $bar, float $interval): ?int
+    {
+        if (
+            PHP_SAPI !== 'cli'
+            || !function_exists('pcntl_fork')
+            || !function_exists('pcntl_signal')
+            || !function_exists('pcntl_waitpid')
+            || !function_exists('posix_kill')
+            || !function_exists('posix_getppid')
+        ) {
+            return null;
+        }
+
+        $parentPid = getmypid();
+        $pid = pcntl_fork();
+        if ($pid === -1) {
+            return null;
+        }
+        if ($pid > 0) {
+            return $pid;
+        }
+
+        // Child from here on: repaint, then die without running any PHP shutdown.
+        try {
+            $stop = false;
+            pcntl_async_signals(true);
+            pcntl_signal(SIGTERM, function () use (&$stop): void {
+                $stop = true;
+            });
+            // Ctrl+C reaches the whole process group; the parent handles it, the child just dies.
+            pcntl_signal(SIGINT, SIG_DFL);
+            $sleepMicros = max(100_000, (int) ($interval * 1_000_000));
+            // Stop on our own if the parent is gone, so an orphan never draws forever.
+            while (!$stop && posix_getppid() === $parentPid) {
+                usleep($sleepMicros);
+                if ($stop) {
+                    break;
+                }
+                $bar->display();
+            }
+        } finally {
+            posix_kill(getmypid(), SIGKILL);
+        }
+        return null; // unreachable
+    }
+
     /** Finish the bar and print a trailing newline */
     public static function spinnerFinish(ProgressBar $bar): void
     {

@@ -1210,13 +1210,14 @@ foreach ($versions as $version) {
                 try {
                     $totalQueries++;
 
-                    $status = handle_idempotent_ddl($db, $io, $query);
+                    // A long ALTER or UPDATE blocks PHP; keep the bar's clock moving meanwhile.
+                    $status = MiscUtility::spinnerKeepAlive($bar, fn() => handle_idempotent_ddl($db, $io, $query));
                     if ($status === MIG_SKIPPED) {
                         $skippedQueries++;
                     } elseif ($status === MIG_EXECUTED) {
                         $successfulQueries++;
                     } else {
-                        run_tolerating_wide_rows($db, $query);
+                        MiscUtility::spinnerKeepAlive($bar, fn() => run_tolerating_wide_rows($db, $query));
                         $errno = $db->getLastErrno();
                         if ($errno > 0) {
                             // Benign idempotence codes: 1050 table exists, 1060 dup column,
@@ -1355,8 +1356,7 @@ foreach ($versions as $version) {
                 } finally {
                     $processedForVersion++;
                     if ($bar instanceof ProgressBar) {
-                        // Update message with step info and advance
-                        MiscUtility::spinnerUpdate($bar, "v{$version}", null, $processedForVersion, $versionTotal);
+                        // The bar already shows the step count; spinnerUpdate() would relabel it "Converting".
                         MiscUtility::spinnerAdvance($bar, 1);
                     }
                 }
