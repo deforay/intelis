@@ -104,6 +104,8 @@ SHARED_FN_PATH="/usr/local/lib/intelis/shared-functions.sh"
 SHARED_FN_URL="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/shared-functions.sh"
 
 mkdir -p "$(dirname "$SHARED_FN_PATH")"
+# Root sources what is kept here: writable by root alone, whatever the umask
+chmod go-w "$(dirname "$SHARED_FN_PATH")" 2>/dev/null || true
 
 # Cache-bust: raw.githubusercontent serves stale copies for a few minutes.
 if fetch_url "${SHARED_FN_URL}" "$SHARED_FN_PATH"; then
@@ -120,7 +122,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 40
+intelis_require_shared_fn_version 41
 
 # Set up log file (log_action falls back to a dated file if this is unset)
 log_file="/tmp/intelis-host-setup-$(date +'%Y%m%d-%H%M%S').log"

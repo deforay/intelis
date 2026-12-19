@@ -147,6 +147,8 @@ SHARED_FN_PATH="/usr/local/lib/intelis/shared-functions.sh"
 SHARED_FN_URL="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/shared-functions.sh"
 
 mkdir -p "$(dirname "$SHARED_FN_PATH")"
+# Root sources what is kept here: writable by root alone, whatever the umask
+chmod go-w "$(dirname "$SHARED_FN_PATH")" 2>/dev/null || true
 
 # wget on a normal Ubuntu box, curl where wget is absent. The official PHP
 # images ship curl and not wget, so a Docker instance failed here on line one of
@@ -199,7 +201,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 40
+intelis_require_shared_fn_version 41
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -900,11 +902,16 @@ prune_rollback_snapshots() {
 #
 # The most recent is kept because --prepare-only exists precisely so that an
 # operator can stage now and apply later, and this runs at the end of a run that
-# may have been exactly that. The one this run is using is the newest, so it is
-# never the one removed.
+# may have been exactly that. The one this run is using is never removed.
 prune_staging_dirs() {
     local keep="${STAGING_KEEP:-1}"
     [ -d "$STAGING_BASE_DIR" ] || return 0
+
+    # The release this run applies is never removed: with --apply-prepared it
+    # need not be the newest, and root's commands are refreshed from it later.
+    # It still counts toward the ones kept.
+    local active=""
+    [ -n "${staging_dir:-}" ] && active="$(cd "$staging_dir" 2>/dev/null && pwd -P)"
 
     local -a stage_dirs=()
     local d base
@@ -922,6 +929,7 @@ prune_staging_dirs() {
 
     local pruned=0 freed_kb=0 kb i
     for (( i=keep; i<total; i++ )); do
+        [ -n "$active" ] && [ "$(cd "${stage_dirs[$i]}" 2>/dev/null && pwd -P)" = "$active" ] && continue
         kb=$(du -sk "${stage_dirs[$i]}" 2>/dev/null | awk '{print $1}')
         if rm -rf "${stage_dirs[$i]}" 2>/dev/null; then
             pruned=$((pruned + 1))
@@ -1803,7 +1811,8 @@ prepare_phase() {
     # verification and simultaneous master+vendor extraction. Fail here
     # with a clear message instead of getting halfway through a download
     # and running out mid-extract.
-    mkdir -p "$STAGING_BASE_DIR"
+    # Writable by root alone, whatever the umask: root runs scripts from here
+    mkdir -p "$STAGING_BASE_DIR" && chmod go-w "$STAGING_BASE_DIR"
     local free_mb
     free_mb=$(df -Pm "$STAGING_BASE_DIR" | awk 'NR==2 {print $4}')
     if [ -n "$free_mb" ] && [ "$free_mb" -lt 2048 ]; then
@@ -1812,7 +1821,7 @@ prepare_phase() {
         return 1
     fi
 
-    mkdir -p "$staging_dir"
+    mkdir -p "$staging_dir" && chmod 0755 "$staging_dir"
     # Publish the dir to the caller immediately so that even a mid-prepare failure
     # leaves it pointing at the staging dir (READY is dropped only on success, so
     # the caller still treats an incomplete run as a failure — see its check).
@@ -3036,17 +3045,6 @@ if [ ${#lis_paths[@]} -eq 1 ] && [ -z "$apply_prepared_dir" ]; then
     fi
 fi
 
-# Cleanup temp files.
-# When running via --apply-prepared we leave the staging dir alone: the operator
-# (or the remote-runner that prepared it) is responsible for its lifecycle.
-# When we prepared it in this run, remove it only if every instance succeeded.
-if [ -z "$apply_prepared_dir" ]; then
-    if [ ${#failed_instances[@]} -eq 0 ] && [ -n "$staging_dir" ] && [ -d "$staging_dir" ]; then
-        rm -rf "$staging_dir"
-    elif [ ${#failed_instances[@]} -gt 0 ]; then
-        print info "Leaving staging dir in place for debugging: ${staging_dir}"
-    fi
-fi
 # Legacy paths from the pre-refactor script — remove if they happen to exist
 # (e.g. an older in-flight run crashed before cleanup).
 [ -f master.tar.gz ] && rm master.tar.gz
@@ -3105,40 +3103,78 @@ fi
 # therefore landed in the tree on one upgrade and only took effect on the next
 # — which meant a unit that could not start stayed broken through an upgrade
 # that contained its fix, and nothing said so.
-runner_installer="${first_lis_path:-${lis_paths[0]}}/scripts/install-runner.sh"
-if [ -f "$runner_installer" ]; then
-    print header "Installing remote command runner"
-    if bash "$runner_installer" --source-dir "$(dirname "$runner_installer")" >>"$log_file" 2>&1; then
-        print success "Remote command runner installed / refreshed."
-        log_action "intelis-runner installed via $runner_installer"
-    else
-        print warning "Could not install the remote command runner. The upgrade continues. Details: $log_file"
-        log_action "intelis-runner install failed"
-    fi
-else
-    log_action "Skipping runner install (installer not found at $runner_installer)"
-fi
-
-# The off-machine backup runner, for the same reason and from the same code.
 #
+# From the release staged for this run, never from an instance: an instance
+# belongs to the web server's account, so a script root ran from it could be
+# changed by anything that runs as the web app. The staged copy is root's
+# alone, which root_only_tree checks before anything in it runs. The resolved
+# path is both checked and used: a link on the way could be pointed elsewhere
+# between the check and the run.
+#
+# The off-machine backup runner, for the same reason and from the same code.
 # /usr/local/bin/intelis-backup.sh is generated by remote-backup.sh on the day
 # backups are configured, and until now nothing ever rewrote it. A lab therefore
 # kept running whatever runner it was first given: improvements to it shipped in
 # release after release and reached nobody, because the only thing that installs
 # one is a hand re-run of `intelis backup setup`, and nobody re-runs setup on
-# something that is working.
+# something that is working. --refresh-runner asks no questions and does nothing
+# at all where no backup is configured.
 #
-# --refresh-runner asks no questions and does nothing at all where no backup is
-# configured, so this is safe on every instance including those that have never
-# set one up.
-backup_setup="${first_lis_path:-${lis_paths[0]}}/scripts/remote-backup.sh"
-if [ -f "$backup_setup" ] && [ -f /etc/intelis/backup.conf ]; then
-    if bash "$backup_setup" --refresh-runner >>"$log_file" 2>&1; then
-        print success "Backup runner refreshed."
-        log_action "backup runner refreshed via $backup_setup"
+# Both runners only when an instance runs the release: a failed one was rolled
+# back. The repair, backup and restore commands whether or not one did: they
+# are what a failed upgrade is recovered with.
+# Usage: refresh_from_release <staging dir> <instances updated> [backup config]
+refresh_from_release() {
+    local release_scripts="${1:+$1/intelis-master/scripts}" updated="${2:-0}"
+    local backup_conf="${3:-/etc/intelis/backup.conf}" runner_installer backup_setup
+    if [ -n "$release_scripts" ] && ! release_scripts="$(cd "$release_scripts" 2>/dev/null && pwd -P)"; then
+        release_scripts=""
+    fi
+    if [ -z "$release_scripts" ] || ! root_only_tree "$release_scripts"; then
+        print warning "The release's scripts at ${release_scripts:-(none)} are not root's alone, so the remote command runner, the backup runner and the repair commands were not refreshed."
+        log_action "Skipped refreshing root's commands: ${release_scripts:-no staging dir} is not root-only"
+        return 0
+    fi
+
+    runner_installer="${release_scripts}/install-runner.sh"
+    if [ "$updated" -gt 0 ] && [ -f "$runner_installer" ]; then
+        print header "Installing remote command runner"
+        if bash "$runner_installer" --source-dir "$release_scripts" >>"$log_file" 2>&1; then
+            print success "Remote command runner installed / refreshed."
+            log_action "intelis-runner installed via $runner_installer"
+        else
+            print warning "Could not install the remote command runner. The upgrade continues. Details: $log_file"
+            log_action "intelis-runner install failed"
+        fi
     else
-        print warning "Could not refresh the backup runner. The existing one still works. Details: $log_file"
-        log_action "backup runner refresh failed"
+        log_action "Skipping runner install (no instance updated, or no installer at $runner_installer)"
+    fi
+
+    backup_setup="${release_scripts}/remote-backup.sh"
+    if [ "$updated" -gt 0 ] && [ -f "$backup_setup" ] && [ -f "$backup_conf" ]; then
+        if bash "$backup_setup" --refresh-runner >>"$log_file" 2>&1; then
+            print success "Backup runner refreshed."
+            log_action "backup runner refreshed via $backup_setup"
+        else
+            print warning "Could not refresh the backup runner. The existing one still works. Details: $log_file"
+            log_action "backup runner refresh failed"
+        fi
+    fi
+
+    install_root_commands "$release_scripts"
+    return 0
+}
+refresh_from_release "$staging_dir" "${#updated_instances[@]}"
+
+# Cleanup temp files.
+# When running via --apply-prepared we leave the staging dir alone: the operator
+# (or the remote-runner that prepared it) is responsible for its lifecycle.
+# When we prepared it in this run, remove it only if every instance succeeded.
+if [ -z "$apply_prepared_dir" ]; then
+    if [ ${#failed_instances[@]} -eq 0 ] && [ -n "$staging_dir" ] && [ -d "$staging_dir" ]; then
+        rm -rf "$staging_dir"
+    elif [ ${#failed_instances[@]} -gt 0 ]; then
+        print info "Leaving staging dir in place for debugging: ${staging_dir}"
     fi
 fi
 

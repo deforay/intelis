@@ -52,6 +52,8 @@ SHARED_FN_PATH="/usr/local/lib/intelis/shared-functions.sh"
 SHARED_FN_URL="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/shared-functions.sh"
 
 mkdir -p "$(dirname "$SHARED_FN_PATH")"
+# Root sources what is kept here: writable by root alone, whatever the umask
+chmod go-w "$(dirname "$SHARED_FN_PATH")" 2>/dev/null || true
 
 # Fetch to a temporary file and swap it in only once it looks like the real
 # thing. `wget -O` truncates the destination before the transfer starts, so
@@ -95,7 +97,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 40
+intelis_require_shared_fn_version 41
 
 # Show help if requested
 if [[ "$1" == "--help" || "$1" == "-h" ]]; then

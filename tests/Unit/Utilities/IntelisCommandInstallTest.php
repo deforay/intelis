@@ -201,12 +201,19 @@ final class IntelisCommandInstallTest extends TestCase
             '/^if install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-command"; then$/m',
             (string) file_get_contents($root . 'setup.sh')
         ));
-        $this->assertSame(1, preg_match_all(
-            '/^cp "\$temp_dir\/intelis-master\/intelis" "\$temp_dir\/intelis-command"'
-                . ' \|\| rm -f "\$temp_dir\/intelis-command"\n'
-                . 'rm -rf "\$temp_dir\/intelis-master\/"$/m',
-            (string) file_get_contents($root . 'setup.sh')
-        ), 'Setup keeps the downloaded script before it deletes the download.');
+        $setup = (string) file_get_contents($root . 'setup.sh');
+        $kept = strpos(
+            $setup,
+            "\ncp \"\$temp_dir/intelis-master/intelis\" \"\$temp_dir/intelis-command\""
+                . " || rm -f \"\$temp_dir/intelis-command\"\n"
+        );
+        $this->assertIsInt($kept);
+        $this->assertSame(1, substr_count($setup, "\nrm -rf \"\$temp_dir/intelis-master/\"\n"));
+        $this->assertLessThan(
+            strpos($setup, "\nrm -rf \"\$temp_dir/intelis-master/\"\n"),
+            $kept,
+            'Setup keeps the downloaded script before it deletes the download.'
+        );
         $this->assertSame(1, preg_match_all(
             '/^\s+install_intelis_command "\$\{lis_path\}" "\$\{temp_dir\}\/intelis-master\/intelis" \|\| true$/m',
             (string) file_get_contents($root . 'upgrade.sh')

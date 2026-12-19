@@ -1801,19 +1801,24 @@ fix_stop_foreign() {
 }
 
 # Pointing Apache at the install is default-host-setup.sh's job, so run it
-# rather than write a site here. The install's own copy when it takes -y (copies
-# older than July 2026 ask instead), otherwise the one from the same commit as
-# this script.
+# rather than write a site here: the one from the same commit as this script,
+# else, with no network, the copy each update installs for root. Never the
+# install's own copy: root runs it, and the web server's account can change it.
+# Usage: locate_host_setup <empty file to download into, made by the caller,
+# who removes it: this runs in $(...), where nothing it sets reaches the caller>
 HOST_SETUP_TMP=""
 locate_host_setup() {
-  local own="${INSTALL_PATH}/scripts/default-host-setup.sh"
-  if [ -f "$own" ] && grep -q 'assume_yes' "$own" 2>/dev/null; then
-    echo "$own"; return 0
+  local tmp="$1" installed="/usr/local/bin/intelis-host-setup" found=x
+  if [ -n "$tmp" ] && download_to "$tmp" "${RAW_BASE}/default-host-setup.sh" &&
+     [ -s "$tmp" ] && head -n1 "$tmp" | grep -q '^#!'; then
+    echo "$tmp"; return 0
   fi
-  HOST_SETUP_TMP="$(mktemp /tmp/intelis-host-setup.XXXXXX 2>/dev/null)" || return 1
-  if download_to "$HOST_SETUP_TMP" "${RAW_BASE}/default-host-setup.sh" &&
-     [ -s "$HOST_SETUP_TMP" ] && head -n1 "$HOST_SETUP_TMP" | grep -q '^#!'; then
-    echo "$HOST_SETUP_TMP"; return 0
+  if [ -f "$installed" ] && [ ! -L "$installed" ] && grep -q 'assume_yes' "$installed" 2>/dev/null; then
+    # A file it cannot inspect counts against it
+    found="$(find "$installed" -maxdepth 0 \( ! -user 0 -o -perm -g+w -o -perm -o+w \) -print 2>/dev/null)" || found=x
+  fi
+  if [ -z "$found" ]; then
+    echo "$installed"; return 0
   fi
   return 1
 }
@@ -1824,7 +1829,8 @@ fix_vhost() {
   local script name=intelis rc=0
   [ -n "$INSTALL_PATH" ] || return 1
   [ "$(basename "$INSTALL_PATH")" = vlsm ] && name=vlsm
-  if ! script="$(locate_host_setup)"; then
+  HOST_SETUP_TMP="$(mktemp /tmp/intelis-host-setup.XXXXXX 2>/dev/null)" || HOST_SETUP_TMP=""
+  if ! script="$(locate_host_setup "$HOST_SETUP_TMP")"; then
     [ -n "$HOST_SETUP_TMP" ] && rm -f -- "$HOST_SETUP_TMP"
     print error "The site setup script could not be downloaded. Check this machine's internet connection."
     return 1
@@ -1851,24 +1857,29 @@ fix_hosts() {
 }
 
 # Fetch the database doctor rather than reimplementing any part of it. Same
-# order the intelis command uses: the copy shipped with the install, then the
-# one installed on the machine, then the internet.
+# order the intelis command uses: the copy installed on the machine, then the
+# internet. Never the install's own copy: root runs it, and the web server's
+# account can change it.
 locate_database_doctor() {
   local installed="/usr/local/bin/intelis-fix-database"
 
-  if [ -n "$INSTALL_PATH" ] && [ -f "${INSTALL_PATH}/scripts/mysql-doctor.sh" ]; then
-    echo "${INSTALL_PATH}/scripts/mysql-doctor.sh"; return 0
+  local found=x
+  if [ -f "$installed" ] && [ ! -L "$installed" ] && [ -x "$installed" ] && [ -s "$installed" ]; then
+    # A file it cannot inspect counts against it
+    found="$(find "$installed" -maxdepth 0 \( ! -user 0 -o -perm -g+w -o -perm -o+w \) -print 2>/dev/null)" || found=x
   fi
-  if [ -x "$installed" ]; then
+  if [ -z "$found" ]; then
     echo "$installed"; return 0
   fi
 
   local tmp
   tmp="$(mktemp "${installed}.XXXXXX" 2>/dev/null)" || return 1
   if download_to "$tmp" "${RAW_BASE}/mysql-doctor.sh" && [ -s "$tmp" ] && head -n1 "$tmp" | grep -q '^#!'; then
-    chmod 0755 "$tmp"
-    mv -f "$tmp" "$installed"
-    echo "$installed"; return 0
+    # Only the copy just written: if it cannot replace the one refused above,
+    # that one is still what sits at the path, so nothing is run.
+    if chmod 0755 "$tmp" && mv -f "$tmp" "$installed"; then
+      echo "$installed"; return 0
+    fi
   fi
   rm -f "$tmp"
   return 1
@@ -1904,7 +1915,7 @@ if [ ${#FINDING_TITLES[@]} -gt 0 ] && ! only_database_finding; then
       # their decision, and never one for an unattended run.
       print warning "Apache's default site serves $(doc_roots_in "$(default_site_file)" | head -n1), not InteLIS."
       print plain   "     Making InteLIS the default site replaces it. If that site is not needed, run:"
-      print plain   "     sudo bash ${INSTALL_PATH}/scripts/default-host-setup.sh -p ${INSTALL_PATH}"
+      print plain   "     sudo bash -c \"\$(wget -qO- https://raw.githubusercontent.com/deforay/intelis/master/scripts/default-host-setup.sh)\" default-host-setup -p ${INSTALL_PATH}"
       report "NOT OFFERED: default site is not stock ($(default_site_file || echo none))"
     fi
   fi
@@ -2015,18 +2026,34 @@ site_opens() {
 # what is missing and stops part way, which is how labs end up stranded
 # mid-migration. Never unattended: it changes far more than any repair above.
 
+# A command root runs: a regular file, not a link, not empty, owned by root
+# and writable by no other account. A file it cannot inspect counts against it.
+root_only_command() {
+  local f="$1" found=x
+  if [ -f "$f" ] && [ ! -L "$f" ] && [ -s "$f" ]; then
+    found="$(find "$f" -maxdepth 0 \( ! -user 0 -o -perm -g+w -o -perm -o+w \) -print 2>/dev/null)" || found=x
+  fi
+  [ -z "$found" ]
+}
+
 # On older machines `intelis` is still the Composer wrapper, where "update"
 # means composer update. Only the dispatcher that has an update command of its
 # own is trusted with it, and otherwise the updater is run directly. The
 # dispatcher updates the install it is run from, so it runs from this one.
+#
+# Either command only when it is root's alone: on older machines
+# /usr/local/bin/intelis is a link into the install, which the web server's
+# account can change.
 run_update() {
-  if has_dispatcher && [ -n "$INSTALL_PATH" ]; then
-    ( cd "$INSTALL_PATH" && "$(command -v intelis)" update )
-  elif [ -x /usr/local/bin/intelis-update ] && [ -n "$INSTALL_PATH" ]; then
+  local dispatcher
+  dispatcher="$(command -v intelis 2>/dev/null || true)"
+  if has_dispatcher && [ -n "$INSTALL_PATH" ] && root_only_command "$dispatcher"; then
+    ( cd "$INSTALL_PATH" && "$dispatcher" update )
+  elif root_only_command /usr/local/bin/intelis-update && [ -n "$INSTALL_PATH" ]; then
     bash /usr/local/bin/intelis-update -p "$INSTALL_PATH"
-  elif [ -n "$INSTALL_PATH" ] && [ -f "${INSTALL_PATH}/scripts/upgrade.sh" ]; then
-    bash "${INSTALL_PATH}/scripts/upgrade.sh" -p "$INSTALL_PATH"
   else
+    print error "This machine has no update command that only root can change. Install it with:"
+    print plain "     sudo bash -c \"\$(wget -qO- https://raw.githubusercontent.com/deforay/intelis/master/scripts/bootstrap.sh)\""
     return 1
   fi
 }

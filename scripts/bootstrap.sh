@@ -96,10 +96,20 @@ fetch() { # fetch <url> <destination>
   fi
 }
 
-# install_command <source-path-in-repo> <name-in-/usr/local/bin>
-install_command() {
-  local src=$1 name=$2 dest="/usr/local/bin/$2" tmp
-  tmp="$(mktemp)"
+# install_file <source-path-in-repo> <destination> <mode> [a line a good copy holds]
+# Written beside the destination and moved over it, so the copy already there
+# stays until the new one is complete: a full disk or a failed download leaves
+# the machine as it was. The move replaces a link rather than writing through it:
+# /usr/local/bin/intelis is a link into the installation on machines set up by
+# older releases, and writing through it would edit a file in the install tree.
+install_file() {
+  local src=$1 dest=$2 mode=$3 marker=${4:-} name tmp
+  name="$(basename "$dest")"
+  mkdir -p "$(dirname "$dest")"
+  if ! tmp="$(mktemp "${dest}.XXXXXX" 2>/dev/null)"; then
+    print error "Could not write ${name} into $(dirname "$dest")."
+    return 1
+  fi
 
   if ! fetch "${RAW_BASE}/${src}" "$tmp"; then
     rm -f "$tmp"
@@ -109,26 +119,44 @@ install_command() {
 
   # A download cut short is still a file, and installing half a script gives a
   # syntax error from a line nobody wrote. Cheap to rule out.
-  if [ "$(head -c 2 "$tmp")" != '#!' ]; then
+  if [ "$(head -c 2 "$tmp")" != '#!' ] || { [ -n "$marker" ] && ! grep -q "$marker" "$tmp"; }; then
     rm -f "$tmp"
-    print error "What came back for ${name} is not a script. This machine may be behind a portal that intercepted the download."
+    print error "What came back for ${name} is not what was asked for. This machine may be behind a portal that intercepted the download."
     return 1
   fi
 
-  # Replace rather than write through. /usr/local/bin/intelis is a symlink into
-  # the installation on machines set up by setup.sh, and writing through it would
-  # quietly edit a file inside the install tree instead of the command.
-  rm -f "$dest"
-  install -m 0755 "$tmp" "$dest"
-  rm -f "$tmp"
+  if ! chmod "$mode" "$tmp" || ! mv -f "$tmp" "$dest"; then
+    rm -f "$tmp"
+    print error "Could not install ${name}. The copy already there, if any, is unchanged."
+    return 1
+  fi
 
   print success "${name} installed"
+}
+
+# install_command <source-path-in-repo> <name-in-/usr/local/bin>
+install_command() {
+  install_file "$1" "/usr/local/bin/$2" 0755
 }
 
 printf "\n\033[1;96mUpdating this machine's InteLIS commands\033[0m\n\n"
 
 install_command intelis intelis
 install_command scripts/upgrade.sh intelis-update
+
+# The recovery commands, so a machine that loses its connection can still be
+# restored from a backup, have its database repaired and be checked. Each is a
+# copy root owns: the intelis command refuses to run one from the install, which
+# the web server's account can change. One that cannot be downloaded leaves the
+# rest, and the commands above, in place.
+# The library they load, from the same commit, so they start with no network.
+install_file scripts/shared-functions.sh /usr/local/lib/intelis/shared-functions.sh 0644 '^ask_choice()' || true
+chmod go-w /usr/local/lib/intelis 2>/dev/null || true
+install_command scripts/restore-backup.sh intelis-restore || true
+install_command scripts/remote-backup.sh intelis-backup-setup || true
+install_command scripts/mysql-doctor.sh intelis-fix-database || true
+install_command scripts/intelis-doctor.sh intelis-doctor || true
+install_command scripts/default-host-setup.sh intelis-host-setup || true
 
 echo
 print success "Done. This machine's commands are current."

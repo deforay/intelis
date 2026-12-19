@@ -306,20 +306,28 @@ install_script() { # install_script <script-name.sh> <destination-name>
     return $status
 }
 
-# Where a helper script can be found, in the order worth trying: the copy that
-# shipped with this installation first, because it matches this installation and
-# works with no network at all — which is the situation a restore from a USB
-# drive is actually performed in. Then a previously downloaded copy. Only then
-# the network.
+# True when <file> is a file root alone can change: not a link, owned by root,
+# and writable by no group or other account. Root runs it. A script in the
+# installation is never one: the installation belongs to the web server's
+# account, so whatever runs as the web app could change what root runs next.
+root_only_file() { # root_only_file <file> [uid: also accepted as owner, for tests]
+    local found uid="${2:-0}"
+    # Not empty: a first download cut short leaves an empty file, which bash
+    # runs without a word and without doing anything
+    [ -f "$1" ] && [ ! -L "$1" ] && [ -s "$1" ] || return 1
+    # A file it cannot inspect counts against it
+    found="$(find "$1" -maxdepth 0 \( \( ! -user 0 ! -user "$uid" \) -o -perm -g+w -o -perm -o+w \) -print 2>/dev/null)" || return 1
+    [ -z "$found" ]
+}
+
+# Where a helper script can be found: the copy installed on the machine, which
+# each update refreshes from the release it deploys and which works with no
+# network at all -- the situation a restore from a USB drive is performed in.
+# Then the network. Never the installation's own copy: root runs the result.
 locate_script() { # locate_script <script-name.sh> <installed-name>
     local script=$1 installed=$2
 
-    if [ -f "${APP_DIR}/scripts/${script}" ]; then
-        printf '%s' "${APP_DIR}/scripts/${script}"
-        return 0
-    fi
-
-    if [ -x "/usr/local/bin/${installed}" ]; then
+    if root_only_file "/usr/local/bin/${installed}"; then
         printf '%s' "/usr/local/bin/${installed}"
         return 0
     fi
@@ -361,12 +369,11 @@ cmd_update() {
     # Safe to overwrite because it is not running yet; it is invoked below.
     local updater="/usr/local/bin/intelis-update"
 
+    # Never the installation's own upgrade.sh: root runs it, and the web
+    # server's account can change it.
     if ! install_script upgrade.sh intelis-update; then
-        if [ -x "$updater" ]; then
+        if root_only_file "$updater"; then
             warning "Could not check for a newer update command; using the one already installed."
-        elif [ -f "${APP_DIR}/scripts/upgrade.sh" ]; then
-            warning "Could not download the update command; using the copy that came with this installation."
-            updater="${APP_DIR}/scripts/upgrade.sh"
         else
             error "Could not download the update command. Check this machine's internet connection."
             return 1

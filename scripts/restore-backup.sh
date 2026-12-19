@@ -103,6 +103,8 @@ SHARED_FN_PATH="/usr/local/lib/intelis/shared-functions.sh"
 SHARED_FN_URL="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/shared-functions.sh"
 
 mkdir -p "$(dirname "$SHARED_FN_PATH")"
+# Root sources what is kept here: writable by root alone, whatever the umask
+chmod go-w "$(dirname "$SHARED_FN_PATH")" 2>/dev/null || true
 
 if command -v wget >/dev/null 2>&1; then
   download_to() { wget -q --timeout=15 --tries=1 -O "$1" "$2"; }
@@ -142,7 +144,7 @@ fi
 
 # shellcheck disable=SC1090
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 40
+intelis_require_shared_fn_version 41
 
 # Present is not the same as usable — a truncated copy sources without error and
 # defines nothing.
