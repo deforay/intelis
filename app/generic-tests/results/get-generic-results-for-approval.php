@@ -28,12 +28,24 @@ $vlsmFormId = (int) $general->getGlobalConfig('vl_form');
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+     'sample_code'            => ['vl.sample_code', 'vl.facility_id'],
+     'remote_sample_code'     => 'vl.remote_sample_code',
+     'sample_collection_date' => 'vl.sample_collection_date',
+     'batch_code'             => 'b.batch_code',
+     'patient_id'             => 'vl.patient_id',
+     'patient_name'           => 'vl.patient_first_name',
+     'facility'               => 'f.facility_name',
+     'sample_type'            => 's.sample_type_name',
+     'result'                 => 'vl.result',
+     'last_modified'          => 'vl.last_modified_datetime',
+];
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
      $aColumns = ['vl.sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-     $orderColumns = ['vl.sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_first_name', 'f.facility_name', 'f.facility_code', 's.sample_type_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -45,8 +57,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = "";
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.sample_id') ?? '';
 
 
 
@@ -77,12 +88,20 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS *, vl.last_modified_datetime FROM form_generic as vl
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page then
+// reads the samples in the order of the index its sort follows and stops at the
+// page, instead of sorting every matching sample first.
+$sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.*,
+          f.facility_name,
+          s.sample_type_name,
+          b.batch_code,
+          ts.status_id
+          FROM form_generic as vl
           LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
           LEFT JOIN r_generic_sample_types as s ON s.sample_type_id=vl.specimen_type
           INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-          LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-          LEFT JOIN r_implementation_partners as imp ON imp.i_partner_id=vl.implementing_partner";
+          LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 
 
 
@@ -141,12 +160,8 @@ if (isset($sLimit) && isset($sOffset)) {
      $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
 
-// die($sQuery);
-$rResult = $db->rawQuery($sQuery);
-/* Data set length after filtering */
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 /*
 * Output
@@ -169,13 +184,6 @@ foreach ($rResult as $aRow) {
      $patientLname = ($general->crypto('doNothing', $aRow['patient_last_name'], $aRow['patient_id']));
 
 
-     $status = '<select class="form-control"  name="status[]" id="' . $aRow['sample_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . $aRow['status_id'] . ')">
-               <option value="">' . _translate("-- Select --") . '</option>
-               <option value="7" ' . ($aRow['status_id'] == "7" ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
-               <option value="4" ' . ($aRow['status_id'] == "4"  ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>
-               <option value="2" ' . ($aRow['status_id'] == "2"  ? "selected=selected" : "") . '>' . _translate("Lost") . '</option>
-               </select><br><br>';
-
      $row = [];
      $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['sample_id'] . '"  value="' . $aRow['sample_id'] . '" onclick="toggleTest(this);"  />';
      $row[] = $aRow['sample_code'];
@@ -188,11 +196,8 @@ foreach ($rResult as $aRow) {
      $row[] = ($patientFname . " " . $patientMname . " " . $patientLname);
      $row[] = ($aRow['facility_name']);
      $row[] = ($aRow['sample_type_name']);
-     $row[] = $aRow['result'];
-     // $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
+     $row[] = _escapeRequestValue($aRow['result'] ?? '');
      $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'], true);
-     // print_r($aRow);die;
-     $row[] = $status;
 
      $output['aaData'][] = $row;
 }
