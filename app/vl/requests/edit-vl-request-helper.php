@@ -471,7 +471,7 @@ try {
           $pngSpecificFields['cphl_vl_result'] = $_POST['cphlVlResult'] ?? null;
           $pngSpecificFields['batch_quality'] = $_POST['batchQuality'] ?? null;
           $pngSpecificFields['sample_test_quality'] = $_POST['testQuality'] ?? null;
-          $pngSpecificFields['sample_batch_id'] = $_POST['batchNo'] ?? null;
+          $pngSpecificFields['sample_batch_id'] = ((int) ($_POST['batchNo'] ?? 0)) ?: null;
           $pngSpecificFields['failed_test_date'] = DateUtility::isoDateFormat($_POST['failedTestDate'] ?? '', true);
           $pngSpecificFields['failed_test_tech'] = $_POST['failedTestingTech'] ?? null;
           $pngSpecificFields['failed_vl_result'] = $_POST['failedvlResult'] ?? null;

@@ -78,9 +78,9 @@ $where[] = "((COALESCE(vl.is_sample_rejected, '') = '' OR vl.is_sample_rejected 
 
 
 if (isset($_POST['batchId'])) {
-    $where[] = " (sample_batch_id = " . (int) $_POST['batchId'] . " OR sample_batch_id IS NULL OR sample_batch_id = '')";
+    $where[] = " (sample_batch_id = " . (int) $_POST['batchId'] . " OR sample_batch_id IS NULL OR sample_batch_id = 0)";
 } else {
-    $where[] = " (sample_batch_id IS NULL OR sample_batch_id='')";
+    $where[] = " (sample_batch_id IS NULL OR sample_batch_id = 0)";
 }
 
 if (!empty($_POST['facilityId']) && is_array($_POST['facilityId'])) {
@@ -153,7 +153,7 @@ if (isset($_POST['batchId'])) {
         FROM $table as vl
         INNER JOIN facility_details as f ON vl.facility_id=f.facility_id ";
 
-    $swhere[] = "(COALESCE(vl.sample_batch_id, '') = ''
+    $swhere[] = "((vl.sample_batch_id IS NULL OR vl.sample_batch_id = 0)
             AND (COALESCE(vl.is_sample_rejected, '') = '' OR vl.is_sample_rejected = 'no')
             AND (COALESCE(vl.reason_for_sample_rejection, '') = '' OR vl.reason_for_sample_rejection = 0)
             AND COALESCE(vl.$resultColumn, '') = ''

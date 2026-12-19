@@ -504,7 +504,7 @@ CREATE TABLE `form_cd4` (
   `facility_id` int DEFAULT NULL,
   `province_id` int DEFAULT NULL,
   `facility_sample_id` varchar(64) DEFAULT NULL,
-  `sample_batch_id` varchar(11) DEFAULT NULL,
+  `sample_batch_id` int DEFAULT NULL,
   `sample_package_id` int DEFAULT NULL,
   `sample_package_code` varchar(64) DEFAULT NULL,
   `sample_reordered` varchar(3) DEFAULT 'no',
@@ -862,7 +862,8 @@ CREATE TABLE `form_covid19` (
   KEY `sample_package_id` (`sample_package_id`),
   KEY `idx_sample_code_facility` (`sample_code`,`facility_id`),
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
-  KEY `idx_lab_assigned_code` (`lab_assigned_code`)
+  KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `sample_batch_id` (`sample_batch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1089,7 +1090,8 @@ CREATE TABLE `form_eid` (
   KEY `idx_sample_code_facility` (`sample_code`,`facility_id`),
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `idx_facility_collection_date` (`facility_id`,`sample_collection_date`),
-  KEY `idx_lab_assigned_code` (`lab_assigned_code`)
+  KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `sample_batch_id` (`sample_batch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1130,7 +1132,7 @@ CREATE TABLE `form_generic` (
   `facility_id` int DEFAULT NULL,
   `province_id` varchar(255) DEFAULT NULL,
   `facility_sample_id` varchar(255) DEFAULT NULL,
-  `sample_batch_id` varchar(11) DEFAULT NULL,
+  `sample_batch_id` int DEFAULT NULL,
   `sample_package_id` int DEFAULT NULL,
   `sample_package_code` text,
   `referral_manifest_code` varchar(64) DEFAULT NULL,
@@ -1278,7 +1280,8 @@ CREATE TABLE `form_generic` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `last_modified_datetime` (`last_modified_datetime`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
-  KEY `idx_remote_sample_code` (`remote_sample_code`)
+  KEY `idx_remote_sample_code` (`remote_sample_code`),
+  KEY `sample_batch_id` (`sample_batch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1427,7 +1430,8 @@ CREATE TABLE `form_hepatitis` (
   KEY `sample_package_id` (`sample_package_id`),
   KEY `idx_sample_code_facility` (`sample_code`,`facility_id`),
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
-  KEY `idx_lab_assigned_code` (`lab_assigned_code`)
+  KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `sample_batch_id` (`sample_batch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1602,7 +1606,8 @@ CREATE TABLE `form_tb` (
   KEY `last_modified_datetime` (`last_modified_datetime`),
   KEY `idx_facility_collection_date` (`facility_id`,`sample_collection_date`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
-  KEY `idx_pool_code` (`pool_code`)
+  KEY `idx_pool_code` (`pool_code`),
+  KEY `sample_batch_id` (`sample_batch_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1632,7 +1637,7 @@ CREATE TABLE `form_vl` (
   `facility_id` int DEFAULT NULL,
   `province_id` int DEFAULT NULL,
   `facility_sample_id` varchar(100) DEFAULT NULL,
-  `sample_batch_id` varchar(11) DEFAULT NULL,
+  `sample_batch_id` int DEFAULT NULL,
   `sample_package_id` int DEFAULT NULL,
   `sample_package_code` varchar(64) DEFAULT NULL,
   `sample_reordered` varchar(3) DEFAULT 'no',
@@ -5090,7 +5095,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.25');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.26');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

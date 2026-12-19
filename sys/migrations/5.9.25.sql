@@ -18,3 +18,15 @@ ALTER TABLE `r_generic_test_failure_reasons` CHANGE COLUMN `failure_id` `test_fa
 
 UPDATE `system_config` SET `value` = '5.9.25' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

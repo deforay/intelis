@@ -98,7 +98,7 @@ final class ListingFilterClauseBuilder
     public static function groupingClauses(mixed $value, string $alias = 'vl'): array
     {
         return match ($value) {
-            self::NOT_BATCHED => [" ($alias.sample_batch_id IS NULL OR $alias.sample_batch_id = '')"],
+            self::NOT_BATCHED => [" ($alias.sample_batch_id IS NULL OR $alias.sample_batch_id = 0)"],
             self::NOT_MANIFESTED => [" ($alias.sample_package_code IS NULL OR $alias.sample_package_code = '')"],
             default => [],
         };
