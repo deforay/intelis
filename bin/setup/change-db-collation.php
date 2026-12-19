@@ -308,23 +308,38 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
     }
 
     if (!$tableNeedsConversion) {
-        echoMessage("✅ Table $tableName ($tableSize MB) already uses $collation - skipping table conversion", 'green');
+        echoMessage(
+            "✅ Table $tableName ($tableSize MB) already uses $collation - skipping table conversion",
+            'green',
+            false,
+            $bar
+        );
         $result['tableSkipped'] = true;
         $skippedTables[] = "$tableName (already using $collation)";
     } else {
-        echoMessage("⚙ Converting table: $tableName ($tableSize MB) from $currentCollation to $collation", 'cyan');
+        echoMessage(
+            "⚙ Converting table: $tableName ($tableSize MB) from $currentCollation to $collation",
+            'cyan',
+            false,
+            $bar
+        );
 
         if (!$dryRun) {
             try {
                 $startTime = microtime(true);
-                $db->connection($connectionName)->rawQuery("ALTER TABLE `$tableName` CONVERT TO CHARACTER SET utf8mb4 COLLATE $collation");
+                // A big table converts for minutes with PHP blocked; keep the bar's clock moving.
+                MiscUtility::spinnerKeepAlive(
+                    $bar,
+                    fn() => $db->connection($connectionName)
+                        ->rawQuery("ALTER TABLE `$tableName` CONVERT TO CHARACTER SET utf8mb4 COLLATE $collation")
+                );
                 $duration = round(microtime(true) - $startTime, 2);
-                echoMessage("✅ Table converted successfully in $duration seconds", 'green');
+                echoMessage("✅ Table converted successfully in $duration seconds", 'green', false, $bar);
                 $result['tableConverted'] = true;
                 $successfulTables[] = $tableName;
             } catch (Throwable $e) {
                 $errorMsg = "Failed to convert table '$tableName': " . $e->getMessage();
-                echoMessage("❌ $errorMsg", 'red', true); // Always show errors
+                echoMessage("❌ $errorMsg", 'red', true, $bar); // Always show errors
                 LoggerUtility::logError("Failed to convert table $tableName", [
                     'table' => $tableName,
                     'connection' => $connectionName,
@@ -335,12 +350,12 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
                 return $result; // Skip column conversion if table conversion failed
             }
         } else {
-            echoMessage("🔍 DRY RUN: Would convert table structure to utf8mb4 with $collation", 'yellow');
+            echoMessage("🔍 DRY RUN: Would convert table structure to utf8mb4 with $collation", 'yellow', false, $bar);
         }
     }
 
     if ($skipColumnConversion) {
-        echoMessage("⏩ Skipping individual column conversion as requested", 'yellow');
+        echoMessage("⏩ Skipping individual column conversion as requested", 'yellow', false, $bar);
         return $result;
     }
 
@@ -348,11 +363,16 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
     $columnsNeedingConversion = getColumnsNeedingConversion($db, $connectionName, $tableName, $collation);
 
     if ($columnsNeedingConversion === []) {
-        echoMessage("✅ All columns in $tableName already use correct collation", 'green');
+        echoMessage("✅ All columns in $tableName already use correct collation", 'green', false, $bar);
         return $result;
     }
 
-    echoMessage("⚙ Found " . count($columnsNeedingConversion) . " columns needing conversion in $tableName", 'cyan');
+    echoMessage(
+        "⚙ Found " . count($columnsNeedingConversion) . " columns needing conversion in $tableName",
+        'cyan',
+        false,
+        $bar
+    );
 
     if (!$dryRun) {
         $totalColumns = count($columnsNeedingConversion);
@@ -366,10 +386,20 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
                 if ($verbose) {
                     $indexes = getColumnIndexes($db, $connectionName, $tableName, $columnName);
                     if ($indexes !== []) {
-                        echoMessage("    ⚠ Column $columnName has " . count($indexes) . " indexes that may be affected", 'yellow');
+                        echoMessage(
+                            "    ⚠ Column $columnName has " . count($indexes) . " indexes that may be affected",
+                            'yellow',
+                            false,
+                            $bar
+                        );
                         foreach ($indexes as $index) {
                             $indexType = $index['NON_UNIQUE'] == '0' ? 'UNIQUE' : 'INDEX';
-                            echoMessage("      - {$index['INDEX_NAME']} ($indexType, {$index['INDEX_TYPE']})", 'yellow');
+                            echoMessage(
+                                "      - {$index['INDEX_NAME']} ($indexType, {$index['INDEX_TYPE']})",
+                                'yellow',
+                                false,
+                                $bar
+                            );
                         }
                     }
                 }
@@ -377,38 +407,62 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
                 if ($bar instanceof \Symfony\Component\Console\Helper\ProgressBar) {
                     MiscUtility::spinnerUpdate($bar, $tableName, $columnName, $currentColumn, $totalColumns);
                 }
-                echoMessage("  ⚙ Converting column: $columnName (current: {$column['COLLATION_NAME']})", 'cyan', false, $bar);
+                echoMessage(
+                    "  ⚙ Converting column: $columnName (current: {$column['COLLATION_NAME']})",
+                    'cyan',
+                    false,
+                    $bar
+                );
 
 
                 // Build complete column definition preserving all properties
                 $columnDefinition = buildColumnDefinition($column, $collation);
 
                 if ($verbose) {
-                    echoMessage("    SQL: ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition", 'blue');
+                    echoMessage(
+                        "    SQL: ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition",
+                        'blue',
+                        false,
+                        $bar
+                    );
                 }
 
                 $startTime = microtime(true);
-                $db->connection($connectionName)->rawQuery("ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition");
+                MiscUtility::spinnerKeepAlive(
+                    $bar,
+                    fn() => $db->connection($connectionName)
+                        ->rawQuery("ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition")
+                );
 
                 // Verify the conversion was successful
                 if (verifyColumnConversion($db, $connectionName, $tableName, $columnName, $collation)) {
                     $duration = round(microtime(true) - $startTime, 2);
-                    echoMessage("  ✅ Column $columnName converted and verified in $duration seconds", 'green');
+                    echoMessage(
+                        "  ✅ Column $columnName converted and verified in $duration seconds",
+                        'green',
+                        false,
+                        $bar
+                    );
                     $result['columnsConverted']++;
                 } else {
                     $errorMsg = "Column $tableName.$columnName conversion appeared to succeed but verification failed";
-                    echoMessage("  ❌ $errorMsg", 'red', true);
+                    echoMessage("  ❌ $errorMsg", 'red', true, $bar);
                     $result['columnsWithErrors']++;
                     $result['columnErrors'][] = $errorMsg;
                     $columnErrors[] = "$tableName.$columnName: Verification failed";
                 }
             } catch (Throwable $e) {
                 $errorMsg = "Failed to convert column '$columnName' in table '$tableName': " . $e->getMessage();
-                echoMessage("  ❌ $errorMsg", 'red', true); // Always show errors
+                echoMessage("  ❌ $errorMsg", 'red', true, $bar); // Always show errors
 
                 // Log the complete column definition that failed
                 $failedDefinition = buildColumnDefinition($column, $collation);
-                echoMessage("    Failed SQL: ALTER TABLE `$tableName` MODIFY COLUMN $failedDefinition", 'red', true);
+                echoMessage(
+                    "    Failed SQL: ALTER TABLE `$tableName` MODIFY COLUMN $failedDefinition",
+                    'red',
+                    true,
+                    $bar
+                );
 
                 LoggerUtility::logError("Failed to convert column $columnName in table $tableName", [
                     'column' => $columnName,
@@ -426,7 +480,12 @@ function convertTableAndColumns(DatabaseService $db, string $connectionName, str
     } else {
         foreach ($columnsNeedingConversion as $column) {
             $columnDefinition = buildColumnDefinition($column, $collation);
-            echoMessage("  🔍 DRY RUN: Would execute: ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition", 'yellow');
+            echoMessage(
+                "  🔍 DRY RUN: Would execute: ALTER TABLE `$tableName` MODIFY COLUMN $columnDefinition",
+                'yellow',
+                false,
+                $bar
+            );
             $result['columnsSkipped']++;
         }
     }
@@ -481,7 +540,12 @@ function processBatches(array $tables, int $batchSize, callable $processFunction
     $results = [];
 
 
-    echoMessage("Processing $totalTables tables in $batches batches of up to $batchSize tables each", 'bold', false, $bar);
+    echoMessage(
+        "Processing $totalTables tables in $batches batches of up to $batchSize tables each",
+        'bold',
+        false,
+        $bar
+    );
 
 
     for ($i = 0; $i < $totalTables; $i += $batchSize) {
@@ -492,7 +556,12 @@ function processBatches(array $tables, int $batchSize, callable $processFunction
 
             MiscUtility::spinnerUpdate($bar, $tableData['table']);
             if ($verbose) {
-                echoMessage("Processing table $currentPosition of $totalTables: {$tableData['table']}", 'bold', false, $bar);
+                echoMessage(
+                    "Processing table $currentPosition of $totalTables: {$tableData['table']}",
+                    'bold',
+                    false,
+                    $bar
+                );
             }
 
             $results[] = $processFunction($tableData, $currentPosition, $totalTables);
@@ -604,17 +673,11 @@ try {
     $results = processBatches(
         $allTables,
         $batchSize,
-        function (array $tableData, $current, $total) use ($db, $dryRun, $skipColumnConversion, $verbose, $bar): array {
+        function (array $tableData, $current, $total) use ($db, $dryRun, $skipColumnConversion, $bar): array {
             $table = $tableData['table'];
 
-            // show the table on the spinner
-            MiscUtility::spinnerUpdate($bar, $table);
-
-            if ($verbose) {
-                // optional verbose line without breaking the bar
-                echoMessage("Processing table $current of $total: {$table}", 'bold', false, $bar);
-            }
-
+            // processBatches() has already shown the table on the bar and, with
+            // --verbose, printed "Processing table N of M".
             $res = convertTableAndColumns($db, $tableData['connection'], $table, $dryRun, $skipColumnConversion, $bar);
 
             // one tick per table
@@ -625,7 +688,8 @@ try {
         $bar
     );
 
-    MiscUtility::spinnerUpdate($bar, '', null, $totalTables, $totalTables);
+    // spinnerUpdate() with no table left the bar reading "Converting  …".
+    $bar->setMessage('Done');
     MiscUtility::spinnerFinish($bar);
 
     $totalDuration = microtime(true) - $scriptStartTime;
