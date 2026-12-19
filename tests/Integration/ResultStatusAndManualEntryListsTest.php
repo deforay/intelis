@@ -13,6 +13,7 @@ use Tests\Support\ListingSortProbe;
 use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
+use const COUNTRY\DRC;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\PENDING_APPROVAL;
@@ -302,6 +303,84 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
         self::assertContains($shown, $cells, 'the name is not shown as entered: ' . json_encode($cells));
     }
 
+    /** @return iterable<string, array{string, string, list<string>, array<string, string>, string}> */
+    public static function drcHiddenNames(): iterable
+    {
+        $lists = self::lists();
+        foreach (['EID Result Status', 'EID manual result entry'] as $list) {
+            foreach (['child_name', 'mother_name'] as $hidden) {
+                yield "$list, $hidden" => [...$lists[$list], $hidden];
+            }
+        }
+    }
+
+    /**
+     * The DRC form shows neither the child's nor the mother's name, so a request
+     * that names them cannot sort by them: the samples stay in the order saved.
+     *
+     * @param list<string> $names
+     * @param array<string, string> $post
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('drcHiddenNames')]
+    public function testTheDrcFormDoesNotSortByTheNamesItHides(
+        string $endpoint,
+        string $type,
+        array $names,
+        array $post,
+        string $hidden
+    ): void {
+        self::boot($endpoint, $type);
+        LegacyAppHarness::db()->insert('global_config', ['name' => 'vl_form', 'value' => (string) DRC]);
+        $result = isset($post['status']) ? null : '500';
+        foreach (['S001' => 'Cy', 'S002' => 'Bo', 'S003' => 'Al'] as $code => $name) {
+            self::seed($type, $code, [
+                'result' => $result, 'status' => RECEIVED_AT_TESTING_LAB, 'name' => [$name, null],
+            ]);
+        }
+        LegacyAppHarness::db()->rawQuery('UPDATE form_eid SET mother_name = child_name');
+
+        self::assertSame(
+            ['S001', 'S002', 'S003'],
+            NamedSortProbe::codes($endpoint, $names, $hidden, 'asc', '/S00\d/', $post)
+        );
+    }
+
+    /**
+     * A Hepatitis sample can have one of its two counts. Result Status lists a
+     * sample with either count, and manual result entry lists a sample still
+     * missing either count.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('hepatitisLists')]
+    public function testAHepatitisSampleWithOneCount(
+        string $endpoint,
+        array $names,
+        array $post,
+        array $expected
+    ): void {
+        self::boot($endpoint, 'hepatitis');
+        $received = RECEIVED_AT_TESTING_LAB;
+        self::seed('hepatitis', 'S001', ['status' => $received, 'counts' => ['500', null], 'modified' => '2026-12-02']);
+        self::seed('hepatitis', 'S002', ['status' => $received, 'counts' => [null, '500'], 'modified' => '2026-12-03']);
+        self::seed('hepatitis', 'S003', ['status' => $received, 'counts' => [null, null], 'modified' => '2026-12-01']);
+
+        self::assertSame(
+            $expected,
+            NamedSortProbe::codes($endpoint, $names, 'last_modified', 'desc', '/S00\d/', $post)
+        );
+    }
+
+    /** @return iterable<string, array{string, list<string>, array<string, string>, list<string>}> */
+    public static function hepatitisLists(): iterable
+    {
+        $lists = self::lists();
+        [$endpoint, , $names, $post] = $lists['Hepatitis Result Status'];
+        yield 'Result Status' => [$endpoint, $names, $post, ['S002', 'S001']];
+        [$endpoint, , $names, $post] = $lists['Hepatitis manual result entry'];
+        yield 'manual result entry' => [$endpoint, $names, $post, ['S002', 'S001', 'S003']];
+    }
+
     private static function boot(string $endpoint, string $type): void
     {
         $tables = ListingSortProbe::tablesFor($endpoint);
@@ -326,7 +405,8 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
 
     /**
      * @param array{
-     *     result?: ?string, status: int, modified?: string, name?: list<?string>, encrypted?: bool, facility?: int
+     *     result?: ?string, counts?: list<?string>, status: int, modified?: string, name?: list<?string>,
+     *     encrypted?: bool, facility?: int
      * } $sample
      */
     private static function seed(string $type, string $code, array $sample): void
@@ -346,8 +426,8 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
         if ($type === 'tb') {
             $row['sample_code_key'] = $saved;
         }
-        foreach ($meta['results'] as $column) {
-            $row[$column] = $sample['result'] ?? null;
+        foreach ($meta['results'] as $i => $column) {
+            $row[$column] = isset($sample['counts']) ? $sample['counts'][$i] : $sample['result'] ?? null;
         }
         foreach ($meta['name'] as $i => $column) {
             $row[$column] = $sample['name'][$i] ?? null;
