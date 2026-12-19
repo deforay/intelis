@@ -56,6 +56,8 @@ if ($general->isSTSInstance()) {
 
 if ($formId == DRC) {
     $aColumns = array_values(array_diff($aColumns, ['vl.child_name', 'vl.mother_name']));
+    // The DRC form does not show the names, so they do not sort either.
+    unset($orderColumns['child_name'], $orderColumns['mother_name']);
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
