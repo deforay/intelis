@@ -41,17 +41,31 @@ $tableName = "form_eid";
 $primaryKey = "eid_id";
 
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'l_f.facility_name', 'vl.mother_id', 'vl.result', 'ts.status_name', 'funding_source_name', 'i_partner_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'          => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code'   => 'vl.remote_sample_code',
+    'batch_code'           => 'b.batch_code',
+    'patient_id'           => 'vl.child_id',
+    'patient_name'         => 'vl.child_name',
+    'facility'             => 'f.facility_name',
+    'lab'                  => 'l_f.facility_name',
+    'lab_assigned_code'    => 'vl.lab_assigned_code',
+    'mother_id'            => 'vl.mother_id',
+    'result'               => 'vl.result',
+    'status'               => 'ts.status_name',
+    'funding_source'       => 'funding_source_name',
+    'implementing_partner' => 'i_partner_name',
+];
 $sampleCode = 'sample_code';
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
      $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-     $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 if ($formId == DRC) {
      $aColumns = array_values(array_diff($aColumns, ['vl.child_name']));
-     $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name']));
 }
 /* Indexed column (used for fast and accurate table cardinality) */
 $sIndexColumn = $primaryKey;
@@ -65,7 +79,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
      $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.eid_id');
 
 $sWhere = [];
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? null, $aColumns);
@@ -76,8 +90,11 @@ if (!empty($columnSearch)) {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS
-                         vl.*,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page then
+// reads the samples in the order of the index its sort follows and stops at the
+// page, instead of sorting every matching sample first.
+$sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.*,
                          b.batch_code,
                          ts.status_name,
                          f.facility_name,
@@ -233,12 +250,8 @@ $_SESSION['eidExportResultQuery'] = $sQuery;
 if (isset($sLimit) && isset($sOffset)) {
      $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
-//$general->elog($sQuery);
-$rResult = $db->rawQuery($sQuery);
-/* Data set length after filtering */
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 $_SESSION['eidExportResultQueryCount'] = $iTotal;
 

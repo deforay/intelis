@@ -40,20 +40,35 @@ $primaryKey = "eid_id";
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'mother_name', 'f.facility_name', 'l_f.facility_name', 'vl.lab_assigned_code', 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'mother_name', 'f.facility_name', 'l_f.facility_name', 'vl.lab_assigned_code', 'f.facility_state', 'f.facility_district', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'        => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code' => 'vl.remote_sample_code',
+    'batch_code'         => 'b.batch_code',
+    'patient_id'         => 'vl.child_id',
+    'patient_name'       => 'vl.child_name',
+    'mother_id'          => 'vl.mother_id',
+    'mother_name'        => 'mother_name',
+    'facility'           => 'f.facility_name',
+    'lab'                => 'l_f.facility_name',
+    'lab_assigned_code'  => 'vl.lab_assigned_code',
+    'state'              => 'f.facility_state',
+    'district'           => 'f.facility_district',
+    'result'             => 'vl.result',
+    'last_modified'      => 'vl.last_modified_datetime',
+    'status'             => 'ts.status_name',
+];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 if ($formId != CAMEROON) {
     $aColumns = array_values(array_diff($aColumns, ['vl.lab_assigned_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.lab_assigned_code']));
 }
 if ($formId == DRC) {
     $aColumns = array_values(array_diff($aColumns, ['vl.child_name', 'mother_name']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name', 'mother_name']));
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -67,7 +82,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
     $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.eid_id');
 
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
@@ -77,7 +92,11 @@ if (!empty($columnSearch) && $columnSearch != '') {
 }
 
 
-$sQuery = "SELECT vl.*,b.batch_code,ts.*,imp.*,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page then
+// reads the samples in the order of the index its sort follows and stops at the
+// page, instead of sorting every matching sample first.
+$sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.*,b.batch_code,ts.*,imp.*,
             f.facility_name, f.facility_district, f.facility_state,
             l_f.facility_name as labName,
             l_f.facility_logo as facilityLogo,

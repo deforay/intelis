@@ -180,6 +180,65 @@ final class DataTableUtility
     }
 
     /**
+     * Build ORDER BY from the names of the columns the table sorts by.
+     *
+     * Each sortable column of the table carries a name (data-name on its <th>),
+     * and DataTables sends the names in column order as sColumns. A sort is then
+     * found by name, not by position, so a column that a page shows or hides
+     * (by country, instance type or anything else) cannot shift every sort to
+     * the next column.
+     *
+     * $columns maps each name to its SQL column, or to a list of columns: the
+     * extra ones break ties in the same direction, so a sort can follow a
+     * composite index such as (sample_code, facility_id). $tieBreaker is a
+     * unique column added last, as in buildOrder(). A name the map does not
+     * hold, or a column the table marks as not sortable, adds nothing.
+     *
+     * @param array<string, string|list<string>> $columns
+     */
+    public static function buildOrderByName(array $request, array $columns, ?string $tieBreaker = null): ?string
+    {
+        if (!isset($request['iSortCol_0'], $request['sColumns']) || !is_string($request['sColumns'])) {
+            return null;
+        }
+
+        $names = explode(',', $request['sColumns']);
+        $sortingCols = min(isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0, count($names));
+
+        $order = [];
+        $used = [];
+        $direction = null;
+        for ($i = 0; $i < $sortingCols; $i++) {
+            $columnIndex = (int) ($request['iSortCol_' . $i] ?? -1);
+            $name = $names[$columnIndex] ?? '';
+            if ($name === '' || !isset($columns[$name])) {
+                continue;
+            }
+            if (($request['bSortable_' . $columnIndex] ?? '') !== 'true') {
+                continue;
+            }
+
+            $dir = strtoupper((string) ($request['sSortDir_' . $i] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
+            $direction ??= $dir;
+            foreach ((array) $columns[$name] as $column) {
+                if (!isset($used[$column])) {
+                    $used[$column] = true;
+                    $order[] = "$column $dir";
+                }
+            }
+        }
+
+        if ($order === []) {
+            return null;
+        }
+        if ($tieBreaker !== null && !isset($used[$tieBreaker])) {
+            $order[] = "$tieBreaker $direction";
+        }
+
+        return implode(', ', $order);
+    }
+
+    /**
      * The columns that hold a name, each kept at its position in the list. The
      * request names a column search by position (sSearch_3), so renumbering
      * after an empty column would apply that search to the next column.

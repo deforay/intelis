@@ -10,6 +10,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
 /**
@@ -63,7 +64,8 @@ final class Cd4ListingSqlEncodingTest extends TestCase
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_cd4_sample_types', 'r_cd4_sample_rejection_reasons', 'r_cd4_test_reasons',
             'r_funding_sources', 'r_implementation_partners', 'r_vl_art_regimen',
-            'form_cd4', 'activity_log', 'system_config', 'global_config',
+            'r_countries', 'r_recommended_corrective_actions', 'form_cd4', 'activity_log', 'system_config',
+            'global_config',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
 
@@ -433,5 +435,53 @@ final class Cd4ListingSqlEncodingTest extends TestCase
         self::assertSame(['CD4001', 'CD4002'], $this->listed(self::RESULT_STATUS, [
             'facilityName' => self::FACILITY_ID . ',0) OR (1=1',
         ]));
+    }
+
+    /** The print table's columns, as cd4-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'sample_type', 'result', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as cd4-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'result', 'status', 'funding_source', 'implementing_partner',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'CD4001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_cd4 SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'CD4002'"
+        );
+
+        self::assertSame(['CD4002', 'CD4001'], NamedSortProbe::codes(
+            '/cd4/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/CD400\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        self::assertSame(['CD4002', 'CD4001'], NamedSortProbe::codes(
+            '/cd4/management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/CD400\d/'
+        ));
+        $query = (string) ($_SESSION['cd4ResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.cd4_id DESC', $query);
     }
 }

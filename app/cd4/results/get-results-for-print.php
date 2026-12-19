@@ -35,21 +35,32 @@ $facilitiesService = ContainerRegistry::get(FacilitiesService::class);
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.cd4_result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 'f.facility_state', 'f.facility_district', 's.sample_name', 'vl.cd4_result', "vl.last_modified_datetime", 'ts.status_name'];
-if (!empty($_POST['from']) && $_POST['from'] == "enterresult") {
-     $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.cd4_result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-     $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'testingLab.facility_name', 's.sample_name', 'vl.cd4_result', "vl.last_modified_datetime", 'ts.status_name'];
-}
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'        => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code' => 'vl.remote_sample_code',
+    'batch_code'         => 'b.batch_code',
+    'patient_id'         => 'vl.patient_art_no',
+    'patient_name'       => ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'),
+    'facility'           => 'f.facility_name',
+    'lab'                => 'testingLab.facility_name',
+    'state'              => 'f.facility_state',
+    'district'           => 'f.facility_district',
+    'sample_type'        => 's.sample_name',
+    'result'             => 'vl.cd4_result',
+    'last_modified'      => 'vl.last_modified_datetime',
+    'status'             => 'ts.status_name',
+];
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
      $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-     $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.cd4_id');
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 
@@ -58,7 +69,11 @@ if (!empty($columnSearch) && $columnSearch != '') {
      $sWhere[] = $columnSearch;
 }
 
-$sQuery = "SELECT vl.cd4_id,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page then
+// reads the samples in the order of the index its sort follows and stops at the
+// page, instead of sorting every matching sample first.
+$sQuery = "SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */ vl.cd4_id,
      vl.sample_code,
      vl.remote_sample,
      vl.remote_sample_code,

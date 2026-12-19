@@ -270,31 +270,31 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <thead>
                                                     <tr>
                                                         <th><input type="checkbox" id="checkRowsData" onclick="toggleAllVisible()" /></th>
-                                                        <th><?php echo _translate("Sample ID"); ?></th>
+                                                        <th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
                                                         <?php if (!$general->isStandaloneInstance()) { ?>
-                                                            <th><?php echo _translate("Remote Sample ID"); ?></th>
+                                                            <th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Batch Code"); ?></th>
-                                                        <th><?php echo _translate("Child's ID"); ?></th>
+                                                        <th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+                                                        <th data-name="patient_id"><?php echo _translate("Child's ID"); ?></th>
                                                         <?php if ($formId != COUNTRY\DRC) { ?>
-                                                        <th><?php echo _translate("Child's Name"); ?></th>
+                                                        <th data-name="patient_name"><?php echo _translate("Child's Name"); ?></th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Mother ID"); ?></th>
+                                                        <th data-name="mother_id"><?php echo _translate("Mother ID"); ?></th>
                                                         <?php if ($formId != COUNTRY\DRC) { ?>
-                                                        <th><?php echo _translate("Mother Name"); ?></th>
+                                                        <th data-name="mother_name"><?php echo _translate("Mother Name"); ?></th>
                                                         <?php } ?>
-                                                        <th scope="row"><?php echo _translate("Facility Name"); ?></th>
-                                                        <th scope="row"><?php echo _translate("Testing Lab"); ?></th>
+                                                        <th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+                                                        <th scope="row" data-name="lab"><?php echo _translate("Testing Lab"); ?></th>
                                                         <?php if ($formId == COUNTRY\CAMEROON) { ?>
-                                                            <th scope="row">
+                                                            <th scope="row" data-name="lab_assigned_code">
                                                                 <?php echo _translate("Lab Assigned Code"); ?>
                                                             </th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Province/State"); ?></th>
-                                                        <th><?php echo _translate("District/County"); ?></th>
-                                                        <th><?php echo _translate("Result"); ?></th>
-                                                        <th><?php echo _translate("Last Modified On"); ?></th>
-                                                        <th scope="row"><?php echo _translate("Status"); ?></th>
+                                                        <th data-name="state"><?php echo _translate("Province/State"); ?></th>
+                                                        <th data-name="district"><?php echo _translate("District/County"); ?></th>
+                                                        <th data-name="result"><?php echo _translate("Result"); ?></th>
+                                                        <th data-name="last_modified"><?php echo _translate("Last Modified On"); ?></th>
+                                                        <th scope="row" data-name="status"><?php echo _translate("Status"); ?></th>
                                                         <th><?php echo _translate("Action"); ?></th>
                                                     </tr>
                                                 </thead>
@@ -462,31 +462,31 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                                                 <thead>
                                                     <tr>
                                                         <th><input type="checkbox" id="checkPrintedRowsData" onclick="toggleAllPrintedVisible()" /></th>
-                                                        <th><?php echo _translate("Sample ID"); ?></th>
+                                                        <th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
                                                         <?php if (!$general->isStandaloneInstance()) { ?>
-                                                            <th><?php echo _translate("Remote Sample ID"); ?></th>
+                                                            <th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Batch Code"); ?></th>
-                                                        <th><?php echo _translate("Child's ID"); ?></th>
+                                                        <th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+                                                        <th data-name="patient_id"><?php echo _translate("Child's ID"); ?></th>
                                                         <?php if ($formId != COUNTRY\DRC) { ?>
-                                                        <th><?php echo _translate("Child's Name"); ?></th>
+                                                        <th data-name="patient_name"><?php echo _translate("Child's Name"); ?></th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Mother ID"); ?></th>
+                                                        <th data-name="mother_id"><?php echo _translate("Mother ID"); ?></th>
                                                         <?php if ($formId != COUNTRY\DRC) { ?>
-                                                        <th><?php echo _translate("Mother Name"); ?></th>
+                                                        <th data-name="mother_name"><?php echo _translate("Mother Name"); ?></th>
                                                         <?php } ?>
-                                                        <th scope="row"><?php echo _translate("Facility Name"); ?></th>
-                                                        <th scope="row"><?php echo _translate("Testing Lab"); ?></th>
+                                                        <th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+                                                        <th scope="row" data-name="lab"><?php echo _translate("Testing Lab"); ?></th>
                                                         <?php if ($formId == COUNTRY\CAMEROON) { ?>
-                                                            <th scope="row">
+                                                            <th scope="row" data-name="lab_assigned_code">
                                                                 <?php echo _translate("Lab Assigned Code"); ?>
                                                             </th>
                                                         <?php } ?>
-                                                        <th><?php echo _translate("Province/State"); ?></th>
-                                                        <th><?php echo _translate("District/County"); ?></th>
-                                                        <th><?php echo _translate("Result"); ?></th>
-                                                        <th><?php echo _translate("Last Modified On"); ?></th>
-                                                        <th scope="row"><?php echo _translate("Status"); ?></th>
+                                                        <th data-name="state"><?php echo _translate("Province/State"); ?></th>
+                                                        <th data-name="district"><?php echo _translate("District/County"); ?></th>
+                                                        <th data-name="result"><?php echo _translate("Result"); ?></th>
+                                                        <th data-name="last_modified"><?php echo _translate("Last Modified On"); ?></th>
+                                                        <th scope="row" data-name="status"><?php echo _translate("Status"); ?></th>
                                                         <th><?php echo _translate("Action"); ?></th>
                                                     </tr>
                                                 </thead>
@@ -662,11 +662,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
     function loadVlRequestData() {
         $.blockUI();
-        <?php if ($formId == COUNTRY\CAMEROON) { ?>
-            sort = '<?= _jsStringEscape(($general->isStandaloneInstance()) ? 13 : 14); ?>';
-        <?php } else { ?>
-            sort = '<?= _jsStringEscape((($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0)); ?>';
-        <?php } ?>
         oTable = $('#vlRequestDataTables').dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
@@ -743,7 +738,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                 },
             ],
             "aaSorting": [
-                [sort, "desc"]
+                [$('#vlRequestDataTables thead th[data-name="last_modified"]').index(), "desc"]
             ],
             "fnDrawCallback": function() {
                 var checkBoxes = document.getElementsByName("chk[]");
@@ -824,11 +819,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
     function loadPrintedVlRequestData() {
         $.blockUI();
-        <?php if ($formId == COUNTRY\CAMEROON) { ?>
-            sort = '<?= _jsStringEscape(($general->isStandaloneInstance()) ? 13 : 14); ?>';
-        <?php } else { ?>
-            sort = '<?= _jsStringEscape((($general->isStandaloneInstance()) ? 12 : 13) - ($formId == COUNTRY\DRC ? 2 : 0)); ?>';
-        <?php } ?>
         opTable = $('#printedVlRequestDataTable').dataTable({
             "bJQueryUI": false,
             "bAutoWidth": false,
@@ -904,7 +894,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
                 },
             ],
             "aaSorting": [
-                [sort, "desc"]
+                [$('#printedVlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
             ],
             "fnDrawCallback": function() {
                 var checkBoxes = document.getElementsByName("chkPrinted[]");

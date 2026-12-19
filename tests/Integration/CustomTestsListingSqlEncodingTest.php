@@ -10,6 +10,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 use App\Services\SampleAccessService;
 
@@ -349,5 +350,54 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
             $checked++;
         }
         self::assertGreaterThan(0, $checked, "no row of $endpoint linked to $page");
+    }
+
+    /** The print table's columns, as generic-print-result.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'sample_type', 'result', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as generic-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'sample_collection_date', 'sample_type', 'sample_tested_on', 'result', 'status', 'funding_source',
+        'implementing_partner', 'request_created', 'last_modified',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_generic SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'GEN001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_generic SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'GEN002'"
+        );
+
+        self::assertSame(['GEN002', 'GEN001'], NamedSortProbe::codes(
+            '/generic-tests/results/get-generic-test-result-details.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/GEN00\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        self::assertSame(['GEN002', 'GEN001'], NamedSortProbe::codes(
+            '/generic-tests/program-management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/GEN00\d/'
+        ));
+        $query = (string) ($_SESSION['genericResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.sample_id DESC', $query);
     }
 }

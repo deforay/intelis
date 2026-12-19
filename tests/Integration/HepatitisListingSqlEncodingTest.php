@@ -10,6 +10,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
 /**
@@ -278,5 +279,64 @@ final class HepatitisListingSqlEncodingTest extends TestCase
         self::assertSame([], $this->listed('/hepatitis/results/get-hepatitis-result-status.php', [
             'manifestCode' => 'MF-1" OR "1"="1',
         ]));
+    }
+
+    /** The print table's columns, as hepatitis-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'hcv_vl_count', 'hbv_vl_count', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as hepatitis-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility',
+        'hcv_vl_count', 'hbv_vl_count', 'status', 'funding_source', 'implementing_partner',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $this->acceptSecondSample();
+        $db->rawQuery(
+            "UPDATE form_hepatitis SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'HEP001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_hepatitis SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'HEP002'"
+        );
+
+        self::assertSame(['HEP002', 'HEP001'], NamedSortProbe::codes(
+            '/hepatitis/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/HEP00\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        $this->acceptSecondSample();
+
+        self::assertSame(['HEP002', 'HEP001'], NamedSortProbe::codes(
+            '/hepatitis/management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/HEP00\d/'
+        ));
+        $query = (string) ($_SESSION['hepatitisResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.hepatitis_id DESC', $query);
+    }
+
+    /** HEP002 is still at the lab in setUp(); these tests need two accepted results. */
+    private function acceptSecondSample(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_hepatitis SET result_status = 7, hcv_vl_count = '1200' WHERE sample_code = 'HEP002'"
+        );
     }
 }

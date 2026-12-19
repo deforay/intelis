@@ -12,6 +12,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
 /**
@@ -54,7 +55,8 @@ final class Covid19ListingSqlEncodingTest extends TestCase
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_countries', 'r_covid19_results', 'r_covid19_test_reasons', 'r_covid19_sample_type',
             'r_covid19_sample_rejection_reasons', 'r_funding_sources', 'r_implementation_partners',
-            'form_covid19', 'covid19_tests', 'activity_log', 'system_config', 'global_config',
+            'r_recommended_corrective_actions', 'form_covid19', 'covid19_tests', 'activity_log', 'system_config',
+            'global_config',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
 
@@ -501,5 +503,53 @@ final class Covid19ListingSqlEncodingTest extends TestCase
         LegacyAppHarness::withSession(['roleId' => 1, 'facilityMap' => (string) self::FACILITY_ID]);
 
         self::assertSame(['C19001'], $this->listed('/covid-19/results/get-record-confirmatory-tests.php', []));
+    }
+
+    /** The print table's columns, as covid-19-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'sample_type', 'result', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as covid-19-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'result', 'status', 'funding_source', 'implementing_partner',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_covid19 SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'C19001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_covid19 SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'C19002'"
+        );
+
+        self::assertSame(['C19002', 'C19001'], NamedSortProbe::codes(
+            '/covid-19/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/C1900\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        self::assertSame(['C19002', 'C19001'], NamedSortProbe::codes(
+            '/covid-19/management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/C1900\d/'
+        ));
+        $query = (string) ($_SESSION['covid19ResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.covid19_id DESC', $query);
     }
 }

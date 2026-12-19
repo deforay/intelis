@@ -257,43 +257,43 @@ $state = $geolocationService->getProvinces("yes");
 												<thead>
 													<tr>
 														<th><input type="checkbox" id="checkRowsData" onclick="toggleAllVisible()" /></th>
-														<th>
+														<th data-name="sample_code">
 															<?php echo _translate("Sample ID"); ?>
 														</th>
 														<?php if (!$general->isStandaloneInstance()) { ?>
-															<th>
+															<th data-name="remote_sample_code">
 																<?php echo _translate("Remote Sample ID"); ?>
 															</th>
 														<?php } ?>
-														<th><?php echo _translate("Batch Code"); ?></th>
-														<th>
+														<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+														<th data-name="patient_id">
 															<?php echo _translate("Patient ID"); ?>
 														</th>
-														<th>
+														<th data-name="patient_name">
 															<?php echo _translate("Patient's Name"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="facility">
 															<?php echo _translate("Facility Name"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="lab">
 															<?php echo _translate("Testing Lab"); ?>
 														</th>
-														<th>
+														<th data-name="state">
 															<?php echo _translate("Province/State"); ?>
 														</th>
-														<th>
+														<th data-name="district">
 															<?php echo _translate("District/County"); ?>
 														</th>
-														<th>
+														<th data-name="sample_type">
 															<?php echo _translate("Sample Type"); ?>
 														</th>
-														<th>
+														<th data-name="result">
 															<?php echo _translate("Result"); ?>
 														</th>
-														<th>
+														<th data-name="last_modified">
 															<?php echo _translate("Last Modified On"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="status">
 															<?php echo _translate("Status"); ?>
 														</th>
 														<th>
@@ -492,43 +492,43 @@ $state = $geolocationService->getProvinces("yes");
 												<thead>
 													<tr>
 														<th><input type="checkbox" id="checkPrintedRowsData" onclick="toggleAllPrintedVisible()" /></th>
-														<th>
+														<th data-name="sample_code">
 															<?php echo _translate("Sample ID"); ?>
 														</th>
 														<?php if (!$general->isStandaloneInstance()) { ?>
-															<th>
+															<th data-name="remote_sample_code">
 																<?php echo _translate("Remote Sample ID"); ?>
 															</th>
 														<?php } ?>
-														<th><?php echo _translate("Batch Code"); ?></th>
-														<th>
+														<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+														<th data-name="patient_id">
 															<?php echo _translate("Patient ID"); ?>
 														</th>
-														<th>
+														<th data-name="patient_name">
 															<?php echo _translate("Patient's Name"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="facility">
 															<?php echo _translate("Facility Name"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="lab">
 															<?php echo _translate("Testing Lab"); ?>
 														</th>
-														<th>
+														<th data-name="state">
 															<?php echo _translate("Province/State"); ?>
 														</th>
-														<th>
+														<th data-name="district">
 															<?php echo _translate("District/County"); ?>
 														</th>
-														<th>
+														<th data-name="sample_type">
 															<?php echo _translate("Sample Type"); ?>
 														</th>
-														<th>
+														<th data-name="result">
 															<?php echo _translate("Result"); ?>
 														</th>
-														<th>
+														<th data-name="last_modified">
 															<?php echo _translate("Last Modified On"); ?>
 														</th>
-														<th scope="row">
+														<th scope="row" data-name="status">
 															<?php echo _translate("Status"); ?>
 														</th>
 														<th>
@@ -744,7 +744,7 @@ $state = $geolocationService->getProvinces("yes");
 				},
 			],
 			"aaSorting": [
-				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"fnDrawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
@@ -900,7 +900,7 @@ $state = $geolocationService->getProvinces("yes");
 				},
 			],
 			"aaSorting": [
-				[<?php echo ($general->isSTSInstance() || $general->isLISInstance()) ? 12 : 11 ?>, "desc"]
+				[$('#printedVlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"fnDrawCallback": function() {
 				var checkBoxes = document.getElementsByName("chkPrinted[]");
