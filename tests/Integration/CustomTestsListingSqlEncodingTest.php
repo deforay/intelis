@@ -419,19 +419,23 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testApprovalListSortsByTheWholePatientName(): void
     {
+        // Sorting by surname alone, by first name alone or without the middle
+        // name gives another order than the whole name.
         $db = LegacyAppHarness::db();
         $db->rawQuery(
-            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = NULL,"
-            . " patient_last_name = 'Zulu'"
-            . " WHERE sample_code = 'GEN001'"
+            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = 'Bea',"
+            . " patient_last_name = 'Adams' WHERE sample_code = 'GEN001'"
         );
         $db->rawQuery(
-            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = NULL,"
-            . " patient_last_name = 'Adams'"
-            . " WHERE sample_code = 'GEN002'"
+            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = 'Ann',"
+            . " patient_last_name = 'Zulu' WHERE sample_code = 'GEN002'"
         );
+        $this->seed([
+            'sample_code' => 'GEN005', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
+            'patient_last_name' => 'Aaron',
+        ]);
 
-        self::assertSame(['GEN002', 'GEN001'], NamedSortProbe::codes(
+        self::assertSame(['GEN002', 'GEN001', 'GEN005'], NamedSortProbe::codes(
             '/generic-tests/results/get-generic-results-for-approval.php',
             self::APPROVAL_COLUMNS,
             'patient_name',

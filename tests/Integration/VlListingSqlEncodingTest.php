@@ -17,6 +17,8 @@ use Tests\Support\TestRun;
 
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\EXPIRED;
+use const SAMPLE_STATUS\PENDING_APPROVAL;
+use const SAMPLE_STATUS\REJECTED;
 
 /**
  * The VL request, result-entry, print, failed and approval listings, driven with
@@ -245,12 +247,14 @@ final class VlListingSqlEncodingTest extends TestCase
     public static function approvalFilters(): array
     {
         return [
-            'waiting for approval' => ['notApprovedOrRejected', ['VL001']],
-            'approved or rejected' => ['approvedOrRejected', ['VL002']],
+            // Received (6) or pending approval (8), with a result.
+            'waiting for approval' => ['notApprovedOrRejected', ['VL001', 'VL009']],
+            // Accepted (7) or rejected (4).
+            'approved or rejected' => ['approvedOrRejected', ['VL002', 'VL008']],
             // Any sample not yet expired or cancelled, tested or not.
-            'cancellable' => ['cancellable', ['VL002', 'VL001', 'VL005']],
+            'cancellable' => ['cancellable', ['VL002', 'VL001', 'VL005', 'VL008', 'VL009']],
             // Any sample with a result.
-            'no filter' => ['', ['VL002', 'VL001', 'VL006', 'VL007']],
+            'no filter' => ['', ['VL002', 'VL001', 'VL006', 'VL007', 'VL008', 'VL009']],
         ];
     }
 
@@ -271,7 +275,8 @@ final class VlListingSqlEncodingTest extends TestCase
         $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL002'");
         $db->rawQuery(
             'INSERT INTO r_sample_status (status_id, status_name) VALUES'
-            . ' (' . EXPIRED . ", 'Expired'), (" . CANCELLED . ", 'Cancelled')"
+            . ' (' . EXPIRED . ", 'Expired'), (" . CANCELLED . ", 'Cancelled'),"
+            . ' (' . PENDING_APPROVAL . ", 'Pending Approval')"
         );
         $this->seed([
             'sample_code' => 'VL005', 'result' => null, 'result_status' => 6,
@@ -284,6 +289,14 @@ final class VlListingSqlEncodingTest extends TestCase
         $this->seed([
             'sample_code' => 'VL007', 'result_status' => CANCELLED,
             'last_modified_datetime' => '2026-11-28 10:00:00',
+        ]);
+        $this->seed([
+            'sample_code' => 'VL008', 'result_status' => REJECTED,
+            'last_modified_datetime' => '2026-11-27 10:00:00',
+        ]);
+        $this->seed([
+            'sample_code' => 'VL009', 'result_status' => PENDING_APPROVAL,
+            'last_modified_datetime' => '2026-11-26 10:00:00',
         ]);
 
         self::assertSame($expected, NamedSortProbe::codes(
@@ -299,17 +312,23 @@ final class VlListingSqlEncodingTest extends TestCase
     #[RunInSeparateProcess]
     public function testApprovalListSortsByTheWholePatientName(): void
     {
+        // Sorting by surname alone, by first name alone or without the middle
+        // name gives another order than the whole name.
         $db = LegacyAppHarness::db();
         $db->rawQuery(
-            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = NULL, patient_last_name = 'Zulu'"
-            . " WHERE sample_code = 'VL001'"
+            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = 'Bea',"
+            . " patient_last_name = 'Adams' WHERE sample_code = 'VL001'"
         );
         $db->rawQuery(
-            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = NULL, patient_last_name = 'Adams'"
-            . " WHERE sample_code = 'VL002'"
+            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = 'Ann',"
+            . " patient_last_name = 'Zulu' WHERE sample_code = 'VL002'"
         );
+        $this->seed([
+            'sample_code' => 'VL005', 'patient_first_name' => 'Ben', 'patient_middle_name' => null,
+            'patient_last_name' => 'Aaron',
+        ]);
 
-        self::assertSame(['VL002', 'VL001'], NamedSortProbe::codes(
+        self::assertSame(['VL002', 'VL001', 'VL005'], NamedSortProbe::codes(
             '/vl/results/get-vl-results-for-approval.php',
             self::APPROVAL_COLUMNS,
             'patient_name',
