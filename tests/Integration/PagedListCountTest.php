@@ -14,9 +14,13 @@ use Tests\Support\TestRun;
 /**
  * The list pages that counted their rows with SQL_CALC_FOUND_ROWS and
  * FOUND_ROWS() count through getDataAndCount(), which builds its own count
- * query from the page's. Each page still answers, and its count query runs:
- * a count it could not build would fail the page or report a total that is
- * not a number.
+ * query from the page's.
+ *
+ * testEachPageAnswers() runs every page on an empty database, so each page's
+ * query and count query run. A count that fails is logged and reported as 0,
+ * so the seeded tests check totals against rows that do not fit on one page:
+ * a plain list and a grouped one. Covid19ListingSqlEncodingTest does the same
+ * for a list of samples with joins.
  *
  * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
  */
@@ -77,7 +81,7 @@ final class PagedListCountTest extends TestCase
 
     #[RunInSeparateProcess]
     #[DataProvider('pages')]
-    public function testEachPageCountsItsRows(string $page): void
+    public function testEachPageAnswers(string $page): void
     {
         LegacyAppHarness::boot(TestRun::database(self::DATABASE), ListingSortProbe::tablesFor($page));
         LegacyAppHarness::withSession(['roleId' => 1]);
@@ -87,7 +91,47 @@ final class PagedListCountTest extends TestCase
         self::assertIsArray($json, "Page did not return JSON: $body");
         self::assertIsArray($json['aaData'] ?? null, $body);
         self::assertIsNumeric($json['iTotalRecords'] ?? null, $body);
-        self::assertSame(count($json['aaData']), (int) $json['iTotalRecords'], $body);
-        self::assertSame((int) $json['iTotalRecords'], (int) $json['iTotalDisplayRecords'], $body);
+        self::assertSame(0, (int) $json['iTotalRecords'], $body);
+        self::assertSame(0, (int) $json['iTotalDisplayRecords'], $body);
+    }
+
+    /** Three symptoms, two to a page: the first page counts all three. */
+    #[RunInSeparateProcess]
+    public function testAPlainListCountsRowsBeyondItsPage(): void
+    {
+        $page = '/covid-19/reference/get-covid19-symptom-details.php';
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ListingSortProbe::tablesFor($page));
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        $db->rawQuery(
+            "INSERT INTO r_covid19_symptoms (symptom_name, symptom_status)
+             VALUES ('Fever', 'active'), ('Cough', 'active'), ('Fatigue', 'inactive')"
+        );
+
+        [$json, $body] = ListingSortProbe::post($page, ['iDisplayLength' => 2] + ListingSortProbe::FIRST_COLUMN_SORT);
+
+        self::assertIsArray($json, "Page did not return JSON: $body");
+        self::assertCount(2, $json['aaData'], $body);
+        self::assertSame(3, (int) $json['iTotalRecords'], $body);
+        self::assertSame(3, (int) $json['iTotalDisplayRecords'], $body);
+    }
+
+    /** Four rows under three names, one to a page: the list counts its three groups. */
+    #[RunInSeparateProcess]
+    public function testAGroupedListCountsItsGroups(): void
+    {
+        $page = '/hepatitis/reference/get-hepatitis-comorbidities-details.php';
+        $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), ListingSortProbe::tablesFor($page));
+        LegacyAppHarness::withSession(['roleId' => 1]);
+        $db->rawQuery(
+            "INSERT INTO r_hepatitis_comorbidities (comorbidity_name, comorbidity_status)
+             VALUES ('Diabetes', 'active'), ('Diabetes', 'inactive'), ('HIV', 'active'), ('Obesity', 'active')"
+        );
+
+        [$json, $body] = ListingSortProbe::post($page, ['iDisplayLength' => 1] + ListingSortProbe::FIRST_COLUMN_SORT);
+
+        self::assertIsArray($json, "Page did not return JSON: $body");
+        self::assertCount(1, $json['aaData'], $body);
+        self::assertSame(3, (int) $json['iTotalRecords'], $body);
+        self::assertSame(3, (int) $json['iTotalDisplayRecords'], $body);
     }
 }

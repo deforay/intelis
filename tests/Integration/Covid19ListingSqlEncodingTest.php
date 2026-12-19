@@ -292,6 +292,27 @@ final class Covid19ListingSqlEncodingTest extends TestCase
         ]));
     }
 
+    /** Three failed tests, two to a page: the first page counts all three. */
+    #[RunInSeparateProcess]
+    public function testFailedResultsCountRowsBeyondThePage(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_covid19 SET result = 'invalid', result_status = 5 WHERE sample_code IN ('C19001', 'C19002')"
+        );
+
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 2, 'sSearch' => '', 'status' => '5',
+        ], '/covid-19/results/get-failed-results.php');
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+        $json = json_decode($body, true);
+
+        self::assertIsArray($json, "Endpoint did not return JSON: $body");
+        self::assertCount(2, $json['aaData'], $body);
+        self::assertSame(3, (int) $json['iTotalRecords'], $body);
+        self::assertSame(3, (int) $json['iTotalDisplayRecords'], $body);
+    }
+
     #[RunInSeparateProcess]
     public function testFailedResultsTreatAQuoteInThePatientNameAsPartOfTheName(): void
     {

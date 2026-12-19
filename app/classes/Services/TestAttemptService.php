@@ -204,6 +204,8 @@ final class TestAttemptService
             $this->db->rollbackTransaction();
             throw $e;
         }
+        // The samples left the failed list, so the lists count again.
+        $this->db->forgetCachedCounts();
 
         return \count($ids);
     }
