@@ -118,6 +118,8 @@ SHARED_FN_PATH="/usr/local/lib/intelis/shared-functions.sh"
 SHARED_FN_URL="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/shared-functions.sh"
 
 mkdir -p "$(dirname "$SHARED_FN_PATH")"
+# Root sources what is kept here: writable by root alone, whatever the umask
+chmod go-w "$(dirname "$SHARED_FN_PATH")" 2>/dev/null || true
 
 # wget where it exists, curl otherwise — a minimal Ubuntu image has curl and no
 # wget, and this is line one of an install, so failing here means failing before
@@ -159,7 +161,7 @@ fi
 
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 40
+intelis_require_shared_fn_version 41
 
 # Existing is not the same as usable — check for a function it must define
 # before prepare_system runs anything as root.
@@ -1490,6 +1492,9 @@ rsync -a --info=progress2 "$temp_dir/intelis-master/" "$lis_path/"
 # installing the intelis command later: by then the web server's account can
 # write the copy in the installation.
 cp "$temp_dir/intelis-master/intelis" "$temp_dir/intelis-command" || rm -f "$temp_dir/intelis-command"
+# Root's commands for repairs, backups and restores, from the same download,
+# so a restore works before the first upgrade and with no network.
+install_root_commands "$temp_dir/intelis-master/scripts"
 rm -rf "$temp_dir/intelis-master/"
 
 log_action "LIS copied to ${lis_path}."

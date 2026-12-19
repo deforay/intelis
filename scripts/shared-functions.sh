@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=40
+SHARED_FN_VERSION=41
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -1031,10 +1031,76 @@ MASTER_TARBALL_URL="${MASTER_TARBALL_URL:-https://codeload.github.com/deforay/in
 # re-downloading the full codeload tarball every time.
 INTELIS_SRC_DIR="${INTELIS_SRC_DIR:-/usr/local/lib/intelis/src}"
 
+# root_only_tree <dir> [uid]
+#   True when root alone can change what is in <dir>: <dir> and everything
+#   inside it are owned by root and writable by no group or other account,
+#   and so is every folder above it, except that one above may be writable by
+#   all if its sticky bit is set, as /tmp's is: there no other account can
+#   rename or remove root's entries. Root runs scripts from such a folder. An
+#   installation is not one: it belongs to the web server's account, so a
+#   script root ran from it could be changed by anything that runs as the web
+#   app. [uid] also accepts that account, for tests run without root.
+#   Anything it cannot inspect counts against it.
+root_only_tree() {
+    local dir="$1" uid="${2:-0}" path found
+    [ -d "$dir" ] && [ ! -L "$dir" ] || return 1
+    path="$(cd "$dir" 2>/dev/null && pwd -P)" || return 1
+    local not_owned=( ! -user 0 ! -user "$uid" )
+    local writable=( -perm -g+w -o -perm -o+w )
+    # Inside, including <dir> itself; a link is refused too, as it can lead anywhere
+    found="$(find "$path" \( \( "${not_owned[@]}" \) -o "${writable[@]}" -o -type l \) -print -quit 2>/dev/null)" || return 1
+    [ -z "$found" ] || return 1
+    while [ "$path" != / ]; do
+        path="$(dirname "$path")"
+        found="$(find "$path" -maxdepth 0 \( \( "${not_owned[@]}" \) -o \( \( "${writable[@]}" \) ! -perm -1000 \) \) -print 2>/dev/null)" || return 1
+        [ -z "$found" ] || return 1
+    done
+}
+
+# install_root_command <script> <name> [folder] [uid]
+#   Install <script>, from a release root_only_tree has checked, as the command
+#   <name> in [folder] (/usr/local/bin): root runs these for repairs, backups
+#   and restores, and the installed copy works with no network, as a restore
+#   from a USB drive needs. Written beside the old copy and moved into place.
+#   An identical copy is left only if root alone can change it and it can run,
+#   which is what the intelis command and the doctor require of it. A link is an admin's own setup and is
+#   left as it is. [uid] as for root_only_tree. Never fails.
+install_root_command() {
+    local src="$1" dest="${3:-/usr/local/bin}/$2" uid="${4:-0}" tmp found
+    [ -f "$src" ] && [ ! -L "$dest" ] || return 0
+    if cmp -s "$src" "$dest" 2>/dev/null; then
+        found="$(find "$dest" -maxdepth 0 \( \( ! -user 0 ! -user "$uid" \) -o -perm -g+w -o -perm -o+w -o ! -perm -u+x \) -print 2>/dev/null)" &&
+            [ -z "$found" ] && return 0
+    fi
+    tmp="$(mktemp "${dest}.new.XXXXXX" 2>/dev/null)" || tmp=""
+    if [ -n "$tmp" ] && cp "$src" "$tmp" 2>/dev/null && chmod 755 "$tmp" 2>/dev/null && mv -f "$tmp" "$dest" 2>/dev/null; then
+        log_action "Installed ${dest}"
+    else
+        [ -n "$tmp" ] && { rm -f "$tmp" 2>/dev/null || true; }
+        print warning "Could not install ${dest}. The intelis command downloads it when it is needed."
+        log_action "Installing ${dest} failed"
+    fi
+    return 0
+}
+
+# install_root_commands <release scripts folder> [folder] [uid]
+#   The commands root runs for repairs, backups and restores, from a release.
+#   Does nothing unless root_only_tree accepts the folder.
+install_root_commands() {
+    local scripts="$1" bin="${2:-/usr/local/bin}" uid="${3:-0}"
+    root_only_tree "$scripts" "$uid" || return 0
+    install_root_command "${scripts}/restore-backup.sh" intelis-restore "$bin" "$uid"
+    install_root_command "${scripts}/remote-backup.sh" intelis-backup-setup "$bin" "$uid"
+    install_root_command "${scripts}/mysql-doctor.sh" intelis-fix-database "$bin" "$uid"
+    install_root_command "${scripts}/intelis-doctor.sh" intelis-doctor "$bin" "$uid"
+    install_root_command "${scripts}/default-host-setup.sh" intelis-host-setup "$bin" "$uid"
+    return 0
+}
+
 # git network wrapper: a generous wall-clock backstop so a hung connection can't
 # stall forever, plus a low-speed abort (below ~1KB/s for 60s) that fails a truly
-# dead link fast while a slow-but-working one survives. safe.directory='*' avoids
-# git's "dubious ownership" refusal if the mirror's owner ever differs from root.
+# dead link fast while a slow-but-working one survives. Git refuses a mirror
+# that root does not own; fetch_master_tree checks for that before using it.
 run_git() {
     local _timeout_cmd=""
     command -v timeout >/dev/null 2>&1 && _timeout_cmd="timeout --kill-after=15 ${GIT_NET_TIMEOUT:-2400}"
@@ -1043,7 +1109,7 @@ run_git() {
     # needed — and a stale one on the machine turns into a 401 followed by an
     # interactive username prompt on /dev/tty that hangs a piped run. Go
     # anonymous always; if that still fails, fail as an error, never a prompt.
-    GIT_TERMINAL_PROMPT=0 $_timeout_cmd git -c safe.directory='*' -c credential.helper= \
+    GIT_TERMINAL_PROMPT=0 $_timeout_cmd git -c credential.helper= \
         -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=60 "$@"
 }
 
@@ -1100,15 +1166,31 @@ fetch_master_tree() {
         return 0
     fi
 
+    # The release staged here is what root installs and runs. A mirror that
+    # another account could have changed is cloned again rather than used.
+    # One that cannot be removed is not used at all: git is skipped for the tarball.
+    local use_git=true
+    command -v git >/dev/null 2>&1 || use_git=false
+    if [ -e "$INTELIS_SRC_DIR" ] && ! root_only_tree "$INTELIS_SRC_DIR"; then
+        echo "master: the source mirror at ${INTELIS_SRC_DIR} is not root's alone; cloning it again"
+        rm -rf "$INTELIS_SRC_DIR" 2>/dev/null
+        if [ -e "$INTELIS_SRC_DIR" ]; then
+            echo "master: could not remove ${INTELIS_SRC_DIR}; using the tarball"
+            use_git=false
+        fi
+    fi
+
     # Attempt 1: delta-fetch an existing mirror (cheap; changed objects only).
-    if command -v git >/dev/null 2>&1 && [ -d "$INTELIS_SRC_DIR/.git" ]; then
+    if [ "$use_git" = true ] && [ -d "$INTELIS_SRC_DIR/.git" ]; then
         echo "source: updating mirror to ${INTELIS_REF} (delta fetch — only changed files)"
-        if run_git -C "$INTELIS_SRC_DIR" fetch --depth 1 origin "$INTELIS_REF" &&
-            git -c safe.directory='*' -C "$INTELIS_SRC_DIR" reset --hard FETCH_HEAD &&
-            git -c safe.directory='*' -C "$INTELIS_SRC_DIR" clean -fd; then
+        # umask 022: what root writes here is writable by root alone
+        if (umask 022 && run_git -C "$INTELIS_SRC_DIR" fetch --depth 1 origin "$INTELIS_REF" &&
+            git -C "$INTELIS_SRC_DIR" reset --hard FETCH_HEAD &&
+            git -C "$INTELIS_SRC_DIR" clean -fd); then
             # Shallow fetch/reset orphans the previous tip; sweep it now so the
             # mirror doesn't bloat over many runs.
-            git -c safe.directory='*' -C "$INTELIS_SRC_DIR" gc --prune=now --quiet 2>/dev/null || true
+            # Under the same umask: what gc rewrites must stay root's alone.
+            (umask 022 && git -C "$INTELIS_SRC_DIR" gc --prune=now --quiet) 2>/dev/null || true
             src_ready=true
             echo "master: mirror updated via delta fetch"
         else
@@ -1118,7 +1200,7 @@ fetch_master_tree() {
     fi
 
     # Attempt 2: fresh shallow clone into the mirror.
-    if [ "$src_ready" = false ] && command -v git >/dev/null 2>&1; then
+    if [ "$src_ready" = false ] && [ "$use_git" = true ]; then
         echo "source: shallow-cloning ${INTELIS_REF} into source mirror"
         local attempt
         # --branch takes a tag as well as a branch name, so the short ref works
@@ -1128,8 +1210,13 @@ fetch_master_tree() {
         for attempt in 1 2 3; do
             rm -rf "$INTELIS_SRC_DIR"
             mkdir -p "$(dirname "$INTELIS_SRC_DIR")"
-            if run_git clone --depth 1 --single-branch --branch "$clone_ref" \
-                "$MASTER_GIT_URL" "$INTELIS_SRC_DIR"; then
+            # Only InteLIS's own folder: a custom mirror's parent (/tmp, say) is
+            # checked as it is, never changed
+            if [ "$(dirname "$INTELIS_SRC_DIR")" = /usr/local/lib/intelis ]; then
+                chmod go-w /usr/local/lib/intelis 2>/dev/null || true
+            fi
+            if (umask 022 && run_git clone --depth 1 --single-branch --branch "$clone_ref" \
+                "$MASTER_GIT_URL" "$INTELIS_SRC_DIR"); then
                 src_ready=true
                 echo "master: cloned (attempt ${attempt}); future updates will be delta-only"
                 break
@@ -1139,15 +1226,24 @@ fetch_master_tree() {
         done
     fi
 
+    # Checked again after a clone: removing the mirror does not make a folder
+    # above it safe. The tarball is staged instead.
+    if [ "$src_ready" = true ] && ! root_only_tree "$INTELIS_SRC_DIR"; then
+        echo "master: the source mirror at ${INTELIS_SRC_DIR} is not root's alone; using the tarball"
+        rm -rf "$INTELIS_SRC_DIR"
+        src_ready=false
+    fi
+
     if [ "$src_ready" = true ]; then
         # Stage the working tree (minus .git, which must never reach an instance).
         echo "master: staging tree from mirror"
         rm -rf "$extract_dir"
         mkdir -p "$extract_dir"
-        rsync -a --exclude='.git' --exclude='.git/' "$INTELIS_SRC_DIR/" "$extract_dir/"
+        # Writable by root alone, whatever modes the mirror holds
+        rsync -a --chmod=go-w --exclude='.git' --exclude='.git/' "$INTELIS_SRC_DIR/" "$extract_dir/"
 
         local _master_sha
-        _master_sha=$(git -c safe.directory='*' -C "$INTELIS_SRC_DIR" rev-parse HEAD 2>/dev/null || true)
+        _master_sha=$(git -C "$INTELIS_SRC_DIR" rev-parse HEAD 2>/dev/null || true)
         if [ -n "$_master_sha" ]; then
             printf '%s\n' "$_master_sha" >"$extract_dir/VERSION.txt"
             echo "master: commit SHA $_master_sha captured"
@@ -1172,19 +1268,34 @@ fetch_master_tree() {
         fi
         echo "master: extracting"
         rm -rf "$extract_dir"
-        # codeload wraps contents in intelis-master/, matching extract_dir's
-        # basename — extract into the parent so it lands at $extract_dir.
-        tar -xzf "$master_tar" -C "$staging_dir" || {
+        # codeload wraps the contents in one folder named after the ref:
+        # intelis-master/, intelis-stable/ or intelis-<tag>/. Extracted on its
+        # own, that one folder is moved to $extract_dir, whatever its name.
+        # Owned by root and writable by root alone, whatever the archive says.
+        local unpack="${staging_dir}/.master-unpack" top
+        rm -rf "$unpack"
+        mkdir -p "$unpack" || return 1
+        (umask 022 && tar --no-same-owner --no-same-permissions -xzf "$master_tar" -C "$unpack") || {
+            rm -rf "$unpack"
             echo "master: tarball extraction failed" >&2
             return 1
         }
+        top="$(find "$unpack" -mindepth 1 -maxdepth 1 2>/dev/null)"
+        if [ "$(printf '%s\n' "$top" | grep -c .)" -ne 1 ] || [ ! -d "$top" ] || [ -L "$top" ] ||
+            ! mv "$top" "$extract_dir"; then
+            rm -rf "$unpack"
+            echo "master: the tarball does not hold one top folder" >&2
+            return 1
+        fi
+        rm -rf "$unpack"
 
-        # No local git to rev-parse; capture HEAD SHA via the GitHub API
-        # (best-effort). Tiny race: API HEAD vs. tarball content can differ by a
-        # commit if someone pushes between the two requests.
+        # No local git to rev-parse; capture the staged ref's SHA via the GitHub
+        # API (best-effort): the branch or tag staged, not master. Tiny race: the
+        # API's answer and the tarball can differ by a commit if someone pushes
+        # between the two requests.
         local _sha_response _master_sha
         _sha_response=$(curl -sS --max-time 10 \
-            "https://api.github.com/repos/deforay/intelis/commits/master" 2>/dev/null || true)
+            "https://api.github.com/repos/deforay/intelis/commits/${INTELIS_REF#refs/*/}" 2>/dev/null || true)
         _master_sha=$(printf '%s' "$_sha_response" \
             | grep -oE '"sha"[[:space:]]*:[[:space:]]*"[0-9a-f]{40}"' \
             | head -1 \
