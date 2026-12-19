@@ -1484,7 +1484,11 @@ final class MiscUtility
         if (PHP_SAPI !== 'cli') {
             return false;
         }
-        foreach (['pcntl_fork', 'pcntl_signal', 'pcntl_async_signals', 'pcntl_waitpid', 'posix_kill', 'posix_getppid'] as $fn) {
+        $needed = [
+            'pcntl_fork', 'pcntl_signal', 'pcntl_async_signals', 'pcntl_waitpid',
+            'posix_kill', 'posix_getppid', 'getmypid', 'usleep',
+        ];
+        foreach ($needed as $fn) {
             if (!function_exists($fn)) {
                 return false;
             }
@@ -1517,7 +1521,8 @@ final class MiscUtility
             });
             // Ctrl+C reaches the whole process group; the parent handles it, the child just dies.
             pcntl_signal(SIGINT, SIG_DFL);
-            $sleepMicros = max(100_000, (int) ($interval * 1_000_000));
+            $sleepMicros = (int) ($interval * 1_000_000);
+            $sleepMicros = $sleepMicros < 100_000 ? 100_000 : $sleepMicros;
             // Stop on our own if the parent is gone, so an orphan never draws forever.
             while (!$stop && posix_getppid() === $parentPid) {
                 usleep($sleepMicros);

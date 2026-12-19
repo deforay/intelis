@@ -120,7 +120,11 @@ final class MiscUtilitySpinnerKeepAliveTest extends TestCase
         };
 
         try {
-            MiscUtility::spinnerKeepAlive($this->bar(), fn() => usleep(300_000), 0.1);
+            $bar = $this->bar();
+            $before = substr_count($this->written(), '0/2');
+            MiscUtility::spinnerKeepAlive($bar, fn() => usleep(500_000), 0.1);
+            // A child must have existed and drawn, or the empty marker proves nothing.
+            self::assertGreaterThanOrEqual($before + 3, substr_count($this->written(), '0/2'));
             self::assertNoChildLeft();
             self::assertSame('', (string) file_get_contents($marker));
         } finally {
