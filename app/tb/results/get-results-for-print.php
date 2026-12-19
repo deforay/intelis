@@ -39,7 +39,7 @@ $orderColumns = [
     'lab'                => 'l_f.facility_name',
     'state'              => 'f.facility_state',
     'district'           => 'f.facility_district',
-    'result'             => 'vl.result',
+    'result'             => DataTableUtility::byLabel($db, 'vl.result', $tbResults),
     'last_modified'      => 'vl.last_modified_datetime',
     'status'             => 'ts.status_name',
 ];

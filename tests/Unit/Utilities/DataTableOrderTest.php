@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class DataTableOrderTest extends TestCase
 {
-    private const COLUMNS = ['sample_code', null, '', 'patient_name'];
+    private const COLUMNS = ['sample_code', null, '', 'facility_name'];
 
     public function testItSortsByTheNamedColumnsInTheRequestedDirections(): void
     {
@@ -23,7 +23,7 @@ final class DataTableOrderTest extends TestCase
             'iSortingCols' => '2', 'bSortable_3' => 'true', 'bSortable_0' => 'true',
         ];
 
-        self::assertSame('patient_name DESC, sample_code ASC', DataTableUtility::buildOrder($request, self::COLUMNS));
+        self::assertSame('facility_name DESC, sample_code ASC', DataTableUtility::buildOrder($request, self::COLUMNS));
     }
 
     public function testAnyOtherDirectionSortsAscending(): void
@@ -68,7 +68,7 @@ final class DataTableOrderTest extends TestCase
         ];
 
         self::assertSame(
-            'patient_name DESC, sample_code ASC, vl.id DESC',
+            'facility_name DESC, sample_code ASC, vl.id DESC',
             DataTableUtility::buildOrder($request, self::COLUMNS, 'vl.id')
         );
 

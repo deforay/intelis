@@ -676,7 +676,9 @@ CREATE TABLE `form_cd4` (
   KEY `idx_sample_code_facility` (`sample_code`,`facility_id`),
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `last_modified_datetime` (`last_modified_datetime`),
-  KEY `idx_lab_assigned_code` (`lab_assigned_code`)
+  KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `art_no_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_art_no`))),
+  KEY `first_name_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_first_name`)))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -1912,6 +1914,8 @@ CREATE TABLE `form_vl` (
   KEY `idx_result_pulled_via_api` (`result_pulled_via_api_datetime`),
   KEY `idx_facility_collection_date` (`facility_id`,`sample_collection_date`),
   KEY `idx_lab_assigned_code` (`lab_assigned_code`),
+  KEY `art_no_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_art_no`))),
+  KEY `first_name_shown` ((if((`is_encrypted` = _utf8mb4'yes'),NULL,`patient_first_name`))),
   CONSTRAINT `form_vl_ibfk_5` FOREIGN KEY (`result_status`) REFERENCES `r_sample_status` (`status_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -5100,7 +5104,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.27');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.28');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 

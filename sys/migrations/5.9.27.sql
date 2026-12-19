@@ -18,3 +18,15 @@ ALTER TABLE `form_generic` ADD INDEX `result_status` (`result_status`);
 
 UPDATE `system_config` SET `value` = '5.9.27' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

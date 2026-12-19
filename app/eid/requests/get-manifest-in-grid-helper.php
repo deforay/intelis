@@ -5,18 +5,23 @@
 use const COUNTRY\DRC;
 use App\Services\EidService;
 use App\Utilities\DateUtility;
+use App\Services\DatabaseService;
+use App\Utilities\DataTableUtility;
 use App\Services\CommonService;
 use App\Registries\ContainerRegistry;
 
 /** @var CommonService $general */
 $general = $general ?? ContainerRegistry::get(CommonService::class);
 
+/** @var DatabaseService $db */
+$db = $db ?? ContainerRegistry::get(DatabaseService::class);
+
 $formId = (int) $general->getGlobalConfig('vl_form');
 
 $eidResults = ContainerRegistry::get(EidService::class)->getEidResults();
 
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', DataTableUtility::byLabel($db, 'vl.result', $eidResults), 'vl.last_modified_datetime', 'ts.status_name'];
 if ($formId == DRC) {
     $aColumns = array_values(array_diff($aColumns, ['vl.child_name']));
     $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name']));

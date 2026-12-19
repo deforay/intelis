@@ -58,7 +58,7 @@ $orderColumns = [
      'child_name'         => ListingFilterClauseBuilder::fullName('vl.child_name', 'vl.child_surname'),
      'mother_id'          => 'vl.mother_id',
      'mother_name'        => 'vl.mother_name',
-     'result'             => 'vl.result',
+     'result'             => DataTableUtility::byLabel($db, 'vl.result', $eidResults),
      'last_modified'      => 'vl.last_modified_datetime',
      'status'             => 'ts.status_name',
 ];
