@@ -282,8 +282,13 @@ final class RootRunsNoInstallScriptTest extends TestCase
     {
         self::skipAsRoot();
         $functions = self::function('intelis', 'root_only_file');
+        // A root-owned regular file on every system. Not a command such as
+        // /usr/bin/env: where coreutils is one program, each command is a link to it.
+        $rootsOwn = '/etc/passwd';
+        $this->assertFalse(is_link($rootsOwn));
+        $this->assertSame(0, fileowner($rootsOwn));
         $link = $this->dir . '/link';
-        symlink('/usr/bin/env', $link);
+        symlink($rootsOwn, $link);
         file_put_contents($this->dir . '/mine', "#!/bin/bash\n");
 
         $ok = static function (string $file) use ($functions): bool {
@@ -291,7 +296,7 @@ final class RootRunsNoInstallScriptTest extends TestCase
             return $status === 0;
         };
 
-        $this->assertTrue($ok('/usr/bin/env'), 'a root-owned command');
+        $this->assertTrue($ok($rootsOwn), 'a file root owns');
         $this->assertFalse($ok($this->dir . '/mine'), 'a file root does not own');
         $this->assertFalse($ok($link), 'a link, even to a root-owned file');
         $this->assertFalse($ok($this->dir . '/missing'));
