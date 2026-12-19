@@ -251,6 +251,31 @@ final class HepatitisListingSqlEncodingTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testPrintListLeavesOutAnAcceptedSampleWithNoCount(): void
+    {
+        // The result form saves an empty field as '', and the result PDF has no
+        // page for a sample with neither count.
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_hepatitis SET result_status = 7, hcv_vl_count = '', hbv_vl_count = ''"
+            . " WHERE sample_code = 'HEP002'"
+        );
+
+        self::assertSame(['HEP001'], $this->listed('/hepatitis/results/get-results-for-print.php', [
+            'vlPrint' => 'not-print',
+        ]));
+    }
+
+    #[RunInSeparateProcess]
+    public function testResultStatusLeavesOutASampleWithNoCount(): void
+    {
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_hepatitis SET hcv_vl_count = '', hbv_vl_count = '' WHERE sample_code = 'HEP002'"
+        );
+
+        self::assertSame(['HEP001', 'HEP003'], $this->listed('/hepatitis/results/get-hepatitis-result-status.php', []));
+    }
+
+    #[RunInSeparateProcess]
     public function testManualResultEntryTreatsAQuoteInTheBatchCodeAsPartOfTheCode(): void
     {
         self::assertSame([], $this->listed('/hepatitis/results/hepatitis-samples-for-manual-result-entry.php', [

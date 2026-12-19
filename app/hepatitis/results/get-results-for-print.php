@@ -196,9 +196,9 @@ if (isset($_POST['implementingPartner']) && trim((string) $_POST['implementingPa
 
 if (!isset($_POST['status']) || trim((string) $_POST['status']) === '') {
     if (isset($_POST['vlPrint']) && $_POST['vlPrint'] == 'not-print') {
-        $sWhere[] = " ((vl.result_status = 7 AND (vl.hcv_vl_count is NOT NULL OR vl.hcv_vl_count  !='' OR vl.hbv_vl_count is NOT NULL OR vl.hbv_vl_count  !='')) OR (vl.result_status = 4 AND (vl.hcv_vl_count is NULL OR vl.hcv_vl_count  ='' OR vl.hbv_vl_count is NULL OR vl.hbv_vl_count  =''))) AND (result_printed_datetime is NULL OR result_printed_datetime = '0000-00-00 00:00:00')";
+        $sWhere[] = " ((vl.result_status = 7 AND (vl.hcv_vl_count != '' OR vl.hbv_vl_count != '')) OR (vl.result_status = 4 AND (vl.hcv_vl_count is NULL OR vl.hcv_vl_count  ='' OR vl.hbv_vl_count is NULL OR vl.hbv_vl_count  =''))) AND (result_printed_datetime is NULL OR result_printed_datetime = '0000-00-00 00:00:00')";
     } else {
-        $sWhere[] = " ((vl.result_status = 7 AND (vl.hcv_vl_count is NOT NULL OR vl.hcv_vl_count  !='' OR vl.hbv_vl_count is NOT NULL OR vl.hbv_vl_count  !='')) OR (vl.result_status = 4 AND (vl.hcv_vl_count is NULL OR vl.hcv_vl_count  ='' OR vl.hbv_vl_count is NULL OR vl.hbv_vl_count  =''))) AND (result_printed_datetime is not NULL)";
+        $sWhere[] = " ((vl.result_status = 7 AND (vl.hcv_vl_count != '' OR vl.hbv_vl_count != '')) OR (vl.result_status = 4 AND (vl.hcv_vl_count is NULL OR vl.hcv_vl_count  ='' OR vl.hbv_vl_count is NULL OR vl.hbv_vl_count  =''))) AND (result_printed_datetime is not NULL)";
     }
 } else {
     $sWhere[] = " vl.result_status != " . RECEIVED_AT_CLINIC;
