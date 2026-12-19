@@ -89,7 +89,7 @@ final class PagedListCountTest extends TestCase
         [$json, $body] = ListingSortProbe::post($page, ListingSortProbe::FIRST_COLUMN_SORT);
 
         self::assertIsArray($json, "Page did not return JSON: $body");
-        self::assertIsArray($json['aaData'] ?? null, $body);
+        self::assertSame([], $json['aaData'] ?? null, $body);
         self::assertIsNumeric($json['iTotalRecords'] ?? null, $body);
         self::assertSame(0, (int) $json['iTotalRecords'], $body);
         self::assertSame(0, (int) $json['iTotalDisplayRecords'], $body);
