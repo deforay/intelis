@@ -300,7 +300,9 @@ final class DataTableUtility
         $cases = [];
         foreach ($labels as $code => $label) {
             if ($label !== null) {
-                $cases[] = "WHEN X'" . bin2hex((string) $code) . "' THEN " . $db->quote($label);
+                // Labels are stored with < > & encoded: sort the text shown.
+                $shown = html_entity_decode($label, ENT_QUOTES | ENT_HTML5);
+                $cases[] = "WHEN X'" . bin2hex((string) $code) . "' THEN " . $db->quote($shown);
             }
         }
         if ($cases === []) {
