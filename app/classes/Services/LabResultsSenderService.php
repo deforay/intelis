@@ -142,7 +142,8 @@ final class LabResultsSenderService
 
         $db->reset();
         // The constructor reads every matching ID: on a big table, the longest silent step.
-        $resultBatch = $console->during('Reading the database', fn(): ResultSyncBatch => new ResultSyncBatch(
+        $reading = _translate('Reading the database');
+        $resultBatch = $console->during($reading, fn(): ResultSyncBatch => new ResultSyncBatch(
             $this->queryResults(...),
             $query,
             "$alias.$primaryKey",
@@ -196,7 +197,8 @@ final class LabResultsSenderService
             $bar = $isDryRun ? null : self::startProgressBar($console, $count);
             $bar?->message('Preparing the next batch...');
             // Each batch is read (and marked in flight) as the loop asks for it.
-            foreach ($console->each($requests, 'Preparing the next batch', $bar) as $chunkIndex => $preparedRequest) {
+            $batches = $console->each($requests, _translate('Preparing the next batch'), $bar);
+            foreach ($batches as $chunkIndex => $preparedRequest) {
                 $bar?->clear();
                 $payload = $preparedRequest['payload'];
                 $chunk = $payload['results'];
@@ -251,7 +253,8 @@ final class LabResultsSenderService
                 if ($acknowledgedSamples !== []) {
                     $bar?->message('Marking as sent...');
                     $tUpd = MiscUtility::startTimer();
-                    $marked = $console->during('Marking as sent', fn(): int => self::markAcknowledgedResults(
+                    $marking = _translate('Marking as sent');
+                    $marked = $console->during($marking, fn(): int => self::markAcknowledgedResults(
                         $db,
                         $table,
                         $primaryKey,
