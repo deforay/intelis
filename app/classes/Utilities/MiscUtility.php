@@ -22,6 +22,24 @@ use function strlen;
 final class MiscUtility
 {
 
+    /**
+     * The value as a row id (a whole number from 1 to 2147483647, the largest
+     * INT), or null when it is not one. Leading zeros are allowed: "007" is 7.
+     * Anything else, such as "", "0", "-3", " 5", "12abc" or an array, is null.
+     */
+    public static function rowIdOrNull(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value >= 1 && $value <= 2147483647 ? $value : null;
+        }
+        if (!is_string($value) || preg_match('/^0*([1-9][0-9]{0,9})$/D', $value, $m) !== 1) {
+            return null;
+        }
+        $id = (int) $m[1];
+
+        return $id <= 2147483647 ? $id : null;
+    }
+
     public static function sanitizeFilename($filename, $regex = '/[^a-zA-Z0-9\-]/', $replace = ''): string
     {
         return preg_replace($regex, (string) $replace, (string) $filename);
