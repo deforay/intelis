@@ -141,7 +141,8 @@ final class LabResultsSenderService
         }
 
         $db->reset();
-        $resultBatch = new ResultSyncBatch(
+        // The constructor reads every matching ID: on a big table, the longest silent step.
+        $resultBatch = $console->during('Reading the database', fn(): ResultSyncBatch => new ResultSyncBatch(
             $this->queryResults(...),
             $query,
             "$alias.$primaryKey",
@@ -152,7 +153,7 @@ final class LabResultsSenderService
             beforeFetch: static function (array $ids) use ($db, $table, $primaryKey): void {
                 ResultSyncAcknowledgement::markInFlight($db, $table, $primaryKey, $ids);
             }
-        );
+        ));
         $count = count($resultBatch);
 
         $acked = 0;
@@ -194,7 +195,8 @@ final class LabResultsSenderService
             );
             $bar = $isDryRun ? null : self::startProgressBar($console, $count);
             $bar?->message('Preparing the next batch...');
-            foreach ($requests as $chunkIndex => $preparedRequest) {
+            // Each batch is read (and marked in flight) as the loop asks for it.
+            foreach ($console->each($requests, 'Preparing the next batch', $bar) as $chunkIndex => $preparedRequest) {
                 $bar?->clear();
                 $payload = $preparedRequest['payload'];
                 $chunk = $payload['results'];
@@ -249,14 +251,14 @@ final class LabResultsSenderService
                 if ($acknowledgedSamples !== []) {
                     $bar?->message('Marking as sent...');
                     $tUpd = MiscUtility::startTimer();
-                    $marked = self::markAcknowledgedResults(
+                    $marked = $console->during('Marking as sent', fn(): int => self::markAcknowledgedResults(
                         $db,
                         $table,
                         $primaryKey,
                         $chunk,
                         $acknowledgedSamples,
                         $responseHeaders
-                    );
+                    ), $bar);
                     $bar?->clear();
                     if ($io !== null) {
                         self::reportMarkedResults(

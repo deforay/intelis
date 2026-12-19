@@ -2,6 +2,8 @@
 
 namespace App\Utilities;
 
+use Generator;
+use Iterator;
 use Throwable;
 use GuzzleHttp\Exception\ResponseException;
 use Symfony\Component\Console\Input\ArgvInput;
@@ -147,6 +149,50 @@ final class SyncConsole
     {
         $show = $into?->isLive() ? $into->message(...) : null;
         return new SyncConsoleWait($this->io, $label ?? _translate('Waiting for the STS'), $show);
+    }
+
+    /**
+     * Run $work under a live "$label... Ns" line: for a long query, where PHP is
+     * blocked and nothing else would move. A forked child draws the line (see
+     * MiscUtility::whileRepainting()); with $into, a terminal shows it as that bar's
+     * message, which the caller sets back afterwards.
+     *
+     * @template T
+     * @param callable():T $work
+     * @return T
+     */
+    public function during(string $label, callable $work, ?SyncConsoleProgress $into = null): mixed
+    {
+        if ($this->io === null) {
+            return $work();
+        }
+        $wait = $this->wait($label, $into);
+        try {
+            return MiscUtility::whileRepainting(fn() => $wait->tick(), $work, 0.25);
+        } finally {
+            $wait->adoptLineDrawnElsewhere();
+            $wait->done();
+            $into?->display();
+        }
+    }
+
+    /**
+     * Yield what $items yields, each step taken under during(): for a generator that
+     * reads the database between items, such as the batches of results to send.
+     *
+     * @template K
+     * @template V
+     * @param iterable<K, V> $items
+     * @return Generator<K, V>
+     */
+    public function each(iterable $items, string $label, ?SyncConsoleProgress $into = null): Generator
+    {
+        $iterator = $items instanceof Iterator ? $items : (static fn(): Generator => yield from $items)();
+        $this->during($label, $iterator->rewind(...), $into);
+        while ($iterator->valid()) {
+            yield $iterator->key() => $iterator->current();
+            $this->during($label, $iterator->next(...), $into);
+        }
     }
 
     /** Records being worked through; $max null when the total is not known. */
