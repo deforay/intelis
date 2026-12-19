@@ -10,6 +10,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 use App\Services\SampleAccessService;
 
@@ -52,7 +53,8 @@ final class TbListingSqlEncodingTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_tb_sample_rejection_reasons', 'r_recommended_corrective_actions', 'r_funding_sources',
-            'r_implementation_partners', 'r_tb_results', 'form_tb', 'activity_log', 'system_config',
+            'r_implementation_partners', 'r_tb_results', 'r_tb_test_reasons', 'r_tb_sample_type', 'form_tb',
+            'activity_log', 'system_config',
             'global_config',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
@@ -332,5 +334,53 @@ final class TbListingSqlEncodingTest extends TestCase
             $checked++;
         }
         self::assertGreaterThan(0, $checked, "no row of $endpoint linked to $page");
+    }
+
+    /** The print table's columns, as tb-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'result', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as tb-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'result', 'status', 'funding_source', 'implementing_partner',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_tb SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'TB001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_tb SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'TB002'"
+        );
+
+        self::assertSame(['TB002', 'TB001'], NamedSortProbe::codes(
+            '/tb/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/TB00\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        self::assertSame(['TB002', 'TB001'], NamedSortProbe::codes(
+            '/tb/management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/TB00\d/'
+        ));
+        $query = (string) ($_SESSION['tbResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.tb_id DESC', $query);
     }
 }

@@ -11,6 +11,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
 /**
@@ -52,7 +53,8 @@ final class EidListingSqlEncodingTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_eid_sample_rejection_reasons', 'r_funding_sources', 'r_implementation_partners',
-            'r_eid_results', 'form_eid', 'activity_log', 'system_config', 'global_config',
+            'r_eid_results', 'r_eid_sample_type', 'r_eid_test_reasons', 'r_recommended_corrective_actions',
+            'form_eid', 'activity_log', 'system_config', 'global_config',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
 
@@ -309,5 +311,57 @@ final class EidListingSqlEncodingTest extends TestCase
         self::assertSame(['EID003'], $this->listed('/eid/results/get-eid-result-status.php', [
             'facilityName' => self::OTHER_FACILITY_ID . ',0) OR (1=1',
         ]));
+    }
+
+    /** The print table's columns, as eid-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'mother_id',
+        'mother_name', 'facility', 'lab', 'lab_assigned_code', 'state', 'district', 'result', 'last_modified',
+        'status',
+    ];
+
+    /** The Export Data table's columns, as eid-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'lab_assigned_code', 'mother_id', 'result', 'status', 'funding_source', 'implementing_partner',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_eid SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'EID001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_eid SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'EID002'"
+        );
+
+        self::assertSame(['EID002', 'EID001'], NamedSortProbe::codes(
+            '/eid/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/EID00\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        // Export Data lists samples that reached a lab.
+        LegacyAppHarness::db()->rawQuery('UPDATE form_eid SET lab_id = ' . self::FACILITY_ID);
+
+        self::assertSame(['EID002', 'EID001'], NamedSortProbe::codes(
+            '/eid/management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/EID00\d/'
+        ));
+        $query = (string) ($_SESSION['eidExportResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.eid_id DESC', $query);
     }
 }

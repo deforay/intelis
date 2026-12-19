@@ -327,24 +327,24 @@ $state = $geolocationService->getProvinces("yes");
 						<table aria-describedby="table" id="vlRequestDataTable" class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>
-									<th><?php echo _translate("Sample ID"); ?></th>
+									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th><?php echo _translate("Remote Sample ID"); ?></th>
+										<th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
 									<?php } ?>
-									<th><?php echo _translate("Batch Code"); ?></th>
-									<th><?php echo _translate("Patient ID"); ?></th>
-									<th><?php echo _translate("Patient's Name"); ?></th>
-									<th scope="row"><?php echo _translate("Facility Name"); ?></th>
-									<th><?php echo _translate("Lab Name"); ?></th>
-									<th scope="row"><?php echo _translate("Sample Collection Date"); ?></th>
-									<th><?php echo _translate("Sample Type"); ?></th>
-									<th><?php echo _translate("Sample Tested On"); ?></th>
-									<th><?php echo _translate("Result"); ?></th>
-									<th scope="row"><?php echo _translate("Status"); ?></th>
-									<th><?php echo _translate("Funding Source"); ?></th>
-									<th><?php echo _translate("Implementing Partner"); ?></th>
-									<th><?php echo _translate("Request Created On"); ?></th>
-									<th><?php echo _translate("Last Modified On"); ?></th>
+									<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+									<th data-name="patient_id"><?php echo _translate("Patient ID"); ?></th>
+									<th data-name="patient_name"><?php echo _translate("Patient's Name"); ?></th>
+									<th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+									<th data-name="lab"><?php echo _translate("Lab Name"); ?></th>
+									<th scope="row" data-name="sample_collection_date"><?php echo _translate("Sample Collection Date"); ?></th>
+									<th data-name="sample_type"><?php echo _translate("Sample Type"); ?></th>
+									<th data-name="sample_tested_on"><?php echo _translate("Sample Tested On"); ?></th>
+									<th data-name="result"><?php echo _translate("Result"); ?></th>
+									<th scope="row" data-name="status"><?php echo _translate("Status"); ?></th>
+									<th data-name="funding_source"><?php echo _translate("Funding Source"); ?></th>
+									<th data-name="implementing_partner"><?php echo _translate("Implementing Partner"); ?></th>
+									<th data-name="request_created"><?php echo _translate("Request Created On"); ?></th>
+									<th data-name="last_modified"><?php echo _translate("Last Modified On"); ?></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -529,7 +529,7 @@ $state = $geolocationService->getProvinces("yes");
 				}
 			],
 			"aaSorting": [
-				[0, "asc"]
+				[$('#vlRequestDataTable thead th[data-name="sample_code"]').index(), "asc"]
 			],
 			"bProcessing": true,
 			"bServerSide": true,

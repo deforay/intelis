@@ -11,6 +11,7 @@ use App\Registries\ContainerRegistry;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\LegacyAppHarness;
+use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
 /**
@@ -52,7 +53,8 @@ final class VlListingSqlEncodingTest extends TestCase
         $db = LegacyAppHarness::boot(TestRun::database(self::DATABASE), [
             'roles', 'facility_details', 'r_sample_status', 'batch_details', 'user_details',
             'r_vl_sample_type', 'r_vl_sample_rejection_reasons', 'r_vl_test_reasons', 'r_vl_art_regimen',
-            'r_funding_sources', 'r_implementation_partners', 'form_vl', 'activity_log',
+            'r_funding_sources', 'r_implementation_partners', 'instruments', 'r_recommended_corrective_actions',
+            'form_vl', 'activity_log',
             'system_config', 'global_config', 'queue_sample_code_generation',
         ]);
         LegacyAppHarness::withSession(['roleId' => 1]);
@@ -178,6 +180,54 @@ final class VlListingSqlEncodingTest extends TestCase
         );
         self::assertSame(['VL003', 'VL002', 'VL001'], $codes);
         self::assertSame(3, $json['iTotalRecords']);
+    }
+
+    /** The print table's columns, as vl-print-results.php names them. */
+    private const PRINT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'state', 'district', 'sample_type', 'result', 'last_modified', 'status',
+    ];
+
+    /** The Export Data table's columns, as vl-export-data.php names them. */
+    private const EXPORT_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'batch_code', 'patient_id', 'patient_name', 'facility', 'lab',
+        'sample_collection_date', 'sample_type', 'sample_tested_on', 'result', 'status', 'funding_source',
+        'implementing_partner', 'request_created', 'last_modified',
+    ];
+
+    #[RunInSeparateProcess]
+    public function testPrintListSortsByTheNamedColumnWhereverItIs(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'VL001'");
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL002'");
+
+        self::assertSame(['VL002', 'VL001'], NamedSortProbe::codes(
+            '/vl/results/get-results-for-print.php',
+            self::PRINT_COLUMNS,
+            'last_modified',
+            'desc',
+            '/VL00\d/',
+            ['vlPrint' => 'not-print']
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testExportListSortsByTheNamedColumnAlongItsIndex(): void
+    {
+        // Export Data lists samples that reached a lab.
+        LegacyAppHarness::db()->rawQuery('UPDATE form_vl SET lab_id = ' . self::FACILITY_ID);
+
+        self::assertSame(['VL002', 'VL001'], NamedSortProbe::codes(
+            '/vl/program-management/get-data-export.php',
+            self::EXPORT_COLUMNS,
+            'sample_code',
+            'desc',
+            '/VL00\d/'
+        ));
+        $query = (string) ($_SESSION['vlResultQuery'] ?? '');
+        self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
+        self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.vl_sample_id DESC', $query);
     }
 
     #[RunInSeparateProcess]
