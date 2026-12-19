@@ -61,7 +61,7 @@ if (!empty($columnSearch)) {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,
+$sQuery = "SELECT vl.*,
                     f.*,s.*,fd.facility_name as labName,
                     ts.status_name
                     FROM form_hepatitis as vl
@@ -139,9 +139,8 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 
 
-$rResult = $db->rawQuery($sQuery);
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 $_SESSION['hepatitisResultNotAvailableCount'] = $iTotal;
 
 

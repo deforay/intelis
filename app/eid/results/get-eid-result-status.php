@@ -69,7 +69,7 @@ if (!empty($columnSearch) && $columnSearch != '') {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,
+$sQuery = "SELECT vl.*,
                 f.facility_name,
                 b.batch_code
             FROM form_eid as vl
@@ -135,10 +135,8 @@ if (isset($sLimit) && isset($sOffset)) {
     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
 // echo $sQuery;
-$rResult = $db->rawQuery($sQuery);
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 
 

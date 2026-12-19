@@ -57,7 +57,7 @@ if (!empty($columnSearch)) {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.sample_collection_date,
+$sQuery = "SELECT vl.sample_collection_date,
 				vl.sample_tested_datetime,
 				vl.sample_received_at_lab_datetime,
 				vl.result_printed_datetime,
@@ -122,10 +122,8 @@ if (!empty($sOrder) && $sOrder !== '') {
 if (isset($sLimit) && isset($sOffset)) {
 	$sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
-$rResult = $db->rawQuery($sQuery);
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];

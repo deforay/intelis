@@ -73,7 +73,7 @@ $aWhere = '';
 // The lab join is INNER on purpose: a sample that never reached a lab is not
 // part of tracking tested samples, and the data export applies the same rule,
 // so this report and the export agree.
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,f.*,s.*,fd.facility_name as labName,rsrr.rejection_reason_name,r_c_a.recommended_corrective_action_name,r_i_p.i_partner_name FROM form_eid as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
+$sQuery = "SELECT vl.*,f.*,s.*,fd.facility_name as labName,rsrr.rejection_reason_name,r_c_a.recommended_corrective_action_name,r_i_p.i_partner_name FROM form_eid as vl LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
 INNER JOIN facility_details as fd ON fd.facility_id=vl.lab_id
 LEFT JOIN r_eid_sample_type as s ON s.sample_id=vl.specimen_type
 LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
@@ -151,12 +151,8 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 
 
-$rResult = $db->rawQuery($sQuery);
-// print_r($rResult);
-/* Data set length after filtering */
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 $_SESSION['eidRejectionReportCount'] = $iTotal;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];

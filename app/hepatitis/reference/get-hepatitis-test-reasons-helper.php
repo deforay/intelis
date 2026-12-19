@@ -54,7 +54,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS * FROM r_hepatitis_test_reasons";
+$sQuery = "SELECT * FROM r_hepatitis_test_reasons";
 
 if ($sWhere !== []) {
     $sWhere = ' where ' . implode(' AND', $sWhere);
@@ -71,12 +71,8 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 //die($sQuery);
 // echo $sQuery;
-$rResult = $db->rawQuery($sQuery);
-// print_r($rResult);
-
-/* Data set length after filtering */
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 

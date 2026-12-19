@@ -59,7 +59,7 @@ if (!empty($columnSearch)) {
 }
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.*,f.*,s.*,fd.facility_name as labName,rsrr.rejection_reason_name,r_c_a.recommended_corrective_action_name FROM form_covid19 as vl
+$sQuery = "SELECT vl.*,f.*,s.*,fd.facility_name as labName,rsrr.rejection_reason_name,r_c_a.recommended_corrective_action_name FROM form_covid19 as vl
         LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
         LEFT JOIN facility_details as fd ON fd.facility_id=vl.lab_id
         LEFT JOIN r_covid19_sample_type as s ON s.sample_id=vl.specimen_type
@@ -134,10 +134,8 @@ if (isset($sLimit) && isset($sOffset)) {
 }
 
 
-$rResult = $db->rawQuery($sQuery);
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 $_SESSION['covid19RejectionReportCount'] = $iTotal;
 
 /*

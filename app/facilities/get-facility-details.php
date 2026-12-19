@@ -75,7 +75,7 @@ if ($orphanFacility === 'yes') {
         . " OR (d.geo_id IS NOT NULL AND f_d.facility_state_id IS NOT NULL AND (d.geo_parent IS NULL OR d.geo_parent <> f_d.facility_state_id)))";
 }
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS f_d.*, f_t.*,p.geo_name as province ,d.geo_name as district,
+$sQuery = "SELECT f_d.*, f_t.*,p.geo_name as province ,d.geo_name as district,
             p.geo_status as province_status, d.geo_status as district_status, d.geo_parent as district_parent
             FROM facility_details as f_d
             LEFT JOIN facility_type as f_t ON f_t.facility_type_id=f_d.facility_type
@@ -95,11 +95,8 @@ if (isset($sLimit) && isset($sOffset)) {
     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
 // echo $sQuery;
-$rResult = $db->rawQuery($sQuery);
-// print_r($rResult);
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 $output = ["sEcho" => (int) $_POST['sEcho'], "iTotalRecords" => $iTotal, "iTotalDisplayRecords" => $iFilteredTotal, "aaData" => []];
 
