@@ -55,7 +55,7 @@ $sOrder = "";
 
 
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, 'vl.covid19_id') ?? '';
 
 
 $sWhere = "";

@@ -269,7 +269,8 @@ final class DataTableUtility
      * stores 4 for "Positive" and 5 for "Invalid"). The list shows the label,
      * so a sort on the id puts the rows in an order the user cannot follow.
      * $labels maps each code to the label shown for it. A code with no label
-     * is shown as it is stored, and sorts the same way.
+     * is shown as it is stored, and sorts the same way. A code matches byte for
+     * byte, as the list's own lookup matches it: "A-POS" is not "a-pos".
      *
      * @param array<int|string, string> $labels
      */
@@ -282,7 +283,7 @@ final class DataTableUtility
         foreach ($labels as $code => $label) {
             $cases[] = 'WHEN ' . $db->quote((string) $code) . ' THEN ' . $db->quote((string) $label);
         }
-        return "CASE $column " . implode(' ', $cases) . " ELSE $column END";
+        return "CASE CAST($column AS BINARY) " . implode(' ', $cases) . " ELSE $column END";
     }
 
     /**
@@ -297,7 +298,9 @@ final class DataTableUtility
     private static function identifyingSort(string $column): string
     {
         $pattern = '/(?<![\w.`])(?:([A-Za-z_]\w*)\.)?(?:' . self::ENCRYPTABLE_COLUMNS . ')(?![\w`])/';
-        if (!preg_match($pattern, $column, $match)) {
+        // Text in quotes is a value, such as a result label, never a column.
+        $identifiers = (string) preg_replace("/'(?:[^'\\\\]|\\\\.|'')*'/s", "''", $column);
+        if (!preg_match($pattern, $identifiers, $match)) {
             return $column;
         }
         $flag = ($match[1] ?? '') !== '' ? "{$match[1]}.is_encrypted" : 'is_encrypted';

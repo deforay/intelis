@@ -14,6 +14,8 @@
  *   aColumns      string[] searchable columns (DataTables order; includes
  *                          'vl.remote_sample_code', dropped on standalone).
  *   orderColumns  string[] sortable columns, same order as aColumns.
+ *   primaryKey    string   the table's primary key, as vl.<column>: the last
+ *                          sort, so rows that tie keep one order across pages.
  *   manifestWhere callable (string $escapedCode): string -- the per-module
  *                          manifest filter SQL. Receives an already-escaped code.
  *   referrable    bool     optional; true only for referral modules (tb,
@@ -77,7 +79,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
     $sLimit = (int) $_POST['iDisplayLength'];
 }
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns, $cfg['primaryKey']);
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'] ?? '', $aColumns);
 
 $sWhere = [];

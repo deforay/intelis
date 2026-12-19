@@ -30,6 +30,12 @@ final class DataTableEncryptedSortTest extends TestCase
         yield 'a facility' => ['f.facility_name', 'f.facility_name'];
         yield 'a longer column name' => ['vl.patient_id_type', 'vl.patient_id_type'];
         yield 'a column of another name' => ['vl.my_patient_name', 'vl.my_patient_name'];
+        // A result label is a value: its text names no column.
+        $byLabel = "CASE CAST(vl.result AS BINARY) WHEN '4' THEN 'p.patient_id' WHEN '5' THEN 'can''t x.child_id'"
+            . " WHEN '6' THEN 'a \\' b.mother_name' ELSE vl.result END";
+        yield 'a result label naming a column' => [$byLabel, $byLabel];
+        $quoted = "COALESCE(vl.patient_name, 'unknown')";
+        yield 'a patient column beside a value' => [$quoted, "IF(vl.is_encrypted = 'yes', NULL, $quoted)"];
     }
 
     #[DataProvider('sorts')]

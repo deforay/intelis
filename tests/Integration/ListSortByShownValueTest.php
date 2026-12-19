@@ -129,7 +129,9 @@ final class ListSortByShownValueTest extends TestCase
         // Each row shows the label it sorted by.
         $labels = array_values(self::TYPES[$type]['results']);
         foreach (self::BY_LABEL[$type] as $i => $code) {
-            $cells = array_map(static fn(mixed $c): string => strtolower(trim(strip_tags((string) $c))), $rows[$i]);
+            $cells = array_map(static fn(mixed $c): string => strtolower(trim(
+                html_entity_decode(strip_tags((string) $c), ENT_QUOTES)
+            )), $rows[$i]);
             $label = strtolower($labels[(int) substr($code, -1) - 1]);
             self::assertContains($label, $cells, "$code does not show $label: " . json_encode($rows[$i]));
         }
@@ -151,6 +153,57 @@ final class ListSortByShownValueTest extends TestCase
         $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
 
         self::assertSame(['S003', 'S002', 'S001'], self::codes($rows));
+    }
+
+    /**
+     * A code matches its label byte for byte, as the list's lookup matches it.
+     * "A-POS" is not the code "a-pos", so it shows as stored and sorts as stored,
+     * before "Negative". Matched without regard to case, it sorted as "Positive".
+     */
+    #[RunInSeparateProcess]
+    public function testACodeInAnotherCaseSortsAsStored(): void
+    {
+        $endpoint = '/eid/results/get-eid-result-status.php';
+        self::boot($endpoint, 'eid');
+        self::seed('eid', 'S001', ['result' => 'b-neg']);
+        self::seed('eid', 'S002', ['result' => 'a-pos']);
+        self::seed('eid', 'S003', ['result' => 'A-POS']);
+
+        $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
+
+        self::assertSame(['S003', 'S001', 'S002'], self::codes($rows));
+    }
+
+    /** @return iterable<string, array{string, string, int, array<string, string>}> */
+    public static function newlyShownLabels(): iterable
+    {
+        yield 'tb manifest' => ['/tb/requests/get-manifest-in-grid-helper.php', 'tb', 9,
+            ['manifestCode' => self::MANIFEST]];
+        yield 'covid19 requests' => ['/covid-19/requests/get-request-list.php', 'covid19', 10,
+            ['hidesrcofreq' => '']];
+    }
+
+    /**
+     * The TB manifest grid and the COVID-19 request list now show a result's
+     * label. A label holding markup shows as text.
+     *
+     * @param array<string, string> $post
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('newlyShownLabels')]
+    public function testANewlyShownLabelShowsAsText(string $endpoint, string $type, int $sort, array $post): void
+    {
+        self::boot($endpoint, $type);
+        $code = (string) array_key_first(self::TYPES[$type]['results']);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE " . self::TYPES[$type]['list'] . " SET result = '<b>Positive</b>' WHERE result_id = ?",
+            [$code]
+        );
+        self::seed($type, 'S001', ['result' => $code]);
+
+        $rows = self::rows($endpoint, $sort, 'asc', $post);
+
+        self::assertContains('&lt;b&gt;Positive&lt;/b&gt;', $rows[0], json_encode($rows[0]));
     }
 
     /**
