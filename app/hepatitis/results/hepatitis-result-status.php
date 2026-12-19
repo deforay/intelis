@@ -257,18 +257,18 @@ foreach ($rejectionTypeResult as $type) {
 							<thead>
 								<tr>
 									<th><input type="checkbox" id="checkTestsData" onclick="toggleAllVisible()" /></th>
-									<th><?php echo _translate("Sample ID"); ?></th>
+									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th><?php echo _translate("Remote Sample ID"); ?></th>
+										<th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
 									<?php } ?>
-									<th scope="row"><?php echo _translate("Sample Collection Date"); ?></th>
-									<th><?php echo _translate("Batch Code"); ?></th>
-									<th><?php echo _translate("Patient ID"); ?></th>
-									<th><?php echo _translate("Paitent Name"); ?></th>
-									<th scope="row"><?php echo _translate("Facility Name"); ?></th>
-									<th><?php echo _translate("HCV VL Result"); ?></th>
-									<th><?php echo _translate("HBV VL Result"); ?></th>
-									<th><?php echo _translate("Last Modified on"); ?></th>
+									<th scope="row" data-name="sample_collection_date"><?php echo _translate("Sample Collection Date"); ?></th>
+									<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+									<th data-name="patient_id"><?php echo _translate("Patient ID"); ?></th>
+									<th data-name="patient_name"><?php echo _translate("Paitent Name"); ?></th>
+									<th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+									<th data-name="hcv_result"><?php echo _translate("HCV VL Result"); ?></th>
+									<th data-name="hbv_result"><?php echo _translate("HBV VL Result"); ?></th>
+									<th data-name="last_modified"><?php echo _translate("Last Modified on"); ?></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -411,12 +411,14 @@ foreach ($rejectionTypeResult as $type) {
 					"sClass": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
-				}
+					"sClass": "center"
+				},
+				{
+					"sClass": "center"
+				},
 			],
 			"aaSorting": [
-				[<?= ($general->isStandaloneInstance()) ? 7 : 8; ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"fnDrawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");

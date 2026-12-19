@@ -14,6 +14,7 @@ use App\Services\SampleAccessService;
 use App\Services\DatabaseService;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DataTableUtility;
+use App\Utilities\ListingFilterClauseBuilder;
 
 
 // Sanitized values from $request object
@@ -46,19 +47,28 @@ $primaryKey = "eid_id";
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'vl.mother_name', 'f.facility_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'vl.mother_id', 'vl.mother_name', 'f.facility_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+     'sample_code'        => ['vl.sample_code', 'vl.facility_id'],
+     'remote_sample_code' => 'vl.remote_sample_code',
+     'batch_code'         => 'b.batch_code',
+     'facility'           => 'f.facility_name',
+     'child_id'           => 'vl.child_id',
+     'child_name'         => ListingFilterClauseBuilder::fullName('vl.child_name', 'vl.child_surname'),
+     'mother_id'          => 'vl.mother_id',
+     'mother_name'        => 'vl.mother_name',
+     'result'             => 'vl.result',
+     'last_modified'      => 'vl.last_modified_datetime',
+     'status'             => 'ts.status_name',
+];
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
      $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-     $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 if ($formId == DRC) {
      $aColumns = array_values(array_diff($aColumns, ['vl.child_name', 'vl.mother_name']));
-     $orderColumns = array_values(array_diff($orderColumns, ['vl.child_name', 'vl.mother_name']));
-}
-if (isset($_POST['vlPrint']) && $_POST['vlPrint'] == 'print') {
-     array_unshift($orderColumns, "vl.eid_id");
 }
 /* Indexed column (used for fast and accurate table cardinality) */
 $sIndexColumn = $primaryKey;
@@ -73,7 +83,7 @@ if (isset($_POST['iDisplayStart']) && $_POST['iDisplayLength'] != '-1') {
 
 
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.eid_id');
 
 
 $sWhere = [];
@@ -106,29 +116,28 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT vl.eid_id, vl.sample_code, vl.remote_sample,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. Every filter here matches most
+// samples or reads quickly in that order: no result yet, a result, rejected, or
+// not yet printed.
+$hint = 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.eid_id, vl.sample_code, vl.remote_sample,
                vl.remote_sample_code, vl.sample_collection_date, vl.sample_tested_datetime,
-               vl.child_id,vl.mother_id, vl.child_name,vl.mother_name, vl.result, vl.reason_for_eid_test, vl.last_modified_datetime as lastModifiedDate,
+               vl.child_id,vl.mother_id, vl.child_name, vl.child_surname, vl.mother_name, vl.result, vl.reason_for_eid_test, vl.last_modified_datetime as lastModifiedDate,
                vl.eid_test_platform, vl.result_status, vl.clinician_name,
                vl.caretaker_phone_number,vl.locked, vl.result_approved_datetime, vl.result,
                vl.result_reviewed_datetime, vl.sample_received_at_hub_datetime, vl.sample_received_at_lab_datetime,
                vl.result_dispatched_datetime, vl.result_printed_datetime, vl.result_approved_by,
-               vl.is_encrypted,b.*,ts.*,f.facility_name,
-               l_f.facility_name as labName,
-               l_f.facility_logo as facilityLogo,
-               l_f.header_text as headerText,
+               vl.is_encrypted,b.batch_code, ts.status_name,f.facility_name,
                f.facility_code,
                f.facility_state,
-               f.facility_district,
-               u_d.user_name as reviewedBy,
-               a_u_d.user_name as approvedBy
+               f.facility_district
                FROM form_eid as vl
                LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
-               LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
                INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-               LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-               LEFT JOIN user_details as u_d ON u_d.user_id=vl.result_reviewed_by
-               LEFT JOIN user_details as a_u_d ON a_u_d.user_id=vl.result_approved_by";
+               LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 
 [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
 if (isset($_POST['batchCode']) && trim((string) $_POST['batchCode']) !== '') {
@@ -206,6 +215,7 @@ foreach ($rResult as $aRow) {
      if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
           $aRow['child_id'] = $general->crypto('decrypt', $aRow['child_id'], $key);
           $aRow['child_name'] = $general->crypto('decrypt', $aRow['child_name'], $key);
+          $aRow['child_surname'] = $general->crypto('decrypt', $aRow['child_surname'], $key);
           $aRow['mother_id'] = $general->crypto('decrypt', $aRow['mother_id'], $key);
           $aRow['mother_name'] = $general->crypto('decrypt', $aRow['mother_name'], $key);
      }
@@ -225,7 +235,7 @@ foreach ($rResult as $aRow) {
      if ($formId != DRC) {
           $row[] = $aRow['mother_name'];
      }
-     $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
+     $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
 
      if (isset($aRow['lastModifiedDate']) && trim((string) $aRow['lastModifiedDate']) !== '' && $aRow['lastModifiedDate'] != '0000-00-00 00:00:00') {
           $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['lastModifiedDate'], true);

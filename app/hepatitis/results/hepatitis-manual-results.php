@@ -231,18 +231,18 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 							class="table table-bordered table-striped" aria-hidden="true">
 							<thead>
 								<tr>
-									<th><?php echo _translate("Sample ID"); ?></th>
+									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th><?php echo _translate("Remote Sample ID"); ?></th>
+										<th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
 									<?php } ?>
-									<th><?php echo _translate("Batch Code"); ?></th>
-									<th scope="row"><?php echo _translate("Facility Name"); ?></th>
-									<th><?php echo _translate("Patient ID"); ?></th>
-									<th><?php echo _translate("Patient Name"); ?></th>
-									<th><?php echo _translate("HCV VL Result"); ?></th>
-									<th><?php echo _translate("HBV VL Result"); ?></th>
-									<th><?php echo _translate("Modified On"); ?></th>
-									<th scope="row"><?php echo _translate("Status"); ?></th>
+									<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+									<th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+									<th data-name="patient_id"><?php echo _translate("Patient ID"); ?></th>
+									<th data-name="patient_name"><?php echo _translate("Patient Name"); ?></th>
+									<th data-name="hcv_result"><?php echo _translate("HCV VL Result"); ?></th>
+									<th data-name="hbv_result"><?php echo _translate("HBV VL Result"); ?></th>
+									<th data-name="last_modified"><?php echo _translate("Modified On"); ?></th>
+									<th scope="row" data-name="status"><?php echo _translate("Status"); ?></th>
 									<th><?php echo _translate("Action"); ?></th>
 								</tr>
 							</thead>
@@ -390,7 +390,7 @@ $testingLabsDropdown = $general->generateSelectOptions($testingLabs, null, "-- S
 			}
 			],
 			"aaSorting": [
-				[<?= ($general->isStandaloneInstance()) ? 7 : 8; ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"bProcessing": true,
 			"bServerSide": true,

@@ -286,7 +286,7 @@ foreach ($rResult as $aRow) {
      }
 
      $row[] = $aRow['mother_id'];
-     $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
+     $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
      $row[] = ($aRow['status_name']);
      $row[] = $aRow['funding_source_name'] ?? null;
      $row[] = $aRow['i_partner_name'] ?? null;

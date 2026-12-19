@@ -32,12 +32,28 @@ $vlsmFormId = (int) $general->getGlobalConfig('vl_form');
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_art_no', ListingFilterClauseBuilder::fullName('vl.patient_first_name', 'vl.patient_middle_name', 'vl.patient_last_name'), 'f.facility_name', 'f.facility_code', 's.sample_name', 'vl.cd4_result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_art_no', 'vl.patient_first_name', 'f.facility_name', 'f.facility_code', 's.sample_name', 'vl.cd4_result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+     'sample_code'            => ['vl.sample_code', 'vl.facility_id'],
+     'remote_sample_code'     => 'vl.remote_sample_code',
+     'sample_collection_date' => 'vl.sample_collection_date',
+     'batch_code'             => 'b.batch_code',
+     'patient_id'             => 'vl.patient_art_no',
+     'patient_name'           => ListingFilterClauseBuilder::fullName(
+          'vl.patient_first_name',
+          'vl.patient_middle_name',
+          'vl.patient_last_name'
+     ),
+     'facility'               => 'f.facility_name',
+     'sample_type'            => 's.sample_name',
+     'result'                 => 'vl.cd4_result',
+     'last_modified'          => 'vl.last_modified_datetime',
+];
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
      $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-     $orderColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -49,8 +65,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = "";
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.cd4_id') ?? '';
 
 
 
@@ -80,7 +95,15 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 }
 
 
-$sQuery = "SELECT vl.*,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. That suits the filters most
+// samples match. The results waiting for review are a few hundred samples among
+// every sample received: those are read through the result_status index and sorted.
+$waitingForReview = ($_POST['statusFilter'] ?? '') === 'notApprovedOrRejected';
+$hint = $waitingForReview ? 'NO_BNL() JOIN_PREFIX(vl) INDEX(vl result_status)' : 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.*,
                f.facility_name,
                s.sample_name,
                b.batch_code, ts.status_id
@@ -88,9 +111,7 @@ $sQuery = "SELECT vl.*,
                LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
                LEFT JOIN r_cd4_sample_types as s ON s.sample_id=vl.specimen_type
                LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-               LEFT JOIN r_vl_art_regimen as art ON vl.current_regimen=art.art_id
-               LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-               LEFT JOIN r_implementation_partners as imp ON imp.i_partner_id=vl.implementing_partner";
+               LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 
 
 [$start_date, $end_date] = DateUtility::dayRange($_POST['sampleCollectionDate'] ?? '');
@@ -113,7 +134,7 @@ $cancellableFilter = (isset($_POST['statusFilter']) && $_POST['statusFilter'] ==
 if (isset($_POST['statusFilter']) && $_POST['statusFilter'] != '') {
      if ($_POST['statusFilter'] == 'approvedOrRejected') {
           $sWhere[] = ' vl.result_status IN (4,7)';
-     } elseif ($_POST['statusFilter'] == 'notApprovedOrRejected') {
+     } elseif ($waitingForReview) {
           $sWhere[] = ' vl.result_status IN (6,8)';
      } elseif ($cancellableFilter) {
           // Cancellation is allowed for any sample that is not already Expired (10) or Cancelled (12),
@@ -160,8 +181,6 @@ $output = [
 
 foreach ($rResult as $aRow) {
 
-     $aRow['sample_collection_date'] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
-
      $status = '<select class="form-control"  name="status[]" id="' . $aRow['cd4_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . $aRow['status_id'] . ')">
                <option value="">' . _translate("-- Select --") . '</option>
                <option value="' . ACCEPTED . '" ' . ($aRow['status_id'] == ACCEPTED ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
@@ -175,15 +194,14 @@ foreach ($rResult as $aRow) {
      if (!$general->isStandaloneInstance()) {
           $row[] = $aRow['remote_sample_code'];
      }
+     $patientFname = $aRow['patient_first_name'];
+     $patientMname = $aRow['patient_middle_name'];
+     $patientLname = $aRow['patient_last_name'];
      if (!empty($aRow['is_encrypted']) && $aRow['is_encrypted'] == 'yes') {
           $aRow['patient_art_no'] = $general->crypto('decrypt', $aRow['patient_art_no'], $key);
           $patientFname = $general->crypto('decrypt', $patientFname, $key);
           $patientMname = $general->crypto('decrypt', $patientMname, $key);
           $patientLname = $general->crypto('decrypt', $patientLname, $key);
-     } else {
-          $patientFname = $aRow['patient_first_name'];
-          $patientMname = $aRow['patient_middle_name'];
-          $patientLname = $aRow['patient_last_name'];
      }
 
      $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');

@@ -35,6 +35,31 @@ final class NamedSortProbe
         string $codePattern,
         array $post = []
     ): array {
+        $codes = [];
+        foreach (self::rows($endpoint, $names, $sortBy, $direction, $post) as $row) {
+            foreach ($row as $cell) {
+                if (preg_match($codePattern, strip_tags((string) $cell), $m) === 1) {
+                    $codes[] = $m[0];
+                    break;
+                }
+            }
+        }
+
+        return $codes;
+    }
+
+    /**
+     * @param list<string> $names the table's column names, in order
+     * @param array<string, mixed> $post the page's other fields
+     * @return list<list<mixed>> the rows the endpoint listed, in order
+     */
+    public static function rows(
+        string $endpoint,
+        array $names,
+        string $sortBy,
+        string $direction,
+        array $post = []
+    ): array {
         $names = ['', 'column_on_some_installs_only', ...$names];
         $position = array_search($sortBy, $names, true);
         if ($position === false) {
@@ -53,16 +78,6 @@ final class NamedSortProbe
             throw new \RuntimeException("$endpoint did not list rows: $body");
         }
 
-        $codes = [];
-        foreach ($json['aaData'] as $row) {
-            foreach ((array) $row as $cell) {
-                if (preg_match($codePattern, strip_tags((string) $cell), $m) === 1) {
-                    $codes[] = $m[0];
-                    break;
-                }
-            }
-        }
-
-        return $codes;
+        return array_map(static fn(mixed $row): array => array_values((array) $row), $json['aaData']);
     }
 }

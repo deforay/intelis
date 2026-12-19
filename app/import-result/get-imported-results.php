@@ -284,9 +284,9 @@ foreach ($rResult as $aRow) {
         '</span>';
     $row[] = $controlName;
     if ($aRow['module'] == 'eid') {
-        $row[] = $eidResults[$aRow['result']] ?? $aRow['result'];
+        $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
     } elseif ($aRow['module'] == 'covid19') {
-        $row[] = $covid19Results[$aRow['result']] ?? $aRow['result'];
+        $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
     } else {
         $row[] = $aRow['result'];
     }

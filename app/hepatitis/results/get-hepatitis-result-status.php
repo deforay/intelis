@@ -1,7 +1,5 @@
 <?php
-use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
-use const SAMPLE_STATUS\LOST_OR_MISSING;
 use const SAMPLE_STATUS\CANCELLED;
 use const SAMPLE_STATUS\EXPIRED;
 use App\Utilities\ListingFilterClauseBuilder;
@@ -41,12 +39,24 @@ $key = (string) $general->getGlobalConfig('key');
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.external_sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_name', 'l.facility_name', 'vl.hcv_vl_count', 'vl.hbv_vl_count', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.external_sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_name', 'f.facility_name', 'l.facility_name', 'vl.hcv_vl_count', 'vl.hbv_vl_count', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'            => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code'     => 'vl.remote_sample_code',
+    'sample_collection_date' => 'vl.sample_collection_date',
+    'batch_code'             => 'b.batch_code',
+    'patient_id'             => 'vl.patient_id',
+    'patient_name'           => ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'),
+    'facility'               => 'f.facility_name',
+    'hcv_result'             => 'vl.hcv_vl_count',
+    'hbv_result'             => 'vl.hbv_vl_count',
+    'last_modified'          => 'vl.last_modified_datetime',
+];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -57,7 +67,7 @@ $sTable = $tableName;
 [$sOffset, $sLimit] = DataTableUtility::paging($_POST);
 
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns);
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.hepatitis_id');
 
 $columnSearch = $general->multipleColumnSearch($_POST['sSearch'], $aColumns);
 $sWhere = [];
@@ -66,7 +76,15 @@ if (!empty($columnSearch) && $columnSearch != '') {
 }
 
 
-$sQuery = "SELECT vl.*, l.facility_name as labName,b.batch_code,f.facility_name FROM form_hepatitis as vl
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. That suits the filters most
+// samples match. The results waiting for review are a few hundred samples among
+// every sample received: those are read through the result_status index and sorted.
+$waitingForReview = ($_POST['statusFilter'] ?? '') === 'notApprovedOrRejected';
+$hint = $waitingForReview ? 'NO_BNL() JOIN_PREFIX(vl) INDEX(vl result_status)' : 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.*, b.batch_code, f.facility_name FROM form_hepatitis as vl
             LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
             LEFT JOIN facility_details as l ON vl.lab_id=l.facility_id
             INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
@@ -91,7 +109,7 @@ $cancellableFilter = (isset($_POST['statusFilter']) && $_POST['statusFilter'] ==
 if (isset($_POST['statusFilter']) && $_POST['statusFilter'] != '') {
     if ($_POST['statusFilter'] == 'approvedOrRejected') {
         $sWhere[] = ' vl.result_status IN (4,7)';
-    } elseif ($_POST['statusFilter'] == 'notApprovedOrRejected') {
+    } elseif ($waitingForReview) {
         $sWhere[] = ' vl.result_status IN (6,8)';
     } elseif ($cancellableFilter) {
         // Cancellation is allowed for any sample that is not already Expired (10) or Cancelled (12),
@@ -156,13 +174,6 @@ foreach ($rResult as $aRow) {
 
 
     
- $status = '<select class="form-control"  name="status[]" id="' . $aRow['hepatitis_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . (int) $aRow['result_status'] . ')">
-               <option value="">' . _translate("-- Select --") . '</option>
-               <option value="' . ACCEPTED . '" ' . ($aRow['result_status'] == ACCEPTED ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
-               <option value="' . REJECTED . '" ' . ($aRow['result_status'] == REJECTED ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>
-               <option value="' . LOST_OR_MISSING . '" ' . ($aRow['result_status'] == LOST_OR_MISSING ? "selected=selected" : "") . '>' . _translate("Lost") . '</option>
-               <option value="' . CANCELLED . '" ' . ($aRow['result_status'] == CANCELLED ? "selected=selected" : "") . '>' . _translate("Cancelled") . '</option>
-               </select><br><br>';
 
     $row = [];
     $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['hepatitis_id'] . '"  value="' . $aRow['hepatitis_id'] . '" onclick="toggleTest(this);"  />';
@@ -184,7 +195,6 @@ foreach ($rResult as $aRow) {
     $row[] = VlResultDisplayUtility::iuPerMl($aRow['hbv_vl_count']);
 
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
-    //$row[] = $status;
 
     $output['aaData'][] = $row;
 }

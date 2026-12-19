@@ -80,6 +80,7 @@ final class ListingSortProbe
         '/eid/' => ['r_eid_results'],
         '/tb/' => ['form_tb', 'r_tb_results'],
         '/generic-tests/' => ['form_generic'],
+        '/hepatitis/' => ['r_hepatitis_results'],
     ];
 
     /** Tables another table points at with a foreign key: they are created first. */

@@ -8,7 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The Export Data, Print Result and result approval tables name their sortable columns
+ * The Export Data, Print Result, result approval, Result Status and manual result
+ * entry tables name their sortable columns
  * (<th data-name>), and each endpoint sorts by those names. A name the page
  * gives and the endpoint does not know would leave that column unsortable, so
  * every name on each page must be in its endpoint's $orderColumns map, and each
@@ -65,6 +66,42 @@ final class NamedSortColumnsTest extends TestCase
                 'generic-tests/results/get-generic-results-for-approval.php',
                 'last_modified',
             ],
+            ['cd4/results/cd4-result-status.php', 'cd4/results/get-cd4-result-status.php', 'last_modified'],
+            [
+                'covid-19/results/covid-19-result-status.php',
+                'covid-19/results/get-covid-19-result-status.php',
+                'last_modified',
+            ],
+            ['eid/results/eid-result-status.php', 'eid/results/get-eid-result-status.php', 'last_modified'],
+            [
+                'hepatitis/results/hepatitis-result-status.php',
+                'hepatitis/results/get-hepatitis-result-status.php',
+                'last_modified',
+            ],
+            ['tb/results/tb-result-status.php', 'tb/results/get-tb-result-status.php', 'last_modified'],
+            ['vl/results/vl-test-result.php', 'vl/results/get-manual-results.php', 'last_modified'],
+            ['cd4/results/cd4-manual-results.php', 'cd4/results/get-manual-results.php', 'last_modified'],
+            [
+                'generic-tests/results/generic-test-results.php',
+                'generic-tests/results/get-manual-results.php',
+                'last_modified',
+            ],
+            [
+                'covid-19/results/covid-19-manual-results.php',
+                'covid-19/results/covid-19-samples-for-manual-result-entry.php',
+                'last_modified',
+            ],
+            [
+                'eid/results/eid-manual-results.php',
+                'eid/results/eid-samples-for-manual-result-entry.php',
+                'last_modified',
+            ],
+            [
+                'hepatitis/results/hepatitis-manual-results.php',
+                'hepatitis/results/hepatitis-samples-for-manual-result-entry.php',
+                'last_modified',
+            ],
+            ['tb/results/tb-manual-results.php', 'tb/results/tb-samples-for-manual-result-entry.php', 'last_modified'],
         ];
         foreach ($pairs as [$page, $endpoint, $default]) {
             yield $page => [$page, $endpoint, $default];
@@ -97,15 +134,16 @@ final class NamedSortColumnsTest extends TestCase
                     continue;
                 }
                 $unnamed[] = $position;
-                // Only the print pages' row checkbox and Action buttons go
-                // unnamed: they are not sortable. Export Data lists data only.
+                // Only a row checkbox, the Action buttons and the CD4 Result
+                // Status drop-down go unnamed: they are not sortable. Export Data
+                // lists data only.
                 self::assertStringNotContainsString(
                     'export-data',
                     $page,
                     "#$table on $page has an unnamed column: $th"
                 );
                 self::assertMatchesRegularExpression(
-                    '/type="checkbox"|_translate\("Action"\)/',
+                    '/type="checkbox"|_translate\("(Action|Status)"\)/',
                     $th,
                     "#$table on $page leaves a column unnamed: $th"
                 );
@@ -166,7 +204,9 @@ final class NamedSortColumnsTest extends TestCase
             preg_match('/<table\b[^>]*\bid="' . $table . '"[^>]*>.*?<thead>(.*?)<\/thead>/s', $source, $head),
             "no header for #$table"
         );
-        preg_match_all('/<th\b[^>]*>.*?<\/th>/s', $head[1], $th);
+        // A heading inside an HTML comment is not part of the table.
+        $header = (string) preg_replace('/<!--.*?-->/s', '', $head[1]);
+        preg_match_all('/<th\b[^>]*>.*?<\/th>/s', $header, $th);
         self::assertNotEmpty($th[0], "#$table has no headings");
 
         return $th[0];

@@ -37,7 +37,7 @@ $manifestGrid = [
         $row[] = $patientFname . " " . $patientLname;
         $row[] = $aRow['facility_state'];
         $row[] = $aRow['facility_district'];
-        $row[] = $covid19Results[$aRow['result']] ?? $aRow['result'];
+        $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
         $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
         $row[] = $aRow['status_name'];
         return $row;

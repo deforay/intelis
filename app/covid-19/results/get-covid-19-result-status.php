@@ -28,12 +28,23 @@ $primaryKey = "covid19_id";
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_name', 'f.facility_code', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_name', 'f.facility_name', 'f.facility_code', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'            => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code'     => 'vl.remote_sample_code',
+    'sample_collection_date' => 'vl.sample_collection_date',
+    'batch_code'             => 'b.batch_code',
+    'patient_id'             => 'vl.patient_id',
+    'patient_name'           => ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'),
+    'facility'               => 'f.facility_name',
+    'result'                 => 'vl.result',
+    'last_modified'          => 'vl.last_modified_datetime',
+];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
 }
 
 /* Indexed column (used for fast and accurate table cardinality) */
@@ -45,8 +56,7 @@ $sTable = $tableName;
 
 
 
-$sOrder = "";
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.covid19_id') ?? '';
 
 
 
@@ -77,7 +87,15 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT vl.*,b.batch_code,f.facility_name FROM form_covid19 as vl
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. That suits the filters most
+// samples match. The results waiting for review are a few hundred samples among
+// every sample received: those are read through the result_status index and sorted.
+$waitingForReview = ($_POST['statusFilter'] ?? '') === 'notApprovedOrRejected';
+$hint = $waitingForReview ? 'NO_BNL() JOIN_PREFIX(vl) INDEX(vl result_status)' : 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.*,b.batch_code,f.facility_name FROM form_covid19 as vl
             LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
             LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status
             LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
@@ -110,7 +128,7 @@ $cancellableFilter = (isset($_POST['statusFilter']) && $_POST['statusFilter'] ==
 if (isset($_POST['statusFilter']) && $_POST['statusFilter'] != '') {
     if ($_POST['statusFilter'] == 'approvedOrRejected') {
         $sWhere[] =  ' vl.result_status IN (4,7)';
-    } elseif ($_POST['statusFilter'] == 'notApprovedOrRejected') {
+    } elseif ($waitingForReview) {
         $sWhere[] = ' vl.result_status IN (6,8)';
     } elseif ($cancellableFilter) {
         // Cancellation is allowed for any sample that is not already Expired (10) or Cancelled (12),
@@ -169,12 +187,6 @@ foreach ($rResult as $aRow) {
     $patientLname = ($general->crypto('doNothing', $aRow['patient_surname'], $aRow['patient_id']));
 
 
-    $status = '<select class="form-control"  name="status[]" id="' . $aRow['covid19_id'] . '" title="' . _translate("Select status") . '" onchange="updateStatus(this,' . (int) $aRow['result_status'] . ')">
-               <option value="">' . _translate("-- Select --") . '</option>
-               <option value="7" ' . ($aRow['result_status'] == "7" ? "selected=selected" : "") . '>' . _translate("Accepted") . '</option>
-               <option value="4" ' . ($aRow['result_status'] == "4"  ? "selected=selected" : "") . '>' . _translate("Rejected") . '</option>
-               <option value="2" ' . ($aRow['result_status'] == "2"  ? "selected=selected" : "") . '>' . _translate("Lost") . '</option>
-               </select><br><br>';
 
     $row = [];
     $row[] = '<input type="checkbox" name="chk[]" class="checkTests" id="chk' . $aRow['covid19_id'] . '"  value="' . $aRow['covid19_id'] . '" onclick="toggleTest(this);"  />';
@@ -192,9 +204,8 @@ foreach ($rResult as $aRow) {
     $row[] = $aRow['patient_id'];
     $row[] = $patientFname . " " . $patientLname;
     $row[] = ($aRow['facility_name']);
-    $row[] = $covid19Results[$aRow['result']] ?? $aRow['result'];
+    $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
-    $row[] = $status;
 
     $output['aaData'][] = $row;
 }

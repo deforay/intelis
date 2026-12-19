@@ -39,15 +39,23 @@ $primaryKey = "tb_id";
 
 $sampleCode = 'sample_code';
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_name', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'b.batch_code', 'vl.patient_id', 'vl.patient_name', 'f.facility_name', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+// Each sortable column by the name its <th data-name> gives it. The table sends
+// the names, so a column shown only on some installs cannot shift the sort.
+$orderColumns = [
+    'sample_code'        => ['vl.sample_code', 'vl.facility_id'],
+    'remote_sample_code' => 'vl.remote_sample_code',
+    'batch_code'         => 'b.batch_code',
+    'facility'           => 'f.facility_name',
+    'patient_id'         => 'vl.patient_id',
+    'patient_name'       => ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'),
+    'result'             => 'vl.result',
+    'last_modified'      => 'vl.last_modified_datetime',
+    'status'             => 'ts.status_name',
+];
 if ($general->isSTSInstance()) {
     $sampleCode = 'remote_sample_code';
 } elseif ($general->isStandaloneInstance()) {
     $aColumns = array_values(array_diff($aColumns, ['vl.remote_sample_code']));
-    $orderColumns = array_values(array_diff($orderColumns, ['vl.remote_sample_code']));
-}
-if (isset($_POST['vlPrint']) && $_POST['vlPrint'] == 'print') {
-    array_unshift($orderColumns, "vl.tb_id");
 }
 /* Indexed column (used for fast and accurate table cardinality) */
 $sIndexColumn = $primaryKey;
@@ -60,7 +68,7 @@ $sTable = $tableName;
 
 $sOrder = "";
 
-$sOrder = DataTableUtility::buildOrder($_POST, $orderColumns) ?? '';
+$sOrder = DataTableUtility::buildOrderByName($_POST, $orderColumns, 'vl.tb_id') ?? '';
 
 
 $sWhere = [];
@@ -91,28 +99,27 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT vl.tb_id,vl.sample_code, vl.external_sample_code,
+// NO_BNL keeps MySQL from hash-joining the small lookup tables, and JOIN_PREFIX(vl)
+// reads the samples first. Every join is a key lookup from vl, so the page reads
+// the samples in the order of the index its sort follows and stops at the page,
+// instead of sorting every matching sample first. Every filter here matches most
+// samples or reads quickly in that order: no result yet, a result, rejected, or
+// not yet printed.
+$hint = 'NO_BNL() JOIN_PREFIX(vl)';
+$sQuery = "SELECT /*+ $hint */ vl.tb_id,vl.sample_code, vl.external_sample_code,
     vl.remote_sample_code, vl.patient_id, vl.patient_name,
     vl.patient_surname,vl.patient_phone,vl.patient_gender,vl.reason_for_tb_test,
     vl.specimen_type,vl.tb_test_platform,vl.result_status,vl.locked,vl.is_sample_rejected,vl.reason_for_sample_rejection,
     vl.result,vl.result_reviewed_datetime,vl.result_reviewed_by,vl.result_approved_datetime,vl.result_approved_by,vl.is_encrypted,
-    vl.result_dispatched_datetime,vl.last_modified_datetime as lastModifiedDate,vl.last_modified_by,b.*,ts.*,f.facility_name,
-    l_f.facility_name as labName,
-    l_f.facility_logo as facilityLogo,
-    l_f.header_text as headerText,
+    vl.result_dispatched_datetime,vl.last_modified_datetime as lastModifiedDate,vl.last_modified_by,b.batch_code, ts.status_name,f.facility_name,
     f.facility_code,
     f.facility_state,
-    f.facility_district,
-    u_d.user_name as reviewedBy,
-    a_u_d.user_name as approvedBy
+    f.facility_district
 
     FROM form_tb as vl
     LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
-    LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
     INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
-    LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id
-    LEFT JOIN user_details as u_d ON u_d.user_id=vl.result_reviewed_by
-    LEFT JOIN user_details as a_u_d ON a_u_d.user_id=vl.result_approved_by";
+    LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id";
 $start_date = '';
 $end_date = '';
 $t_start_date = '';
@@ -211,7 +218,7 @@ foreach ($rResult as $aRow) {
     $row[] = ($aRow['facility_name']);
     $row[] = $aRow['patient_id'];
     $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
-    $row[] = $tbResults[$aRow['result']] ?? $aRow['result'] ?? null;
+    $row[] = $tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? null;
 
     $row[] = DateUtility::humanReadableDateFormat($aRow['lastModifiedDate'] ?? '', true);
     $row[] = $aRow['status_name'];

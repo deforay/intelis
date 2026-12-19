@@ -305,23 +305,23 @@ foreach ($rejectionTypeResult as $type) {
 							<thead>
 								<tr>
 									<th><input type="checkbox" id="checkTestsData" onclick="toggleAllVisible()" /></th>
-									<th><?php echo _translate("Sample ID"); ?></th>
+									<th data-name="sample_code"><?php echo _translate("Sample ID"); ?></th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th><?php echo _translate("Remote Sample ID"); ?></th>
+										<th data-name="remote_sample_code"><?php echo _translate("Remote Sample ID"); ?></th>
 									<?php } ?>
-									<th scope="row"><?php echo _translate("Sample Collection Date"); ?></th>
-									<th><?php echo _translate("Batch Code"); ?></th>
-									<th><?php echo _translate("Child's ID"); ?></th>
+									<th scope="row" data-name="sample_collection_date"><?php echo _translate("Sample Collection Date"); ?></th>
+									<th data-name="batch_code"><?php echo _translate("Batch Code"); ?></th>
+									<th data-name="child_id"><?php echo _translate("Child's ID"); ?></th>
 									<?php if ($formId != DRC) { ?>
-									<th><?php echo _translate("Child's Name"); ?></th>
+									<th data-name="child_name"><?php echo _translate("Child's Name"); ?></th>
 									<?php } ?>
-									<th><?php echo _translate("Mother's ID"); ?></th>
+									<th data-name="mother_id"><?php echo _translate("Mother's ID"); ?></th>
 									<?php if ($formId != DRC) { ?>
-									<th><?php echo _translate("Mother's Name"); ?></th>
+									<th data-name="mother_name"><?php echo _translate("Mother's Name"); ?></th>
 									<?php } ?>
-									<th scope="row"><?php echo _translate("Facility Name"); ?></th>
-									<th><?php echo _translate("Result"); ?></th>
-									<th><?php echo _translate("Last Modified on") ?></th>
+									<th scope="row" data-name="facility"><?php echo _translate("Facility Name"); ?></th>
+									<th data-name="result"><?php echo _translate("Result"); ?></th>
+									<th data-name="last_modified"><?php echo _translate("Last Modified on") ?></th>
 									<?php if ((_isAllowed("/eid/requests/eid-edit-request.php"))) { ?>
 										<!--<th>Action</th>-->
 									<?php } ?>
@@ -447,7 +447,7 @@ foreach ($rejectionTypeResult as $type) {
 
 			],
 			"aaSorting": [
-				[<?= ($general->isStandaloneInstance() ? 10 : 11) - ($formId == DRC ? 2 : 0); ?>, "desc"]
+				[$('#vlRequestDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"fnDrawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
