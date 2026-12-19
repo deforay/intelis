@@ -68,16 +68,8 @@ final class ExportAndPrintColumnNamesTest extends TestCase
     public function testEveryNamedColumnIsOneTheEndpointCanSort(string $page, string $endpoint, string $default): void
     {
         $pageSource = self::source($page);
-        $endpointSource = self::source($endpoint);
+        $known = self::orderColumnNames(self::source($endpoint));
 
-        preg_match_all('/<th\b[^>]*\bdata-name="([a-z_]+)"/', $pageSource, $m);
-        $names = array_values(array_unique($m[1]));
-        self::assertNotEmpty($names, "$page names none of its columns");
-
-        $known = self::orderColumnNames($endpointSource);
-        self::assertSame([], array_values(array_diff($names, $known)), "$page names columns $endpoint cannot sort");
-
-        // Each table sorts by default on its own column, found by name.
         preg_match_all(
             '/\$\(\'#(\w+)\'\)\.dataTable\(\{.*?"aaSorting":\s*\[\s*\[\s*(.*?"(?:asc|desc)")/s',
             $pageSource,
@@ -86,17 +78,45 @@ final class ExportAndPrintColumnNamesTest extends TestCase
         );
         self::assertNotEmpty($tables, "$page has no table");
         foreach ($tables as [, $table, $sort]) {
+            $names = [];
+            foreach (self::headings($pageSource, $table) as $th) {
+                if (preg_match('/\bdata-name="([a-z_]+)"/', $th, $name)) {
+                    $names[] = $name[1];
+                    continue;
+                }
+                // Only the row checkbox and the Action buttons go unnamed: they
+                // are not sortable.
+                self::assertMatchesRegularExpression(
+                    '/type="checkbox"|_translate\("Action"\)/',
+                    $th,
+                    "#$table on $page leaves a column unnamed: $th"
+                );
+            }
+            $unknown = array_values(array_diff($names, $known));
+            self::assertSame([], $unknown, "#$table names columns $endpoint cannot sort");
+            self::assertContains($default, $names, "#$table has a $default column");
+
+            // Each table sorts by default on its own column, found by name.
             self::assertMatchesRegularExpression(
                 '/^\$\(\'#' . $table . ' thead th\[data-name="' . $default . '"\]\'\)\.index\(\), "(asc|desc)"/',
                 trim($sort),
                 "#$table sorts by default on $default"
             );
-            self::assertMatchesRegularExpression(
-                '/id="' . $table . '".*?<thead>.*?data-name="' . $default . '".*?<\/thead>/s',
-                $pageSource,
-                "#$table has a $default column"
-            );
         }
+    }
+
+    /** @return list<string> the <th> elements in the header of the table with this id */
+    private static function headings(string $source, string $table): array
+    {
+        self::assertSame(
+            1,
+            preg_match('/<table\b[^>]*\bid="' . $table . '"[^>]*>.*?<thead>(.*?)<\/thead>/s', $source, $head),
+            "no header for #$table"
+        );
+        preg_match_all('/<th\b[^>]*>.*?<\/th>/s', $head[1], $th);
+        self::assertNotEmpty($th[0], "#$table has no headings");
+
+        return $th[0];
     }
 
     /** @return list<string> */

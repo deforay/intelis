@@ -189,8 +189,9 @@ final class DataTableUtility
      * the next column.
      *
      * $columns maps each name to its SQL column, or to a list of columns: the
-     * extra ones break ties in the same direction, so a sort can follow a
-     * composite index such as (sample_code, facility_id). $tieBreaker is a
+     * first is the sort, the rest break ties in the same direction after every
+     * requested sort, so a single sort can follow a composite index such as
+     * (sample_code, facility_id). $tieBreaker is a
      * unique column added last, as in buildOrder(). A name the map does not
      * hold, or a column the table marks as not sortable, adds nothing.
      *
@@ -207,6 +208,7 @@ final class DataTableUtility
 
         $order = [];
         $used = [];
+        $ties = [];
         $direction = null;
         for ($i = 0; $i < $sortingCols; $i++) {
             $columnIndex = (int) ($request['iSortCol_' . $i] ?? -1);
@@ -220,16 +222,27 @@ final class DataTableUtility
 
             $dir = strtoupper((string) ($request['sSortDir_' . $i] ?? 'ASC')) === 'DESC' ? 'DESC' : 'ASC';
             $direction ??= $dir;
-            foreach ((array) $columns[$name] as $column) {
-                if (!isset($used[$column])) {
-                    $used[$column] = true;
-                    $order[] = "$column $dir";
-                }
+            $mapped = (array) $columns[$name];
+            $column = array_shift($mapped);
+            if (!isset($used[$column])) {
+                $used[$column] = true;
+                $order[] = "$column $dir";
+            }
+            foreach ($mapped as $tie) {
+                $ties[] = [$tie, $dir];
             }
         }
 
         if ($order === []) {
             return null;
+        }
+        // Index tie-breakers go after every sort the user asked for, so they
+        // never decide the order ahead of a second sort column.
+        foreach ($ties as [$tie, $dir]) {
+            if (!isset($used[$tie])) {
+                $used[$tie] = true;
+                $order[] = "$tie $dir";
+            }
         }
         if ($tieBreaker !== null && !isset($used[$tieBreaker])) {
             $order[] = "$tieBreaker $direction";
