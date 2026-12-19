@@ -154,9 +154,10 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
 
     /**
      * The page's default filter lists S001 to S003: on Result Status, results
-     * waiting for review, and on manual result entry, samples with no result yet.
-     * S004 to S006 are left out by it. The three are modified in the order 3, 1, 2,
-     * which neither their codes nor the order they were saved in follow.
+     * waiting for review, and on manual result entry, received samples with no
+     * result yet. The three are modified in the order 3, 1, 2, which neither their
+     * codes nor the order they were saved in follow. S004 to S006 are left out,
+     * S005 by its status alone and S006 by its result alone.
      *
      * @param list<string> $names
      * @param array<string, string> $post
@@ -171,14 +172,14 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
     ): void {
         self::boot($endpoint, $type);
         $manual = isset($post['status']);
-        $listed = $manual ? ['result' => null, 'status' => RECEIVED_AT_TESTING_LAB] : ['result' => '500'];
-        self::seed($type, 'S001', $listed + ['status' => RECEIVED_AT_TESTING_LAB, 'modified' => '2026-12-02']);
-        self::seed($type, 'S002', $listed + ['status' => PENDING_APPROVAL, 'modified' => '2026-12-03']);
-        self::seed($type, 'S003', $listed + ['status' => RECEIVED_AT_TESTING_LAB, 'modified' => '2026-12-01']);
-        // Left out: accepted, cancelled, and a sample still waiting for its result
-        // (on Result Status) or one with a result (on manual result entry).
+        $result = $manual ? null : '500';
+        $second = $manual ? RECEIVED_AT_TESTING_LAB : PENDING_APPROVAL;
+        $received = RECEIVED_AT_TESTING_LAB;
+        self::seed($type, 'S001', ['result' => $result, 'status' => $received, 'modified' => '2026-12-02']);
+        self::seed($type, 'S002', ['result' => $result, 'status' => $second, 'modified' => '2026-12-03']);
+        self::seed($type, 'S003', ['result' => $result, 'status' => $received, 'modified' => '2026-12-01']);
         self::seed($type, 'S004', ['result' => '500', 'status' => ACCEPTED, 'modified' => '2026-12-04']);
-        self::seed($type, 'S005', ['result' => '500', 'status' => CANCELLED, 'modified' => '2026-12-05']);
+        self::seed($type, 'S005', ['result' => $result, 'status' => CANCELLED, 'modified' => '2026-12-05']);
         self::seed($type, 'S006', [
             'result' => $manual ? '500' : null, 'status' => RECEIVED_AT_TESTING_LAB, 'modified' => '2026-12-06',
         ]);
@@ -191,6 +192,36 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
             '/S00\d/',
             $post
         ));
+    }
+
+    /**
+     * The facilities sort Amber, Hilltop, Riverside, which neither the sample codes
+     * nor the order the samples were saved in follow. The manual result entry lists
+     * of COVID-19, EID, Hepatitis and TB sorted Facility by a patient column.
+     *
+     * @param list<string> $names
+     * @param array<string, string> $post
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('everyList')]
+    public function testTheFacilitySortsByTheFacilityName(
+        string $endpoint,
+        string $type,
+        array $names,
+        array $post
+    ): void {
+        self::boot($endpoint, $type);
+        $facilities = ['S001' => self::FACILITY_ID, 'S002' => self::FACILITY_ID + 2, 'S003' => self::FACILITY_ID + 1];
+        foreach ($facilities as $code => $facility) {
+            self::seed($type, $code, ['result' => '500', 'status' => ACCEPTED, 'facility' => $facility]);
+        }
+        // Every sample with a result, whatever its status.
+        $post = isset($post['status']) ? ['status' => 'result'] : ['statusFilter' => 'cancellable'];
+
+        self::assertSame(
+            ['S002', 'S003', 'S001'],
+            NamedSortProbe::codes($endpoint, $names, 'facility', 'asc', '/S00\d/', $post)
+        );
     }
 
     /**
@@ -282,7 +313,9 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
 
         $db->rawQuery(
             "INSERT INTO facility_details (facility_id, facility_name, facility_type, vlsm_instance_id, status)
-             VALUES (" . self::FACILITY_ID . ", 'Riverside Clinic', 1, 'test', 'active')"
+             VALUES (" . self::FACILITY_ID . ", 'Riverside Clinic', 1, 'test', 'active'),
+                    (" . (self::FACILITY_ID + 1) . ", 'Hilltop Clinic', 1, 'test', 'active'),
+                    (" . (self::FACILITY_ID + 2) . ", 'Amber Clinic', 1, 'test', 'active')"
         );
         $db->rawQuery(
             'INSERT INTO r_sample_status (status_id, status_name) VALUES'
@@ -292,7 +325,9 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
     }
 
     /**
-     * @param array{result?: ?string, status: int, modified?: string, name?: list<?string>, encrypted?: bool} $sample
+     * @param array{
+     *     result?: ?string, status: int, modified?: string, name?: list<?string>, encrypted?: bool, facility?: int
+     * } $sample
      */
     private static function seed(string $type, string $code, array $sample): void
     {
@@ -302,7 +337,7 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
         $row = $meta['extra'] + [
             'sample_code' => $code,
             'unique_id' => bin2hex(random_bytes(8)),
-            'facility_id' => self::FACILITY_ID,
+            'facility_id' => $sample['facility'] ?? self::FACILITY_ID,
             'sample_collection_date' => '2026-11-20 09:00:00',
             'result_status' => $sample['status'],
             'last_modified_datetime' => ($sample['modified'] ?? '2026-12-01') . ' 10:00:00',
