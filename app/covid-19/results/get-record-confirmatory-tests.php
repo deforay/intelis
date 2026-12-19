@@ -25,7 +25,7 @@ $covid19Service = ContainerRegistry::get(Covid19Service::class);
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
-$covid19Results = $covid19Service->getCovid19Results();
+$covid19Results = $covid19Service->getResultLabels();
 
 $tableName = "form_covid19";
 $primaryKey = "covid19_id";

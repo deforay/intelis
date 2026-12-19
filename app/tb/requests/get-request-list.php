@@ -39,7 +39,7 @@ $testRequestsService->processSampleCodeQueue();
 
 /** @var TbService $tbService */
 $tbService = ContainerRegistry::get(TbService::class);
-$tbResults = $tbService->getTbResults() ?? [];
+$tbResults = $tbService->getResultLabels() ?? [];
 
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);

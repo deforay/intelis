@@ -44,7 +44,7 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 
 /** @var EidService $eidService */
 $eidService = ContainerRegistry::get(EidService::class);
-$eidResults = $eidService->getEidResults();
+$eidResults = $eidService->getResultLabels();
 
 $barCodeEnabled = $general->getGlobalConfig('bar_code_printing');
 $key = (string) $general->getGlobalConfig('key');

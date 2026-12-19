@@ -38,7 +38,7 @@ final class EidExportService extends AbstractSampleExportService
         $drc = ['forms' => [DRC]];
         $notDrc = ['exceptForms' => [DRC]];
         $detail = ['detail' => true];
-        $eidResults = $this->eidService->getEidResults();
+        $eidResults = $this->eidService->getResultLabels();
 
         return [
             X::column(_translate('S.No.'), static fn(array $r, int $no): int => $no),

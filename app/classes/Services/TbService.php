@@ -64,6 +64,18 @@ final class TbService extends AbstractTestService
         return $response;
     }
 
+    /**
+     * Every result's label by its code, the results since deactivated included,
+     * for a list or an export that shows a stored result: an older sample keeps
+     * the label it was given. Two codes can share a label.
+     *
+     * @return array<int|string, ?string>
+     */
+    public function getResultLabels(): array
+    {
+        return array_column($this->db->rawQuery('SELECT result_id, result FROM r_tb_results'), 'result', 'result_id');
+    }
+
     public function getTbResults($type = null, $updatedDateTime = null): array
     {
         $query = "SELECT result_id,result FROM r_tb_results where status='active' ";

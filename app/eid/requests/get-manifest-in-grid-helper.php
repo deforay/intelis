@@ -18,7 +18,7 @@ $db = $db ?? ContainerRegistry::get(DatabaseService::class);
 
 $formId = (int) $general->getGlobalConfig('vl_form');
 
-$eidResults = ContainerRegistry::get(EidService::class)->getEidResults();
+$eidResults = ContainerRegistry::get(EidService::class)->getResultLabels();
 
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
 $orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.child_id', 'vl.child_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', DataTableUtility::byLabel($db, 'vl.result', $eidResults), 'vl.last_modified_datetime', 'ts.status_name'];

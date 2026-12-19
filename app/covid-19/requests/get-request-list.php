@@ -7,6 +7,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Services\Covid19Service;
 use App\Services\DatabaseService;
 use App\Utilities\DataTableUtility;
 use App\Utilities\ListingFilterClauseBuilder;
@@ -38,13 +39,7 @@ $testRequestsService->processSampleCodeQueue();
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
-// Every result label, those since deactivated included: an older request
-// still shows the label it was given.
-$covid19Results = array_column(
-    $db->rawQuery('SELECT result_id, result FROM r_covid19_results'),
-    'result',
-    'result_id'
-);
+$covid19Results = ContainerRegistry::get(Covid19Service::class)->getResultLabels();
 
 $gconfig = $general->getGlobalConfig();
 

@@ -30,7 +30,7 @@ $general = ContainerRegistry::get(CommonService::class);
 
 /** @var EidService $eidService */
 $eidService = ContainerRegistry::get(EidService::class);
-$eidResults = $eidService->getEidResults();
+$eidResults = $eidService->getResultLabels();
 
 $sarr = $general->getSystemConfig();
 $key = (string) $general->getGlobalConfig('key');
