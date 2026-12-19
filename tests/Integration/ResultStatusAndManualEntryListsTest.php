@@ -261,16 +261,16 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
     public static function encryptedNames(): iterable
     {
         $lists = self::lists();
-        yield 'CD4 Result Status' => [...$lists['CD4 Result Status'], 'Ann Bea Zulu'];
-        yield 'EID Result Status' => [...$lists['EID Result Status'], 'Ann Zulu'];
-        yield 'EID manual result entry' => [...$lists['EID manual result entry'], 'Ann Zulu'];
+        yield 'CD4 Result Status' => [...$lists['CD4 Result Status'], 'Ann Bea Zulu&lt;b&gt;'];
+        yield 'EID Result Status' => [...$lists['EID Result Status'], 'Ann Zulu&lt;b&gt;'];
+        yield 'EID manual result entry' => [...$lists['EID manual result entry'], 'Ann Zulu&lt;b&gt;'];
     }
 
     /**
      * On an install that encrypts patient details, the list shows the name as it
      * was entered. CD4 Result Status decrypted the name parts before it read them
      * and showed no name, and the EID lists left the child's surname encrypted or
-     * did not read it.
+     * did not read it. The name shows as text: markup in it is escaped.
      *
      * @param list<string> $names
      * @param array<string, string> $post
@@ -286,7 +286,8 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
     ): void {
         self::boot($endpoint, $type);
         LegacyAppHarness::db()->insert('global_config', ['name' => 'key', 'value' => self::KEY]);
-        $name = $type === 'eid' ? ['Ann', 'Zulu'] : ['Ann', 'Bea', 'Zulu'];
+        // The surname holds markup, which the list shows as text.
+        $name = $type === 'eid' ? ['Ann', 'Zulu<b>'] : ['Ann', 'Bea', 'Zulu<b>'];
         $manual = isset($post['status']);
         self::seed($type, 'S001', [
             'result' => $manual ? null : '500', 'status' => RECEIVED_AT_TESTING_LAB,

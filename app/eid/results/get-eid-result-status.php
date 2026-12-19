@@ -200,7 +200,7 @@ foreach ($rResult as $aRow) {
     $row[] = $aRow['batch_code'];
     $row[] = $aRow['child_id'];
     if ($formId != DRC) {
-        $row[] = trim(($aRow['child_name'] ?? '') . ' ' . ($aRow['child_surname'] ?? ''));
+        $row[] = _escapeRequestValue(trim(($aRow['child_name'] ?? '') . ' ' . ($aRow['child_surname'] ?? '')));
     }
     $row[] = $aRow['mother_id'];
     if ($formId != DRC) {

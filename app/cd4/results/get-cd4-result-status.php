@@ -207,7 +207,7 @@ foreach ($rResult as $aRow) {
      $row[] = DateUtility::humanReadableDateFormat($aRow['sample_collection_date'] ?? '');
      $row[] = $aRow['batch_code'];
      $row[] = $aRow['patient_art_no'];
-     $row[] = $patientFname . " " . $patientMname . " " . $patientLname;
+     $row[] = _escapeRequestValue(trim("$patientFname $patientMname $patientLname"));
      $row[] = $aRow['facility_name'];
      $row[] = $aRow['sample_name'];
      $row[] = $aRow['cd4_result'];

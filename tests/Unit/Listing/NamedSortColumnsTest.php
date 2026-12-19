@@ -18,6 +18,43 @@ use PHPUnit\Framework\TestCase;
  */
 final class NamedSortColumnsTest extends TestCase
 {
+    /**
+     * The headings each name may sit on. A name on the heading of another column
+     * sorts that heading by the wrong column, as the Facility heading of some
+     * manual result entry lists once sorted by a patient column.
+     */
+    private const LABELS = [
+        'batch_code' => ['Batch Code'],
+        'child_id' => ["Child's ID"],
+        'child_name' => ["Child's Name"],
+        'district' => ['District/County'],
+        'facility' => ['Facility Name'],
+        'funding_source' => ['Funding Source'],
+        'hbv_result' => ['HBV VL Result'],
+        'hbv_vl_count' => ['HBV VL Count', 'HBV VL Result'],
+        'hcv_result' => ['HCV VL Result'],
+        'hcv_vl_count' => ['HCV VL Count', 'HCV VL Result'],
+        'health_insurance_code' => ['Universal Health Coverage'],
+        'implementing_partner' => ['Implementing Partner'],
+        'lab' => ['Lab Name', 'Testing Lab', 'Testing Labs'],
+        'lab_assigned_code' => ['Lab Assigned Code'],
+        'last_modified' => ['Last Modified On', 'Last Modified on', 'Modified On'],
+        'mother_id' => ['Mother ID', "Mother's ID"],
+        'mother_name' => ['Mother Name', "Mother's Name"],
+        'patient_id' => ["Child's ID", 'Patient ID', 'Unique ART No', 'Unique ART No.'],
+        'patient_name' => ["Child's Name", 'Paitent Name', 'Patient Name', "Patient's Name"],
+        'remote_sample_code' => ['Remote Sample ID'],
+        'request_created' => ['Request Created On'],
+        'result' => ['Result'],
+        'sample_code' => ['Sample ID'],
+        'sample_collection_date' => ['Sample Collection Date'],
+        'sample_tested_on' => ['Sample Tested On'],
+        'sample_type' => ['Sample Type'],
+        'state' => ['Province/State'],
+        'status' => ['Status'],
+        'testing_lab' => ['Testing Lab'],
+    ];
+
     /** @return iterable<string, array{string, string, string}> page, endpoint, default sort */
     public static function pages(): iterable
     {
@@ -131,6 +168,13 @@ final class NamedSortColumnsTest extends TestCase
             foreach (self::headings($pageSource, $table) as $position => $th) {
                 if (preg_match('/\bdata-name="([a-z_]+)"/', $th, $name)) {
                     $names[] = $name[1];
+                    self::assertMatchesRegularExpression('/_translate\("([^"]+)"/', $th, "#$table on $page: $th");
+                    preg_match('/_translate\("([^"]+)"/', $th, $label);
+                    self::assertContains(
+                        $label[1],
+                        self::LABELS[$name[1]] ?? [],
+                        "#$table on $page names its \"{$label[1]}\" heading {$name[1]}"
+                    );
                     continue;
                 }
                 $unnamed[] = $position;
