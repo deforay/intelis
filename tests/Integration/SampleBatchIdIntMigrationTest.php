@@ -64,8 +64,8 @@ final class SampleBatchIdIntMigrationTest extends TestCase
     public function testVarcharColumnsBecomeIntAndKeepEveryBatchId(): void
     {
         $db = self::$db;
-        $values = ['12', '007', '', '0', '00', 'abc', '12abc', ' 5', '99999999999', null];
-        $expected = [12, 7, null, null, null, null, null, null, null, null];
+        $values = ['12', '007', '1000000000', '2147483647', '', '0', '00', 'abc', '12abc', ' 5', '2147483648', null];
+        $expected = [12, 7, 1000000000, 2147483647, null, null, null, null, null, null, null, null];
 
         // Rows go in as an older release stored them: VARCHAR, no strict mode.
         // Only sample_batch_id matters here, so the rows name no sample status.

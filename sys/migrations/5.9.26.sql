@@ -7,12 +7,15 @@
 -- could not look a batch up in the sample_batch_id index: every "samples in this
 -- batch" query read the whole index. The other tests already use INT.
 --
--- No batch has an id of 0 or less, so 0, an empty string or any other value that
--- is not a batch id means "no batch". Each becomes NULL first, so the change of
--- type keeps every real batch id and never stores 0.
-UPDATE `form_vl` SET `sample_batch_id` = NULL WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,8}$';
-UPDATE `form_cd4` SET `sample_batch_id` = NULL WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,8}$';
-UPDATE `form_generic` SET `sample_batch_id` = NULL WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,8}$';
+-- A batch id is a whole number from 1 to 2147483647, the largest INT. 0, an empty
+-- string or any other value that is not one means "no batch". Each becomes NULL
+-- first, so the change of type keeps every real batch id and never stores 0.
+UPDATE `form_vl` SET `sample_batch_id` = NULL
+  WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,9}$' OR CAST(`sample_batch_id` AS UNSIGNED) > 2147483647;
+UPDATE `form_cd4` SET `sample_batch_id` = NULL
+  WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,9}$' OR CAST(`sample_batch_id` AS UNSIGNED) > 2147483647;
+UPDATE `form_generic` SET `sample_batch_id` = NULL
+  WHERE `sample_batch_id` NOT REGEXP '^0*[1-9][0-9]{0,9}$' OR CAST(`sample_batch_id` AS UNSIGNED) > 2147483647;
 ALTER TABLE `form_vl` MODIFY `sample_batch_id` INT NULL DEFAULT NULL;
 ALTER TABLE `form_cd4` MODIFY `sample_batch_id` INT NULL DEFAULT NULL;
 ALTER TABLE `form_generic` MODIFY `sample_batch_id` INT NULL DEFAULT NULL;
