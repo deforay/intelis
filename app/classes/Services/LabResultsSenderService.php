@@ -115,8 +115,8 @@ final class LabResultsSenderService
         $labId = $run['labId'];
         $isDryRun = $run['dryRun'];
 
-        $io?->section($module['section']);
-        $io?->text("Looking for results to send...");
+        $io?->section(_translate($module['section']));
+        $io?->text(_translate('Looking for results to send...'));
         $t = MiscUtility::startTimer();
 
         $query = "SELECT $alias.*, a.user_name as 'approved_by_name'
@@ -166,12 +166,13 @@ final class LabResultsSenderService
         };
 
         if ($count === 0) {
-            $io?->text("No results to send.");
+            $io?->text(_translate('No results to send.'));
         } else {
             $io?->text(sprintf(
-                'Found %d sample%s to send (%ss).',
+                $count === 1
+                    ? _translate('Found %d sample to send (%ss).')
+                    : _translate('Found %d samples to send (%ss).'),
                 $count,
-                $count === 1 ? '' : 's',
                 MiscUtility::elapsedTime($t)
             ));
 
@@ -195,7 +196,7 @@ final class LabResultsSenderService
                 $nextBatchSize
             );
             $bar = $isDryRun ? null : self::startProgressBar($console, $count);
-            $bar?->message('Preparing the next batch...');
+            $bar?->message(_translate('Preparing the next batch...'));
             // Each batch is read (and marked in flight) as the loop asks for it.
             $batches = $console->each($requests, _translate('Preparing the next batch'), $bar);
             foreach ($batches as $chunkIndex => $preparedRequest) {
@@ -208,16 +209,17 @@ final class LabResultsSenderService
                 $chunkCount = count($chunk);
 
                 $io?->text(sprintf(
-                    'Batch %d: %d sample%s (%.1f MB)',
+                    $chunkCount === 1
+                        ? _translate('Batch %d: %d sample (%.1f MB)')
+                        : _translate('Batch %d: %d samples (%.1f MB)'),
                     $chunkNumber,
                     $chunkCount,
-                    $chunkCount === 1 ? '' : 's',
                     $preparedRequest['bytes'] / 1048576
                 ));
                 if ($bar === null) {
-                    $io?->text("  Sending to {$run['remoteUrl']}...");
+                    $io?->text('  ' . sprintf(_translate('Sending to %s...'), $run['remoteUrl']));
                 }
-                $bar?->message('Sending to the STS...');
+                $bar?->message(_translate('Sending to the STS...'));
                 $tPost = MiscUtility::startTimer();
 
                 // The bar, or a line of its own in a log, follows the upload and the
@@ -243,15 +245,15 @@ final class LabResultsSenderService
                     break;
                 }
                 $acked += count($acknowledgedSamples);
-                $io?->text(sprintf(
-                    '  The STS accepted %d of %d (%ss).',
+                $io?->text('  ' . sprintf(
+                    _translate('The STS accepted %d of %d (%ss).'),
                     count($acknowledgedSamples),
                     $chunkCount,
                     MiscUtility::elapsedTime($tPost)
                 ));
 
                 if ($acknowledgedSamples !== []) {
-                    $bar?->message('Marking as sent...');
+                    $bar?->message(_translate('Marking as sent...'));
                     $tUpd = MiscUtility::startTimer();
                     $marking = _translate('Marking as sent');
                     $marked = $console->during($marking, fn(): int => self::markAcknowledgedResults(
@@ -274,11 +276,11 @@ final class LabResultsSenderService
                 }
 
                 if ($bar === null) {
-                    $io?->text(sprintf('  Progress: %d of %d samples sent.', $acked, $count));
+                    $io?->text('  ' . sprintf(_translate('Progress: %d of %d samples sent.'), $acked, $count));
                     $io?->newLine();
                 } else {
                     $bar->setProgress($acked);
-                    $bar->message('Preparing the next batch...');
+                    $bar->message(_translate('Preparing the next batch...'));
                 }
 
                 $chunkTransactionId = $run['transactionId'] . "-$testType-"
@@ -300,8 +302,13 @@ final class LabResultsSenderService
             $bar?->finish();
 
             if (!$isDryRun) {
-                $summary = "{$module['name']}: the STS accepted $acked of $count sample(s) in "
-                    . MiscUtility::elapsedTime($t) . "s.";
+                $summary = sprintf(
+                    _translate('%s: the STS accepted %d of %d sample(s) in %ss.'),
+                    _translate($module['name']),
+                    $acked,
+                    $count,
+                    MiscUtility::elapsedTime($t)
+                );
                 $testType === 'generic-tests' ? $io?->success($summary) : $io?->text($summary);
             }
         }
@@ -473,10 +480,13 @@ final class LabResultsSenderService
         int $marked,
         string $seconds
     ): void {
-        $io->text("  Marked $marked as sent in this lab ({$seconds}s).");
+        $io->text('  ' . sprintf(_translate('Marked %d as sent in this lab (%ss).'), $marked, $seconds));
         if ($marked < $acknowledged) {
-            $io->comment(($acknowledged - $marked) . ' sample(s) stay unsent. Someone edited them during sending,'
-                . ' or the STS answered with a sample code this lab did not send. The next run sends them again.');
+            $io->comment(sprintf(
+                _translate('%d sample(s) stay unsent. Someone edited them during sending, or the STS answered'
+                    . ' with a sample code this lab did not send. The next run sends them again.'),
+                $acknowledged - $marked
+            ));
         }
     }
 
@@ -486,7 +496,7 @@ final class LabResultsSenderService
      */
     private static function startProgressBar(SyncConsole $console, int $count): ?SyncConsoleProgress
     {
-        $bar = $console->progress($count, 'Preparing the next batch...');
+        $bar = $console->progress($count, _translate('Preparing the next batch...'));
         return $bar->isLive() ? $bar : null;
     }
 
@@ -498,8 +508,13 @@ final class LabResultsSenderService
         Throwable $e
     ): void {
         LoggerUtility::logError("Results sync for $label stopped at chunk $chunkNumber: " . $e->getMessage());
-        $io?->error(strtoupper($label) . " sending stopped at batch $chunkNumber: " . rtrim($e->getMessage(), '.')
-            . '. The next run sends the samples the STS did not accept. Moving on to the next test type.');
+        $io?->error(sprintf(
+            _translate('%s sending stopped at batch %d: %s. The next run sends the samples the STS did not accept.'
+                . ' Moving on to the next test type.'),
+            strtoupper($label),
+            $chunkNumber,
+            rtrim($e->getMessage(), '.')
+        ));
     }
 
     /**
@@ -539,17 +554,22 @@ final class LabResultsSenderService
                 'testType' => $preparedRequest['payload']['testType'],
                 'bytes' => $preparedRequest['bytes'],
             ]);
-            $io?->warning('One sample is larger than the size limit for a batch. It goes in a batch of its own.');
+            $io?->warning(
+                _translate('One sample is larger than the size limit for a batch. It goes in a batch of its own.')
+            );
         }
         // Timings and byte counts help diagnose a slow run. They are noise otherwise.
         if ($io !== null && $io->isVerbose()) {
             $timings = $resultBatch->timings();
             $io->comment(sprintf(
-                'Source batch preparation: parent rows %.1f ms, child data/payload %.1f ms',
+                _translate('Source batch preparation: parent rows %.1f ms, child data/payload %.1f ms'),
                 $timings['readMs'],
                 $timings['prepareMs']
             ));
-            $io->comment(sprintf('JSON payload: %s bytes before gzip', number_format($preparedRequest['bytes'])));
+            $io->comment(sprintf(
+                _translate('JSON payload: %s bytes before gzip'),
+                number_format($preparedRequest['bytes'])
+            ));
         }
     }
 
@@ -576,14 +596,14 @@ final class LabResultsSenderService
         }
 
         $io->text(sprintf(
-            'Dry run: would send %d %s sample(s) in at least %d batch(es).',
+            _translate('Dry run: would send %d %s sample(s) in at least %d batch(es).'),
             $count,
             strtoupper($label),
             $totalChunks
         ));
         if ($codes !== []) {
             $suffix = $count > count($codes) ? ', ...' : '';
-            $io->text('Sample codes: ' . implode(', ', $codes) . $suffix);
+            $io->text(_translate('Sample codes:') . ' ' . implode(', ', $codes) . $suffix);
         }
     }
 }
