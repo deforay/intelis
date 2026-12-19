@@ -7,6 +7,7 @@ use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
+use App\Services\Covid19Service;
 use App\Services\DatabaseService;
 use App\Utilities\DataTableUtility;
 use App\Utilities\ListingFilterClauseBuilder;
@@ -38,6 +39,8 @@ $testRequestsService->processSampleCodeQueue();
 /** @var SampleAccessService $sampleAccess */
 $sampleAccess = ContainerRegistry::get(SampleAccessService::class);
 
+$covid19Results = ContainerRegistry::get(Covid19Service::class)->getCovid19Results();
+
 $gconfig = $general->getGlobalConfig();
 
 $key = $general->getGlobalConfig('key');
@@ -48,7 +51,7 @@ $primaryKey = "covid19_id";
 $sampleCode = 'sample_code';
 
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'l_f.facility_name', 'f.facility_name', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'lab_name', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'f.facility_state', 'f.facility_district', 'COALESCE(r.result, vl.result)', 'vl.last_modified_datetime', 'ts.status_name'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'lab_name', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'f.facility_state', 'f.facility_district', DataTableUtility::byLabel($db, 'vl.result', $covid19Results), 'vl.last_modified_datetime', 'ts.status_name'];
 
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
@@ -103,7 +106,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 // index and looks up each page row's names.
 // The count drops the hint with the select list: it has no ORDER BY, and a
 // hash join over the lookups the count still needs is the cheap plan.
-$sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*,  ts.status_name, b.batch_code, r.result as resultTxt,
+$sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*,  ts.status_name, b.batch_code,
           rtr.test_reason_name,
           rst.sample_name,
           f.facility_name,
@@ -119,7 +122,6 @@ $sQuery = "SELECT /*+ NO_BNL() */ vl.*, f.*,  ts.status_name, b.batch_code, r.re
           c.iso_name as nationality,
           r_i_p.i_partner_name, vl.is_encrypted FROM form_covid19 as vl
           LEFT JOIN r_countries as c ON vl.patient_nationality=c.id
-          LEFT JOIN r_covid19_results as r ON vl.result=r.result_id
           LEFT JOIN facility_details as f ON vl.facility_id=f.facility_id
           LEFT JOIN facility_details as l_f ON vl.lab_id=l_f.facility_id
           LEFT JOIN r_sample_status as ts ON ts.status_id=vl.result_status
@@ -330,7 +332,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
      // The label of the result, as the list sorts it, or the result as stored.
-     $row[] = _escapeRequestValue($aRow['resultTxt'] ?? $aRow['result'] ?? '');
+     $row[] = _escapeRequestValue($covid19Results[(string) $aRow['result']] ?? $aRow['result'] ?? '');
      $row[] = $aRow['last_modified_datetime'];
      $row[] = ($aRow['status_name']);
 

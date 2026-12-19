@@ -43,7 +43,10 @@ final class DataTableEncryptedSortTest extends TestCase
     {
         $request = ['iSortCol_0' => '0', 'sSortDir_0' => 'desc', 'iSortingCols' => '1', 'bSortable_0' => 'true'];
 
-        self::assertSame("$sorted DESC", DataTableUtility::buildOrder($request, [$column]));
+        // With no unique tie-breaker, the stored values end the sort: each
+        // ciphertext differs, so encrypted rows keep one order across pages.
+        $expected = $sorted === $column ? "$sorted DESC" : "$sorted DESC, $column DESC";
+        self::assertSame($expected, DataTableUtility::buildOrder($request, [$column]));
     }
 
     #[DataProvider('sorts')]
@@ -54,7 +57,8 @@ final class DataTableEncryptedSortTest extends TestCase
             'bSortable_0' => 'true',
         ];
 
-        self::assertSame("$sorted ASC", DataTableUtility::buildOrderByName($request, ['name' => $column]));
+        $expected = $sorted === $column ? "$sorted ASC" : "$sorted ASC, $column ASC";
+        self::assertSame($expected, DataTableUtility::buildOrderByName($request, ['name' => $column]));
     }
 
     public function testATieBreakerOnAPatientColumnReadsTheFlagToo(): void
@@ -67,6 +71,19 @@ final class DataTableEncryptedSortTest extends TestCase
         self::assertSame(
             "f.facility_name ASC, IF(vl.is_encrypted = 'yes', NULL, vl.patient_id) ASC, vl.id ASC",
             DataTableUtility::buildOrderByName($request, ['facility' => ['f.facility_name', 'vl.patient_id']], 'vl.id')
+        );
+    }
+
+    public function testTheStoredValuesComeAfterEveryRequestedSort(): void
+    {
+        $request = [
+            'iSortCol_0' => '0', 'sSortDir_0' => 'desc', 'iSortCol_1' => '1', 'sSortDir_1' => 'asc',
+            'iSortingCols' => '2', 'bSortable_0' => 'true', 'bSortable_1' => 'true',
+        ];
+
+        self::assertSame(
+            "IF(vl.is_encrypted = 'yes', NULL, vl.patient_id) DESC, f.facility_name ASC, vl.patient_id DESC",
+            DataTableUtility::buildOrder($request, ['vl.patient_id', 'f.facility_name'])
         );
     }
 
