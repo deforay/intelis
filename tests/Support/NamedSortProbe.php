@@ -51,6 +51,7 @@ final class NamedSortProbe
     /**
      * @param list<string> $names the table's column names, in order
      * @param array<string, mixed> $post the page's other fields
+     * @param array{string, string}|null $thenBy a second sort: a name and its direction
      * @return list<list<mixed>> the rows the endpoint listed, in order
      */
     public static function rows(
@@ -58,18 +59,26 @@ final class NamedSortProbe
         array $names,
         string $sortBy,
         string $direction,
-        array $post = []
+        array $post = [],
+        ?array $thenBy = null
     ): array {
         $names = ['', 'column_on_some_installs_only', ...$names];
-        $position = array_search($sortBy, $names, true);
-        if ($position === false) {
-            throw new \InvalidArgumentException("$sortBy is not one of the names");
+        $sorts = [[$sortBy, $direction]];
+        if ($thenBy !== null) {
+            $sorts[] = $thenBy;
+        }
+        $fields = ['iSortingCols' => count($sorts)];
+        foreach ($sorts as $i => [$name, $dir]) {
+            $position = array_search($name, $names, true);
+            if ($position === false) {
+                throw new \InvalidArgumentException("$name is not one of the names");
+            }
+            $fields += ["iSortCol_$i" => $position, "sSortDir_$i" => $dir, "bSortable_$position" => 'true'];
         }
 
-        $request = LegacyAppHarness::withPost($post + [
+        $request = LegacyAppHarness::withPost($post + $fields + [
             'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 25, 'sSearch' => '',
-            'sColumns' => implode(',', $names), 'iSortingCols' => 1,
-            'iSortCol_0' => $position, 'sSortDir_0' => $direction, "bSortable_$position" => 'true',
+            'sColumns' => implode(',', $names),
         ], $endpoint);
         $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
         $body = (string) $handler->handle($request)->getBody();
