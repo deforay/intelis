@@ -36,7 +36,11 @@ $orderColumns = [
      'sample_collection_date' => 'vl.sample_collection_date',
      'batch_code'             => 'b.batch_code',
      'patient_id'             => 'vl.patient_id',
-     'patient_name'           => 'vl.patient_first_name',
+     'patient_name'           => ListingFilterClauseBuilder::fullName(
+          'vl.patient_first_name',
+          'vl.patient_middle_name',
+          'vl.patient_last_name'
+     ),
      'facility'               => 'f.facility_name',
      'sample_type'            => 's.sample_type_name',
      'result'                 => 'vl.result',

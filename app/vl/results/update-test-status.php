@@ -145,6 +145,8 @@ try {
         $general->activityLog($eventType, $action, $resource);
     }
 
+    // The lists count again: the samples just moved between them.
+    $db->forgetCachedCounts();
     header('Content-Type: application/json');
     echo json_encode($bulkResultStatusService->buildResponse($statusUpdated, $skippedSampleCodes));
 } catch (Throwable $e) {

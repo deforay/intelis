@@ -15,6 +15,9 @@ use Tests\Support\LegacyAppHarness;
 use Tests\Support\NamedSortProbe;
 use Tests\Support\TestRun;
 
+use const SAMPLE_STATUS\CANCELLED;
+use const SAMPLE_STATUS\EXPIRED;
+
 /**
  * The VL request, result-entry, print, failed and approval listings, driven with
  * filter values that try to rewrite the query.
@@ -244,8 +247,10 @@ final class VlListingSqlEncodingTest extends TestCase
         return [
             'waiting for approval' => ['notApprovedOrRejected', ['VL001']],
             'approved or rejected' => ['approvedOrRejected', ['VL002']],
-            'cancellable' => ['cancellable', ['VL002', 'VL001']],
-            'no filter' => ['', ['VL002', 'VL001']],
+            // Any sample not yet expired or cancelled, tested or not.
+            'cancellable' => ['cancellable', ['VL002', 'VL001', 'VL005']],
+            // Any sample with a result.
+            'no filter' => ['', ['VL002', 'VL001', 'VL006', 'VL007']],
         ];
     }
 
@@ -264,6 +269,22 @@ final class VlListingSqlEncodingTest extends TestCase
             . " WHERE sample_code = 'VL001'"
         );
         $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL002'");
+        $db->rawQuery(
+            'INSERT INTO r_sample_status (status_id, status_name) VALUES'
+            . ' (' . EXPIRED . ", 'Expired'), (" . CANCELLED . ", 'Cancelled')"
+        );
+        $this->seed([
+            'sample_code' => 'VL005', 'result' => null, 'result_status' => 6,
+            'last_modified_datetime' => '2026-11-30 10:00:00',
+        ]);
+        $this->seed([
+            'sample_code' => 'VL006', 'result_status' => EXPIRED,
+            'last_modified_datetime' => '2026-11-29 10:00:00',
+        ]);
+        $this->seed([
+            'sample_code' => 'VL007', 'result_status' => CANCELLED,
+            'last_modified_datetime' => '2026-11-28 10:00:00',
+        ]);
 
         self::assertSame($expected, NamedSortProbe::codes(
             '/vl/results/get-vl-results-for-approval.php',
@@ -272,6 +293,29 @@ final class VlListingSqlEncodingTest extends TestCase
             'desc',
             '/VL00\d/',
             ['statusFilter' => $filter, 'facilityName' => (string) self::FACILITY_ID]
+        ));
+    }
+
+    #[RunInSeparateProcess]
+    public function testApprovalListSortsByTheWholePatientName(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = NULL, patient_last_name = 'Zulu'"
+            . " WHERE sample_code = 'VL001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_vl SET patient_first_name = 'Alex', patient_middle_name = NULL, patient_last_name = 'Adams'"
+            . " WHERE sample_code = 'VL002'"
+        );
+
+        self::assertSame(['VL002', 'VL001'], NamedSortProbe::codes(
+            '/vl/results/get-vl-results-for-approval.php',
+            self::APPROVAL_COLUMNS,
+            'patient_name',
+            'asc',
+            '/VL00\d/',
+            ['facilityName' => (string) self::FACILITY_ID]
         ));
     }
 

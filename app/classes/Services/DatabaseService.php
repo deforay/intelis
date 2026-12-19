@@ -1220,6 +1220,19 @@ final class DatabaseService extends MysqliDb
 
     private const int COUNT_CACHE_TTL = 30;
 
+    /**
+     * Drop this session's cached list counts. Call it after a change that moves
+     * samples from one list to another, such as a status change, so the next
+     * draw counts again instead of showing the count from before the change for
+     * up to COUNT_CACHE_TTL seconds.
+     */
+    public function forgetCachedCounts(): void
+    {
+        if (CommonService::isSessionActive()) {
+            unset($_SESSION['queryCounters']);
+        }
+    }
+
     public function getDataAndCount(string $sql, ?array $params = null, ?int $limit = null, ?int $offset = null, bool $returnGenerator = true): array
     {
         try {
