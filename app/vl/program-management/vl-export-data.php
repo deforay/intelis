@@ -852,21 +852,6 @@ $formId = (int) $general->getGlobalConfig('vl_form');
 		}
 	}
 
-	// function convertSearchResultToPdf(id) {
-	// 	$.blockUI();
-	// 	$.post("/vl/results/generate-result-pdf.php", {
-	// 			source: 'export-result',
-	// 			id: id
-	// 		},
-	// 		function(data) {
-	// 			$.unblockUI();
-	// 			if (data === "" || data === null || data === undefined) {
-	// 				alert('Cannot generate Result PDF');
-	// 			} else {
-	// 				window.open('/download.php?f=' + data, '_blank');
-	// 			}
-	// 		});
-	// }
 
 
 	function getByProvince(provinceId) {

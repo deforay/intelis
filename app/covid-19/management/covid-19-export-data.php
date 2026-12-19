@@ -280,12 +280,11 @@ $state = $geolocationService->getProvinces("yes");
 									<th scope="row" data-name="status"><?php echo _translate("Status"); ?></th>
 									<th data-name="funding_source"><?php echo _translate("Funding Source"); ?></th>
 									<th data-name="implementing_partner"><?php echo _translate("Implementing Partner"); ?></th>
-									<th><?php echo _translate("Action"); ?></th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr>
-									<td colspan="12" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
+									<td colspan="11" class="dataTables_empty"><?php echo _translate("Loading data from server"); ?></td>
 								</tr>
 							</tbody>
 						</table>
@@ -463,10 +462,6 @@ $state = $geolocationService->getProvinces("yes");
 				{
 					"sClass": "center"
 				},
-				{
-					"sClass": "center",
-					"bSortable": false
-				},
 			],
 			"aaSorting": [
 				[$('#vlRequestDataTable thead th[data-name="sample_code"]').index(), "asc"]
@@ -575,24 +570,6 @@ $state = $geolocationService->getProvinces("yes");
 		$.blockUI();
 		oTable.fnDraw();
 		$.unblockUI();
-	}
-
-	function convertSearchResultToPdf(id) {
-		<?php
-		$path = '';
-		$path = '/covid-19/results/generate-result-pdf.php';
-		?>
-		$.post("<?php echo _jsStringEscape($path); ?>", {
-				source: 'print',
-				id: id
-			},
-			function(data) {
-				if (data == "" || data == null || data == undefined) {
-					alert("<?php echo _jsTranslate("Unable to generate download"); ?>");
-				} else {
-					window.open('/download.php?f=' + data, '_blank');
-				}
-			});
 	}
 
 	function exportInexcel(fileName) {
