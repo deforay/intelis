@@ -1,7 +1,9 @@
 #!/bin/bash
 
-# Source shared functions (for escape_php_string_for_sed)
-source /var/www/html/scripts/shared-functions.sh
+# Source shared functions (for escape_php_string_for_sed). Root's own copy,
+# made when the image was built: the one under /var/www/html belongs to
+# www-data, and root would run whatever the web app wrote there.
+source /usr/local/lib/intelis/shared-functions.sh
 
 # Replace placeholders with actual environment variables
 envsubst '${DOMAIN}' </etc/apache2/sites-enabled/000-default.conf >/etc/apache2/sites-enabled/000-default.conf.tmp

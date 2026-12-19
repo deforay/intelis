@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=41
+SHARED_FN_VERSION=42
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -2367,8 +2367,16 @@ restore_audit_trail() { # restore_audit_trail <dump-folder> <lis_path>
     # Resuming runs this same function again, so a resumed copy is planned the
     # same way as the first one.
     # The paths go in as arguments, so no quoting inside the inner script is needed.
-    resume="$(printf "sudo bash -c 'source /usr/local/lib/intelis/shared-functions.sh && restore_audit_trail \"\$1\" \"\$2\"' _ %q %q" \
-        "$dump_dir" "$lis_path")"
+    # Root loads the library only after the check every script makes first: a
+    # regular file and a folder that no account but root could have changed. A
+    # check that cannot run counts against it.
+    local resume_script
+    resume_script='f=/usr/local/lib/intelis/shared-functions.sh; d=${f%/*}; '
+    resume_script+='if [ -f "$f" ] && [ ! -L "$f" ] && [ ! -L "$d" ] && '
+    resume_script+='bad="$(find "$f" "$d" -maxdepth 0 \( ! -user 0 -o -perm -g+w -o -perm -o+w \) -print)" && [ -z "$bad" ]; '
+    resume_script+='then source "$f" && restore_audit_trail "$1" "$2"; '
+    resume_script+='else echo "$f could have been changed by an account other than root, so nothing was run."; exit 1; fi'
+    resume="sudo bash -c '${resume_script}' _ $(printf '%q %q' "$dump_dir" "$lis_path")"
 
     need_kb="$(du -sk "$source" 2>/dev/null | awk '{print $1}')"
     free_kb="$(df -Pk "$target" 2>/dev/null | awk 'NR == 2 {print $4}')"

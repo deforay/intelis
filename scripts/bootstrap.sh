@@ -65,6 +65,47 @@ intelis_require_shared_fn_version() {
     echo "Check this machine's internet connection, then run the same command again. Nothing has been changed."
     exit 1
 }
+# Root sources shared-functions.sh, so it loads only a copy no other account
+# could have changed: a regular file, not a link, owned by root and writable by
+# root alone, in a folder that is the same. A sticky folder such as /tmp is
+# accepted, as no other account can replace a file in it. It only looks: the
+# doctor calls it in a mode that changes nothing. Every loader writes the copy
+# through mktemp, so root's own copy is never group-writable. Run as any other
+# account, a script runs with that account's rights alone, so there is nothing
+# to check. Returns 1 when the copy is the problem, 2 when its folder is.
+intelis_shared_fn_trusted() {
+    local f="$1" dir bad
+    [ "${EUID:-$(id -u)}" -eq 0 ] || return 0
+    dir="$(dirname "$f")"
+    [ ! -L "$dir" ] || return 2
+    bad="$(find "$dir" -maxdepth 0 \( ! -user 0 -o \( ! -perm -1000 \( -perm -g+w -o -perm -o+w \) \) \) -print 2>/dev/null)" || return 2
+    [ -z "$bad" ] || return 2
+    { [ -f "$f" ] && [ ! -L "$f" ]; } || return 1
+    bad="$(find "$f" -maxdepth 0 \( ! -user 0 -o -perm -g+w -o -perm -o+w \) -print 2>/dev/null)" || return 1
+    [ -z "$bad" ]
+}
+
+# Stops a script before it loads a copy intelis_shared_fn_trusted refuses, and
+# says what to fix: the copy, or the folder it is kept in.
+intelis_require_trusted_shared_fn() {
+    local rc=0 dir
+    intelis_shared_fn_trusted "$1" || rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    dir="$(dirname "$1")"
+    if [ "$rc" -eq 2 ] && [ -L "$dir" ]; then
+        echo "$dir is a link, so shared-functions.sh was not loaded from it: whoever controls where it points controls what root runs."
+        echo "Replace the link with a folder of root's, then run the same command again with the internet connected:"
+        echo "  sudo rm $dir && sudo mkdir -m 0755 $dir"
+    elif [ "$rc" -eq 2 ]; then
+        echo "$dir could have been changed by an account other than root, so shared-functions.sh was not loaded from it."
+        echo "Make it root's, then run the same command again with the internet connected:"
+        echo "  sudo chown root:root $dir && sudo chmod 0755 $dir"
+    else
+        echo "shared-functions.sh at $1 could have been changed by an account other than root, so it was not loaded."
+        echo "Remove it, then run the same command again with the internet connected: sudo rm -f $1"
+    fi
+    exit 1
+}
 # <<< intelis-loader
 intelis_resolve_scripts_ref
 RAW_BASE="https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}"
