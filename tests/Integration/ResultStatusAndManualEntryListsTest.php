@@ -317,7 +317,8 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
 
     /**
      * The DRC form shows neither the child's nor the mother's name, so a request
-     * that names them cannot sort by them: the samples stay in the order saved.
+     * that sorts by one of them and then by Last Modified lists the samples newest
+     * first. Sorted by the name, they would come in the opposite order.
      *
      * @param list<string> $names
      * @param array<string, string> $post
@@ -334,17 +335,18 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
         self::boot($endpoint, $type);
         LegacyAppHarness::db()->insert('global_config', ['name' => 'vl_form', 'value' => (string) DRC]);
         $result = isset($post['status']) ? null : '500';
-        foreach (['S001' => 'Cy', 'S002' => 'Bo', 'S003' => 'Al'] as $code => $name) {
+        $samples = ['S001' => ['Al', '2026-12-01'], 'S002' => ['Bo', '2026-12-02'], 'S003' => ['Cy', '2026-12-03']];
+        foreach ($samples as $code => [$name, $modified]) {
             self::seed($type, $code, [
                 'result' => $result, 'status' => RECEIVED_AT_TESTING_LAB, 'name' => [$name, null],
+                'modified' => $modified,
             ]);
         }
         LegacyAppHarness::db()->rawQuery('UPDATE form_eid SET mother_name = child_name');
 
-        self::assertSame(
-            ['S001', 'S002', 'S003'],
-            NamedSortProbe::codes($endpoint, $names, $hidden, 'asc', '/S00\d/', $post)
-        );
+        $rows = NamedSortProbe::rows($endpoint, $names, $hidden, 'asc', $post, ['last_modified', 'desc']);
+        $codes = array_map(static fn(array $row): string => self::codeIn($row), $rows);
+        self::assertSame(['S003', 'S002', 'S001'], $codes);
     }
 
     /**
@@ -380,6 +382,17 @@ final class ResultStatusAndManualEntryListsTest extends TestCase
         yield 'Result Status' => [$endpoint, $names, $post, ['S002', 'S001']];
         [$endpoint, , $names, $post] = $lists['Hepatitis manual result entry'];
         yield 'manual result entry' => [$endpoint, $names, $post, ['S002', 'S001', 'S003']];
+    }
+
+    /** @param list<mixed> $row */
+    private static function codeIn(array $row): string
+    {
+        foreach ($row as $cell) {
+            if (preg_match('/S00\d/', strip_tags((string) $cell), $m) === 1) {
+                return $m[0];
+            }
+        }
+        self::fail('a row without a sample code: ' . json_encode($row));
     }
 
     private static function boot(string $endpoint, string $type): void
