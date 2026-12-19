@@ -8,6 +8,15 @@ use App\Registries\ContainerRegistry;
 final class DataTableUtility
 {
     /**
+     * The columns a request form can store encrypted (sodium, random nonce) when
+     * the patient's identifying details are kept private. Every table that holds
+     * them has an is_encrypted flag. See identifyingSort().
+     */
+    private const ENCRYPTABLE_COLUMNS = 'patient_art_no|patient_id|patient_code|patient_first_name'
+        . '|patient_middle_name|patient_last_name|patient_name|patient_surname'
+        . '|child_id|child_name|child_surname|mother_id|mother_name|mother_surname';
+
+    /**
      * Build a search WHERE fragment + bind params.
      * Preferred for new code (prevents SQL injection).
      *
@@ -138,6 +147,7 @@ final class DataTableUtility
         }
 
         $order = [];
+        $sorted = [];
         // A list sorts by at most every one of its columns. A larger count is
         // not a real request, and an unbounded one would keep the loop running.
         $sortingCols = min(isset($request['iSortingCols']) ? (int) $request['iSortingCols'] : 0, count($orderColumns));
@@ -165,14 +175,15 @@ final class DataTableUtility
             $dir = isset($request[$dirKey]) ? strtoupper((string) $request[$dirKey]) : 'ASC';
             $dir = $dir === 'DESC' ? 'DESC' : 'ASC';
 
-            $order[] = $column . ' ' . $dir;
+            $sorted[] = $column;
+            $order[] = self::identifyingSort($column) . ' ' . $dir;
         }
 
         if ($order === []) {
             return null;
         }
 
-        if ($tieBreaker !== null && !in_array($tieBreaker, array_map(fn($o) => strstr($o, ' ', true), $order), true)) {
+        if ($tieBreaker !== null && !in_array($tieBreaker, $sorted, true)) {
             $order[] = $tieBreaker . (str_ends_with($order[0], ' DESC') ? ' DESC' : ' ASC');
         }
 
@@ -226,7 +237,7 @@ final class DataTableUtility
             $column = array_shift($mapped);
             if (!isset($used[$column])) {
                 $used[$column] = true;
-                $order[] = "$column $dir";
+                $order[] = self::identifyingSort($column) . " $dir";
             }
             foreach ($mapped as $tie) {
                 $ties[] = [$tie, $dir];
@@ -241,7 +252,7 @@ final class DataTableUtility
         foreach ($ties as [$tie, $dir]) {
             if (!isset($used[$tie])) {
                 $used[$tie] = true;
-                $order[] = "$tie $dir";
+                $order[] = self::identifyingSort($tie) . " $dir";
             }
         }
         if ($tieBreaker !== null && !isset($used[$tieBreaker])) {
@@ -249,6 +260,48 @@ final class DataTableUtility
         }
 
         return implode(', ', $order);
+    }
+
+    /**
+     * Sort by a stored code's label, as the list shows it, not by the code.
+     *
+     * Some tests store a result as the id of a row in their result list (TB
+     * stores 4 for "Positive" and 5 for "Invalid"). The list shows the label,
+     * so a sort on the id puts the rows in an order the user cannot follow.
+     * $labels maps each code to the label shown for it. A code with no label
+     * is shown as it is stored, and sorts the same way.
+     *
+     * @param array<int|string, string> $labels
+     */
+    public static function byLabel(DatabaseService $db, string $column, array $labels): string
+    {
+        if ($labels === []) {
+            return $column;
+        }
+        $cases = [];
+        foreach ($labels as $code => $label) {
+            $cases[] = 'WHEN ' . $db->quote((string) $code) . ' THEN ' . $db->quote((string) $label);
+        }
+        return "CASE $column " . implode(' ', $cases) . " ELSE $column END";
+    }
+
+    /**
+     * A sort on a column that a request can store encrypted.
+     *
+     * Each encrypted value carries a random nonce, so its order means nothing.
+     * The sort treats an encrypted row's value as empty: rows stored as plain
+     * text sort by their value, and encrypted rows sort together where empty
+     * values go. The flag is read from the table the column belongs to (its
+     * alias), or unqualified for an unqualified column.
+     */
+    private static function identifyingSort(string $column): string
+    {
+        $pattern = '/(?<![\w.`])(?:([A-Za-z_]\w*)\.)?(?:' . self::ENCRYPTABLE_COLUMNS . ')(?![\w`])/';
+        if (!preg_match($pattern, $column, $match)) {
+            return $column;
+        }
+        $flag = ($match[1] ?? '') !== '' ? "{$match[1]}.is_encrypted" : 'is_encrypted';
+        return "IF($flag = 'yes', NULL, $column)";
     }
 
     /**

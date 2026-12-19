@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Utilities;
+
+use App\Utilities\DataTableUtility;
+use App\Utilities\ListingFilterClauseBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * A sort on a patient's name or ID, which a request can store encrypted.
+ *
+ * Each encrypted value carries a random nonce, so a sort on it put encrypted rows
+ * in random order among the others. The sort now treats an encrypted row's value
+ * as empty, read from the is_encrypted flag of the column's own table.
+ */
+final class DataTableEncryptedSortTest extends TestCase
+{
+    /** @return iterable<string, array{string, string}> */
+    public static function sorts(): iterable
+    {
+        yield 'a patient ID' => ['vl.patient_art_no', "IF(vl.is_encrypted = 'yes', NULL, vl.patient_art_no)"];
+        yield 'a child name' => ['e.child_name', "IF(e.is_encrypted = 'yes', NULL, e.child_name)"];
+        yield "a mother's ID" => ['vl.mother_id', "IF(vl.is_encrypted = 'yes', NULL, vl.mother_id)"];
+        yield 'an unqualified column' => ['patient_code', "IF(is_encrypted = 'yes', NULL, patient_code)"];
+        $fullName = ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname');
+        yield 'a whole name' => [$fullName, "IF(vl.is_encrypted = 'yes', NULL, $fullName)"];
+        yield 'a facility' => ['f.facility_name', 'f.facility_name'];
+        yield 'a longer column name' => ['vl.patient_id_type', 'vl.patient_id_type'];
+        yield 'a column of another name' => ['vl.my_patient_name', 'vl.my_patient_name'];
+    }
+
+    #[DataProvider('sorts')]
+    public function testASortByPositionReadsTheEncryptedFlag(string $column, string $sorted): void
+    {
+        $request = ['iSortCol_0' => '0', 'sSortDir_0' => 'desc', 'iSortingCols' => '1', 'bSortable_0' => 'true'];
+
+        self::assertSame("$sorted DESC", DataTableUtility::buildOrder($request, [$column]));
+    }
+
+    #[DataProvider('sorts')]
+    public function testASortByNameReadsTheEncryptedFlag(string $column, string $sorted): void
+    {
+        $request = [
+            'sColumns' => 'name', 'iSortCol_0' => '0', 'sSortDir_0' => 'asc', 'iSortingCols' => '1',
+            'bSortable_0' => 'true',
+        ];
+
+        self::assertSame("$sorted ASC", DataTableUtility::buildOrderByName($request, ['name' => $column]));
+    }
+
+    public function testATieBreakerOnAPatientColumnReadsTheFlagToo(): void
+    {
+        $request = [
+            'sColumns' => 'facility', 'iSortCol_0' => '0', 'sSortDir_0' => 'asc', 'iSortingCols' => '1',
+            'bSortable_0' => 'true',
+        ];
+
+        self::assertSame(
+            "f.facility_name ASC, IF(vl.is_encrypted = 'yes', NULL, vl.patient_id) ASC, vl.id ASC",
+            DataTableUtility::buildOrderByName($request, ['facility' => ['f.facility_name', 'vl.patient_id']], 'vl.id')
+        );
+    }
+
+    public function testThePrimaryKeyIsNotAddedTwice(): void
+    {
+        $request = ['iSortCol_0' => '0', 'sSortDir_0' => 'desc', 'iSortingCols' => '1', 'bSortable_0' => 'true'];
+
+        self::assertSame(
+            "IF(vl.is_encrypted = 'yes', NULL, vl.patient_id) DESC, vl.id DESC",
+            DataTableUtility::buildOrder($request, ['vl.patient_id'], 'vl.id')
+        );
+        self::assertSame('vl.id DESC', DataTableUtility::buildOrder($request, ['vl.id'], 'vl.id'));
+    }
+}

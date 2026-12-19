@@ -48,7 +48,7 @@ $primaryKey = "covid19_id";
 $sampleCode = 'sample_code';
 
 $aColumns = ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'l_f.facility_name', 'f.facility_name', 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'];
-$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'lab_name', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'f.facility_state', 'f.facility_district', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'];
+$orderColumns = ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'lab_name', 'f.facility_name', 'vl.patient_id', 'vl.patient_name', 'f.facility_state', 'f.facility_district', 'COALESCE(r.result, vl.result)', 'vl.last_modified_datetime', 'ts.status_name'];
 
 if ($general->isSTSInstance()) {
      $sampleCode = 'remote_sample_code';
@@ -329,7 +329,8 @@ foreach ($rResult as $aRow) {
      $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
-     $row[] = (is_numeric($aRow['result'])) ? ($aRow['resultTxt']) : ($aRow['result']);
+     // The label of the result, as the list sorts it, or the result as stored.
+     $row[] = $aRow['resultTxt'] ?? $aRow['result'];
      $row[] = $aRow['last_modified_datetime'];
      $row[] = ($aRow['status_name']);
 

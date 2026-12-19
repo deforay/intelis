@@ -48,7 +48,7 @@ $orderColumns = [
     'facility'           => 'f.facility_name',
     'patient_id'         => 'vl.patient_id',
     'patient_name'       => ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'),
-    'result'             => 'vl.result',
+    'result'             => DataTableUtility::byLabel($db, 'vl.result', $tbResults),
     'last_modified'      => 'vl.last_modified_datetime',
     'status'             => 'ts.status_name',
 ];

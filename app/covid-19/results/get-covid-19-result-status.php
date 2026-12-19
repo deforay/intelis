@@ -38,7 +38,7 @@ $orderColumns = [
     'patient_id'             => 'vl.patient_id',
     'patient_name'           => ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'),
     'facility'               => 'f.facility_name',
-    'result'                 => 'vl.result',
+    'result'                 => DataTableUtility::byLabel($db, 'vl.result', $covid19Results),
     'last_modified'          => 'vl.last_modified_datetime',
 ];
 if ($general->isSTSInstance()) {

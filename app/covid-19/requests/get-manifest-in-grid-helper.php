@@ -3,6 +3,8 @@
 // app/covid-19/requests/get-manifest-in-grid-helper.php
 
 use App\Utilities\DateUtility;
+use App\Services\DatabaseService;
+use App\Utilities\DataTableUtility;
 use App\Services\CommonService;
 use App\Services\Covid19Service;
 use App\Registries\ContainerRegistry;
@@ -10,6 +12,9 @@ use App\Utilities\ListingFilterClauseBuilder;
 
 /** @var CommonService $general */
 $general = $general ?? ContainerRegistry::get(CommonService::class);
+
+/** @var DatabaseService $db */
+$db = $db ?? ContainerRegistry::get(DatabaseService::class);
 
 $covid19Results = ContainerRegistry::get(Covid19Service::class)->getCovid19Results();
 
@@ -19,7 +24,7 @@ $manifestGrid = [
                     INNER JOIN r_sample_status as ts ON ts.status_id=vl.result_status
                     LEFT JOIN batch_details as b ON b.batch_id=vl.sample_batch_id",
     'aColumns' => ['vl.sample_code', 'vl.remote_sample_code', "DATE_FORMAT(vl.sample_collection_date,'%d-%b-%Y')", 'b.batch_code', 'vl.patient_id', ListingFilterClauseBuilder::fullName('vl.patient_name', 'vl.patient_surname'), 'f.facility_name', 'f.facility_state', 'f.facility_district', 'vl.result', "DATE_FORMAT(vl.last_modified_datetime,'%d-%b-%Y %H:%i:%s')", 'ts.status_name'],
-    'orderColumns' => ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', 'vl.result', 'vl.last_modified_datetime', 'ts.status_name'],
+    'orderColumns' => ['vl.sample_code', 'vl.remote_sample_code', 'vl.sample_collection_date', 'b.batch_code', 'vl.patient_id', 'vl.patient_name', 'f.facility_name', 'f.facility_state', 'f.facility_district', DataTableUtility::byLabel($db, 'vl.result', $covid19Results), 'vl.last_modified_datetime', 'ts.status_name'],
     'manifestWhere' => fn(string $code): string => " vl.sample_package_code = '$code'",
     'rowMapper' => function (array $aRow) use ($general, $covid19Results): array {
         $patientFname = $aRow['patient_name'] ?? '';

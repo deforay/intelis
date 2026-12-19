@@ -52,7 +52,7 @@ $orderColumns = [
     'state'              => 'f.facility_state',
     'district'           => 'f.facility_district',
     'sample_type'        => 's.sample_name',
-    'result'             => 'vl.result',
+    'result'             => DataTableUtility::byLabel($db, 'vl.result', $covid19Results),
     'last_modified'      => 'vl.last_modified_datetime',
     'status'             => 'ts.status_name',
 ];

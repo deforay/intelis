@@ -45,7 +45,7 @@ $orderColumns = [
     'mother_id'              => 'vl.mother_id',
     'mother_name'            => 'vl.mother_name',
     'facility'               => 'f.facility_name',
-    'result'                 => 'vl.result',
+    'result'                 => DataTableUtility::byLabel($db, 'vl.result', $eidResults),
     'last_modified'          => 'vl.last_modified_datetime',
 ];
 if ($general->isSTSInstance()) {
