@@ -208,7 +208,7 @@ if ($sWhere !== []) {
     $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 if (!empty($sOrder) && $sOrder !== '') {
-    $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+    $sOrder = (string) $sOrder;
     $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
 }
 

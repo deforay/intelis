@@ -266,7 +266,7 @@ if (!empty($sWhere)) {
      $sQuery = "$sQuery WHERE $sWhere";
 }
 if (!empty($sOrder) && $sOrder !== '') {
-     $_SESSION['eidRequestData']['sOrder'] = $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
+     $_SESSION['eidRequestData']['sOrder'] = $sOrder = (string) $sOrder;
      $sQuery = "$sQuery ORDER BY $sOrder";
 }
 $_SESSION['eidRequestSearchResultQuery'] = $sQuery;

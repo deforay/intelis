@@ -214,7 +214,7 @@ if ($sWhere !== []) {
     $sQuery = $sQuery . ' WHERE' . implode(" AND ", $sWhere);
 }
 if (!empty($sOrder) && $sOrder !== '') {
-    $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
+    $sOrder = (string) $sOrder;
     $sQuery = "$sQuery ORDER BY $sOrder";
 }
 $_SESSION['eidPrintQuery'] = $sQuery;

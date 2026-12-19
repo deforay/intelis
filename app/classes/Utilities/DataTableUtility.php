@@ -290,7 +290,8 @@ final class DataTableUtility
      * byte, as the list's own lookup matches it: "A-POS" is not "a-pos". Codes
      * go in as hex, so a caller that folds the whitespace of its ORDER BY cannot
      * change one. A code whose label is NULL is shown as stored, so it is left
-     * to the fallback.
+     * to the fallback. A label is quoted text: a caller must not fold the
+     * whitespace of the ORDER BY it is part of.
      *
      * @param array<int|string, ?string> $labels
      */
