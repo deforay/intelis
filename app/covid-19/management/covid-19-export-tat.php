@@ -44,9 +44,7 @@ try {
         return;
     }
 
-    // SQL_CALC_FOUND_ROWS is only meaningful for the paged list behind this
-    // export, and it is deprecated, so drop it from the export's copy.
-    $sQuery = str_replace('SQL_CALC_FOUND_ROWS ', '', (string) $_SESSION['covid19TATQuery']);
+    $sQuery = (string) $_SESSION['covid19TATQuery'];
 
     // Same plausibility guards the chart applies, so the export reconciles
     // against the chart drawn from the same filters.

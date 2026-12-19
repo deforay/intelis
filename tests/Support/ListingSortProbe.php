@@ -77,6 +77,7 @@ final class ListingSortProbe
     /** Tables a module's services read, which its pages do not name. */
     private const MODULE_TABLES = [
         '/covid-19/' => ['form_covid19', 'r_covid19_results'],
+        '/eid/' => ['r_eid_results'],
         '/tb/' => ['form_tb', 'r_tb_results'],
         '/generic-tests/' => ['form_generic'],
     ];

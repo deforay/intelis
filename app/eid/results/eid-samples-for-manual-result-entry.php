@@ -106,7 +106,7 @@ if (isset($_POST['sSearch']) && $_POST['sSearch'] != "") {
 
 
 
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS vl.eid_id, vl.sample_code, vl.remote_sample,
+$sQuery = "SELECT vl.eid_id, vl.sample_code, vl.remote_sample,
                vl.remote_sample_code, vl.sample_collection_date, vl.sample_tested_datetime,
                vl.child_id,vl.mother_id, vl.child_name,vl.mother_name, vl.result, vl.reason_for_eid_test, vl.last_modified_datetime as lastModifiedDate,
                vl.eid_test_platform, vl.result_status, vl.clinician_name,
@@ -189,11 +189,8 @@ if (isset($sLimit) && isset($sOffset)) {
      $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
 
-$rResult = $db->rawQuery($sQuery);
-/* Data set length after filtering */
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 
 

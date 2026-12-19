@@ -61,7 +61,7 @@ if ($inLab !== '') {
     * SQL queries
     * Get data to display
 */
-$sQuery = "SELECT SQL_CALC_FOUND_ROWS qc.*, kit.testkit_name, l_f.facility_name, u_d.user_name FROM $tableName as qc
+$sQuery = "SELECT qc.*, kit.testkit_name, l_f.facility_name, u_d.user_name FROM $tableName as qc
             INNER JOIN r_covid19_qc_testkits as kit ON kit.testkit_id=qc.testkit
             LEFT JOIN user_details as u_d ON u_d.user_id=qc.tested_by
             LEFT JOIN facility_details as l_f ON qc.lab_id=l_f.facility_id";
@@ -79,10 +79,8 @@ if (isset($sLimit) && isset($sOffset)) {
     $sQuery = $sQuery . ' LIMIT ' . $sOffset . ',' . $sLimit;
 }
 //die($sQuery);
-$rResult = $db->rawQuery($sQuery);
-
-$aResultFilterTotal = $db->rawQueryOne("SELECT FOUND_ROWS() as `totalCount`");
-$iTotal = $iFilteredTotal = $aResultFilterTotal['totalCount'];
+[$rResult, $iTotal] = $db->getDataAndCount($sQuery);
+$iFilteredTotal = $iTotal;
 
 /*
     * Output
