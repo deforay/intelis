@@ -228,7 +228,11 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
         $pngSpecificFields['cphl_vl_result'] = $_POST['cphlVlResult'] ?? null;
         $pngSpecificFields['batch_quality'] = $_POST['batchQuality'] ?? null;
         $pngSpecificFields['sample_test_quality'] = $_POST['testQuality'] ?? null;
-        $pngSpecificFields['sample_batch_id'] = ((int) ($_POST['batchNo'] ?? 0)) ?: null;
+        $pngSpecificFields['sample_batch_id'] = filter_var(
+            $_POST['batchNo'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => 2147483647]]
+        ) ?: null;
         $pngSpecificFields['failed_test_date'] = DateUtility::isoDateFormat($_POST['failedTestDate'] ?? '', true);
         $pngSpecificFields['failed_test_tech'] = $_POST['failedTestingTech'] ?? null;
         $pngSpecificFields['failed_vl_result'] = $_POST['failedvlResult'] ?? null;
