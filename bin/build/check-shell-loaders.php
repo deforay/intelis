@@ -7,7 +7,7 @@
  * setup.sh, upgrade.sh and the other scripts in scripts/ each download
  * shared-functions.sh when they start, and the intelis command downloads the
  * newest upgrade.sh. Three things keep the pair in step, and
- * this check holds all three:
+ * this check holds all three, and a fourth rule:
  *
  *   1. The intelis-loader block is byte-identical in every script that has it.
  *      It resolves the commit both files come from, so they always match.
@@ -16,6 +16,9 @@
  *      A machine left with an older copy then stops before changing anything.
  *   3. A change to shared-functions.sh raises SHARED_FN_VERSION. Without that,
  *      rule 2 cannot tell an old copy from a new one.
+ *   4. A script loads shared-functions.sh only after the loader block's
+ *      intelis_require_trusted_shared_fn has found that no account but root
+ *      could have changed it: root runs what it loads.
  *
  * To raise the version everywhere: php bin/dev/bump-shared-fn-version.php
  *
@@ -32,6 +35,10 @@ bin_help_if_requested(__FILE__);
 const SHARED = 'scripts/shared-functions.sh';
 const BLOCK_START = '# >>> intelis-loader';
 const BLOCK_END = '# <<< intelis-loader';
+// A line that loads shared-functions.sh, quoted or not.
+const LOAD_LINE = '/^\s*(?:source|\.)\s+"?\$\{?SHARED_FN_PATH\}?"?(?:\s|;|$)/m';
+// A load anywhere in a line: after then, && or a semicolon, say.
+const LOAD_ANYWHERE = '/(?<![\w\/.-])(?:source|\.)\s+"?\$\{?SHARED_FN_PATH\}?"?(?:\s|;|\)|$)/';
 
 /**
  * Scripts that load shared-functions.sh but must not stop on an old copy.
@@ -42,7 +49,22 @@ const GATE_EXEMPT = [
     'scripts/intelis-doctor.sh',
 ];
 
-$root = dirname(__DIR__, 2);
+// SHELL_LOADERS_ROOT lets a test check a copy of the scripts instead.
+$root = getenv('SHELL_LOADERS_ROOT') ?: dirname(__DIR__, 2);
+
+/**
+ * A line of shell without its comment: a whole-line comment, or one that
+ * starts with # after a space. Enough for the lines these scripts hold; a #
+ * inside a quoted string after a space would be cut too, which only ever
+ * hides a load from rule 4 if one were written inside a message.
+ */
+function shell_code(string $line): string
+{
+    if (str_starts_with(ltrim($line), '#')) {
+        return '';
+    }
+    return (string) preg_replace('/\s#.*$/', '', $line);
+}
 chdir($root);
 $problems = [];
 
@@ -60,7 +82,13 @@ foreach (array_merge(glob('scripts/*.sh'), ['intelis']) as $file) {
         continue;
     }
     $text = (string) file_get_contents($file);
-    $loads = (bool) preg_match('/^\s*(source|\.)\s+"\$\{?SHARED_FN_PATH\}?"/m', $text);
+    $loads = false;
+    foreach (explode("\n", $text) as $line) {
+        if (preg_match(LOAD_ANYWHERE, shell_code($line))) {
+            $loads = true;
+            break;
+        }
+    }
     $start = strpos($text, BLOCK_START);
     $end = strpos($text, BLOCK_END);
 
@@ -100,9 +128,42 @@ foreach (array_merge(glob('scripts/*.sh'), ['intelis']) as $file) {
         $problems[] = "{$file}: SHARED_FN_URL names the master branch. Use \${INTELIS_SCRIPTS_REF} so it comes from the same commit.";
     }
 
+    // Rule 4: root loads only a copy no other account could have changed.
+    // Each source line on its own: the first code line above it, past any
+    // comments, is the check. The gated scripts stop there; the doctor loads
+    // it only inside the check.
+    $lines = explode("\n", $text);
+    foreach ($lines as $at => $line) {
+        $code = shell_code($line);
+        $count = preg_match_all(LOAD_ANYWHERE, $code);
+        if ($count === 0) {
+            continue;
+        }
+        if ($count > 1 || !preg_match(LOAD_LINE, $code)) {
+            $problems[] = "{$file}:" . ($at + 1) . ' loads shared-functions.sh inside another command.'
+                . ' Load it on a line of its own, straight after intelis_require_trusted_shared_fn "$SHARED_FN_PATH".';
+            continue;
+        }
+        $above = '';
+        for ($i = $at - 1; $i >= 0; $i--) {
+            $candidate = trim($lines[$i]);
+            if ($candidate !== '' && !str_starts_with($candidate, '#')) {
+                $above = $candidate;
+                break;
+            }
+        }
+        $checked = in_array($file, GATE_EXEMPT, true)
+            ? $above === 'if [ -r "$SHARED_FN_PATH" ] && intelis_shared_fn_trusted "$SHARED_FN_PATH"; then'
+            : $above === 'intelis_require_trusted_shared_fn "$SHARED_FN_PATH"';
+        if (!$checked) {
+            $problems[] = "{$file}:" . ($at + 1) . " loads shared-functions.sh without checking who could have changed it."
+                . ' Put intelis_require_trusted_shared_fn "$SHARED_FN_PATH" on the line before it.';
+        }
+    }
+
     // Rule 2: the gate names the current version.
     if ($loads && !in_array($file, GATE_EXEMPT, true)) {
-        $sourceAt = preg_match('/^(source|\.)\s+"\$\{?SHARED_FN_PATH\}?"/m', $text, $sm, PREG_OFFSET_CAPTURE) ? $sm[0][1] : null;
+        $sourceAt = preg_match(LOAD_LINE, $text, $sm, PREG_OFFSET_CAPTURE) ? $sm[0][1] : null;
         $gateAt = preg_match('/^intelis_require_shared_fn_version \d+$/m', $text, $gm, PREG_OFFSET_CAPTURE) ? $gm[0][1] : null;
         if ($gateAt !== null && $sourceAt !== null && $gateAt < $sourceAt) {
             $problems[] = "{$file} checks the shared-functions version before loading the file. Put intelis_require_shared_fn_version right after the source line.";

@@ -96,6 +96,11 @@ FROM php-apache AS php-web
 COPY ./docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
+# The entrypoint runs as root and loads this, so it gets a copy of its own:
+# the one in /var/www/html belongs to www-data, which the web app runs as.
+COPY --chown=root:root ./scripts/shared-functions.sh /usr/local/lib/intelis/shared-functions.sh
+RUN chmod 0755 /usr/local/lib/intelis && chmod 0644 /usr/local/lib/intelis/shared-functions.sh
+
 COPY ./docker/php-apache/crontab /etc/cron.d/crontab
 RUN chmod 0644 /etc/cron.d/crontab && \
     crontab /etc/cron.d/crontab

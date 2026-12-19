@@ -919,6 +919,25 @@ final class RootRunsNoInstallScriptTest extends TestCase
         }
     }
 
+    /** The container's entrypoint runs as root: it loads root's copy, never the app's. */
+    public function testTheContainerEntrypointLoadsRootsOwnCopy(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $entrypoint = (string) file_get_contents("$root/docker/entrypoint.sh");
+        $dockerfile = (string) file_get_contents("$root/Dockerfile");
+
+        // Every load in the code, standalone or inside another command
+        $code = (string) preg_replace('/(^|\s)#.*$/m', '$1', $entrypoint);
+        // A load names a path or a variable; "source" in a sentence does not
+        preg_match_all('/(?<![\w\/.-])(?:source|\.)\s+["\']?([\/$][^\s;"\')]*)/', $code, $sources);
+        $this->assertSame(['/usr/local/lib/intelis/shared-functions.sh'], $sources[1]);
+        $this->assertStringContainsString(
+            "COPY --chown=root:root ./scripts/shared-functions.sh /usr/local/lib/intelis/shared-functions.sh\n"
+                . 'RUN chmod 0755 /usr/local/lib/intelis && chmod 0644 /usr/local/lib/intelis/shared-functions.sh',
+            $dockerfile
+        );
+    }
+
     /** Every place that picks a file for root to run checks it first. */
     public function testEveryInstalledCopyRootRunsIsCheckedFirst(): void
     {
