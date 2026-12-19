@@ -214,6 +214,67 @@ final class VlListingSqlEncodingTest extends TestCase
         ));
     }
 
+    /** The approval table's columns, as its page names them. */
+    private const APPROVAL_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'sample_collection_date', 'batch_code', 'patient_id',
+        'patient_name', 'facility', 'sample_type', 'result', 'last_modified',
+    ];
+
+    #[RunInSeparateProcess]
+    #[DataProvider('lastModifiedSorts')]
+    public function testApprovalListSortsByTheNamedColumnWhereverItIs(string $direction, array $expected): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL001'");
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'VL002'");
+
+        self::assertSame($expected, NamedSortProbe::codes(
+            '/vl/results/get-vl-results-for-approval.php',
+            self::APPROVAL_COLUMNS,
+            'last_modified',
+            $direction,
+            '/VL00\d/',
+            ['facilityName' => (string) self::FACILITY_ID]
+        ));
+    }
+
+    /** @return array<string, array{string, list<string>}> status filter, the samples it lists */
+    public static function approvalFilters(): array
+    {
+        return [
+            'waiting for approval' => ['notApprovedOrRejected', ['VL001']],
+            'approved or rejected' => ['approvedOrRejected', ['VL002']],
+            'cancellable' => ['cancellable', ['VL002', 'VL001']],
+            'no filter' => ['', ['VL002', 'VL001']],
+        ];
+    }
+
+    /**
+     * Each filter runs its own query plan: the results waiting for approval go
+     * through the result_status index, every other filter reads in the order of
+     * the sort's index. Each still lists its samples, newest first.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('approvalFilters')]
+    public function testApprovalListShowsEachFiltersSamples(string $filter, array $expected): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_vl SET result_status = 6, last_modified_datetime = '2026-12-01 10:00:00'"
+            . " WHERE sample_code = 'VL001'"
+        );
+        $db->rawQuery("UPDATE form_vl SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'VL002'");
+
+        self::assertSame($expected, NamedSortProbe::codes(
+            '/vl/results/get-vl-results-for-approval.php',
+            self::APPROVAL_COLUMNS,
+            'last_modified',
+            'desc',
+            '/VL00\d/',
+            ['statusFilter' => $filter, 'facilityName' => (string) self::FACILITY_ID]
+        ));
+    }
+
     /**
      * Sample 001 is modified after 002, so neither order matches a sort by
      * sample code in both directions.

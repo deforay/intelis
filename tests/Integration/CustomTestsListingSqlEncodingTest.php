@@ -388,6 +388,34 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         ));
     }
 
+    /** The approval table's columns, as its page names them. */
+    private const APPROVAL_COLUMNS = [
+        'sample_code', 'remote_sample_code', 'sample_collection_date', 'batch_code', 'patient_id',
+        'patient_name', 'facility', 'sample_type', 'result', 'last_modified',
+    ];
+
+    #[RunInSeparateProcess]
+    #[DataProvider('lastModifiedSorts')]
+    public function testApprovalListSortsByTheNamedColumnWhereverItIs(string $direction, array $expected): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_generic SET last_modified_datetime = '2026-12-02 10:00:00' WHERE sample_code = 'GEN001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_generic SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'GEN002'"
+        );
+
+        self::assertSame($expected, NamedSortProbe::codes(
+            '/generic-tests/results/get-generic-results-for-approval.php',
+            self::APPROVAL_COLUMNS,
+            'last_modified',
+            $direction,
+            '/GEN00\d/',
+            ['facilityName' => (string) self::FACILITY_ID]
+        ));
+    }
+
     /**
      * Sample 001 is modified after 002, so neither order matches a sort by
      * sample code in both directions.
@@ -415,5 +443,39 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         $query = (string) ($_SESSION['genericResultQuery'] ?? '');
         self::assertStringStartsWith('SELECT /*+ NO_BNL() JOIN_PREFIX(vl) */', ltrim($query));
         self::assertStringEndsWith('ORDER BY vl.sample_code DESC, vl.facility_id DESC, vl.sample_id DESC', $query);
+    }
+
+    #[RunInSeparateProcess]
+    public function testApprovalListCountsItsRowsAndShowsEachResultAsText(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_generic SET result = '<0.5 & low', last_modified_datetime = '2026-12-02 10:00:00'"
+            . " WHERE sample_code = 'GEN002'"
+        );
+        $db->rawQuery(
+            "UPDATE form_generic SET last_modified_datetime = '2026-12-01 10:00:00' WHERE sample_code = 'GEN001'"
+        );
+
+        // Newest first, one row a page: GEN002 alone on the page, two in the list.
+        $names = implode(',', ['', ...self::APPROVAL_COLUMNS]);
+        $position = array_search('last_modified', explode(',', $names), true);
+        $request = LegacyAppHarness::withPost([
+            'sEcho' => 1, 'iDisplayStart' => 0, 'iDisplayLength' => 1, 'sSearch' => '',
+            'sColumns' => $names, 'iSortingCols' => 1,
+            'iSortCol_0' => $position, 'sSortDir_0' => 'desc', "bSortable_$position" => 'true',
+            'facilityName' => (string) self::FACILITY_ID,
+        ], '/generic-tests/results/get-generic-results-for-approval.php');
+        $handler = new LegacyRequestHandler($db, ContainerRegistry::get(CommonService::class));
+        $body = (string) $handler->handle($request)->getBody();
+        $json = json_decode($body, true);
+        self::assertIsArray($json, "Endpoint did not return JSON: $body");
+
+        self::assertCount(1, $json['aaData'], $body);
+        self::assertSame(2, (int) $json['iTotalRecords'], $body);
+        self::assertSame(2, (int) $json['iTotalDisplayRecords'], $body);
+        self::assertSame('GEN002', $json['aaData'][0][1], $body);
+        // The grid renders each cell as HTML, so a bare < would hide the result.
+        self::assertContains('&lt;0.5 &amp; low', $json['aaData'][0], $body);
     }
 }

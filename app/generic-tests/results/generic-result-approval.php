@@ -354,36 +354,36 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 							<thead>
 								<tr>
 									<th><input type="checkbox" id="checkTestsData" onclick="toggleAllVisible()" /></th>
-									<th>
+									<th data-name="sample_code">
 										<?php echo _translate("Sample ID"); ?>
 									</th>
 									<?php if (!$general->isStandaloneInstance()) { ?>
-										<th>
+										<th data-name="remote_sample_code">
 											<?php echo _translate("Remote Sample ID"); ?>
 										</th>
 									<?php } ?>
-									<th scope="row">
+									<th scope="row" data-name="sample_collection_date">
 										<?php echo _translate("Sample Collection Date"); ?>
 									</th>
-									<th>
+									<th data-name="batch_code">
 										<?php echo _translate("Batch Code"); ?>
 									</th>
-									<th>
+									<th data-name="patient_id">
 										<?php echo _translate("Unique ART No"); ?>
 									</th>
-									<th>
+									<th data-name="patient_name">
 										<?php echo _translate("Patient's Name"); ?>
 									</th>
-									<th scope="row">
+									<th scope="row" data-name="facility">
 										<?php echo _translate("Facility Name"); ?>
 									</th>
-									<th>
+									<th data-name="sample_type">
 										<?php echo _translate("Sample Type"); ?>
 									</th>
-									<th>
+									<th data-name="result">
 										<?php echo _translate("Result"); ?>
 									</th>
-									<th>
+									<th data-name="last_modified">
 										<?php echo _translate("Last Modified on"); ?>
 									</th>
 
@@ -548,12 +548,11 @@ $approvedByUsers = $usersService->getActiveLabScopedUsers('/generic-tests/result
 					"sClass": "center"
 				},
 				{
-					"sClass": "center",
-					"bSortable": false
+					"sClass": "center"
 				},
 			],
 			"aaSorting": [
-				[<?php echo ($general->isStandaloneInstance()) ? 9 : 10 ?>, "desc"]
+				[$('#genericApproveResultsDataTable thead th[data-name="last_modified"]').index(), "desc"]
 			],
 			"fnDrawCallback": function() {
 				var checkBoxes = document.getElementsByName("chk[]");
