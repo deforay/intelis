@@ -224,7 +224,7 @@ if ($sWhere !== []) {
 }
 
 if (!empty($sOrder) && $sOrder !== '') {
-     $_SESSION['tbRequestData']['sOrder'] = $sOrder = preg_replace('/\s+/', ' ', (string) $sOrder);
+     $_SESSION['tbRequestData']['sOrder'] = $sOrder = (string) $sOrder;
      $sQuery = "$sQuery ORDER BY $sOrder";
 }
 $_SESSION['tbRequestSearchResultQuery'] = $sQuery;

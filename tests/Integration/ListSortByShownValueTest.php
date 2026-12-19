@@ -178,6 +178,8 @@ final class ListSortByShownValueTest extends TestCase
         $rows = self::rows($endpoint, $sort, 'asc', $post);
 
         self::assertSame(['S003', 'S001', 'S002'], self::codes($rows));
+        self::assertContains('A-POS', $rows[0], 'shown as stored: ' . json_encode($rows[0]));
+        self::assertNotContains('Positive', $rows[0], 'shown as stored: ' . json_encode($rows[0]));
     }
 
     /** @return iterable<string, array{string, string, string|int, array<string, string>}> */
@@ -207,6 +209,42 @@ final class ListSortByShownValueTest extends TestCase
         $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
 
         self::assertSame(['S002', 'S001'], self::codes($rows));
+    }
+
+    /**
+     * A label holding a run of spaces sorts as written: "A  Z" before "A B".
+     * Folded to one space, "A Z" came after "A B".
+     */
+    #[RunInSeparateProcess]
+    public function testALabelWithARunOfSpacesSortsAsWritten(): void
+    {
+        $endpoint = '/eid/results/get-eid-result-status.php';
+        self::boot($endpoint, 'eid');
+        LegacyAppHarness::db()->rawQuery("UPDATE r_eid_results SET result = 'A  Z' WHERE result_id = 'b-neg'");
+        LegacyAppHarness::db()->rawQuery("UPDATE r_eid_results SET result = 'A B' WHERE result_id = 'a-pos'");
+        self::seed('eid', 'S001', ['result' => 'a-pos']);
+        self::seed('eid', 'S002', ['result' => 'b-neg']);
+
+        $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
+
+        self::assertSame(['S002', 'S001'], self::codes($rows));
+    }
+
+    /**
+     * The COVID-19 request list shows the label of a result since deactivated:
+     * an older request keeps the label it was given.
+     */
+    #[RunInSeparateProcess]
+    public function testADeactivatedResultKeepsItsLabelInTheRequestList(): void
+    {
+        $endpoint = '/covid-19/requests/get-request-list.php';
+        self::boot($endpoint, 'covid19');
+        LegacyAppHarness::db()->rawQuery("UPDATE r_covid19_results SET status = 'inactive' WHERE result_id = 'a-pos'");
+        self::seed('covid19', 'S001', ['result' => 'a-pos']);
+
+        $rows = self::rows($endpoint, 10, 'asc', ['hidesrcofreq' => '']);
+
+        self::assertContains('Positive', $rows[0], json_encode($rows[0]));
     }
 
     /**

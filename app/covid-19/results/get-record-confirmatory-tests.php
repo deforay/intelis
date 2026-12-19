@@ -244,7 +244,7 @@ $sQuery = $sQuery . ' ' . $sWhere . ' AND ct.result LIKE "positive" GROUP BY vl.
 $countQuery = $sQuery;
 
 if (!empty($sOrder) && $sOrder !== '') {
-     $sOrder = preg_replace('/\s+/', ' ', $sOrder);
+     $sOrder = (string) $sOrder;
      $sQuery = $sQuery . ' ORDER BY ' . $sOrder;
 }
 
