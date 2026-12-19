@@ -96,6 +96,23 @@ final class SyncConsoleWait
         }
     }
 
+    /**
+     * A forked child (SyncConsole::during()) may have drawn the line on its own copy
+     * of this wait, so this copy does not know its width. Take the widest it can be
+     * now, so done() clears it. Clearing a line nobody drew writes only spaces.
+     */
+    public function adoptLineDrawnElsewhere(): void
+    {
+        if ($this->io === null || $this->show !== null || !$this->io->isDecorated()) {
+            return;
+        }
+        $now = $this->now();
+        if ($now - $this->start < self::QUIET_SECONDS) {
+            return; // the child draws nothing in the first second either
+        }
+        $this->drawnWidth = max($this->drawnWidth, strlen(' ' . $this->text($now)));
+    }
+
     /** Clears the live line, so what follows starts on a clean line. */
     public function done(): void
     {

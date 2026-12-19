@@ -1466,14 +1466,39 @@ final class MiscUtility
      */
     public static function spinnerKeepAlive(?ProgressBar $bar, callable $work, float $interval = 0.5): mixed
     {
-        $pid = $bar instanceof ProgressBar ? self::startSpinnerRepainter($bar, $interval) : null;
+        if (!$bar instanceof ProgressBar) {
+            return $work();
+        }
+        try {
+            return self::whileRepainting(fn() => $bar->display(), $work, $interval);
+        } finally {
+            $bar->display();
+        }
+    }
+
+    /**
+     * Run $work while a forked child calls $repaint every $interval seconds.
+     *
+     * spinnerKeepAlive() is this for a ProgressBar; SyncConsole::during() is this for
+     * the sync scripts' live line. $repaint runs in the child, on the child's copy of
+     * whatever it draws, so it must only write to the terminal: anything it changes
+     * stays in the child. The child is stopped and reaped before this returns or
+     * rethrows. Without pcntl/posix $work runs alone.
+     *
+     * @template T
+     * @param callable():void $repaint
+     * @param callable():T $work
+     * @return T
+     */
+    public static function whileRepainting(callable $repaint, callable $work, float $interval = 0.5): mixed
+    {
+        $pid = self::startRepainter($repaint, $interval);
         try {
             return $work();
         } finally {
             if ($pid !== null) {
                 posix_kill($pid, SIGTERM);
                 pcntl_waitpid($pid, $status);
-                $bar->display();
             }
         }
     }
@@ -1496,8 +1521,8 @@ final class MiscUtility
         return true;
     }
 
-    /** Fork a child that repaints $bar until told to stop. Returns its pid, or null when it cannot. */
-    private static function startSpinnerRepainter(ProgressBar $bar, float $interval): ?int
+    /** Fork a child that calls $repaint until told to stop. Returns its pid, or null when it cannot. */
+    private static function startRepainter(callable $repaint, float $interval): ?int
     {
         if (!self::canKeepSpinnerAlive()) {
             return null;
@@ -1529,7 +1554,7 @@ final class MiscUtility
                 if ($stop) {
                     break;
                 }
-                $bar->display();
+                $repaint();
             }
         } finally {
             posix_kill(getmypid(), SIGKILL);
