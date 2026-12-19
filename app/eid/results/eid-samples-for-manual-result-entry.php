@@ -237,7 +237,7 @@ foreach ($rResult as $aRow) {
      if ($formId != DRC) {
           $row[] = $aRow['mother_name'];
      }
-     $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
+     $row[] = _escapeRequestValue($eidResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
 
      if (isset($aRow['lastModifiedDate']) && trim((string) $aRow['lastModifiedDate']) !== '' && $aRow['lastModifiedDate'] != '0000-00-00 00:00:00') {
           $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['lastModifiedDate'], true);

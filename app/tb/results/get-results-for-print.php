@@ -235,7 +235,7 @@ foreach ($rResult as $aRow) {
     $row[] = ($aRow['labName']);
     $row[] = ($aRow['facility_state']);
     $row[] = ($aRow['facility_district']);
-    $row[] = $tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? null;
+    $row[] = _escapeRequestValue($tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
     $row[] = ($aRow['status_name']);
     $row[] = $print;

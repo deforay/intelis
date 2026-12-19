@@ -262,11 +262,33 @@ final class ListSortByShownValueTest extends TestCase
         );
         self::seed('tb', 'S001', ['result' => '1']);
         self::seed('tb', 'S002', ['result' => '2']);
+        self::seed('tb', 'S003', ['result' => '4']);
 
         $rows = self::rows($endpoint, 'result', 'asc', ['statusFilter' => 'cancellable']);
 
-        self::assertSame(['S002', 'S001'], self::codes($rows));
-        self::assertContains('Positive', $rows[1], json_encode($rows[1]));
+        self::assertSame('S002', self::codes($rows)[0]);
+        foreach ([1, 2] as $i) {
+            self::assertContains('Positive', $rows[$i], json_encode($rows[$i]));
+        }
+    }
+
+    /**
+     * A result list row with an empty code labels nothing: a request with no
+     * result shows no result, not that row's label.
+     */
+    #[RunInSeparateProcess]
+    public function testAnEmptyCodeLabelsNoSample(): void
+    {
+        $endpoint = '/covid-19/requests/get-request-list.php';
+        self::boot($endpoint, 'covid19');
+        LegacyAppHarness::db()->insert('r_covid19_results', [
+            'result_id' => '', 'result' => 'Ghost', 'status' => 'active',
+        ]);
+        self::seed('covid19', 'S001', ['result' => null]);
+
+        $rows = self::rows($endpoint, 10, 'asc', ['hidesrcofreq' => '']);
+
+        self::assertNotContains('Ghost', $rows[0], json_encode($rows[0]));
     }
 
     /**
@@ -289,9 +311,11 @@ final class ListSortByShownValueTest extends TestCase
         self::assertSame(['S002', 'S001'], self::codes($rows));
     }
 
-    /** @return iterable<string, array{string, string, int, array<string, string>}> */
+    /** @return iterable<string, array{string, string, string|int, array<string, string>}> */
     public static function newlyShownLabels(): iterable
     {
+        yield 'eid Result Status' => ['/eid/results/get-eid-result-status.php', 'eid', 'result',
+            ['statusFilter' => 'cancellable']];
         yield 'tb manifest' => ['/tb/requests/get-manifest-in-grid-helper.php', 'tb', 9,
             ['manifestCode' => self::MANIFEST]];
         yield 'covid19 requests' => ['/covid-19/requests/get-request-list.php', 'covid19', 10,
@@ -299,15 +323,19 @@ final class ListSortByShownValueTest extends TestCase
     }
 
     /**
-     * The TB manifest grid and the COVID-19 request list now show a result's
-     * label. A label holding markup shows as text.
+     * The lists show a result's label, a deactivated one included. A label
+     * holding markup shows as text.
      *
      * @param array<string, string> $post
      */
     #[RunInSeparateProcess]
     #[DataProvider('newlyShownLabels')]
-    public function testANewlyShownLabelShowsAsText(string $endpoint, string $type, int $sort, array $post): void
-    {
+    public function testANewlyShownLabelShowsAsText(
+        string $endpoint,
+        string $type,
+        string|int $sort,
+        array $post
+    ): void {
         self::boot($endpoint, $type);
         $code = (string) array_key_first(self::TYPES[$type]['results']);
         LegacyAppHarness::db()->rawQuery(
@@ -481,7 +509,7 @@ final class ListSortByShownValueTest extends TestCase
         }
     }
 
-    /** @param array{result: string, name?: list<string>, encrypted?: bool} $sample */
+    /** @param array{result: ?string, name?: list<string>, encrypted?: bool} $sample */
     private static function seed(string $type, string $code, array $sample): void
     {
         static $saved = 0;

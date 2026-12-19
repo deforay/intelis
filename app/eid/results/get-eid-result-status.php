@@ -207,7 +207,7 @@ foreach ($rResult as $aRow) {
         $row[] = $aRow['mother_name'];
     }
     $row[] = ($aRow['facility_name']);
-    $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'];
+    $row[] = _escapeRequestValue($eidResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
 
     $output['aaData'][] = $row;

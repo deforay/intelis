@@ -205,7 +205,7 @@ foreach ($rResult as $aRow) {
     $row[] = $aRow['patient_id'];
     $row[] = $patientFname . " " . $patientLname;
     $row[] = ($aRow['facility_name']);
-    $row[] = $tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? null;
+    $row[] = _escapeRequestValue($tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
     $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
 
     $output['aaData'][] = $row;

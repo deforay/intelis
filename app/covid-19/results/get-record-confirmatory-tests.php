@@ -284,7 +284,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($aRow['facility_name']);
      $row[] = $aRow['patient_id'];
      $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
-     $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
+     $row[] = _escapeRequestValue($covid19Results[(string) $aRow['result']] ?? $aRow['result'] ?? '');
 
      $aRow['last_modified_datetime'] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
 

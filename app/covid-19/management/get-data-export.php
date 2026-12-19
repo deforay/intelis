@@ -246,7 +246,7 @@ foreach ($rResult as $aRow) {
      $row[] = ($patientFname . " " . $patientLname);
      $row[] = ($aRow['facility_name']);
      $row[] = ($aRow['lab_name']);
-     $row[] = $covid19Results[(string) $aRow['result']] ?? $aRow['result'];
+     $row[] = _escapeRequestValue($covid19Results[(string) $aRow['result']] ?? $aRow['result'] ?? '');
      $row[] = ($aRow['status_name']);
      $row[] = $aRow['funding_source_name'] ?? null;
      $row[] = $aRow['i_partner_name'] ?? null;
