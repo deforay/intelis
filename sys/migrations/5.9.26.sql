@@ -36,3 +36,15 @@ ALTER TABLE `form_hepatitis` ADD INDEX `sample_batch_id` (`sample_batch_id`);
 ALTER TABLE `form_generic` ADD INDEX `sample_batch_id` (`sample_batch_id`);
 
 UPDATE `system_config` SET `value` = '5.9.26' WHERE `system_config`.`name` = 'sc_version';
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
