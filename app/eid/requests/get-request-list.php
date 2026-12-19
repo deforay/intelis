@@ -370,7 +370,7 @@ foreach ($rResult as $aRow) {
      $row[] = $aRow['facility_district'];
      // A sample without a result has a null result: show an empty cell.
      $result = (string) ($aRow['result'] ?? '');
-     $row[] = ucwords($eidResults[$result] ?? $result);
+     $row[] = _escapeRequestValue(ucwords($eidResults[$result] ?? $result));
      if ($formId == CAMEROON) {
           $row[] = $aRow['lab_assigned_code'];
      }

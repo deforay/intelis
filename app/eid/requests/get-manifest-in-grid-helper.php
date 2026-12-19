@@ -72,7 +72,7 @@ $manifestGrid = [
         }
         $row[] = $aRow['facility_state'];
         $row[] = $aRow['facility_district'];
-        $row[] = $eidResults[(string) $aRow['result']] ?? $aRow['result'] ?? '';
+        $row[] = _escapeRequestValue($eidResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
         $row[] = DateUtility::humanReadableDateFormat($aRow['last_modified_datetime'] ?? '');
         $row[] = $aRow['status_name'];
         return $row;

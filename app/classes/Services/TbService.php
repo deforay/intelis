@@ -73,7 +73,11 @@ final class TbService extends AbstractTestService
      */
     public function getResultLabels(): array
     {
-        return array_column($this->db->rawQuery('SELECT result_id, result FROM r_tb_results'), 'result', 'result_id');
+        return array_column(
+            $this->db->rawQuery("SELECT result_id, result FROM r_tb_results"),
+            'result',
+            'result_id'
+        );
     }
 
     public function getTbResults($type = null, $updatedDateTime = null): array

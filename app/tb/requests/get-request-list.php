@@ -314,7 +314,7 @@ foreach ($rResult as $aRow) {
      $row[] = $aRow['patient_name'] . " " . $aRow['patient_surname'];
      $row[] = ($aRow['facility_state']);
      $row[] = ($aRow['facility_district']);
-     $row[] = $tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? null;
+     $row[] = _escapeRequestValue($tbResults[(string) $aRow['result']] ?? $aRow['result'] ?? '');
      $row[] = $aRow['last_modified_datetime'];
      $row[] = ($aRow['status_name']);
 

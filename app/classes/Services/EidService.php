@@ -50,13 +50,18 @@ final class EidService extends AbstractTestService
     /**
      * Every result's label by its code, the results since deactivated included,
      * for a list or an export that shows a stored result: an older sample keeps
-     * the label it was given. Two codes can share a label.
+     * the label it was given. Two codes can share a label. An empty code is
+     * left out: it would label every sample with no result.
      *
      * @return array<int|string, ?string>
      */
     public function getResultLabels(): array
     {
-        return array_column($this->db->rawQuery('SELECT result_id, result FROM r_eid_results'), 'result', 'result_id');
+        return array_column(
+            $this->db->rawQuery("SELECT result_id, result FROM r_eid_results WHERE result_id <> ''"),
+            'result',
+            'result_id'
+        );
     }
 
     public function getEidResults($updatedDateTime = null): array
