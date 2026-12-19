@@ -110,7 +110,7 @@ $bQuery .= ") UNION
                         f.facility_name,f.facility_code
                         FROM $refTable as vl
                         INNER JOIN facility_details as f ON vl.facility_id=f.facility_id
-                        WHERE (vl.sample_batch_id IS NULL OR vl.sample_batch_id = '')
+                        WHERE (vl.sample_batch_id IS NULL OR vl.sample_batch_id = 0)
                         AND (vl.is_sample_rejected IS NULL
                                     OR vl.is_sample_rejected like ''
                                     OR vl.is_sample_rejected like 'no')
