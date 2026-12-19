@@ -12,7 +12,8 @@ use PHPUnit\Framework\TestCase;
  * (<th data-name>), and each endpoint sorts by those names. A name the page
  * gives and the endpoint does not know would leave that column unsortable, so
  * every name on each page must be in its endpoint's $orderColumns map, and each
- * table's default sort must name one of its own columns.
+ * table's default sort must name one of its own columns. Export Data tables name
+ * every column: they hold data only, with no Action buttons.
  */
 final class ExportAndPrintColumnNamesTest extends TestCase
 {
@@ -69,6 +70,10 @@ final class ExportAndPrintColumnNamesTest extends TestCase
     {
         $pageSource = self::source($page);
         $known = self::orderColumnNames(self::source($endpoint));
+        if (str_contains($page, 'export-data')) {
+            // Results are printed from Print Result, not from Export Data.
+            self::assertStringNotContainsString('convertSearchResultToPdf', self::source($endpoint), $endpoint);
+        }
 
         preg_match_all(
             '/\$\(\'#(\w+)\'\)\.dataTable\(\{.*?"aaSorting":\s*\[\s*\[\s*(.*?"(?:asc|desc)")/s',
@@ -84,8 +89,13 @@ final class ExportAndPrintColumnNamesTest extends TestCase
                     $names[] = $name[1];
                     continue;
                 }
-                // Only the row checkbox and the Action buttons go unnamed: they
-                // are not sortable.
+                // Only the print pages' row checkbox and Action buttons go
+                // unnamed: they are not sortable. Export Data lists data only.
+                self::assertStringNotContainsString(
+                    'export-data',
+                    $page,
+                    "#$table on $page has an unnamed column: $th"
+                );
                 self::assertMatchesRegularExpression(
                     '/type="checkbox"|_translate\("Action"\)/',
                     $th,
