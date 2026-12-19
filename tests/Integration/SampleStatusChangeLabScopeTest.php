@@ -70,9 +70,21 @@ final class SampleStatusChangeLabScopeTest extends SampleLabScopeTestCase
         // In the lab too, but not ticked: the change leaves it alone.
         $notListed = self::seed($testType, self::LAB, ['data_sync' => 1]);
         $notListedBefore = self::row($testType, $notListed);
+        // Lists cache their counts only in a live session.
+        ini_set('session.use_cookies', '0');
+        ini_set('session.cache_limiter', '');
+        ini_set('session.save_path', sys_get_temp_dir());
+        session_start();
         self::signIn();
+        // A list drawn just before still holds its count of these samples.
+        $_SESSION['queryCounters'] = ['list' => ['count' => 3, 'timestamp' => time()]];
 
-        self::assertNull(self::drive($path, ['id' => "$first,$second", 'status' => (string) ON_HOLD]));
+        try {
+            self::assertNull(self::drive($path, ['id' => "$first,$second", 'status' => (string) ON_HOLD]));
+            self::assertArrayNotHasKey('queryCounters', $_SESSION, 'the next draw counts again');
+        } finally {
+            session_destroy();
+        }
 
         self::assertSame(ON_HOLD, (int) self::row($testType, $first)['result_status']);
         self::assertSame(ON_HOLD, (int) self::row($testType, $second)['result_status']);

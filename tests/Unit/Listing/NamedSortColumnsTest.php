@@ -90,13 +90,13 @@ final class NamedSortColumnsTest extends TestCase
         self::assertNotEmpty($tables, "$page has no table");
         foreach ($tables as [, $table, $sort]) {
             $names = [];
-            $unnamed = 0;
-            foreach (self::headings($pageSource, $table) as $th) {
+            $unnamed = [];
+            foreach (self::headings($pageSource, $table) as $position => $th) {
                 if (preg_match('/\bdata-name="([a-z_]+)"/', $th, $name)) {
                     $names[] = $name[1];
                     continue;
                 }
-                $unnamed++;
+                $unnamed[] = $position;
                 // Only the print pages' row checkbox and Action buttons go
                 // unnamed: they are not sortable. Export Data lists data only.
                 self::assertStringNotContainsString(
@@ -110,8 +110,15 @@ final class NamedSortColumnsTest extends TestCase
                     "#$table on $page leaves a column unnamed: $th"
                 );
             }
-            // Every named column sorts: only the unnamed ones are marked unsortable.
-            self::assertSame($unnamed, self::unsortableColumns($pageSource, $table), "#$table on $page");
+            // Every named column sorts: the unnamed ones, and only they, are marked
+            // unsortable, at the same positions.
+            $columns = self::columnSettings($pageSource, $table);
+            self::assertCount(count($names) + count($unnamed), $columns, "#$table on $page: one setting a heading");
+            $unsortable = array_keys(array_filter(
+                $columns,
+                static fn(string $column): bool => preg_match('/"bSortable":\s*false/', $column) === 1
+            ));
+            self::assertSame($unnamed, $unsortable, "#$table on $page: the unsortable columns");
 
             $unknown = array_values(array_diff($names, $known));
             self::assertSame([], $unknown, "#$table names columns $endpoint cannot sort");
@@ -126,17 +133,29 @@ final class NamedSortColumnsTest extends TestCase
         }
     }
 
-    /** The columns the table's own aoColumns mark "bSortable": false, leaving out comments. */
-    private static function unsortableColumns(string $source, string $table): int
+    /**
+     * The table's aoColumns entries, in order, as every install renders them: a
+     * column shown only on some installs is counted, as its heading is.
+     *
+     * @return list<string>
+     */
+    private static function columnSettings(string $source, string $table): array
     {
         self::assertSame(
             1,
-            preg_match('/\$\(\'#' . $table . '\'\)\.dataTable\(\{(.*?)"aaSorting"/s', $source, $setup),
-            "no setup for #$table"
+            preg_match(
+                '/\$\(\'#' . $table . '\'\)\.dataTable\(\{.*?"aoColumns":\s*\[(.*?)\]\s*,\s*"aaSorting"/s',
+                $source,
+                $setup
+            ),
+            "no aoColumns for #$table"
         );
-        $code = preg_replace('~^\s*//.*$~m', '', $setup[1]);
+        // A column some installs show may be echoed from PHP, so the PHP stays: an
+        // if's braces always hold a column's braces, never only text.
+        $code = (string) preg_replace('~^\s*//.*$~m', '', $setup[1]);
+        preg_match_all('/\{[^{}]*\}/', $code, $columns);
 
-        return preg_match_all('/"bSortable":\s*false/', (string) $code);
+        return $columns[0];
     }
 
     /** @return list<string> the <th> elements in the header of the table with this id */

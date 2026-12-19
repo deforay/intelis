@@ -416,6 +416,31 @@ final class CustomTestsListingSqlEncodingTest extends TestCase
         ));
     }
 
+    #[RunInSeparateProcess]
+    public function testApprovalListSortsByTheWholePatientName(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->rawQuery(
+            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = NULL,"
+            . " patient_last_name = 'Zulu'"
+            . " WHERE sample_code = 'GEN001'"
+        );
+        $db->rawQuery(
+            "UPDATE form_generic SET patient_first_name = 'Alex', patient_middle_name = NULL,"
+            . " patient_last_name = 'Adams'"
+            . " WHERE sample_code = 'GEN002'"
+        );
+
+        self::assertSame(['GEN002', 'GEN001'], NamedSortProbe::codes(
+            '/generic-tests/results/get-generic-results-for-approval.php',
+            self::APPROVAL_COLUMNS,
+            'patient_name',
+            'asc',
+            '/GEN00\d/',
+            ['facilityName' => (string) self::FACILITY_ID]
+        ));
+    }
+
     /**
      * Sample 001 is modified after 002, so neither order matches a sort by
      * sample code in both directions.

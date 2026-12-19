@@ -105,6 +105,8 @@ try {
     }
     error_log($exc->getMessage());
 }
+// The lists count again: the samples just moved between them.
+$db->forgetCachedCounts();
 header('Content-Type: application/json');
 echo json_encode(
     empty($bulkCompleted)
