@@ -25,7 +25,7 @@ final class MiscUtilitySpinnerKeepAliveTest extends TestCase
 
     protected function setUp(): void
     {
-        if (!function_exists('pcntl_fork') || !function_exists('posix_kill')) {
+        if (!MiscUtility::canKeepSpinnerAlive()) {
             self::markTestSkipped('pcntl/posix not available');
         }
         // A real file, not php://temp: the repaints come from a forked child, and only
@@ -90,6 +90,43 @@ final class MiscUtilitySpinnerKeepAliveTest extends TestCase
             self::assertSame(1050, $e->getCode());
         }
         self::assertNoChildLeft();
+    }
+
+    /**
+     * The child is a copy of the whole process, open transaction and all, and
+     * DatabaseService's destructor commits. A child that left through normal PHP
+     * shutdown would commit or close the parent's connection mid-migration.
+     */
+    public function testTheChildRunsNoDestructorOrShutdownFunction(): void
+    {
+        $marker = (string) tempnam(sys_get_temp_dir(), 'shutdown');
+        $parentPid = getmypid();
+        $note = static function () use ($marker, $parentPid): void {
+            if (getmypid() !== $parentPid) {
+                file_put_contents($marker, 'child ' . getmypid() . "\n", FILE_APPEND);
+            }
+        };
+        register_shutdown_function($note);
+        $sentinel = new class ($note) {
+            /** @param callable():void $note */
+            public function __construct(private $note)
+            {
+            }
+
+            public function __destruct()
+            {
+                ($this->note)();
+            }
+        };
+
+        try {
+            MiscUtility::spinnerKeepAlive($this->bar(), fn() => usleep(300_000), 0.1);
+            self::assertNoChildLeft();
+            self::assertSame('', (string) file_get_contents($marker));
+        } finally {
+            unset($sentinel);
+            unlink($marker);
+        }
     }
 
     public function testWithoutABarTheWorkJustRuns(): void

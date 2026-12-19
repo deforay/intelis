@@ -1478,17 +1478,24 @@ final class MiscUtility
         }
     }
 
+    /** Whether spinnerKeepAlive() can repaint here: every process function the repainter calls must exist. */
+    public static function canKeepSpinnerAlive(): bool
+    {
+        if (PHP_SAPI !== 'cli') {
+            return false;
+        }
+        foreach (['pcntl_fork', 'pcntl_signal', 'pcntl_async_signals', 'pcntl_waitpid', 'posix_kill', 'posix_getppid'] as $fn) {
+            if (!function_exists($fn)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Fork a child that repaints $bar until told to stop. Returns its pid, or null when it cannot. */
     private static function startSpinnerRepainter(ProgressBar $bar, float $interval): ?int
     {
-        if (
-            PHP_SAPI !== 'cli'
-            || !function_exists('pcntl_fork')
-            || !function_exists('pcntl_signal')
-            || !function_exists('pcntl_waitpid')
-            || !function_exists('posix_kill')
-            || !function_exists('posix_getppid')
-        ) {
+        if (!self::canKeepSpinnerAlive()) {
             return null;
         }
 
