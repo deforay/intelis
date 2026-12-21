@@ -92,18 +92,6 @@ final class VlResultDisplayUtilityTest extends TestCase
         );
     }
 
-    public function testHepatitisResultPdfPrintsCountsThroughTheHelper(): void
-    {
-        $source = (string) file_get_contents(dirname(__DIR__, 3) . '/app/hepatitis/results/pdf/result-pdf-rwanda.php');
-
-        $this->assertDoesNotMatchRegularExpression(
-            '/[.=]\s*\(\$result\[\'h[bc]v_vl_count\'\]\)/',
-            $source,
-            'the hepatitis result PDF prints a count as stored'
-        );
-        $this->assertSame(4, substr_count($source, 'VlResultDisplayUtility::iuPerMl($result['));
-    }
-
     /**
      * Every VL result PDF prints the result through the helper. A PDF that
      * rounds on its own (to two decimals, as they all did) prints 28.6.
