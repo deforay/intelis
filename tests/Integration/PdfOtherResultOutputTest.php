@@ -472,4 +472,600 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
             "on the first test's card and as the sample's result, not on the second test's card"
         );
     }
+
+    /**
+     * The renderer, mPDF today, draws each CD4 page from the form's HTML and the
+     * joiner joins them: TCPDF is never loaded, and every page embeds mPDF's font
+     * and prints its own sample's result.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4ResultIsPrintedFromItsHtmlWithoutTcpdf(): void
+    {
+        $pdf = $this->cd4Pdf();
+
+        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
+        self::assertStringNotContainsString('Powered by TCPDF', PdfFingerprint::plainText($pdf));
+        foreach ([1 => ['CD4-TEST-0001', '350'], 2 => ['CD4-TEST-0002', '820']] as $page => [$code, $cd4]) {
+            $text = self::pageText($pdf, $page);
+            self::assertStringContainsString($code, $text, "page $page prints its sample");
+            $result = '/CD4 RESULT \(value\)\s+:\s+' . $cd4 . '\b/';
+            self::assertMatchesRegularExpression($result, $text, "page $page prints its result");
+        }
+    }
+
+    /**
+     * A stored value prints as the text it holds. Markup in it is text, an mPDF
+     * marker prints as typed, an entity the input filter stored prints as its
+     * character, and nothing after the value goes missing.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4StoredValuesPrintAsText(): void
+    {
+        $pdf = $this->cd4Pdf(sampleChanges: [1 => [
+            'request_clinician_name' => 'Dr <b>Bold</b> {PAGENO}',
+            'lab_tech_comments' => 'Below &lt;LDL <title>hidden?',
+        ]]);
+
+        // The renderer keeps a marker as text with an invisible word joiner after its brace.
+        $text = str_replace("\u{2060}", '', self::pageText($pdf, 1));
+        self::assertStringContainsString('Dr <b>Bold</b> {PAGENO}', $text);
+        self::assertStringContainsString('Below <LDL <title>hidden?', $text);
+        self::assertStringContainsString('PREVIOUS RESULTS', $text, 'nothing after the comment goes missing');
+        self::assertStringContainsString('Printed on', $text);
+    }
+
+    /** A result missing a field the lab requires prints as a draft, across every page. */
+    #[RunInSeparateProcess]
+    public function testCd4ResultMissingARequiredFieldPrintsAsADraft(): void
+    {
+        $pdf = $this->cd4Pdf(['r_mandatory_fields' => 'sample_code,result_approved_by,lab_tech_comments']);
+
+        foreach ([1, 2] as $page) {
+            self::assertStringContainsString('DRAFT', self::watermarkText($pdf, $page), "page $page is marked a draft");
+        }
+    }
+
+    /** In one print, each sample is a draft or not by its own fields. */
+    #[RunInSeparateProcess]
+    public function testCd4DraftMarkFollowsEachSample(): void
+    {
+        $pdf = $this->cd4Pdf(
+            ['r_mandatory_fields' => 'sample_code,lab_tech_comments'],
+            null,
+            // The draft comes first, so a draft mark carried over to the next sample shows.
+            [2 => ['lab_tech_comments' => 'Checked twice']]
+        );
+
+        self::assertStringContainsString('CD4-TEST-0001', self::pageText($pdf, 1));
+        self::assertStringContainsString('DRAFT', self::watermarkText($pdf, 1), 'sample 1 lacks a comment');
+        self::assertStringContainsString('CD4-TEST-0002', self::pageText($pdf, 2));
+        self::assertStringNotContainsString('DRAFT', self::watermarkText($pdf, 2), 'sample 2 has every field');
+    }
+
+    /**
+     * A print that fails saves nothing: no print date, count or event, so the
+     * sample still reads as never printed and its turnaround stays right.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4PrintThatFailsRecordsNoPrint(): void
+    {
+        $error = $this->cd4PrintThatFails();
+        $db = \Tests\Support\LegacyAppHarness::db();
+
+        self::assertStringContainsString('mpdf', strtolower($error->getMessage() . $error::class));
+        $rows = $db->rawQuery(
+            'SELECT result_printed_datetime, result_printed_on_lis_datetime, result_printed_on_sts_datetime,
+                    form_attributes
+               FROM form_cd4 WHERE cd4_id IN (1, 2)'
+        );
+        self::assertCount(2, $rows);
+        foreach ($rows as $row) {
+            self::assertSame(
+                [null, null, null],
+                [
+                    $row['result_printed_datetime'],
+                    $row['result_printed_on_lis_datetime'],
+                    $row['result_printed_on_sts_datetime'],
+                ]
+            );
+            self::assertStringNotContainsString('result_printed', (string) $row['form_attributes']);
+        }
+        self::assertSame(0, (int) $db->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result'"
+        )['n']);
+    }
+
+    /** A print saves, for each sample it printed, its print dates, its count and one event. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintRecordsEachSampleItPrinted(): void
+    {
+        $this->cd4Ready();
+        self::assertNotNull(\App\Utilities\DownloadTokenUtility::resolve($this->cd4Print(), $reason));
+
+        self::assertSame([1 => true, 2 => true], self::cd4Printed());
+        self::assertSame(2, self::cd4PrintEvents());
+    }
+
+    /**
+     * On the LIS, a first print sets the LIS print date, starts the count and
+     * marks the row to send to the STS. A reprint keeps the date and the sync
+     * flag and adds 1 to the count, also to a count someone else's print saved
+     * while this one ran.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4LisPrintStampsFirstPrintsAndCountsReprints(): void
+    {
+        $this->cd4Ready([
+            1 => [
+                'result_printed_on_lis_datetime' => '2026-09-30 16:00:00',
+                'form_attributes' => '{"result_printed_lis_count": 3, "kept": "yes"}',
+                'data_sync' => '1',
+            ],
+            // A count left from before the first print date was kept starts again at 1.
+            2 => ['data_sync' => '1', 'form_attributes' => '{"result_printed_lis_count": 7}'],
+        ]);
+        $this->whileJoining("UPDATE form_cd4 SET form_attributes = JSON_SET(form_attributes,
+            '$.result_printed_lis_count', 4) WHERE cd4_id = 1");
+        $this->cd4Print();
+
+        [$reprint, $first] = self::cd4Stamps('lis');
+        $expected = ['2026-09-30 16:00:00', 5, '1', 'yes'];
+        self::assertSame($expected, $reprint, 'the reprint counts the print saved meanwhile');
+        self::assertNotNull($first[0]);
+        self::assertSame([1, '0'], [$first[1], $first[2]], 'a first print starts the count and is sent');
+    }
+
+    /**
+     * On the STS, a first print sets the STS print date, starts the count and
+     * moves last_modified_datetime, so the lab hears of it. A reprint moves
+     * neither date.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4StsPrintStampsFirstPrintsAndCountsReprints(): void
+    {
+        $this->cd4Ready([
+            1 => [
+                'result_printed_on_sts_datetime' => '2026-09-30 16:00:00',
+                'last_modified_datetime' => '2026-09-30 17:00:00',
+                'form_attributes' => '{"result_printed_sts_count": 2, "kept": "yes"}',
+            ],
+            2 => [
+                'last_modified_datetime' => '2026-09-30 17:00:00',
+                'form_attributes' => '{"result_printed_sts_count": 7}',
+            ],
+        ]);
+        $_SESSION['instance']['type'] = 'remoteuser';
+        $this->cd4Print();
+
+        [$reprint, $first] = self::cd4Stamps('sts');
+        self::assertSame(['2026-09-30 16:00:00', 3, '2026-09-30 17:00:00', 'yes'], $reprint);
+        // The test clock: the print's own time.
+        self::assertSame(['2026-10-01 12:00:00', 1, '2026-10-01 12:00:00'], array_slice($first, 0, 3));
+    }
+
+    /** An STS request edited while its first print ran keeps the edit's newer time, so the lab still hears of it. */
+    #[RunInSeparateProcess]
+    public function testCd4StsFirstPrintKeepsANewerEditsTime(): void
+    {
+        $this->cd4Ready();
+        $_SESSION['instance']['type'] = 'remoteuser';
+        $this->whileJoining("UPDATE form_cd4 SET last_modified_datetime = '2026-10-01 12:05:00' WHERE cd4_id = 2");
+        $this->cd4Print();
+
+        [, $first] = self::cd4Stamps('sts');
+        self::assertSame(['2026-10-01 12:00:00', 1, '2026-10-01 12:05:00'], array_slice($first, 0, 3));
+    }
+
+    /** A CrAg result prints under the CD4 result, on its own sample's page only. */
+    #[RunInSeparateProcess]
+    public function testCd4CragResultPrintsOnItsOwnSamplesPage(): void
+    {
+        $pdf = $this->cd4Pdf(sampleChanges: [1 => ['crag_test_results' => 'positive']]);
+
+        self::assertMatchesRegularExpression('/CrAg Test Result\s+:\s+Positive/', self::pageText($pdf, 1));
+        self::assertStringNotContainsString('CrAg', self::pageText($pdf, 2));
+    }
+
+    /** A page that fails to print, after others printed, leaves no page and no report behind. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintThatFailsOnALaterPageLeavesNoFiles(): void
+    {
+        $this->cd4Ready();
+        $leftovers = static fn(): array => glob(TEMP_PATH . '/{InteLIS-CD4-Test-result-*,[0-9]*-*}', GLOB_BRACE) ?: [];
+        $before = $leftovers();
+        $container = \App\Registries\ContainerRegistry::getContainer();
+        self::assertInstanceOf(\DI\Container::class, $container);
+        $renderer = $container->get(\App\Helpers\Pdf\PdfRenderer::class);
+        $interface = \App\Helpers\Pdf\PdfRenderer::class;
+        $container->set($interface, new class ($renderer) implements \App\Helpers\Pdf\PdfRenderer {
+            private int $pages = 0;
+
+            public function __construct(private \App\Helpers\Pdf\PdfRenderer $renderer)
+            {
+            }
+
+            public function render(\App\Helpers\Pdf\PrintDocument $document): string
+            {
+                if (++$this->pages === 2) {
+                    throw new \RuntimeException('second page failed');
+                }
+                return $this->renderer->render($document);
+            }
+        });
+        try {
+            $this->cd4Print();
+            self::fail('the print reports the failed page');
+        } catch (\App\Exceptions\SystemException $e) {
+            self::assertStringContainsString('second page failed', $e->getMessage());
+        }
+
+        self::assertSame($before, $leftovers(), 'no page and no report is left behind');
+        self::assertSame([1 => false, 2 => false], self::cd4Printed());
+    }
+
+    /** A result changed while the print ran is not the one printed, and is not recorded as printed. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintLeavesAResultChangedMeanwhileUnprinted(): void
+    {
+        $this->cd4Ready();
+        $this->whileJoining("UPDATE form_cd4 SET cd4_result = '999' WHERE cd4_id = 2");
+        $this->cd4Print();
+
+        self::assertSame([1 => true, 2 => false], self::cd4Printed());
+    }
+
+    /** The CrAg result is a result too: changed while the print ran, its sample is not recorded as printed. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintLeavesACragResultChangedMeanwhileUnprinted(): void
+    {
+        $this->cd4Ready([1 => ['crag_test_results' => 'negative']]);
+        $this->whileJoining("UPDATE form_cd4 SET crag_test_results = IF(cd4_id = 1, 'positive', 'negative')");
+        $this->cd4Print();
+
+        self::assertSame([1 => false, 2 => false], self::cd4Printed());
+    }
+
+    /** A reprint saved by someone else while this print ran is newer, and keeps its print date. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintKeepsANewerPrintDate(): void
+    {
+        $this->cd4Ready();
+        $this->whileJoining("UPDATE form_cd4 SET result_printed_datetime = '2026-10-01 12:05:00' WHERE cd4_id = 2");
+        $this->cd4Print();
+
+        $dates = \Tests\Support\LegacyAppHarness::db()->rawQuery(
+            'SELECT result_printed_datetime FROM form_cd4 WHERE cd4_id IN (1, 2) ORDER BY cd4_id'
+        );
+        $expected = ['2026-10-01 12:00:00', '2026-10-01 12:05:00'];
+        self::assertSame($expected, array_column($dates, 'result_printed_datetime'));
+    }
+
+    /** When a save fails partway, nothing is recorded as printed, and no file is left behind. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintThatFailsToSaveRecordsNothing(): void
+    {
+        $this->cd4Ready();
+        $leftovers = static fn(): array => glob(TEMP_PATH . '/{InteLIS-CD4-Test-result-*,[0-9]*-*}', GLOB_BRACE) ?: [];
+        $before = $leftovers();
+        // The first sample's save goes through, and the second one's fails.
+        $this->whileJoining("CREATE TRIGGER print_test_fail BEFORE UPDATE ON form_cd4 FOR EACH ROW BEGIN
+            SET @print_saves = COALESCE(@print_saves, 0) + 1;
+            IF @print_saves = 2 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'save failed'; END IF;
+            END");
+        try {
+            $this->cd4Print();
+            self::fail('the print reports the failed save');
+        } catch (\App\Exceptions\SystemException $e) {
+            self::assertStringContainsString('save failed', $e->getMessage());
+        } finally {
+            \Tests\Support\LegacyAppHarness::db()->mysqli()->query('DROP TRIGGER IF EXISTS print_test_fail');
+        }
+
+        self::assertSame([1 => false, 2 => false], self::cd4Printed());
+        self::assertSame(0, self::cd4PrintEvents());
+        self::assertSame($before, $leftovers(), 'the failed print leaves no report and no pages behind');
+    }
+
+    /** Runs $sql while the print joins its pages: after every page printed, before anything is saved. */
+    private function whileJoining(string $sql): void
+    {
+        $container = \App\Registries\ContainerRegistry::getContainer();
+        self::assertInstanceOf(\DI\Container::class, $container);
+        $joiner = $container->get(\App\Helpers\Pdf\PdfJoiner::class);
+        $interface = \App\Helpers\Pdf\PdfJoiner::class;
+        $container->set($interface, new class ($joiner, $sql) implements \App\Helpers\Pdf\PdfJoiner {
+            public function __construct(private \App\Helpers\Pdf\PdfJoiner $joiner, private string $sql)
+            {
+            }
+
+            public function joinFiles(array $files, string $output): void
+            {
+                // Not prepared: MySQL cannot prepare every statement, such as CREATE TRIGGER.
+                \Tests\Support\LegacyAppHarness::db()->mysqli()->query($this->sql);
+                $this->joiner->joinFiles($files, $output);
+            }
+        });
+    }
+
+    /**
+     * Samples 1 and 2, each as [print date, count, then data_sync on the LIS or
+     * last_modified_datetime on the STS, then form_attributes' "kept"].
+     *
+     * @return list<array{?string, ?int, ?string, ?string}>
+     */
+    private static function cd4Stamps(string $place): array
+    {
+        $third = $place === 'lis' ? 'data_sync' : 'last_modified_datetime';
+        $rows = \Tests\Support\LegacyAppHarness::db()->rawQuery(
+            "SELECT result_printed_on_{$place}_datetime AS printed,
+                    JSON_EXTRACT(form_attributes, '$.result_printed_{$place}_count') AS n,
+                    $third AS third, JSON_UNQUOTE(JSON_EXTRACT(form_attributes, '$.kept')) AS kept
+               FROM form_cd4 WHERE cd4_id IN (1, 2) ORDER BY cd4_id"
+        );
+        return array_map(static fn(array $row): array => [
+            $row['printed'],
+            $row['n'] === null ? null : (int) $row['n'],
+            $row['third'] === null ? null : (string) $row['third'],
+            $row['kept'],
+        ], $rows);
+    }
+
+    /** A sample with no result prints no page, and so is not recorded as printed. */
+    #[RunInSeparateProcess]
+    public function testCd4SampleWithNoResultIsNotRecordedAsPrinted(): void
+    {
+        $this->cd4Ready([2 => ['cd4_result' => null]]);
+        $this->cd4Print();
+
+        self::assertSame([1 => true, 2 => false], self::cd4Printed());
+        self::assertSame(1, self::cd4PrintEvents());
+    }
+
+    /** A print whose pages cannot be joined saves nothing, though each page printed. */
+    #[RunInSeparateProcess]
+    public function testCd4PrintThatFailsToJoinRecordsNoPrint(): void
+    {
+        $this->cd4Ready();
+        $container = \App\Registries\ContainerRegistry::getContainer();
+        self::assertInstanceOf(\DI\Container::class, $container);
+        $container->set(\App\Helpers\Pdf\PdfJoiner::class, new class implements \App\Helpers\Pdf\PdfJoiner {
+            public function joinFiles(array $files, string $output): void
+            {
+                throw new \RuntimeException('Could not write the joined PDF');
+            }
+        });
+        try {
+            $this->cd4Print();
+            self::fail('The print did not fail');
+        } catch (\App\Exceptions\SystemException $e) {
+            self::assertSame('Could not write the joined PDF', $e->getMessage());
+        }
+
+        self::assertSame([1 => false, 2 => false], self::cd4Printed());
+        self::assertSame(0, self::cd4PrintEvents());
+    }
+
+    /**
+     * The saves write only to the operator's lab's samples. A sample moved to
+     * another lab while the print ran is that lab's, and is left as it is.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4PrintSavesNothingToAnotherLabsSample(): void
+    {
+        $this->cd4Ready();
+        // Another lab takes sample 2 while the print runs.
+        $this->whileJoining('UPDATE form_cd4 SET lab_id = 999999 WHERE cd4_id = 2');
+        $this->cd4Print();
+
+        self::assertSame([1 => true, 2 => false], self::cd4Printed());
+    }
+
+    /** A standalone install records a sample's first print date, and keeps it on a reprint. */
+    #[RunInSeparateProcess]
+    public function testCd4StandalonePrintKeepsTheFirstPrintDate(): void
+    {
+        $this->cd4Ready([1 => ['result_printed_datetime' => '2026-09-30 16:00:00']]);
+        $_SESSION['instance']['type'] = 'standalone';
+        $this->cd4Print();
+
+        $dates = \Tests\Support\LegacyAppHarness::db()->rawQuery(
+            'SELECT cd4_id, result_printed_datetime FROM form_cd4 WHERE cd4_id IN (1, 2) ORDER BY cd4_id'
+        );
+        self::assertSame('2026-09-30 16:00:00', $dates[0]['result_printed_datetime'], 'a reprint keeps the first date');
+        self::assertNotNull($dates[1]['result_printed_datetime'], 'a first print records its date');
+        self::assertSame(2, self::cd4PrintEvents());
+    }
+
+    /** @return array<int, bool> by cd4_id: whether the sample has a print date */
+    private static function cd4Printed(): array
+    {
+        $printed = [];
+        $rows = \Tests\Support\LegacyAppHarness::db()->rawQuery(
+            'SELECT cd4_id, result_printed_datetime FROM form_cd4 WHERE cd4_id IN (1, 2) ORDER BY cd4_id'
+        );
+        foreach ($rows as $row) {
+            $printed[(int) $row['cd4_id']] = $row['result_printed_datetime'] !== null;
+        }
+        return $printed;
+    }
+
+    private static function cd4PrintEvents(): int
+    {
+        return (int) \Tests\Support\LegacyAppHarness::db()->rawQueryOne(
+            "SELECT COUNT(*) AS n FROM activity_log WHERE event_type = 'print-result'"
+        )['n'];
+    }
+
+    #[RunInSeparateProcess]
+    public function testCd4CompleteResultPrintsNoDraftMark(): void
+    {
+        $pdf = $this->cd4Pdf(['r_mandatory_fields' => 'sample_code']);
+
+        foreach ([1, 2] as $page) {
+            self::assertStringNotContainsString('DRAFT', self::watermarkText($pdf, $page), "page $page is no draft");
+        }
+    }
+
+    /**
+     * One page's text with every space and line break taken out. The watermark
+     * is printed at an angle, and pdftotext reads its letters as words of
+     * their own.
+     */
+    private static function watermarkText(string $pdf, int $page): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
+        file_put_contents($file, $pdf);
+        $text = (string) shell_exec("pdftotext -raw -f $page -l $page " . escapeshellarg($file) . ' -');
+        unlink($file);
+        return (string) preg_replace('/\s+/', '', $text);
+    }
+
+    /** The text one page of the PDF prints, in reading order. */
+    private static function pageText(string $pdf, int $page): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
+        file_put_contents($file, $pdf);
+        $text = (string) shell_exec("pdftotext -layout -f $page -l $page " . escapeshellarg($file) . ' -');
+        unlink($file);
+        return $text;
+    }
+
+    /**
+     * A lab with its own logo prints it in the header. The form chose the lab's
+     * logo but never told the header which lab, so the header looked in the
+     * wrong folder and printed no logo at all.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4HeaderPrintsTheLabsOwnLogo(): void
+    {
+        // An opaque logo, drawn here: the renderer keeps its pixels as they are,
+        // so the header's picture can be matched against the lab's own file.
+        $base = tempnam(sys_get_temp_dir(), 'cd4-lab-logo');
+        $logo = "$base.png";
+        $image = imagecreatetruecolor(96, 64);
+        for ($y = 0; $y < 64; $y++) {
+            for ($x = 0; $x < 96; $x++) {
+                $colour = (int) imagecolorallocate($image, ($x * 5) % 256, ($y * 7) % 256, ($x * $y) % 256);
+                imagesetpixel($image, $x, $y, $colour);
+            }
+        }
+        imagepng($image, $logo);
+        try {
+            $pdf = $this->cd4Pdf([], $logo);
+            $expected = PdfFingerprint::pixelHash($logo);
+        } finally {
+            unlink($logo);
+            unlink($base);
+        }
+        self::assertSame(
+            [$expected, $expected],
+            self::headerLogos(PdfFingerprint::of($pdf)['images']),
+            "every page's header prints the lab's own logo"
+        );
+    }
+
+    /**
+     * The pixels of each page's one header image, in page order.
+     *
+     * @param list<string> $images as PdfFingerprint lists them: "page top left width height pixels"
+     * @return list<string>
+     */
+    private static function headerLogos(array $images): array
+    {
+        $logos = [];
+        foreach ([1, 2] as $page) {
+            $header = [];
+            foreach ($images as $image) {
+                $fields = explode(' ', $image);
+                // The header is the top 150 px.
+                if ((int) $fields[0] === $page && (float) $fields[1] < 150) {
+                    $header[] = $fields[5];
+                }
+            }
+            self::assertCount(1, $header, "page $page prints one logo in its header");
+            $logos[] = $header[0];
+        }
+        return $logos;
+    }
+
+    /** The QR code linking to the STS prints only when the lab turns it on. */
+    #[RunInSeparateProcess]
+    public function testCd4QrCodePrintsOnlyWhenTurnedOn(): void
+    {
+        $pdf = $this->cd4Pdf(['vl_report_qr_code' => 'no']);
+
+        foreach ([1, 2] as $page) {
+            self::assertSame(0, self::qrInk($pdf, $page), "page $page prints no QR code");
+        }
+    }
+
+    #[RunInSeparateProcess]
+    public function testCd4QrCodePrintsOnEachPageWhenTurnedOn(): void
+    {
+        $pdf = $this->cd4Pdf(['vl_report_qr_code' => 'yes']);
+
+        foreach ([1, 2] as $page) {
+            self::assertGreaterThanOrEqual(2, self::qrInk($pdf, $page), "page $page prints the QR code");
+        }
+    }
+
+    /**
+     * The faintest ink in the middle of where the QR code prints: 150 to 180 mm
+     * from the left and 170 to 200 mm from the top, ink cells 22 to 24 of rows
+     * 24 to 27. A QR code darkens every one of them. It is drawn as vector
+     * shapes, so its ink shows it.
+     */
+    private static function qrInk(string $pdf, int $page): int
+    {
+        $cells = [];
+        foreach (PdfFingerprint::of($pdf)['ink'] as $line) {
+            [$onPage, $row, $digits] = explode(' ', $line);
+            if ((int) $onPage === $page && (int) $row >= 24 && (int) $row <= 27) {
+                array_push($cells, ...str_split(substr($digits, 22, 3)));
+            }
+        }
+        self::assertCount(12, $cells, "page $page has ink rows where the QR code prints");
+        return (int) min($cells);
+    }
+
+    /**
+     * Each page's QR code opens that page's own sample on the STS: the link it
+     * holds decrypts to the unique id of the sample whose code the page prints.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4QrCodeOpensThePagesOwnSample(): void
+    {
+        if (trim((string) shell_exec('command -v zbarimg')) === '') {
+            self::markTestSkipped('Install zbar (zbarimg) to read the QR codes.');
+        }
+        $pdf = $this->cd4Pdf(['vl_report_qr_code' => 'yes']);
+        $file = tempnam(sys_get_temp_dir(), 'cd4-qr');
+        file_put_contents($file, $pdf);
+        try {
+            foreach ([1, 2] as $page) {
+                $text = (string) shell_exec("pdftotext -f $page -l $page " . escapeshellarg($file) . ' -');
+                $found = preg_match('/CD4-TEST-000(\d)/', $text, $sample);
+                self::assertSame(1, $found, "page $page prints a sample code");
+
+                // At print resolution. The "Printed on" lines cross the code's corner, as
+                // they always have, and a coarse render loses it.
+                $out = escapeshellarg("$file-p");
+                shell_exec("pdftoppm -f $page -l $page -r 300 -png " . escapeshellarg($file) . " $out");
+                $images = glob("$file-p*.png") ?: [];
+                $read = (string) shell_exec('zbarimg --raw -q ' . escapeshellarg((string) end($images)));
+                array_map('unlink', $images);
+
+                $prefix = 'https://sts.example.org/cd4/results/view.php?q=';
+                self::assertStringStartsWith($prefix, trim($read), "page $page holds one QR code");
+                $viewId = urldecode(substr(trim($read), strlen($prefix)));
+                self::assertSame(
+                    'pdf-output-cd4-' . $sample[1] . '&&&qr',
+                    \App\Services\CommonService::decryptViewQRCode($viewId),
+                    "page $page links to sample {$sample[1]}"
+                );
+            }
+        } finally {
+            unlink($file);
+        }
+    }
 }

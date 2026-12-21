@@ -1,13 +1,42 @@
 <?php
 
 // This file is included in /cd4/results/generate-result-pdf.php
+use App\Helpers\Pdf\PdfRenderer;
+use App\Helpers\Pdf\PrintDocument;
+use App\Helpers\Pdf\QrCodeImage;
+use App\Helpers\PdfImagePolicy;
+use App\Helpers\ResultPDFHelpers\Cd4ReportHeader;
 use App\Utilities\DateUtility;
 use App\Utilities\MiscUtility;
 use App\Services\CommonService;
-use App\Helpers\PdfWatermarkHelper;
 use App\Registries\ContainerRegistry;
-use App\Helpers\ResultPDFHelpers\CD4ResultPDFHelper;
 
+
+// The page is 180 mm wide between its margins: three 60 mm columns, or four of 45 mm.
+$cd4ResultCss = <<<'CSS'
+body { font-size: 8.25pt; }
+table { border-collapse: collapse; }
+td { padding: 0 1.5pt 0 1.5pt; vertical-align: top; text-align: left; }
+table.fields { width: 180mm; margin-bottom: 9pt; }
+table.fields td { line-height: 9.6pt; }
+table.columns-3 td { width: 60mm; }
+table.fields td.label { font-weight: bold; }
+table.columns-4 td { width: 45mm; }
+hr { color: #d3d3d3; height: 1.5pt; margin: 3pt 0 9pt 0; }
+table.result { width: 180mm; margin: 12pt 0 42pt 0; background-color: #dbdbdb; }
+table.result td { font-size: 9pt; font-weight: bold; padding: 6pt 6pt; }
+table.result td.smiley { width: 45mm; }
+img.signature { width: 52.5pt; }
+p { margin: 0 0 7.5pt 1.5pt; line-height: 9.6pt; }
+p.line { margin-bottom: 0; }
+hr.previous { margin-top: 14pt; }
+p.heading { font-weight: bold; margin-bottom: 7.5pt; }
+hr.end { margin-top: 78pt; }
+table.legend { width: 180mm; font-size: 7.5pt; }
+table.legend td.key { width: 108mm; }
+img.key { width: 7.5pt; height: 7.5pt; }
+img.smiley { width: 37.5pt; }
+CSS;
 
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
@@ -30,47 +59,11 @@ if (!empty($result)) {
                break;
           }
      }
-     // create new PDF document
-     $pdf = new CD4ResultPDFHelper(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, 'UTF-8', false);
      if (MiscUtility::isImageValid(UPLOAD_PATH . DIRECTORY_SEPARATOR . "facility-logo" . DIRECTORY_SEPARATOR . $result['lab_id'] . DIRECTORY_SEPARATOR . $result['facilityLogo'])) {
           $logoPrintInPdf = $result['facilityLogo'];
      } else {
           $logoPrintInPdf = $arr['logo'];
      }
-     $pdf->setHeading($logoPrintInPdf, $arr['header'], $result['labName']);
-     // set document information
-     $pdf->SetCreator('InteLIS');
-     $pdf->SetTitle('CD4 Test Result');
-     //$pdf->SetSubject('TCPDF Tutorial');
-     //$pdf->SetKeywords('TCPDF, PDF, example, test, guide');
-
-     // set default header data
-     $pdf->SetHeaderData(PDF_HEADER_LOGO, PDF_HEADER_LOGO_WIDTH, PDF_HEADER_TITLE, PDF_HEADER_STRING);
-
-     // set header and footer fonts
-     $pdf->setHeaderFont([PDF_FONT_NAME_MAIN, '', PDF_FONT_SIZE_MAIN]);
-     $pdf->setFooterFont([PDF_FONT_NAME_DATA, '', PDF_FONT_SIZE_DATA]);
-
-     // set default monospaced font
-     $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-
-     // set margins
-     $pdf->SetMargins(PDF_MARGIN_LEFT, PDF_MARGIN_TOP + 14, PDF_MARGIN_RIGHT);
-     $pdf->SetHeaderMargin(PDF_MARGIN_HEADER);
-     $pdf->SetFooterMargin(PDF_MARGIN_FOOTER);
-
-     // set auto page breaks
-     $pdf->SetAutoPageBreak(true, PDF_MARGIN_BOTTOM);
-
-     // set image scale factor
-     $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-
-
-
-     // set font
-     $pdf->SetFont('helvetica', '', 18);
-
-     $pdf->AddPage();
      if (!isset($result['facility_code']) || trim((string) $result['facility_code']) === '') {
           $result['facility_code'] = '';
      }
@@ -144,11 +137,6 @@ if (!empty($result)) {
           $userSignaturePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature" . DIRECTORY_SEPARATOR . $userRes['user_signature'];
      }
 
-     $smileyContent = '';
-     $showMessage = '';
-     $tndMessage = '';
-     $messageTextSize = '15px';
-
      if (!empty($result['is_encrypted']) && $result['is_encrypted'] == 'yes') {
           $key = (string) $general->getGlobalConfig('key');
           $result['patient_art_no'] = $general->crypto('decrypt', $result['patient_art_no'], $key);
@@ -156,269 +144,156 @@ if (!empty($result)) {
           $result['patient_last_name'] = $general->crypto('decrypt', $result['patient_last_name'], $key);
      }
 
-     $smileyContent = '';
-     if (isset($arr['show_smiley']) && trim((string) $arr['show_smiley']) === "yes") {
-          if (!empty($result['cd4_result']) && $result['cd4_result'] > 200) {
-               $smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . '<img src="/assets/img/smiley_smile.png" style="width:50px;" alt="smile_face"/>';
-          } elseif (!empty($result['cd4_result']) && $result['cd4_result'] <= 200) {
-               $smileyContent = '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' . '<img src="/assets/img/smiley_frown.png" style="width:50px;" alt="frown_face"/>';
+     // Every value is escaped where it goes into the page. An entity a value already
+     // holds, such as the &lt; the input filter stores for "<", stays as it is.
+     $e = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8', false);
+     // A row of labels over a row of their values, in three columns, or four.
+     // Each label comes translated, so the catalogue's extractor finds it.
+     // Empty cells fill a short row, so its columns keep their widths.
+     $fields = static function (array $cells, int $columns = 3) use ($e): string {
+          $labels = '';
+          $values = '';
+          foreach ($cells as $label => $value) {
+               $labels .= '<td class="label">' . $e($label) . '</td>';
+               $values .= '<td>' . $e($value) . '</td>';
           }
-     }
-     $html = '<table style="padding:0px 2px 2px 2px;z-index:1;">';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SAMPLE ID</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SAMPLE COLLECTION DATE</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">ART (TRACNET) NO.</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['sample_code'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['sample_collection_date'] . " " . $sampleCollectionTime . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['patient_art_no'] . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
+          $fill = str_repeat('<td></td>', $columns - count($cells));
+          return '<table class="fields columns-' . $columns . '"><tr>' . $labels . $fill . '</tr><tr>'
+               . $values . $fill . '</tr></table>';
+     };
+     // An image prints only when it is a raster file inside the web root.
+     $image = static function (string $src, string $class, string $alt) use ($e): string {
+          $file = PdfImagePolicy::rasterFile($src);
+          return $file === null ? '' : '<img class="' . $class . '" src="' . $e($file) . '" alt="' . $alt . '">';
+     };
+     // A bold label and its value on one line.
+     $line = static fn(string $label, $value): string => '<p class="line"><b>' . $e($label)
+          . '&nbsp;&nbsp;:&nbsp;&nbsp;</b>' . $e($value) . '</p>';
+
+     $sex = str_replace('_', ' ', (string) $result['patient_gender']);
+     $html = $fields([
+          _translate('SAMPLE ID') => $result['sample_code'],
+          _translate('SAMPLE COLLECTION DATE') => trim($result['sample_collection_date'] . ' ' . $sampleCollectionTime),
+          _translate('ART (TRACNET) NO.') => $result['patient_art_no'],
+     ]);
      if ($arr['patient_name_pdf'] == 'fullname') {
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">PATIENT NAME</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">MOBILE NO.</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">AGE</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['patient_first_name'] . " " . $result['patient_last_name']) . '</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['patient_mobile_number'] . '</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $age . '</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:10px;"></td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SEX</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;text-align:left;">' . (str_replace("_", " ", (string) $result['patient_gender'])) . '</td>';
-          $html .= '</tr>';
+          $html .= $fields([
+               _translate('PATIENT NAME') => $result['patient_first_name'] . ' ' . $result['patient_last_name'],
+               _translate('MOBILE NO.') => $result['patient_mobile_number'],
+               _translate('AGE') => $age,
+          ]);
+          $html .= $fields([_translate('SEX') => $sex]);
      } elseif ($arr['patient_name_pdf'] == 'hidename') {
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">MOBILE NO.</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">AGE</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SEX</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['patient_mobile_number'] . '</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $age . '</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . (str_replace("_", " ", (string) $result['patient_gender'])) . '</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:10px;"></td>';
-          $html .= '</tr>';
+          $html .= $fields([_translate('MOBILE NO.') => $result['patient_mobile_number'], _translate('AGE') => $age, _translate('SEX') => $sex]);
      } else {
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">PATIENT FIRST NAME</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">MOBILE NO.</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
+          $html .= $fields([
+               _translate('PATIENT FIRST NAME') => $result['patient_first_name'] ?? '',
+               _translate('MOBILE NO.') => $result['patient_mobile_number'],
+          ]);
+          $html .= $fields([_translate('AGE') => $age, _translate('SEX') => $sex]);
+     }
+     $html .= '<hr>';
+     $html .= $fields([
+          _translate('CLINIC/HEALTH CENTER CODE') => $result['facility_code'],
+          _translate('Province/State') => $result['facility_state'],
+          _translate('District/County') => $result['facility_district'],
+     ]);
+     $html .= $fields([
+          _translate('CLINIC/HEALTH CENTER NAME') => $result['facility_name'],
+          _translate('CLINICIAN NAME') => $result['request_clinician_name'],
+     ]);
+     $html .= '<hr>';
+     $html .= $fields([
+          _translate('SAMPLE RECEIPT DATE') => trim($sampleReceivedDate . ' ' . $sampleReceivedTime),
+          _translate('SAMPLE TEST DATE') => $result['sample_tested_datetime'],
+          _translate('SPECIMEN TYPE') => $result['sample_name'],
+          _translate('PLATFORM') => $result['instrument_machine_name'] ?? $result['cd4_test_platform'] ?? '',
+     ], 4);
 
-          $patientFname = $result['patient_first_name'] ?? '';
+     $resultText = $e(_translate('CD4 RESULT (value)')) . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . $e($result['cd4_result']);
+     if (!empty($result['crag_test_results'])) {
+          $resultText .= '<br>' . $e(_translate('CrAg Test Result')) . '&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;'
+               . $e(ucfirst((string) $result['crag_test_results']));
+     }
+     $smiley = '';
+     if (($arr['show_smiley'] ?? '') === 'yes' && !empty($result['cd4_result'])) {
+          $smiley = $result['cd4_result'] > 200
+               ? $image('/assets/img/smiley_smile.png', 'smiley', 'smile_face')
+               : $image('/assets/img/smiley_frown.png', 'smiley', 'frown_face');
+     }
+     $html .= '<table class="result"><tr><td>' . $resultText . '</td><td class="smiley">' . $smiley . '</td></tr></table>';
 
-          if (!empty($result['is_encrypted']) && $result['is_encrypted'] == 'yes') {
-               $key = (string) $general->getGlobalConfig('key');
-               $result['patient_art_no'] = $general->crypto('decrypt', $result['patient_art_no'], $key);
-               $patientFname = $general->crypto('decrypt', $patientFname, $key);
-          }
+     if ($userSignaturePath !== null) {
+          $html .= $image($userSignaturePath, 'signature', '');
+     }
+     $html .= $line(_translate('APPROVED BY'), $resultApprovedBy);
+     if (trim((string) ($result['lab_tech_comments'] ?? '')) !== '') {
+          $html .= $line(_translate('LAB COMMENTS'), $result['lab_tech_comments']);
+     }
+     $html .= '<hr class="previous">';
+     $html .= '<p class="heading">' . $e(_translate('PREVIOUS RESULTS')) . '</p>';
+     $html .= $line(_translate('Date of Last CD4 Test'), $result['last_cd4_date']);
+     $html .= $line(_translate('Result of previous result value'), $result['last_cd4_result']);
+     $html .= '<hr class="end">';
 
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $patientFname . '</td>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['patient_mobile_number'] . '</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:10px;"></td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">AGE</td>';
-          $html .= '<td colspan="2" style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SEX</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $age . '</td>';
-          $html .= '<td colspan="2" style="line-height:11px;font-size:11px;text-align:left;">' . (str_replace("_", " ", (string) $result['patient_gender'])) . '</td>';
-          $html .= '</tr>';
-     }
-     $crAgResult = "";
-     if ($result['crag_test_results'] != '' || $result['crag_test_results'] != NULL) {
-          $crAgResult = '<br>&nbsp;&nbsp;CrAg Test Result &nbsp;&nbsp;:&nbsp;&nbsp;' . ucfirst((string) $result['crag_test_results']);
-     }
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:2px;border-bottom:2px solid #d3d3d3;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">CLINIC/HEALTH CENTER CODE</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">Province/State</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">District/County</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['facility_code'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['facility_state']) . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['facility_district']) . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">CLINIC/HEALTH CENTER NAME</td>';
-     $html .= '<td colspan="2" style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">CLINICIAN NAME</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['facility_name']) . '</td>';
-     $html .= '<td colspan="2" style="line-height:11px;font-size:11px;text-align:left;">' . ($result['request_clinician_name']) . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:2px;border-bottom:2px solid #d3d3d3;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3">';
-     $html .= '<table style="padding:2px;">';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SAMPLE RECEIPT DATE</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SAMPLE TEST DATE</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">SPECIMEN TYPE</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;font-weight:bold;text-align:left;">PLATFORM</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $sampleReceivedDate . " " . $sampleReceivedTime . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . $result['sample_tested_datetime'] . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['sample_name']) . '</td>';
-     $html .= '<td style="line-height:11px;font-size:11px;text-align:left;">' . ($result['instrument_machine_name'] ?? $result['cd4_test_platform'] ?? '') . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="4" style="line-height:16px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr style="background-color:#dbdbdb;"><td colspan="3" style="line-height:26px;font-size:12px;font-weight:bold;text-align:left;">&nbsp;&nbsp;CD4 RESULT (value)&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;&nbsp;&nbsp;' . htmlspecialchars((string) $result['cd4_result']) . $crAgResult . '</td><td>' . $smileyContent . '</td></tr>';
-     $html .= '<tr><td colspan="3"></td></tr>';
-     $html .= '</table>';
-     $html .= '</td>';
-     $html .= '</tr>';
-     if (trim($showMessage) !== '') {
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:13px;font-size:' . $messageTextSize . ';text-align:left;">' . $showMessage . '</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:16px;"></td>';
-          $html .= '</tr>';
-     }
-     if (trim($tndMessage) !== '') {
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:13px;font-size:18px;text-align:left;">' . $tndMessage . '</td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:16px;"></td>';
-          $html .= '</tr>';
-     }
-     if ($userSignaturePath !== null && $userSignaturePath !== '' && $userSignaturePath !== '0' && MiscUtility::isImageValid($userSignaturePath)) {
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;vertical-align: bottom;"><img src="' . $userSignaturePath . '" style="width:70px;margin-top:-20px;" /><br></td>';
-          $html .= '</tr>';
-     }
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">APPROVED BY&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . $resultApprovedBy . '</span></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:10px;"></td>';
-     $html .= '</tr>';
-     if (isset($result['lab_tech_comments']) && trim((string) $result['lab_tech_comments']) !== '') {
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">LAB COMMENTS&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . ($result['lab_tech_comments']) . '</span></td>';
-          $html .= '</tr>';
-          $html .= '<tr>';
-          $html .= '<td colspan="3" style="line-height:10px;"></td>';
-          $html .= '</tr>';
-     }
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:2px;border-bottom:2px solid #d3d3d3;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:14px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">PREVIOUS RESULTS</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:8px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">Date of Last CD4 Test&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . $result['last_cd4_date'] . '</span></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:11px;font-size:11px;font-weight:bold;">Result of previous result value&nbsp;&nbsp;:&nbsp;&nbsp;<span style="font-weight:normal;">' . $result['last_cd4_result'] . '</span></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:110px;border-bottom:2px solid #d3d3d3;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3" style="line-height:2px;"></td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td colspan="3">';
-     $html .= '<table>';
-     if ($general->isLISInstance() && $result['data_sync'] == 0) {
-          $generatedAtTestingLab = _translate("Report generated at Testing Lab");
-     } else {
-          $generatedAtTestingLab = "";
-     }
-     $html .= '<tr>';
-     $html .= '<td style="font-size:10px;text-align:left;width:60%;"><img src="/assets/img/smiley_smile.png" alt="smile_face" style="width:10px;height:10px;"/> </td>';
-     $html .= '<td style="font-size:10px;text-align:left;">Printed on : ' . $printDate . '&nbsp;' . '</td>';
-     $html .= '</tr>';
-     $html .= '<tr>';
-     $html .= '<td style="font-size:10px;text-align:left;width:60%;"><img src="/assets/img/smiley_frown.png" alt="frown_face" style="width:10px;height:10px;"/></td>';
-     $html .= '<td style="font-size:10px;text-align:left;">' . $generatedAtTestingLab . '</td>';
-     $html .= '</tr>';
-     $html .= '</table>';
-     $html .= '</td>';
-     $html .= '</tr>';
-     $html .= '</table>';
+     $generatedAtTestingLab = $general->isLISInstance() && $result['data_sync'] == 0
+          ? _translate('Report generated at Testing Lab')
+          : '';
+     $html .= '<table class="legend">'
+          . '<tr><td class="key">' . $image('/assets/img/smiley_smile.png', 'key', 'smile_face') . '</td>'
+          . '<td>' . $e(_translate('Printed on')) . ' : ' . $e($printDate) . '</td></tr>'
+          . '<tr><td class="key">' . $image('/assets/img/smiley_frown.png', 'key', 'frown_face') . '</td>'
+          . '<td>' . $e($generatedAtTestingLab) . '</td></tr>'
+          . '</table>';
      if (!empty($result['cd4_result'])) {
-          $pdf->writeHTML($html);
+          $qrLink = null;
           if (isset($arr['vl_report_qr_code']) && $arr['vl_report_qr_code'] == 'yes' && !empty($remoteURL)) {
                $viewId = CommonService::encryptViewQRCode($result['unique_id']);
-               $pdf->write2DBarcode($remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId), 'QRCODE,H', 150, 170, 30, 30, [], 'N');
+               $qrLink = $remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId);
           }
-          $pdf->lastPage();
           $filename = $pathFront . DIRECTORY_SEPARATOR . 'p' . $page . '.pdf';
-          $pdf->Output($filename, "F");
-          if ($draftTextShow) {
-               //Watermark section
-               $watermark = new PdfWatermarkHelper();
-               $watermark->setFullPathToFile($filename);
-               $fullPathToFile = $filename;
-               $watermark->Output($filename, "F");
+          // The report is the HTML above, and a PdfRenderer prints it.
+          $body = $html;
+          if ($qrLink !== null) {
+               $body .= QrCodeImage::html($qrLink, 150, 170, 30);
+          }
+          $document = new PrintDocument(
+               body: $body,
+               header: Cd4ReportHeader::html(
+                    $logoPrintInPdf,
+                    $arr['header'],
+                    $result['labName'],
+                    (string) $result['lab_id'],
+                    UPLOAD_PATH . DIRECTORY_SEPARATOR . 'logo' . DIRECTORY_SEPARATOR . 'drc-logo.png'
+               ),
+               footer: '<div style="text-align:center;font-size:8pt;">' . htmlspecialchars(_translate('Page'))
+                    . ' ' . PrintDocument::PAGE_NUMBER . ' ' . htmlspecialchars(_translate('of')) . ' '
+                    . PrintDocument::PAGE_COUNT . '</div>',
+               title: 'CD4 Test Result',
+               css: $cd4ResultCss,
+               marginTop: 27 + 14,
+               // TCPDF centred the page number in a 10 mm line 15 mm above the
+               // page's bottom edge.
+               marginFooter: 7.6,
+               watermark: $draftTextShow ? _translate('DRAFT') : null,
+          );
+          $bytes = ContainerRegistry::get(PdfRenderer::class)->render($document);
+          if (file_put_contents($filename, $bytes) !== strlen($bytes)) {
+               throw new RuntimeException('Could not write the result PDF');
           }
           $pages[] = $filename;
           $page++;
      }
      if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-          //Add event log
-          $eventType = 'print-result';
-          $action = $_SESSION['userName'] . ' printed the test result with Patient ID/Code ' . $result['patient_art_no'];
-          $resource = 'print-test-result';
-          $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
-          $db->insert($tableName1, $data);
-          //Update print datetime in VL tbl.
-          $vlQuery = "SELECT result_printed_datetime FROM form_cd4 as vl WHERE vl.cd4_id ='" . $result['cd4_id'] . "'";
-          $vlResult = $db->query($vlQuery);
-          if ($vlResult[0]['result_printed_datetime'] == null || trim((string) $vlResult[0]['result_printed_datetime']) === '' || $vlResult[0]['result_printed_datetime'] == '0000-00-00 00:00:00') {
-               $db->whereEq('cd4_id', $result['cd4_id']);
-               $db->update($tableName2, ['result_printed_datetime' => DateUtility::getCurrentDateTime()]);
-          }
+          // Saved once the PDF is written: see $afterPrint in generate-result-pdf.php.
+          // generate-result-pdf.php saves the print dates. This saves the event.
+          $afterPrint[] = static function () use ($db, $result, $tableName1): void {
+               //Add event log
+               $eventType = 'print-result';
+               $action = $_SESSION['userName'] . ' printed the test result with Patient ID/Code ' . $result['patient_art_no'];
+               $resource = 'print-test-result';
+               $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
+               $db->insert($tableName1, $data);
+          };
      }
 }

@@ -802,6 +802,113 @@ abstract class PdfOutputTestCase extends TestCase
     }
 
     /**
+     * Prints CD4 samples 1 and 2 on the Rwanda form and returns the PDF. The
+     * renderer draws it, mPDF today, and the joiner joins its pages.
+     *
+     * @param array<string, string> $config global_config values to set first
+     * @param ?string $labLogo an image to set as the testing lab's own logo
+     * @param array<int, array<string, ?string>> $sampleChanges form_cd4 values to set, by cd4_id
+     */
+    protected function cd4Pdf(array $config = [], ?string $labLogo = null, array $sampleChanges = []): string
+    {
+        $this->cd4Setup($config, $sampleChanges);
+        $db = LegacyAppHarness::db();
+        if ($labLogo !== null) {
+            $file = UPLOAD_PATH . '/facility-logo/' . self::LAB . '/lab-logo.png';
+            MiscUtility::makeDirectory(dirname($file));
+            copy($labLogo, $file);
+            $db->rawQuery(
+                'UPDATE facility_details SET facility_logo = ? WHERE facility_id = ?',
+                ['lab-logo.png', self::LAB]
+            );
+        }
+        try {
+            $pdf = $this->resultPdf('cd4', RWANDA);
+            // Every page is mPDF's own.
+            $pages = PdfFingerprint::of($pdf)['pages'];
+            self::assertGreaterThan(0, $pages, 'the print has pages');
+            for ($page = 1; $page <= $pages; $page++) {
+                self::assertStringContainsString(
+                    'DejaVuSansCondensed',
+                    self::pageFonts($pdf, $page),
+                    "page $page is drawn by mPDF"
+                );
+            }
+            return $pdf;
+        } finally {
+            if ($labLogo !== null) {
+                unlink(UPLOAD_PATH . '/facility-logo/' . self::LAB . '/lab-logo.png');
+            }
+        }
+    }
+
+    /** The fonts one page of the PDF uses, as pdffonts lists them. mPDF pages embed DejaVu Sans Condensed. */
+    protected static function pageFonts(string $pdf, int $page): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pdf-fonts');
+        file_put_contents($file, $pdf);
+        $list = (string) shell_exec("pdffonts -f $page -l $page " . escapeshellarg($file));
+        unlink($file);
+        return $list;
+    }
+
+    /**
+     * Prints CD4 samples 1 and 2 with mPDF failing, here because a file is where
+     * its temporary folder should be, and returns what the print threw.
+     */
+    protected function cd4PrintThatFails(): \Throwable
+    {
+        $this->cd4Setup([], []);
+        try {
+            $this->withMpdfFailing(fn (): string => $this->cd4Print());
+        } catch (\Throwable $e) {
+            return $e;
+        }
+        self::fail('The CD4 print did not fail');
+    }
+
+    /**
+     * Prints CD4 samples 1 and 2 as the print button does, and returns what the
+     * page answers: a download token. Nothing is checked, so a test may change
+     * the samples or the container first and look at what was saved after.
+     *
+     * @param array<int, array<string, ?string>> $sampleChanges form_cd4 values to set, by cd4_id
+     */
+    protected function cd4Print(array $sampleChanges = []): string
+    {
+        if ($sampleChanges !== []) {
+            $this->cd4Setup([], $sampleChanges);
+        }
+        return trim($this->body(
+            LegacyAppHarness::withPost(['id' => '1,2', 'source' => 'print'], '/cd4/results/generate-result-pdf.php')
+        ));
+    }
+
+    /** Boots the app for a CD4 print, with $sampleChanges made. */
+    protected function cd4Ready(array $sampleChanges = []): void
+    {
+        $this->cd4Setup([], $sampleChanges);
+    }
+
+    /**
+     * @param array<string, string> $config
+     * @param array<int, array<string, ?string>> $sampleChanges
+     */
+    private function cd4Setup(array $config, array $sampleChanges): void
+    {
+        $this->boot();
+        $db = LegacyAppHarness::db();
+        $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [RWANDA]);
+        foreach ($config as $name => $value) {
+            $db->rawQuery('UPDATE global_config SET value = ? WHERE name = ?', [$value, $name]);
+        }
+        foreach ($sampleChanges as $id => $values) {
+            $db->whereEq('cd4_id', $id);
+            $db->update('form_cd4', $values);
+        }
+    }
+
+    /**
      * Runs $print with a file where mPDF wants its temporary folder. mPDF then
      * fails on its first page, after a mkdir() warning of its own. Only that
      * warning is caught, and it counts the tries in $mpdfTries.

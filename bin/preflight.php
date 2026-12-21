@@ -461,6 +461,11 @@ $dirs = [
     'var/temporary',
     'public/uploads',
     'public/temporary',
+    // mPDF's temporary folder and the two caches it keeps in it, made on the
+    // first print. A root-owned one left from an earlier run stops every PDF.
+    'public/temporary/mpdf',
+    'public/temporary/mpdf/mpdf',
+    'public/temporary/mpdf/mpdf/ttfontdata',
     'backups',
 ];
 
@@ -489,6 +494,10 @@ if ($webUser === null) {
     check('Directory permissions', PF_SKIP, 'could not resolve any user to check against');
 } else {
     $notWritable = [];
+    // Directories that are absent but can be made: one inside them is made with them.
+    $creatable = [];
+    // Each path a file is in the way of, and every directory inside one: the file.
+    $blocked = [];
 
     foreach ($dirs as $dir) {
         $path = $root . '/' . $dir;
@@ -497,10 +506,25 @@ if ($webUser === null) {
         // first use rather than shipped, so absence is not a fault. What matters
         // is whether the parent will let the app create them — that failure is
         // the real one, and it is silent.
+        // A file where the directory should be: nothing can make the directory,
+        // or any inside it. A change of owner would not help, so it is not listed
+        // with the directories to fix that way.
+        if (isset($blocked[dirname($dir)])) {
+            $blocked[$dir] = $blocked[dirname($dir)];
+            check("{$dir} writable", PF_SKIP, "inside {$blocked[$dir]}, which is a file");
+            continue;
+        }
+        if (file_exists($path) && !is_dir($path)) {
+            $blocked[$dir] = $dir;
+            check("{$dir} writable", PF_FAIL, 'a file is in the way: remove it, and the directory is made on first use');
+            continue;
+        }
+
         if (!is_dir($path)) {
             $parent = dirname($path);
 
-            if (pf_can_write($parent, $webUser)) {
+            if (in_array(dirname($dir), $creatable, true) || pf_can_write($parent, $webUser)) {
+                $creatable[] = $dir;
                 check("{$dir} writable", PF_OK, 'absent — will be created on first use');
             } else {
                 check(

@@ -41,7 +41,31 @@ final class AutowireCheck
         \App\Middlewares\SecurityHeadersMiddleware::class,
         // Made by TaskRunRecords::inVar() for var/, or a test folder
         \App\Utilities\TaskRunRecords::class,
+        // A value: each report makes its own with `new`
+        \App\Helpers\Pdf\PrintDocument::class,
     ];
+
+    /**
+     * Interfaces code gets from the container. Each needs a binding in
+     * app/system/di.php: autowiring cannot build an interface, and a report
+     * whose PdfRenderer or PdfJoiner is missing would print nothing.
+     */
+    public const BOUND_INTERFACES = [
+        \App\Contracts\InterfaceApi\InterfaceInstallationRepositoryInterface::class,
+        \App\Helpers\Pdf\PdfJoiner::class,
+        \App\Helpers\Pdf\PdfRenderer::class,
+    ];
+
+    /**
+     * @return list<string> the BOUND_INTERFACES $container has no binding for
+     */
+    public static function unboundInterfaces(\Psr\Container\ContainerInterface $container): array
+    {
+        return array_values(array_filter(
+            self::BOUND_INTERFACES,
+            static fn(string $interface): bool => !$container->has($interface)
+        ));
+    }
 
     /**
      * @param list<string> $leftOut
