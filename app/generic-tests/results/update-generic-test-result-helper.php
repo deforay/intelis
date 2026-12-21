@@ -352,6 +352,8 @@ try {
         $genericData['sample_tested_datetime'] = null;
     }
 
+    // A signer this session's lab may not name is not saved: see withSignersInScope().
+    $dataToUpdate = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($dataToUpdate, 'form_generic', 'sample_id', (int) $_POST['requestSampleId']);
     $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
     $id = $db->update($tableName, $dataToUpdate);
     $db->commitTransaction();

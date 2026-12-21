@@ -365,7 +365,6 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
             );
         }
 
-        $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
         // Drop every one this form did not send.
         foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
             if (!in_array($column, $resultColumnsPosted, true)) {
@@ -379,6 +378,9 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
         }
         $vlData = SampleStatusUtility::withoutStaleRejection($vlData, $_POST);
 
+        // A signer this session's lab may not name is not saved: see withSignersInScope().
+        $vlData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($vlData, 'form_vl', 'vl_sample_id', (int) $_POST['vlSampleId']);
+        $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
         $id = $db->update($tableName, $vlData);
 
         $db->commitTransaction();

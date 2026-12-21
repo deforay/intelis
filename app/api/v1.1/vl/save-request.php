@@ -103,6 +103,8 @@ try {
 
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
+    // The client's own lab, to hold the signers it names to: see withSignersInScope().
+    $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
     $responseData = [];
@@ -691,6 +693,8 @@ try {
                     incomingTestedAt: $vlFulldata['sample_tested_datetime'] ?? null
                 );
             }
+            // A signer outside the client's lab is not saved: see withSignersInScope().
+            $vlFulldata = $usersService->withSignersInScope($vlFulldata, 'form_vl', 'vl_sample_id', $data['vlSampleId'], $apiUsersLab);
             $db->whereEq('vl_sample_id', $data['vlSampleId']);
             $id = $db->update('form_vl', $vlFulldata);
         }

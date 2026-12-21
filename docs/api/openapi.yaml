@@ -1588,6 +1588,10 @@ paths:
         appSampleCode and labId; testType names the custom test and testTypeForm carries its
         fields as a JSON object. Cannot be used to change a sample that is locked or finalised.
 
+        Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. If the API user
+        belongs to a lab, a user of another lab is not saved: the sample keeps the
+        signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
@@ -2341,6 +2345,10 @@ paths:
       - VL API
       summary: SAVE TEST REQUEST
       description: |
+        Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. If the API user
+        belongs to a lab, a user of another lab is not saved: the sample keeps the
+        signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
@@ -2535,7 +2543,8 @@ paths:
                         description: ''
                       revisedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who revised the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       revisedOn:
                         type: string
                         description: ''
@@ -2544,16 +2553,19 @@ paths:
                         description: ''
                       testedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who tested the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       reviewedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who reviewed the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       reviewedOn:
                         type: string
                         description: ''
                       approvedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who approved the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedOnDateTime:
                         type: string
                         description: ''
@@ -3140,6 +3152,10 @@ paths:
       - EID API
       summary: SAVE TEST REQUEST
       description: |
+        Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. If the API user
+        belongs to a lab, a user of another lab is not saved: the sample keeps the
+        signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
@@ -3365,10 +3381,12 @@ paths:
                         description: ''
                       testedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who tested the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who approved the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedOn:
                         type: string
                         description: ''
@@ -3377,13 +3395,15 @@ paths:
                         description: ''
                       reviewedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who reviewed the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       reviewedOn:
                         type: string
                         description: ''
                       revisedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who revised the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       revisedOn:
                         type: string
                         description: ''
@@ -6004,6 +6024,10 @@ paths:
       - TB API
       summary: ADD NEW REQUEST
       description: |
+        Signers. testedBy, reviewedBy, approvedBy and revisedBy carry user IDs. If the API user
+        belongs to a lab, a user of another lab is not saved: the sample keeps the
+        signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
@@ -6154,25 +6178,29 @@ paths:
                         description: ''
                       reviewedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who reviewed the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       reviewedOn:
                         type: string
                         description: ''
                       approvedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who approved the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedOn:
                         type: string
                         description: ''
                       testedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who tested the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       isResultAuthorized:
                         type: string
                         description: ''
                       authorizedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who authorized the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       authorizedOn:
                         type: string
                         description: ''
@@ -6184,7 +6212,8 @@ paths:
                         description: ''
                       revisedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who revised the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       revisedOn:
                         type: string
                         description: ''
@@ -17452,6 +17481,10 @@ paths:
       - COVID-19 API
       summary: SAVE TEST REQUESTS
       description: |
+        Signers. testedBy, reviewedBy, approvedBy, revisedBy and authorizedBy carry user IDs. If
+        the API user belongs to a lab, a user of another lab is not saved: the sample keeps the
+        signer and the sign-off date it holds. A value that is no user's ID is saved as posted.
+
         Result versions. A client that sends `"capabilities": {"supports": ["result-version"]}` at
         the top of the body has each sample checked against the result it last pulled. Each record
         then carries `resultVersion`, the value fetch-results returned for that sample, left out
@@ -17650,25 +17683,29 @@ paths:
                         description: ''
                       testedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who tested the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       isResultAuthorized:
                         type: string
                         description: ''
                       authorizedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who authorized the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       authorizedOn:
                         type: string
                         description: ''
                       reviewedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who reviewed the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       reviewedOn:
                         type: string
                         description: ''
                       approvedBy:
                         type: string
-                        description: ''
+                        description: >-
+                          The user_id of the user who approved the result. If the API user belongs to a lab, only a user of that lab or of no lab is saved. Another user is not saved: the sample keeps the user it holds, and the sign-off date it holds.
                       approvedOn:
                         type: string
                         description: ''

@@ -522,6 +522,8 @@ try {
 			);
 		}
 
+		// A signer this session's lab may not name is not saved: see withSignersInScope().
+		$covid19Data = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', (int) $_POST['covid19SampleId']);
 		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
 		$id = $db->update($tableName, $covid19Data);
 		if ($db->getLastError() !== '') {

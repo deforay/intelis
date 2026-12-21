@@ -20,7 +20,6 @@ use PhpMyAdmin\SqlParser\Components\Expression;
 
 final class DatabaseService extends MysqliDb
 {
-
     /**
      * Transaction nesting depth, keyed by connection name.
      *
@@ -1772,6 +1771,15 @@ final class DatabaseService extends MysqliDb
         return $this->resetStateOnFailure(fn() => parent::replace($tableName, $insertData));
     }
 
+    /**
+     * Whether a WHERE or JOIN is set and waits for its query. A raw query run
+     * now would drop it, and the query it was meant for would run without it.
+     */
+    public function hasPendingConditions(): bool
+    {
+        return $this->_where !== [] || $this->_join !== [];
+    }
+
     #[Override]
     public function update($tableName, $tableData, $numRows = null)
     {
@@ -2084,7 +2092,6 @@ final class DatabaseService extends MysqliDb
         $tableFieldsAsArray = [];
         if ($tableName !== '' && $tableName !== '0' && $tableName !== '') {
             try {
-
                 $allColumns = "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
                         WHERE TABLE_SCHEMA = ? AND table_name= ?";
                 $allColResult = $this->rawQuery($allColumns, [SYSTEM_CONFIG['database']['db'], $tableName]);

@@ -95,6 +95,8 @@ try {
     $requestUrl .= $_SERVER['REQUEST_URI'];
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
+    // The client's own lab, to hold the signers it names to: see withSignersInScope().
+    $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
     $roleUser = $usersService->getUserRole($user['user_id']);
     $responseData = [];
@@ -560,6 +562,8 @@ try {
                     $data['resultVersion'] ?? null,
                     $storedTests
                 );
+                // A signer outside the client's lab is not saved: see withSignersInScope().
+                $genericData = $usersService->withSignersInScope($genericData, 'form_generic', 'sample_id', $data['genericSampleId'], $apiUsersLab);
                 $db->whereEq('sample_id', $data['genericSampleId']);
                 $id = $db->update($tableName, $genericData);
             }

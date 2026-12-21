@@ -580,6 +580,99 @@ final class UsersService
         return $users;
     }
 
+    /** The columns of a test form that name a user who signs its result. */
+    public const SIGNER_COLUMNS = [
+        'tested_by', 'result_reviewed_by', 'result_approved_by', 'revised_by', 'authorized_by',
+    ];
+
+    /** The date each sign-off records, by its signer's column. */
+    private const SIGN_OFF_DATES = [
+        'result_reviewed_by' => 'result_reviewed_datetime',
+        'result_approved_by' => 'result_approved_datetime',
+        'revised_by' => 'revised_on',
+        'authorized_by' => 'authorized_on',
+    ];
+
+    /**
+     * $data, a test form's row about to be saved, with each signer the session
+     * may not name put back to what the sample holds. A session acting as a lab
+     * may name its own lab's users and users with no lab, the users
+     * getActiveLabScopedUsers() lists. A value that is no user's ID, such as a
+     * name some forms take as free text, prints no signature and is saved as
+     * posted. The signer the sample already holds stays, though they may have
+     * moved to another lab since. Other sessions are not narrowed. $table and
+     * $idColumn are the form's table and key, and $sampleId is null for a
+     * sample not yet saved. An API save passes its client's own lab as
+     * $apiUsersLab: the client has no session. A signer outside the lab never
+     * changes the sign-off date the sample holds. Call it before setting the
+     * save's WHERE: it reads the database.
+     *
+     * @param array<string, mixed> $data
+     * @return array<string, mixed>
+     */
+    public function withSignersInScope(
+        array $data,
+        string $table,
+        string $idColumn,
+        $sampleId,
+        ?int $apiUsersLab = null
+    ): array
+    {
+        if (preg_match('/^[a-z][a-z0-9_]*$/', $table . $idColumn) !== 1) {
+            throw new \InvalidArgumentException('Not a table or column name');
+        }
+        // This reads the database, which drops a pending WHERE: the caller's update
+        // would then change every row. Call it before the WHERE is set.
+        if ($this->db->hasPendingConditions()) {
+            throw new \LogicException('Check the signers before setting the WHERE of the save');
+        }
+        [$labSql, $labParams] = $this->labUserScope($apiUsersLab);
+        if ($labSql === null) {
+            return $data;
+        }
+        $named = [];
+        foreach (array_intersect(self::SIGNER_COLUMNS, array_keys($data)) as $column) {
+            $userId = trim((string) ($data[$column] ?? ''));
+            if ($userId !== '') {
+                $named[$column] = $userId;
+            }
+        }
+        if ($named === []) {
+            return $data;
+        }
+        $refused = array_intersect($named, $this->usersOutOfScope(array_values($named), $labSql, $labParams));
+        if ($refused === []) {
+            return $data;
+        }
+        // A refused signer's sign-off date belongs to them: it is kept with them.
+        $dates = array_intersect_key(self::SIGN_OFF_DATES, $refused);
+        $keep = array_merge(array_keys($refused), array_values(array_filter(
+            $dates,
+            static fn(string $date): bool => array_key_exists($date, $data)
+        )));
+        $stored = [];
+        if ($sampleId !== null && trim((string) $sampleId) !== '') {
+            $stored = $this->db->rawQueryOne(
+                'SELECT ' . implode(', ', $keep) . " FROM $table WHERE $idColumn = ?",
+                [$sampleId]
+            ) ?: [];
+        }
+        foreach ($refused as $column => $userId) {
+            $date = self::SIGN_OFF_DATES[$column] ?? null;
+            if ($date !== null && array_key_exists($date, $data)) {
+                $data[$date] = $stored[$date] ?? null;
+            }
+            if ((string) ($stored[$column] ?? '') === $userId) {
+                continue;
+            }
+            $data[$column] = $stored[$column] ?? null;
+            LoggerUtility::logWarning('A signer outside the lab was not saved', [
+                'table' => $table, 'column' => $column, 'sample' => $sampleId, 'user' => $userId,
+            ]);
+        }
+        return $data;
+    }
+
     /**
      * The signature file of the user who signed a result, or null. A session
      * acting as a lab gets the signature of its own lab's users and of users
@@ -606,18 +699,90 @@ final class UsersService
     }
 
     /**
+     * Whether the session may name $userId as a signer: no one named, a
+     * session that is not narrowed, or a value withSignersInScope() would
+     * save. For a page that names one signer for many samples, such as a
+     * result import. Call it before setting a WHERE: it reads the database.
+     */
+    public function isSignerInScope($userId): bool
+    {
+        $userId = trim((string) ($userId ?? ''));
+        if ($userId === '') {
+            return true;
+        }
+        if ($this->db->hasPendingConditions()) {
+            throw new \LogicException('Check the signers before setting the WHERE of the save');
+        }
+        [$labSql, $labParams] = $this->labUserScope();
+        return $labSql === null || $this->usersOutOfScope([$userId], $labSql, $labParams) === [];
+    }
+
+    /**
+     * Which of $ids, as given, are users outside the lab scope $labSql. An ID
+     * that is no user's is not one of them. Each ID is matched by MySQL, as
+     * the reports join it, so a change of letter case does not get one past.
+     *
+     * @param list<string> $ids
+     * @param list<int> $labParams
+     * @return list<string>
+     */
+    private function usersOutOfScope(array $ids, string $labSql, array $labParams): array
+    {
+        $out = [];
+        foreach (array_values(array_unique($ids)) as $id) {
+            $row = $this->db->rawQueryOne(
+                "SELECT MAX($labSql) AS in_scope FROM user_details u WHERE u.user_id = ?",
+                array_merge($labParams, [$id])
+            );
+            if ($row !== null && $row['in_scope'] !== null && (int) $row['in_scope'] !== 1) {
+                $out[] = $id;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * The posted signers $keys, each one the session may not name emptied, so
+     * a page saves no signer outside the lab. A signer the record holds, in
+     * $held by the same key, stays. See isSignerInScope().
+     *
+     * @param list<string> $keys
+     * @param array<string, mixed> $held
+     */
+    public function dropPostedSignersOutOfScope(array $keys, array $held = []): void
+    {
+        foreach ($keys as $key) {
+            $posted = trim((string) ($_POST[$key] ?? ''));
+            if ($posted === '' || $posted === trim((string) ($held[$key] ?? ''))) {
+                continue;
+            }
+            if (!$this->isSignerInScope($posted)) {
+                LoggerUtility::logWarning('A signer outside the lab was not saved', [
+                    'field' => $key, 'user' => (string) $_POST[$key],
+                ]);
+                $_POST[$key] = '';
+            }
+        }
+    }
+
+    /**
      * The lab axis on user_details u: a session acting as a lab sees its own
      * lab's users and users with no lab, and a lab session with no lab resolved
-     * sees only users with no lab. Other sessions are not narrowed: null.
+     * sees only users with no lab. With $forLab, a caller with no session of
+     * its own (an API client assigned to a lab) is held to that lab the same
+     * way. Other callers are not narrowed: null.
      *
      * @return array{?string, list<int>}
      */
-    private function labUserScope(): array
+    private function labUserScope(?int $forLab = null): array
     {
-        if (!$this->commonService->treatAsLIS()) {
+        if ($forLab !== null && $forLab > 0) {
+            $labId = $forLab;
+        } elseif ($this->commonService->treatAsLIS()) {
+            $labId = (int) ($this->commonService->getOwnLabId() ?? 0);
+        } else {
             return [null, []];
         }
-        $labId = (int) ($_SESSION['labId'] ?? 0);
         return $labId > 0
             ? ['(u.testing_lab_id = ? OR u.testing_lab_id IS NULL)', [$labId]]
             : ['u.testing_lab_id IS NULL', []];

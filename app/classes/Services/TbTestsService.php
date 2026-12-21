@@ -134,6 +134,9 @@ final class TbTestsService
                 'comments' => $cards['comments'][$key] ?? null,
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
             ];
+            // A signer this session's lab may not name is not saved: see withSignersInScope().
+            $row = ContainerRegistry::get(UsersService::class)
+                ->withSignersInScope($row, 'tb_tests', 'tb_test_id', $isSaved ? (int) $testId : null);
 
             if ($isSaved) {
                 $this->db->whereEq('tb_test_id', (int) $testId);

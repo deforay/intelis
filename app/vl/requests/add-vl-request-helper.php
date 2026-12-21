@@ -427,6 +427,8 @@ try {
 
 
     $id = 0;
+    // A signer this session's lab may not name is not saved: see withSignersInScope().
+    $vlData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($vlData, 'form_vl', 'vl_sample_id', (int) $_POST['vlSampleId']);
     $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
     $id = $db->update($tableName, $vlData);
 

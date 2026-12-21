@@ -101,6 +101,8 @@ if (isset($_POST['covid19SampleId']) && $_POST['covid19SampleId'] != '' && ($_PO
 	$id = $db->delete($testTableName);
 	$covid19Data['sample_tested_datetime'] = null;
 }
+// A signer this session's lab may not name is not saved: see withSignersInScope().
+$covid19Data = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', $sampleId);
 $db->whereEq('covid19_id', $sampleId);
 $id = $db->update($tableName, $covid19Data);
 

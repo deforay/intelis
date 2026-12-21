@@ -29,6 +29,12 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 $tableName = TestsService::getTestTableName($_POST['testType']);
 
+// A approver this session's lab may not name is not set: see dropPostedSignersOutOfScope().
+ContainerRegistry::get(\App\Services\UsersService::class)->dropPostedSignersOutOfScope(['defaultApprover']);
+if (trim((string) ($_POST['defaultApprover'] ?? '')) === '') {
+    return;
+}
+
 $data = [
     'result_approved_by' => $_POST['defaultApprover']
 ];
