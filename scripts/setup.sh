@@ -232,6 +232,11 @@ cleanup_on_exit() {
     [ -n "${lis_path:-}" ] && rm -f "${lis_path}/vendor.tar.gz" "${lis_path}/vendor.tar.gz.sha256" 2>/dev/null || true
     # Plaintext decrypted from an encrypted backup must never be left on disk.
     [ -n "${_GPG_DECRYPT_TMP:-}" ] && rm -rf "${_GPG_DECRYPT_TMP}" 2>/dev/null || true
+    # Setup stopped while the site was offline for the database step. It stays
+    # offline: the database may be empty or half-restored.
+    if [ "${intelis_site_offline:-false}" = true ]; then
+        echo "The InteLIS site is offline because setup did not finish. Fix the error above, then run setup again." >&2
+    fi
 }
 trap cleanup_on_exit EXIT
 
@@ -622,17 +627,19 @@ handle_database_setup_and_import() {
             echo
             echo "Setup could not import this file: ${failed_file}"
             echo "The file itself is not changed. Choose how to continue:"
-            echo "  1) Start with a new InteLIS database instead. (default)"
-            echo "  2) Start with an empty database. For support staff only."
-            echo "  3) Stop setup."
+            echo "  1) Stop setup, then run it again with the right backup or key. (default)"
+            echo "  2) Start with a new InteLIS database instead. The lab's data is not restored."
+            echo "  3) Start with an empty database. For support staff only."
         } >"$tty"
 
-        read -r -p "Enter choice [1=new database (default), 2=empty, 3=stop]: " choice <"$tty"
+        # Stop is the default. A new database as the default turned one press
+        # of Enter on a backup that would not decrypt into an empty lab that
+        # setup then called complete.
+        read -r -p "Enter choice [1=stop (default), 2=new database, 3=empty]: " choice <"$tty" || choice=""
         case "${choice:-1}" in
-            1) echo "seed"  ;;
-            2) echo "blank" ;;
-            3) echo "abort" ;;
-            *) echo "seed"  ;;
+            2) echo "seed"  ;;
+            3) echo "blank" ;;
+            *) echo "abort" ;;
         esac
     }
 
@@ -695,13 +702,32 @@ handle_database_setup_and_import() {
                     log_action "Continuing with blank database after failed import: ${sql_file}"
                     ;;
                 *)
-                    echo "Aborting setup because the provided database import failed."
+                    print error "Setup stopped because the backup could not be restored."
+                    [[ -n "${new_db_name:-}" ]] && print info "The database this machine had before is kept as ${new_db_name}."
                     log_action "Setup aborted after failed database import: ${sql_file}"
-                    return 1
+                    exit 1
                     ;;
             esac
         else
             return 1
+        fi
+    elif [[ "$is_user_supplied_dump" == true ]]; then
+        # A lab's backup holds the lab's administrator. One without is of a
+        # database nobody finished setting up, such as a new machine's own
+        # dump: restoring it leaves the lab at the first-run setup page, and the
+        # menu offers it first when it is the newest file in the folder.
+        local _admins
+        _admins="$(mysql -Nse "SELECT COUNT(*) FROM vlsm.user_details WHERE role_id = 1" 2>/dev/null || echo 0)"
+        if [[ ! "$_admins" =~ ^[0-9]+$ ]] || [[ "$_admins" -eq 0 ]]; then
+            print warning "This backup holds no administrator, so it is not a lab's data: ${sql_file}"
+            log_action "Restored backup holds no administrator: ${sql_file}"
+            if ! ask_yes_no "Keep this database anyway?" "no"; then
+                print error "Setup stopped. Run setup again and choose another backup."
+                [[ -n "${new_db_name:-}" ]] && print info "The database this machine had before is kept as ${new_db_name}."
+                log_action "Setup stopped: restored backup holds no administrator: ${sql_file}"
+                exit 1
+            fi
+            log_action "Operator kept a restored backup with no administrator: ${sql_file}"
         fi
     fi
 
@@ -714,7 +740,13 @@ handle_database_setup_and_import() {
     log_action "Database setup/import completed (strategy: ${strategy:-create})."
 
     mkdir -p "$(dirname "${db_setup_checkpoint_file}")"
-    echo "completed" >"${db_setup_checkpoint_file}"
+    # The second line names the backup that was restored, empty for a new
+    # database, so a re-run with another backup imports it.
+    if [[ "$is_user_supplied_dump" == true ]]; then
+        printf 'completed\n%s\n' "$sql_file" >"${db_setup_checkpoint_file}"
+    else
+        printf 'completed\n\n' >"${db_setup_checkpoint_file}"
+    fi
     log_action "Database setup checkpoint written to ${db_setup_checkpoint_file}."
 }
 
@@ -1752,21 +1784,35 @@ else
         Require all granted
     </Directory>
 </VirtualHost>" >"$vhost_file"
-    a2ensite "${hostname}.conf"
 fi
 
-# Restart Apache to apply changes
-restart_service apache || {
-    print error "Apache did not restart. Check the Apache configuration with: sudo apache2ctl configtest"
-    log_action "Failed to restart Apache. Please check the configuration."
+# The site stays offline until the database is restored and migrated; the
+# restart near the end of setup brings it up. Served any earlier, an empty or
+# half-imported database shows the first-run setup page, where anyone who
+# opens the site can create an administrator in the lab's database.
+#
+# The configuration is still checked here, so a broken vhost stops setup now
+# rather than after the import. A lab machine serves only InteLIS, so Apache is
+# stopped; a central server may serve other sites, so only this one is
+# disabled.
+if ! apache_configtest_out="$(apache2ctl configtest 2>&1)"; then
+    printf '%s\n' "$apache_configtest_out" | tail -n 20
+    print error "The Apache configuration has an error. Check it with: sudo apache2ctl configtest"
+    log_action "apache2ctl configtest failed: ${apache_configtest_out}"
     exit 1
-}
+fi
+if $is_lis; then
+    systemctl stop apache2 2>/dev/null || true
+else
+    a2dissite -q "${hostname}.conf" 2>/dev/null || true
+    systemctl reload apache2 2>/dev/null || true
+fi
+intelis_site_offline=true
+print info "The InteLIS site is offline until setup finishes."
+log_action "InteLIS site taken offline for the database step"
 # Under PHP-FPM, PHP reads the php.ini written above only when php-fpm
 # starts or reloads.
 reload_php_fpm || true
-
-# Cron job setup
-setup_intelis_cron "${lis_path}"
 
 
 # Update LIS config.production.php with database credentials
@@ -1849,10 +1895,15 @@ if $resume_setup; then
     print info "Skipping database setup/import in resume mode."
     log_action "Database setup/import skipped due to resume mode."
 elif [ -f "${db_setup_checkpoint_file}" ] && \
+     [[ -z "$intelis_sql_file" || "$(sed -n 2p "${db_setup_checkpoint_file}")" == "$intelis_sql_file" ]] && \
      [ "$(mysql -sse "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='vlsm';" 2>/dev/null || echo 0)" -gt 0 ]; then
     # A prior run completed the import (checkpoint is written only on success and
     # cleared at the start of every import). Re-running must NOT re-reset or
     # re-import over an already-populated database.
+    #
+    # Only for the same backup, or when none is given. A backup named on this run
+    # that differs from the one restored is what the operator asked for: skipping
+    # it left a lab with whatever the earlier run had restored.
     print info "A previous run already set up the database. Skipping the database step."
     print info "Delete ${db_setup_checkpoint_file} to force a fresh import."
     log_action "Auto-skipped DB import: checkpoint present at ${db_setup_checkpoint_file}."
@@ -2119,7 +2170,18 @@ chmod +x /usr/local/bin/intelis-refresh
     chown_app_tree "${lis_path}" || true) &
 permissions_pid=$!
 
-restart_service apache
+# The database is restored and migrated: the cron jobs and the site can run
+# against it now.
+setup_intelis_cron "${lis_path}"
+if ! $is_lis; then
+    a2ensite -q "${hostname}.conf"
+fi
+restart_service apache || {
+    print error "Apache did not start. Check the Apache configuration with: sudo apache2ctl configtest"
+    log_action "Failed to restart Apache after the database step."
+    exit 1
+}
+intelis_site_offline=false
 
 # Wait for the permission pass rather than disowning it. The preflight below
 # reports on what www-data can write, and a half-chowned tree would have it
