@@ -479,7 +479,7 @@ final class ApiTokenRenewalTest extends TestCase
     {
         self::users()->handleTokenAuthentication('old-token');
         // Only the day's first use is written: a later call that day is not seen.
-        self::set('api_token_previous_last_used', date('Y-m-d', time() - 30 * 86400) . ' 00:00:01');
+        self::set('api_token_previous_last_used', date('Y-m-d', strtotime('today -30 days')) . ' 00:00:00');
         self::newRequest();
 
         self::assertTrue(self::users()->validateAuthToken('old-token'), 'Stopped before the 30th day was over');
