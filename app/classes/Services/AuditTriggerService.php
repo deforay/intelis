@@ -119,6 +119,8 @@ final class AuditTriggerService
         'last_modified_datetime',
         'vldash_sync',
         'recency_sync',
+        // user_details: written once a day while a client still calls with the token before.
+        'api_token_previous_last_used',
     ];
 
     public function __construct(private DatabaseService $db) {}

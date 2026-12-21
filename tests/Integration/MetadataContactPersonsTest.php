@@ -69,7 +69,7 @@ final class MetadataContactPersonsTest extends TestCase
         self::assertSame('["CC"]', $users['contact-1']['interface_user_name'], 'other columns still go');
         $secrets = [
             'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
-            'api_token_previous', 'api_token_previous_until',
+            'api_token_previous', 'api_token_previous_until', 'api_token_previous_last_used',
         ];
         foreach ($users as $id => $user) {
             foreach ($secrets as $secret) {

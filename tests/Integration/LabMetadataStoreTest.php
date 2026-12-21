@@ -249,6 +249,7 @@ final class LabMetadataStoreTest extends TestCase
             'api_token_generated_datetime' => '2026-06-01 09:00:00',
             'api_token_exipiration_days' => 30, 'force_password_reset' => 0, 'app_access' => 'no',
             'api_token_previous' => 'sts-previous', 'api_token_previous_until' => '2026-12-20 09:00:00',
+            'api_token_previous_last_used' => '2026-12-19 09:00:00',
         ]);
 
         self::store(['user_details' => [
@@ -256,6 +257,7 @@ final class LabMetadataStoreTest extends TestCase
                 'api_token' => 'lab-token', 'api_token_generated_datetime' => '2026-12-01 10:00:00',
                 'api_token_exipiration_days' => 0, 'force_password_reset' => 1, 'app_access' => 'yes',
                 'api_token_previous' => 'lab-previous', 'api_token_previous_until' => null,
+                'api_token_previous_last_used' => null,
             ]),
             self::labUser('u-new', [
                 'api_token' => 'new-token', 'app_access' => 'yes', 'api_token_previous' => 'lab-previous',
@@ -267,6 +269,7 @@ final class LabMetadataStoreTest extends TestCase
         self::assertSame('2026-06-01 09:00:00', $kept['api_token_generated_datetime'], 'the token keeps its age');
         self::assertSame('sts-previous', $kept['api_token_previous']);
         self::assertSame('2026-12-20 09:00:00', $kept['api_token_previous_until']);
+        self::assertSame('2026-12-19 09:00:00', $kept['api_token_previous_last_used']);
         self::assertSame(30, (int) $kept['api_token_exipiration_days']);
         self::assertSame(0, (int) $kept['force_password_reset']);
         self::assertSame('no', $kept['app_access']);

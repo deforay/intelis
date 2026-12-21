@@ -78,8 +78,8 @@ final class ApiTokenRenewalTest extends TestCase
     {
         $row = LegacyAppHarness::db()->rawQueryOne(
             $migrated
-                ? 'SELECT api_token, api_token_previous, api_token_previous_until, api_token_generated_datetime
-                     FROM user_details WHERE user_id = ?'
+                ? 'SELECT api_token, api_token_previous, api_token_previous_until, api_token_generated_datetime,
+                          api_token_previous_last_used FROM user_details WHERE user_id = ?'
                 : 'SELECT api_token, NULL AS api_token_previous, NULL AS api_token_previous_until,
                           api_token_generated_datetime FROM user_details WHERE user_id = ?',
             [$userId]
@@ -146,6 +146,8 @@ final class ApiTokenRenewalTest extends TestCase
         self::assertSame('old-token', $row['api_token_previous']);
         self::assertNull($row['api_token_previous_until'], 'The old token waits for the new one to be used');
         self::assertLessThan(60, abs(time() - strtotime($row['api_token_generated_datetime'])), 'Not issued now');
+        self::assertNotNull($row['api_token_previous_last_used'], 'The renewing call is the old token\'s last use');
+        self::assertLessThan(60, abs(time() - strtotime($row['api_token_previous_last_used'])));
 
         // The next call still on the old token gets the same new token again.
         self::assertSame('user-1', self::users()->findUserByApiToken('old-token')['user_id']);
@@ -330,7 +332,8 @@ final class ApiTokenRenewalTest extends TestCase
     public function testBeforeTheMigrationNothingIsRenewedAndNothingFails(): void
     {
         LegacyAppHarness::db()->rawQuery(
-            'ALTER TABLE user_details DROP COLUMN api_token_previous, DROP COLUMN api_token_previous_until'
+            'ALTER TABLE user_details DROP COLUMN api_token_previous, DROP COLUMN api_token_previous_until,
+                 DROP COLUMN api_token_previous_last_used'
         );
         $logged = self::lookupErrorsLogged();
 
@@ -450,6 +453,85 @@ final class ApiTokenRenewalTest extends TestCase
             $user = self::users()->findUserByApiToken($token);
             self::assertArrayNotHasKey('api_token_previous', $user);
             self::assertArrayNotHasKey('api_token_previous_until', $user);
+            self::assertArrayNotHasKey('api_token_previous_last_used', $user);
         }
+    }
+
+    #[RunInSeparateProcess]
+    public function testAnOldTokenNoOneUsesStopsAfterThirtyDays(): void
+    {
+        $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
+        self::assertSame(30, UsersService::PREVIOUS_TOKEN_IDLE_DAYS);
+
+        self::set('api_token_previous_last_used', self::daysAgo(29));
+        self::assertTrue(self::users()->validateAuthToken('old-token'), 'Stopped before 30 days without a call');
+
+        self::newRequest();
+        self::set('api_token_previous_last_used', self::daysAgo(31));
+        self::assertFalse(self::users()->validateAuthToken('old-token'));
+        self::assertNull(self::users()->handleTokenAuthentication('old-token'));
+        self::assertTrue(self::users()->validateAuthToken($new), 'The new token stopped too');
+        self::assertBystanderUntouched();
+    }
+
+    #[RunInSeparateProcess]
+    public function testAClientThatKeepsCallingWithTheOldTokenKeepsItWorking(): void
+    {
+        $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
+        self::set('api_token_previous_last_used', self::daysAgo(20));
+        self::newRequest();
+
+        self::assertSame($new, self::users()->handleTokenAuthentication('old-token')['new_token']);
+
+        $lastUsed = self::stored()['api_token_previous_last_used'];
+        self::assertLessThan(60, abs(time() - strtotime($lastUsed)), 'The call was not written as a use');
+        self::assertBystanderUntouched();
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheOldTokensUseIsWrittenOnceADay(): void
+    {
+        self::users()->handleTokenAuthentication('old-token');
+        $earlierToday = date('Y-m-d') . ' 00:00:00';
+        self::set('api_token_previous_last_used', $earlierToday);
+        self::newRequest();
+
+        self::users()->handleTokenAuthentication('old-token');
+
+        self::assertSame($earlierToday, self::stored()['api_token_previous_last_used'], 'Written on every call');
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheNewTokensUseDoesNotKeepTheOldOneAlive(): void
+    {
+        $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
+        $longAgo = self::daysAgo(20);
+        self::set('api_token_previous_last_used', $longAgo);
+        self::newRequest();
+
+        self::users()->handleTokenAuthentication($new);
+
+        self::assertSame($longAgo, self::stored()['api_token_previous_last_used']);
+    }
+
+    #[RunInSeparateProcess]
+    public function testBeforeTheIdleMigrationTheOldTokenStillWorks(): void
+    {
+        $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
+        LegacyAppHarness::db()->rawQuery('ALTER TABLE user_details DROP COLUMN api_token_previous_last_used');
+        $logged = self::lookupErrorsLogged();
+        self::newRequest();
+
+        self::assertTrue(self::users()->validateAuthToken('old-token'), 'Locked out before the migration');
+        self::assertSame($new, self::users()->handleTokenAuthentication('old-token')['new_token']);
+        self::assertSame($logged, self::lookupErrorsLogged(), 'A missing column is no error to log');
+
+        // A renewal before the migration still renews.
+        self::newRequest();
+        self::users()->handleTokenAuthentication($new);
+        self::set('api_token_previous_until', date('Y-m-d H:i:s', time() - 1));
+        self::set('api_token_generated_datetime', self::daysAgo(40));
+        self::newRequest();
+        self::assertTrue(self::users()->handleTokenAuthentication($new)['token_updated']);
     }
 }
