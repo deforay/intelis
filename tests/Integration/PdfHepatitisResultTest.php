@@ -114,14 +114,18 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         self::assertSame([$logo, $approver], $images(1), "page 1 prints the logo and its approver's signature");
     }
 
-    /** An approver of another lab is not the operator's lab's to see: their signature does not print. */
+    /**
+     * A result keeps its history: an approver who has since moved to another
+     * lab and been made inactive still prints, name and signature, as they
+     * signed.
+     */
     #[RunInSeparateProcess]
-    public function testReportPrintsNoSignatureOfAnotherLabsUser(): void
+    public function testReportPrintsAnApproverWhoHasMovedLabAndLeft(): void
     {
-        [$logo, , $images] = $this->printApprovedBySecondUser(999999);
+        [$logo, $approver, $images, $pageOne] = $this->printApprovedBySecondUser(999999, 'inactive');
 
-        self::assertSame([$logo, $logo], $images(2), "page 2 prints the logo and user 1's signature");
-        self::assertSame([$logo], $images(1), 'page 1 prints the logo and no signature');
+        self::assertSame([$logo, $approver], $images(1), "page 1 prints the logo and its approver's signature");
+        self::assertStringContainsString('Second Approver', $pageOne, "page 1 prints its approver's name");
     }
 
     /** The testing lab the test samples belong to, and the operator acts as. */
@@ -132,10 +136,11 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
      * whose signature is an opaque picture drawn here, so a page's image can be
      * matched to it. The test logo and user 1's signature are one picture.
      *
-     * @return array{string, string, callable(int): list<string>} the logo's and
-     *         the second user's picture hashes, and each page's pictures, top down
+     * @return array{string, string, callable(int): list<string>, string} the
+     *         logo's and the second user's picture hashes, each page's pictures,
+     *         top down, and page 1's text
      */
-    private function printApprovedBySecondUser(int $usersLab): array
+    private function printApprovedBySecondUser(int $usersLab, string $status = 'active'): array
     {
         $this->resultReady('hepatitis');
         $_SESSION['labId'] = self::OPERATORS_LAB;
@@ -149,7 +154,7 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         imagepng($image, $signature);
         $db = \Tests\Support\LegacyAppHarness::db();
         $db->insert('user_details', [
-            'user_id' => '2', 'user_name' => 'Second Approver', 'login_id' => 'approver', 'status' => 'active',
+            'user_id' => '2', 'user_name' => 'Second Approver', 'login_id' => 'approver', 'status' => $status,
             'role_id' => 1, 'user_signature' => 'approver-signature.png', 'testing_lab_id' => $usersLab,
         ]);
         $db->whereEq('hepatitis_id', 1);
@@ -157,7 +162,8 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         try {
             $file = \App\Utilities\DownloadTokenUtility::resolve($this->resultPrint('hepatitis'), $reason);
             self::assertNotNull($file, "the print answered with a token ($reason)");
-            $all = PdfFingerprint::of((string) file_get_contents($file))['images'];
+            $pdf = (string) file_get_contents($file);
+            $all = PdfFingerprint::of($pdf)['images'];
             $approver = PdfFingerprint::pixelHash($signature);
         } finally {
             unlink($signature);
@@ -166,7 +172,7 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
             static fn(string $image): string => explode(' ', $image)[5],
             array_values(array_filter($all, static fn(string $image): bool => (int) $image === $page))
         );
-        return [$images(3)[0], $approver, $images];
+        return [$images(3)[0], $approver, $images, self::pageText($pdf, 1)];
     }
 
     /** A sample with no unique ID has no view link: it prints without a QR code, and the others print theirs. */

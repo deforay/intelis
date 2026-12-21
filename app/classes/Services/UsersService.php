@@ -674,25 +674,20 @@ final class UsersService
     }
 
     /**
-     * The signature file of the user who signed a result, or null. A session
-     * acting as a lab gets the signature of its own lab's users and of users
-     * with no lab only, the users getActiveLabScopedUsers() lists.
+     * The signature file of the user who signed a result, or null. The user
+     * the result names prints, though they may have moved lab or left since,
+     * as on every other test's report. The file is the user's signature now:
+     * the result keeps no copy of it. Who may be named a signer is checked
+     * when a result is saved: see withSignersInScope().
      */
     public function getSignerSignature($userId): ?string
     {
         if (empty($userId)) {
             return null;
         }
-        $where = ['u.user_id = ?'];
-        $params = [(string) $userId];
-        [$labSql, $labParams] = $this->labUserScope();
-        if ($labSql !== null) {
-            $where[] = $labSql;
-            $params = array_merge($params, $labParams);
-        }
         $row = $this->db->rawQueryOne(
-            'SELECT u.user_signature FROM user_details u WHERE ' . implode(' AND ', $where),
-            $params
+            'SELECT u.user_signature FROM user_details u WHERE u.user_id = ?',
+            [(string) $userId]
         );
         $file = trim((string) ($row['user_signature'] ?? ''));
         return $file === '' ? null : $file;
