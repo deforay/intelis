@@ -517,10 +517,10 @@ final class UsersService
     /**
      * Active users the current session may name as a signer, as user_id => user_name.
      *
-     * Applies the session's facility map and the lab axis: a session acting as a lab
-     * (LIS, or a testing-lab user on STS) sees its own lab's users plus users with no
-     * lab assigned, never users assigned to another lab. A lab session with no lab
-     * resolved sees only users with no lab. Other sessions are not narrowed.
+     * Applies the session's facility map and the lab axis: a cloud-LIS session (a
+     * testing-lab user on STS) sees its own lab's users plus users with no lab
+     * assigned, never users assigned to another lab. One with no lab resolved sees
+     * only users with no lab. A LIS, and every other session, is not narrowed.
      *
      * Deliberately not labAdminScopeWhere(): that fails closed on cloud-LIS, and most
      * STS lab users have no testing_lab_id, so the Tested/Reviewed/Approved By lists
@@ -595,15 +595,15 @@ final class UsersService
 
     /**
      * $data, a test form's row about to be saved, with each signer the session
-     * may not name put back to what the sample holds. A session acting as a lab
-     * may name its own lab's users and users with no lab, the users
+     * may not name put back to what the sample holds. A cloud-LIS session may
+     * name its own lab's users and users with no lab, the users
      * getActiveLabScopedUsers() lists. A value that is no user's ID, such as a
      * name some forms take as free text, prints no signature and is saved as
      * posted. The signer the sample already holds stays, though they may have
      * moved to another lab since. Other sessions are not narrowed. $table and
      * $idColumn are the form's table and key, and $sampleId is null for a
-     * sample not yet saved. An API save passes its client's own lab as
-     * $apiUsersLab: the client has no session. A signer outside the lab never
+     * sample not yet saved. An API save on an STS passes its client's own lab
+     * as $apiUsersLab: the client has no session. A LIS is not narrowed. A signer outside the lab never
      * changes the sign-off date the sample holds. Call it before setting the
      * save's WHERE: it reads the database.
      *
@@ -761,19 +761,22 @@ final class UsersService
     }
 
     /**
-     * The lab axis on user_details u: a session acting as a lab sees its own
-     * lab's users and users with no lab, and a lab session with no lab resolved
-     * sees only users with no lab. With $forLab, a caller with no session of
-     * its own (an API client assigned to a lab) is held to that lab the same
-     * way. Other callers are not narrowed: null.
+     * The lab axis on user_details u. Users are mapped to a lab only on an
+     * STS, for its cloud-LIS labs: there a cloud-LIS session, or an API client
+     * of a lab ($forLab), sees its own lab's users and users with no lab, and
+     * a cloud-LIS session with no lab sees only users with no lab. A LIS is
+     * one lab, and every other caller is not narrowed: null.
      *
      * @return array{?string, list<int>}
      */
     private function labUserScope(?int $forLab = null): array
     {
+        if (!$this->commonService->isSTSInstance()) {
+            return [null, []];
+        }
         if ($forLab !== null && $forLab > 0) {
             $labId = $forLab;
-        } elseif ($this->commonService->treatAsLIS()) {
+        } elseif ($this->commonService->isCloudLISMode()) {
             $labId = (int) ($this->commonService->getOwnLabId() ?? 0);
         } else {
             return [null, []];
