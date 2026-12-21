@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Registries\ContainerRegistry;
+use Carbon\Carbon;
 use App\Services\UsersService;
 use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -467,7 +468,8 @@ final class ApiTokenRenewalTest extends TestCase
         self::assertTrue(self::users()->validateAuthToken('old-token'), 'Stopped before 30 days without a call');
 
         self::newRequest();
-        self::set('api_token_previous_last_used', self::daysAgo(31));
+        // Midnight 31 calendar days ago: before the cutoff on every day of the year.
+        self::set('api_token_previous_last_used', date('Y-m-d', strtotime('today -31 days')) . ' 00:00:00');
         self::assertFalse(self::users()->validateAuthToken('old-token'));
         self::assertNull(self::users()->handleTokenAuthentication('old-token'));
         self::assertTrue(self::users()->validateAuthToken($new), 'The new token stopped too');
@@ -483,6 +485,28 @@ final class ApiTokenRenewalTest extends TestCase
         self::newRequest();
 
         self::assertTrue(self::users()->validateAuthToken('old-token'), 'Stopped before the 30th day was over');
+    }
+
+    #[RunInSeparateProcess]
+    public function testTheThirtyDaysAreCalendarDaysAcrossAClockChange(): void
+    {
+        self::users()->handleTokenAuthentication('old-token');
+        // New York's clocks went back an hour on 2026-11-01. 30 times 86400
+        // seconds before 2026-11-10 23:30 is 2026-10-12 00:30 there, a day too
+        // late. 30 calendar days before 2026-11-10 is 2026-10-11.
+        date_default_timezone_set('America/New_York');
+        Carbon::setTestNow(Carbon::parse('2026-11-10 23:30:00'));
+        try {
+            self::set('api_token_previous_last_used', '2026-10-11 00:00:00');
+            self::newRequest();
+            self::assertTrue(self::users()->validateAuthToken('old-token'), 'The 30th calendar day was cut short');
+
+            self::set('api_token_previous_last_used', '2026-10-10 23:59:59');
+            self::newRequest();
+            self::assertFalse(self::users()->validateAuthToken('old-token'), 'The 31st day still worked');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     #[RunInSeparateProcess]

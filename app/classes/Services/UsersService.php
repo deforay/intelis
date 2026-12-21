@@ -14,7 +14,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use Psr\Http\Message\ServerRequestInterface;
-use DateTimeImmutable;
+use Carbon\Carbon;
 use Throwable;
 
 final class UsersService
@@ -899,9 +899,7 @@ final class UsersService
     private static function previousTokenIdleCutoff(): string
     {
         // Calendar days, not 86400-second steps: a clock change must not move the day.
-        return (new DateTimeImmutable('today'))
-            ->modify('-' . self::PREVIOUS_TOKEN_IDLE_DAYS . ' days')
-            ->format('Y-m-d 00:00:00');
+        return Carbon::today()->subDays(self::PREVIOUS_TOKEN_IDLE_DAYS)->format('Y-m-d 00:00:00');
     }
 
     /**
