@@ -229,16 +229,30 @@ final class VlRejectSampleTest extends TestCase
         self::assertSame(1, (int) $row['data_sync']);
     }
 
+    /** Users are mapped to a lab on an STS: a cloud-LIS lab may not name another lab's approver. */
     #[RunInSeparateProcess]
-    public function testRefusesAnApproverFromAnotherLab(): void
+    public function testACloudLisLabRefusesAnApproverFromAnotherLab(): void
     {
-        $this->actAsLabFive();
+        LegacyAppHarness::withSession(['roleId' => 1, 'labId' => 5, 'instance' => ['type' => 'remoteuser']]);
         $id = $this->seedSample(['lab_id' => 5]);
 
         $reply = $this->reject($id, ['approvedBy' => 'user-9']);
 
         self::assertSame('error', $reply['status'] ?? null);
         self::assertSame(RECEIVED_AT_TESTING_LAB, (int) $this->row($id)['result_status']);
+    }
+
+    /** A LIS is one lab, and does not map its users to labs: any of its users may approve. */
+    #[RunInSeparateProcess]
+    public function testALisTakesAnApproverWhoCarriesAnotherLab(): void
+    {
+        $this->actAsLabFive();
+        $id = $this->seedSample(['lab_id' => 5]);
+
+        $reply = $this->reject($id, ['approvedBy' => 'user-9']);
+
+        self::assertSame('success', $reply['status'] ?? null);
+        self::assertSame('user-9', $this->row($id)['result_approved_by']);
     }
 
     #[RunInSeparateProcess]
