@@ -170,28 +170,35 @@ final class SignerLabScopeTest extends SampleLabScopeTestCase
     }
 
     /**
-     * On a LIS, a session without a lab of its own acts as the install's lab
-     * (getOwnLabId()), as an API call does: that lab's signers are saved.
+     * Users are mapped to a lab only on an STS. A LIS is one lab: its sessions
+     * and its API clients name any signer, though a user carries another lab,
+     * for one, after the install's own lab changed.
      */
     #[RunInSeparateProcess]
-    public function testALisSessionWithoutALabActsAsTheInstallsLab(): void
+    public function testALisIsNotNarrowed(): void
     {
         $db = LegacyAppHarness::db();
         $db->rawQuery("UPDATE system_config SET value = 'vluser' WHERE name = 'sc_user_type'");
         $db->insert('system_config', [
             'display_name' => 'Testing lab', 'name' => 'sc_testing_lab_id', 'value' => (string) self::LAB,
         ]);
-        LegacyAppHarness::withSession(['instance' => ['type' => 'vluser'], 'instanceId' => 'test']);
+        LegacyAppHarness::withSession([
+            'instance' => ['type' => 'vluser'], 'instanceId' => 'test', 'labId' => self::LAB,
+        ]);
         \App\Utilities\MemoUtility::clear();
+        $posted = ['tested_by' => self::OWN, 'result_approved_by' => self::OTHER];
 
+        self::assertSame($posted, self::users()->withSignersInScope($posted, 'form_vl', 'vl_sample_id', null));
         self::assertSame(
-            ['tested_by' => self::OWN, 'result_approved_by' => null],
-            self::users()->withSignersInScope(
-                ['tested_by' => self::OWN, 'result_approved_by' => self::OTHER],
-                'form_vl',
-                'vl_sample_id',
-                null
-            )
+            $posted,
+            self::users()->withSignersInScope($posted, 'form_vl', 'vl_sample_id', null, self::LAB),
+            'nor is an API client of the lab'
+        );
+        self::assertTrue(self::users()->isSignerInScope(self::OTHER));
+        self::assertArrayHasKey(
+            self::OTHER,
+            self::users()->getActiveLabScopedUsers(),
+            'the signer lists are not narrowed either'
         );
     }
 
