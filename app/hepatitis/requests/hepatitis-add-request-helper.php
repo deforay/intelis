@@ -230,6 +230,8 @@ try {
 
 		$id = false;
 		if (isset($_POST['hepatitisSampleId']) && $_POST['hepatitisSampleId'] != '') {
+			// A signer this session's lab may not name is not saved: see withSignersInScope().
+			$hepatitisData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($hepatitisData, 'form_hepatitis', 'hepatitis_id', (int) $_POST['hepatitisSampleId']);
 			$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
 			$id = $db->update($tableName, $hepatitisData);
 			// The request is saved: a failure from here on must not let it be posted again.

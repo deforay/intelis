@@ -65,6 +65,7 @@ abstract class SampleLabScopeTestCase extends TestCase
             'form_covid19', 'covid19_tests', 'covid19_patient_symptoms', 'covid19_reasons_for_testing',
             'covid19_patient_comorbidities', 'form_cd4', 'form_hepatitis', 'hepatitis_patient_comorbidities',
             'hepatitis_risk_factors', 'form_generic', 'queue_sample_code_generation', 'batch_details',
+            'roles', 'user_details', 'generic_test_results',
         ]);
         $db->insert('system_config', [
             'display_name' => 'Instance type', 'name' => 'sc_user_type', 'value' => 'remoteuser',

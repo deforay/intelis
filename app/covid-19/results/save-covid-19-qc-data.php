@@ -46,6 +46,12 @@ try {
         }
     }
 
+    // A tester this session's lab may not name is not saved: see dropPostedSignersOutOfScope().
+    // The tester a record holds stays, though they may have moved lab since.
+    $held = $qcId > 0 ? $db->rawQueryOne("SELECT tested_by FROM $tableName WHERE qc_id = ?", [$qcId]) : null;
+    ContainerRegistry::get(\App\Services\UsersService::class)
+        ->dropPostedSignersOutOfScope(['testerName'], ['testerName' => $held['tested_by'] ?? null]);
+
     if (isset($_POST['qcCode']) && trim((string) $_POST['qcCode']) !== "") {
 
         // Stored as the request forms store it, through the input purifier,

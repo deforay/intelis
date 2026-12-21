@@ -204,6 +204,8 @@ try {
         }
         $vlData = SampleStatusUtility::withoutStaleRejection($vlData, $_POST);
 
+        // A signer this session's lab may not name is not saved: see withSignersInScope().
+        $vlData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($vlData, 'form_cd4', 'cd4_id', (int) $_POST['cd4SampleId']);
         $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
         $id = $db->update('form_cd4', $vlData);
 

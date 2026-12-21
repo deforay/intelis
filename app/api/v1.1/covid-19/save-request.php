@@ -107,6 +107,8 @@ try {
     $requestUrl .= $_SERVER['REQUEST_URI'];
     $authToken = ApiService::extractBearerToken($request);
     $user = $usersService->findUserByApiToken($authToken);
+    // The client's own lab, to hold the signers it names to: see withSignersInScope().
+    $apiUsersLab = empty($user['testing_lab_id']) ? null : (int) $user['testing_lab_id'];
     $apiUserFacilityMap = ContainerRegistry::get(\App\Services\FacilitiesService::class)->getStoredFacilityMap((string) $user['user_id']);
 
     $roleUser = $usersService->getUserRole($user['user_id']);
@@ -694,6 +696,8 @@ try {
                 $data['resultVersion'] ?? null,
                 $storedTests
             );
+            // A signer outside the client's lab is not saved: see withSignersInScope().
+            $covid19Data = $usersService->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', $data['covid19SampleId'], $apiUsersLab);
             $db->whereEq('covid19_id', $data['covid19SampleId']);
             $id = $db->update($tableName, $covid19Data);
         }

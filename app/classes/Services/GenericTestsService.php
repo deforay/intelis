@@ -10,6 +10,7 @@ use const SAMPLE_STATUS\PENDING_APPROVAL;
 use const SAMPLE_STATUS\ACCEPTED;
 use const SAMPLE_STATUS\REJECTED;
 use App\Utilities\MiscUtility;
+use App\Registries\ContainerRegistry;
 use COUNTRY;
 use Throwable;
 use SAMPLE_STATUS;
@@ -468,6 +469,9 @@ final class GenericTestsService extends AbstractTestService
                 'updated_datetime' => DateUtility::getCurrentDateTime(),
                 'data_sync' => 0,
             ];
+            // A signer this session's lab may not name is not saved: see withSignersInScope().
+            $row = ContainerRegistry::get(UsersService::class)
+                ->withSignersInScope($row, $testTableName, 'test_id', $isExisting ? (int) $submittedTestId : null);
             // Upsert: update the existing row in place (test_id preserved) or insert a new one.
             // No blanket delete -- a card the user did not touch is updated, never recreated.
             if ($isExisting) {

@@ -27,6 +27,9 @@ $_POST = _sanitizeInput($request->getParsedBody());
 /** @var DatabaseService $db */
 $db = ContainerRegistry::get(DatabaseService::class);
 
+// A signer this session's lab may not name is not saved: see dropPostedSignersOutOfScope().
+ContainerRegistry::get(\App\Services\UsersService::class)->dropPostedSignersOutOfScope(['appBy', 'reviewedBy', 'testBy']);
+
 /** @var CommonService $general */
 $general = ContainerRegistry::get(CommonService::class);
 

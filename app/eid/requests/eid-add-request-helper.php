@@ -375,6 +375,8 @@ try {
 
 	$id = false;
 	if (isset($_POST['eidSampleId']) && $_POST['eidSampleId'] != '') {
+		// A signer this session's lab may not name is not saved: see withSignersInScope().
+		$eidData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($eidData, 'form_eid', 'eid_id', (int) $_POST['eidSampleId']);
 		$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
 		$id = $db->update($tableName, $eidData);
 		// The request is saved: a failure from here on must not let it be posted again.

@@ -29,6 +29,12 @@ $_POST = _sanitizeInput($request->getParsedBody());
 
 $tableName = TestsService::getTestTableName($_POST['testType']);
 
+// A reviewer this session's lab may not name is not set: see dropPostedSignersOutOfScope().
+ContainerRegistry::get(\App\Services\UsersService::class)->dropPostedSignersOutOfScope(['defaultReviewer']);
+if (trim((string) ($_POST['defaultReviewer'] ?? '')) === '') {
+    return;
+}
+
 $data = [
     'result_reviewed_by' => $_POST['defaultReviewer']
 ];

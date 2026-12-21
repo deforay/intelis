@@ -168,6 +168,8 @@ try {
         $data['lab_id'] = $labId;
     }
 
+    // A signer this session's lab may not name is not saved: see withSignersInScope().
+    $data = $usersService->withSignersInScope($data, 'form_vl', 'vl_sample_id', $vlSampleId);
     $db->whereEq('vl_sample_id', $vlSampleId);
     if (!$db->update('form_vl', $data)) {
         $db->rollbackTransaction();

@@ -294,7 +294,6 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
     }
 
     if (!empty($_POST['tbSampleId'])) {
-        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         // Written only when this save decided a status: a result was entered, or the
         // sample was rejected. Left out otherwise, so a save with no result does not
         // move the sample back down the workflow.
@@ -317,6 +316,9 @@ foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
             unset($tbData['sample_received_at_lab_datetime']);
         }
 
+        // A signer this session's lab may not name is not saved: see withSignersInScope().
+        $tbData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($tbData, 'form_tb', 'tb_id', (int) $_POST['tbSampleId']);
+        $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         $id = $db->update($tableName, $tbData);
     }
     // The tests are kept only with the sample they belong to.

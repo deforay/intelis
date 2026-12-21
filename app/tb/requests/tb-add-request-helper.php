@@ -409,6 +409,8 @@ try {
 
     $id = false;
     if (!empty($_POST['tbSampleId'])) {
+        // A signer this session's lab may not name is not saved: see withSignersInScope().
+        $tbData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($tbData, 'form_tb', 'tb_id', (int) $_POST['tbSampleId']);
         $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
         $id = $db->update($tableName, $tbData);
     }
