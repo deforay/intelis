@@ -811,7 +811,27 @@ abstract class PdfOutputTestCase extends TestCase
      */
     protected function cd4Pdf(array $config = [], ?string $labLogo = null, array $sampleChanges = []): string
     {
-        $this->cd4Setup($config, $sampleChanges);
+        return $this->printedPdf('cd4', $config, $labLogo, $sampleChanges);
+    }
+
+    /**
+     * Prints a module's test samples on the Rwanda form and returns the PDF.
+     * With $fromHtml, the default, every page must be the renderer's own: a
+     * form not yet moved off TCPDF passes false.
+     *
+     * @param 'cd4'|'hepatitis' $module
+     * @param array<string, string> $config global_config values to set first
+     * @param ?string $labLogo an image to set as the testing lab's own logo
+     * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
+     */
+    protected function printedPdf(
+        string $module,
+        array $config = [],
+        ?string $labLogo = null,
+        array $sampleChanges = [],
+        bool $fromHtml = true
+    ): string {
+        $this->resultReady($module, $config, $sampleChanges);
         $db = LegacyAppHarness::db();
         if ($labLogo !== null) {
             $file = UPLOAD_PATH . '/facility-logo/' . self::LAB . '/lab-logo.png';
@@ -823,15 +843,14 @@ abstract class PdfOutputTestCase extends TestCase
             );
         }
         try {
-            $pdf = $this->resultPdf('cd4', RWANDA);
-            // Every page is mPDF's own.
+            $pdf = $this->resultPdf($module, RWANDA);
             $pages = PdfFingerprint::of($pdf)['pages'];
             self::assertGreaterThan(0, $pages, 'the print has pages');
-            for ($page = 1; $page <= $pages; $page++) {
+            for ($page = 1; $fromHtml && $page <= $pages; $page++) {
                 self::assertStringContainsString(
                     'DejaVuSansCondensed',
                     self::pageFonts($pdf, $page),
-                    "page $page is drawn by mPDF"
+                    "page $page is drawn by the renderer"
                 );
             }
             return $pdf;
@@ -840,6 +859,30 @@ abstract class PdfOutputTestCase extends TestCase
                 unlink(UPLOAD_PATH . '/facility-logo/' . self::LAB . '/lab-logo.png');
             }
         }
+    }
+
+    /**
+     * One page's text with every space and line break taken out. The watermark
+     * is printed at an angle, and pdftotext reads its letters as words of
+     * their own.
+     */
+    protected static function watermarkText(string $pdf, int $page): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
+        file_put_contents($file, $pdf);
+        $text = (string) shell_exec("pdftotext -raw -f $page -l $page " . escapeshellarg($file) . ' -');
+        unlink($file);
+        return (string) preg_replace('/\s+/', '', $text);
+    }
+
+    /** The text one page of the PDF prints, in reading order. */
+    protected static function pageText(string $pdf, int $page): string
+    {
+        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
+        file_put_contents($file, $pdf);
+        $text = (string) shell_exec("pdftotext -layout -f $page -l $page " . escapeshellarg($file) . ' -');
+        unlink($file);
+        return $text;
     }
 
     /** The fonts one page of the PDF uses, as pdffonts lists them. mPDF pages embed DejaVu Sans Condensed. */
@@ -858,7 +901,7 @@ abstract class PdfOutputTestCase extends TestCase
      */
     protected function cd4PrintThatFails(): \Throwable
     {
-        $this->cd4Setup([], []);
+        $this->resultReady('cd4');
         try {
             $this->withMpdfFailing(fn (): string => $this->cd4Print());
         } catch (\Throwable $e) {
@@ -874,28 +917,53 @@ abstract class PdfOutputTestCase extends TestCase
      *
      * @param array<int, array<string, ?string>> $sampleChanges form_cd4 values to set, by cd4_id
      */
-    protected function cd4Print(array $sampleChanges = []): string
+    protected function cd4Print(array $sampleChanges = [], string $source = 'print'): string
+    {
+        return $this->resultPrint('cd4', $sampleChanges, $source);
+    }
+
+    /**
+     * Prints a module's test samples as the print button does, and returns what
+     * the page answers: a download token. Nothing is checked, so a test may
+     * change the samples or the container first and look at what was saved after.
+     *
+     * @param 'cd4'|'hepatitis' $module
+     * @param array<int, array<string, ?string>> $sampleChanges form values to set, by sample id
+     */
+    protected function resultPrint(string $module, array $sampleChanges = [], string $source = 'print'): string
     {
         if ($sampleChanges !== []) {
-            $this->cd4Setup([], $sampleChanges);
+            $this->resultReady($module, [], $sampleChanges);
         }
+        [, , $ids] = self::PRINTED_MODULES[$module];
         return trim($this->body(
-            LegacyAppHarness::withPost(['id' => '1,2', 'source' => 'print'], '/cd4/results/generate-result-pdf.php')
+            LegacyAppHarness::withPost(['id' => $ids, 'source' => $source], "/$module/results/generate-result-pdf.php")
         ));
     }
 
     /** Boots the app for a CD4 print, with $sampleChanges made. */
     protected function cd4Ready(array $sampleChanges = []): void
     {
-        $this->cd4Setup([], $sampleChanges);
+        $this->resultReady('cd4', [], $sampleChanges);
     }
 
+    /** Each module a test prints: its form table, its key and the samples a print asks for. */
+    private const PRINTED_MODULES = [
+        'cd4' => ['form_cd4', 'cd4_id', '1,2'],
+        'hepatitis' => ['form_hepatitis', 'hepatitis_id', '1,2,3'],
+    ];
+
     /**
+     * Boots the app for a module's print on the Rwanda form, with $config and
+     * $sampleChanges made.
+     *
+     * @param 'cd4'|'hepatitis' $module
      * @param array<string, string> $config
      * @param array<int, array<string, ?string>> $sampleChanges
      */
-    private function cd4Setup(array $config, array $sampleChanges): void
+    protected function resultReady(string $module, array $config = [], array $sampleChanges = []): void
     {
+        [$table, $key] = self::PRINTED_MODULES[$module];
         $this->boot();
         $db = LegacyAppHarness::db();
         $db->rawQuery("UPDATE global_config SET value = ? WHERE name = 'vl_form'", [RWANDA]);
@@ -903,8 +971,8 @@ abstract class PdfOutputTestCase extends TestCase
             $db->rawQuery('UPDATE global_config SET value = ? WHERE name = ?', [$value, $name]);
         }
         foreach ($sampleChanges as $id => $values) {
-            $db->whereEq('cd4_id', $id);
-            $db->update('form_cd4', $values);
+            $db->whereEq($key, $id);
+            $db->update($table, $values);
         }
     }
 

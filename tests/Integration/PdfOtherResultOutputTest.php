@@ -872,6 +872,37 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertSame([1 => true, 2 => false], self::cd4Printed());
     }
 
+    /**
+     * A PDF made elsewhere than the print page still counts as a print on the
+     * LIS, but records no print event. On a standalone install it records
+     * nothing.
+     */
+    #[RunInSeparateProcess]
+    public function testCd4PdfFromElsewhereThanThePrintPageRecordsNoEvent(): void
+    {
+        $this->cd4Ready();
+        $file = \App\Utilities\DownloadTokenUtility::resolve($this->cd4Print(source: 'email'), $reason);
+        self::assertNotNull($file, "the PDF is made ($reason)");
+        self::assertSame([1 => true, 2 => true], self::cd4Printed());
+        self::assertSame(0, self::cd4PrintEvents());
+    }
+
+    #[RunInSeparateProcess]
+    public function testCd4StandalonePdfFromElsewhereThanThePrintPageRecordsNothing(): void
+    {
+        $this->cd4Ready();
+        $_SESSION['instance']['type'] = 'standalone';
+        $file = \App\Utilities\DownloadTokenUtility::resolve($this->cd4Print(source: 'email'), $reason);
+        self::assertNotNull($file, "the PDF is made ($reason)");
+        self::assertSame(2, PdfFingerprint::of((string) file_get_contents($file))['pages'], 'one page a sample');
+
+        $dates = \Tests\Support\LegacyAppHarness::db()->rawQuery(
+            'SELECT result_printed_datetime FROM form_cd4 WHERE cd4_id IN (1, 2)'
+        );
+        self::assertSame([null, null], array_column($dates, 'result_printed_datetime'));
+        self::assertSame(0, self::cd4PrintEvents());
+    }
+
     /** A standalone install records a sample's first print date, and keeps it on a reprint. */
     #[RunInSeparateProcess]
     public function testCd4StandalonePrintKeepsTheFirstPrintDate(): void
@@ -916,30 +947,6 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         foreach ([1, 2] as $page) {
             self::assertStringNotContainsString('DRAFT', self::watermarkText($pdf, $page), "page $page is no draft");
         }
-    }
-
-    /**
-     * One page's text with every space and line break taken out. The watermark
-     * is printed at an angle, and pdftotext reads its letters as words of
-     * their own.
-     */
-    private static function watermarkText(string $pdf, int $page): string
-    {
-        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
-        file_put_contents($file, $pdf);
-        $text = (string) shell_exec("pdftotext -raw -f $page -l $page " . escapeshellarg($file) . ' -');
-        unlink($file);
-        return (string) preg_replace('/\s+/', '', $text);
-    }
-
-    /** The text one page of the PDF prints, in reading order. */
-    private static function pageText(string $pdf, int $page): string
-    {
-        $file = tempnam(sys_get_temp_dir(), 'pdf-page');
-        file_put_contents($file, $pdf);
-        $text = (string) shell_exec("pdftotext -layout -f $page -l $page " . escapeshellarg($file) . ' -');
-        unlink($file);
-        return $text;
     }
 
     /**
@@ -1001,6 +1008,16 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
     }
 
     /** The QR code linking to the STS prints only when the lab turns it on. */
+    /** A sample with no unique ID has no view link: it prints without a QR code, and the other prints its own. */
+    #[RunInSeparateProcess]
+    public function testCd4SampleWithNoUniqueIdPrintsWithoutAQrCode(): void
+    {
+        $pdf = $this->cd4Pdf(['vl_report_qr_code' => 'yes'], sampleChanges: [2 => ['unique_id' => null]]);
+
+        self::assertGreaterThan(0, self::qrInk($pdf, 1), 'page 1 prints its QR code');
+        self::assertSame(0, self::qrInk($pdf, 2), 'page 2 prints none');
+    }
+
     #[RunInSeparateProcess]
     public function testCd4QrCodePrintsOnlyWhenTurnedOn(): void
     {

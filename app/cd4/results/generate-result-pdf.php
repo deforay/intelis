@@ -21,6 +21,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Services\DatabaseService;
 use App\Helpers\Pdf\PdfJoiner;
+use App\Services\ResultPrintRecorder;
 use App\Registries\ContainerRegistry;
 
 // Sanitized values from $request object
@@ -28,7 +29,6 @@ use App\Registries\ContainerRegistry;
 $request = AppRegistry::get('request');
 $_POST = _sanitizeInput($request->getParsedBody());
 
-$tableName1 = "activity_log";
 $tableName2 = "form_cd4";
 
 /** @var DatabaseService $db */
@@ -121,106 +121,28 @@ $currentDateTime = DateUtility::getCurrentDateTime();
 //set print time
 $printDate = DateUtility::humanReadableDateFormat($currentDateTime, true);
 
-$currentDateTime = DateUtility::getCurrentDateTime();
-
 $fileArray = [RWANDA => 'pdf/result-pdf-rwanda.php'];
 
 $pathFront = TEMP_PATH . DIRECTORY_SEPARATOR . time() . '-' . MiscUtility::generateRandomString(6);
 MiscUtility::makeDirectory($pathFront);
 
-$resultFilename = '';
-
 $pages = [];
-// What a print saves: stamps, counts and the event log. Each runs only once the
-// lab's PDF is written, and only for a sample that printed a page, so a print
-// that fails records nothing.
-$afterPrint = [];
-// The saves write only to the operator's lab's samples, as the samples were read,
-// and only while a sample still holds the results its page printed: a result
-// changed meanwhile has not been printed.
-$printScope = $general->labScopeWhere('');
-$savePrint = static function (array $sample, array $data, ?string $condition = null) use ($db, $printScope): void {
-	$db->whereEq('cd4_id', $sample['cd4_id']);
-	$db->whereEq('cd4_result', $sample['cd4_result']);
-	$db->whereRaw('crag_test_results <=> ?', [$sample['crag_test_results'] ?? null]);
-	if ($condition !== null) {
-		$db->whereRaw($condition);
-	}
-	if ($printScope !== '') {
-		$db->whereRaw($printScope);
-	}
-	$db->update('form_cd4', $data);
-};
-/**
- * The print stamps for the LIS ('lis') or the STS ('sts'), worked out from the
- * row as it is when they are saved, not as it was read: a print saved by
- * someone else meanwhile still counts. The first print sets the first-print
- * date and starts the count at 1, and each reprint adds 1. $firstPrintOnly are
- * set before the first-print date: MySQL sets columns left to right, so they
- * still see the date as it was.
- *
- * @param array<string, mixed> $firstPrintOnly
- * @return array<string, mixed>
- */
-$printStamps = static function (string $place, array $firstPrintOnly) use ($db, $currentDateTime): array {
-	$printedOn = "result_printed_on_{$place}_datetime";
-	$count = "'$.result_printed_{$place}_count'";
-	return $firstPrintOnly + [
-		'form_attributes' => $db->func(
-			"JSON_SET(COALESCE(form_attributes, JSON_OBJECT()), $count, IF($printedOn IS NULL, 1,"
-			. " COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(form_attributes, $count)) AS UNSIGNED), 0) + 1))"
-		),
-		$printedOn => $db->func("COALESCE($printedOn, ?)", [$currentDateTime]),
-		// A print saved meanwhile is newer, and keeps its time.
-		'result_printed_datetime' => $db->func(
-			'GREATEST(COALESCE(result_printed_datetime, ?), ?)',
-			[$currentDateTime, $currentDateTime]
-		),
-	];
-};
+// Saves the print once the PDF is written: see ResultPrintRecorder.
+$printRecorder = new ResultPrintRecorder(
+	$db,
+	$general,
+	'form_cd4',
+	'cd4_id',
+	['cd4_result', 'crag_test_results'],
+	isset($_POST['source']) && trim((string) $_POST['source']) === 'print'
+);
 $page = 1;
 $_SESSION['aliasPage'] = 1;
-$pdfPrintCount = 0;
 $resultFilename = 'InteLIS-CD4-Test-result-' . date('d-M-Y-H-i-s') . "-" . MiscUtility::generateRandomString(6) . '.pdf';
 $resultFile = TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename;
 // A print that fails, at any step, leaves no report and no pages behind.
 try {
 	foreach ($requestResult as $result) {
-		$savesBefore = count($afterPrint);
-		$pagesBefore = count($pages);
-		$existingAttributes = !empty($result['form_attributes']) ? json_decode($result['form_attributes'], true) : [];
-		if ($general->isLISInstance()) {
-			$pdfPrintCount = (int) ($existingAttributes['result_printed_lis_count'] ?? 0) + 1;
-			// First print only: results-sender.php sends rows with data_sync = 0, so
-			// without this the STS never receives the date its turnaround report
-			// needs. A reprint is not a change the STS has to hear about again.
-			$afterPrint[] = static fn () => $savePrint($result, $printStamps('lis', [
-				'data_sync' => $db->func('IF(result_printed_on_lis_datetime IS NULL, 0, data_sync)'),
-			]));
-		} elseif ($general->isSTSInstance()) {
-			$pdfPrintCount = (int) ($existingAttributes['result_printed_sts_count'] ?? 0) + 1;
-			// First print only: the lab learns of an STS print only while the row is
-			// still inside the request sync window, and that window is measured on
-			// last_modified_datetime. A reprint carries nothing the lab has not
-			// already had, and must not move a turnaround milestone. An edit saved while
-			// the print ran is newer, and keeps its time.
-			$afterPrint[] = static fn () => $savePrint($result, $printStamps('sts', [
-				'last_modified_datetime' => $db->func(
-					'IF(result_printed_on_sts_datetime IS NULL,'
-					. ' GREATEST(COALESCE(last_modified_datetime, ?), ?), last_modified_datetime)',
-					[$currentDateTime, $currentDateTime]
-				),
-			]));
-		} else {
-			// A standalone install keeps only the first print's date.
-			$afterPrint[] = static fn () => $savePrint(
-				$result,
-				['result_printed_datetime' => $currentDateTime],
-				"(result_printed_datetime IS NULL OR result_printed_datetime = '0000-00-00 00:00:00')"
-			);
-		}
-
-
 		$selectedReportFormats = [];
 		if (!empty($result['reportFormat'])) {
 			$selectedReportFormats = json_decode((string) $result['reportFormat'], true);
@@ -234,28 +156,14 @@ try {
 			}
 		}
 
+		// The page calls $printRecorder->printed() once it writes the sample's page.
 		require($fileToInclude);
-		// A sample with no result prints no page, and so saves nothing.
-		if (count($pages) === $pagesBefore) {
-			array_splice($afterPrint, $savesBefore);
-		}
 	}
-
 
 	if ($pages !== []) {
 		ContainerRegistry::get(PdfJoiner::class)->joinFiles($pages, $resultFile);
 	}
-	// All of the print's saves, or none of them.
-	$db->beginTransaction();
-	try {
-		foreach ($afterPrint as $save) {
-			$save();
-		}
-		$db->commitTransaction();
-	} catch (Throwable $e) {
-		$db->rollbackTransaction();
-		throw $e;
-	}
+	$printRecorder->save();
 } catch (Throwable $e) {
 	if (is_file($resultFile)) {
 		unlink($resultFile);
@@ -264,4 +172,4 @@ try {
 } finally {
 	MiscUtility::removeDirectory($pathFront);
 }
-echo _downloadToken(TEMP_PATH . DIRECTORY_SEPARATOR . $resultFilename);
+echo _downloadToken($resultFile);

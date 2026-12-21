@@ -124,18 +124,17 @@ if (!empty($result)) {
      if (!isset($result['patient_gender']) || trim((string) $result['patient_gender']) === '') {
           $result['patient_gender'] = _translate('Unreported');
      }
-     $userRes = [];
+     $signatureFile = null;
      if (isset($result['approvedBy']) && trim((string) $result['approvedBy']) !== '') {
           $resultApprovedBy = ($result['approvedBy']);
-          $userRes = $usersService->getUserByID($result['result_approved_by'], 'user_signature');
+          // The approver's own signature: see getSignerSignature().
+          $signatureFile = $usersService->getSignerSignature($result['result_approved_by']);
      } else {
           $resultApprovedBy = null;
      }
-     $userSignaturePath = null;
-
-     if (!empty($userRes['user_signature'])) {
-          $userSignaturePath = UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature" . DIRECTORY_SEPARATOR . $userRes['user_signature'];
-     }
+     $userSignaturePath = $signatureFile === null
+          ? null
+          : UPLOAD_PATH . DIRECTORY_SEPARATOR . 'users-signature' . DIRECTORY_SEPARATOR . $signatureFile;
 
      if (!empty($result['is_encrypted']) && $result['is_encrypted'] == 'yes') {
           $key = (string) $general->getGlobalConfig('key');
@@ -247,7 +246,11 @@ if (!empty($result)) {
           . '</table>';
      if (!empty($result['cd4_result'])) {
           $qrLink = null;
-          if (isset($arr['vl_report_qr_code']) && $arr['vl_report_qr_code'] == 'yes' && !empty($remoteURL)) {
+          // A sample with no unique ID has no view link, and prints without a QR code.
+          if (
+               isset($arr['vl_report_qr_code']) && $arr['vl_report_qr_code'] == 'yes'
+               && !empty($remoteURL) && !empty($result['unique_id'])
+          ) {
                $viewId = CommonService::encryptViewQRCode($result['unique_id']);
                $qrLink = $remoteURL . '/cd4/results/view.php?q=' . urlencode((string) $viewId);
           }
@@ -283,17 +286,9 @@ if (!empty($result)) {
           }
           $pages[] = $filename;
           $page++;
-     }
-     if (isset($_POST['source']) && trim((string) $_POST['source']) === 'print') {
-          // Saved once the PDF is written: see $afterPrint in generate-result-pdf.php.
-          // generate-result-pdf.php saves the print dates. This saves the event.
-          $afterPrint[] = static function () use ($db, $result, $tableName1): void {
-               //Add event log
-               $eventType = 'print-result';
-               $action = $_SESSION['userName'] . ' printed the test result with Patient ID/Code ' . $result['patient_art_no'];
-               $resource = 'print-test-result';
-               $data = ['event_type' => $eventType, 'action' => $action, 'resource' => $resource, 'date_time' => DateUtility::getCurrentDateTime()];
-               $db->insert($tableName1, $data);
-          };
+          $printRecorder->printed(
+               $result,
+               ($_SESSION['userName'] ?? '') . ' printed the test result with Patient ID/Code ' . $result['patient_art_no']
+          );
      }
 }

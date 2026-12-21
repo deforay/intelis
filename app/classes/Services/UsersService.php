@@ -384,7 +384,6 @@ final class UsersService
 
                 // Process the signature from user info if it exists
                 if (!empty($userInfo['user_signature'])) {
-
                     $result['user_signature'] = MiscUtility::getFullImagePath(
                         $userInfo['user_signature'],
                         UPLOAD_PATH . DIRECTORY_SEPARATOR . "users-signature" . DIRECTORY_SEPARATOR
@@ -564,14 +563,10 @@ final class UsersService
             }
         }
 
-        if ($this->commonService->treatAsLIS()) {
-            $labId = (int) ($_SESSION['labId'] ?? 0);
-            if ($labId > 0) {
-                $where[] = '(u.testing_lab_id = ? OR u.testing_lab_id IS NULL)';
-                $params[] = $labId;
-            } else {
-                $where[] = 'u.testing_lab_id IS NULL';
-            }
+        [$labSql, $labParams] = $this->labUserScope();
+        if ($labSql !== null) {
+            $where[] = $labSql;
+            $params = array_merge($params, $labParams);
         }
 
         $rows = $this->db->rawQuery(
@@ -583,6 +578,49 @@ final class UsersService
             $users[(string) $row['user_id']] = (string) $row['user_name'];
         }
         return $users;
+    }
+
+    /**
+     * The signature file of the user who signed a result, or null. A session
+     * acting as a lab gets the signature of its own lab's users and of users
+     * with no lab only, the users getActiveLabScopedUsers() lists.
+     */
+    public function getSignerSignature($userId): ?string
+    {
+        if (empty($userId)) {
+            return null;
+        }
+        $where = ['u.user_id = ?'];
+        $params = [(string) $userId];
+        [$labSql, $labParams] = $this->labUserScope();
+        if ($labSql !== null) {
+            $where[] = $labSql;
+            $params = array_merge($params, $labParams);
+        }
+        $row = $this->db->rawQueryOne(
+            'SELECT u.user_signature FROM user_details u WHERE ' . implode(' AND ', $where),
+            $params
+        );
+        $file = trim((string) ($row['user_signature'] ?? ''));
+        return $file === '' ? null : $file;
+    }
+
+    /**
+     * The lab axis on user_details u: a session acting as a lab sees its own
+     * lab's users and users with no lab, and a lab session with no lab resolved
+     * sees only users with no lab. Other sessions are not narrowed: null.
+     *
+     * @return array{?string, list<int>}
+     */
+    private function labUserScope(): array
+    {
+        if (!$this->commonService->treatAsLIS()) {
+            return [null, []];
+        }
+        $labId = (int) ($_SESSION['labId'] ?? 0);
+        return $labId > 0
+            ? ['(u.testing_lab_id = ? OR u.testing_lab_id IS NULL)', [$labId]]
+            : ['u.testing_lab_id IS NULL', []];
     }
 
     /**
@@ -661,7 +699,6 @@ final class UsersService
 
         $result = $this->db->rawQueryOne($uQuery, $params);
         if ($result == null) {
-
             $userId = MiscUtility::generateUUID();
             $userData = [
                 'user_id' => $userId,
@@ -1104,7 +1141,6 @@ final class UsersService
                     ORDER by res.module, p.resource_id, p.display_name";
         $resultSet = $this->db->rawQuery($query, [$userId]);
         foreach ($resultSet as $row) {
-
             $response['role']['name'] = $row['role_name'];
             $response['role']['code'] = $row['role_code'];
             $response['role']['type'] = $row['access_type'];

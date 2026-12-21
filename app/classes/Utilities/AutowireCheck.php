@@ -30,6 +30,8 @@ final class AutowireCheck
         // Made by SyncConsole for one wait, or one run through records
         \App\Utilities\SyncConsoleWait::class,
         \App\Utilities\SyncConsoleProgress::class,
+        // Made by a result print page with its module's table and columns
+        \App\Services\ResultPrintRecorder::class,
         // Made with the mail server its caller reads (result emails, support form)
         \App\Services\MailService::class,
         // Made with `new` from a folder or a caller map (ACL)
