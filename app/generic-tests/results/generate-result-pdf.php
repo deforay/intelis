@@ -554,7 +554,9 @@ if (!empty($requestResult)) {
 		$section = static function (string $title, array $fields, string $comment = '') use (&$report, $renderSection): string {
 			$plain = [];
 			foreach (array_filter($fields, static fn($x) => $x !== null) as $field) {
-				$plain[] = ['label' => $field['label'], 'value' => $field['plain'] ?? $field['value']];
+				// A field given as markup and plain text is the card's result, which prints bold.
+				$plain[] = ['label' => $field['label'], 'value' => $field['plain'] ?? $field['value']]
+					+ (isset($field['plain']) ? ['strong' => true] : []);
 			}
 			$report['sections'][] = ['title' => $title, 'fields' => $plain, 'comment' => trim($comment)];
 			return $renderSection($title, $fields);

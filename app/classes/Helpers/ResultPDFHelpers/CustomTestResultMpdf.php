@@ -25,7 +25,7 @@ use Mpdf\Output\Destination;
  * Every string in $report is plain text. This class escapes it. The one
  * exception is a signature or logo path, which must be a readable local file.
  *
- * @phpstan-type Field array{label: string, value: string}
+ * @phpstan-type Field array{label: string, value: string, strong?: bool}
  * @phpstan-type Report array{
  *     logoPath?: ?string, headerText?: string, labName?: string, title: string,
  *     notices?: list<array{title: string, text: string}>,
@@ -83,30 +83,31 @@ final class CustomTestResultMpdf
 
     private function css(): string
     {
-        // Sizes, weights and spacing match the TCPDF report as it prints: TCPDF
-        // draws 1px at about 0.82pt and ignores font-weight on table cells, so
-        // its labels, titles and result all print in regular weight.
+        // Sizes, weights and spacing match the TCPDF report: the header text,
+        // section titles, labels, notice titles, the final result and the end
+        // line print bold, as TCPDF printed them.
         return <<<'CSS'
             body { font-family: dejavusanscondensed; font-size: 9pt; color: #000; }
             .head { text-align: center; }
-            .head .org { font-size: 8pt; margin-top: 9mm; }
+            .head .org { font-size: 8pt; margin-top: 9mm; font-weight: bold; }
             .head .lab { font-size: 9pt; text-transform: uppercase; }
             .head .title { font-size: 14pt; }
             .head-rule { border-bottom: 0.2mm solid #000; margin-top: 2mm; }
             .notice { border: 0.4mm solid #000; padding: 1.5mm; margin-top: 1.3mm; font-size: 9pt; }
-            .notice b { font-weight: normal; text-transform: uppercase; }
+            .notice b { text-transform: uppercase; }
             .section { margin-top: 2.6mm; }
             .section-title { background: #e6e6e6; border: 0.2mm solid #bbb; padding: 1.2mm 1mm;
-                font-size: 8.2pt; text-transform: uppercase; }
+                font-size: 8.2pt; text-transform: uppercase; font-weight: bold; }
             table.fields { width: 100%; border-collapse: collapse; margin-top: 0.8mm; }
             table.fields td { width: 25%; vertical-align: top; padding: 0.6mm 0.7mm 2.2mm 0.7mm; }
-            .label { font-size: 6.5pt; color: #777; text-transform: uppercase; }
+            .label { font-size: 6.5pt; color: #777; text-transform: uppercase; font-weight: bold; }
             .value { font-size: 9pt; }
+            .strong { font-size: 9pt; font-weight: bold; }
             .small { font-size: 8.2pt; }
             table.final { width: 100%; border-collapse: collapse; margin-top: 2mm;
                 background: #f2f2f2; border: 0.2mm solid #bbb; }
             table.final td { padding: 1.8mm; vertical-align: middle; }
-            table.final td.value { font-size: 11.5pt; }
+            table.final td.value { font-size: 11.5pt; font-weight: bold; }
             .note { margin-top: 1mm; padding: 1mm; }
             .note .value { font-size: 8.2pt; }
             table.signs { width: 100%; border-collapse: collapse; margin-top: 4mm; page-break-inside: avoid; }
@@ -114,7 +115,7 @@ final class CustomTestResultMpdf
             table.signs td.value { padding-bottom: 7mm; }
             .printed { text-align: right; font-size: 6.5pt; color: #777;
                 border-top: 0.2mm solid #ccc; margin-top: 3mm; padding-top: 1mm; }
-            .end { text-align: center; font-size: 7.4pt; margin-top: 3mm; }
+            .end { text-align: center; font-size: 7.4pt; margin-top: 3mm; font-weight: bold; }
             CSS;
     }
 
@@ -163,7 +164,8 @@ final class CustomTestResultMpdf
                 foreach ($row as $field) {
                     $value = trim($field['value']) !== '' ? $field['value'] : "\u{2014}";
                     $out .= '<td><div class="label">' . $this->e($field['label']) . '</div>'
-                        . '<div class="value">' . $this->e($value) . '</div></td>';
+                        . '<div class="' . (!empty($field['strong']) ? 'strong' : 'value') . '">'
+                        . $this->e($value) . '</div></td>';
                 }
                 $out .= str_repeat('<td></td>', 4 - count($row)) . '</tr>';
             }

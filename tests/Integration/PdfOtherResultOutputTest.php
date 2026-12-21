@@ -99,6 +99,18 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         self::assertSame(2, substr_count($text, 'Powered by TCPDF'), 'TCPDF drew both pages');
     }
 
+    /** A test's result prints bold on its card, as TCPDF printed it. The card's other values stay regular. */
+    #[RunInSeparateProcess]
+    public function testCustomTestsCardPrintsItsResultBold(): void
+    {
+        // Sample 2 has two tests, each on a card. Its final result is Negative, so
+        // "Positive" on that page is the first card's result.
+        $bold = PdfFingerprint::boldWords($this->customTestsPdf('mpdf'), 2);
+
+        self::assertTrue($bold['Positive'] ?? null, "the card's result is bold");
+        self::assertFalse($bold['Central'] ?? null, "the card's lab is regular");
+    }
+
     /**
      * A print stamps only the samples it prints. A sample without a result gets
      * no page, so it keeps no print dates and its own dispatch date.

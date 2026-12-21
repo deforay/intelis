@@ -139,6 +139,44 @@ final class PdfFingerprint
         self::assertInkMatches($name, $expected['ink'], $actual['ink']);
     }
 
+    /**
+     * Each word on the page (or every page), case as printed, and whether its
+     * font is bold. A word printed more than once keeps its first weight.
+     *
+     * @return array<string, bool>
+     */
+    public static function boldWords(string $pdf, ?int $page = null): array
+    {
+        if (trim((string) shell_exec('command -v pdftohtml')) === '') {
+            \PHPUnit\Framework\Assert::markTestSkipped('Install poppler (pdftohtml) to read the PDF.');
+        }
+        $file = tempnam(sys_get_temp_dir(), 'pdf-bold');
+        file_put_contents($file, $pdf);
+        $pages = $page === null ? '' : "-f $page -l $page ";
+        $xml = (string) shell_exec('pdftohtml -xml -i -stdout ' . $pages . escapeshellarg($file));
+        unlink($file);
+
+        preg_match_all('/<fontspec id="(\d+)"[^>]*family="([^"]*)"/', $xml, $fonts, PREG_SET_ORDER);
+        $boldFont = [];
+        foreach ($fonts as [, $id, $family]) {
+            $boldFont[$id] = str_contains($family, 'Bold');
+        }
+        $words = [];
+        preg_match_all('/<text [^>]*font="(\d+)"[^>]*>(.*?)<\/text>/', $xml, $texts, PREG_SET_ORDER);
+        foreach ($texts as [, $id, $text]) {
+            // A line in one font can hold a bold run: pdftohtml marks it <b>.
+            $runs = preg_split('/(<b>.*?<\/b>)/', $text, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY) ?: [];
+            foreach ($runs as $run) {
+                $isBold = ($boldFont[$id] ?? false) || str_starts_with($run, '<b>');
+                $plain = html_entity_decode(strip_tags($run), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                foreach (preg_split('/\s+/', $plain, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
+                    $words[$word] ??= $isBold;
+                }
+            }
+        }
+        return $words;
+    }
+
     /** The PDF's text, for a test that checks what it says. */
     public static function plainText(string $pdf): string
     {

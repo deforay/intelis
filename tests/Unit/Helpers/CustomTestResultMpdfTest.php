@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Helpers;
 
 use App\Helpers\ResultPDFHelpers\CustomTestResultMpdf;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,6 +13,7 @@ use PHPUnit\Framework\TestCase;
  * value stay text, HTML-looking values such as "<20" are not lost, a
  * rejected sample is marked as rejected, and header lines stay apart.
  */
+#[Group('poppler')]
 final class CustomTestResultMpdfTest extends TestCase
 {
     private const LABELS = [
@@ -35,6 +37,34 @@ final class CustomTestResultMpdfTest extends TestCase
         self::assertStringContainsString('HQ{DATE Y}', $text, 'a header keeps a date marker as text');
         self::assertStringContainsString('<20 copies/ml', $text);
         self::assertStringContainsString('Page 1 of 1', $text, 'the footer still numbers the pages');
+    }
+
+    /**
+     * The report prints bold where the TCPDF report did: the header text, the
+     * section titles, the labels, a notice's title, the card's result, the final
+     * result and the end line. Values and the printed-on line stay regular.
+     */
+    public function testTheReportPrintsBoldWhereTcpdfDid(): void
+    {
+        $bold = $this->boldByWord([
+            'headerText' => 'Ministry',
+            'notices' => [['title' => 'Preliminary', 'text' => 'Pending review']],
+            'sections' => [['title' => 'Sample Information', 'fields' => [
+                ['label' => 'Donor', 'value' => 'Amina'],
+                ['label' => 'Outcome', 'value' => 'Detected', 'strong' => true],
+            ]]],
+            'finalResult' => 'Positive',
+            'signatures' => [['role' => 'Approver', 'name' => 'Okoro', 'date' => '15-Dec-2026']],
+        ]);
+
+        foreach (
+            ['Ministry' => true, 'PRELIMINARY' => true, 'SAMPLE' => true, 'DONOR' => true, 'OUTCOME' => true,
+            'Detected' => true, 'Positive' => true, 'APPROVER' => true, 'End' => true,
+            'Amina' => false, 'Pending' => false, 'Okoro' => false, 'Printed' => false] as $word => $isBold
+        ) {
+            self::assertArrayHasKey($word, $bold, "'$word' prints");
+            self::assertSame($isBold, $bold[$word], "'$word' prints " . ($isBold ? 'bold' : 'regular'));
+        }
     }
 
     public function testARejectedSampleSaysSoNextToItsStoredResult(): void
@@ -142,13 +172,25 @@ final class CustomTestResultMpdfTest extends TestCase
     /**
      * @param array<string, mixed> $report
      */
+    /**
+     * @param array<string, mixed> $report
+     * @return array<string, bool>
+     */
+    private function boldByWord(array $report): array
+    {
+        return \Tests\Support\PdfFingerprint::boldWords($this->render($report));
+    }
+
+    /**
+     * @param array<string, mixed> $report
+     */
     private function render(array $report): string
     {
         return (new CustomTestResultMpdf())->render($report + [
-            'title' => 'HPV Patient Report',
-            'printedOn' => '16-Dec-2026 10:00:00',
-            'sections' => [],
-            'labels' => self::LABELS,
+        'title' => 'HPV Patient Report',
+        'printedOn' => '16-Dec-2026 10:00:00',
+        'sections' => [],
+        'labels' => self::LABELS,
         ]);
     }
 
