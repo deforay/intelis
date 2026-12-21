@@ -86,4 +86,41 @@ final class AutowireCheckTest extends TestCase
         );
         self::assertSame([], AutowireCheck::unexpected(AutowireCheck::LEFT_OUT));
     }
+
+    /**
+     * Autowiring cannot build an interface, so each one code asks the container
+     * for needs a binding. The app's container binds them all; one without a
+     * binding is named.
+     */
+    public function testAnInterfaceWithNoBindingIsNamed(): void
+    {
+        $bound = new class implements \Psr\Container\ContainerInterface {
+            /** @var list<string> */
+            public array $ids = [];
+
+            public function get(string $id): mixed
+            {
+                return null;
+            }
+
+            public function has(string $id): bool
+            {
+                return in_array($id, $this->ids, true);
+            }
+        };
+
+        $bound->ids = AutowireCheck::BOUND_INTERFACES;
+        self::assertSame([], AutowireCheck::unboundInterfaces($bound));
+
+        // Named here, not read from the list: an interface dropped from it fails.
+        $needed = [
+            \App\Contracts\InterfaceApi\InterfaceInstallationRepositoryInterface::class,
+            \App\Helpers\Pdf\PdfJoiner::class,
+            \App\Helpers\Pdf\PdfRenderer::class,
+        ];
+        foreach ($needed as $interface) {
+            $bound->ids = array_values(array_diff($needed, [$interface]));
+            self::assertSame([$interface], AutowireCheck::unboundInterfaces($bound), "$interface is checked");
+        }
+    }
 }

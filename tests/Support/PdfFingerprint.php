@@ -271,8 +271,8 @@ final class PdfFingerprint
         }
     }
 
-    /** A short hash of an image's decoded pixels, or "unreadable". */
-    private static function pixelHash(string $file): string
+    /** A short hash of an image's decoded pixels, or "unreadable". A test may hash its own image to compare. */
+    public static function pixelHash(string $file): string
     {
         $image = is_file($file) ? @imagecreatefromstring((string) file_get_contents($file)) : false;
         if ($image === false) {

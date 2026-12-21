@@ -28,6 +28,7 @@
         "ext-zip": "*",
         "ext-zlib": "*",
         "amitdugar/db-tools": "^3.3",
+        "bacon/bacon-qr-code": "^3.1",
         "brick/phonenumber": "^0.8.0",
         "crunzphp/crunz": "^3.9",
         "ezyang/htmlpurifier": "^4.19",

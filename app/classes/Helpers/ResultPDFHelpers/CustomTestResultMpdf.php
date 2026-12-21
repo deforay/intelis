@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Helpers\ResultPDFHelpers;
 
+use App\Helpers\Pdf\MpdfRenderer;
 use App\Helpers\PdfImagePolicy;
 use Mpdf\Mpdf;
 use Mpdf\Output\Destination;
@@ -71,6 +72,7 @@ final class CustomTestResultMpdf
 
         // CSS first: mPDF measures the header when it is set, and the top margin
         // stretches to that height.
+        $mpdf->WriteHTML(MpdfRenderer::BASE_CSS, \Mpdf\HTMLParserMode::HEADER_CSS);
         $mpdf->WriteHTML($this->css(), \Mpdf\HTMLParserMode::HEADER_CSS);
         $mpdf->SetHTMLHeader($this->header($report));
         $mpdf->SetHTMLFooter($this->footer($report));

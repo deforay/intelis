@@ -69,7 +69,8 @@ final class CustomTestResultMpdfTest extends TestCase
         $pdf = $this->render($report);
         self::assertStringNotContainsString('/EmbeddedFile', $pdf, 'no file is attached');
         self::assertStringNotContainsString('/FileAttachment', $pdf, 'no attachment annotation is drawn');
-        self::assertStringContainsString('P1 <annotation ', $this->printedText($report));
+        // The value may wrap after the tag's name.
+        self::assertMatchesRegularExpression('/P1 <annotation\s+file=/', $this->printedText($report));
     }
 
     /**

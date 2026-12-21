@@ -64,6 +64,14 @@ try {
         );
         exit(1);
     }
+    $unbound = \App\Utilities\AutowireCheck::unboundInterfaces(\App\Registries\ContainerRegistry::getContainer());
+    if ($unbound !== []) {
+        fwrite(
+            STDERR,
+            "check-di: app/system/di.php binds no class to these interfaces:\n  " . implode("\n  ", $unbound) . "\n"
+        );
+        exit(1);
+    }
     fwrite(STDOUT, "check-di: DI container compiled cleanly.\n");
     exit(0);
 } catch (\Throwable $e) {

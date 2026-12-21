@@ -134,6 +134,9 @@ final class LegacyAppHarness
         $builder->useAutowiring(true);
         $builder->addDefinitions([
             DatabaseService::class => factory(static fn(): DatabaseService => self::$db),
+            // As app/system/di.php binds it.
+            \App\Helpers\Pdf\PdfRenderer::class => \DI\get(\App\Helpers\Pdf\MpdfRenderer::class),
+            \App\Helpers\Pdf\PdfJoiner::class => \DI\get(\App\Helpers\Pdf\MpdfJoiner::class),
             'applicationConfig' => $config + ['database' => ['db' => $database]],
         ]);
         ContainerRegistry::setContainer($builder->build());

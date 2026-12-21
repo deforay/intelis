@@ -402,7 +402,8 @@ jobs:
           coverage: none
 
       # The PDF output tests and BatchPdfPrintTest read each PDF with pdfinfo,
-      # pdftotext and pdfimages, and skip their checks without them. Installed
+      # pdftotext and pdfimages, and skip their checks without them. zbarimg
+      # (zbar-tools) reads the QR codes the CD4 report prints. Installed
       # explicitly rather than trusting the runner image, and in the
       # background: apt-get update has taken anywhere from 10 to 90 seconds,
       # depending on the mirror. The install is tried against the image's
@@ -410,11 +411,11 @@ jobs:
       #
       # Started after Set up PHP, not before. On Ubuntu 26.04 setup-php installs
       # PHP extensions with apt, and an apt run beside it left gd unable to load.
-      - name: Start installing poppler
+      - name: Start installing poppler and zbar
         if: matrix.shard == 'pdf'
         run: |
           nohup sh -c '
-            install="sudo apt-get install -y -qq --no-install-recommends poppler-utils"
+            install="sudo apt-get install -y -qq --no-install-recommends poppler-utils zbar-tools"
             $install || { sudo apt-get update -qq && $install; }
             echo $? > "$RUNNER_TEMP/poppler.done"
           ' > "$RUNNER_TEMP/poppler.log" 2>&1 &
@@ -505,7 +506,7 @@ jobs:
 
       # A missing tool fails the shard here. Left to the tests, it would only
       # skip their checks, and the shard would pass.
-      - name: Wait for poppler
+      - name: Wait for poppler and zbar
         if: matrix.shard == 'pdf'
         run: |
           for _ in $(seq 1 120); do
@@ -513,9 +514,18 @@ jobs:
             sleep 1
           done
           cat "$RUNNER_TEMP/poppler.log"
-          for tool in pdfinfo pdftotext pdfimages; do
+          status=$(cat "$RUNNER_TEMP/poppler.done" 2>/dev/null || echo "no result")
+          [ "$status" = 0 ] || { echo "::error::installing poppler and zbar failed: $status"; exit 1; }
+          # Every tool the PDF tests run.
+          for tool in pdfinfo pdftotext pdfimages pdffonts pdftohtml pdftoppm zbarimg; do
             command -v "$tool" >/dev/null || { echo "::error::$tool is not installed"; exit 1; }
           done
+
+      # The unit tests that read a PDF skip without poppler, and only this job
+      # installs it. So they run here, and a skip fails the step.
+      - name: Run the unit tests that read PDFs
+        if: matrix.shard == 'pdf'
+        run: vendor/bin/phpunit --exclude-testsuite Integration --group poppler --fail-on-skipped --fail-on-empty-test-suite
 
       # PHPUnit 11 cannot shard on its own, so each shard writes a configuration
       # that lists its own files. bin/dev/integration-shards.php hands the

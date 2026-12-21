@@ -3,6 +3,10 @@
 // app/system/di.php
 use App\Contracts\InterfaceApi\InterfaceInstallationRepositoryInterface;
 use App\ErrorHandlers\ErrorResponseGenerator;
+use App\Helpers\Pdf\MpdfJoiner;
+use App\Helpers\Pdf\MpdfRenderer;
+use App\Helpers\Pdf\PdfJoiner;
+use App\Helpers\Pdf\PdfRenderer;
 use App\Exceptions\SystemException;
 use App\Factories\DatabaseFactory;
 use App\Registries\ContainerRegistry;
@@ -107,6 +111,9 @@ $builder->addDefinitions([
 $builder->addDefinitions([
     ErrorResponseGenerator::class => create(ErrorResponseGenerator::class)
         ->constructor($debugMode),
+    // The library that prints reports. A report builds HTML and never names it.
+    PdfRenderer::class => get(MpdfRenderer::class),
+    PdfJoiner::class => get(MpdfJoiner::class),
 ]);
 
 $container = $builder->build();
