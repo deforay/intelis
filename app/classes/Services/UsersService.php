@@ -741,11 +741,11 @@ final class UsersService
                  WHERE u.api_token_previous = ? AND u.status = 'active'
                    AND (u.api_token_previous_until IS NULL OR u.api_token_previous_until > ?)";
         $now = DateUtility::getCurrentDateTime();
-        $idleSince = date('Y-m-d H:i:s', time() - self::PREVIOUS_TOKEN_IDLE_DAYS * 86400);
+        $idleSince = self::previousTokenIdleCutoff();
         try {
             try {
                 return $this->db->rawQueryOne(
-                    "$sql AND (u.api_token_previous_last_used IS NULL OR u.api_token_previous_last_used > ?)",
+                    "$sql AND (u.api_token_previous_last_used IS NULL OR u.api_token_previous_last_used >= ?)",
                     [$token, $now, $idleSince]
                 ) ?: null;
             } catch (Throwable $e) {
@@ -875,7 +875,8 @@ final class UsersService
         }
         $previous = $this->lastTokenUser[2];
         $previousWorks = $previous['token'] !== null
-            && ($previous['until'] === null || strtotime((string) $previous['until']) > time());
+            && ($previous['until'] === null || strtotime((string) $previous['until']) > time())
+            && ($previous['lastUsed'] === null || (string) $previous['lastUsed'] >= self::previousTokenIdleCutoff());
         if ($previous['via']) {
             return 'resend';
         }
@@ -887,6 +888,16 @@ final class UsersService
             return 'renew';
         }
         return null;
+    }
+
+    /**
+     * The token before works while its last use is on or after this time: the
+     * start of the day PREVIOUS_TOKEN_IDLE_DAYS ago. Only the day's first use is
+     * written, so a cutoff by the day never ends it before the full days are over.
+     */
+    private static function previousTokenIdleCutoff(): string
+    {
+        return date('Y-m-d 00:00:00', time() - self::PREVIOUS_TOKEN_IDLE_DAYS * 86400);
     }
 
     /**

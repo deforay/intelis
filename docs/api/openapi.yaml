@@ -46,6 +46,12 @@ components:
         made with it carries the new token. This lets other devices signed in as
         the same user move to the new token. Signing in with a password does not
         count as a use.
+
+        The old token also stops working after 30 days with no successful call
+        made with it. Each successful call with the old token keeps it working
+        for 30 more days, so a client that calls at least once every 30 days is
+        never locked out. The 7 days after the first use of the new token still
+        apply.
     InterfaceInstallationAuth:
       type: http
       scheme: bearer
