@@ -475,6 +475,31 @@ final class ApiTokenRenewalTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function testAnOldTokenUsedThirtyDaysAgoWorksToTheEndOfThatDay(): void
+    {
+        self::users()->handleTokenAuthentication('old-token');
+        // Only the day's first use is written: a later call that day is not seen.
+        self::set('api_token_previous_last_used', date('Y-m-d', time() - 30 * 86400) . ' 00:00:01');
+        self::newRequest();
+
+        self::assertTrue(self::users()->validateAuthToken('old-token'), 'Stopped before the 30th day was over');
+    }
+
+    #[RunInSeparateProcess]
+    public function testADueTokenIsRenewedOnceTheOldOneHasGoneUnused(): void
+    {
+        $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
+        self::set('api_token_previous_last_used', self::daysAgo(40));
+        self::set('api_token_generated_datetime', self::daysAgo(40));
+        self::newRequest();
+
+        $answer = self::users()->handleTokenAuthentication($new);
+
+        self::assertTrue($answer['token_updated'], 'An old token that no longer works blocked the renewal');
+        self::assertSame($new, self::stored()['api_token_previous']);
+    }
+
+    #[RunInSeparateProcess]
     public function testAClientThatKeepsCallingWithTheOldTokenKeepsItWorking(): void
     {
         $new = self::users()->handleTokenAuthentication('old-token')['new_token'];
