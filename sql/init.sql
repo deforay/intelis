@@ -5104,7 +5104,7 @@ CREATE TABLE `system_config` (
 
 LOCK TABLES `system_config` WRITE;
 /*!40000 ALTER TABLE `system_config` DISABLE KEYS */;
-INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.28');
+INSERT INTO `system_config` VALUES ('Testing Lab ID','sc_testing_lab_id',''),('Testing Lab Name','sc_testing_lab_name',NULL),('User Type','sc_user_type','vluser'),('Version','sc_version','5.9.29');
 /*!40000 ALTER TABLE `system_config` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -5484,6 +5484,7 @@ CREATE TABLE `user_details` (
   `updated_datetime` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `api_token_previous` mediumtext,
   `api_token_previous_until` datetime DEFAULT NULL,
+  `api_token_previous_last_used` datetime DEFAULT NULL,
   PRIMARY KEY (`user_id`),
   KEY `role_id` (`role_id`),
   KEY `idx_user_details_testing_lab` (`testing_lab_id`),

@@ -90,7 +90,7 @@ final class LabMetadataBatchReader
     public const array USER_COLUMNS_NOT_SENT = [
         'login_id', 'password', 'role_id', 'status', 'api_token', 'api_token_generated_datetime',
         'api_token_exipiration_days', 'force_password_reset', 'app_access',
-        'api_token_previous', 'api_token_previous_until',
+        'api_token_previous', 'api_token_previous_until', 'api_token_previous_last_used',
     ];
 
     /**

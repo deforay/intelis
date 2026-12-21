@@ -96,6 +96,7 @@ final class StsMetadataWriterTest extends TestCase
             'api_token_generated_datetime' => '2026-11-01 09:00:00', 'api_token_exipiration_days' => 30,
             'force_password_reset' => 1, 'app_access' => 'yes',
             'api_token_previous' => 'lab-previous', 'api_token_previous_until' => '2026-12-20 09:00:00',
+            'api_token_previous_last_used' => '2026-12-19 09:00:00',
         ]);
 
         // An STS from before December 2026 still sends a user's API token and app access.
@@ -105,6 +106,7 @@ final class StsMetadataWriterTest extends TestCase
             'api_token_generated_datetime' => '2026-12-01 09:00:00', 'api_token_exipiration_days' => 0,
             'force_password_reset' => 0, 'app_access' => 'no',
             'api_token_previous' => 'sts-previous', 'api_token_previous_until' => null,
+            'api_token_previous_last_used' => null,
         ], 'user_id');
 
         $row = $db->rawQueryOne("SELECT * FROM user_details WHERE user_id = 'u-1'");
@@ -117,6 +119,7 @@ final class StsMetadataWriterTest extends TestCase
         self::assertSame('2026-11-01 09:00:00', $row['api_token_generated_datetime']);
         self::assertSame('lab-previous', $row['api_token_previous'], "the lab's phones keep their token before");
         self::assertSame('2026-12-20 09:00:00', $row['api_token_previous_until']);
+        self::assertSame('2026-12-19 09:00:00', $row['api_token_previous_last_used']);
         self::assertSame(30, (int) $row['api_token_exipiration_days']);
         self::assertSame(1, (int) $row['force_password_reset'], "the lab's forced reset stays");
         self::assertSame('yes', $row['app_access']);

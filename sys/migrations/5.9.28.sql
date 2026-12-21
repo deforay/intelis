@@ -13,3 +13,15 @@ ALTER TABLE `form_cd4` ADD INDEX `first_name_shown` ((IF(`is_encrypted` = 'yes',
 
 UPDATE `system_config` SET `value` = '5.9.28' WHERE `system_config`.`name` = 'sc_version';
 
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --
+-- END OF VERSION --

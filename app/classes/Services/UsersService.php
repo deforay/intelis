@@ -53,9 +53,16 @@ final class UsersService
     public const int PREVIOUS_TOKEN_GRACE_DAYS = 7;
 
     /**
-     * @var array{0: string, 1: array, 2: array{kept: bool, via: bool, token: ?string, until: ?string}}|null
+     * How long the token before keeps working with no successful call. A client
+     * that never takes the new token keeps working while it keeps calling.
+     */
+    public const int PREVIOUS_TOKEN_IDLE_DAYS = 30;
+
+    /**
+     * @var array{0: string, 1: array, 2: array{kept: bool, via: bool, token: ?string, until: ?string, idleKept: bool, lastUsed: ?string}}|null
      *      the last token found, its user, and the token before: whether it was that
-     *      one, and the token before with the time it ends (null: at first use of the new)
+     *      one, and the token before with the time it ends (null: at first use of the
+     *      new) and when it was last used (idleKept: from the 5.9.29 migration on)
      */
     private ?array $lastTokenUser = null;
 
@@ -710,8 +717,10 @@ final class UsersService
             'via' => $viaPrevious,
             'token' => $user['api_token_previous'] ?? null,
             'until' => $user['api_token_previous_until'] ?? null,
+            'idleKept' => array_key_exists('api_token_previous_last_used', $user),
+            'lastUsed' => $user['api_token_previous_last_used'] ?? null,
         ];
-        unset($user['api_token_previous'], $user['api_token_previous_until']);
+        unset($user['api_token_previous'], $user['api_token_previous_until'], $user['api_token_previous_last_used']);
         if (empty($user['access_type'])) {
             // in case of empty access_type, set default access_type
             // if the instance is STS, set access_type to collection-site
@@ -722,16 +731,30 @@ final class UsersService
         return $user;
     }
 
-    /** The active user whose token before the current one is $token, while it still works. */
+    /**
+     * The active user whose token before the current one is $token, while it still
+     * works: before its end, and used in the last PREVIOUS_TOKEN_IDLE_DAYS.
+     */
     private function findUserByPreviousToken(string $token): ?array
     {
+        $sql = "SELECT * FROM `$this->table` AS u INNER JOIN roles r ON u.role_id = r.role_id
+                 WHERE u.api_token_previous = ? AND u.status = 'active'
+                   AND (u.api_token_previous_until IS NULL OR u.api_token_previous_until > ?)";
+        $now = DateUtility::getCurrentDateTime();
+        $idleSince = date('Y-m-d H:i:s', time() - self::PREVIOUS_TOKEN_IDLE_DAYS * 86400);
         try {
-            return $this->db->rawQueryOne(
-                "SELECT * FROM `$this->table` AS u INNER JOIN roles r ON u.role_id = r.role_id
-                  WHERE u.api_token_previous = ? AND u.status = 'active'
-                    AND (u.api_token_previous_until IS NULL OR u.api_token_previous_until > ?)",
-                [$token, DateUtility::getCurrentDateTime()]
-            ) ?: null;
+            try {
+                return $this->db->rawQueryOne(
+                    "$sql AND (u.api_token_previous_last_used IS NULL OR u.api_token_previous_last_used > ?)",
+                    [$token, $now, $idleSince]
+                ) ?: null;
+            } catch (Throwable $e) {
+                // Between this code and the 5.9.29 migration: no idle end yet.
+                if (!str_contains($e->getMessage(), 'api_token_previous_last_used')) {
+                    throw $e;
+                }
+                return $this->db->rawQueryOne($sql, [$token, $now]) ?: null;
+            }
         } catch (Throwable $e) {
             // Before the 5.9.23 migration has added the column: nothing to find, nothing to log.
             if (!str_contains($e->getMessage(), 'Unknown column')) {
@@ -780,6 +803,7 @@ final class UsersService
                 // The client still has the token before: give it the new one again,
                 // until a call that keeps it comes.
                 $newToken = $current;
+                $this->notePreviousTokenUse((string) $result['user_id'], (string) $token);
             } elseif ($step === 'confirm') {
                 // Signing in shows no client has the new token.
                 if ($userId === null) {
@@ -787,7 +811,11 @@ final class UsersService
                 }
             } elseif ($step === 'renew') {
                 try {
-                    $newToken = $this->renewToken((string) $result['user_id'], $current);
+                    $newToken = $this->renewToken(
+                        (string) $result['user_id'],
+                        $current,
+                        $this->lastTokenUser[2]['idleKept'] ?? false
+                    );
                 } catch (Throwable $e) {
                     // The current token still works: a renewal that failed waits for
                     // the next call, and a password sign-in still signs in.
@@ -861,6 +889,30 @@ final class UsersService
         return null;
     }
 
+    /**
+     * A successful call came with the token before: it keeps working for
+     * PREVIOUS_TOKEN_IDLE_DAYS from today. Written once a day, not on every call.
+     */
+    private function notePreviousTokenUse(string $userId, string $previousToken): void
+    {
+        $previous = $this->lastTokenUser[2] ?? null;
+        $today = substr(DateUtility::getCurrentDateTime(), 0, 10);
+        if ($previous === null || !$previous['idleKept'] || str_starts_with((string) $previous['lastUsed'], $today)) {
+            return;
+        }
+        try {
+            $this->db->rawQuery(
+                "UPDATE `$this->table` SET api_token_previous_last_used = ?
+                  WHERE user_id = ? AND api_token_previous = ?",
+                [DateUtility::getCurrentDateTime(), $userId, $previousToken]
+            );
+            $this->lastTokenUser = null;
+        } catch (Throwable $e) {
+            // The call's work is done: the next call writes the date.
+            LoggerUtility::logError('Could not note a previous API token\'s use', ['error' => $e->getMessage()]);
+        }
+    }
+
     /** Whether a successful call with $token changes or hands out a token. */
     public function tokenNeedsAttention(?string $token): bool
     {
@@ -892,21 +944,29 @@ final class UsersService
     /**
      * Give the user a new token, and keep $current working beside it until a
      * client first uses the new one (see startPreviousTokenGrace()). A client that
-     * never takes the new one keeps working as before.
+     * never takes the new one keeps working while it keeps calling (see
+     * notePreviousTokenUse()).
      *
      * Two calls renewing at once write once: the second finds the token changed
      * and hands out the one the first wrote.
+     *
+     * @param bool $idleKept whether user_details has api_token_previous_last_used
      */
-    private function renewToken(string $userId, string $current): ?string
+    private function renewToken(string $userId, string $current, bool $idleKept): ?string
     {
         $newToken = ApiService::generateAuthToken();
+        $now = DateUtility::getCurrentDateTime();
         $this->lastTokenUser = null;
+        // The call renewing it is the token before's last use so far.
+        $lastUsed = $idleKept ? ', api_token_previous_last_used = ?' : '';
         $this->db->rawQuery(
             "UPDATE `$this->table`
                 SET api_token = ?, api_token_generated_datetime = ?,
-                    api_token_previous = ?, api_token_previous_until = NULL
+                    api_token_previous = ?, api_token_previous_until = NULL$lastUsed
               WHERE user_id = ? AND api_token = ?",
-            [$newToken, DateUtility::getCurrentDateTime(), $current, $userId, $current]
+            $idleKept
+                ? [$newToken, $now, $current, $now, $userId, $current]
+                : [$newToken, $now, $current, $userId, $current]
         );
         if ((int) $this->db->count > 0) {
             return $newToken;
