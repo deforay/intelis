@@ -151,7 +151,7 @@ try {
         // Checked after every permission check, so a refused save never tells
         // the operator whether a login ID exists. The lock stops two saves
         // from both finding one login ID free; exit or a redirect releases it
-        // with the connection.
+        // with the request.
         if (!$usersService->lockLoginIds()) {
             $_SESSION['alertMsg'] = _translate("Another user is being saved. Try again in a moment.");
             MiscUtility::redirect('add-user.php');
