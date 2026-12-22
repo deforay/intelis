@@ -332,12 +332,12 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 						</div>
 					</div>
 				<?php } ?>
+				<?php if ($testSettingsPlace !== null) {
+					require APPLICATION_PATH . '/_test-settings-menu.php';
+				} else { ?>
 				<ul class="sidebar-menu" data-widget="tree">
 					<?php
-					if ($testSettingsPlace !== null) {
-						require APPLICATION_PATH . '/_test-settings-menu.php';
-					}
-					foreach ($testSettingsPlace === null ? $_SESSION['menuItems'] : [] as $menu) {
+					foreach ($_SESSION['menuItems'] as $menu) {
 						if ($menu['has_children'] == 'yes' && empty($menu['children'])) {
 							// Supposed to have children but does not have?
 							// Continue to next menu. We dont need this one
@@ -433,6 +433,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 
 					?>
 				</ul>
+				<?php } ?>
 
 			</section>
 			<!-- /.sidebar -->
