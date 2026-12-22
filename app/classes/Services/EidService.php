@@ -103,8 +103,9 @@ final class EidService extends AbstractTestService
 
     /**
      * The infant's age when the sample was collected, for a printed result: in months,
-     * or in days under one month. A later reprint keeps it. With no usable birth
-     * or collection date, it is the age the request form recorded, which is in months.
+     * or in days under one month. A later reprint keeps it. With no usable birth or
+     * collection date, it is the age the request recorded. That one is the fallback
+     * only: the request form counts it to the day of typing, not of collection.
      *
      * @param array<string, mixed> $sample the form_eid row
      */
@@ -118,9 +119,18 @@ final class EidService extends AbstractTestService
             $months = $age['year'] * 12 + $age['months'];
             return $months > 0 ? $months . ' ' . _translate('Months') : $age['days'] . ' ' . _translate('Days');
         }
-        return (float) ($sample['child_age'] ?? 0) > 0
-            ? $sample['child_age'] . ' ' . _translate('Months')
-            : _translate('Unknown');
+        // Under one month, some forms record the days or the weeks beside 0 months.
+        $recorded = [
+            _translate('Months') => $sample['child_age'] ?? 0,
+            _translate('Days') => $sample['child_age_in_days'] ?? 0,
+            _translate('Weeks') => $sample['child_age_in_weeks'] ?? 0,
+        ];
+        foreach ($recorded as $unit => $count) {
+            if ((float) $count > 0) {
+                return "$count $unit";
+            }
+        }
+        return _translate('Unknown');
     }
 
     /**
