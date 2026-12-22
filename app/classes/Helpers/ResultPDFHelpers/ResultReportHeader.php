@@ -35,8 +35,8 @@ final class ResultReportHeader
             . '<div style="border-bottom:0.75pt solid #000;margin:1mm 0 0 ' . $lineInset . 'mm;"></div>';
     }
 
-    /** The lab's own logo, or else the country's. */
-    private static function logo(array $result, array $config): string
+    /** The lab's own logo, or else the country's, as an image tag. */
+    public static function logo(array $result, array $config): string
     {
         $folders = [
             'facility-logo' . DIRECTORY_SEPARATOR . ($result['lab_id'] ?? '') => $result['facilityLogo'] ?? null,

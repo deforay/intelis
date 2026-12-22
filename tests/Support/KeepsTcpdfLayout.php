@@ -52,7 +52,7 @@ trait KeepsTcpdfLayout
                     $tolerance,
                     "page $page: '{$line['text']}' stays on its line"
                 );
-                if (preg_match('/^\[Page \d+ of \d+\]$/', $line['text']) === 1) {
+                if (preg_match('/^\[Page \d+ (of|sur) \d+\]$/', $line['text']) === 1) {
                     continue;
                 }
                 foreach ($line['cells'] as $c => [$start, $end]) {
@@ -131,7 +131,7 @@ trait KeepsTcpdfLayout
                     continue;
                 }
                 // When the page was printed is no part of its layout.
-                if (str_starts_with($text, '[Printed on')) {
+                if (str_starts_with($text, '[Printed on') || str_starts_with($text, '[Imprimé le')) {
                     $text = (string) preg_replace(
                         ['/\b\d{2}:\d{2}(:\d{2})?\b/', '/\b\d{2}-[A-Za-z]{3}-\d{4}\b/'],
                         ['HH:MM', 'DD-MMM-YYYY'],
