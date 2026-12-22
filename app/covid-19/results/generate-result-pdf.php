@@ -99,6 +99,8 @@ if (isset($_POST['id']) && trim((string) $_POST['id']) !== '') {
 	if ($labScope = $general->labScopeWhere('vl')) {
 		$searchQuery .= " AND $labScope";
 	}
+	// One page per sample, in the order they were picked. MySQL keeps no order by itself.
+	$searchQuery .= " ORDER BY FIELD(vl.covid19_id, " . $db->inIntList($_POST['id']) . ")";
 } else {
 	$searchQuery = $allQuery;
 }

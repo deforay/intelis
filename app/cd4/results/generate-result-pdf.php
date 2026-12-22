@@ -109,6 +109,10 @@ if ((!empty($_POST['id'])) || !empty($_POST['sampleCodes'])) {
 		$searchQuery .= " WHERE " . implode(" AND ", $searchQueryWhere);
 	}
 	$searchQuery .= " GROUP BY vl.cd4_id";
+	// One page per sample, in the order they were picked. MySQL keeps no order by itself.
+	$searchQuery .= !empty($_POST['id'])
+		? " ORDER BY FIELD(vl.cd4_id, " . $db->inIntList($_POST['id']) . ")"
+		: " ORDER BY FIELD(vl.sample_code, " . ListingFilterClauseBuilder::quotedTextList($db, (string) $_POST['sampleCodes']) . ")";
 	$requestResult = $db->query($searchQuery);
 }
 

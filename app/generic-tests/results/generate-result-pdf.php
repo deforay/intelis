@@ -100,6 +100,10 @@ if ((isset($_POST['id']) && !in_array(trim((string) $_POST['id']), ['', '0'], tr
 		$searchQuery .= " WHERE " . implode(" AND ", $searchQueryWhere);
 	}
 	$searchQuery .= " GROUP BY vl.sample_id";
+	// One page per sample, in the order they were picked. MySQL keeps no order by itself.
+	$searchQuery .= !in_array(trim((string) ($_POST['id'] ?? '')), ['', '0'], true)
+		? " ORDER BY FIELD(vl.sample_id, " . $db->inIntList($_POST['id']) . ")"
+		: " ORDER BY FIELD(vl.sample_code, " . ListingFilterClauseBuilder::quotedTextList($db, (string) $_POST['sampleCodes']) . ")";
 	$requestResult = $db->query($searchQuery);
 	// echo "<pre>";print_r($requestResult);die;
 }
