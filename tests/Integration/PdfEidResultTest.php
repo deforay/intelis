@@ -117,7 +117,7 @@ final class PdfEidResultTest extends PdfOutputTestCase
         $this->resultReady('eid', sampleChanges: [1 => $sample]);
 
         self::assertMatchesRegularExpression(
-            '/INF-0001\s+' . $expected . '\s+male/',
+            '/INF-0001\s+' . $expected . '\s+Male/',
             self::pageText($this->eidPdf(), 1)
         );
     }
@@ -137,7 +137,7 @@ final class PdfEidResultTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression(sprintf($signers, '30-Sep-2026'), self::pageText($pdf, 2));
     }
 
-    /** An encrypted child ID and name print, and are logged, as the values they hold. */
+    /** An encrypted child ID and name print as the values they hold. The activity log names no child. */
     #[RunInSeparateProcess]
     public function testEncryptedChildPrintsDecrypted(): void
     {
@@ -151,7 +151,7 @@ final class PdfEidResultTest extends PdfOutputTestCase
         ]);
 
         self::assertMatchesRegularExpression('/Hidden\s+INF-9\s/', self::pageText($this->eidPdf(), 1));
-        self::assertStringEndsWith('INF-9', self::printEvents()[0]);
+        self::assertStringEndsWith(' printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
     }
 
     /**
@@ -297,7 +297,24 @@ final class PdfEidResultTest extends PdfOutputTestCase
 
         self::assertSame([1 => true, 2 => false], self::printed());
         self::assertCount(1, self::printEvents());
-        self::assertStringEndsWith('INF-0001', self::printEvents()[0]);
+        self::assertStringEndsWith(' printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
+    }
+
+    /**
+     * A standalone install's first print sets the dispatch date, and keeps one
+     * already set, such as when the API sent the result.
+     */
+    #[RunInSeparateProcess]
+    public function testFirstPrintKeepsADispatchDateAlreadySet(): void
+    {
+        $this->resultReady('eid', sampleChanges: [1 => ['result_dispatched_datetime' => '2026-09-30 17:00:00']]);
+        $_SESSION['instance']['type'] = 'standalone';
+        $this->resultPrint('eid');
+
+        self::assertSame([1 => true, 2 => true], self::printed());
+        self::assertSame(['2026-09-30 17:00:00', '2026-10-01 12:00:00'], array_column(LegacyAppHarness::db()->rawQuery(
+            'SELECT result_dispatched_datetime AS d FROM form_eid ORDER BY eid_id'
+        ), 'd'));
     }
 
     /** A country with no EID form of its own still prints its results. */

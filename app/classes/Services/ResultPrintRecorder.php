@@ -22,7 +22,7 @@ use Throwable;
  * - On the STS: the STS print date and count. A first print also moves
  *   last_modified_datetime, so the lab hears of it.
  * - On a standalone install, from the print page only: the first print date,
- *   and the columns the module names in $firstPrintColumns.
+ *   and the date columns the module names in $firstPrintColumns, when empty.
  * - From the print page only: one print event per sample.
  *
  * Every save is worked out from the row as it is when saved, not as it was
@@ -43,7 +43,7 @@ final class ResultPrintRecorder
      * @param string $idColumn its key, such as cd4_id
      * @param list<string> $resultColumns the columns the page prints as results
      * @param bool $fromPrintPage whether the print page asked for this print
-     * @param list<string> $firstPrintColumns set to the print time on a standalone first print
+     * @param list<string> $firstPrintColumns dates a standalone first print sets when they are empty
      * @param bool $resultsInOtherRows whether the page also prints results from another table's rows,
      *                                 whose saves move the sample's last_modified_datetime
      */
@@ -121,7 +121,11 @@ final class ResultPrintRecorder
                 ),
             ]));
         } elseif ($this->fromPrintPage) {
-            $first = array_fill_keys([...$this->firstPrintColumns, 'result_printed_datetime'], $this->now);
+            $first = [];
+            foreach ([...$this->firstPrintColumns, 'result_printed_datetime'] as $column) {
+                // A date already set, such as when the API sent the result, stays.
+                $first[$column] = $this->db->func('COALESCE(' . self::date($column) . ', ?)', [$this->now]);
+            }
             $this->update(
                 $sample,
                 $first,
