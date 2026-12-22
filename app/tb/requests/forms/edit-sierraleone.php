@@ -994,6 +994,7 @@ $correctiveActions = $general->fetchDataFromTable('r_recommended_corrective_acti
 							onclick="validateNow();return false;"><?= _htmlTranslate("Save"); ?></a>
 						<input type="hidden" name="formId" id="formId" value="1" />
 						<input type="hidden" name="tbSampleId" id="tbSampleId" value="<?= _escapeRequestValue($id); ?>" />
+						<input type="hidden" name="resultsToken" value="<?= _escapeRequestValue($resultsToken); ?>" />
 						<a href="/tb/requests/tb-requests.php" class="btn btn-default"><?= _htmlTranslate("Cancel"); ?></a>
 					</div>
 					<!-- /.box-footer -->

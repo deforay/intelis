@@ -6,6 +6,7 @@ use App\Services\FacilitiesService;
 use App\Services\UsersService;
 use App\Services\CommonService;
 use App\Services\SampleAccessService;
+use App\Services\TbTestsService;
 use App\Utilities\DateUtility;
 use App\Exceptions\SystemException;
 
@@ -92,6 +93,12 @@ $testRequsted = [];
 if (isset($tbInfo['tests_requested']) && $tbInfo['tests_requested'] != "") {
     $testRequsted = json_decode((string) $tbInfo['tests_requested']);
 }
+// Posted back by a form that shows the results, so the save can tell when they changed
+// while the page was open. Made here, before the dates below are reformatted.
+$resultsToken = TbTestsService::resultsToken(
+    $tbInfo,
+    ContainerRegistry::get(TbTestsService::class)->savedTests($id)
+);
 $testQuery = "SELECT * from tb_tests where tb_id=? ORDER BY tb_test_id ASC";
 $tbTestInfo = $db->rawQuery($testQuery, [$id]);
 

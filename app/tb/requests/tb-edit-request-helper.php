@@ -5,6 +5,7 @@ use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
 use App\Utilities\PostedFieldUtility;
+use App\Utilities\SavedResultGuard;
 use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Services\TbTestsService;
@@ -370,8 +371,10 @@ try {
             unset($tbData[$column]);
         }
     }
-    $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
-    $getPrevResult = $db->getOne('form_tb');
+    // The tests and the sample are one change. Locked, so a result the lab saves
+    // meanwhile is either seen here or waits for this save.
+    $db->beginTransaction();
+    $getPrevResult = SavedResultGuard::lockedSample($db, 'form_tb', 'tb_id', (int) $_POST['tbSampleId']);
 
     // Without a rejection or a kept result, the save still receives a sample that is
     // at the clinic or already received, and lifts a rejection; any later status --
@@ -422,13 +425,41 @@ try {
      * that posts no testResult at all -- the per-test form hides its cards on an
      * STS and from users who cannot enter results -- leaves `tb_tests` alone.
      */
+    /** @var TbTestsService $tbTests */
+    $tbTests = ContainerRegistry::get(TbTestsService::class);
     $hasMultipleTests = !empty($_POST['testResult']['labId']) && is_array($_POST['testResult']['labId']);
 
-    // The tests and the sample are one change.
-    $db->beginTransaction();
+    // A form that shows the results posts back the token of the ones it showed. When the
+    // lab changed them since, this page's copy is old: the saved results stay, with
+    // their approval, and the rest of the request is saved.
+    $postsToken = is_string($_POST['resultsToken'] ?? null) && $resultColumnsPosted !== [];
+    $resultsChangedMeanwhile = false;
+    if ($postsToken) {
+        $testsBefore = $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true);
+        $resultsChangedMeanwhile = !hash_equals(
+            TbTestsService::resultsToken($getPrevResult, $testsBefore),
+            $_POST['resultsToken']
+        );
+    }
+    if ($resultsChangedMeanwhile) {
+        foreach (array_keys($resultColumnsOwnedByTheForm) as $column) {
+            // When the clinic sent the sample is part of the request
+            if ($column !== 'sample_dispatched_datetime') {
+                unset($tbData[$column]);
+            }
+        }
+        unset(
+            $tbData['result_status'],
+            $tbData['result_modified'],
+            $tbData['result_sent_to_source'],
+            $tbData['lab_technician'],
+            $_POST['testResult'],
+            $_POST['deletedTestIds']
+        );
+        $hasMultipleTests = false;
+    }
+
     if ($hasMultipleTests || !empty($_POST['deletedTestIds'])) {
-        /** @var TbTestsService $tbTests */
-        $tbTests = ContainerRegistry::get(TbTestsService::class);
         $tbTests->saveCards(
             (int) $_POST['tbSampleId'],
             (array) ($_POST['testResult'] ?? []),
@@ -445,13 +476,25 @@ try {
             unset($tbData['sample_received_at_lab_datetime']);
         }
     } elseif (isset($_POST['testResult']) && is_array($_POST['testResult'])) {
-        $microscopyNotSaved = ContainerRegistry::get(TbTestsService::class)->saveMicroscopyRows(
+        $microscopyNotSaved = $tbTests->saveMicroscopyRows(
             (int) $_POST['tbSampleId'],
             $_POST['testResult'],
             (array) ($_POST['actualNo'] ?? []),
             $_POST['labId'] ?? null,
             isset($_POST['microscopyTestId']) ? (array) $_POST['microscopyTestId'] : null
         );
+    }
+
+    // The same results posted back, as when a phone number is corrected, need no new
+    // approval: the sample keeps its status.
+    if (
+        $postsToken && !$resultsChangedMeanwhile
+        && trim((string) ($getPrevResult['result'] ?? '')) !== ''
+        && !in_array($storedStatus, [0, RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB, REJECTED], true)
+        && TbTestsService::keepsResultValues($tbData, $getPrevResult)
+        && $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true) === $testsBefore
+    ) {
+        unset($tbData['result_status'], $tbData['result_sent_to_source']);
     }
 
     $tbData['is_encrypted'] = 'no';
@@ -482,6 +525,12 @@ try {
         $_SESSION['alertMsg'] = _translate("TB test request updated successfully");
         if ($labCodeWarning !== null) {
             $_SESSION['alertMsg'] .= ' ' . $labCodeWarning;
+        }
+        if ($resultsChangedMeanwhile) {
+            $_SESSION['alertMsg'] .= ' ' . _translate(
+                'The lab changed the results of this sample while this page was open.'
+                    . ' The results saved by the lab were kept. Open the sample again to check them.'
+            );
         }
         $notSavedWarning = TbTestsService::microscopyNotSavedMessage($microscopyNotSaved ?? 0);
         if ($notSavedWarning !== '') {
