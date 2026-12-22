@@ -192,7 +192,13 @@ if ($isLisInstance) {
                                                 onblur="warnIfValueInUse('form-tb.lab-assigned-code', this, '<?= (int) $tbInfo['tb_id']; ?>', '<?= _jsTranslate("This lab assigned code already exists. Enter a different code."); ?>', null)" />
                                         <?php } ?>
                                     </td>
-                                    <td style="width: 33.33%;"></td>
+                                    <td style="width: 33.33%;">
+                                        <label class="label-control" for="fundingSource"><?= _translate("Source of Funding"); ?></label>
+                                        <select name="fundingSource" id="fundingSource" class="form-control"
+                                            title="<?= _htmlTranslate("Select the funding source"); ?>">
+                                            <?= $general->generateSelectOptions(array_column($fundingSourceList, 'funding_source_name', 'funding_source_id'), $tbInfo['funding_source'], '-- ' . _translate('Select') . ' --'); ?>
+                                        </select>
+                                    </td>
                                 </tr>
                             </table>
 

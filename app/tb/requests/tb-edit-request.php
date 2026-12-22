@@ -114,6 +114,16 @@ foreach ($tbTestInfo as $testRow) {
 }
 $specimenTypeResult = $general->fetchDataFromTable('r_tb_sample_type', "status = 'active'");
 
+$fundingSourceList = $general->getFundingSources();
+// Keep the sample's saved funding source selectable when it is inactive, or when
+// this instance does not have it: the API can save an id that is not in the list
+$savedFunding = (int) ($tbInfo['funding_source'] ?? 0);
+if ($savedFunding !== 0 && !in_array($savedFunding, array_map(intval(...), array_column($fundingSourceList, 'funding_source_id')), true)) {
+    $savedSource = $general->fetchDataFromTable('r_funding_sources', "funding_source_id = $savedFunding");
+    $fundingSourceList[] = $savedSource[0]
+        ?? ['funding_source_id' => $savedFunding, 'funding_source_name' => (string) $savedFunding];
+}
+
 $userId = $_SESSION['userId'];
 $checkNonAdminUser = $general->isNonAdmin($userId);
 

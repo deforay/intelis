@@ -11,6 +11,7 @@ use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Exceptions\SystemException;
 use App\Utilities\MiscUtility;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
@@ -323,6 +324,8 @@ try {
 
 
      $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
+     // The form may not show the funding source or the partner: keep the saved ones
+     $genericData = PostedFieldUtility::keepUnpostedFunding($genericData, $_POST);
      $id = $db->update($tableName, $genericData);
 
      // Multi-test result cards from the edit form (LIS / cloud-LIS, opt-in via the

@@ -14,6 +14,7 @@ use App\Utilities\LoggerUtility;
 use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Exceptions\SystemException;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\ValidationUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
@@ -423,6 +424,8 @@ try {
      // A signer this session's lab may not name is not saved: see withSignersInScope().
      $vlData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($vlData, 'form_cd4', 'cd4_id', (int) $_POST['cd4SampleId']);
      $db->whereEq('cd4_id', (int) $_POST['cd4SampleId']);
+     // The form may not show the funding source or the partner: keep the saved ones
+     $vlData = PostedFieldUtility::keepUnpostedFunding($vlData, $_POST);
      $id = $db->update($tableName, $vlData);
      if ($db->getLastErrno() > 0) {
           LoggerUtility::logError("DB ERROR :: " . $db->getLastError(), [

@@ -15,6 +15,7 @@ use App\Services\PatientsService;
 use App\Registries\ContainerRegistry;
 use App\Exceptions\SystemException;
 use App\Services\SampleAccessService;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\SampleStatusUtility;
 
 
@@ -360,6 +361,8 @@ try {
 			// A signer this session's lab may not name is not saved: see withSignersInScope().
 			$hepatitisData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($hepatitisData, 'form_hepatitis', 'hepatitis_id', (int) $_POST['hepatitisSampleId']);
 			$db->whereEq('hepatitis_id', (int) $_POST['hepatitisSampleId']);
+			// The form may not show the funding source or the partner: keep the saved ones
+			$hepatitisData = PostedFieldUtility::keepUnpostedFunding($hepatitisData, $_POST);
 			$id = $db->update($tableName, $hepatitisData);
 		}
 	} else {

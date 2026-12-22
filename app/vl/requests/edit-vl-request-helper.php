@@ -5,6 +5,7 @@ use App\Services\VlService;
 use App\Utilities\DateUtility;
 use App\Utilities\JsonUtility;
 use App\Utilities\MiscUtility;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\SampleStatusUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
@@ -522,6 +523,8 @@ try {
      // A signer this session's lab may not name is not saved: see withSignersInScope().
      $vlData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($vlData, 'form_vl', 'vl_sample_id', (int) $_POST['vlSampleId']);
      $db->whereEq('vl_sample_id', (int) $_POST['vlSampleId']);
+     // The form may not show the funding source or the partner: keep the saved ones
+     $vlData = PostedFieldUtility::keepUnpostedFunding($vlData, $_POST);
      $id = $db->update($tableName, $vlData);
      $patientId = $_POST['artNo'] ?? '';
      if ($id === true) {

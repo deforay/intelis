@@ -18,6 +18,7 @@ use App\Exceptions\SystemException;
 use App\Services\FacilitiesService;
 use App\Registries\ContainerRegistry;
 use App\Services\SampleAccessService;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\SampleStatusUtility;
 
 /** @var DatabaseService $db */
@@ -525,6 +526,8 @@ try {
 		// A signer this session's lab may not name is not saved: see withSignersInScope().
 		$covid19Data = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($covid19Data, 'form_covid19', 'covid19_id', (int) $_POST['covid19SampleId']);
 		$db->whereEq('covid19_id', (int) $_POST['covid19SampleId']);
+		// The form may not show the funding source or the partner: keep the saved ones
+		$covid19Data = PostedFieldUtility::keepUnpostedFunding($covid19Data, $_POST);
 		$id = $db->update($tableName, $covid19Data);
 		if ($db->getLastError() !== '') {
 			error_log(__FILE__ . ":" . __LINE__ . ":" . $db->getLastError());
