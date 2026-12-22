@@ -149,6 +149,9 @@ $_SESSION['eidPrintSearchResultQuery'] = $samplePrintQuery;
                     window.location.href = "/eid/results/eid-print-results.php";
                 }
 
-            });
+            }).fail(function(xhr) {
+            $.unblockUI();
+            alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+        });
     }
 </script>

@@ -513,7 +513,10 @@ $batchResult = $db->rawQuery($batchQuery);
 					$("#pdfFile").val(data);
 					document.getElementById('mailForm').submit();
 				}
-			});
+			}).fail(function(xhr) {
+			$.unblockUI();
+			alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+		});
 	}
 
 	$('#facility').change(function(e) {

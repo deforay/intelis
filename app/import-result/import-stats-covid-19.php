@@ -152,6 +152,9 @@ $_SESSION['covid19PrintSearchResultQuery'] = $samplePrintQuery;
                     window.location.href = "/covid-19/results/covid-19-print-results.php";
                 }
 
-            });
+            }).fail(function(xhr) {
+            $.unblockUI();
+            alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+        });
     }
 </script>

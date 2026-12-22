@@ -147,7 +147,10 @@ if (isset($_POST['toEmail']) && trim((string) $_POST['toEmail']) !== "" && !empt
                link.click();
                document.body.removeChild(link);
             }
-         });
+         }).fail(function(xhr) {
+         $.unblockUI();
+         alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+      });
    }
 </script>
 <?php

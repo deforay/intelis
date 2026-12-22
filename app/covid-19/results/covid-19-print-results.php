@@ -918,7 +918,10 @@ $state = $geolocationService->getProvinces("yes");
                     this.href = data;
                     window.open('/download.php?f=' + data, '_blank');
                 }
-            });
+            }).fail(function(xhr) {
+            $.unblockUI();
+            alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+        });
     }
 
     function convertSearchResultToPdf(id, newData = null) {
@@ -985,7 +988,10 @@ $state = $geolocationService->getProvinces("yes");
                     }
                     window.open('/download.php?f=' + data, '_blank');
                 }
-            });
+            }).fail(function(xhr) {
+            $.unblockUI();
+            alert(ajaxErrorMessage(xhr, "<?= _jsTranslate('Unable to generate download'); ?>"));
+        });
     }
 
     function checkedRow(obj) {
