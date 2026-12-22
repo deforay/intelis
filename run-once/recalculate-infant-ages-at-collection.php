@@ -10,6 +10,7 @@ use App\Services\DatabaseService;
 use App\Services\EidService;
 use App\Utilities\MiscUtility;
 use App\Utilities\RunOnceUtility;
+use App\Utilities\SpreadsheetUtility;
 
 use const COUNTRY\DRC;
 
@@ -68,14 +69,18 @@ RunOnceUtility::run(__FILE__, function (DatabaseService $db): void {
                 continue;
             }
             $old = [$lastId, ...array_map(static fn(string $column) => $row[$column], $ages)];
-            if (fputcsv($before, $old, escape: '') === false || !fflush($before)) {
+            if (SpreadsheetUtility::putCsv($before, $old) === false || !fflush($before)) {
                 throw new RuntimeException("Could not write the old age of request $lastId.");
             }
-            // The dates are compared again, so a request edited meanwhile keeps its new age.
+            // The dates and the old ages are compared again, so a request edited meanwhile keeps its edit.
             $db->rawQuery(
                 'UPDATE form_eid SET ' . implode(', ', array_map(static fn($column) => "$column = ?", array_keys($new)))
-                    . ' WHERE eid_id = ? AND child_dob = ? AND sample_collection_date = ?',
-                [...array_values($new), $lastId, $row['child_dob'], $row['sample_collection_date']]
+                    . ' WHERE eid_id = ? AND child_dob = ? AND sample_collection_date = ? AND '
+                    . implode(' AND ', array_map(static fn($column) => "$column <=> ?", $ages)),
+                [
+                    ...array_values($new), $lastId, $row['child_dob'], $row['sample_collection_date'],
+                    ...array_map(static fn(string $column) => $row[$column], $ages),
+                ]
             );
             $corrected += max(0, $db->count);
         }
