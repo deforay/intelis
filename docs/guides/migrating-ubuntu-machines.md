@@ -16,7 +16,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
 
 **Choose the situation that fits, then follow its steps from top to bottom.**
 
-=== "Old machine still works"
+=== "Old machine works"
 
     Have a USB drive ready. The lab cannot use InteLIS during the move, so choose
     a time when nobody needs to enter results.
@@ -121,7 +121,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
 
     InteLIS opens there again, as it was when the lab closed.
 
-=== "Old machine is dead"
+=== "Old machine is dead: USB backup"
 
     Use the `backups` folder that was copied off the old machine.
 
@@ -267,7 +267,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
         repeat step 3. If it reports that it cannot open an encrypted file,
         contact support with the file name.
 
-=== "Backups on a server or share"
+=== "Old machine is dead: network backup"
 
     Use this when the old machine sent its backups to another Linux machine or a
     Windows shared folder.

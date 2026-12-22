@@ -210,8 +210,8 @@ nouvelle machine est en cours d'installation.
     ls ~/backups
     ```
 
-4. Suivre l'onglet **L'ancienne machine est hors service** de
-   [Migrer d'une machine Ubuntu à une autre](migrating-ubuntu-machines.md).
+4. Suivre l'onglet **Hors service : sauvegarde USB** de
+   [Migrer d'une machine Ubuntu à une autre](migrating-ubuntu-machines.md#hors-service--sauvegarde-usb).
    Utiliser le dossier `backups` du dossier personnel à la place de celui de la
    clé USB. Dans l'application **Files** (**Fichiers** sur un poste en
    français), il se trouve sous **Home** (**Dossier personnel** sur un poste en

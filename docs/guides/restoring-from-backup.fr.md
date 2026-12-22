@@ -994,9 +994,9 @@ enregistrements saisis après la création de la sauvegarde sont perdus.
     10. Réinstaller Ubuntu sur la machine du laboratoire, ou utiliser une
         nouvelle machine. Une machine piratée n'est plus digne de confiance,
         même après nettoyage.
-    11. Sur la machine reconstruite, suivre l'onglet **Sauvegardes sur un
-        serveur ou un partage** de
-        [Migrer d'une machine Ubuntu à une autre](migrating-ubuntu-machines.md).
+    11. Sur la machine reconstruite, suivre l'onglet **Hors service :
+        sauvegarde réseau** de
+        [Migrer d'une machine Ubuntu à une autre](migrating-ubuntu-machines.md#hors-service--sauvegarde-reseau).
         Il installe InteLIS et restaure la sauvegarde en une seule étape. À
         l'étape 3 de cet onglet, choisir le dossier de l'étape 9 ci-dessus au
         lieu du dossier habituel du laboratoire.
