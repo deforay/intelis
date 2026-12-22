@@ -78,6 +78,41 @@ final class MpdfJoinerTest extends TestCase
     }
 
     /**
+     * Past 50 files the parts are joined too, and still hold each font and image once.
+     * Two images that differ only in their transparency both stay.
+     */
+    public function testFontsAndImagesAreHeldOnce(): void
+    {
+        $images = [];
+        foreach ([0, 60] as $alpha) {
+            $picture = imagecreatetruecolor(30, 30);
+            imagesavealpha($picture, true);
+            imagealphablending($picture, false);
+            imagefill($picture, 0, 0, (int) imagecolorallocatealpha($picture, 200, 30, 30, $alpha));
+            imagesetpixel($picture, 1, 1, (int) imagecolorallocatealpha($picture, 200, 30, 30, 100));
+            imagepng($picture, $images[] = $this->dir . "/logo-$alpha.png");
+        }
+        $files = [];
+        for ($n = 1; $n <= 53; $n++) {
+            $files[] = $this->pdf("<p>sample-$n <b>bold</b></p><img src=\"{$images[$n % 2]}\">");
+        }
+        $output = $this->dir . '/joined.pdf';
+
+        (new MpdfJoiner())->joinFiles($files, $output);
+
+        $bytes = (string) file_get_contents($output);
+        self::assertSame(2, substr_count($bytes, '/Length1'), 'the regular and the bold font');
+        $list = (string) shell_exec('pdfimages -list ' . escapeshellarg($output) . ' | tail -n +3');
+        preg_match_all('/^\s+(\d+)\s+\d+\s+(image|smask)\s.*?(\d+)\s+0\s+\d+\s+\d+\s+\S+\s+\S+$/m', $list, $rows);
+        self::assertSame(range(1, 53), array_values(array_unique(array_map(intval(...), $rows[1]))), $list);
+        $objects = array_combine($rows[1], $rows[3]);
+        self::assertCount(2, array_unique($objects), 'each image once');
+        self::assertNotSame($objects['1'], $objects['2'], 'each page keeps its own image');
+        self::assertSame($objects['1'], $objects['53']);
+        self::assertSame('', trim((string) shell_exec('pdftotext ' . escapeshellarg($output) . ' - 2>&1 >/dev/null')));
+    }
+
+    /**
      * A part closes the files it read before the next part opens its own, so a
      * print of many samples stays within the open-file limit. Here the joining
      * process may hold 80 files open, and joins 130.

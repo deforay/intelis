@@ -16,6 +16,8 @@ use Throwable;
  * mPDF holds every file it reads open until it is cleaned up. So a long list
  * is joined in parts of FILES_PER_PART, each closing its files when done, and
  * the parts are then joined.
+ *
+ * The joined file holds each font and image once: see SharingMpdf.
  */
 final class MpdfJoiner implements PdfJoiner
 {
@@ -57,7 +59,7 @@ final class MpdfJoiner implements PdfJoiner
     /** @param list<string> $files */
     private function joinPart(array $files, string $output): void
     {
-        $mpdf = new Mpdf($this->engine + MpdfRenderer::engineSettings());
+        $mpdf = new SharingMpdf($this->engine + MpdfRenderer::engineSettings());
         $mpdf->SetCreator('InteLIS');
         try {
             $bytes = $this->pages($mpdf, $files);
