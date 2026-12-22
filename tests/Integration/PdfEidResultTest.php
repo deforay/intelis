@@ -151,7 +151,7 @@ final class PdfEidResultTest extends PdfOutputTestCase
         ]);
 
         self::assertMatchesRegularExpression('/Hidden\s+INF-9\s/', self::pageText($this->eidPdf(), 1));
-        self::assertStringEndsWith(' printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
+        self::assertSame('Test User printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
     }
 
     /**
@@ -297,7 +297,7 @@ final class PdfEidResultTest extends PdfOutputTestCase
 
         self::assertSame([1 => true, 2 => false], self::printed());
         self::assertCount(1, self::printEvents());
-        self::assertStringEndsWith(' printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
+        self::assertSame('Test User printed the EID result of sample EID-TEST-0001', self::printEvents()[0]);
     }
 
     /**
@@ -351,15 +351,18 @@ final class PdfEidResultTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Duplicata', self::pageText($pdf, 2), 'a first print is no copy');
     }
 
-    /** A result changed while the print ran is not the one printed. */
+    /** A result, or its comments, changed while the print ran is not the one printed. */
     #[RunInSeparateProcess]
     public function testPrintLeavesAResultChangedMeanwhileUnprinted(): void
     {
         $this->resultReady('eid');
-        $this->whileJoining("UPDATE form_eid SET result = 'negative' WHERE eid_id = 1");
+        $this->whileJoining(
+            "UPDATE form_eid SET result = 'negative' WHERE eid_id = 1",
+            "UPDATE form_eid SET lab_tech_comments = 'Repeat the test' WHERE eid_id = 2"
+        );
         $this->resultPrint('eid');
 
-        self::assertSame([1 => false, 2 => true], self::printed());
+        self::assertSame([1 => false, 2 => false], self::printed());
     }
 
     /** A print that fails leaves no report and no pages, and records nothing. */
