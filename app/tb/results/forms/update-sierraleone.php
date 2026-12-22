@@ -825,7 +825,7 @@ $labPlatforms = $facilitiesService->getTbPlatforms((int) ($tbInfo['lab_id'] ?? 0
 												Interpretation<span class="mandatory">*</span></label>
 										</th>
 										<td>
-											<input type="text" class="form-control isRequired" name="finalResult"
+											<input type="text" class="form-control isRequired final-interpretation" name="finalResult"
 												placeholder="<?= _htmlTranslate("Final Interpretation"); ?>"
 												title="<?= _htmlTranslate("Enter the final interpretation"); ?>" id="finalResult"
 												value="<?= _escapeRequestValue($tbInfo['result'] ?? ''); ?>" />
