@@ -416,6 +416,39 @@ final class MoveLabFileTest extends TestCase
     #[DataProvider('installedAndNewest')]
     public function testTheUpdateRunsOnlyWhenItIsNeeded(string $installed, string $github, string $db, bool $runs): void
     {
+        $out = $this->updatePart($installed, $github, $db);
+
+        $this->assertSame($runs, str_contains($out, 'asked: Update InteLIS now?'), $out);
+        $this->assertSame($runs, str_contains($out, 'intelis-update -s -p ' . $this->dir), $out);
+        $this->assertSame(!$runs, str_contains($out, 'already up to date'), $out);
+    }
+
+    public function testAMachineKeptOnOneReleaseIsComparedWithThatRelease(): void
+    {
+        $commit = str_repeat('a1', 20);
+
+        $out = $this->updatePart($commit, $commit, '5.10.0', 'v5.10.0', 'refs/tags/v5.10.0');
+
+        $this->assertStringContainsString('already up to date', $out);
+    }
+
+    /** On another disk, keeping the old code copies every file, which takes long. */
+    public function testTheOldCodeIsNotKeptOnAnotherDisk(): void
+    {
+        $out = $this->updatePart(str_repeat('a1', 20), str_repeat('b2', 20), '5.10.0', disk: '2');
+
+        $this->assertStringContainsString('intelis-update -s -N -p ' . $this->dir, $out);
+    }
+
+    /** Runs the update part of the move, and returns what it asked and started. */
+    private function updatePart(
+        string $installed,
+        string $github,
+        string $db,
+        string $track = '',
+        string $ref = 'refs/heads/stable',
+        string $disk = '1'
+    ): string {
         $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
         $from = strpos($move, '# With no update to offer');
         $to = strpos($move, '# --- 2. where the file goes');
@@ -429,13 +462,14 @@ final class MoveLabFileTest extends TestCase
             set -Eeuo pipefail
             for name in ui_steps_total part ui_note read_settings chmod; do eval "$name() { :; }"; done
             timeout() { shift 3; "$@"; }
-            git() { [ "$5" = refs/heads/stable ] && [ -n "$GITHUB" ] && printf '%s\t%s\n' "$GITHUB" "$5"; }
+            git() { [ "$5" = "$REF" ] && [ -n "$GITHUB" ] && printf '%s\t%s\n' "$GITHUB" "$5"; }
             db() { echo "$DATABASE"; }
-            stat() { echo 1; }
+            stat() { if [ "$3" = "$LIS_PATH" ]; then echo 1; else echo "$DISK"; fi; }
             ask_yes_no() { echo "asked: $1"; }
             download_file() { :; }
             run_step() { echo "ran: $*"; }
-            LIS_PATH="$1"; GITHUB="$2"; DATABASE="$3"; DB_NAME=vlsm; MASTER_GIT_URL=x; _track_given=
+            LIS_PATH="$1"; GITHUB="$2"; DATABASE="$3"; DB_NAME=vlsm; MASTER_GIT_URL=x
+            _track_given="$4"; REF="$5"; DISK="$6"
             INTELIS_SCRIPTS_REF=master; SKIP_UPDATE=false; ALREADY_CLOSED=false
             SH;
 
@@ -443,13 +477,14 @@ final class MoveLabFileTest extends TestCase
             $fakes . "\n" . substr($move, $from, $to - $from),
             $this->dir,
             $github,
-            $db
+            $db,
+            $track,
+            $ref,
+            $disk
         );
-
         $this->assertSame(0, $status, $out);
-        $this->assertSame($runs, str_contains($out, 'asked: Update InteLIS now?'), $out);
-        $this->assertSame($runs, str_contains($out, 'intelis-update -s -p ' . $this->dir), $out);
-        $this->assertSame(!$runs, str_contains($out, 'already up to date'), $out);
+
+        return $out;
     }
 
     private function opens(string $file, string $code): bool
