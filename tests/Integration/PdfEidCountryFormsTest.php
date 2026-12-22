@@ -21,6 +21,7 @@ use const COUNTRY\BURKINA_FASO;
 use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
 use const COUNTRY\RWANDA;
+use const COUNTRY\SIERRA_LEONE;
 use const SAMPLE_STATUS\REJECTED;
 
 /**
@@ -43,13 +44,17 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             'EID result, Burkina Faso form' => ['eid-result-burkina-faso'],
             'EID result, DRC form' => ['eid-result-drc'],
             'EID result, Cameroon form' => ['eid-result-cameroon'],
+            'EID result, Sierra Leone form' => ['eid-result-sierra-leone'],
         ];
     }
 
     /** @return array<string, array{int}> */
     public static function forms(): array
     {
-        return ['Burkina Faso' => [BURKINA_FASO], 'DRC' => [DRC], 'Cameroon' => [CAMEROON]];
+        return [
+            'Burkina Faso' => [BURKINA_FASO], 'DRC' => [DRC], 'Cameroon' => [CAMEROON],
+            'Sierra Leone' => [SIERRA_LEONE],
+        ];
     }
 
     /**
@@ -60,7 +65,9 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     #[DataProvider('forms')]
     public function testThePrintKeepsTcpdfsLinesInTheirPlaces(int $form): void
     {
-        $name = [BURKINA_FASO => 'burkina-faso', DRC => 'drc', CAMEROON => 'cameroon'][$form];
+        $name = [
+            BURKINA_FASO => 'burkina-faso', DRC => 'drc', CAMEROON => 'cameroon', SIERRA_LEONE => 'sierra-leone',
+        ][$form];
         $this->formReady($form);
         $this->assertKeepsTcpdfLayout(
             $this->eidPdf(),
@@ -206,11 +213,11 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             ['child_id' => 'INF-9', 'child_name' => 'Hidden', 'mother_id' => 'ART-9']
         ));
 
-        $printed = [
-            BURKINA_FASO => '/Hidden\s+ART-9\s+INF-9\s/',
+        $printed = match ($form) {
+            BURKINA_FASO, SIERRA_LEONE => '/Hidden\s+ART-9\s+INF-9\s/',
             DRC => '/2026 10:00\s+INF-9\s/',
             CAMEROON => '/Hidden\s+INF-9\s/',
-        ][$form];
+        };
         self::assertMatchesRegularExpression($printed, self::pageText($this->eidPdf(), 1));
     }
 
@@ -415,6 +422,71 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertStringNotContainsString('Duplicata', $text);
     }
 
+    /** Each signer signs with their own signature. A date nobody recorded prints blank. */
+    #[RunInSeparateProcess]
+    public function testSierraLeoneSignersSignWithTheirOwnSignatures(): void
+    {
+        $this->formReady(SIERRA_LEONE, [
+            'result_reviewed_by' => '2', 'result_reviewed_datetime' => null,
+            'result_approved_by' => '4', 'result_approved_datetime' => null,
+            'revised_by' => '3', 'revised_on' => '2026-09-29 16:00:00',
+        ]);
+        $signatures = [];
+        foreach (['2' => 'First Reviewer', '4' => 'Second Approver', '3' => 'Third Reviser'] as $id => $name) {
+            $signatures[] = $this->addSigner((string) $id, $name);
+        }
+        $pdf = $this->eidPdf();
+
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
+        self::assertMatchesRegularExpression(
+            '/\sREVIEWED BY\s+SIGNATURE\s+DATE\s+First Reviewer\s+APPROVED BY\s+SIGNATURE\s+DATE\s+Second Approver\s+'
+                . 'REPORT REVISED BY\s+SIGNATURE\s+DATE\s+Third Reviser\s+29-Sep-2026/',
+            self::pageText($pdf, 1)
+        );
+    }
+
+    /** With no reviewer or approver of its own, a result prints the ones its instrument names. */
+    #[RunInSeparateProcess]
+    public function testSierraLeonePrintsTheInstrumentsSigners(): void
+    {
+        $this->formReady(SIERRA_LEONE, ['result_approved_by' => null, 'result_reviewed_by' => null]);
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'eid-instrument', 'machine_name' => 'Platform A',
+            'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
+        ]);
+        $pdf = $this->eidPdf();
+
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
+        self::assertMatchesRegularExpression(
+            '/\sREVIEWED BY.*Usual Reviewer.*\sAPPROVED BY.*Usual Approver/s',
+            self::pageText($pdf, 1)
+        );
+    }
+
+    /** A rejected sample prints what the clinic should do next. Another sample does not. */
+    #[RunInSeparateProcess]
+    public function testSierraLeonePrintsTheCorrectiveActionOfARejectedSample(): void
+    {
+        $this->formReady(SIERRA_LEONE);
+        $db = LegacyAppHarness::db();
+        $action = (int) $db->insert('r_recommended_corrective_actions', [
+            'recommended_corrective_action_name' => 'Collect <2 spots again', 'test_type' => 'eid',
+            'status' => 'active',
+        ]);
+        $db->rawQuery('UPDATE form_eid SET recommended_corrective_action = ?', [$action]);
+        $db->rawQuery(
+            "UPDATE form_eid SET is_sample_rejected = 'yes', result_status = 4, result = NULL WHERE eid_id = 1"
+        );
+        $pdf = $this->eidPdf();
+
+        self::assertMatchesRegularExpression(
+            '/Recommended Corrective Action\s+:\s+Collect <2 spots again/',
+            self::pageText($pdf, 1)
+        );
+        self::assertStringNotContainsString('Corrective Action', self::pageText($pdf, 2));
+    }
+
     /** The mother's protocol prints as it was typed. A 0, once kept of any text, prints blank. */
     #[RunInSeparateProcess]
     public function testCameroonPrintsTheMothersProtocol(): void
@@ -557,7 +629,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             'mother_id' => 'ART-77', 'sample_requestor_name' => 'Dr Deng', 'eid_test_platform' => 'Platform A',
             'child_age' => '6', 'eid_number' => 'EID-55',
         ]]);
-        if ($form === CAMEROON) {
+        if (in_array($form, [CAMEROON, SIERRA_LEONE], true)) {
             $db = LegacyAppHarness::db();
             $db->whereEq('facility_name', 'Hillside Clinic');
             $db->update('facility_details', [
