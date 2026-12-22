@@ -502,7 +502,8 @@ if (isset($_SESSION['vlMonitoringResultQuery']) && trim((string) $_SESSION['vlMo
         $options->mergeCells($c1, $r1, $c2, $r2);
     }
 
-    $filename = 'InteLIS-Quarterly-Monitoring-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
+    $filename = 'InteLIS-Quarterly-Monitoring-Report-'
+        . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
     $writer = new Writer($options);
     $writer->openToFile(TEMP_PATH . DIRECTORY_SEPARATOR . $filename);
     for ($r = 1; $r <= $lastRow; $r++) {

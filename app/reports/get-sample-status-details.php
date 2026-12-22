@@ -43,7 +43,8 @@ try {
 
     if (($_POST['section'] ?? '') === 'export') {
         $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Sample-Status-' . $req['testType'] . '-' . $req['status']
-            . '-' . date('d-M-Y-H-i-s') . '.xlsx';
+            . '-'
+            . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
         $writer = new XlsxWriter();
         $writer->openToFile($filePath);
         $writer->addRow(SpreadsheetUtility::row(array_values($columns)));

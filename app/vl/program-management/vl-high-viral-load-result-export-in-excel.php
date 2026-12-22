@@ -42,7 +42,8 @@ if (isset($_SESSION['highViralResult']) && trim((string) $_SESSION['highViralRes
           $headings = MiscUtility::removeMatchingElements($headings, ["Patient's Name"]);
      }
 
-     $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report' . date('d-M-Y-H-i-s') . '.xlsx';
+     $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report'
+         . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
      $writer = new Writer();
      $writer->openToFile($filename);

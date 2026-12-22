@@ -78,13 +78,15 @@ if (isset($_SESSION['cd4Below200Results']) && trim((string) $_SESSION['cd4Below2
           $vlId = implode(",", $cd4SampleId);
      }
      if (isset($_SESSION['cd4Below200ResultsCount']) && $_SESSION['cd4Below200ResultsCount'] > 50000) {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report' . date('d-M-Y-H-i-s') . '.csv';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.csv';
           $fileName = MiscUtility::generateCsv($headings, $output, $fileName, $delimiter, $enclosure);
           // we dont need the $output variable anymore
           unset($output);
           echo _downloadToken($fileName);
      } else {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report' . date('d-M-Y-H-i-s') . '.xlsx';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-CD4-Below-200-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
           $writer = new Writer();
           $writer->openToFile($fileName);

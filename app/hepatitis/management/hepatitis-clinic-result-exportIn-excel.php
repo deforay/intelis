@@ -82,13 +82,15 @@ if (isset($_SESSION['hepatitisPositiveResult']) && trim((string) $_SESSION['hepa
           $vlId = implode(",", $vlSampleId);
      }
      if (isset($_SESSION['hepatitisPositiveResultCount']) && $_SESSION['hepatitisPositiveResultCount'] > 50000) {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report' . date('d-M-Y-H-i-s') . '.csv';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.csv';
           $fileName = MiscUtility::generateCsv($headings, $output, $fileName, $delimiter, $enclosure);
           // we dont need the $output variable anymore
           unset($output);
           echo _downloadToken($fileName);
      } else {
-          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report' . date('d-M-Y-H-i-s') . '.xlsx';
+          $fileName = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-High-Viral-Load-Report'
+              . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
           $writer = new Writer();
           $writer->openToFile($fileName);

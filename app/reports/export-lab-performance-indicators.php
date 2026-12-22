@@ -247,7 +247,8 @@ try {
         ];
     }
 
-    $baseName = 'InteLIS-Lab-Performance-Indicators-' . $section . '-' . date('d-M-Y-H-i-s');
+    $baseName = 'InteLIS-Lab-Performance-Indicators-' . $section . '-'
+        . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4));
     $filePath = TEMP_PATH . DIRECTORY_SEPARATOR . $baseName . '.' . $format;
 
     if ($format === 'json') {

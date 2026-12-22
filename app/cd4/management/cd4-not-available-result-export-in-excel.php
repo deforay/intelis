@@ -37,7 +37,8 @@ if (isset($_SESSION['cd4ResultNotAvailable']) && trim((string) $_SESSION['cd4Res
         $headings = MiscUtility::removeMatchingElements($headings, ['Remote Sample ID']);
     }
 
-    $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Results-Not-Available-Report-' . date('d-M-Y-H-i-s') . '.xlsx';
+    $filename = TEMP_PATH . DIRECTORY_SEPARATOR . 'InteLIS-Results-Not-Available-Report-'
+        . date('d-M-Y-H-i-s') . '-' . bin2hex(random_bytes(4)) . '.xlsx';
 
     $writer = new Writer();
     $writer->openToFile($filename);
