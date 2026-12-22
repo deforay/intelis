@@ -34,6 +34,21 @@ final class TbTestsService
         'correctiveAction',
     ];
 
+    /** The results themselves, among the columns a TB request form can write. */
+    private const array RESULT_VALUES = [
+        'result', 'xpert_mtb_result', 'tb_lam_result', 'culture_result', 'identification_result',
+        'drug_mgit_result', 'drug_lpa_result',
+    ];
+
+    /** What the lab records with them. Not the dispatch dates: they move without the lab changing a result. */
+    private const array RESULT_DETAILS = [
+        'result_status', 'is_result_finalized', 'is_sample_rejected', 'reason_for_sample_rejection', 'rejection_on',
+        'recommended_corrective_action', 'sample_received_at_lab_datetime', 'sample_tested_datetime', 'tested_by',
+        'result_date', 'xpert_result_date', 'tblam_result_date', 'culture_result_date',
+        'identification_result_date', 'drug_mgit_result_date', 'drug_lpa_result_date', 'result_reviewed_by',
+        'result_reviewed_datetime', 'result_approved_by', 'result_approved_datetime', 'lab_tech_comments',
+    ];
+
     /**
      * Whether the instance's TB request form shows its result section to this user,
      * by the rule the forms themselves use: to a user who may enter results or who is
@@ -70,6 +85,59 @@ final class TbTestsService
     public function __construct(private ?DatabaseService $db = null)
     {
         $this->db ??= ContainerRegistry::get(DatabaseService::class);
+    }
+
+    /**
+     * The sample's tests as they matter to a result. In a transaction, $lock reads them
+     * as saved now and holds them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function savedTests(int $tbId, bool $lock = false): array
+    {
+        return $this->db->rawQuery(
+            'SELECT tb_test_id, lab_id, test_type, actual_no, test_result, is_sample_rejected
+                FROM tb_tests WHERE tb_id = ? ORDER BY tb_test_id' . ($lock ? ' FOR UPDATE' : ''),
+            [$tbId]
+        ) ?: [];
+    }
+
+    /**
+     * A short token for the results saved on a sample. A page that shows them posts the
+     * token back: when it no longer matches, the results changed while the page was open.
+     *
+     * @param array<string, mixed>       $sample The form_tb row as saved.
+     * @param list<array<string, mixed>> $tests  savedTests().
+     */
+    public static function resultsToken(array $sample, array $tests): string
+    {
+        $results = [];
+        foreach ([...self::RESULT_VALUES, ...self::RESULT_DETAILS] as $column) {
+            $results[$column] = trim((string) ($sample[$column] ?? ''));
+        }
+        foreach ($tests as $test) {
+            $results[] = array_map(static fn($value): string => trim((string) $value), $test);
+        }
+        return hash('sha256', (string) json_encode($results));
+    }
+
+    /**
+     * Whether a save leaves every result value as it is stored, and does not reject the sample.
+     *
+     * @param array<string, mixed> $update The form_tb columns about to be written.
+     * @param array<string, mixed> $stored The form_tb row as saved.
+     */
+    public static function keepsResultValues(array $update, array $stored): bool
+    {
+        foreach (self::RESULT_VALUES as $column) {
+            if (
+                array_key_exists($column, $update)
+                && trim((string) $update[$column]) !== trim((string) ($stored[$column] ?? ''))
+            ) {
+                return false;
+            }
+        }
+        return ($update['is_sample_rejected'] ?? null) !== 'yes';
     }
 
     /**

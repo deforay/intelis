@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Registries\ContainerRegistry;
+use App\Services\SampleAccessService;
+use App\Services\TbTestsService;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\TestRun;
+
+/**
+ * The Sierra Leone TB request form shows the results, so it posts back which results
+ * it showed. The save compares them: see TbSingleResultFormsTest.
+ *
+ * Set INTELIS_TEST_DB_HOST/_PORT/_USER/_PASS to run; skipped without them.
+ */
+final class TbRequestResultsTokenTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        if (!LegacyAppHarness::configured()) {
+            self::markTestSkipped('Set INTELIS_TEST_DB_HOST and INTELIS_TEST_DB_USER to run integration tests.');
+        }
+        // The footer loads the shared scripts from WEB_ROOT, which is empty in tests.
+        if (!is_dir(WEB_ROOT . '/assets/js')) {
+            mkdir(WEB_ROOT . '/assets/js', 0777, true);
+        }
+        if (!is_file(WEB_ROOT . '/assets/js/main.js.php')) {
+            file_put_contents(WEB_ROOT . '/assets/js/main.js.php', '');
+        }
+        $db = LegacyAppHarness::boot(TestRun::database('intelis_tb_request_results_token_test'), [
+            's_vlsm_instance', 'system_config', 'global_config', 'facility_details', 'health_facilities',
+            'testing_labs', 'geographical_divisions', 'roles', 'user_details', 'user_facility_map', 'instruments',
+            'r_recommended_corrective_actions', 'r_test_types', 'r_tb_test_reasons', 'r_tb_results',
+            'r_tb_sample_type', 'r_tb_sample_rejection_reasons', 'r_funding_sources', 'r_implementation_partners',
+            's_app_menu', 'activity_log', 'form_tb', 'tb_tests', 'r_sample_status', 'r_countries',
+        ], ['modules' => ['tb' => true], 'instance-name' => 'Test']);
+        foreach (['vl_form' => '2', 'sample_code' => 'MMYY'] as $name => $value) {
+            $db->insert('global_config', ['display_name' => $name, 'name' => $name, 'value' => $value]);
+        }
+        foreach ([3 => ['Closed Fund', 'inactive'], 5 => ['Open Fund', 'active']] as $id => [$name, $status]) {
+            $db->insert('r_funding_sources', [
+                'funding_source_id' => $id, 'funding_source_name' => $name, 'funding_source_status' => $status,
+            ]);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        if (LegacyAppHarness::configured()) {
+            LegacyAppHarness::shutdown();
+        }
+    }
+
+    public function testTheEditFormPostsTheTokenOfTheResultsItShows(): void
+    {
+        $db = LegacyAppHarness::db();
+        $db->insert('form_tb', [
+            'unique_id' => 'U-1', 'vlsm_instance_id' => 'test', 'sample_code' => 'TB-1', 'result_status' => 8,
+            'sample_collection_date' => '2026-09-25 09:00:00', 'result' => 'MTB detected',
+            'xpert_result_date' => '2026-09-26 10:11:12', 'sample_tested_datetime' => '2026-09-26 10:11:12',
+        ]);
+        $tbId = (int) $db->getInsertId();
+        $db->insert('tb_tests', ['tb_id' => $tbId, 'lab_id' => 1, 'actual_no' => '1', 'test_result' => '1+']);
+
+        $reply = LegacyAppHarness::runPageInProcess('/tb/requests/tb-edit-request.php', [], [
+            'userId' => 'u1', 'userName' => 'Test User', 'roleId' => 1, 'roleCode' => 'AD', 'privileges' => [],
+            'menuItems' => [], 'landingPage' => '/dashboard/index.php', 'accessType' => 'testing-lab',
+            'instance' => ['type' => 'vluser'], 'instanceId' => 'test',
+        ], ['id' => ContainerRegistry::get(SampleAccessService::class)->encode($tbId)]);
+
+        self::assertSame(200, $reply['status'], substr($reply['body'], -2000));
+        self::assertStringContainsString('name="finalResult"', $reply['body']);
+        self::assertSame(1, preg_match('~name="resultsToken" value="([^"]+)"~', $reply['body'], $token));
+        self::assertSame(
+            TbTestsService::resultsToken(
+                $db->rawQueryOne('SELECT * FROM form_tb WHERE tb_id = ?', [$tbId]),
+                ContainerRegistry::get(TbTestsService::class)->savedTests($tbId)
+            ),
+            $token[1]
+        );
+    }
+}

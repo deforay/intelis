@@ -785,4 +785,133 @@ final class TbSingleResultFormsTest extends TestCase
         self::assertStringNotContainsString('not saved', (string) $_SESSION['alertMsg']);
         self::assertStringContainsString('successfully', (string) $_SESSION['alertMsg']);
     }
+
+    /** An approved result with one microscopy row, and the token a page opened now would post. */
+    private function approvedTb(): array
+    {
+        $tbId = $this->seedTb();
+        $testId = $this->seedTbTest($tbId, ['actual_no' => '1', 'test_result' => '1+']);
+        LegacyAppHarness::db()->rawQuery(
+            "UPDATE form_tb SET result = 'MTB detected', is_result_finalized = 'yes', result_status = 7,
+                xpert_mtb_result = 'MTB', culture_result = 1, result_approved_by = 'u2',
+                result_approved_datetime = '2026-09-17 10:00:33', result_sent_to_source = 'sent' WHERE tb_id = ?",
+            [$tbId]
+        );
+        return [$tbId, $testId, $this->tokenOf($tbId)];
+    }
+
+    private function tokenOf(int $tbId): string
+    {
+        return TbTestsService::resultsToken(
+            $this->formTb($tbId),
+            ContainerRegistry::get(TbTestsService::class)->savedTests($tbId)
+        );
+    }
+
+    /** The result section of the request form, as it shows approvedTb(). */
+    private static function shownResults(int $testId, string $token, array $changes = []): array
+    {
+        return $changes + [
+            'resultsToken' => $token,
+            'finalResult' => 'MTB detected',
+            'xPertMTMResult' => 'MTB',
+            'cultureResult' => '1',
+            'approvedBy' => 'u2',
+            'approvedOn' => '17-Sep-2026 10:00',
+            'testResult' => ['1+', ''],
+            'actualNo' => ['1', ''],
+            'microscopyTestId' => [(string) $testId, ''],
+            'patientPhoneNumber' => '555-0100',
+        ];
+    }
+
+    /** What the lab may do while a request page is open: [columns it writes, SQL on tb_tests]. */
+    public static function labChanges(): array
+    {
+        return [
+            'a new interpretation' => ["result = 'MTB not detected', result_status = 8", null],
+            'an approval' => ['result_status = 7', null],
+            'a culture result' => ["culture_result = 2", null],
+            'a microscopy result' => ['data_sync = 0', "UPDATE tb_tests SET test_result = '3+' WHERE tb_id = ?"],
+        ];
+    }
+
+    /** A request page opened before the lab changed the results wrote its old copy over them. */
+    #[DataProvider('labChanges')]
+    #[RunInSeparateProcess]
+    public function testAnOldRequestPageKeepsTheResultsTheLabChangedSince(string $columns, ?string $onTests): void
+    {
+        [$tbId, $testId] = $this->approvedTb();
+        LegacyAppHarness::db()->rawQuery('UPDATE form_tb SET result_status = 8 WHERE tb_id = ?', [$tbId]);
+        $token = $this->tokenOf($tbId);
+        LegacyAppHarness::db()->rawQuery("UPDATE form_tb SET $columns WHERE tb_id = ?", [$tbId]);
+        if ($onTests !== null) {
+            LegacyAppHarness::db()->rawQuery($onTests, [$tbId]);
+        }
+        $saved = $this->formTb($tbId);
+        $savedTests = $this->tbTests($tbId);
+
+        // The page also had its results cleared, and a row filled in
+        $this->drive('/tb/requests/tb-edit-request-helper.php', self::requestPost(
+            $tbId,
+            self::shownResults($testId, $token, ['finalResult' => '', 'testResult' => ['1+', '2+']])
+        ));
+
+        $row = $this->formTb($tbId);
+        foreach (
+            ['result', 'result_status', 'xpert_mtb_result', 'culture_result', 'result_approved_by',
+                'result_approved_datetime', 'result_sent_to_source', 'is_result_finalized'] as $column
+        ) {
+            self::assertSame($saved[$column], $row[$column], $column);
+        }
+        self::assertSame($savedTests, $this->tbTests($tbId));
+        self::assertSame('555-0100', $row['patient_phone']);
+        self::assertStringContainsString('The lab changed the results', (string) $_SESSION['alertMsg']);
+    }
+
+    /** Correcting a phone number sent an approved result back for approval. */
+    #[RunInSeparateProcess]
+    public function testCorrectingTheRequestKeepsTheApproval(): void
+    {
+        [$tbId, $testId, $token] = $this->approvedTb();
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', self::requestPost(
+            $tbId,
+            self::shownResults($testId, $token)
+        ));
+
+        $row = $this->formTb($tbId);
+        self::assertSame(7, (int) $row['result_status']);
+        self::assertSame('sent', $row['result_sent_to_source']);
+        self::assertSame('MTB detected', $row['result']);
+        self::assertSame('555-0100', $row['patient_phone']);
+        self::assertStringNotContainsString('The lab changed', (string) $_SESSION['alertMsg']);
+    }
+
+    public static function resultCorrections(): array
+    {
+        return [
+            'the interpretation' => [['finalResult' => 'MTB not detected']],
+            'the culture result' => [['cultureResult' => '2']],
+            'a microscopy result' => [['testResult' => ['2+', '']]],
+        ];
+    }
+
+    #[DataProvider('resultCorrections')]
+    #[RunInSeparateProcess]
+    public function testAResultChangedOnTheRequestPageStillNeedsApproval(array $change): void
+    {
+        [$tbId, $testId, $token] = $this->approvedTb();
+
+        $this->drive('/tb/requests/tb-edit-request-helper.php', self::requestPost(
+            $tbId,
+            self::shownResults($testId, $token, $change)
+        ));
+
+        $row = $this->formTb($tbId);
+        self::assertSame(8, (int) $row['result_status']);
+        self::assertSame($change['finalResult'] ?? 'MTB detected', $row['result']);
+        self::assertSame($change['cultureResult'] ?? '1', (string) $row['culture_result']);
+        self::assertSame($change['testResult'][0] ?? '1+', $this->tbTests($tbId)[0]['test_result']);
+    }
 }
