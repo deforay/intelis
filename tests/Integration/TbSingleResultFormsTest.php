@@ -794,6 +794,7 @@ final class TbSingleResultFormsTest extends TestCase
         LegacyAppHarness::db()->rawQuery(
             "UPDATE form_tb SET result = 'MTB detected', is_result_finalized = 'yes', result_status = 7,
                 xpert_mtb_result = 'MTB', culture_result = 1, result_approved_by = 'u2',
+                culture_result_date = '2026-09-17',
                 result_approved_datetime = '2026-09-17 10:00:33', result_sent_to_source = 'sent' WHERE tb_id = ?",
             [$tbId]
         );
@@ -816,6 +817,7 @@ final class TbSingleResultFormsTest extends TestCase
             'finalResult' => 'MTB detected',
             'xPertMTMResult' => 'MTB',
             'cultureResult' => '1',
+            'cultureDateOfResult' => '17-Sep-2026 00:00',
             'approvedBy' => 'u2',
             'approvedOn' => '17-Sep-2026 10:00',
             'testResult' => ['1+', ''],
@@ -894,6 +896,7 @@ final class TbSingleResultFormsTest extends TestCase
             'the interpretation' => [['finalResult' => 'MTB not detected']],
             'the culture result' => [['cultureResult' => '2']],
             'a microscopy result' => [['testResult' => ['2+', '']]],
+            'the culture date' => [['cultureDateOfResult' => '18-Sep-2026 00:00']],
             'who approved it' => [['approvedBy' => 'u3']],
             'when it was approved' => [['approvedOn' => '18-Sep-2026 10:00']],
             'who tested it' => [['testedBy' => 'u3']],
@@ -918,5 +921,22 @@ final class TbSingleResultFormsTest extends TestCase
         self::assertSame($change['finalResult'] ?? 'MTB detected', $row['result']);
         self::assertSame($change['cultureResult'] ?? '1', (string) $row['culture_result']);
         self::assertSame($change['testResult'][0] ?? '1+', $this->tbTests($tbId)[0]['test_result']);
+    }
+
+    /** The page does not show another lab's tests, so a change to one says nothing about what it showed. */
+    #[RunInSeparateProcess]
+    public function testAnotherLabsTestDoesNotMakeThePageOld(): void
+    {
+        LegacyAppHarness::withSession(['labId' => 1, 'instance' => ['type' => 'vluser']]);
+        $tbId = $this->seedTb();
+        $otherLab = $this->seedTbTest($tbId, ['lab_id' => 2, 'actual_no' => '1', 'test_result' => '1+']);
+        $own = $this->seedTbTest($tbId, ['lab_id' => 1, 'actual_no' => '2', 'test_result' => 'No AFB']);
+        $token = $this->tokenOf($tbId);
+
+        LegacyAppHarness::db()->rawQuery("UPDATE tb_tests SET test_result = '3+' WHERE tb_test_id = ?", [$otherLab]);
+        self::assertSame($token, $this->tokenOf($tbId));
+
+        LegacyAppHarness::db()->rawQuery("UPDATE tb_tests SET test_result = '3+' WHERE tb_test_id = ?", [$own]);
+        self::assertNotSame($token, $this->tokenOf($tbId));
     }
 }
