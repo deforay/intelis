@@ -4,6 +4,7 @@ use App\Utilities\DateUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
+use App\Utilities\PostedFieldUtility;
 use App\Services\DatabaseService;
 use App\Services\PatientsService;
 use App\Services\TbTestsService;
@@ -453,13 +454,6 @@ try {
         );
     }
 
-    // A form without these fields keeps what is stored: the API sets them too
-    foreach (['implementing_partner' => 'implementingPartner', 'funding_source' => 'fundingSource'] as $column => $field) {
-        if (!isset($_POST[$field])) {
-            unset($tbData[$column]);
-        }
-    }
-
     $tbData['is_encrypted'] = 'no';
     if (isset($_POST['encryptPII']) && $_POST['encryptPII'] == 'yes') {
         $key = (string) $general->getGlobalConfig('key');
@@ -477,6 +471,8 @@ try {
         // A signer this session's lab may not name is not saved: see withSignersInScope().
         $tbData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($tbData, 'form_tb', 'tb_id', (int) $_POST['tbSampleId']);
         $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
+        // The form may not show the funding source or the partner: keep the saved ones
+        $tbData = PostedFieldUtility::keepUnpostedFunding($tbData, $_POST);
         $id = $db->update($tableName, $tbData);
     }
     // The tests are kept only with the sample they belong to.

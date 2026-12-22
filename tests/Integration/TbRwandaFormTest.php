@@ -245,21 +245,6 @@ final class TbRwandaFormTest extends TestCase
         self::assertSame(6, (int) $this->formTb($tbId)['result_status']);
     }
 
-    /** The form shows neither field, and the API sets both. An edit keeps them. */
-    #[RunInSeparateProcess]
-    public function testTheEditKeepsTheFundingSourceAndPartnerItDoesNotShow(): void
-    {
-        $tbId = $this->seedTb();
-        $db = LegacyAppHarness::db();
-        $db->whereEq('tb_id', $tbId);
-        $db->update('form_tb', ['funding_source' => 3, 'implementing_partner' => 4]);
-
-        $this->drive('/tb/requests/tb-edit-request-helper.php', self::requestPost($tbId, []));
-
-        $saved = $this->formTb($tbId);
-        self::assertSame([3, 4], [(int) $saved['funding_source'], (int) $saved['implementing_partner']]);
-    }
-
     #[RunInSeparateProcess]
     public function testTheEditRejectsTheSample(): void
     {

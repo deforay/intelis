@@ -17,6 +17,7 @@ use App\Services\PatientsService;
 use App\Services\SampleAccessService;
 use App\Exceptions\SystemException;
 use App\Registries\ContainerRegistry;
+use App\Utilities\PostedFieldUtility;
 use App\Utilities\SampleStatusUtility;
 
 /** @var DatabaseService $db */
@@ -540,6 +541,8 @@ try {
 		// A signer this session's lab may not name is not saved: see withSignersInScope().
 		$eidData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($eidData, 'form_eid', 'eid_id', (int) $_POST['eidSampleId']);
 		$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
+		// The form may not show the funding source or the partner: keep the saved ones
+		$eidData = PostedFieldUtility::keepUnpostedFunding($eidData, $_POST);
 		$id = $db->update($tableName, $eidData);
 	}
 
