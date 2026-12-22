@@ -665,7 +665,7 @@ is_up_to_date() {
 keeps_old_code_quickly() {
   local folder=/var/intelis-rollback
   [ -d "$folder" ] || folder=/var
-  [ "$(stat -c %d "$folder")" = "$(stat -c %d "$LIS_PATH")" ]
+  [ "$(stat -L -c %d "$folder")" = "$(stat -L -c %d "$LIS_PATH")" ]
 }
 
 if ! $SKIP_UPDATE && ! $ALREADY_CLOSED && is_up_to_date; then
