@@ -72,6 +72,7 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
             'printed' => $row['result_printed_datetime'],
             'lis' => $row['result_printed_on_lis_datetime'],
             'sts' => $row['result_printed_on_sts_datetime'],
+            'dispatched' => $row['result_dispatched_datetime'],
             'modified' => $row['last_modified_datetime'],
             'sync' => (int) $row['data_sync'],
             'lis_count' => $attributes['result_printed_lis_count'] ?? null,
@@ -103,7 +104,7 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
         $file = DownloadTokenUtility::resolve($this->resultPrint($module, ids: '1,2'), $reason);
         self::assertNotNull($file, (string) $reason);
 
-        $none = ['lis' => null, 'sts' => null, 'lis_count' => null, 'sts_count' => null];
+        $none = ['dispatched' => null, 'lis' => null, 'sts' => null, 'lis_count' => null, 'sts_count' => null];
         // A reprint: the first date stays, and nothing is sent or moved.
         self::assertEquals(
             [$place => self::BEFORE, "{$place}_count" => 4] + $none
@@ -185,6 +186,20 @@ final class ResultPrintDatesTest extends PdfOutputTestCase
 
         self::assertSame(self::BEFORE, self::saved($module, 1)['printed']);
         self::assertSame(self::NOW, self::saved($module, 2)['printed']);
+        // A CD4 print never sets the dispatch date.
+        self::assertSame($module === 'cd4' ? null : self::NOW, self::saved($module, 2)['dispatched']);
         self::assertSame(2, self::events());
+    }
+
+    /** A dispatch date the lab entered stays when the result is first printed. */
+    #[RunInSeparateProcess]
+    #[DataProvider('modules')]
+    public function testAFirstPrintKeepsTheDispatchDate(string $module): void
+    {
+        $this->ready($module, 'standalone', [2 => ['result_dispatched_datetime' => self::BEFORE]]);
+        $this->resultPrint($module, ids: '1,2');
+
+        self::assertSame(self::NOW, self::saved($module, 2)['printed']);
+        self::assertSame(self::BEFORE, self::saved($module, 2)['dispatched']);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Helpers;
 
-
+use RuntimeException;
 
 class PdfConcatenateHelper extends BasePdf
 {
@@ -16,45 +16,41 @@ class PdfConcatenateHelper extends BasePdf
 	 * Merge PDFs with optional chunking to avoid file handle limits.
 	 *
 	 * @param array<int,string> $files
+	 * @throws RuntimeException when a file is missing: the PDF would leave a result out
 	 */
-	public function mergeFiles(array $files, string $outputPath, int $chunkSize = 50): bool
+	public function mergeFiles(array $files, string $outputPath, int $chunkSize = 50): void
 	{
-		$files = array_values(array_filter($files, 'is_file'));
-		if ($files === []) {
-			return false;
+		$missing = array_filter($files, static fn(string $file): bool => !is_file($file));
+		if ($files === [] || $missing !== []) {
+			throw new RuntimeException('A page of the PDF is missing');
 		}
 
-		$tempMerged = [];
-		$filesToMerge = $files;
-
-		if ($chunkSize > 0 && count($filesToMerge) > $chunkSize) {
-			$chunks = array_chunk($filesToMerge, $chunkSize);
-			foreach ($chunks as $idx => $chunk) {
-				$tmpName = dirname($outputPath) . DIRECTORY_SEPARATOR . 'merged-part-' . ($idx + 1) . '.pdf';
-				$merger = new self();
-				$merger->setFiles($chunk);
-				$merger->setPrintHeader(false);
-				$merger->setPrintFooter(false);
-				$merger->concat();
-				$merger->Output($tmpName, "F");
-				$tempMerged[] = $tmpName;
+		$parts = [];
+		try {
+			if ($chunkSize > 0 && count($files) > $chunkSize) {
+				foreach (array_chunk(array_values($files), $chunkSize) as $number => $chunk) {
+					// Named after this PDF: prints that run at the same time share the folder.
+					$parts[] = $part = "$outputPath.part-$number";
+					(new self())->write($chunk, $part);
+				}
+				$files = $parts;
 			}
-			$filesToMerge = $tempMerged;
+			$this->write($files, $outputPath);
+		} finally {
+			array_map(unlink(...), array_filter($parts, is_file(...)));
 		}
+	}
 
-		$this->setFiles($filesToMerge);
+	/** @param array<int,string> $files */
+	private function write(array $files, string $outputPath): void
+	{
+		$this->setFiles($files);
 		$this->setPrintHeader(false);
 		$this->setPrintFooter(false);
 		$this->concat();
 		$this->Output($outputPath, "F");
-
-		// Clean up intermediate files
-		foreach ($tempMerged as $tmp) {
-			@unlink($tmp);
-		}
-
-		return true;
 	}
+
 	public function concat(): void
 	{
 		foreach ($this->files as $file) {
