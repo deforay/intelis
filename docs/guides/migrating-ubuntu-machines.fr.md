@@ -40,7 +40,7 @@ nouvelle machine.
         | Question | Réponse |
         | --- | --- |
         | Start now? | Appuyer sur Entrée (Yes). |
-        | Update InteLIS now? | Appuyer sur Entrée (Yes). Si la mise à jour échoue, le laboratoire reste ouvert. |
+        | Update InteLIS now? | Appuyer sur Entrée (Yes). Un compteur de temps montre que la mise à jour est en cours. Si la mise à jour échoue, le laboratoire reste ouvert. Cette question n'apparaît pas quand InteLIS est déjà à jour. |
         | Which drive should the lab be copied to? | Brancher la clé USB et la choisir. Si elle n'est pas dans la liste, choisir **Look again**. Rien n'est effacé sur la clé. |
         | Is the Interface Tool closed everywhere? | Fermer l'outil d'interface sur chaque ordinateur où il fonctionne, puis appuyer sur Entrée (Yes). Seuls les laboratoires qui l'utilisent voient cette question. |
 

@@ -188,6 +188,40 @@ fi
 log_file="/tmp/intelis-move-$(date +'%Y%m%d-%H%M%S').log"
 SELF="intelis move"
 
+# Somebody is at the keyboard, but what this prints goes elsewhere: a > or a |
+# after the command does that. The questions and the move code would never be
+# seen, so stop before anything is changed.
+if [ -t 0 ] && ! [ -t 1 ] && ! ui_unattended; then
+  {
+    print error "The questions and the move code cannot be shown on this screen. Nothing was changed."
+    print info "Open a new terminal and run the command again, with nothing after it such as > or |"
+  } >&2
+  exit 1
+fi
+
+# --- screen layout ------------------------------------------------------------
+
+# A framed text with space around it. The first line is its title.
+panel() { # panel <title> <line...>
+  local title="$1" line
+  shift
+  if [ "$(ui_renderer)" = gum ]; then
+    { printf '\n'; gum style --border rounded --border-foreground 51 --padding "1 2" --margin "0 2" \
+      "$(gum style --bold --foreground 51 "$title")" "" "$@"; printf '\n'; } >&2
+    return 0
+  fi
+  printf '\n  \033[1;96m%s\033[0m\n\n' "$title" >&2
+  for line in "$@"; do printf '  %s\n' "$line" >&2; done
+  printf '\n' >&2
+}
+
+# The heading of one part of the move, with space above and below.
+part() { # part <title>
+  printf '\n' >&2
+  ui_step_next "$1"
+  printf '\n' >&2
+}
+
 # --- which installation -------------------------------------------------------
 
 if [ -z "$LIS_PATH" ]; then
@@ -486,7 +520,8 @@ write_db_login() { # write_db_login <file> <config prefix>
   } >>"$1"
 }
 
-# One long step with a running clock. Its output goes to the log.
+# One long step with a running clock. Its output goes to the log. STEP_DONE is
+# what to say at the end, when that is not the label.
 run_step() { # run_step <label> <command...>
   local label="$1" rc
   shift
@@ -505,7 +540,7 @@ run_step() { # run_step <label> <command...>
     print error "${label}: failed. Details: ${log_file}"
     return 1
   fi
-  print success "$label"
+  print success "${STEP_DONE:-$label}"
 }
 
 umask 077
@@ -563,9 +598,11 @@ if [ -n "$linked" ]; then
   exit 1
 fi
 
-print header "Move this lab to a new machine"
+ensure_gum || true
+if ui_interactive; then clear || true; fi
 
 if lab_is_moving "$LIS_PATH"; then
+  print header "Move this lab to a new machine"
   print info "This lab is already closed for a move, since $(sed -n 's/^closed_at=//p' "$LOCK_FILE")."
   again="file"
   ask_choice again file "What do you want to do?" \
@@ -579,12 +616,14 @@ if lab_is_moving "$LIS_PATH"; then
   ALREADY_CLOSED=true
 else
   ALREADY_CLOSED=false
-  ui_note "This closes InteLIS on this machine and puts the whole lab into one" \
-    "encrypted file on a USB drive. The new machine opens it with a code." \
-    "When the lab is restored there, the file is deleted. This machine" \
-    "keeps everything." \
+  panel "Move this lab to a new machine" \
+    "1. InteLIS is updated on this machine." \
+    "2. You choose a USB drive." \
+    "3. InteLIS closes here, and the whole lab is copied to the drive." \
+    "4. You write down a code. The new machine asks for it." \
     "" \
-    "Do this when nobody needs to enter results. Have a USB drive ready."
+    "This machine keeps everything." \
+    "Start when nobody needs to enter results, with a USB drive ready."
   if ui_interactive && ! ask_yes_no "Start now?" "yes"; then
     print info "Nothing was changed."
     exit 0
@@ -593,20 +632,49 @@ fi
 
 # --- 1. update ----------------------------------------------------------------
 
-if ! $SKIP_UPDATE && ! $ALREADY_CLOSED; then
-  ui_note "Update InteLIS here first, so the old and new machines run the same version." \
+# With no update to offer, its part is not counted.
+if $SKIP_UPDATE || $ALREADY_CLOSED; then ui_steps_total 3; else ui_steps_total 4; fi
+
+# Whether the installed code is the newest commit of the branch this machine
+# follows. An update writes its commit to VERSION.txt. When either commit is not
+# known, the answer is no.
+is_up_to_date() {
+  local installed newest
+  installed="$(head -c 40 "${LIS_PATH}/VERSION.txt" 2>/dev/null || true)"
+  [[ "$installed" =~ ^[0-9a-f]{40}$ ]] || return 1
+  newest="$(
+    INTELIS_TRACK="${_track_given:-latest}"
+    GIT_TERMINAL_PROMPT=0 timeout -k 2 20 git -c credential.helper= \
+      ls-remote "$MASTER_GIT_URL" "$(resolve_intelis_ref)" 2>/dev/null | cut -c1-40 || true
+  )"
+  [ "$installed" = "$newest" ]
+}
+
+if ! $SKIP_UPDATE && ! $ALREADY_CLOSED && is_up_to_date; then
+  part "Update InteLIS"
+  print success "InteLIS is already up to date."
+elif ! $SKIP_UPDATE && ! $ALREADY_CLOSED; then
+  part "Update InteLIS"
+  ui_note "The old and new machines must run the same version." \
     "The lab stays open during the update."
+  echo >&2
   if ask_yes_no "Update InteLIS now?" "yes"; then
+    print info "This can take several minutes. Do not close this window."
+    echo
     update_ok=false
     if download_file /usr/local/bin/intelis-update "https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/upgrade.sh"; then
       chmod 0755 /usr/local/bin/intelis-update
-      # The branch this machine follows is the updater's to choose.
-      if env -u INTELIS_TRACK ${_track_given:+"INTELIS_TRACK=${_track_given}"} bash /usr/local/bin/intelis-update -p "$LIS_PATH"; then
+      # The branch this machine follows is the updater's to choose. InteLIS only:
+      # this machine is about to be switched off, so its Ubuntu packages (-s) and
+      # a copy of the old code to go back to (-N) are not worth the wait. Its
+      # output goes to the log, so it must not ask anything.
+      if STEP_DONE="InteLIS is up to date." run_step "InteLIS is being updated" \
+        env -u INTELIS_TRACK ${_track_given:+"INTELIS_TRACK=${_track_given}"} INTELIS_UNATTENDED=1 \
+        bash /usr/local/bin/intelis-update -s -N -p "$LIS_PATH"; then
         update_ok=true
       fi
     fi
     if $update_ok; then
-      print success "InteLIS is up to date."
       read_settings
     else
       print warning "The update did not finish. The lab is still open and nothing was moved."
@@ -617,6 +685,8 @@ if ! $SKIP_UPDATE && ! $ALREADY_CLOSED; then
 fi
 
 # --- 2. where the file goes ---------------------------------------------------
+
+part "Choose the USB drive"
 
 # Roughly what the file takes, in KB. The databases compress to well under a
 # third of their size. The rest is stored nearly as it is.
@@ -711,10 +781,13 @@ fi
 
 # --- 3. close the lab ---------------------------------------------------------
 
+part "Close and copy the lab"
+
 if [ -n "$TOOL_DB" ] && ui_interactive; then
   ui_note "This lab uses the Interface Tool. It writes analyzer results into the" \
     "database by itself, so close it on every computer it runs on." \
     "Open it again only when it is connected to the new machine."
+  echo >&2
   until ask_yes_no "Is the Interface Tool closed everywhere?" "yes"; do :; done
 fi
 
@@ -854,9 +927,15 @@ unplug=false
 if [ -n "$MOUNTED_HERE" ] && umount "$MOUNTED_HERE" 2>/dev/null; then unplug=true; fi
 MOUNTED_HERE=""
 
-print header "The lab is ready to move"
+part "Write down the move code"
 print success "Move file: ${FILE_NAME} (${FILE_SIZE})"
-printf '\n   \033[1mMove code:\033[0m   \033[1;93m%s\033[0m\n\n' "$CODE"
+if [ "$(ui_renderer)" = gum ]; then
+  echo
+  gum style --border double --border-foreground 226 --padding "1 4" --margin "0 2" --bold "Move code:  ${CODE}"
+  echo
+else
+  printf '\n   \033[1mMove code:\033[0m   \033[1;93m%s\033[0m\n\n' "$CODE"
+fi
 ui_note "Write the code on paper now. The new machine asks for it." \
   "Do not save it on the USB drive: whoever finds both can read the patients' data." \
   "If the code is lost, run ${SELF} here again. It makes a new file and code."
