@@ -185,7 +185,7 @@ try {
         // check, so a refused save never tells the operator whether a login ID
         // exists, and before any file or remote change, so a refused save
         // changes nothing. The lock stops two saves from both finding one login
-        // ID free; exit or a redirect releases it with the connection.
+        // ID free; exit or a redirect releases it with the request.
         $loginIdChanged = $submittedLoginId !== $existingLoginId;
         if (!$loginIdChanged) {
             unset($data['login_id']);

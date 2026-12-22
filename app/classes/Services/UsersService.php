@@ -1377,14 +1377,19 @@ final class UsersService
     /** The longest login ID user_details.login_id holds. */
     public const int LOGIN_ID_MAX_LENGTH = 255;
 
+    /** Whether the end of this request already releases the login ID lock. */
+    private bool $loginIdUnlockRegistered = false;
+
     /** How long a save waits for another save's login ID lock before it gives up. */
     public const int LOGIN_ID_LOCK_WAIT_SECONDS = 5;
 
     /**
      * Holds this database's login ID lock, so two saves cannot both find a login
      * ID free and both write it. Take it before isLoginIdTaken() and release it
-     * after the write. MySQL also releases it when the connection closes. The
-     * lock is named by a checksum of the database name, which keeps the name
+     * after the write. Whatever ends the request without releasing it, such as
+     * exit, a redirect or an error, the lock goes with the request: MySQL alone
+     * would keep it, as the connection is persistent and outlives the request,
+     * and every later save would wait for an idle PHP worker. The lock is named by a checksum of the database name, which keeps the name
      * under MySQL's 64-character limit whatever the database is called.
      *
      * @return bool false if another save held the lock for the whole wait; the
@@ -1392,10 +1397,23 @@ final class UsersService
      */
     public function lockLoginIds(int $waitSeconds = self::LOGIN_ID_LOCK_WAIT_SECONDS): bool
     {
-        return (int) $this->db->rawQueryValue(
+        $locked = (int) $this->db->rawQueryValue(
             "SELECT GET_LOCK(CONCAT('intelis-login-id:', CRC32(DATABASE())), ?) LIMIT 1",
             [$waitSeconds]
         ) === 1;
+
+        if ($locked && !$this->loginIdUnlockRegistered) {
+            $this->loginIdUnlockRegistered = true;
+            register_shutdown_function(function (): void {
+                try {
+                    $this->unlockLoginIds();
+                } catch (Throwable) {
+                    // The connection is gone, and the lock with it.
+                }
+            });
+        }
+
+        return $locked;
     }
 
     public function unlockLoginIds(): void
