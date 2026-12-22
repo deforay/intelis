@@ -520,27 +520,37 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertSame(1, substr_count($text, 'Seen <twice>'), 'the comments print once');
     }
 
-    /** @return array<string, array{string, ?string, int}> the platform, the approval date, the stamps printed */
+    /** @return array<string, array{array<string, mixed>, int, string}> the changes, the stamps, the approver's row */
     public static function approvals(): array
     {
+        $approved = 'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026\s+Printed on';
+        $noDate = 'APPROVED BY\s+SIGNATURE\s+DATE\s+Test User\s+Printed on';
         return [
-            'GeneXpert, approved' => ['GeneXpert', '2026-09-30 15:00:00', 1],
-            'GeneXpert, no approval date' => ['GeneXpert', null, 0],
-            'another platform' => ['Platform A', '2026-09-30 15:00:00', 0],
+            'GeneXpert, approved' => [['eid_test_platform' => 'GeneXpert'], 1, $approved],
+            'GeneXpert, no approval date' => [
+                ['eid_test_platform' => 'GeneXpert', 'result_approved_datetime' => null], 0, $noDate,
+            ],
+            'GeneXpert, no approver' => [
+                ['eid_test_platform' => 'GeneXpert', 'result_approved_by' => null], 0,
+                'REVIEWED BY\s+SIGNATURE\s+DATE\s+Test User\s+30-Sep-2026\s+Printed on',
+            ],
+            'another platform' => [['eid_test_platform' => 'Platform A'], 0, $approved],
         ];
     }
 
-    /** The approved stamp needs a recorded approval. The date of the test does not stand in for it. */
+    /** The approved stamp needs an approver and a date. The date of the test does not stand in for it. */
     #[RunInSeparateProcess]
     #[DataProvider('approvals')]
-    public function testSouthSudanStampsAnApprovedResult(string $platform, ?string $approved, int $stamps): void
+    public function testSouthSudanStampsAnApprovedResult(array $sample, int $stamps, string $row): void
     {
         $this->approvedStampReady();
-        $this->formReady(SOUTH_SUDAN, ['eid_test_platform' => $platform, 'result_approved_datetime' => $approved]);
-        // The harness copies the stamp's picture for the logo and the three signatures.
-        $copies = max(array_count_values($this->imageHashes($this->eidPdf(), 1)));
+        $this->formReady(SOUTH_SUDAN, $sample);
+        $pdf = $this->eidPdf();
 
-        self::assertSame(4 + $stamps, $copies);
+        self::assertMatchesRegularExpression("/$row/", self::pageText($pdf, 1));
+        // The harness copies the stamp's picture for the logo and each signature.
+        $signatures = substr_count(self::pageText($pdf, 1), 'SIGNATURE');
+        self::assertSame(1 + $signatures + $stamps, max(array_count_values($this->imageHashes($pdf, 1))));
     }
 
     /** The laboratory's own stamp prints on each page, and moves nothing. */
