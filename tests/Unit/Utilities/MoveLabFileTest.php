@@ -382,44 +382,74 @@ final class MoveLabFileTest extends TestCase
         $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
         $start = strpos($move, 'part "Write down the move code"');
         $this->assertIsInt($start);
-        $box = '/^if \[ "\$\(ui_renderer\)" = gum \]; then$.*?^fi$/ms';
-        $this->assertSame(1, preg_match($box, $move, $m, 0, $start));
-        $script = 'ui_renderer() { echo gum; }; gum() { echo "arguments: $*"; echo "input: $(cat)"; };'
-            . 'CODE="$1"' . "\n";
+        $this->assertSame(1, preg_match('/^if ! \{ \[ "\$\(ui_renderer\)" = gum \].*?^fi$/ms', $move, $m, 0, $start));
+        $gum = 'ui_renderer() { echo gum; }; CODE="$1"; gum() { echo "arguments: $*"; echo "input: $(cat)"; };' . "\n";
 
-        [$status, $out] = $this->bash($script . $m[0], '7392-0461-8857-5310');
-
+        [$status, $out] = $this->bash($gum . $m[0], '7392-0461-8857-5310');
         $this->assertSame(0, $status, $out);
         $this->assertStringContainsString('input: Move code:  7392-0461-8857-5310', $out);
         $this->assertDoesNotMatchRegularExpression('/^arguments:.*7392/m', $out);
+
+        // Shown nowhere else, so a gum that fails must not take it along
+        $broken = 'set -Eeuo pipefail; ui_renderer() { echo gum; }; CODE="$1"; gum() { return 1; };' . "\n";
+        [$status, $out] = $this->bash($broken . $m[0], '7392-0461-8857-5310');
+        $this->assertSame(0, $status, $out);
+        $this->assertStringContainsString('7392-0461-8857-5310', $out);
     }
 
-    /** The update is offered unless the installed commit is the one GitHub has. */
-    public function testOnlyTheSameCommitCountsAsUpToDate(): void
+    /** @return array<string, array{string, string, string, bool}> */
+    public static function installedAndNewest(): array
+    {
+        $same = str_repeat('a1', 20);
+
+        return [
+            'same commit, database done' => [$same, $same, '5.10.0', false],
+            'GitHub has a newer commit' => [$same, str_repeat('b2', 20), '5.10.0', true],
+            'the last update failed at the database' => [$same, $same, '5.9.0', true],
+            'the database does not answer' => [$same, $same, '', true],
+            'GitHub cannot be reached' => [$same, '', '5.10.0', true],
+            'an install that never recorded its commit' => ['', $same, '5.10.0', true],
+            'neither commit is known' => ['', '', '5.10.0', true],
+        ];
+    }
+
+    #[DataProvider('installedAndNewest')]
+    public function testTheUpdateRunsOnlyWhenItIsNeeded(string $installed, string $github, string $db, bool $runs): void
     {
         $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
-        $this->assertSame(1, preg_match('/^is_up_to_date\(\) \{.*?^\}$/ms', $move, $m));
-        $current = str_repeat('a1', 20);
-        // GitHub, as a machine that follows the usual branch sees it
+        $from = strpos($move, '# With no update to offer');
+        $to = strpos($move, '# --- 2. where the file goes');
+        $this->assertIsInt($from);
+        $this->assertIsInt($to);
+        mkdir($this->dir . '/sys/migrations', 0700, true);
+        touch($this->dir . '/sys/migrations/5.9.0.sql');
+        touch($this->dir . '/sys/migrations/5.10.0.sql');
+        file_put_contents($this->dir . '/VERSION.txt', $installed . "\n");
         $fakes = <<<'SH'
-            resolve_intelis_ref() { echo "refs/heads/$INTELIS_TRACK"; }
+            set -Eeuo pipefail
+            for name in ui_steps_total part ui_note read_settings chmod; do eval "$name() { :; }"; done
             timeout() { shift 3; "$@"; }
-            git() { if [ "$5" = refs/heads/latest ] && [ -n "$GITHUB" ]; then printf '%s\t%s\n' "$GITHUB" "$5"; fi; }
-            MASTER_GIT_URL=x; INTELIS_TRACK=master; _track_given=; LIS_PATH="$1"; GITHUB="$2"
+            git() { [ "$5" = refs/heads/stable ] && [ -n "$GITHUB" ] && printf '%s\t%s\n' "$GITHUB" "$5"; }
+            db() { echo "$DATABASE"; }
+            stat() { echo 1; }
+            ask_yes_no() { echo "asked: $1"; }
+            download_file() { :; }
+            run_step() { echo "ran: $*"; }
+            LIS_PATH="$1"; GITHUB="$2"; DATABASE="$3"; DB_NAME=vlsm; MASTER_GIT_URL=x; _track_given=
+            INTELIS_SCRIPTS_REF=master; SKIP_UPDATE=false; ALREADY_CLOSED=false
             SH;
-        $check = fn(string $github): int => $this->bash(
-            $fakes . "\n" . $m[0] . "\nis_up_to_date",
-            $this->dir,
-            $github
-        )[0];
 
-        $this->assertSame(1, $check($current), 'an install that never recorded its commit');
-        file_put_contents($this->dir . '/VERSION.txt', $current . "\n");
-        $this->assertSame(0, $check($current));
-        $this->assertSame(1, $check(str_repeat('b2', 20)), 'GitHub has a newer commit');
-        $this->assertSame(1, $check(''), 'GitHub could not be reached');
-        file_put_contents($this->dir . '/VERSION.txt', '');
-        $this->assertSame(1, $check(''), 'neither is known');
+        [$status, $out] = $this->bash(
+            $fakes . "\n" . substr($move, $from, $to - $from),
+            $this->dir,
+            $github,
+            $db
+        );
+
+        $this->assertSame(0, $status, $out);
+        $this->assertSame($runs, str_contains($out, 'asked: Update InteLIS now?'), $out);
+        $this->assertSame($runs, str_contains($out, 'intelis-update -s -p ' . $this->dir), $out);
+        $this->assertSame(!$runs, str_contains($out, 'already up to date'), $out);
     }
 
     private function opens(string $file, string $code): bool

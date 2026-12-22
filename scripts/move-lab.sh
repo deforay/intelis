@@ -637,18 +637,31 @@ fi
 if $SKIP_UPDATE || $ALREADY_CLOSED; then ui_steps_total 3; else ui_steps_total 4; fi
 
 # Whether the installed code is the newest commit of the branch this machine
-# follows. An update writes its commit to VERSION.txt. When either commit is not
-# known, the answer is no.
+# follows. An update writes its commit to VERSION.txt before it changes the
+# database, so the database must be at the newest migration too. When anything is
+# not known, the answer is no.
 is_up_to_date() {
-  local installed newest
+  local installed newest ref migration
+  case "${_track_given:-latest}" in
+    latest|stable) ref=refs/heads/stable ;;
+    master)        ref=refs/heads/master ;;
+    *)             return 1 ;;
+  esac
   installed="$(head -c 40 "${LIS_PATH}/VERSION.txt" 2>/dev/null || true)"
   [[ "$installed" =~ ^[0-9a-f]{40}$ ]] || return 1
-  newest="$(
-    INTELIS_TRACK="${_track_given:-latest}"
-    GIT_TERMINAL_PROMPT=0 timeout -k 2 20 git -c credential.helper= \
-      ls-remote "$MASTER_GIT_URL" "$(resolve_intelis_ref)" 2>/dev/null | cut -c1-40 || true
-  )"
-  [ "$installed" = "$newest" ]
+  newest="$(GIT_TERMINAL_PROMPT=0 timeout -k 2 20 git -c credential.helper= \
+    ls-remote "$MASTER_GIT_URL" "$ref" 2>/dev/null | cut -c1-40 || true)"
+  [ "$installed" = "$newest" ] || return 1
+  migration="$(find "${LIS_PATH}/sys/migrations" -name '*.sql' -exec basename {} .sql \; 2>/dev/null | sort -V | tail -n 1 || true)"
+  [ -n "$migration" ] &&
+    [ "$(db "SELECT value FROM \`${DB_NAME}\`.system_config WHERE name = 'sc_version'" 2>/dev/null || true)" = "$migration" ]
+}
+
+# The updater keeps the old code to go back to when an update fails. That takes
+# seconds, unless /var is on another disk than InteLIS: then every file is
+# copied, so it is left out.
+keeps_old_code_quickly() {
+  [ "$(stat -c %d /var)" = "$(stat -c %d "$LIS_PATH")" ]
 }
 
 if ! $SKIP_UPDATE && ! $ALREADY_CLOSED && is_up_to_date; then
@@ -665,13 +678,14 @@ elif ! $SKIP_UPDATE && ! $ALREADY_CLOSED; then
     update_ok=false
     if download_file /usr/local/bin/intelis-update "https://raw.githubusercontent.com/deforay/intelis/${INTELIS_SCRIPTS_REF}/scripts/upgrade.sh"; then
       chmod 0755 /usr/local/bin/intelis-update
-      # The branch this machine follows is the updater's to choose. InteLIS only:
-      # this machine is about to be switched off, so its Ubuntu packages (-s) and
-      # a copy of the old code to go back to (-N) are not worth the wait. Its
-      # output goes to the log, so it must not ask anything.
+      # The branch this machine follows is the updater's to choose. InteLIS only,
+      # not the Ubuntu packages (-s): this machine is about to be switched off.
+      # Its output goes to the log, so it must not ask anything.
+      update_options=(-s)
+      keeps_old_code_quickly || update_options+=(-N)
       if STEP_DONE="InteLIS is up to date." run_step "InteLIS is being updated" \
         env -u INTELIS_TRACK ${_track_given:+"INTELIS_TRACK=${_track_given}"} INTELIS_UNATTENDED=1 \
-        bash /usr/local/bin/intelis-update -s -N -p "$LIS_PATH"; then
+        bash /usr/local/bin/intelis-update "${update_options[@]}" -p "$LIS_PATH"; then
         update_ok=true
       fi
     fi
@@ -930,15 +944,14 @@ MOUNTED_HERE=""
 
 part "Write down the move code"
 print success "Move file: ${FILE_NAME} (${FILE_SIZE})"
-if [ "$(ui_renderer)" = gum ]; then
-  echo
-  # On stdin: an argument would show the code in the process list.
-  printf 'Move code:  %s' "$CODE" |
-    gum style --border double --border-foreground 226 --padding "1 4" --margin "0 2" --bold
-  echo
-else
-  printf '\n   \033[1mMove code:\033[0m   \033[1;93m%s\033[0m\n\n' "$CODE"
+# On stdin: an argument would show the code in the process list. The code is
+# shown nowhere else, so when gum fails it is printed plainly.
+echo
+if ! { [ "$(ui_renderer)" = gum ] && printf 'Move code:  %s' "$CODE" |
+  gum style --border double --border-foreground 226 --padding "1 4" --margin "0 2" --bold; }; then
+  printf '   \033[1mMove code:\033[0m   \033[1;93m%s\033[0m\n' "$CODE"
 fi
+echo
 ui_note "Write the code on paper now. The new machine asks for it." \
   "Do not save it on the USB drive: whoever finds both can read the patients' data." \
   "If the code is lost, run ${SELF} here again. It makes a new file and code."
