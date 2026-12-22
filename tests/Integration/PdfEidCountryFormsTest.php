@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Helpers\Pdf\MpdfRenderer;
+use App\Helpers\Pdf\PrintDocument;
 use App\Services\CommonService;
 use App\Utilities\DownloadTokenUtility;
 use App\Utilities\MiscUtility;
@@ -16,6 +18,7 @@ use Tests\Support\PdfFingerprint;
 use Tests\Support\PdfOutputTestCase;
 
 use const COUNTRY\BURKINA_FASO;
+use const COUNTRY\CAMEROON;
 use const COUNTRY\DRC;
 use const SAMPLE_STATUS\REJECTED;
 
@@ -38,13 +41,14 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         return [
             'EID result, Burkina Faso form' => ['eid-result-burkina-faso'],
             'EID result, DRC form' => ['eid-result-drc'],
+            'EID result, Cameroon form' => ['eid-result-cameroon'],
         ];
     }
 
     /** @return array<string, array{int}> */
     public static function forms(): array
     {
-        return ['Burkina Faso' => [BURKINA_FASO], 'DRC' => [DRC]];
+        return ['Burkina Faso' => [BURKINA_FASO], 'DRC' => [DRC], 'Cameroon' => [CAMEROON]];
     }
 
     /**
@@ -55,7 +59,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     #[DataProvider('forms')]
     public function testThePrintKeepsTcpdfsLinesInTheirPlaces(int $form): void
     {
-        $name = [BURKINA_FASO => 'burkina-faso', DRC => 'drc'][$form];
+        $name = [BURKINA_FASO => 'burkina-faso', DRC => 'drc', CAMEROON => 'cameroon'][$form];
         $this->formReady($form);
         $this->assertKeepsTcpdfLayout(
             $this->eidPdf(),
@@ -144,7 +148,7 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     {
         $this->formReady($form, ['child_id' => '0']);
 
-        self::assertMatchesRegularExpression('/(ART-77|2026 10:00)\s+0\s/', self::pageText($this->eidPdf(), 1));
+        self::assertMatchesRegularExpression('/(ART-77|2026 10:00|Baby)\s+0\s/', self::pageText($this->eidPdf(), 1));
     }
 
     /**
@@ -181,7 +185,11 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
             ['child_id' => 'INF-9', 'child_name' => 'Hidden', 'mother_id' => 'ART-9']
         ));
 
-        $printed = $form === DRC ? '/2026 10:00\s+INF-9\s/' : '/Hidden\s+ART-9\s+INF-9\s/';
+        $printed = [
+            BURKINA_FASO => '/Hidden\s+ART-9\s+INF-9\s/',
+            DRC => '/2026 10:00\s+INF-9\s/',
+            CAMEROON => '/Hidden\s+INF-9\s/',
+        ][$form];
         self::assertMatchesRegularExpression($printed, self::pageText($this->eidPdf(), 1));
     }
 
@@ -287,6 +295,122 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         );
     }
 
+    /**
+     * Each signer's row holds their own signature. The one who revised the report
+     * once had the reviewer's. A date nobody recorded prints blank.
+     */
+    #[RunInSeparateProcess]
+    public function testCameroonSignersSignWithTheirOwnSignatures(): void
+    {
+        $this->formReady(CAMEROON, [
+            'tested_by' => null, 'revised_by' => '3', 'revised_on' => '2026-09-30 16:00:00',
+            'result_reviewed_by' => '2', 'result_approved_by' => '4', 'result_approved_datetime' => null,
+        ]);
+        $signatures = [];
+        foreach (['3' => 'First Reviser', '2' => 'Second Reviewer', '4' => 'Third Approver'] as $id => $name) {
+            $signatures[] = $this->addSigner((string) $id, $name);
+        }
+        $pdf = $this->eidPdf();
+
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
+        self::assertMatchesRegularExpression(
+            '/REPORT REVISED BY.*First Reviser\s+30-Sep-2026 16:00.*'
+                . '\sREVIEWED BY.*Second Reviewer\s+30-Sep-2026\s.*'
+                . '\sAPPROVED BY.*Third Approver\s+Printed on/s',
+            self::pageText($pdf, 1)
+        );
+    }
+
+    /** With no reviewer or approver of its own, a result prints the ones its instrument names. */
+    #[RunInSeparateProcess]
+    public function testCameroonPrintsTheInstrumentsSigners(): void
+    {
+        $this->formReady(CAMEROON, ['result_approved_by' => null, 'result_reviewed_by' => null]);
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'eid-instrument', 'machine_name' => 'Platform A',
+            'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
+        ]);
+        $pdf = $this->eidPdf();
+
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
+        self::assertMatchesRegularExpression(
+            '/\sREVIEWED BY.*Usual Reviewer.*\sAPPROVED BY.*Usual Approver/s',
+            self::pageText($pdf, 1)
+        );
+    }
+
+    /** A changed result prints when it changed, and from what. A second print says it is one. */
+    #[RunInSeparateProcess]
+    public function testCameroonPrintsTheChangeOfAResultAndTheNumberOfPrints(): void
+    {
+        $this->formReady(CAMEROON, [
+            'result_modified' => 'yes',
+            'reason_for_changing' => json_encode([
+                ['usr' => '1', 'msg' => 'Typing error', 'dtime' => '2026-09-29 09:00:00',
+                    'previousResult' => 'indeterminate'],
+                ['usr' => '1', 'msg' => 'Wrong tube', 'dtime' => '2026-09-30 09:00:00',
+                    'previousResult' => 'Negative'],
+            ]),
+            'result_printed_on_lis_datetime' => '2026-09-30 17:00:00',
+            'form_attributes' => '{"result_printed_lis_count": 1}',
+        ]);
+        $pdf = $this->eidPdf();
+
+        $text = self::pageText($pdf, 1);
+        self::assertMatchesRegularExpression(
+            '/Was the result modified\? : Yes\s+Result Modification Date : 30-Sep-2026\s+Previous Result : Negative/',
+            $text
+        );
+        self::assertStringContainsString('(Duplicata: 2)', $text);
+        $text = self::pageText($pdf, 2);
+        self::assertStringContainsString('Was the result modified? : No', $text);
+        self::assertStringNotContainsString('Previous Result', $text);
+        self::assertStringNotContainsString('Duplicata', $text);
+    }
+
+    /** The mother's protocol prints. A 0 is what the column kept of any text, and prints blank. */
+    #[RunInSeparateProcess]
+    public function testCameroonPrintsNoProtocolForAZero(): void
+    {
+        $this->formReady(CAMEROON, ['mother_arv_protocol' => 0]);
+        LegacyAppHarness::db()->rawQuery('UPDATE form_eid SET mother_arv_protocol = 3 WHERE eid_id = 2');
+        $pdf = $this->eidPdf();
+
+        self::assertMatchesRegularExpression('/Baby\s+INF-0001/', self::pageText($pdf, 1));
+        self::assertMatchesRegularExpression('/Infant\s+3\s+INF-0002/', self::pageText($pdf, 2));
+    }
+
+    /** A lab turns off the page number and the signatures, and prints on its own letterhead. */
+    #[RunInSeparateProcess]
+    public function testCameroonFollowsTheLabsSettings(): void
+    {
+        $this->formReady(CAMEROON);
+        LegacyAppHarness::db()->rawQuery('UPDATE facility_details SET facility_attributes = ? WHERE facility_id = 5', [
+            json_encode([
+                'display_page_number_in_footer' => 'no', 'display_signature_table' => 'no',
+                'report_top_margin' => '40', 'report_template' => 'letterhead.pdf',
+            ]),
+        ]);
+        $file = UPLOAD_PATH . '/labs/5/report-template/letterhead.pdf';
+        MiscUtility::makeDirectory(dirname($file), 0777, true);
+        file_put_contents($file, (new MpdfRenderer())->render(new PrintDocument(body: 'OWN LETTERHEAD')));
+        $this->files[] = $file;
+        $pdf = $this->eidPdf();
+
+        foreach ([1, 2] as $page) {
+            $text = self::pageText($pdf, $page);
+            self::assertSame(1, substr_count($text, 'OWN LETTERHEAD'));
+            self::assertStringNotContainsString('EARLY INFANT DIAGNOSIS', $text, 'no other header');
+            self::assertStringNotContainsString('SIGNATURE', $text);
+            self::assertStringNotContainsString('Page 1', $text);
+            self::assertStringContainsString('Printed on', $text);
+        }
+        // The report starts 27 + 40 mm down: the 40 set, on top of the space every report keeps.
+        $lines = array_column(self::linesByPage($pdf)[0], 'y', 'text');
+        self::assertEqualsWithDelta(67 * 72 / 25.4, $lines['[AGE] [SEX]'] - 27 * 72 / 25.4, 12);
+    }
+
     /** @return array<string, array{string, array<string, mixed>, ?string}> the setting, sample 1, and its picture */
     public static function pictures(): array
     {
@@ -385,8 +509,16 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     {
         $this->resultReady('eid', ['vl_form' => (string) $form] + $config, [1 => $first + [
             'mother_id' => 'ART-77', 'sample_requestor_name' => 'Dr Deng', 'eid_test_platform' => 'Platform A',
-            'child_age' => '6',
+            'child_age' => '6', 'eid_number' => 'EID-55',
         ]]);
+        if ($form === CAMEROON) {
+            $db = LegacyAppHarness::db();
+            $db->whereEq('facility_name', 'Hillside Clinic');
+            $db->update('facility_details', [
+                'facility_code' => 'HC-01', 'facility_state' => 'North',
+                'facility_mobile_numbers' => '555 0100', 'facility_emails' => 'clinic@example.org',
+            ]);
+        }
     }
 
     /** Prints the samples formReady() made, and returns the PDF. */
