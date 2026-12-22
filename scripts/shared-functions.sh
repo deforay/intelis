@@ -6,7 +6,7 @@
 # script never runs against an older copy than the one it was written for.
 # To raise it everywhere: php bin/dev/bump-shared-fn-version.php
 # bin/build/check-shell-loaders.php fails a push that changes this file without it.
-SHARED_FN_VERSION=52
+SHARED_FN_VERSION=53
 
 # Ensure UTF-8 locale so Unicode characters (─ ▶ ✓ ✅ etc.) render correctly.
 export LANG="${LANG:-en_US.UTF-8}"
@@ -2155,8 +2155,8 @@ ask_yes_no() {
     default=$(echo "$default" | awk '{print tolower($0)}')
     [[ "$default" != "yes" && "$default" != "no" ]] && default="no"
 
-    # If stdin is not a terminal, fallback to default
-    if [ ! -t 0 ]; then
+    # With nobody to answer, fall back to the default
+    if ui_unattended || [ ! -t 0 ]; then
         [[ "$default" == "yes" ]] && return 0 || return 1
     fi
 
@@ -2166,8 +2166,9 @@ ask_yes_no() {
     if [ "$timeout" -eq 0 ] 2>/dev/null && [ "$(ui_renderer)" = "gum" ]; then
         local affirmative="Yes" negative="No" default_flag="--default=true"
         [ "$default" = "no" ] && default_flag="--default=false"
-        gum confirm "$prompt" --affirmative "$affirmative" --negative "$negative" "$default_flag"
-        return $?
+        local rc=0
+        gum confirm "$prompt" --affirmative "$affirmative" --negative "$negative" "$default_flag" || rc=$?
+        _ui_gum_failed "$rc" || return "$rc"
     fi
 
     # A typo is asked again. Taking the default on one turned "yse" into a no,
@@ -4142,14 +4143,18 @@ configure_apache_compression() {
 # A terminal on both stdin and stdout is the real test; the environment
 # variables are belt and braces for the cases where a tty exists but nobody is
 # watching it.
+#
+# DEBIAN_FRONTEND is not one of them. The upgrade exports it for apt halfway
+# through, and reading it as "nobody is here" made every later question answer
+# itself with an operator at the keyboard. A run that must not ask sets
+# INTELIS_UNATTENDED=1.
 ui_interactive() {
     ui_unattended && return 1
     [ -t 0 ] && [ -t 1 ]
 }
 
 ui_unattended() {
-    [ -n "${INTELIS_UNATTENDED:-}" ] || [ -n "${CI:-}" ] ||
-        [ "${DEBIAN_FRONTEND:-}" = "noninteractive" ]
+    [ -n "${INTELIS_UNATTENDED:-}" ] || [ -n "${CI:-}" ]
 }
 
 # Every caller runs this as $(ui_renderer), where stdout is the pipe of the
@@ -4353,25 +4358,27 @@ ask_choice() {
     printf '\n \033[1m%s\033[0m\n\n' "$question" >&2
 
     if [ "$(ui_renderer)" = "gum" ]; then
-        local options=() chosen
+        local options=() chosen rc=0
         for ((i = 0; i < count; i++)); do
             options+=("${labels[$i]} — ${descs[$i]}")
         done
         chosen=$(gum choose --height "$((count + 2))" \
             --selected "${labels[$((default_index - 1))]} — ${descs[$((default_index - 1))]}" \
-            "${options[@]}") || chosen=""
-        for ((i = 0; i < count; i++)); do
-            if [ "$chosen" = "${labels[$i]} — ${descs[$i]}" ]; then
-                _ui_answered "${labels[$i]}"
-                printf -v "$__outvar" '%s' "${keys[$i]}"
-                log_action "${question} -> ${keys[$i]}"
-                return 0
-            fi
-        done
-        _ui_answered "${labels[$((default_index - 1))]}"
-        printf -v "$__outvar" '%s' "$default_key"
-        log_action "${question} -> ${default_key} (default)"
-        return 0
+            "${options[@]}") || rc=$?
+        if ! _ui_gum_failed "$rc"; then
+            for ((i = 0; i < count; i++)); do
+                if [ "$chosen" = "${labels[$i]} — ${descs[$i]}" ]; then
+                    _ui_answered "${labels[$i]}"
+                    printf -v "$__outvar" '%s' "${keys[$i]}"
+                    log_action "${question} -> ${keys[$i]}"
+                    return 0
+                fi
+            done
+            _ui_answered "${labels[$((default_index - 1))]}"
+            printf -v "$__outvar" '%s' "$default_key"
+            log_action "${question} -> ${default_key} (default)"
+            return 0
+        fi
     fi
 
     for ((i = 0; i < count; i++)); do
@@ -4408,9 +4415,9 @@ ask_choice() {
 # operator goes to stderr, so a caller can read the answer straight out of a
 # command substitution. Read it with mapfile, since an item may contain spaces.
 #
-# An empty answer means everything. Both callers already meant that by it, and
-# it is the safe reading of "I have not decided": an upgrade of all instances
-# is what the same command does without -i.
+# An empty answer means everything: an upgrade of all instances is what the
+# same command does without -i. Nothing else does. Esc shows the list again,
+# Ctrl+C stops the run, and a terminal that closes picks nothing.
 #
 # Typed numbers are validated rather than filtered. The pickers this replaces
 # built their list by silently dropping anything out of range, so asking for
@@ -4431,18 +4438,29 @@ ask_multi() {
     fi
 
     if [ "$(ui_renderer)" = "gum" ]; then
-        local chosen
-        chosen=$(gum choose --no-limit --height "$((count + 2))" \
-            --header "$question" "${items[@]}") || chosen=""
-        printf ' \033[1m%s\033[0m\n' "$question" >&2
-        if [ -z "$chosen" ]; then
-            _ui_answered "All"
-            printf '%s\n' "${items[@]}"
-        else
-            _ui_answered "$(printf '%s' "$chosen" | paste -sd, - | sed 's/,/, /g')"
-            printf '%s\n' "$chosen"
+        local chosen rc
+        # Enter on a highlighted item that is not picked picks nothing, which
+        # means all, so say so first.
+        printf '   \033[2mPress x to pick an item, then enter. Enter with nothing picked means all.\033[0m\n' >&2
+        while true; do
+            rc=0
+            chosen=$(gum choose --no-limit --height "$((count + 2))" \
+                --header "$question" "${items[@]}") || rc=$?
+            # Esc exits 1. It reads as "cancel", so it must not become "all".
+            [ "$rc" -eq 1 ] || break
+            print info "Esc picks nothing. Pick with x and press enter, or press Ctrl+C to stop." >&2
+        done
+        if ! _ui_gum_failed "$rc"; then
+            printf ' \033[1m%s\033[0m\n' "$question" >&2
+            if [ -z "$chosen" ]; then
+                _ui_answered "All"
+                printf '%s\n' "${items[@]}"
+            else
+                _ui_answered "$(printf '%s' "$chosen" | paste -sd, - | sed 's/,/, /g')"
+                printf '%s\n' "$chosen"
+            fi
+            return 0
         fi
-        return 0
     fi
 
     printf '\n \033[1m%s\033[0m\n\n' "$question" >&2
@@ -4454,21 +4472,31 @@ ask_multi() {
 
     local reply nums=() n picked=() bad seen
     while true; do
-        printf ' Numbers separated by commas, or enter for all: ' >&2
-        _ui_read_line reply || reply=""
+        printf ' Numbers separated by commas or spaces, or enter for all: ' >&2
+        # The terminal closed, or Ctrl+D: that is no answer, so nothing is picked.
+        _ui_read_line reply || return 1
 
-        reply="${reply// /}"
-        if [ -z "$reply" ] || [ "$reply" = "all" ]; then
+        # "1 2", "1,2" and "1, 2" mean the same. An empty place between commas
+        # is a slip and is asked again.
+        reply="$(printf '%s' "$reply" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+        if [ -z "$reply" ] || [ "${reply,,}" = "all" ]; then
             printf '%s\n' "${items[@]}"
             return 0
+        fi
+        if [[ "$reply" =~ ^, || "$reply" =~ ,$ || "$reply" =~ ,[[:space:]]*, ]]; then
+            print error "'${reply}' has an empty place between commas. Type numbers such as 1,3 or 1 3." >&2
+            continue
         fi
 
         picked=()
         bad=""
         seen=""
-        IFS=',' read -ra nums <<< "$reply"
+        read -ra nums <<< "${reply//,/ }"
         for n in "${nums[@]}"; do
-            if [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge 1 ] && [ "$n" -le "$count" ]; then
+            # Base 10, so 08 is 8. Four digits at most: a longer number wraps
+            # round in bash arithmetic and could land on a real item.
+            if [[ "$n" =~ ^0*[0-9]{1,4}$ ]] && ((10#$n >= 1 && 10#$n <= count)); then
+                n=$((10#$n))
                 # "1,1" is a slip, not a request to do it twice.
                 case " ${seen} " in
                     *" ${n} "*) continue ;;
@@ -4498,17 +4526,39 @@ ask_multi() {
     done
 }
 
-# ask_multi is reached from paths the operator asked for explicitly (-i, or
-# answering yes to "run maintenance scripts?"), and one of them has to survive
-# `curl | bash` — where stdin is the script and ui_interactive is therefore
+# ask_multi is reached from a path the operator asked for explicitly (-i), and
+# it has to survive `curl | bash` — where stdin is the script and ui_interactive is therefore
 # false, but a terminal is still right there. The unattended flags still win:
 # a cron or remote-triggered run must never stop on a question.
+#
+# /dev/tty is opened, not tested with -r: the device is readable for everyone,
+# also in a cron run that has no terminal behind it.
 _ui_can_ask() {
-    [ -n "${INTELIS_UNATTENDED:-}" ] && return 1
-    [ -n "${CI:-}" ] && return 1
-    [ "${DEBIAN_FRONTEND:-}" = "noninteractive" ] && return 1
+    ui_unattended && return 1
     ui_interactive && return 0
-    [ -r /dev/tty ] && [ -w /dev/tty ]
+    { : </dev/tty >/dev/tty; } 2>/dev/null
+}
+
+# _ui_gum_failed <exit status>: whether gum gave no answer and the caller must
+# ask again in plain text. 0 is an answer, and so is 1: "No", or Esc. 130 is
+# Ctrl+C, which stops the whole run, as it does at a plain prompt: gum catches
+# the key itself, so without this the default was taken and the run went on.
+# Anything else is gum failing, and the rest of the run uses plain prompts.
+_ui_gum_failed() {
+    case "$1" in
+    0 | 1) return 1 ;;
+    130)
+        printf '\n' >&2
+        print info "Stopped." >&2
+        # ask_multi runs beside the script, which is reading its answer. bash
+        # can lose an INT there and go on, so it gets a TERM.
+        if [ "$BASHPID" = "$$" ]; then kill -INT $$; else kill -TERM $$; fi
+        exit 130
+        ;;
+    esac
+    export INTELIS_UI=plain
+    print warning "The gum prompt failed (exit $1). Asking in plain text instead." >&2
+    return 0
 }
 
 _ui_read_line() {
@@ -4543,7 +4593,7 @@ ask_text() {
         return 0
     fi
 
-    local reply
+    local reply rc
     while true; do
         if [ "$(ui_renderer)" = "gum" ]; then
             printf '\n \033[1m%s\033[0m\n' "$question" >&2
@@ -4554,7 +4604,9 @@ ask_text() {
             if [ -n "$default" ] && { [ -z "$placeholder" ] || [ "$placeholder" = "$default" ]; }; then
                 printf '   \033[2mpress enter for: %s\033[0m\n' "$default" >&2
             fi
-            reply=$(gum input --placeholder "${placeholder:-$default}" --value "") || reply=""
+            rc=0
+            reply=$(gum input --placeholder "${placeholder:-$default}" --value "") || rc=$?
+            _ui_gum_failed "$rc" && continue
         else
             printf '\n \033[1m%s\033[0m\n' "$question" >&2
             [ -n "$default" ] && printf '   \033[2mpress enter for: %s\033[0m\n' "$default" >&2
@@ -4614,7 +4666,7 @@ _read_masked() {
 # asking twice only invites the operator to type their typo twice.
 ask_password() {
     local __outvar="$1" question="$2" confirm_question="${3-Confirm password}"
-    local first second
+    local first second rc
 
     if ! ui_interactive; then
         printf -v "$__outvar" '%s' ''
@@ -4624,11 +4676,15 @@ ask_password() {
     while true; do
         if [ "$(ui_renderer)" = "gum" ]; then
             printf '\n \033[1m%s\033[0m\n' "$question" >&2
-            first=$(gum input --password) || first=""
+            rc=0
+            first=$(gum input --password) || rc=$?
+            _ui_gum_failed "$rc" && continue
             _ui_answered "********"
             if [ -n "$confirm_question" ]; then
                 printf ' \033[1m%s\033[0m\n' "$confirm_question" >&2
-                second=$(gum input --password) || second=""
+                rc=0
+                second=$(gum input --password) || rc=$?
+                _ui_gum_failed "$rc" && continue
                 _ui_answered "********"
             else
                 second="$first"
