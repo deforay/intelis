@@ -112,6 +112,20 @@ final class PdfTbResultTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/Age:\s+42\b/', $text);
     }
 
+    /** The report prints each sample's own funding source, and none for a sample without one. */
+    #[RunInSeparateProcess]
+    public function testReportPrintsTheSamplesOwnFundingSource(): void
+    {
+        $this->tbReady();
+        $db = LegacyAppHarness::db();
+        $funding = $db->insert('r_funding_sources', ['funding_source_name' => 'Global Health Fund']);
+        $db->rawQuery('UPDATE form_tb SET funding_source = IF(tb_id = 1, ?, NULL)', [$funding]);
+        $pdf = $this->tbPdf();
+
+        self::assertMatchesRegularExpression('/Source of Funding:\s+Global Health Fund/', self::pageText($pdf, 1));
+        self::assertMatchesRegularExpression('/Source of Funding:\s+Facility Type:/', self::pageText($pdf, 2));
+    }
+
     /**
      * A stored value prints as the text it holds: markup is text, an mPDF
      * marker prints as typed, and nothing after the value goes missing.
@@ -432,8 +446,8 @@ final class PdfTbResultTest extends PdfOutputTestCase
 
     /**
      * Boots the app for a TB print, with $config and $sampleChanges made. The
-     * testing lab has a phone number, sample 1 has every request field, and
-     * sample 2 a second, reviewed test.
+     * testing lab has a phone number, each sample a funding source, sample 1
+     * every request field, and sample 2 a second, reviewed test.
      *
      * @param array<string, string> $config
      * @param array<int, array<string, ?string>> $sampleChanges
@@ -447,6 +461,8 @@ final class PdfTbResultTest extends PdfOutputTestCase
         $this->resultReady('tb', $config, $sampleChanges);
         $db = LegacyAppHarness::db();
         $db->rawQuery("UPDATE facility_details SET facility_mobile_numbers = '0780000111' WHERE facility_id = 5");
+        $funding = $db->insert('r_funding_sources', ['funding_source_name' => 'CDC']);
+        $db->rawQuery('UPDATE form_tb SET funding_source = ?', [$funding]);
         $db->insert('tb_tests', [
             'tb_id' => 2, 'lab_id' => 5, 'test_type' => 'Culture', 'test_result' => 'No growth',
             'sample_received_at_lab_datetime' => '2026-09-28 08:00:00',
