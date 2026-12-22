@@ -20,8 +20,12 @@ nouvelle machine.
 
 === "L'ancienne machine fonctionne"
 
-    Prévoir une clé USB. Le laboratoire ne peut pas utiliser InteLIS pendant le
-    déplacement. Choisir un moment où personne n'a de résultats à saisir.
+    Prévoir une clé USB. Le laboratoire y est copié dans un seul fichier. La
+    nouvelle machine supprime ce fichier quand le laboratoire est restauré.
+    L'ancienne machine garde tout.
+
+    Le laboratoire ne peut pas utiliser InteLIS pendant le déplacement. Choisir un
+    moment où personne n'a de résultats à saisir.
 
     ### Sur l'ancienne machine
 
@@ -86,7 +90,13 @@ nouvelle machine.
         tirets. Si le code est faux, il est demandé à nouveau.
     11. Vérifier le récapitulatif, puis appuyer sur Entrée (Yes).
     12. Attendre 10 à 20 minutes. Le programme d'installation affiche
-        `Every record arrived`, puis se termine par `Setup is complete.`
+        `Every record arrived`, puis se termine par `Setup is complete.` Il
+        supprime ensuite le fichier de la clé USB.
+
+    ??? failure "S'il affiche `The move file could not be deleted`"
+
+        Le laboratoire est restauré. Brancher la clé USB et supprimer le fichier
+        dont le nom commence par `lab-move-`.
 
     ??? failure "Si le laboratoire n'est pas trouvé sur la clé"
 

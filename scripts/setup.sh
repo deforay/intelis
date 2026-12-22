@@ -1447,9 +1447,11 @@ find_move_file() {
                 findmnt -rno TARGET -S "UUID=${key}" >/dev/null 2>&1 && continue
                 mount -o ro,nosuid,nodev,noexec "UUID=${key}" "$MOVE_DRIVE_MOUNT" 2>/dev/null || continue
                 move_drive_mounted=true
+                move_drive_uuid="$key"
                 mapfile -t files < <(list_move_files "$MOVE_DRIVE_MOUNT")
                 [[ ${#files[@]} -gt 0 ]] && break
                 release_move_drive
+                move_drive_uuid=""
             done
         fi
         [[ ${#files[@]} -gt 0 ]] && break
@@ -1499,6 +1501,7 @@ open_move_file() {
 
     print header "Opening the move file"
     print info "File: $(basename "$intelis_move_file")"
+    print info "Setup deletes this file when the whole lab is restored. If setup stops before that, the file stays."
     mkdir -p "$MOVE_WORK"
     chmod 700 "$MOVE_WORK"
     size_kb="$(du -k --apparent-size "$intelis_move_file" | cut -f1)"
@@ -1557,9 +1560,41 @@ open_move_file() {
     fi
     # Only an empty or half-imported database can be here. It is kept as a copy.
     DB_STRATEGY_FLAG=rename
+    move_file_opened="$(move_file_mark "$intelis_move_file")"
     release_move_drive
     print success "Lab from $(move_note "$intelis_move_dir" machine), closed for the move on $(move_note "$intelis_move_dir" created)"
     log_action "Move file opened: ${intelis_move_file}"
+}
+
+# The first bytes of a move file hold random salt, so no two files share them.
+move_file_mark() { # move_file_mark <file>
+    head -c 512 "$1" 2>/dev/null | sha256sum | cut -d' ' -f1
+}
+
+# Deletes the move file once the lab is here, so no copy of the patients' data
+# stays on a USB drive. Setup took a while, so the drive can be gone, or another
+# one can be in its place: only the file setup opened is deleted. The old machine
+# still holds everything. Returns 1 when the file is still there, or may be.
+delete_move_file() {
+    local file="$intelis_move_file" folder
+    if [[ -n "$move_drive_uuid" ]]; then
+        # Setup opened this drive itself. The desktop can have opened it since.
+        folder="$(findmnt -rnfo TARGET -S "UUID=${move_drive_uuid}" 2>/dev/null | head -n 1)" || folder=""
+        if [[ -n "$folder" ]]; then
+            folder="$(printf '%b' "$folder")"
+        else
+            mount -o rw,nosuid,nodev,noexec "UUID=${move_drive_uuid}" "$MOVE_DRIVE_MOUNT" 2>/dev/null || return 1
+            move_drive_mounted=true
+            folder="$MOVE_DRIVE_MOUNT"
+        fi
+        file="${folder}/${file#"${MOVE_DRIVE_MOUNT}/"}"
+    fi
+    if [[ -z "$move_file_opened" || ! -f "$file" || "$(move_file_mark "$file")" != "$move_file_opened" ]] ||
+        ! rm -f -- "$file" 2>/dev/null || ! sync -f "$(dirname "$file")" 2>/dev/null; then
+        release_move_drive
+        return 1
+    fi
+    release_move_drive
 }
 
 # After the import, before migrations change anything: every table that matters
@@ -1607,6 +1642,8 @@ intelis_sql_file=""
 intelis_pick_backup=false
 # Set by --move-file, and the folder open_move_file unpacks it into.
 intelis_move_file=""
+move_file_opened=""
+move_drive_uuid=""
 move_file_given=false
 intelis_move_dir=""
 DB_STRATEGY_FLAG=""
@@ -2602,8 +2639,16 @@ fi
 
 print success "Setup is complete."
 if [[ -n "$intelis_move_dir" ]]; then
-    ${CONFIG_SETTINGS_RESTORED:-false} ||
+    if ! ${CONFIG_SETTINGS_RESTORED:-false}; then
         print warning "The old machine's settings could not be taken over. Check the modules and the STS address under System Configuration."
+        print info "The move file was kept: $(basename "$intelis_move_file"). Delete it once the lab works here."
+    elif delete_move_file; then
+        print success "The move file was deleted, because the whole lab is on this machine now."
+        log_action "Move file deleted: ${intelis_move_file}"
+    else
+        print warning "The move file could not be deleted. Delete it from the USB drive yourself: $(basename "$intelis_move_file")"
+        log_action "Move file not deleted: ${intelis_move_file}"
+    fi
     print info "Log in with the same user name and password as on the old machine."
     print info "Keep the old machine switched off. Do not erase it until the lab has worked here for a while."
     [[ -z "$(find "${intelis_move_dir}/backups/db" -name 'interfacing-*' -print -quit)" ]] ||
