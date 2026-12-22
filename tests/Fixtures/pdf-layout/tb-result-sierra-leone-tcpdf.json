@@ -1,0 +1,1446 @@
+[
+    [
+        {
+            "text": "[Test Lab]",
+            "y": 64.554205,
+            "cells": [
+                [
+                    281.19,
+                    314.086
+                ]
+            ]
+        },
+        {
+            "text": "[CENTRAL LAB]",
+            "y": 76.040787,
+            "cells": [
+                [
+                    266.8805,
+                    328.3955
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT REPORT FOR TB TEST]",
+            "y": 88.67937,
+            "cells": [
+                [
+                    189.509,
+                    405.767
+                ]
+            ]
+        },
+        {
+            "text": "[HEALTH FACILITY] [REGION] [DISTRICT]",
+            "y": 144.060473,
+            "cells": [
+                [
+                    30.596457,
+                    108.113457
+                ],
+                [
+                    246.029691,
+                    281.534691
+                ],
+                [
+                    407.604617,
+                    449.103617
+                ]
+            ]
+        },
+        {
+            "text": "[Hillside Clinic] [Riverside District]",
+            "y": 161.436474,
+            "cells": [
+                [
+                    30.596457,
+                    89.618457
+                ],
+                [
+                    407.604617,
+                    481.629617
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT DETAILS]",
+            "y": 200.923225,
+            "cells": [
+                [
+                    30.596457,
+                    116.727957
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT NAME] [Amina Kamara] [NATIONAL ID NO] [TBP-0001]",
+            "y": 219.709226,
+            "cells": [
+                [
+                    30.596457,
+                    92.471457
+                ],
+                [
+                    165.242228,
+                    219.799478
+                ],
+                [
+                    299.888,
+                    367.7195
+                ],
+                [
+                    434.533772,
+                    471.675272
+                ]
+            ]
+        },
+        {
+            "text": "[MDR TB NO] [MDR-42] [REASON FOR REQUEST] [Follow Up]",
+            "y": 239.209227,
+            "cells": [
+                [
+                    30.596457,
+                    77.340957
+                ],
+                [
+                    165.242228,
+                    195.948728
+                ],
+                [
+                    299.888,
+                    397.06475
+                ],
+                [
+                    434.533772,
+                    471.205022
+                ]
+            ]
+        },
+        {
+            "text": "[TB PATIENT CATEGORY] [New] [REGION]",
+            "y": 258.709228,
+            "cells": [
+                [
+                    30.596457,
+                    128.226957
+                ],
+                [
+                    165.242228,
+                    181.742228
+                ],
+                [
+                    299.888,
+                    332.43425
+                ]
+            ]
+        },
+        {
+            "text": "[AGE] [36 Year(s) 4 Months] [RESIDENCE ADDRESS] [12 River Road]",
+            "y": 278.209229,
+            "cells": [
+                [
+                    30.596457,
+                    48.474207
+                ],
+                [
+                    165.242228,
+                    239.978978
+                ],
+                [
+                    299.888,
+                    390.64625
+                ],
+                [
+                    434.533772,
+                    487.259522
+                ]
+            ]
+        },
+        {
+            "text": "[SEX] [Female]",
+            "y": 297.70923,
+            "cells": [
+                [
+                    30.596457,
+                    47.104707
+                ],
+                [
+                    165.242228,
+                    192.747728
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICAL DETAILS]",
+            "y": 315.67323,
+            "cells": [
+                [
+                    30.596457,
+                    120.510957
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICIAN'S NAME] [Dr Deng] [FACILITY] [Hillside Clinic]",
+            "y": 334.459231,
+            "cells": [
+                [
+                    30.596457,
+                    106.347957
+                ],
+                [
+                    167.535728,
+                    198.250478
+                ],
+                [
+                    299.888,
+                    337.013
+                ],
+                [
+                    434.533772,
+                    483.571772
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN DETAILS]",
+            "y": 352.423232,
+            "cells": [
+                [
+                    30.596457,
+                    125.941707
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN TYPE] [COLLECTED] [20-Sep-2026 10:00:00]",
+            "y": 371.209233,
+            "cells": [
+                [
+                    30.596457,
+                    97.528707
+                ],
+                [
+                    299.888,
+                    350.30375
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[TESTS REQUESTED] [xpert] [REASON FOR TEST] [Follow Up]",
+            "y": 390.709234,
+            "cells": [
+                [
+                    30.596457,
+                    110.819457
+                ],
+                [
+                    165.242228,
+                    183.581978
+                ],
+                [
+                    299.888,
+                    378.27125
+                ],
+                [
+                    434.533772,
+                    471.205022
+                ]
+            ]
+        },
+        {
+            "text": "[APPEARANCE] [RECEIVED] [29-Sep-2026 08:00:00]",
+            "y": 410.209235,
+            "cells": [
+                [
+                    30.596457,
+                    88.346457
+                ],
+                [
+                    299.888,
+                    342.062
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[VOLUME] [REQUESTED BY] [Test User]",
+            "y": 429.709236,
+            "cells": [
+                [
+                    30.596457,
+                    65.889957
+                ],
+                [
+                    299.888,
+                    364.9805
+                ],
+                [
+                    434.533772,
+                    470.289272
+                ]
+            ]
+        },
+        {
+            "text": "[SUSCEPTIBILITY RESULTS]",
+            "y": 447.673237,
+            "cells": [
+                [
+                    30.596457,
+                    158.448207
+                ]
+            ]
+        },
+        {
+            "text": "[TESTING LAB] [Central Lab] [SAMPLE TESTED DATE TIME] [30-Sep-2026 11:00:00]",
+            "y": 466.459238,
+            "cells": [
+                [
+                    30.596457,
+                    85.599207
+                ],
+                [
+                    165.242228,
+                    207.886478
+                ],
+                [
+                    299.888,
+                    415.85825
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[Microscopy Test Results]",
+            "y": 494.650989,
+            "cells": [
+                [
+                    248.291375,
+                    345.484625
+                ]
+            ]
+        },
+        {
+            "text": "[No AFB] [Result] [Actual Number]",
+            "y": 512.65099,
+            "cells": [
+                [
+                    41.428361,
+                    71.672861
+                ],
+                [
+                    204.169537,
+                    229.381537
+                ],
+                [
+                    427.775926,
+                    486.449926
+                ]
+            ]
+        },
+        {
+            "text": "[1] [MTB detected] [7]",
+            "y": 530.535491,
+            "cells": [
+                [
+                    54.257111,
+                    58.844111
+                ],
+                [
+                    191.097412,
+                    242.453662
+                ],
+                [
+                    454.819426,
+                    459.406426
+                ]
+            ]
+        },
+        {
+            "text": "[XPERT MTB RESULT : T (MTB detected rifampicin resistance not detected)]",
+            "y": 550.129241,
+            "cells": [
+                [
+                    30.596457,
+                    428.801457
+                ]
+            ]
+        },
+        {
+            "text": "[TB LAM RESULT : Positive]",
+            "y": 568.691739,
+            "cells": [
+                [
+                    30.596457,
+                    171.266457
+                ]
+            ]
+        },
+        {
+            "text": "[FINAL INTERPRETATION : positive]",
+            "y": 587.254238,
+            "cells": [
+                [
+                    30.596457,
+                    215.636457
+                ]
+            ]
+        },
+        {
+            "text": "[COMMENTS : Repeat in two weeks]",
+            "y": 606.213488,
+            "cells": [
+                [
+                    30.596457,
+                    162.167457
+                ]
+            ]
+        },
+        {
+            "text": "[For questions concerning this report, contact the Laboratory at Telephone Number 0780000111]",
+            "y": 643.828989,
+            "cells": [
+                [
+                    28.346457,
+                    401.526957
+                ]
+            ]
+        },
+        {
+            "text": "[Print Time : 01-Oct-2026 12:00:00] [Result Approved : Test User] [Date : 30-Sep-2026 15:00:00]",
+            "y": 678.963489,
+            "cells": [
+                [
+                    28.346457,
+                    153.069957
+                ],
+                [
+                    207.874152,
+                    311.494152
+                ],
+                [
+                    387.401848,
+                    493.802098
+                ]
+            ]
+        },
+        {
+            "text": "[NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug]",
+            "y": 691.71349,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony]",
+            "y": 704.463491,
+            "cells": [
+                [
+                    28.346457,
+                    566.92955
+                ]
+            ]
+        },
+        {
+            "text": "[counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9]",
+            "y": 717.213492,
+            "cells": [
+                [
+                    28.346457,
+                    566.929545
+                ]
+            ]
+        },
+        {
+            "text": "[AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1]",
+            "y": 729.963493,
+            "cells": [
+                [
+                    28.346457,
+                    566.929549
+                ]
+            ]
+        },
+        {
+            "text": "[Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB =]",
+            "y": 742.713494,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid]",
+            "y": 755.463495,
+            "cells": [
+                [
+                    28.346457,
+                    478.111707
+                ]
+            ]
+        },
+        {
+            "text": "[Page 1 of 1]",
+            "y": 810.623543,
+            "cells": [
+                [
+                    259.602,
+                    300.522
+                ]
+            ]
+        }
+    ],
+    [
+        {
+            "text": "[Test Lab]",
+            "y": 64.554205,
+            "cells": [
+                [
+                    281.19,
+                    314.086
+                ]
+            ]
+        },
+        {
+            "text": "[CENTRAL LAB]",
+            "y": 76.040787,
+            "cells": [
+                [
+                    266.8805,
+                    328.3955
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT REPORT FOR TB TEST]",
+            "y": 88.67937,
+            "cells": [
+                [
+                    189.509,
+                    405.767
+                ]
+            ]
+        },
+        {
+            "text": "[HEALTH FACILITY] [REGION] [DISTRICT]",
+            "y": 144.060473,
+            "cells": [
+                [
+                    30.596457,
+                    108.113457
+                ],
+                [
+                    246.029691,
+                    281.534691
+                ],
+                [
+                    407.604617,
+                    449.103617
+                ]
+            ]
+        },
+        {
+            "text": "[Hillside Clinic] [Riverside District]",
+            "y": 161.436474,
+            "cells": [
+                [
+                    30.596457,
+                    89.618457
+                ],
+                [
+                    407.604617,
+                    481.629617
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT DETAILS]",
+            "y": 200.923225,
+            "cells": [
+                [
+                    30.596457,
+                    116.727957
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT NAME] [Jean Mukendi] [NATIONAL ID NO] [TBP-0002]",
+            "y": 219.709226,
+            "cells": [
+                [
+                    30.596457,
+                    92.471457
+                ],
+                [
+                    165.242228,
+                    216.598478
+                ],
+                [
+                    299.888,
+                    367.7195
+                ],
+                [
+                    434.533772,
+                    471.675272
+                ]
+            ]
+        },
+        {
+            "text": "[MDR TB NO] [REASON FOR REQUEST]",
+            "y": 239.324727,
+            "cells": [
+                [
+                    30.596457,
+                    77.340957
+                ],
+                [
+                    299.888,
+                    397.06475
+                ]
+            ]
+        },
+        {
+            "text": "[TB PATIENT CATEGORY] [REGION]",
+            "y": 258.824728,
+            "cells": [
+                [
+                    30.596457,
+                    128.226957
+                ],
+                [
+                    299.888,
+                    332.43425
+                ]
+            ]
+        },
+        {
+            "text": "[AGE] [36 Year(s) 4 Months] [RESIDENCE ADDRESS]",
+            "y": 278.209229,
+            "cells": [
+                [
+                    30.596457,
+                    48.474207
+                ],
+                [
+                    165.242228,
+                    239.978978
+                ],
+                [
+                    299.888,
+                    390.64625
+                ]
+            ]
+        },
+        {
+            "text": "[SEX] [Male]",
+            "y": 297.70923,
+            "cells": [
+                [
+                    30.596457,
+                    47.104707
+                ],
+                [
+                    165.242228,
+                    183.119978
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICAL DETAILS]",
+            "y": 315.67323,
+            "cells": [
+                [
+                    30.596457,
+                    120.510957
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICIAN'S NAME] [FACILITY] [Hillside Clinic]",
+            "y": 334.459231,
+            "cells": [
+                [
+                    30.596457,
+                    106.347957
+                ],
+                [
+                    299.888,
+                    337.013
+                ],
+                [
+                    434.533772,
+                    483.571772
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN DETAILS]",
+            "y": 352.423232,
+            "cells": [
+                [
+                    30.596457,
+                    125.941707
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN TYPE] [COLLECTED] [21-Sep-2026 10:00:00]",
+            "y": 371.209233,
+            "cells": [
+                [
+                    30.596457,
+                    97.528707
+                ],
+                [
+                    299.888,
+                    350.30375
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[TESTS REQUESTED] [REASON FOR TEST]",
+            "y": 390.824734,
+            "cells": [
+                [
+                    30.596457,
+                    110.819457
+                ],
+                [
+                    299.888,
+                    378.27125
+                ]
+            ]
+        },
+        {
+            "text": "[APPEARANCE] [RECEIVED] [29-Sep-2026 08:00:00]",
+            "y": 410.209235,
+            "cells": [
+                [
+                    30.596457,
+                    88.346457
+                ],
+                [
+                    299.888,
+                    342.062
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[VOLUME] [REQUESTED BY]",
+            "y": 429.824736,
+            "cells": [
+                [
+                    30.596457,
+                    65.889957
+                ],
+                [
+                    299.888,
+                    364.9805
+                ]
+            ]
+        },
+        {
+            "text": "[SUSCEPTIBILITY RESULTS]",
+            "y": 447.673237,
+            "cells": [
+                [
+                    30.596457,
+                    158.448207
+                ]
+            ]
+        },
+        {
+            "text": "[TESTING LAB] [Central Lab] [SAMPLE TESTED DATE TIME] [30-Sep-2026 11:00:00]",
+            "y": 466.459238,
+            "cells": [
+                [
+                    30.596457,
+                    85.599207
+                ],
+                [
+                    165.242228,
+                    207.886478
+                ],
+                [
+                    299.888,
+                    415.85825
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[Microscopy Test Results]",
+            "y": 494.650989,
+            "cells": [
+                [
+                    248.291375,
+                    345.484625
+                ]
+            ]
+        },
+        {
+            "text": "[No AFB] [Result] [Actual Number]",
+            "y": 512.65099,
+            "cells": [
+                [
+                    41.428361,
+                    71.672861
+                ],
+                [
+                    204.169537,
+                    229.381537
+                ],
+                [
+                    427.775926,
+                    486.449926
+                ]
+            ]
+        },
+        {
+            "text": "[1] [Scanty] [3]",
+            "y": 530.535491,
+            "cells": [
+                [
+                    54.257111,
+                    58.844111
+                ],
+                [
+                    204.165412,
+                    229.385662
+                ],
+                [
+                    454.819426,
+                    459.406426
+                ]
+            ]
+        },
+        {
+            "text": "[2] [MTB not detected]",
+            "y": 548.535492,
+            "cells": [
+                [
+                    54.257111,
+                    58.844111
+                ],
+                [
+                    184.216912,
+                    249.334162
+                ]
+            ]
+        },
+        {
+            "text": "[XPERT MTB RESULT : N (MTB not detected)]",
+            "y": 568.129242,
+            "cells": [
+                [
+                    30.596457,
+                    264.990207
+                ]
+            ]
+        },
+        {
+            "text": "[TB LAM RESULT :]",
+            "y": 586.69174,
+            "cells": [
+                [
+                    30.596457,
+                    124.995207
+                ]
+            ]
+        },
+        {
+            "text": "[FINAL INTERPRETATION : negative]",
+            "y": 605.254239,
+            "cells": [
+                [
+                    30.596457,
+                    218.763957
+                ]
+            ]
+        },
+        {
+            "text": "[For questions concerning this report, contact the Laboratory at Telephone Number 0780000111]",
+            "y": 644.463489,
+            "cells": [
+                [
+                    28.346457,
+                    401.526957
+                ]
+            ]
+        },
+        {
+            "text": "[Print Time : 01-Oct-2026 12:00:00] [Result Approved : Test User] [Date : 30-Sep-2026 15:00:00]",
+            "y": 679.597989,
+            "cells": [
+                [
+                    28.346457,
+                    153.069957
+                ],
+                [
+                    207.874152,
+                    311.494152
+                ],
+                [
+                    387.401848,
+                    493.802098
+                ]
+            ]
+        },
+        {
+            "text": "[NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug]",
+            "y": 692.34799,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony]",
+            "y": 705.097991,
+            "cells": [
+                [
+                    28.346457,
+                    566.92955
+                ]
+            ]
+        },
+        {
+            "text": "[counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9]",
+            "y": 717.847992,
+            "cells": [
+                [
+                    28.346457,
+                    566.929545
+                ]
+            ]
+        },
+        {
+            "text": "[AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1]",
+            "y": 730.597993,
+            "cells": [
+                [
+                    28.346457,
+                    566.929549
+                ]
+            ]
+        },
+        {
+            "text": "[Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB =]",
+            "y": 743.347994,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid]",
+            "y": 756.097995,
+            "cells": [
+                [
+                    28.346457,
+                    478.111707
+                ]
+            ]
+        },
+        {
+            "text": "[Page 1 of 1]",
+            "y": 810.623543,
+            "cells": [
+                [
+                    259.602,
+                    300.522
+                ]
+            ]
+        }
+    ],
+    [
+        {
+            "text": "[Test Lab]",
+            "y": 64.554205,
+            "cells": [
+                [
+                    281.19,
+                    314.086
+                ]
+            ]
+        },
+        {
+            "text": "[CENTRAL LAB]",
+            "y": 76.040787,
+            "cells": [
+                [
+                    266.8805,
+                    328.3955
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT REPORT FOR TB TEST]",
+            "y": 88.67937,
+            "cells": [
+                [
+                    189.509,
+                    405.767
+                ]
+            ]
+        },
+        {
+            "text": "[HEALTH FACILITY] [REGION] [DISTRICT]",
+            "y": 144.060473,
+            "cells": [
+                [
+                    30.596457,
+                    108.113457
+                ],
+                [
+                    246.029691,
+                    281.534691
+                ],
+                [
+                    407.604617,
+                    449.103617
+                ]
+            ]
+        },
+        {
+            "text": "[Hillside Clinic] [Riverside District]",
+            "y": 161.436474,
+            "cells": [
+                [
+                    30.596457,
+                    89.618457
+                ],
+                [
+                    407.604617,
+                    481.629617
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT DETAILS]",
+            "y": 200.923225,
+            "cells": [
+                [
+                    30.596457,
+                    116.727957
+                ]
+            ]
+        },
+        {
+            "text": "[PATIENT NAME] [Grace Okafor] [NATIONAL ID NO] [TBP-0003]",
+            "y": 219.709226,
+            "cells": [
+                [
+                    30.596457,
+                    92.471457
+                ],
+                [
+                    165.242228,
+                    214.758728
+                ],
+                [
+                    299.888,
+                    367.7195
+                ],
+                [
+                    434.533772,
+                    471.675272
+                ]
+            ]
+        },
+        {
+            "text": "[MDR TB NO] [REASON FOR REQUEST]",
+            "y": 239.324727,
+            "cells": [
+                [
+                    30.596457,
+                    77.340957
+                ],
+                [
+                    299.888,
+                    397.06475
+                ]
+            ]
+        },
+        {
+            "text": "[TB PATIENT CATEGORY] [REGION]",
+            "y": 258.824728,
+            "cells": [
+                [
+                    30.596457,
+                    128.226957
+                ],
+                [
+                    299.888,
+                    332.43425
+                ]
+            ]
+        },
+        {
+            "text": "[AGE] [36 Year(s) 4 Months] [RESIDENCE ADDRESS]",
+            "y": 278.209229,
+            "cells": [
+                [
+                    30.596457,
+                    48.474207
+                ],
+                [
+                    165.242228,
+                    239.978978
+                ],
+                [
+                    299.888,
+                    390.64625
+                ]
+            ]
+        },
+        {
+            "text": "[SEX] [Female]",
+            "y": 297.70923,
+            "cells": [
+                [
+                    30.596457,
+                    47.104707
+                ],
+                [
+                    165.242228,
+                    192.747728
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICAL DETAILS]",
+            "y": 315.67323,
+            "cells": [
+                [
+                    30.596457,
+                    120.510957
+                ]
+            ]
+        },
+        {
+            "text": "[CLINICIAN'S NAME] [FACILITY] [Hillside Clinic]",
+            "y": 334.459231,
+            "cells": [
+                [
+                    30.596457,
+                    106.347957
+                ],
+                [
+                    299.888,
+                    337.013
+                ],
+                [
+                    434.533772,
+                    483.571772
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN DETAILS]",
+            "y": 352.423232,
+            "cells": [
+                [
+                    30.596457,
+                    125.941707
+                ]
+            ]
+        },
+        {
+            "text": "[SPECIMEN TYPE] [COLLECTED] [22-Sep-2026 10:00:00]",
+            "y": 371.209233,
+            "cells": [
+                [
+                    30.596457,
+                    97.528707
+                ],
+                [
+                    299.888,
+                    350.30375
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[TESTS REQUESTED] [REASON FOR TEST]",
+            "y": 390.824734,
+            "cells": [
+                [
+                    30.596457,
+                    110.819457
+                ],
+                [
+                    299.888,
+                    378.27125
+                ]
+            ]
+        },
+        {
+            "text": "[APPEARANCE] [RECEIVED] [29-Sep-2026 08:00:00]",
+            "y": 410.209235,
+            "cells": [
+                [
+                    30.596457,
+                    88.346457
+                ],
+                [
+                    299.888,
+                    342.062
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[VOLUME] [REQUESTED BY]",
+            "y": 429.824736,
+            "cells": [
+                [
+                    30.596457,
+                    65.889957
+                ],
+                [
+                    299.888,
+                    364.9805
+                ]
+            ]
+        },
+        {
+            "text": "[SUSCEPTIBILITY RESULTS]",
+            "y": 447.673237,
+            "cells": [
+                [
+                    30.596457,
+                    158.448207
+                ]
+            ]
+        },
+        {
+            "text": "[TESTING LAB] [Central Lab] [SAMPLE TESTED DATE TIME] [30-Sep-2026 11:00:00]",
+            "y": 466.459238,
+            "cells": [
+                [
+                    30.596457,
+                    85.599207
+                ],
+                [
+                    165.242228,
+                    207.886478
+                ],
+                [
+                    299.888,
+                    415.85825
+                ],
+                [
+                    434.533772,
+                    516.629522
+                ]
+            ]
+        },
+        {
+            "text": "[Microscopy Test Results]",
+            "y": 494.650989,
+            "cells": [
+                [
+                    248.291375,
+                    345.484625
+                ]
+            ]
+        },
+        {
+            "text": "[No AFB] [Result] [Actual Number]",
+            "y": 512.65099,
+            "cells": [
+                [
+                    41.428361,
+                    71.672861
+                ],
+                [
+                    204.169537,
+                    229.381537
+                ],
+                [
+                    427.775926,
+                    486.449926
+                ]
+            ]
+        },
+        {
+            "text": "[1] [MTB not detected]",
+            "y": 530.535491,
+            "cells": [
+                [
+                    54.257111,
+                    58.844111
+                ],
+                [
+                    184.216912,
+                    249.334162
+                ]
+            ]
+        },
+        {
+            "text": "[XPERT MTB RESULT : N (MTB not detected)]",
+            "y": 550.129241,
+            "cells": [
+                [
+                    30.596457,
+                    264.990207
+                ]
+            ]
+        },
+        {
+            "text": "[TB LAM RESULT :]",
+            "y": 568.691739,
+            "cells": [
+                [
+                    30.596457,
+                    124.995207
+                ]
+            ]
+        },
+        {
+            "text": "[FINAL INTERPRETATION : negative]",
+            "y": 587.254238,
+            "cells": [
+                [
+                    30.596457,
+                    218.763957
+                ]
+            ]
+        },
+        {
+            "text": "[For questions concerning this report, contact the Laboratory at Telephone Number 0780000111]",
+            "y": 626.463488,
+            "cells": [
+                [
+                    28.346457,
+                    401.526957
+                ]
+            ]
+        },
+        {
+            "text": "[Print Time : 01-Oct-2026 12:00:00] [Result Approved : Test User] [Date : 30-Sep-2026 15:00:00]",
+            "y": 661.597989,
+            "cells": [
+                [
+                    28.346457,
+                    153.069957
+                ],
+                [
+                    207.874152,
+                    311.494152
+                ],
+                [
+                    387.401848,
+                    493.802098
+                ]
+            ]
+        },
+        {
+            "text": "[NP = Not Provided, DST = Drug Susceptibility Testing, LJ = Lowenstein-Jensen, MDR = Multi-Drug Resistant TB Strain, XDR = Extensively Drug]",
+            "y": 674.347989,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Resistant TB Strain, MGIT = Mycobacteria Growth Indicator Tube, NTM = Non-TB Mycobacterium, ZN = Ziehl-Neelsen, 1-100 = Absolute colony]",
+            "y": 687.09799,
+            "cells": [
+                [
+                    28.346457,
+                    566.92955
+                ]
+            ]
+        },
+        {
+            "text": "[counts on solid media, Smear Microscopy Grading 1-9/100 fields = absolute number of AFBs seen per 100 fields, 1+= 1-100/100 fields, 2+=1-9]",
+            "y": 699.847991,
+            "cells": [
+                [
+                    28.346457,
+                    566.929545
+                ]
+            ]
+        },
+        {
+            "text": "[AFBs/field; 3+=10+AFBs/field, FM = Fluorescent Microscopy, Negative = Zero AFBs/1 Length, Scanty = 1-29 AFB/1 Length, 2+=10-100 AFB/1]",
+            "y": 712.597992,
+            "cells": [
+                [
+                    28.346457,
+                    566.929549
+                ]
+            ]
+        },
+        {
+            "text": "[Field on average, 3+=>100 AFB/1 Field on average, LPA = Line Probe Assay, FLQ = Fluoroquinolones(Ofloxacin, Moxifloxacin), EMB =]",
+            "y": 725.347993,
+            "cells": [
+                [
+                    28.346457,
+                    566.929551
+                ]
+            ]
+        },
+        {
+            "text": "[Ethambutol, AG/CP = Injectable antibiotics(Kanamycin, Amikacin/Capreomycin, Viomycin), PAS = Para-Aminosalicylic Acid]",
+            "y": 738.097994,
+            "cells": [
+                [
+                    28.346457,
+                    478.111707
+                ]
+            ]
+        },
+        {
+            "text": "[Page 1 of 1]",
+            "y": 810.623543,
+            "cells": [
+                [
+                    259.602,
+                    300.522
+                ]
+            ]
+        }
+    ]
+]
