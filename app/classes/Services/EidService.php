@@ -101,6 +101,42 @@ final class EidService extends AbstractTestService
         return array_change_key_case($eidResults, CASE_LOWER)[mb_strtolower($result, 'UTF-8')] ?? $result;
     }
 
+    /** The protocols the request form lists for the mother, beside "other". */
+    public const array MOTHER_ARV_PROTOCOLS = ['Nothing', 'TELE (TDF+TC+EFV)'];
+
+    /**
+     * The mother's ARV protocol to save from a request form: the one picked, or the
+     * text typed for "other".
+     *
+     * @param array<string, mixed> $post
+     */
+    public static function postedArvProtocol(array $post): ?string
+    {
+        $protocol = trim((string) ($post['motherArvProtocol'] ?? ''));
+        if ($protocol === 'other') {
+            $protocol = trim((string) ($post['motherArvProtocolOther'] ?? '')) ?: 'other';
+        }
+        return self::arvProtocol($protocol);
+    }
+
+    /**
+     * A stored ARV protocol, or null for none. 0 is none: the column held numbers
+     * only before 5.9.30 and kept a 0 for any text, and a lab not yet updated still
+     * sends one.
+     */
+    public static function arvProtocol(mixed $stored): ?string
+    {
+        $protocol = trim((string) $stored);
+        return $protocol === '' || $protocol === '0' ? null : $protocol;
+    }
+
+    /** A weight in kg as typed, with a point or a comma, or null when it is not a number. */
+    public static function postedWeight(mixed $weight): ?float
+    {
+        $weight = str_replace(',', '.', trim((string) $weight));
+        return is_numeric($weight) ? (float) $weight : null;
+    }
+
     /**
      * The infant's age when the sample was collected, for a printed result: in months,
      * or in days under one month. A later reprint keeps it. With no usable birth or

@@ -9,6 +9,10 @@ use App\Utilities\DateUtility;
 
 $eidObj = ContainerRegistry::get(EidService::class);
 
+// A protocol the list does not hold was typed for "other".
+$arvProtocol = EidService::arvProtocol($eidInfo['mother_arv_protocol']);
+$arvProtocolIsOther = $arvProtocol !== null && !in_array($arvProtocol, EidService::MOTHER_ARV_PROTOCOLS, true);
+
 
 $eidResults = $eidObj->getEidResults();
 
@@ -279,11 +283,12 @@ if (isset($eidInfo['facility_id']) && $eidInfo['facility_id'] > 0) {
                                     <td>
                                         <select class="form-control" name="motherArvProtocol" id="motherArvProtocol" onchange="showArvProtocolOtherOption()">
                                             <option value=''> <?= _translate('-- Select --'); ?> </option>
-                                            <option value="Nothing" <?php echo ($eidInfo['mother_arv_protocol'] == 'Nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?> </option>
-                                            <option value="TELE (TDF+TC+EFV)" <?php echo ($eidInfo['mother_arv_protocol'] == 'TELE (TDF+TC+EFV)') ? "selected='selected'" : ""; ?>><?= _translate('TELE (TDF+TC+EFV)'); ?> </option>
-                                            <option value="other" <?php echo ($eidInfo['mother_arv_protocol'] == 'other') ? "selected='selected'" : ""; ?>><?= _translate('Other'); ?></option>
+                                            <option value="Nothing" <?php echo ($arvProtocol === 'Nothing') ? "selected='selected'" : ""; ?>> <?= _translate('Nothing'); ?> </option>
+                                            <option value="TELE (TDF+TC+EFV)" <?php echo ($arvProtocol === 'TELE (TDF+TC+EFV)') ? "selected='selected'" : ""; ?>><?= _translate('TELE (TDF+TC+EFV)'); ?> </option>
+                                            <option value="other" <?php echo $arvProtocolIsOther ? "selected='selected'" : ""; ?>><?= _translate('Other'); ?></option>
                                         </select>
-                                        <input type="text" class="form-control" name="motherArvProtocolOther" id="motherArvProtocolOther" style="display:none;" />
+                                        <input type="text" class="form-control" name="motherArvProtocolOther" id="motherArvProtocolOther" style="<?= $arvProtocolIsOther ? '' : 'display:none;'; ?>"
+                                            value="<?= _escapeRequestValue($arvProtocolIsOther && $arvProtocol !== 'other' ? $arvProtocol : ''); ?>" />
 
                                     </td>
                                     <th scope="row"><?= _translate('Date of Initiation'); ?></th>

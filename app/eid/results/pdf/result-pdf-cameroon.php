@@ -116,6 +116,14 @@ $sex = match (strtolower(trim((string) ($result['child_gender'] ?? '')))) {
     default => _translate(ucwords(str_replace('_', ' ', (string) $result['child_gender']))),
 };
 
+// "Nothing" and "other" are choices of the request form. The rest is a name or typed text.
+$arvProtocol = EidService::arvProtocol($result['mother_arv_protocol']);
+$arvProtocol = match ($arvProtocol) {
+    'Nothing' => _translate('Nothing'),
+    'other' => _translate('Other'),
+    default => $arvProtocol,
+};
+
 $html = $fields([
     _toUpperCase(_translate('Health Facility/POE')) => $result['facility_name'],
     _toUpperCase(_translate('Health Facility/POE CODE')) => $result['facility_code'],
@@ -125,8 +133,7 @@ $html = $fields([
 $html .= $fields([
     _translate('LAB NAME') => $result['labName'],
     _translate('PATIENT NAME') => $childName,
-    // 0 is no protocol: the column holds numbers only, and keeps a 0 for any text.
-    _translate('ARV PROTOCOL FOLLOWED BY MOTHER') => $result['mother_arv_protocol'] ?: '',
+    _translate('ARV PROTOCOL FOLLOWED BY MOTHER') => $arvProtocol,
     _translate('CHILD ID') => $childId,
 ], [45, 45, 45, 45]);
 $html .= $fields([

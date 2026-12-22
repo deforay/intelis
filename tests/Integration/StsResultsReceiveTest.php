@@ -52,7 +52,8 @@ final class StsResultsReceiveTest extends TestCase
             ]);
         }
         $db = LegacyAppHarness::boot($this->database, [
-            'system_config', 'global_config', 's_vlsm_instance', 'r_sample_status', 'form_vl', 'form_tb',
+            'system_config', 'global_config', 's_vlsm_instance', 'r_sample_status', 'form_vl', 'form_tb', 'form_eid',
+            'r_eid_sample_rejection_reasons',
             'tb_tests', 'roles', 'user_details', 'r_vl_sample_rejection_reasons', 'r_tb_sample_rejection_reasons',
             'facility_details', 'specimen_manifests', 'form_covid19', 'covid19_tests', 'audit_log',
         ]);
@@ -149,6 +150,30 @@ final class StsResultsReceiveTest extends TestCase
         self::assertSame('7', (string) $rows['u-1']['sample_batch_id'], "the STS's own batch is kept");
         self::assertNull($rows['u-new']['sample_batch_id'], 'a new sample from a lab comes in with no batch');
         self::assertSame('40', $rows['u-1']['result'], 'the rest of the result is taken');
+    }
+
+    /** A lab older than 5.9.30 keeps the protocol as a number, and sends 0 for any text. */
+    #[RunInSeparateProcess]
+    public function testAnOlderLabsZeroDoesNotReplaceTheMothersProtocol(): void
+    {
+        $db = $this->boot();
+        foreach (['u-1', 'u-2', 'u-3'] as $n => $uniqueId) {
+            self::stsRequest($db, 'form_eid', $uniqueId, [
+                'eid_id' => $n + 1, 'mother_arv_protocol' => 'TELE (TDF+TC+EFV)',
+            ]);
+        }
+
+        self::sts()->receiveResults('eid', self::payload([
+            self::vlResult('u-1', ['result' => 'negative', 'mother_arv_protocol' => 0]),
+            self::vlResult('u-2', ['result' => 'negative', 'mother_arv_protocol' => 'Nothing']),
+            self::vlResult('u-3', ['result' => 'negative', 'mother_arv_protocol' => null]),
+        ]));
+
+        $rows = $this->committed('form_eid');
+        self::assertSame('TELE (TDF+TC+EFV)', $rows['u-1']['mother_arv_protocol']);
+        self::assertSame('negative', $rows['u-1']['result'], 'the rest of the result is taken');
+        self::assertSame('Nothing', $rows['u-2']['mother_arv_protocol'], "the lab's own change is taken");
+        self::assertNull($rows['u-3']['mother_arv_protocol'], 'the lab can clear it');
     }
 
     #[RunInSeparateProcess]
