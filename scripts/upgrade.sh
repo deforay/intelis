@@ -243,7 +243,7 @@ fi
 intelis_require_trusted_shared_fn "$SHARED_FN_PATH"
 # Source the shared functions
 source "$SHARED_FN_PATH"
-intelis_require_shared_fn_version 52
+intelis_require_shared_fn_version 53
 
 # Existing is not the same as usable: a copy left truncated by an older version
 # of this script, or one that fails to parse, gets sourced without a murmur.
@@ -513,13 +513,6 @@ fi
 trap 'error_handling "${BASH_COMMAND}" "$LINENO" "$?"' ERR
 
 # Function to update configuration
-# DEBIAN_FRONTEND as the operator launched the upgrade. The apt step below
-# exports noninteractive for apt's own sake, and the prompt helpers read that
-# as "nobody is here". Without this, a repair that runs after the apt step
-# skips the password question even with an operator at the keyboard, so the
-# prompts in update_configuration are given the launch value.
-_launch_debian_frontend="${DEBIAN_FRONTEND:-}"
-
 update_configuration() {
     local mysql_root_password=""
 
@@ -531,7 +524,7 @@ update_configuration() {
     # failing at the database check later. `mysqladmin ping` cannot do this
     # check, because it exits 0 on a wrong password.
     while :; do
-        if ! DEBIAN_FRONTEND="${_launch_debian_frontend}" ask_password mysql_root_password "MySQL root password" ""; then
+        if ! ask_password mysql_root_password "MySQL root password" ""; then
             mysql_root_password=""
             print warning "No terminal to ask on. Continuing without a MySQL password."
             break
@@ -560,7 +553,7 @@ update_configuration() {
         "Type its full address, starting with https://" \
         "If you do not know it, ask the national programme." \
         "To set up syncing later, leave it blank and press enter."
-    DEBIAN_FRONTEND="${_launch_debian_frontend}" ask_text remote_sts_url "" "STS address" "" "https://sts.example.org"
+    ask_text remote_sts_url "" "STS address" "" "https://sts.example.org"
     remote_sts_url="${remote_sts_url%/}"
     if [ -n "$remote_sts_url" ] && [[ "$remote_sts_url" != http://* && "$remote_sts_url" != https://* ]]; then
         remote_sts_url="https://${remote_sts_url}"
@@ -3079,42 +3072,6 @@ done
 # and the staging dirs of runs that have already finished.
 prune_rollback_snapshots
 prune_staging_dirs
-
-# Maintenance scripts prompt (only for single instance to avoid tedious multi-prompts).
-# Skipped under --apply-prepared since operator context (and TTY) may differ from
-# the original prepare invocation; running extra interactive prompts at that point
-# would hang automated apply flows.
-if [ ${#lis_paths[@]} -eq 1 ] && [ -z "$apply_prepared_dir" ]; then
-    lis_path="${lis_paths[0]}"
-    echo ""
-    files=()
-    for f in "${lis_path}/maintenance/"*.php; do
-        [ -f "$f" ] && files+=("$f")
-    done
-
-    # Timed, unlike most prompts: this one sits between the instance updates
-    # and the rest of the wrap-up, so an operator who walked away after the
-    # long part leaves the whole upgrade hanging on end-of-run housekeeping
-    # that defaults to "no" anyway. 30s is enough to say yes when present.
-    if [ ${#files[@]} -gt 0 ] && ask_yes_no "Run the optional maintenance scripts now?" "no" 30; then
-        # Chosen by name rather than by index. The numbers were only ever a way
-        # to refer to a file, and a mistyped one used to be dropped in silence
-        # — the operator asked for three scripts, two ran, and nothing said so.
-        names=()
-        for i in "${!files[@]}"; do
-            names+=("$(basename "${files[$i]}")")
-        done
-
-        mapfile -t chosen_names < <(ask_multi "Which maintenance scripts should run?" "${names[@]}")
-
-        for filename in "${chosen_names[@]}"; do
-            file="${lis_path}/maintenance/${filename}"
-            [ -f "$file" ] || continue
-            print info "Running $file..."
-            sudo -u www-data php "$file"
-        done
-    fi
-fi
 
 # Legacy paths from the pre-refactor script — remove if they happen to exist
 # (e.g. an older in-flight run crashed before cleanup).

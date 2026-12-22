@@ -81,12 +81,6 @@ To tell which one fits, open a terminal, type `intelis` and press Enter:
 
         [A normal update, from `intelis update` to `Total time:`. Long waits play shortened. The test machine has no STS, so its check shows two `WARN` lines about the STS.](../assets/casts/intelis-update.cast){ .asciicast }
 
-        ??? info "If it asks `Run the optional maintenance scripts now?`"
-
-            The update asks this when the machine has optional maintenance
-            scripts. Press Enter to answer No. After 30 seconds without an answer, the
-            update continues with No.
-
         ??? failure "If the summary shows `Failed to update`"
 
             The update restores the previous code where it can. Do not repair the
@@ -204,12 +198,6 @@ To tell which one fits, open a terminal, type `intelis` and press Enter:
 
     5. Wait. Keep the terminal window open until the last line reads
        `Total time:`.
-
-        ??? info "If it asks `Run the optional maintenance scripts now?`"
-
-            The update asks this when the machine has optional maintenance
-            scripts. Press Enter to answer No. After 30 seconds without an answer, the
-            update continues with No.
 
         ??? failure "If the summary shows `Failed to update`"
 

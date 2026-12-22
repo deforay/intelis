@@ -15,7 +15,6 @@ type_command "intelis update"
 set timeout 3600
 expect {
     -re {\[sudo\] password for labuser:} { sleep 1; send "$sudo_password\r"; exp_continue }
-    -re {maintenance scripts\?[^\n]*$}   { answer ""; exp_continue }
     -re {\[[yY]/[nN]\][^\n]*$}           { answer ""; exp_continue }
     -re {Info:[^\n]*Total time:}         {}
     timeout { puts stderr "\nupdate did not finish"; exit 1 }
