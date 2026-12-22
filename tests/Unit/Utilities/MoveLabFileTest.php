@@ -342,6 +342,66 @@ final class MoveLabFileTest extends TestCase
         $this->assertMatchesRegularExpression('/^\d+$/', trim($out));
     }
 
+    /** A run whose questions went to a file updated the lab without asking, and would never have shown the code. */
+    public function testItStopsWhenItsQuestionsCannotBeSeen(): void
+    {
+        $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
+        $this->assertSame(1, preg_match('/^if \[ -t 0 \] && ! \[ -t 1 \].*?^fi$/ms', $move, $m));
+        file_put_contents(
+            $this->dir . '/guard.sh',
+            "print() { echo \"\$2\"; }\nui_unattended() { [ -n \"\${INTELIS_UNATTENDED:-}\" ]; }\n"
+            . $m[0] . "\necho went-on >&2\n"
+        );
+        // A real terminal as the keyboard, and the output where the case sends it
+        $terminal = 'import os, pty, sys; sys.exit(os.waitstatus_to_exitcode('
+            . 'pty.spawn(["bash", "-c", sys.argv[1]], lambda fd: os.read(fd, 1024), lambda fd: b"")))';
+        $run = function (string $command) use ($terminal): array {
+            $output = [];
+            exec('env -u INTELIS_UNATTENDED python3 -c ' . escapeshellarg($terminal) . ' '
+                . escapeshellarg($command) . ' 2>&1 </dev/null', $output, $status);
+
+            return [$status, implode("\n", $output)];
+        };
+        $guard = 'bash ' . escapeshellarg($this->dir . '/guard.sh');
+
+        [$status, $out] = $run($guard . ' > /dev/null');
+        $this->assertSame(1, $status, $out);
+        $this->assertStringContainsString('cannot be shown on this screen', $out);
+        $this->assertStringNotContainsString('went-on', $out);
+
+        $this->assertStringContainsString('went-on', $run($guard)[1]);
+        $this->assertStringContainsString('went-on', $run('INTELIS_UNATTENDED=1 ' . $guard . ' > /dev/null')[1]);
+        $this->assertStringContainsString('went-on', $run($guard . ' < /dev/null > /dev/null')[1]);
+    }
+
+    /** The update is offered unless the installed commit is the one GitHub has. */
+    public function testOnlyTheSameCommitCountsAsUpToDate(): void
+    {
+        $move = (string) file_get_contents(dirname(__DIR__, 3) . '/scripts/move-lab.sh');
+        $this->assertSame(1, preg_match('/^is_up_to_date\(\) \{.*?^\}$/ms', $move, $m));
+        $current = str_repeat('a1', 20);
+        // GitHub, as a machine that follows the usual branch sees it
+        $fakes = <<<'SH'
+            resolve_intelis_ref() { echo "refs/heads/$INTELIS_TRACK"; }
+            timeout() { shift 3; "$@"; }
+            git() { if [ "$5" = refs/heads/latest ] && [ -n "$GITHUB" ]; then printf '%s\t%s\n' "$GITHUB" "$5"; fi; }
+            MASTER_GIT_URL=x; INTELIS_TRACK=master; _track_given=; LIS_PATH="$1"; GITHUB="$2"
+            SH;
+        $check = fn(string $github): int => $this->bash(
+            $fakes . "\n" . $m[0] . "\nis_up_to_date",
+            $this->dir,
+            $github
+        )[0];
+
+        $this->assertSame(1, $check($current), 'an install that never recorded its commit');
+        file_put_contents($this->dir . '/VERSION.txt', $current . "\n");
+        $this->assertSame(0, $check($current));
+        $this->assertSame(1, $check(str_repeat('b2', 20)), 'GitHub has a newer commit');
+        $this->assertSame(1, $check(''), 'GitHub could not be reached');
+        file_put_contents($this->dir . '/VERSION.txt', '');
+        $this->assertSame(1, $check(''), 'neither is known');
+    }
+
     private function opens(string $file, string $code): bool
     {
         return $this->bash('move_code_opens "$1" "$2"', $file, $code)[0] === 0;

@@ -38,7 +38,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
         | Question | Answer |
         | --- | --- |
         | Start now? | Press Enter (Yes). |
-        | Update InteLIS now? | Press Enter (Yes). If the update fails, the lab stays open. |
+        | Update InteLIS now? | Press Enter (Yes). A running clock shows that InteLIS is being updated. If the update fails, the lab stays open. You do not see this question when InteLIS is already up to date. |
         | Which drive should the lab be copied to? | Plug in the USB drive and choose it. If it is not listed, choose **Look again**. Nothing on the drive is erased. |
         | Is the Interface Tool closed everywhere? | Close it on every computer it runs on, then press Enter (Yes). Only labs that use the Interface Tool see this. |
 
