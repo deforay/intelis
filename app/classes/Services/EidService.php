@@ -102,6 +102,25 @@ final class EidService extends AbstractTestService
     }
 
     /**
+     * The infant's age when the sample was collected, for a printed result: in months,
+     * or in days under one month. A later reprint keeps it. With no usable birth date,
+     * it is the age the request form recorded, which is in months.
+     *
+     * @param array<string, mixed> $sample the form_eid row
+     */
+    public static function ageAtCollection(array $sample): string
+    {
+        $age = DateUtility::ageInYearMonthDays($sample['child_dob'] ?? null, $sample['sample_collection_date'] ?? null);
+        if ($age !== null) {
+            $months = $age['year'] * 12 + $age['months'];
+            return $months > 0 ? $months . ' ' . _translate('Months') : $age['days'] . ' ' . _translate('Days');
+        }
+        return (float) ($sample['child_age'] ?? 0) > 0
+            ? $sample['child_age'] . ' ' . _translate('Months')
+            : _translate('Unknown');
+    }
+
+    /**
      * Whether an EID web save has to be refused because it writes a result with no
      * testing platform. A result is read off a platform, so one saved without it
      * cannot be traced to the run that produced it.
