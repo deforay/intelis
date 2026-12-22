@@ -46,7 +46,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
         lab is moving. The whole lab is copied into one encrypted file on the
         drive, and the file is checked.
 
-    3. When the **Move code** appears, write it on paper. It has 12 digits.
+    3. When the **Move code** appears, write it on paper. It has 16 digits.
 
         !!! warning "Do not save the code on the USB drive"
 
@@ -80,7 +80,7 @@ internet. Use Ubuntu 26.04 LTS for the new machine.
         ```
 
     9. Setup finds the lab on the drive. Press Enter to restore it.
-    10. Type the 12 digits of the move code from your paper, with or without the
+    10. Type the 16 digits of the move code from your paper, with or without the
         dashes. If the code is wrong, setup asks again.
     11. Check the summary, then press Enter (Yes).
     12. Wait 10 to 20 minutes. Setup prints `Every record arrived`, then ends with
