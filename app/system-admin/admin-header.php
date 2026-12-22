@@ -62,6 +62,7 @@ $skin = "skin-blue";
 	<!-- Latest compiled and minified JavaScript -->
 
 	<script type="text/javascript" src="<?= _asset('/assets/js/jquery-ui.min.js') ?>"></script>
+	<script type="text/javascript" src="<?= _asset('/assets/js/utils.js') ?>"></script>
 	<script src="<?= _asset('/assets/js/deforayModal.js') ?>"></script>
 	<script src="<?= _asset('/assets/js/jquery.fastconfirm.js') ?>"></script>
 	<style>

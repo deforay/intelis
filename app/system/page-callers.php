@@ -593,6 +593,7 @@ return [
     '/assets/js/utils.js' => [
         '/header.php',
         '/setup/index.php',
+        '/system-admin/admin-header.php',
     ],
     '/batch/add-batch-position.php' => [
         '/batch/save-batch-helper.php',
