@@ -599,7 +599,8 @@ if [ -n "$linked" ]; then
   exit 1
 fi
 
-ensure_gum || true
+# gum is used when this machine has it. It is not installed here: a download on a
+# slow line would hold up the move.
 if ui_interactive; then clear || true; fi
 
 if lab_is_moving "$LIS_PATH"; then
