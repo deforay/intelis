@@ -324,8 +324,8 @@ try {
 
 
      $db->whereEq('sample_id', (int) $_POST['requestSampleId']);
-     // The form may not show the funding source or the partner: keep the saved ones
-     $genericData = PostedFieldUtility::keepUnpostedFunding($genericData, $_POST);
+     // The form may not show every field the API sets: keep the saved ones
+     $genericData = PostedFieldUtility::keepUnposted($genericData, $_POST);
      $id = $db->update($tableName, $genericData);
 
      // Multi-test result cards from the edit form (LIS / cloud-LIS, opt-in via the

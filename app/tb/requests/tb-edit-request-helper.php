@@ -85,6 +85,8 @@ $resultColumnsOwnedByTheForm = [
     'reason_for_sample_rejection'     => 'isSampleRejected',
     'rejection_on'                    => 'isSampleRejected',
     'recommended_corrective_action'   => 'correctiveAction',
+    // The rest of the lab section, which a clinic user does not see
+    'lab_technician' => 'labTechnician',
 ];
 $resultColumnsPosted = [];
 foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
@@ -343,7 +345,6 @@ try {
         'last_modified_datetime' => DateUtility::getCurrentDateTime(),
         'lab_tech_comments' => empty($_POST['labComments']) ? '' : $_POST['labComments'],
         'lab_technician' => (isset($_POST['labTechnician']) && $_POST['labTechnician'] != '') ? $_POST['labTechnician'] : $_SESSION['userId'],
-        'source_of_request' => "web"
     ];
 
     // Only the forms that show the field post it, so the others keep what is stored.
@@ -536,8 +537,8 @@ try {
         // A signer this session's lab may not name is not saved: see withSignersInScope().
         $tbData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($tbData, 'form_tb', 'tb_id', (int) $_POST['tbSampleId']);
         $db->whereEq('tb_id', (int) $_POST['tbSampleId']);
-        // The form may not show the funding source or the partner: keep the saved ones
-        $tbData = PostedFieldUtility::keepUnpostedFunding($tbData, $_POST);
+        // The form may not show every field the API sets: keep the saved ones
+        $tbData = PostedFieldUtility::keepUnposted($tbData, $_POST);
         $id = $db->update($tableName, $tbData);
     }
     // The tests are kept only with the sample they belong to.

@@ -57,6 +57,12 @@ $resultColumnsOwnedByTheForm = [
     'lab_tech_comments'          => 'labTechCmt',
     'result_approved_by'         => 'approvedBy',
     'result_approved_datetime'   => 'approvedOnDateTime',
+    // The rest of the lab section, which a clinic user does not see
+    'sample_received_at_lab_datetime' => 'sampleReceivedDate',
+    'eid_test_platform' => 'eidPlatform',
+    'instrument_id' => 'eidPlatform',
+    'import_machine_name' => 'machineName',
+    'eid_number' => 'eidNumber',
 ];
 $resultColumnsPosted = [];
 foreach ($resultColumnsOwnedByTheForm as $column => $postKey) {
@@ -259,7 +265,7 @@ try {
 		'child_prophylactic_arv_other' => $_POST['childProphylacticArvOther'] ?? null,
 		'child_treatment_initiation_date' => $_POST['childTreatmentInitiationDate'] ?? null,
 		'child_age_in_days' => $_POST['childAgeInDays'] ?? null,
-		'test_request_date' => $_POST['testRequestDate'] ?? null,
+		'test_request_date' => DateUtility::isoDateFormat($_POST['testRequestDate'] ?? ''),
 		'infant_email' => $_POST['email'] ?? null,
 		'infant_phone' => $_POST['phone'] ?? null,
 		'is_infant_receiving_treatment' => $_POST['isInfantReceivingTratment'] ?? null,
@@ -412,7 +418,13 @@ try {
 	// The result counts as modified when the value changed or the sample flipped
 	// between rejected and not rejected -- the same rule the change history is logged on.
 	$previousState = ['result' => $getPrevResult['result'], 'result_status' => $getPrevResult['result_status'], 'is_sample_rejected' => $getPrevResult['is_sample_rejected'] ?? null];
-	$currentState = ['result' => $_POST['result'] ?? null, 'is_sample_rejected' => $_POST['isSampleRejected'] ?? null];
+	// What the form does not show has not changed.
+	$currentState = [
+		'result' => in_array('result', $resultColumnsPosted, true) ? $_POST['result'] ?? null : $previousState['result'],
+		'is_sample_rejected' => array_key_exists('isSampleRejected', (array) $_POST)
+			? $_POST['isSampleRejected']
+			: $previousState['is_sample_rejected'],
+	];
 	$eidData['result_modified'] = MiscUtility::resultOrRejectionChanged($previousState, $currentState) ? "yes" : "no";
 
 	// Append the change reason (preserving prior history) whenever the result or rejection changed.
@@ -546,8 +558,8 @@ try {
 		// A signer this session's lab may not name is not saved: see withSignersInScope().
 		$eidData = \App\Registries\ContainerRegistry::get(\App\Services\UsersService::class)->withSignersInScope($eidData, 'form_eid', 'eid_id', (int) $_POST['eidSampleId']);
 		$db->whereEq('eid_id', (int) $_POST['eidSampleId']);
-		// The form may not show the funding source or the partner: keep the saved ones
-		$eidData = PostedFieldUtility::keepUnpostedFunding($eidData, $_POST);
+		// The form may not show every field the API sets: keep the saved ones
+		$eidData = PostedFieldUtility::keepUnposted($eidData, $_POST);
 		$id = $db->update($tableName, $eidData);
 	}
 
