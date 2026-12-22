@@ -154,6 +154,33 @@ final class LabRequestSyncTest extends TestCase
         self::assertSame('2026-09-02 08:00:00', $this->committed('form_vl')['u-1']['last_modified_datetime']);
     }
 
+    /** The STS copy may hold no Xpert or LAM result, or an older one. The lab's stays, with its date. */
+    #[RunInSeparateProcess]
+    public function testTheStsCannotOverwriteTheLabsXpertAndLamResults(): void
+    {
+        $db = $this->boot();
+        $sts = ['unique_id' => 'u-1', 'remote_sample_code' => 'R-1', 'patient_name' => 'Ada'];
+        self::sync()->saveModule('tb', [self::stsRow($db, 'form_tb', $sts)], 'tx-1');
+        $entered = [
+            'xpert_mtb_result' => '7', 'xpert_result_date' => '2026-09-03',
+            'tb_lam_result' => '4', 'tblam_result_date' => '2026-09-04',
+        ];
+        $db->whereEq('unique_id', 'u-1');
+        $db->update('form_tb', $entered);
+
+        $older = ['tb_lam_result' => '3', 'tblam_result_date' => '2026-08-01'];
+        foreach ([['patient_name' => 'Grace'], ['patient_name' => 'Hope'] + $older] as $n => $change) {
+            $db->whereEq('unique_id', 'u-1');
+            $db->update('sts_form_tb', $change + ['last_modified_datetime' => '2026-09-0' . (5 + $n) . ' 10:00:00']);
+            $request = $db->rawQueryOne("SELECT * FROM sts_form_tb WHERE unique_id = 'u-1'");
+            self::sync()->saveModule('tb', [$request], "tx-again-$n");
+
+            $row = $this->committed('form_tb')['u-1'];
+            self::assertSame($change['patient_name'], $row['patient_name'], 'the correction arrives');
+            self::assertEquals($entered, array_intersect_key($row, $entered), 'the results stay');
+        }
+    }
+
     #[RunInSeparateProcess]
     public function testTheStsCannotOverwriteWhatTheLabHasEntered(): void
     {

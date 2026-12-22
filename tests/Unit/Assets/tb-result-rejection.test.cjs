@@ -22,12 +22,10 @@ function load() {
     const field = { disabled: false, required: true };
     const $ = (selector) => {
         const isField = selector.split(',').includes('.final-interpretation');
-        const set = (change) => () => { if (isField) { change(); } return chain; };
         const chain = {
-            show: () => chain, hide: () => chain, val: () => chain,
+            show: () => chain, hide: () => chain, val: () => chain, addClass: () => chain, removeClass: () => chain,
             prop: (name, value) => { if (isField) { field[name] = value; } return chain; },
-            addClass: (name) => set(() => { if (name === 'isRequired') { field.required = true; } })(),
-            removeClass: (name) => set(() => { if (name === 'isRequired') { field.required = false; } })(),
+            toggleClass: (name, on) => { if (isField && name === 'isRequired') { field.required = on; } return chain; },
         };
         return chain;
     };
@@ -42,15 +40,11 @@ test('a rejected sample needs no final interpretation', () => {
     assert.deepEqual(field, { disabled: true, required: false });
 });
 
-test('undoing the rejection asks for it again', () => {
-    const { field, changeReject: change } = load();
-    change('yes');
-    change('no');
-    assert.deepEqual(field, { disabled: false, required: true });
-});
-
-test('it stays required while the rejection question has no answer', () => {
-    const { field, changeReject: change } = load();
-    change('');
-    assert.deepEqual(field, { disabled: false, required: true });
-});
+for (const answer of ['no', '']) {
+    test(`changing the rejection to '${answer}' asks for it again`, () => {
+        const { field, changeReject: change } = load();
+        change('yes');
+        change(answer);
+        assert.deepEqual(field, { disabled: false, required: true });
+    });
+}
