@@ -103,14 +103,17 @@ final class EidService extends AbstractTestService
 
     /**
      * The infant's age when the sample was collected, for a printed result: in months,
-     * or in days under one month. A later reprint keeps it. With no usable birth date,
-     * it is the age the request form recorded, which is in months.
+     * or in days under one month. A later reprint keeps it. With no usable birth
+     * or collection date, it is the age the request form recorded, which is in months.
      *
      * @param array<string, mixed> $sample the form_eid row
      */
     public static function ageAtCollection(array $sample): string
     {
-        $age = DateUtility::ageInYearMonthDays($sample['child_dob'] ?? null, $sample['sample_collection_date'] ?? null);
+        $collected = $sample['sample_collection_date'] ?? null;
+        $age = DateUtility::isDateValid($collected)
+            ? DateUtility::ageInYearMonthDays($sample['child_dob'] ?? null, $collected)
+            : null;
         if ($age !== null) {
             $months = $age['year'] * 12 + $age['months'];
             return $months > 0 ? $months . ' ' . _translate('Months') : $age['days'] . ' ' . _translate('Days');
