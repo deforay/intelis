@@ -220,6 +220,34 @@ final class EidResultPlatformTest extends TestCase
         self::assertEqualsWithDelta(3.5, (float) $row['child_weight'], 0.0001);
     }
 
+    /**
+     * What the edit page finds stored, the protocol it posts, and what is saved.
+     *
+     * @return array<string, array{string, string, ?string}>
+     */
+    public static function editedProtocols(): array
+    {
+        return [
+            'an old 0 left blank' => ['0', '', '0'],
+            'an old 0 filled in' => ['0', 'Nothing', 'Nothing'],
+            'a protocol cleared' => ['Nothing', '', null],
+        ];
+    }
+
+    /** An old 0 stays: as NULL, the STS would take it for a protocol the lab cleared. */
+    #[RunInSeparateProcess]
+    #[DataProvider('editedProtocols')]
+    public function testEditClearsAProtocolOnlyWhenOneWasStored(string $stored, string $posted, ?string $saved): void
+    {
+        $id = $this->seed(['mother_arv_protocol' => $stored]);
+
+        $this->drive(self::EDIT, self::requestPost($id, ['motherArvProtocol' => $posted, 'childId' => 'C-NEW']));
+
+        $row = $this->saved($id);
+        self::assertSame('C-NEW', $row['child_id'], 'the edit is saved');
+        self::assertSame($saved, $row['mother_arv_protocol']);
+    }
+
     #[RunInSeparateProcess]
     public function testEditRefusesAResultWithoutAPlatform(): void
     {
