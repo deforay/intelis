@@ -24,8 +24,8 @@ inactive, ou a été ajoutée sous un autre module.
 
 **ADMIN → Paramètres des tests** a son propre menu à gauche. Il montre chaque
 test actif sur l'installation, avec les listes de ce test. Le menu reste
-affiché sur chaque page de liste. Pour en sortir, sélectionner **Menu
-principal** en haut.
+affiché sur chaque page de liste. Pour en sortir, sélectionner **Retour
+au menu principal** en haut.
 
 | Test | Listes |
 | --- | --- |

@@ -12,7 +12,7 @@ $testSettingsHash = $testSettingsPlace['test'] === null ? '' : '#' . $testSettin
 <li class="ts-main-menu">
 	<a href="<?= _escapeRequestValue($_SESSION['landingPage'] ?? '/'); ?>">
 		<i class="fa-solid fa-arrow-left"></i>
-		<span><?= _htmlTranslate("Main menu"); ?></span>
+		<span><?= _htmlTranslate("Back to main menu"); ?></span>
 	</a>
 </li>
 <li class="ts-title">
