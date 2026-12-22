@@ -36,11 +36,11 @@ instead.
     A lab connects to its STS with a one-time setup key. Get the key and the
     STS address **before** installing.
 
-    - **The STS administrator** creates the key: log in to the STS, go to
+    - The STS administrator creates the key: log in to the STS, go to
       **ADMIN → Facilities**, select **Edit** on the lab, then select **Create
       Setup Key**. [Connect a lab to the STS](connect-lab-to-sts.md#new-lab-machine)
       shows each screen.
-    - **Anyone else** asks the STS administrator for both.
+    - Anyone else asks the STS administrator for both.
 
     ![The new setup key on the lab's page on the STS.](../assets/images/setup/sts-setup-key-shown.png)
 

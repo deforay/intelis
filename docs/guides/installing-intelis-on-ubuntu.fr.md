@@ -38,13 +38,13 @@ données, suivre plutôt
     Un laboratoire se connecte à son STS avec une clé de configuration à usage
     unique. Obtenir la clé et l'adresse du STS **avant** l'installation.
 
-    - **L'administrateur du STS** crée la clé : se connecter au STS, aller à
+    - L'administrateur du STS crée la clé : se connecter au STS, aller à
       **ADMIN → Structures sanitaires**, sélectionner **Modifier** sur le
       laboratoire, puis sélectionner **Create Setup Key** (créer une clé de
       configuration).
       [Connecter un laboratoire au STS](connect-lab-to-sts.md#nouvelle-machine-du-laboratoire)
       montre chaque écran.
-    - **Toute autre personne** demande les deux à l'administrateur du STS.
+    - Toute autre personne demande les deux à l'administrateur du STS.
 
     ![La nouvelle clé de configuration sur la page du laboratoire, sur le STS.](../assets/images/setup/sts-setup-key-shown.png)
 
