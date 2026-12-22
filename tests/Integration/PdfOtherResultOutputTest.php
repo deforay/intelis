@@ -50,29 +50,32 @@ final class PdfOtherResultOutputTest extends PdfOutputTestCase
         'in_pdf' => true,
     ];
 
-    /** @return array<string, array{string, string}> the module, and how its sample codes begin */
-    public static function printedModules(): array
+    /** @return iterable<string, array{string, string, list<int>}> the module, its codes' prefix and the picks */
+    public static function pickedSamples(): iterable
     {
-        return [
-            'VL' => ['vl', 'VL'], 'EID' => ['eid', 'EID'], 'TB' => ['tb', 'TB'], 'CD4' => ['cd4', 'CD4'],
-            'Hepatitis' => ['hepatitis', 'HEP'], 'COVID-19' => ['covid-19', 'COV'],
-            'Custom Tests' => ['generic-tests', 'GEN'],
+        $modules = [
+            'vl' => 'VL', 'eid' => 'EID', 'tb' => 'TB', 'cd4' => 'CD4', 'hepatitis' => 'HEP', 'covid-19' => 'COV',
+            'generic-tests' => 'GEN',
         ];
+        foreach ($modules as $module => $prefix) {
+            yield "$prefix, first then second" => [$module, $prefix, [1, 2]];
+            yield "$prefix, second then first" => [$module, $prefix, [2, 1]];
+        }
     }
 
     /** A bulk print has one page per sample, in the order the samples were picked. */
     #[RunInSeparateProcess]
-    #[DataProvider('printedModules')]
-    public function testABulkPrintKeepsTheOrderTheSamplesWerePicked(string $module, string $prefix): void
+    #[DataProvider('pickedSamples')]
+    public function testABulkPrintKeepsTheOrderTheSamplesWerePicked(string $module, string $prefix, array $ids): void
     {
         $this->resultReady($module);
-        $file = DownloadTokenUtility::resolve($this->resultPrint($module, ids: '2,1'), $reason);
+        $file = DownloadTokenUtility::resolve($this->resultPrint($module, ids: implode(',', $ids)), $reason);
         self::assertNotNull($file, (string) $reason);
         $pdf = (string) file_get_contents($file);
         unlink($file);
 
-        foreach ([1 => "$prefix-TEST-0002", 2 => "$prefix-TEST-0001"] as $page => $code) {
-            self::assertStringContainsString($code, self::pageText($pdf, $page));
+        foreach ($ids as $index => $id) {
+            self::assertStringContainsString("$prefix-TEST-000$id", self::pageText($pdf, $index + 1));
         }
     }
 

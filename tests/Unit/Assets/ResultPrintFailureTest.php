@@ -16,7 +16,7 @@ use RecursiveIteratorIterator;
 final class ResultPrintFailureTest extends TestCase
 {
     /** $.post( with its balanced brackets, and what is chained to it. */
-    private const POST = '/\$\.post(\((?:[^()]++|(?1))*\))(\.fail\()?/';
+    private const POST = '/\$\.post(\((?:[^()]++|(?1))*\))(?:\.fail((?1)))?/';
 
     public function testEveryResultPrintSaysWhenItFails(): void
     {
@@ -38,7 +38,10 @@ final class ResultPrintFailureTest extends TestCase
                 $asksForPdf = str_contains($address, 'result-pdf') || str_contains($address, "['pdfPath']");
                 if ($asksForPdf) {
                     $prints++;
-                    if (($post[2][0] ?? '') === '') {
+                    // It tells the user, and lifts the "please wait" the page put up.
+                    $handler = $post[2][0] ?? '';
+                    $waits = str_contains($page, '$.blockUI()');
+                    if (!str_contains($handler, 'alert(') || ($waits && !str_contains($handler, '$.unblockUI()'))) {
                         $silent[] = substr($file->getPathname(), strlen($app)) . ':'
                             . (substr_count($page, "\n", 0, $at) + 1);
                     }
@@ -47,6 +50,6 @@ final class ResultPrintFailureTest extends TestCase
         }
 
         self::assertGreaterThan(30, $prints, 'the print requests are found');
-        self::assertSame([], $silent, 'add .fail() to these print requests');
+        self::assertSame([], $silent, 'these print requests need a .fail() that tells the user');
     }
 }
