@@ -110,6 +110,8 @@ $id = $res[$qrView['primaryKey']];
                         console.error(reason);
                     });
                 }
-            });
+            }).fail(function() {
+            alert('Unable to generate result PDF');
+        });
     }
 </script>
