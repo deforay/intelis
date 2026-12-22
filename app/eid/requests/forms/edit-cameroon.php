@@ -1215,6 +1215,7 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
         if ($.trim(patientArray['age']) != '' && $.trim(patientArray['age']) > 0) {
             $("#childAge").val(patientArray['age']);
         }
+        calculateAgeInMonths();
 
         $("#childGender").val(patientArray['gender']);
 

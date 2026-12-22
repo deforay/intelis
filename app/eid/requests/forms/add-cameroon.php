@@ -1152,6 +1152,7 @@ $facility = $general->generateSelectOptions($healthFacilities, null, '-- Select 
         if ($.trim(patientArray['age']) != '' && $.trim(patientArray['age']) > 0) {
             $("#childAge").val(patientArray['age']);
         }
+        calculateAgeInMonths();
 
         $("#childGender").val(patientArray['gender']);
 

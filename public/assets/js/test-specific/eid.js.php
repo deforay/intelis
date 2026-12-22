@@ -65,29 +65,6 @@
 
     }
 
-    function calculateAgeInMonths() {
-        const dobVal = $("#childDob").val();
-        if (!dobVal || $.trim(dobVal) === '') return;
-
-        const dateOfBirth = moment(dobVal, '<?= _jsStringEscape($_SESSION['jsDateRangeFormat'] ?? 'DD-MMM-YYYY'); ?>');
-        if (!dateOfBirth.isValid()) return;
-
-        const today = moment();
-
-        const totalMonths = today.diff(dateOfBirth, 'months');
-        const totalWeeks = today.diff(dateOfBirth, 'weeks');
-        const totalDays = today.diff(dateOfBirth, 'days');
-
-        // Age in months (existing field — "Age en mois")
-        $("#childAge").val(totalMonths);
-
-        // Age in weeks
-        $("#childAgeInWeeks").val(totalWeeks);
-
-        // Age in days
-        $("#childAgeInDays").val(totalDays);
-    }
-
     // Function to calculate the total age in months
     function calculateTotalAge() {
         let ageInMonths = $('#childAge').val() ? parseFloat($('#childAge').val()) : 0;
@@ -106,6 +83,8 @@
     }
 
     $(document).ready(function() {
+        // The age is the one at collection, so it follows that date too.
+        $('#sampleCollectionDate').on('change', calculateAgeInMonths);
         if ($('#childAgeInWeeks').length) {
             // The childAgeInWeeks element exists, attach the event handler
             $('#childAge, #childAgeInWeeks').on('change', calculateTotalAge);

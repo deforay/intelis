@@ -787,6 +787,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         $("#childDob").val(patientArray['dob']);
         $("#childGender").val(patientArray['gender']);
         $("#childAge").val(patientArray['age']);
+        calculateAgeInMonths();
         $("#mothersId").val(patientArray['mother_id']);
         $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
         $("#caretakerAddress").text(patientArray['caretaker_address']);

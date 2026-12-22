@@ -722,6 +722,7 @@ $storageInfo = $storageService->getLabStorage();
 		$("#childDob").val(patientArray['dob']);
 		$("#childGender").val(patientArray['gender']);
 		$("#childAge").val(patientArray['age']);
+		calculateAgeInMonths();
 		$("#mothersId").val(patientArray['mother_id']);
 		$("#mothersName").val(patientArray['mother_name']);
 		$("#mothersDob").val(patientArray['mother_dob']);

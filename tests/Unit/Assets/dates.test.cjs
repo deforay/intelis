@@ -32,6 +32,7 @@ const MESSAGES = {
     receivedBeforeCollection: 'received before collection',
     receivedAtHubBeforeCollection: 'at hub before collection',
     testedBeforeCollection: 'tested before collection',
+    bornAfterCollection: 'born after collection',
     apply: 'Appliquer',
     clear: 'Effacer',
     customRange: 'Période personnalisée',
@@ -370,6 +371,73 @@ test('a dispatch date on or after collection is kept', () => {
     assert.equal(env.fields.sampleDispatchedDate, '07-Nov-2026 09:00');
 });
 
+const eidForm = (values) => load({ childDob: '', childAge: '', childAgeInWeeks: '', childAgeInDays: '', ...values });
+const ages = (env) => [env.fields.childAge, env.fields.childAgeInWeeks, env.fields.childAgeInDays].map(String);
+
+test('the infant\'s age is the one on the day of collection, not today', () => {
+    const cases = {
+        '20-Sep-2020 10:00': ['8', '37', '263'],
+        '31-Dec-2019 23:59': ['0', '0', '0'],
+        '30-Jan-2020 08:00': ['0', '4', '30'],
+        '31-Jan-2020 00:00': ['1', '4', '31'],
+    };
+    for (const [collected, expected] of Object.entries(cases)) {
+        const born = collected.startsWith('20-Sep') ? '01-Jan-2020' : '31-Dec-2019';
+        const env = eidForm({ childDob: born, sampleCollectionDate: collected, childAge: '99' });
+
+        env.context.calculateAgeInMonths();
+
+        assert.deepEqual(ages(env), expected, collected);
+        assert.deepEqual(env.alerts, []);
+    }
+});
+
+test('with no collection date yet, the infant\'s age is counted to today', () => {
+    const born = dayjs().subtract(3, 'month').subtract(2, 'day');
+    const env = eidForm({ childDob: born.format('DD-MMM-YYYY'), sampleCollectionDate: '' });
+
+    env.context.calculateAgeInMonths();
+
+    assert.equal(String(env.fields.childAge), '3');
+});
+
+test('an age typed with no date of birth is kept', () => {
+    const env = eidForm({ childAge: '5', sampleCollectionDate: '20-Sep-2020 10:00' });
+
+    env.context.calculateAgeInMonths();
+
+    assert.equal(env.fields.childAge, '5');
+});
+
+test('a birth after collection is refused, and leaves no age', () => {
+    const env = eidForm({ childDob: '21-Sep-2020', childAge: '2', childAgeInDays: '61', sampleCollectionDate: '20-Sep-2020 10:00' });
+
+    env.context.calculateAgeInMonths();
+
+    assert.deepEqual(env.alerts, [MESSAGES.bornAfterCollection]);
+    assert.equal(env.fields.childDob, '');
+    assert.deepEqual(ages(env), ['', '', '']);
+});
+
+test('EID forms work the age out again for a new collection date, and for a child picked from the list', () => {
+    const script = fs.readFileSync(path.join(root, 'public/assets/js/test-specific/eid.js.php'), 'utf8');
+    assert.match(script, /\$\('#sampleCollectionDate'\)\.on\('change', calculateAgeInMonths\)/);
+
+    let pickers = 0;
+    for (const folder of ['app/eid/requests/forms', 'app/eid/results/forms']) {
+        for (const name of fs.readdirSync(path.join(root, folder))) {
+            const form = fs.readFileSync(path.join(root, folder, name), 'utf8');
+            // The list holds the age of the child's earlier request.
+            const copied = form.indexOf("$(\"#childAge\").val(patientArray['age'])");
+            if (copied !== -1) {
+                pickers++;
+                assert.match(form.slice(copied, copied + 200), /calculateAgeInMonths\(\);/, name);
+            }
+        }
+    }
+    assert.ok(pickers > 0);
+});
+
 test('the checks read the session\'s DD-MM-YYYY format', () => {
     // Read as DD-MMM-YYYY, "05-12-2026" is not a date, so nothing would be refused.
     const env = load(
@@ -385,7 +453,7 @@ test('the checks read the session\'s DD-MM-YYYY format', () => {
 test('the checks stay global functions that pages can call', () => {
     const env = load({});
     for (const name of ['checkSampleReceivedDate', 'checkSampleReceivedAtHubDate', 'checkSampleTestingDate',
-        'checkSampleDispatchDate', 'initDatePicker', 'initDateTimePicker', 'parseDate']) {
+        'checkSampleDispatchDate', 'calculateAgeInMonths', 'initDatePicker', 'initDateTimePicker', 'parseDate']) {
         assert.equal(typeof env.context[name], 'function', name);
     }
     // _add-samples-from-manifest-body.php reads it.
