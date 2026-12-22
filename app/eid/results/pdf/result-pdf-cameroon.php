@@ -108,12 +108,12 @@ if (($result['is_encrypted'] ?? '') === 'yes') {
     $childName = (string) $general->crypto('decrypt', $childName, $key);
 }
 
-$sex = match (trim((string) ($result['child_gender'] ?? ''))) {
+$sex = match (strtolower(trim((string) ($result['child_gender'] ?? '')))) {
     'male' => _translate('Male'),
     'female' => _translate('Female'),
     'other' => _translate('Other'),
     '', 'unreported' => _translate('Unreported'),
-    default => ucwords(str_replace('_', ' ', (string) $result['child_gender'])),
+    default => _translate(ucwords(str_replace('_', ' ', (string) $result['child_gender']))),
 };
 
 $html = $fields([
@@ -231,13 +231,9 @@ if ($showSignatures) {
     }
     $reviewedOn = $date($result['result_reviewed_datetime']);
     $approvedOn = $date($result['result_approved_datetime']);
-    if (!empty($reviewedBy) && $reviewerId === $approverId) {
-        $html .= $signer(
-            _translate('REVIEWED AND APPROVED BY'),
-            $reviewedBy,
-            $reviewerId,
-            $approvedOn ?: $reviewedOn
-        );
+    // One row for both, when the same person did both on the same day
+    if (!empty($reviewedBy) && $reviewerId === $approverId && $reviewedOn === $approvedOn) {
+        $html .= $signer(_translate('REVIEWED AND APPROVED BY'), $reviewedBy, $reviewerId, $approvedOn);
     } else {
         if (!empty($reviewedBy)) {
             $html .= $signer(_translate('REVIEWED BY'), $reviewedBy, $reviewerId, $reviewedOn);
