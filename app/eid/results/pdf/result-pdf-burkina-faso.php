@@ -55,7 +55,7 @@ $fields = static function (array $cells, int $columns, string $class = 'fields')
         $span = $label === $last ? $columns - count($cells) + 1 : 1;
         $cell = ' colspan="' . $span . '" style="width:' . (180 / $columns * $span) . 'mm;"';
         $labels .= '<td class="label"' . $cell . '>' . $e($label) . '</td>';
-        $values .= '<td' . $cell . '>' . ($e($value) ?: '&nbsp;') . '</td>';
+        $values .= '<td' . $cell . '>' . ($e($value) === '' ? '&nbsp;' : $e($value)) . '</td>';
     }
     return '<table class="' . $class . '"><tr>' . $labels . '</tr><tr>' . $values . '</tr></table>';
 };
@@ -102,15 +102,6 @@ if (($result['is_encrypted'] ?? '') === 'yes') {
     $motherId = (string) $general->crypto('decrypt', $motherId, $key);
 }
 
-// The age in months, as the request form records it, or in days under one month
-$age = _translate('Unknown');
-$ageFromBirth = DateUtility::ageInYearMonthDays($result['child_dob'] ?? null);
-if ($ageFromBirth !== null) {
-    $months = $ageFromBirth['year'] * 12 + $ageFromBirth['months'];
-    $age = $months > 0 ? $months . ' ' . _translate('Months') : $ageFromBirth['days'] . ' ' . _translate('Days');
-} elseif ((int) ($result['child_age'] ?? 0) > 0) {
-    $age = $result['child_age'] . ' ' . _translate('Months');
-}
 $sex = match (trim((string) ($result['child_gender'] ?? ''))) {
     'male' => _translate('Male'),
     'female' => _translate('Female'),
@@ -132,7 +123,7 @@ $html .= $fields([
     _translate('CHILD ID') => $childId,
 ], 4);
 $html .= $fields([
-    _translate('AGE') => $age,
+    _translate('AGE') => EidService::ageAtCollection($result),
     _translate('SEX') => $sex,
     _translate('REQUESTING CLINICIAN NAME') => $result['sample_requestor_name'],
 ], 4);

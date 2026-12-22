@@ -82,15 +82,6 @@ if (($result['is_encrypted'] ?? '') === 'yes') {
     $childName = (string) $general->crypto('decrypt', $childName, $key);
 }
 
-// The age in months, as the request form records it, or in days under one month
-$age = _translate('Unknown');
-$ageFromBirth = DateUtility::ageInYearMonthDays($result['child_dob'] ?? null);
-if ($ageFromBirth !== null) {
-    $months = $ageFromBirth['year'] * 12 + $ageFromBirth['months'];
-    $age = $months > 0 ? $months . ' ' . _translate('Months') : $ageFromBirth['days'] . ' ' . _translate('Days');
-} elseif ((int) ($result['child_age'] ?? 0) > 0) {
-    $age = $result['child_age'] . ' ' . _translate('Months');
-}
 $sex = match (trim((string) ($result['child_gender'] ?? ''))) {
     'male' => _translate('Male'),
     'female' => _translate('Female'),
@@ -108,7 +99,7 @@ $html = $fields([
 $html .= $fields([
     _translate('PATIENT NAME') => $childName,
     _translate('CHILD ID') => $childId,
-    _translate('AGE') => $age,
+    _translate('AGE') => EidService::ageAtCollection($result),
     _translate('SEX') => $sex,
 ]);
 $html .= '<hr>';

@@ -165,5 +165,10 @@ final class PatientAgeTest extends TestCase
         $this->assertNull(DateUtility::ageInYearMonthDays('0000-00-00'));
         $this->assertNull(DateUtility::ageInYearMonthDays(''));
         $this->assertSame(42, DateUtility::ageInYearMonthDays('1984-02-01')['year']);
+        $this->assertSame(
+            ['year' => 0, 'months' => 3, 'days' => 5],
+            DateUtility::ageInYearMonthDays('2020-01-10', '2020-04-15')
+        );
+        $this->assertNull(DateUtility::ageInYearMonthDays('2020-01-10', '2020-01-09'));
     }
 }

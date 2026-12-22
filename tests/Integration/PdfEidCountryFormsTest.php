@@ -105,26 +105,24 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
         self::assertMatchesRegularExpression('/Result\s+:\s+Negative \(Rejected\)/', self::pageText($pdf, 2));
     }
 
-    /** @return iterable<string, array{int, array<string, ?string>, string}> */
-    public static function ages(): iterable
+    /** The age is the one at the sample's collection: see EidService::ageAtCollection(). */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testAgePrintsAsItWasAtCollection(int $form): void
     {
-        // The test's clock is at 1 October 2026.
-        foreach (self::forms() as $name => [$form]) {
-            yield "$name, over a year" => [$form, ['child_dob' => '2025-08-20', 'child_age' => '1'], '13 Months'];
-            yield "$name, days" => [$form, ['child_dob' => '2026-09-19'], '12 Days'];
-            yield "$name, no birth date" => [$form, ['child_dob' => null, 'child_age' => '4'], '4 Months'];
-            yield "$name, neither" => [$form, ['child_dob' => null, 'child_age' => null], 'Unknown'];
-        }
+        $this->formReady($form, ['child_dob' => '2026-03-25', 'child_age' => '2']);
+
+        self::assertMatchesRegularExpression('/\s5 Months\s+Male/', self::pageText($this->eidPdf(), 1));
     }
 
-    /** An infant's age prints in months, and in days before the first month. */
+    /** An ID of 0 is an ID. */
     #[RunInSeparateProcess]
-    #[DataProvider('ages')]
-    public function testAgePrintsInMonthsOrDays(int $form, array $sample, string $expected): void
+    #[DataProvider('forms')]
+    public function testAnIdOfZeroPrints(int $form): void
     {
-        $this->formReady($form, $sample);
+        $this->formReady($form, ['mother_id' => '0', 'child_name' => 'Baby']);
 
-        self::assertMatchesRegularExpression('/\s' . $expected . '\s+Male/', self::pageText($this->eidPdf(), 1));
+        self::assertMatchesRegularExpression('/Baby\s+0\s+INF-0001/', self::pageText($this->eidPdf(), 1));
     }
 
     /**
@@ -205,16 +203,18 @@ final class PdfEidCountryFormsTest extends PdfOutputTestCase
     public function testBurkinaFasoPrintsTheInstrumentsSigners(): void
     {
         $this->formReady(BURKINA_FASO, ['result_approved_by' => null, 'result_reviewed_by' => null]);
-        $this->addSigner('2', 'Usual Reviewer');
-        $this->addSigner('3', 'Usual Approver');
+        $signatures = [$this->addSigner('2', 'Usual Reviewer'), $this->addSigner('3', 'Usual Approver')];
         LegacyAppHarness::db()->insert('instruments', [
             'instrument_id' => 'eid-instrument', 'machine_name' => 'Platform A',
             'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
         ]);
 
+        $pdf = $this->eidPdf();
+
+        self::assertSame($signatures, array_values(array_intersect($this->imageHashes($pdf, 1), $signatures)));
         self::assertMatchesRegularExpression(
             '/REVIEWED BY.*Usual Reviewer\s+30-Sep-2026.*APPROVED BY.*Usual Approver\s+30-Sep-2026/s',
-            self::pageText($this->eidPdf(), 1)
+            self::pageText($pdf, 1)
         );
     }
 

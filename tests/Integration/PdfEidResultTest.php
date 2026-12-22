@@ -99,17 +99,18 @@ final class PdfEidResultTest extends PdfOutputTestCase
     /** @return array<string, array{array<string, ?string>, string}> what sample 1 holds, and the age printed */
     public static function ages(): array
     {
-        // The test's clock is at 1 October 2026.
+        // Sample 1 is collected on 20 September 2026, and the test's clock is at 1 October.
         return [
-            'a birth date months ago' => [['child_dob' => '2026-03-15', 'child_age' => '2'], '6 Months'],
-            'a birth date over a year ago' => [['child_dob' => '2025-08-20'], '13 Months'],
-            'a birth date days ago' => [['child_dob' => '2026-09-19'], '12 Days'],
+            'born months before' => [['child_dob' => '2026-03-25', 'child_age' => '2'], '5 Months'],
+            'born over a year before' => [['child_dob' => '2025-08-15'], '13 Months'],
+            'born days before' => [['child_dob' => '2026-09-08'], '12 Days'],
             'an age and no birth date' => [['child_dob' => null, 'child_age' => '4'], '4 Months'],
+            'a birth date after the collection' => [['child_dob' => '2026-09-25', 'child_age' => '3'], '3 Months'],
             'neither' => [['child_dob' => null, 'child_age' => null], 'Unknown'],
         ];
     }
 
-    /** An infant's age prints in months, and in days before the first month. */
+    /** An infant's age when the sample was collected prints in months, or in days before the first month. */
     #[RunInSeparateProcess]
     #[DataProvider('ages')]
     public function testAgePrintsInMonthsOrDays(array $sample, string $expected): void

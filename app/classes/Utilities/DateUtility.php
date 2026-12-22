@@ -196,22 +196,27 @@ final class DateUtility
         return (int) $dob->diffInYears($now, true);
     }
 
-    /** @return array{year: int, months: int, days: int}|null */
-    public static function ageInYearMonthDays($dateOfBirth): ?array
+    /**
+     * The age today, or on the date $on.
+     *
+     * @return array{year: int, months: int, days: int}|null
+     */
+    public static function ageInYearMonthDays($dateOfBirth, ?string $on = null): ?array
     {
         if (!self::isDateValid($dateOfBirth)) {
             return null;
         }
 
         $dob = Carbon::parse(self::normalizeDateString((string) $dateOfBirth));
+        $day = self::isDateValid($on) ? Carbon::parse(self::normalizeDateString((string) $on)) : Carbon::now();
 
         // A date of birth in the future has no age. DateInterval components
         // are unsigned, so without this a future DOB reads as a real age.
-        if ($dob->greaterThan(Carbon::now())) {
+        if ($dob->greaterThan($day)) {
             return null;
         }
 
-        $diff = Carbon::now()->diff($dob);
+        $diff = $day->diff($dob);
         return [
             "year" => $diff->y,
             "months" => $diff->m,
