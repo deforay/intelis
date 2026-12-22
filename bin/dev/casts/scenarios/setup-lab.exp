@@ -1,0 +1,68 @@
+#!/usr/bin/expect -f
+#
+# Install InteLIS on a new lab machine: download setup.sh, answer its
+# questions, wait for `Setup is complete.`
+# Shown on docs/guides/installing-intelis-on-ubuntu.md, "Lab machine (LIS)".
+#
+# The machine is a fresh Ubuntu with nothing of InteLIS on it. The STS at
+# https://sts.example.org is a second container, so the address check passes
+# the way it does for a real lab.
+#
+# base: fresh
+# needs: sts
+# fast-forward: Setup now runs on its own .. Install Check
+
+source [file join [file dirname [info script]] common.exp]
+
+set mysql_password "RootPass123"
+
+# Waits for a question and fails with its name when it never comes. Setup
+# installs a few packages before the first one.
+proc await {question seconds} {
+    set timeout $seconds
+    expect {
+        -ex $question {}
+        "Setup failed" { fail "setup failed before \"$question\"" }
+        timeout        { fail "setup never asked \"$question\"" }
+        eof            { fail "shell ended before \"$question\"" }
+    }
+}
+
+wait_prompt
+type_command "wget -O setup.sh \"https://raw.githubusercontent.com/deforay/intelis/master/scripts/setup.sh?v=\$(date +%s)\""
+await "saved \[" 180
+wait_prompt
+type_command "sudo bash setup.sh"
+await "password for labuser:" 30
+sleep 1
+send "$sudo_password\r"
+
+await "Where to install" 600
+await "/var/www/intelis" 30
+sleep 2
+send "\r"
+
+await "What is this machine?" 30
+pick "Lab machine (LIS)"
+
+await "Address of the STS" 30
+await "STS address" 30
+answer "https://sts.example.org"
+await "The STS answered" 60
+
+await "New MySQL root password" 60
+answer $mysql_password
+await "Type the same password again" 30
+answer $mysql_password
+
+await "Is this correct?" 30
+sleep 3
+confirm_with y
+
+# The installation itself: the web server, MySQL, the code and the database.
+await "Set up backups now?" 2400
+pick "Not now"
+await "Setup is complete." 60
+await "asks for the lab's setup key" 30
+
+finish
