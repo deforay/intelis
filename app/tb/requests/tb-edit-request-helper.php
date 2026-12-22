@@ -486,12 +486,12 @@ try {
     }
 
     // The same results posted back, as when a phone number is corrected, need no new
-    // approval: the sample keeps its status.
+    // approval: the sample keeps its status. A changed signer or date does.
     if (
         $postsToken && !$resultsChangedMeanwhile
         && trim((string) ($getPrevResult['result'] ?? '')) !== ''
         && !in_array($storedStatus, [0, RECEIVED_AT_CLINIC, RECEIVED_AT_TESTING_LAB, REJECTED], true)
-        && TbTestsService::keepsResultValues($tbData, $getPrevResult)
+        && TbTestsService::keepsResults($tbData, $getPrevResult)
         && $tbTests->savedTests((int) $_POST['tbSampleId'], lock: true) === $testsBefore
     ) {
         unset($tbData['result_status'], $tbData['result_sent_to_source']);
