@@ -135,8 +135,9 @@ instead.
     6. Open <http://intelis/> in a browser on this machine. From another
        computer on the network, use this machine's IP address instead. The
        **Database Setup** page opens.
-    7. The database details are already filled in. The password box is empty
-       because the password is already saved. Leave it empty. Select **Next**.
+    7. The database details are already filled in. The password box
+       shows `********` because the password is already saved. Leave it as it
+       is. Select **Next**.
 
         ![The Database Setup page. The Next button is framed.](../assets/images/setup/lab-database-setup.png)
 
@@ -296,8 +297,9 @@ instead.
     7. Open the web address from step 4 in a browser, for example
        `http://sts.example.org/`. If the labs use the IP address, open
        `http://` followed by the IP address. The **Database Setup** page opens.
-    8. The database details are already filled in. The password box is empty
-       because the password is already saved. Leave it empty. Select **Next**.
+    8. The database details are already filled in. The password box
+       shows `********` because the password is already saved. Leave it as it
+       is. Select **Next**.
     9. On **Instance Setup**, fill in:
 
         | Field | Answer |

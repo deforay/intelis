@@ -104,6 +104,12 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
 
   <!-- iCheck -->
   <style>
+    /* The stars stand for a saved password: as dark as a filled-in field. */
+    #dbPassword.saved::placeholder {
+      color: #555;
+      opacity: 1;
+    }
+
     body {
       background: #F6F6F6;
       background: #000;
@@ -330,14 +336,16 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
                     <?php // Anyone on the network can open this page: it never holds the saved password. ?>
-                    <input id="dbPassword" type="password" class="form-control" name="dbPassword"
+                    <input id="dbPassword" type="password" name="dbPassword"
+                      class="form-control<?= empty(SYSTEM_CONFIG['database']['password']) ? '' : ' saved'; ?>"
                       autocomplete="new-password"
                       placeholder="<?= empty(SYSTEM_CONFIG['database']['password'])
+                        ? _htmlTranslate("Enter database password") : '********'; ?>"
+                      title="<?= empty(SYSTEM_CONFIG['database']['password'])
                         ? _htmlTranslate("Enter database password")
-                        : _htmlTranslate("Password already saved. Leave empty to keep it."); ?>"
-                      title="<?= _htmlTranslate("Enter database password"); ?>">
+                        : _htmlTranslate("Password already saved. Leave empty to keep it."); ?>">
                     <span class="input-group-btn">
-                      <button class="btn btn-default" type="button" id="showDbPassword" aria-pressed="false"
+                      <button class="btn btn-default" type="button" id="showDbPassword" aria-pressed="false" disabled
                         aria-label="<?= _htmlTranslate("Show the password typed"); ?>"
                         title="<?= _htmlTranslate("Show the password typed"); ?>"><em class="fa-solid fa-eye"></em></button>
                     </span>
@@ -835,6 +843,10 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
           }
         });
 
+        // The stars stand for the saved password, which the page does not have.
+        $('#dbPassword').on('input', function () {
+          $('#showDbPassword').prop('disabled', this.value === '');
+        });
         $('#showDbPassword').on('click', function () {
           var show = $('#dbPassword').attr('type') === 'password';
           $('#dbPassword').attr('type', show ? 'text' : 'password').focus();
