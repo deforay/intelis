@@ -56,6 +56,7 @@ $resultColumnsOwnedByTheForm = [
     'lab_tech_comments'          => 'labComments',
     // The rest of the lab section, which a clinic user does not see
     // An answer can switch a field off. The section is there when the rejection question is
+    'result_modified' => ['cd4Result', 'isSampleRejected'],
     'sample_received_at_lab_datetime' => 'sampleReceivedDate',
     'cd4_result' => ['cd4Result', 'isSampleRejected'],
     'cd4_result_percentage' => ['cd4ResultPercentage', 'isSampleRejected'],
@@ -230,6 +231,8 @@ try {
 
      if (isset($_POST['isSampleRejected']) && $_POST['isSampleRejected'] == 'yes') {
           $_POST['cd4Result'] = null;
+          $_POST['cd4ResultPercentage'] = null;
+          $_POST['crAgResults'] = null;
           $status = REJECTED;
           $resultSentToSource = 'pending';
      }

@@ -62,6 +62,7 @@ $resultColumnsOwnedByTheForm = [
     'tested_by'                => 'testedBy',
     // The rest of the lab section, which a clinic user does not see
     // An answer can switch a field off. The section is there when the rejection question is
+    'result_modified' => ['result', 'isSampleRejected'],
     'sample_received_at_lab_datetime' => 'sampleReceivedDate',
     'other_diseases' => 'otherDiseases',
     'is_result_authorised' => ['isResultAuthorized', 'isSampleRejected'],

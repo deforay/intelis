@@ -48,6 +48,8 @@ $resultColumnsOwnedByTheForm = [
     'result_reviewed_datetime' => 'reviewedOn',
     // The rest of the lab section, which a clinic user does not see
     // An answer can switch a field off. The section is there when the rejection question is
+    'result_modified' => ['result', 'isSampleRejected'],
+    'is_result_authorised' => ['isResultAuthorized', 'isSampleRejected'],
     'sample_received_at_lab_datetime' => 'sampleReceivedDate',
     'hepatitis_test_platform' => 'hepatitisPlatform',
     'instrument_id' => 'hepatitisPlatform',
