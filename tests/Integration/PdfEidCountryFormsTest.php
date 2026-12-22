@@ -1,0 +1,331 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Services\CommonService;
+use App\Utilities\DownloadTokenUtility;
+use App\Utilities\MiscUtility;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use Tests\Support\KeepsTcpdfLayout;
+use Tests\Support\LegacyAppHarness;
+use Tests\Support\PdfFingerprint;
+use Tests\Support\PdfOutputTestCase;
+
+use const COUNTRY\BURKINA_FASO;
+use const SAMPLE_STATUS\REJECTED;
+
+/**
+ * The EID result PDF on the country forms printed from their HTML, with
+ * TCPDF's layout (see KeepsTcpdfLayout). The Rwanda form, and what every form
+ * shares, are in PdfEidResultTest.
+ */
+#[Group('poppler')]
+final class PdfEidCountryFormsTest extends PdfOutputTestCase
+{
+    use KeepsTcpdfLayout;
+
+    /** @var list<string> the signatures this test wrote */
+    private array $files = [];
+
+    /** The forms still match their snapshots. */
+    public static function pdfProvider(): array
+    {
+        return ['EID result, Burkina Faso form' => ['eid-result-burkina-faso']];
+    }
+
+    /** @return array<string, array{int}> */
+    public static function forms(): array
+    {
+        return ['Burkina Faso' => [BURKINA_FASO]];
+    }
+
+    /**
+     * TCPDF's print was recorded with the dates in the configured format, and
+     * the age under the label and in the words this form now prints.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testThePrintKeepsTcpdfsLinesInTheirPlaces(int $form): void
+    {
+        $name = [BURKINA_FASO => 'burkina-faso'][$form];
+        $this->formReady($form);
+        $this->assertKeepsTcpdfLayout(
+            $this->eidPdf(),
+            __DIR__ . "/../Fixtures/pdf-layout/eid-result-$name-tcpdf.json"
+        );
+    }
+
+    /** Each page prints its own sample, and TCPDF is never loaded. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testEachPagePrintsItsOwnSample(int $form): void
+    {
+        $this->formReady($form);
+        $pdf = $this->eidPdf();
+
+        self::assertFalse(class_exists(\TCPDF::class, false), 'the print loads no TCPDF');
+        self::assertSame(2, PdfFingerprint::of($pdf)['pages']);
+        self::assertMatchesRegularExpression(
+            '/INF-0001.*EID-TEST-0001.*Result\s+:\s+Positive/s',
+            self::pageText($pdf, 1)
+        );
+        self::assertMatchesRegularExpression(
+            '/INF-0002.*EID-TEST-0002.*Result\s+:\s+Negative/s',
+            self::pageText($pdf, 2)
+        );
+    }
+
+    /** A rejected sample says so, and why, and names no tester. One that keeps a result says so too. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testRejectedSamplePrintsItsRejection(int $form): void
+    {
+        $this->formReady($form);
+        $db = LegacyAppHarness::db();
+        $reason = (int) $db->insert('r_eid_sample_rejection_reasons', [
+            'rejection_reason_name' => 'Volume <1ml', 'rejection_reason_status' => 'active',
+        ]);
+        $rejection = [
+            'is_sample_rejected' => 'yes', 'result_status' => REJECTED, 'reason_for_sample_rejection' => $reason,
+        ];
+        $db->whereEq('eid_id', 1);
+        $db->update('form_eid', ['result' => null] + $rejection);
+        $db->whereEq('eid_id', 2);
+        $db->update('form_eid', $rejection);
+        $pdf = $this->eidPdf();
+
+        $text = self::pageText($pdf, 1);
+        self::assertMatchesRegularExpression('/Result\s+:\s+Rejected\s/', $text);
+        self::assertMatchesRegularExpression('/Rejection Reason\s+:\s+Volume <1ml/', $text);
+        self::assertStringNotContainsString('TESTED BY', $text, 'a rejected sample was not tested');
+        self::assertMatchesRegularExpression('/Result\s+:\s+Negative \(Rejected\)/', self::pageText($pdf, 2));
+    }
+
+    /** @return iterable<string, array{int, array<string, ?string>, string}> */
+    public static function ages(): iterable
+    {
+        // The test's clock is at 1 October 2026.
+        foreach (self::forms() as $name => [$form]) {
+            yield "$name, over a year" => [$form, ['child_dob' => '2025-08-20', 'child_age' => '1'], '13 Months'];
+            yield "$name, days" => [$form, ['child_dob' => '2026-09-19'], '12 Days'];
+            yield "$name, no birth date" => [$form, ['child_dob' => null, 'child_age' => '4'], '4 Months'];
+            yield "$name, neither" => [$form, ['child_dob' => null, 'child_age' => null], 'Unknown'];
+        }
+    }
+
+    /** An infant's age prints in months, and in days before the first month. */
+    #[RunInSeparateProcess]
+    #[DataProvider('ages')]
+    public function testAgePrintsInMonthsOrDays(int $form, array $sample, string $expected): void
+    {
+        $this->formReady($form, $sample);
+
+        self::assertMatchesRegularExpression('/\s' . $expected . '\s+Male/', self::pageText($this->eidPdf(), 1));
+    }
+
+    /**
+     * A stored value prints as the text it holds, and nothing after it goes
+     * missing. A comment prints once.
+     */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testStoredValuesPrintAsText(int $form): void
+    {
+        $this->formReady($form, [
+            'child_name' => '<b>B</b>', 'mother_id' => '<i>7</i>',
+            'lab_tech_comments' => 'Below &lt;LDL <title>hidden?',
+        ]);
+        $text = self::pageText($this->eidPdf(), 1);
+
+        self::assertStringContainsString('<b>B</b>', $text);
+        self::assertStringContainsString('<i>7</i>', $text);
+        self::assertSame(1, substr_count($text, 'Below <LDL <title>hidden?'));
+        self::assertStringContainsString('Printed on', $text, 'nothing after the comment goes missing');
+    }
+
+    /** Encrypted patient details print as the values they hold. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testEncryptedDetailsPrintDecrypted(int $form): void
+    {
+        $this->formReady($form);
+        $db = LegacyAppHarness::db();
+        $key = $db->rawQueryOne("SELECT value FROM global_config WHERE name = 'key'")['value'];
+        $db->whereEq('eid_id', 1);
+        $db->update('form_eid', ['is_encrypted' => 'yes'] + array_map(
+            static fn(string $value): string => CommonService::encrypt($value, $key),
+            ['child_id' => 'INF-9', 'child_name' => 'Hidden', 'mother_id' => 'ART-9']
+        ));
+
+        self::assertMatchesRegularExpression('/Hidden\s+ART-9\s+INF-9\s/', self::pageText($this->eidPdf(), 1));
+    }
+
+    /** In one print, each sample is a draft or not by its own fields. */
+    #[RunInSeparateProcess]
+    #[DataProvider('forms')]
+    public function testDraftMarkFollowsEachSample(int $form): void
+    {
+        $this->formReady($form, ['lab_tech_comments' => 'Checked'], [
+            'r_mandatory_fields' => 'sample_code,lab_tech_comments',
+        ]);
+        $pdf = $this->eidPdf();
+
+        self::assertStringNotContainsString('DRAFT', self::watermarkText($pdf, 1), 'sample 1 has every field');
+        self::assertStringContainsString('DRAFT', self::watermarkText($pdf, 2), 'sample 2 lacks a comment');
+    }
+
+    /** Each signer's row holds their own signature. The one who revised the report once had the reviewer's. */
+    #[RunInSeparateProcess]
+    public function testBurkinaFasoReviserSignsWithTheirOwnSignature(): void
+    {
+        $this->formReady(BURKINA_FASO, [
+            'tested_by' => null, 'result_approved_by' => null, 'result_reviewed_by' => '2',
+            'revised_by' => '3', 'revised_on' => '2026-09-30 16:00:00',
+        ]);
+        $signatures = [];
+        foreach (['2' => 'First Reviewer', '3' => 'Second Reviser'] as $id => $name) {
+            $signatures[$id] = $this->addSigner((string) $id, $name);
+        }
+        $pdf = $this->eidPdf();
+
+        $printed = array_values(array_intersect($this->imageHashes($pdf, 1), $signatures));
+        self::assertSame(array_values($signatures), $printed, 'the reviewer signs, then the reviser');
+        self::assertMatchesRegularExpression(
+            '/REVIEWED BY.*First Reviewer.*REPORT REVISED BY.*Second Reviser\s+30-Sep-2026/s',
+            self::pageText($pdf, 1)
+        );
+    }
+
+    /** With no reviewer or approver of its own, a result prints the ones its instrument names. */
+    #[RunInSeparateProcess]
+    public function testBurkinaFasoPrintsTheInstrumentsSigners(): void
+    {
+        $this->formReady(BURKINA_FASO, ['result_approved_by' => null, 'result_reviewed_by' => null]);
+        $this->addSigner('2', 'Usual Reviewer');
+        $this->addSigner('3', 'Usual Approver');
+        LegacyAppHarness::db()->insert('instruments', [
+            'instrument_id' => 'eid-instrument', 'machine_name' => 'Platform A',
+            'reviewed_by' => '{"eid": "2"}', 'approved_by' => '{"eid": "3"}',
+        ]);
+
+        self::assertMatchesRegularExpression(
+            '/REVIEWED BY.*Usual Reviewer\s+30-Sep-2026.*APPROVED BY.*Usual Approver\s+30-Sep-2026/s',
+            self::pageText($this->eidPdf(), 1)
+        );
+    }
+
+    /** @return array<string, array{string, array<string, mixed>, ?string}> the setting, sample 1, and its picture */
+    public static function pictures(): array
+    {
+        return [
+            'positive' => ['yes', ['result' => 'positive'], 'smiley_frown.png'],
+            'positive, with a capital' => ['yes', ['result' => 'Positive'], 'smiley_frown.png'],
+            'negative' => ['yes', ['result' => 'negative'], 'smiley_smile.png'],
+            'turned off' => ['no', [], null],
+            'rejected, turned off' => ['no', ['is_sample_rejected' => 'yes', 'result_status' => REJECTED], 'cross.png'],
+        ];
+    }
+
+    /** A face prints by the result unless it is turned off. A rejected sample always prints a cross. */
+    #[RunInSeparateProcess]
+    #[DataProvider('pictures')]
+    public function testBurkinaFasoPrintsThePictureOfTheResult(string $setting, array $sample, ?string $picture): void
+    {
+        // The tests' web folder starts with no pictures.
+        $folder = WEB_ROOT . '/assets/img';
+        MiscUtility::makeDirectory($folder, 0777, true);
+        foreach (['smiley_frown.png', 'smiley_smile.png', 'cross.png'] as $name) {
+            copy(ROOT_PATH . "/public/assets/img/$name", "$folder/$name");
+        }
+        $this->formReady(BURKINA_FASO, $sample, ['show_smiley' => $setting]);
+
+        self::assertSame($picture, self::pictureOnFirstPage($this->eidPdf()));
+    }
+
+    /** The face or cross on page 1. All three are black, so they are told apart by the shape of their mask. */
+    private static function pictureOnFirstPage(string $pdf): ?string
+    {
+        $prefix = TEMP_PATH . '/picture-' . getmypid();
+        file_put_contents("$prefix.pdf", $pdf);
+        shell_exec('pdfimages -png -l 1 ' . escapeshellarg("$prefix.pdf") . ' ' . escapeshellarg($prefix));
+        $found = null;
+        foreach (glob("$prefix-*.png") ?: [] as $file) {
+            $mask = imagecreatefrompng($file);
+            foreach (['smiley_frown.png', 'smiley_smile.png', 'cross.png'] as $name) {
+                $source = imagecreatefrompng(WEB_ROOT . "/assets/img/$name");
+                if (imagesx($mask) !== imagesx($source) || imagesy($mask) !== imagesy($source)) {
+                    continue;
+                }
+                $different = 0;
+                for ($i = 0; $i < 64 * 64; $i++) {
+                    [$x, $y] = [$i % 64, intdiv($i, 64)];
+                    $drawn = imagecolorsforindex($mask, imagecolorat($mask, $x, $y))['red'] > 127;
+                    $solid = imagecolorsforindex($source, imagecolorat($source, $x, $y))['alpha'] < 64;
+                    $different += $drawn === $solid ? 0 : 1;
+                }
+                $found = $different < 40 ? $name : $found;
+            }
+        }
+        array_map(unlink(...), glob("$prefix*") ?: []);
+        return $found;
+    }
+
+    /** @return list<string> the pixel hash of each image on the page, in order */
+    private function imageHashes(string $pdf, int $page): array
+    {
+        $images = array_filter(
+            PdfFingerprint::of($pdf)['images'],
+            static fn(string $image): bool => (int) $image === $page
+        );
+        return array_map(static fn(string $image): string => explode(' ', $image)[5], array_values($images));
+    }
+
+    /** Adds a user with a signature of their own, and returns its pixel hash. */
+    private function addSigner(string $id, string $name): string
+    {
+        $file = UPLOAD_PATH . "/users-signature/eid-signer-$id-" . getmypid() . '.png';
+        MiscUtility::makeDirectory(dirname($file), 0777, true);
+        $picture = imagecreatetruecolor(40, 40);
+        for ($i = 0; $i < 1600; $i++) {
+            $colour = (int) imagecolorallocate($picture, ($i * 3) % 256, intdiv($i, 7), (int) $id * 60);
+            imagesetpixel($picture, $i % 40, intdiv($i, 40), $colour);
+        }
+        imagepng($picture, $file);
+        $this->files[] = $file;
+        LegacyAppHarness::db()->insert('user_details', [
+            'user_id' => $id, 'user_name' => $name, 'login_id' => "signer$id", 'status' => 'active',
+            'role_id' => 1, 'user_signature' => basename($file),
+        ]);
+        return PdfFingerprint::pixelHash($file);
+    }
+
+    protected function tearDown(): void
+    {
+        array_map(unlink(...), $this->files);
+        parent::tearDown();
+    }
+
+    /** Sample 1 holds every value the form prints but a comment. */
+    private function formReady(int $form, array $first = [], array $config = []): void
+    {
+        $this->resultReady('eid', ['vl_form' => (string) $form] + $config, [1 => $first + [
+            'mother_id' => 'ART-77', 'sample_requestor_name' => 'Dr Deng', 'eid_test_platform' => 'Platform A',
+            'child_age' => '6',
+        ]]);
+    }
+
+    /** Prints the samples formReady() made, and returns the PDF. */
+    private function eidPdf(): string
+    {
+        $answer = $this->resultPrint('eid');
+        $file = DownloadTokenUtility::resolve($answer, $reason);
+        self::assertNotNull($file, "the print answered '$answer' ($reason)");
+        $pdf = (string) file_get_contents($file);
+        unlink($file);
+        return $pdf;
+    }
+}

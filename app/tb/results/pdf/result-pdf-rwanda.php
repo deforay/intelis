@@ -6,7 +6,7 @@ use App\Helpers\Pdf\BarcodeImage;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
-use App\Helpers\ResultPDFHelpers\TbReportHeader;
+use App\Helpers\ResultPDFHelpers\ResultReportHeader;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 
@@ -256,7 +256,7 @@ foreach ([
     }
 }
 
-$header = $letterhead === null ? TbReportHeader::html($result, $arr) : '';
+$header = $letterhead === null ? ResultReportHeader::html($result, $arr, _translate('PATIENT REPORT FOR TB TEST'), 5) : '';
 
 $document = new PrintDocument(
     body: $html,
