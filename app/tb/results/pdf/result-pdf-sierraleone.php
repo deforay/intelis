@@ -25,14 +25,15 @@ table { border-collapse: collapse; width: 190mm; }
 td { padding: 2.25pt; line-height: 15pt; vertical-align: top; text-align: left; }
 table.facility td { font-size: 9pt; line-height: 12.75pt; }
 table.facility td.name { font-weight: bold; }
-table.details { margin-top: 7.4mm; border: 0.75pt solid #67b3ff; }
-table.details td { width: 47.5mm; border-left: 0.75pt solid #67b3ff; }
+table.details { margin-top: 7.4mm; }
+table.details td { width: 47.5mm; }
 table.details td.label { font-weight: bold; }
-table.details td.section { font-size: 9.75pt; font-weight: bold; line-height: 12pt; }
-table.details td.section, table.details td.wide { width: 190mm; border: 0.75pt solid #67b3ff; }
-table.details td.result { font-size: 11.25pt; line-height: 13.2pt; }
+table.details td.section { font-size: 9.75pt; font-weight: bold; line-height: 12pt; padding-top: 3.75pt; }
+table.details td.section { width: 190mm; border-bottom: 0.75pt solid #67b3ff; }
+table.details td.wide { width: 190mm; }
+table.details td.result { font-size: 11.25pt; line-height: 14pt; }
 table.microscopy { width: 188mm; margin-top: 1.5mm; }
-table.details table.microscopy td { border: 0.75pt solid #ddd; line-height: 13.4pt; text-align: center; width: auto; }
+table.details table.microscopy td { border-bottom: 0.75pt solid #ddd; line-height: 13.4pt; text-align: center; width: auto; }
 table.end { margin-top: 6mm; page-break-inside: avoid; }
 table.end td { width: 63.3mm; padding: 0; line-height: 12.75pt; }
 table.end td.contact { font-weight: bold; }
