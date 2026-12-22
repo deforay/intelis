@@ -83,8 +83,7 @@
     }
 
     $(document).ready(function() {
-        // The age is the one at collection, so it follows that date too.
-        $('#sampleCollectionDate').on('change', calculateAgeInMonths);
+        followCollectionDate();
         if ($('#childAgeInWeeks').length) {
             // The childAgeInWeeks element exists, attach the event handler
             $('#childAge, #childAgeInWeeks').on('change', calculateTotalAge);

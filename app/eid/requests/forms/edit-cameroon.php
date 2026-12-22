@@ -1203,12 +1203,10 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
 
 
         $("#patientPhoneNumber").val(patientArray['mobile']);
-        // Blank too: nothing of the child picked before may stay.
-        $("#childDob").val(patientArray['dob'] || '');
+        // Blank values too: nothing of the child picked before may stay.
         $("#mothersDob").val(patientArray['mother_dob'] || '');
 
-        $("#childAge").val(patientArray['age']);
-        calculateAgeInMonths();
+        setPickedChildAge(patientArray['dob'], patientArray['age']);
 
         $("#childGender").val(patientArray['gender']);
 
@@ -1221,17 +1219,11 @@ $reqClinicianList = $general->getDataByTableAndFields("form_eid", ["clinician_na
             }
         }
 
-        if ($.trim(patientArray['caretaker_address']) != '') {
-            $("#caretakerAddress").val($.trim(patientArray['caretaker_address']));
-        }
+        $("#caretakerAddress").val($.trim(patientArray['caretaker_address']));
 
-        if ($.trim(patientArray['caretaker_no']) != '') {
-            $("#caretakerPhoneNumber").val($.trim(patientArray['caretaker_no']));
-        }
+        $("#caretakerPhoneNumber").val($.trim(patientArray['caretaker_no']));
 
-        if ($.trim(patientArray['mother_name']) != '') {
-            $("#mothersName").val($.trim(patientArray['mother_name']));
-        }
+        $("#mothersName").val($.trim(patientArray['mother_name']));
 
     }
 

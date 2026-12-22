@@ -564,10 +564,8 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         var patientArray = JSON.parse(pDetails);
         $("#childId").val(patientArray['child_id']);
         $("#childName").val(patientArray['name']);
-        $("#childDob").val(patientArray['dob']);
         $("#childGender").val(patientArray['gender']);
-        $("#childAge").val(patientArray['age']);
-        calculateAgeInMonths();
+        setPickedChildAge(patientArray['dob'], patientArray['age']);
         $("#mothersId").val(patientArray['mother_id']);
         $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
         $("#caretakerAddress").text(patientArray['caretaker_address']);
