@@ -87,7 +87,11 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
         }
         self::assertNotEmpty($loaders);
         foreach ($loaders as $loader) {
-            self::assertStringContainsString('barcodeScripts()', (string) file_get_contents($loader), $loader);
+            self::assertStringContainsString(
+                '<?= CommonService::barcodeScripts(); ?>',
+                (string) file_get_contents($loader),
+                $loader
+            );
         }
     }
 
@@ -127,6 +131,11 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
         );
         self::assertStringNotContainsString('Clinic </script>', $scripts, 'a clinic name cannot end the script');
         self::assertStringNotContainsString('printSavedLabel', CommonService::barcodeScripts(), 'printed once');
+        self::assertMatchesRegularExpression(
+            '~window\.zebraMessages = \{noPrinter: ".+", noBarcode: ".+", noFormat: ".+", failed: ".+"\};~',
+            $scripts,
+            'the messages of a failed print, translated by the page'
+        );
     }
 
     #[RunInSeparateProcess]
