@@ -788,7 +788,7 @@ $eidInfo['mother_treatment'] = isset($eidInfo['mother_treatment']) ? explode(","
         setPickedChildAge(patientArray['dob'], patientArray['age']);
         $("#mothersId").val(patientArray['mother_id']);
         $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
-        $("#caretakerAddress").text(patientArray['caretaker_address']);
+        $("#caretakerAddress").val(patientArray['caretaker_address'] || '');
         setTimeout(function () {
             $("#patientDistrict").val(patientArray[15]).trigger('change');
         }, 3000);

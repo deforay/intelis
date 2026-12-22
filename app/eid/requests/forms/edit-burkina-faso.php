@@ -568,7 +568,7 @@ $eidInfo['child_treatment_initiation_date'] = DateUtility::humanReadableDateForm
         setPickedChildAge(patientArray['dob'], patientArray['age']);
         $("#mothersId").val(patientArray['mother_id']);
         $("#caretakerPhoneNumber").val(patientArray['caretaker_no']);
-        $("#caretakerAddress").text(patientArray['caretaker_address']);
+        $("#caretakerAddress").val(patientArray['caretaker_address'] || '');
     }
 
 

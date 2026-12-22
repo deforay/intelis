@@ -241,9 +241,9 @@ function load(values, { dayjsFormat = 'DD-MMM-YYYY', pickerDates = {}, classes =
                 });
                 return set;
             },
-            // A textarea's text is what it holds.
-            text(value) {
-                return set.val(value);
+            // Sets a textarea's first text only: once edited, it keeps what it holds.
+            text() {
+                return set;
             },
             val(value) {
                 if (value === undefined) {
@@ -431,6 +431,9 @@ test('the infant\'s age follows a new collection date, not one that was already 
     env.change('sampleCollectionDate', '20-Sep-2020 10:00');
     assert.equal(env.fields.childAge, '5', 'opening the form changes nothing');
 
+    env.change('sampleCollectionDate', '20-Sep-2020 10:30');
+    assert.equal(env.fields.childAge, '5', 'nor does another time on the day');
+
     env.change('sampleCollectionDate', '20-Jun-2020 10:00');
     assert.deepEqual(ages(env), ['5', '24', '171']);
 
@@ -439,6 +442,29 @@ test('the infant\'s age follows a new collection date, not one that was already 
 
     env.change('sampleCollectionDate', '20-Sep-2020 10:00');
     assert.deepEqual(ages(env), ['8', '37', '263'], 'back to the first date');
+});
+
+test('the calendar takes a collection date from the date of birth on, and forgets a refused one', () => {
+    const env = eidForm({ childDob: '01-Jan-2020', sampleCollectionDate: '20-Sep-2020 10:00' });
+    const earliest = () => env.options.sampleCollectionDate.minDate;
+
+    env.context.calculateAgeInMonths();
+    assert.equal(earliest().getTime(), new Date(2020, 0, 1).getTime());
+
+    env.fields.childDob = '21-Sep-2020';
+    env.context.calculateAgeInMonths();
+    assert.equal(earliest(), null, 'a refused date of birth');
+
+    env.context.followCollectionDate();
+    delete env.options.sampleCollectionDate;
+    env.fields.childDob = '01-Jan-2020';
+    env.change('sampleCollectionDate', '20-Jun-2020 10:00');
+    assert.equal(env.options.sampleCollectionDate, undefined, 'a new limit would close the open calendar');
+
+    env.context.setPickedChildAge('01-Jan-2020', 1);
+    assert.equal(earliest().getTime(), new Date(2020, 0, 1).getTime());
+    env.context.setPickedChildAge(null, 1);
+    assert.equal(earliest(), null, 'a child with no date of birth');
 });
 
 test('EID forms work the age out for a new date of birth or collection date', () => {
@@ -471,7 +497,11 @@ test('the EID forms with a patient list are found', () => {
 
 for (const [name, picker] of pickers) {
     test(`${name}: a picked child brings their own age, and nothing of the child picked before`, () => {
-        const names = ['childName', 'mothersName', 'mothersDob', 'caretakerAddress', 'caretakerPhoneNumber'];
+        const details = {
+            childName: 'First', mothersName: 'Mum', mothersDob: '01-Jan-1990',
+            caretakerAddress: 'Road', caretakerPhoneNumber: '123',
+        };
+        const names = Object.keys(details);
         const env = eidForm({
             sampleCollectionDate: '20-Sep-2020 10:00', ...Object.fromEntries(names.map((id) => [id, ''])),
         });
@@ -485,9 +515,9 @@ for (const [name, picker] of pickers) {
         env.context.setPatientDetails(JSON.stringify(first));
         assert.deepEqual(ages(env), ['8', '37', '263'], 'not the age of the earlier request');
         assert.equal(env.fields.childName, 'First');
-        if (/cameroon|drc/.test(name)) {
-            assert.equal(env.fields.mothersDob, '01-Jan-1990');
-        }
+        const filled = names.filter((id) => picker.includes(`$("#${id}")`));
+        assert.deepEqual(filled.map((id) => env.fields[id]), filled.map((id) => details[id]));
+        assert.ok(filled.length >= 3, `${name} fills ${filled}`);
 
         const blank = Object.fromEntries(Object.keys(first).map((key) => [key, null]));
         env.context.setPatientDetails(JSON.stringify({ ...blank, child_id: 'B', name: 'Second', age: 0 }));
