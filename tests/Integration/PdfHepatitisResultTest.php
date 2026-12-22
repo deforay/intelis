@@ -251,33 +251,6 @@ final class PdfHepatitisResultTest extends PdfOutputTestCase
         self::assertSame([1 => '', 2 => '', 3 => ''], $codes);
     }
 
-    /**
-     * What a QR reader finds on each page, read at print resolution.
-     *
-     * @return array<int, string> by page
-     */
-    private static function qrCodes(string $pdf): array
-    {
-        if (trim((string) shell_exec('command -v zbarimg')) === '') {
-            self::markTestSkipped('Install zbar (zbarimg) to read the QR codes.');
-        }
-        $file = tempnam(sys_get_temp_dir(), 'hepatitis-qr');
-        file_put_contents($file, $pdf);
-        $codes = [];
-        try {
-            for ($page = 1; $page <= PdfFingerprint::of($pdf)['pages']; $page++) {
-                $render = "pdftoppm -f $page -l $page -r 300 -png ";
-                shell_exec($render . escapeshellarg($file) . ' ' . escapeshellarg("$file-p"));
-                $images = glob("$file-p*.png") ?: [];
-                $codes[$page] = trim((string) shell_exec('zbarimg --raw -q ' . escapeshellarg((string) end($images))));
-                array_map('unlink', $images);
-            }
-        } finally {
-            unlink($file);
-        }
-        return $codes;
-    }
-
     /** A print saves each sample it printed, with one event each from the print page. */
     #[RunInSeparateProcess]
     public function testPrintRecordsEachSampleItPrinted(): void
