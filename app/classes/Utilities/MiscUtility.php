@@ -1510,7 +1510,7 @@ final class MiscUtility
             return false;
         }
         $needed = [
-            'pcntl_fork', 'pcntl_signal', 'pcntl_async_signals', 'pcntl_waitpid',
+            'pcntl_fork', 'pcntl_signal', 'pcntl_async_signals', 'pcntl_waitpid', 'pcntl_sigprocmask',
             'posix_kill', 'posix_getppid', 'getmypid', 'usleep',
         ];
         foreach ($needed as $fn) {
@@ -1529,12 +1529,14 @@ final class MiscUtility
         }
 
         $parentPid = getmypid();
+        // The child starts with the parent's signal handlers. A stop that comes
+        // before it has set its own would run the parent's in it: remove the
+        // script's lock file, and exit(). Both signals wait until it has.
+        pcntl_sigprocmask(SIG_BLOCK, [SIGTERM, SIGINT], $signalsBefore);
         $pid = pcntl_fork();
-        if ($pid === -1) {
-            return null;
-        }
-        if ($pid > 0) {
-            return $pid;
+        if ($pid !== 0) {
+            pcntl_sigprocmask(SIG_SETMASK, $signalsBefore);
+            return $pid === -1 ? null : $pid;
         }
 
         // Child from here on: repaint, then die without running any PHP shutdown.
@@ -1546,6 +1548,7 @@ final class MiscUtility
             });
             // Ctrl+C reaches the whole process group; the parent handles it, the child just dies.
             pcntl_signal(SIGINT, SIG_DFL);
+            pcntl_sigprocmask(SIG_SETMASK, $signalsBefore);
             $sleepMicros = (int) ($interval * 1_000_000);
             $sleepMicros = $sleepMicros < 100_000 ? 100_000 : $sleepMicros;
             // Stop on our own if the parent is gone, so an orphan never draws forever.
