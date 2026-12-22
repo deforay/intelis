@@ -18,7 +18,7 @@ nouvelle machine.
 
 **Choisir la situation qui correspond, puis suivre ses étapes de haut en bas.**
 
-=== "L'ancienne machine fonctionne encore"
+=== "L'ancienne machine fonctionne"
 
     Prévoir une clé USB. Le laboratoire ne peut pas utiliser InteLIS pendant le
     déplacement. Choisir un moment où personne n'a de résultats à saisir.
@@ -128,7 +128,7 @@ nouvelle machine.
 
     InteLIS s'y ouvre à nouveau, tel qu'il était à la fermeture du laboratoire.
 
-=== "L'ancienne machine est hors service"
+=== "Hors service : sauvegarde USB"
 
     Utiliser le dossier `backups` copié depuis l'ancienne machine.
 
@@ -288,7 +288,7 @@ nouvelle machine.
         répéter l'étape 3. Si elle signale qu'elle ne peut pas ouvrir un fichier
         chiffré, contacter le support avec le nom du fichier.
 
-=== "Sauvegardes sur un serveur ou un partage"
+=== "Hors service : sauvegarde réseau"
 
     Utiliser cet onglet quand l'ancienne machine envoyait ses sauvegardes vers
     une autre machine Linux ou un dossier partagé Windows.

@@ -8,18 +8,23 @@ docs_dir: docs
 
 theme:
   name: material
+  favicon: assets/images/favicon.png
+  # The faces of intelis.app. The colours are in assets/stylesheets/site.css.
+  font:
+    text: Source Sans 3
+    code: Roboto Mono
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
@@ -36,8 +41,10 @@ theme:
     - navigation.tabs
     - navigation.tracking
     - navigation.top
+    - navigation.path
     - toc.follow
     - content.tabs.link
+    - content.code.copy
   icon:
     repo: fontawesome/brands/github
 
@@ -249,6 +256,12 @@ markdown_extensions:
   - sane_lists
   - pymdownx.tabbed:
       alternate_style: true
+      # Names each tab's link after its label (#old-machine-works), so a link
+      # can open one tab. NFKD drops the accents of the French labels.
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+          normalize: NFKD
   - tables
   - toc:
       permalink: true
@@ -271,9 +284,12 @@ extra:
 # from a copy of the site on a lab network. bin/dev/record-casts makes the
 # recordings; docs/assets/javascripts/casts.js explains how a page embeds one.
 extra_css:
+  - https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@700&display=swap
   - assets/asciinema-player/asciinema-player.css
   - assets/stylesheets/casts.css
+  - assets/stylesheets/site.css
 
 extra_javascript:
   - assets/asciinema-player/asciinema-player.min.js
   - assets/javascripts/casts.js
+  - assets/javascripts/toc-tabs.js

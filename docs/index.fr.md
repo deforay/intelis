@@ -5,6 +5,7 @@ module: [all]
 type: reference
 reviewed: 2026-11-19
 reviewed_against: 5.8.8
+hide: [navigation, toc]
 ---
 # Documentation InteLIS
 

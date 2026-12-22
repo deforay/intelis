@@ -199,7 +199,7 @@ Use this when the InteLIS machine has died and a new machine is being set up.
     ls ~/backups
     ```
 
-4. Follow the **Old machine is dead** tab of
-   [Migrate from one Ubuntu machine to another](migrating-ubuntu-machines.md).
+4. Follow the **Old machine is dead: USB backup** tab of
+   [Migrate from one Ubuntu machine to another](migrating-ubuntu-machines.md#old-machine-is-dead-usb-backup).
    Use the `backups` folder in the home folder in place of the one on the USB
    drive. In the **Files** app, it is under **Home**.

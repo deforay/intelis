@@ -1,0 +1,387 @@
+/* The look of the docs site, on top of the Material theme: the colours and
+   faces of intelis.app. Blue marks what can be pressed or followed. */
+:root {
+  --step-indent: 1.8rem;
+  --box-radius: 0.2rem;
+  --head-font: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-md-color-scheme="default"] {
+  --brand: #1f5f99;
+  --brand-dark: #154a7a;
+  --tint: #eef3f9;
+  --rule: #dfe3e8;
+  --md-default-fg-color: #16202a;
+  --md-default-fg-color--light: #55606b;
+  --md-default-fg-color--lightest: var(--rule);
+  --md-code-bg-color: #f4f6f9;
+  --md-code-fg-color: #16202a;
+  --body: #3a4754;
+  --md-primary-fg-color: #f4f7fb;
+  --md-primary-fg-color--dark: #f4f7fb;
+  --md-primary-bg-color: #16202a;
+  --md-primary-bg-color--light: #55606b;
+  --md-footer-bg-color: #16202a;
+  --md-footer-bg-color--dark: #101820;
+}
+
+[data-md-color-scheme="slate"] {
+  --brand: #86b9e6;
+  --brand-dark: #b3d4f0;
+  --tint: #1d2a38;
+  --rule: #33404e;
+  --md-default-bg-color: #131a21;
+  --md-default-fg-color: #e6ebf0;
+  --md-default-fg-color--light: #a5b0bb;
+  --md-default-fg-color--lightest: var(--rule);
+  --md-code-bg-color: #1b242e;
+  --md-code-fg-color: #dbe3ea;
+  --body: #c6d0d9;
+  --md-primary-fg-color: #1a232d;
+  --md-primary-fg-color--dark: #1a232d;
+  --md-primary-bg-color: #e6ebf0;
+  --md-primary-bg-color--light: #a5b0bb;
+  --md-footer-bg-color: #0e141a;
+  --md-footer-bg-color--dark: #0a0f14;
+}
+
+[data-md-color-scheme] {
+  --md-typeset-color: var(--body);
+  --md-typeset-a-color: var(--brand);
+  --md-accent-fg-color: var(--brand-dark);
+  --md-accent-fg-color--transparent: var(--tint);
+}
+
+.md-typeset {
+  font-size: 0.85rem;
+}
+
+/* Header. The name stands alone: InteLIS has no logo, and the theme would show
+   its own book icon. */
+.md-logo {
+  display: none !important;
+}
+
+[dir="ltr"] .md-header__title {
+  margin-left: 0.6rem;
+}
+
+.md-header,
+.md-header--shadow {
+  box-shadow: none;
+}
+
+.md-tabs {
+  border-bottom: 0.05rem solid var(--rule);
+}
+
+.md-header__title,
+.md-nav__title {
+  font-family: var(--head-font);
+}
+
+.md-search__form,
+.md-search__form:hover {
+  border: 0.05rem solid var(--rule);
+  border-radius: 0.3rem;
+  background: var(--md-default-bg-color);
+}
+
+.md-search__input::placeholder,
+.md-search__input + .md-search__icon {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-tabs__link {
+  opacity: 1;
+  color: var(--md-default-fg-color--light);
+  font-weight: 600;
+}
+
+.md-tabs__item--active .md-tabs__link,
+.md-tabs__link:is(:hover, :focus) {
+  color: var(--brand);
+}
+
+.md-tabs__item--active {
+  box-shadow: inset 0 -0.12rem var(--brand);
+}
+
+/* Page: the whole width of a laptop, with the page list in a column of its own. */
+.md-grid {
+  max-width: 74rem;
+}
+
+.md-main__inner {
+  margin-top: 0;
+}
+
+.md-content__inner {
+  padding-top: 0.9rem;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary {
+    width: 13.5rem;
+  }
+
+  .md-sidebar--primary:not([hidden]) ~ .md-content {
+    min-height: calc(100vh - 4.8rem);
+    border-left: 0.05rem solid var(--rule);
+  }
+
+  .md-content__inner {
+    margin-right: 2rem;
+    margin-left: 2.6rem;
+  }
+
+  .md-sidebar--primary[hidden] ~ .md-content > .md-content__inner {
+    margin-right: 0.8rem;
+    margin-left: 0.8rem;
+  }
+}
+
+.md-nav__link--active {
+  font-weight: 700;
+}
+
+.md-path {
+  margin-top: 0;
+}
+
+.md-typeset {
+  line-height: 1.55;
+}
+
+.md-typeset :is(strong, th, dt) {
+  color: var(--md-default-fg-color);
+}
+
+/* The opening sentence says what the page is for. */
+.md-typeset h1 + p {
+  color: var(--md-default-fg-color);
+  font-size: 1.02rem;
+  line-height: 1.45;
+}
+
+/* A thin line opens each section. */
+.md-typeset :is(h2, h3) {
+  margin-top: 1.5em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset h2 {
+  font-size: 1.2rem;
+}
+
+.md-typeset h2,
+.md-typeset .tabbed-block > h3 {
+  padding-top: 0.9em;
+  border-top: 0.05rem solid var(--rule);
+}
+
+.md-typeset .tabbed-block > h3:first-child {
+  margin-top: 0.4em;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Headings: dark and firm, so a page can be scanned. */
+.md-typeset h1 {
+  font-size: 1.5rem;
+  color: var(--md-default-fg-color);
+  font-family: var(--head-font);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--head-font);
+  font-weight: 700;
+}
+
+/* Steps: the number sits at the left edge, and everything that
+   belongs to the step lines up beside it. counter(list-item) keeps the number
+   the page gives, so steps that continue after a heading go on counting. */
+[dir] .md-typeset ol:not(ol ol, ul ol) {
+  margin-left: 0;
+  list-style: none;
+}
+
+[dir] .md-typeset ol:not(ol ol, ul ol) > li {
+  position: relative;
+  margin-left: 0;
+  margin-bottom: 0.65rem;
+  padding-left: var(--step-indent);
+}
+
+.md-typeset ol:not(ol ol, ul ol) > li::before {
+  content: counter(list-item);
+  position: absolute;
+  top: 0.08rem;
+  left: 0;
+  box-sizing: border-box;
+  min-width: 1.15rem;
+  padding: 0 0.2rem;
+  border-radius: 0.6rem;
+  background: var(--rule);
+  color: var(--md-default-fg-color);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+/* A box right after the steps belongs to them, so it starts where their text
+   starts. Up to five in a row. */
+.md-typeset ol:not(ol ol, ul ol) + :is(.admonition, details),
+.md-typeset ol:not(ol ol, ul ol) + :is(.admonition, details) + :is(.admonition, details),
+.md-typeset ol:not(ol ol, ul ol) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details),
+.md-typeset ol:not(ol ol, ul ol) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details),
+.md-typeset ol:not(ol ol, ul ol) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details) + :is(.admonition, details) {
+  margin-left: var(--step-indent);
+}
+
+/* Boxes: a thin, even outline. The tinted title and its icon give the kind. */
+.md-typeset :is(.admonition, details) {
+  border: 0.05rem solid var(--rule);
+  border-radius: var(--box-radius);
+  box-shadow: none;
+  font-size: 0.78rem;
+  margin: 0.8rem 0;
+}
+
+/* A box that opens. It is for a case the reader may not have, so it is plain,
+   asks a question and says "Show". A coloured box is always there to be read. */
+.md-typeset details[class] {
+  border-color: var(--rule);
+}
+
+.md-typeset details[class] > summary {
+  padding-right: 4.5rem;
+  background: none;
+}
+
+.md-typeset details[class] > summary:hover,
+.md-typeset details[class][open] > summary {
+  background: var(--tint);
+}
+
+.md-typeset details[class] > summary::before {
+  background-color: var(--brand);
+  -webkit-mask-image: var(--md-admonition-icon--question);
+  mask-image: var(--md-admonition-icon--question);
+}
+
+.md-typeset details[class] > summary::after,
+.md-typeset details[class][open] > summary::after {
+  content: "Show";
+  top: 0.45rem;
+  right: 0.7rem;
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--brand);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  -webkit-mask-image: none;
+  mask-image: none;
+  transform: none;
+}
+
+.md-typeset details[class][open] > summary::after {
+  content: "Hide";
+}
+
+:lang(fr) .md-typeset details[class] > summary::after {
+  content: "Afficher";
+}
+
+:lang(fr) .md-typeset details[class][open] > summary::after {
+  content: "Masquer";
+}
+
+/* Code: a long command wraps, so all of it can be read and checked. The copy
+   button still copies it as one line. */
+.md-typeset pre > code {
+  border-radius: var(--box-radius);
+}
+
+.md-typeset .highlight pre > code {
+  padding-right: 2.6rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.md-code__button {
+  color: var(--md-default-fg-color--light);
+}
+
+/* Tables */
+.md-typeset table:not([class]) {
+  border-radius: var(--box-radius);
+  font-size: 0.75rem;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--md-code-bg-color);
+}
+
+/* Tabs choose the reader's situation, so they look like something to press. */
+.md-typeset .tabbed-labels > label {
+  font-size: 0.74rem;
+}
+
+.md-typeset .tabbed-labels > label > :first-child {
+  padding-right: 0.8em;
+  padding-left: 0.8em;
+}
+
+.md-typeset .tabbed-labels > label:hover {
+  background: var(--md-code-bg-color);
+}
+
+.md-typeset table:not([class]) :is(th, td) {
+  padding: 0.55em 1em;
+}
+
+/* Home page cards: side by side, each with a tinted title. */
+.md-content .md-typeset .grid.cards > ul {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-gap: 0.7rem;
+}
+
+.md-typeset .grid.cards > ul > li {
+  padding: 0;
+  overflow: hidden;
+}
+
+.md-typeset .grid.cards > ul > li > :not(hr) {
+  margin: 0.45rem 0.8rem;
+}
+
+.md-typeset .grid.cards > ul > li > :first-child {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--tint);
+  font-family: var(--head-font);
+}
+
+.md-typeset .grid.cards > ul > li > hr {
+  margin: 0 0 0.6rem;
+}
+
+.md-typeset .grid.cards > ul > li > :last-child {
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset .grid.cards > ul > li {
+  border-radius: var(--box-radius);
+}
+
+.md-typeset .grid.cards .twemoji.lg {
+  color: var(--brand);
+}

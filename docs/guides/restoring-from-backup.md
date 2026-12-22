@@ -888,8 +888,8 @@ was made are lost.
 
     10. Reinstall Ubuntu on the lab machine, or use a new machine. A hacked
         machine cannot be trusted again, even after cleaning.
-    11. On the rebuilt machine, follow the **Backups on a server or share** tab
-        of [Migrate from one Ubuntu machine to another](migrating-ubuntu-machines.md).
+    11. On the rebuilt machine, follow the **Old machine is dead: network backup** tab
+        of [Migrate from one Ubuntu machine to another](migrating-ubuntu-machines.md#old-machine-is-dead-network-backup).
         It installs InteLIS and restores the backup in one step. At step 3 of
         that tab, choose the folder from step 9 above instead of the lab's own
         folder.
