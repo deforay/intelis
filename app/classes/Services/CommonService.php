@@ -409,6 +409,19 @@ final class CommonService
                 self::getAssetVersion('/assets/js/dymo-print.js')
             );
         } elseif ($barCodePrintingMode === 'zebra-printer') {
+            $messages = [
+                'noPrinter' => _translate('No printer selected. Please select a printer first.'),
+                'noBarcode' => _translate('Invalid barcode data. Please provide a valid barcode.'),
+                'noFormat' => _translate('Label format is not defined. Please ensure the format template is loaded.'),
+                'failed' => _translate(
+                    'The label did not print. Please check your printer connection and try again.'
+                ),
+            ];
+            $texts = [];
+            foreach ($messages as $name => $text) {
+                $texts[] = "$name: " . _jsEscape($text);
+            }
+            $scripts[] = '<script>window.zebraMessages = {' . implode(', ', $texts) . '};</script>';
             $scripts[] = sprintf(
                 '<script src="/assets/js/zebra-browserprint.js?v=%s"></script>',
                 self::getAssetVersion('/assets/js/zebra-browserprint.js')

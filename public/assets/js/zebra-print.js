@@ -289,18 +289,18 @@ async function printSavedLabel(barcode, facility, patientART, maxWait = 15000, i
 
 async function printBarcodeLabel(barcode, facility, patientART) {
 	if (!selected_printer) {
-		printFailed("No printer selected. Please select a printer first.");
+		printFailed(zebraMessage('noPrinter', 'No printer selected. Please select a printer first.'));
 		return;
 	}
 
 	barcode = String(barcode || '').trim();
 	if (!barcode) {
-		showErrorMessage("Invalid barcode data. Please provide a valid barcode.");
+		printFailed(zebraMessage('noBarcode', 'Invalid barcode data. Please provide a valid barcode.'));
 		return;
 	}
 
 	if (typeof zebraFormat === 'undefined' || !zebraFormat) {
-		showErrorMessage("Label format is not defined. Please ensure the format template is loaded.");
+		printFailed(zebraMessage('noFormat', 'Label format is not defined. Please ensure the format template is loaded.'));
 		return;
 	}
 
@@ -468,9 +468,13 @@ function showErrorMessage(text) {
 
 function printerError(text) {
 	hideLoading();
-	const errorMessage = "An error occurred while printing: " + (text || "Unknown error") +
-		". Please check your printer connection and try again.";
-	printFailed(errorMessage);
+	console.error('Print error:', text);
+	printFailed(zebraMessage('failed', 'The label did not print. Please check your printer connection and try again.'));
+}
+
+/** The page's translated text, from CommonService::barcodeScripts(). */
+function zebraMessage(name, english) {
+	return (window.zebraMessages && window.zebraMessages[name]) || english;
 }
 
 /** A label did not print. Not every page has the error box, so say it in a message too. */
