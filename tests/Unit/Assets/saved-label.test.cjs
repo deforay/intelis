@@ -13,16 +13,18 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 /** Load a printer script with a stand-in jQuery, and record what it prints. */
-function load(file) {
+function load(file, { realPrint = false, ...globals } = {}) {
     const source = fs.readFileSync(path.resolve(__dirname, '../../../public/assets/js', file), 'utf8');
     const onLoad = [];
-    const $ = () => ({ ready() {}, on(event, run) { if (event === 'load') { onLoad.push(run); } } });
+    const $ = () => ({ ready() {}, hide() {}, show() {}, text() {}, on(event, run) { if (event === 'load') { onLoad.push(run); } } });
     const context = vm.createContext({
-        $, window: {}, document: {}, console, Date,
+        $, window: {}, document: {}, console: { log() {}, warn() {}, error() {} }, Date, ...globals,
         setTimeout: (run) => setTimeout(run, 1),
     });
     vm.runInContext(source, context);
-    vm.runInContext('var printed = []; printBarcodeLabel = (...label) => { printed.push([!!globalThis.found, ...label]); };', context);
+    if (!realPrint) {
+        vm.runInContext('var printed = []; printBarcodeLabel = (...label) => { printed.push([!!globalThis.found, ...label]); };', context);
+    }
     return { context, onLoad, run: (code) => vm.runInContext(code, context) };
 }
 
@@ -39,10 +41,20 @@ test('Zebra waits for the printer, then prints once', async () => {
     assert.deepEqual(Array.from(page.context.printed, (l) => Array.from(l)), [[true, 'S-1', 'Clinic', 'ART-7']]);
 });
 
-test('Zebra stops waiting, so the user sees that no printer was found', async () => {
-    const page = load('zebra-print.js');
+test('Zebra stops waiting, and tells the user that no printer was found', async () => {
+    const said = [];
+    const page = load('zebra-print.js', { realPrint: true, toast: { error: (text) => said.push(text) } });
     await page.run("printSavedLabel('S-1', 'Clinic', 'ART-7', 20)");
-    assert.equal(page.context.printed.length, 1);
+    assert.deepEqual(said, ['No printer selected. Please select a printer first.']);
+});
+
+test('Zebra prints the clinic name as it is stored', async () => {
+    const page = load('zebra-print.js', { realPrint: true, toast: { success() {} } });
+    page.run(`zebraFormat = '^FDFACILITY^FS'; sent = []; currentZebraPrinter = null;
+        logPrinterDiagnostics = primePrinter = async () => {};
+        selected_printer = { send: (zpl) => sent.push(zpl) };`);
+    await page.run("printSavedLabel('S-1', 'HIV+ Clinic 100%', '')");
+    assert.deepEqual(Array.from(page.context.sent), ['^FDHIV+ Clinic 100%^FS']);
 });
 
 test('DYMO prints after the page has loaded', async () => {

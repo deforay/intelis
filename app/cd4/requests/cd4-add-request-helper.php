@@ -6,6 +6,7 @@ use const SAMPLE_STATUS\RECEIVED_AT_TESTING_LAB;
 use App\Services\CD4Service;
 use App\Services\VlService;
 use App\Utilities\DateUtility;
+use App\Utilities\MiscUtility;
 use App\Registries\AppRegistry;
 use App\Services\CommonService;
 use App\Utilities\LoggerUtility;
@@ -331,14 +332,15 @@ try {
 
         $general->activityLog($eventType, $action, $resource);
 
+        $label = '';
         if (($_POST['printBarCode'] ?? '') === 'on') {
-            $general->printLabelOnNextPage('form_cd4', 'cd4_id', (int) $_POST['cd4SampleId'], $_POST['artNo'] ?? '');
+            $label = $general->keepBarcodeLabel('form_cd4', 'cd4_id', (int) $_POST['cd4SampleId'], $_POST['artNo'] ?? '');
         }
 
         if (isset($_POST['saveNext']) && $_POST['saveNext'] == 'next') {
-            header("Location:/cd4/requests/cd4-add-request.php");
+            MiscUtility::redirect("/cd4/requests/cd4-add-request.php" . ($label === '' ? '' : "?label=$label"));
         } else {
-            header("Location:/cd4/requests/cd4-requests.php");
+            MiscUtility::redirect("/cd4/requests/cd4-requests.php" . ($label === '' ? '' : "?label=$label"));
         }
     } else {
         $db->rollbackTransaction();

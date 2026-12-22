@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Exceptions\RedirectException;
+use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use Tests\Support\LegacyAppHarness;
 use Tests\Support\SampleLabScopeTestCase;
+use Throwable;
 
 /**
  * "Print Barcode Label" on an add form prints one label on the page that opens
@@ -22,6 +25,15 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
     protected static function databaseName(): string
     {
         return 'intelis_barcode_label_test';
+    }
+
+    /** @return iterable<string, array{string, string, string, array<string, string>}> */
+    public static function savesThatPrint(): iterable
+    {
+        foreach (self::addHandlers() as $name => $handler) {
+            yield $name => [...$handler, []];
+            yield "$name, save and next" => [...$handler, ['saveNext' => 'next']];
+        }
     }
 
     /** @return iterable<string, array{string, string, string}> */
@@ -50,20 +62,43 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
         $id = self::seed($testType, self::LAB, ['remote_sample_code' => 'R-0001', 'sample_code' => 'S-0001']);
         self::signIn();
         self::reserve($testType, $id);
-        $error = self::drive($path, $posted + ['sampleCode' => 'PREVIEW-9', 'artNo' => 'ART-7']
+        $address = self::savedThenOpened($path, $posted + ['sampleCode' => 'PREVIEW-9', 'artNo' => 'ART-7']
             + self::addPost($testType, $idKey, $id) + [
                 'facilityCode' => '', 'oldStatus' => '6', 'status' => '', 'specimenType' => '',
                 'patientFirstName' => '',
             ]);
-        self::assertNull($error, (string) $error?->getMessage());
+        self::assertStringNotContainsString('ART-7', $address, 'the address does not name the patient');
+        parse_str((string) parse_url($address, PHP_URL_QUERY), $_GET);
         return CommonService::barcodeScripts();
     }
 
-    #[RunInSeparateProcess]
-    #[DataProvider('addHandlers')]
-    public function testTheNextPagePrintsTheSavedSampleOnce(string $testType, string $path, string $idKey): void
+    /** The address the browser opens after the save. */
+    private static function savedThenOpened(string $path, array $post): string
     {
-        $scripts = self::scriptsAfterSaving($testType, $path, $idKey, ['printBarCode' => 'on']);
+        $request = LegacyAppHarness::withPost($post, $path);
+        $handler = new LegacyRequestHandler(LegacyAppHarness::db(), ContainerRegistry::get(CommonService::class));
+        try {
+            $handler->handle($request);
+        } catch (Throwable $e) {
+            for ($cause = $e; $cause instanceof Throwable; $cause = $cause->getPrevious()) {
+                if ($cause instanceof RedirectException) {
+                    return $cause->getUrl();
+                }
+            }
+            throw $e;
+        }
+        self::fail('the save opens the next page');
+    }
+
+    #[RunInSeparateProcess]
+    #[DataProvider('savesThatPrint')]
+    public function testTheNextPagePrintsTheSavedSampleOnce(
+        string $testType,
+        string $path,
+        string $idKey,
+        array $button
+    ): void {
+        $scripts = self::scriptsAfterSaving($testType, $path, $idKey, ['printBarCode' => 'on'] + $button);
 
         self::assertSame(1, preg_match('~<script>printSavedLabel\((.*)\);</script>~', $scripts, $call), $scripts);
         self::assertSame(
@@ -89,6 +124,25 @@ final class BarcodeLabelAfterSaveTest extends SampleLabScopeTestCase
     {
         [$testType, $path, $idKey] = ['vl', '/vl/requests/add-vl-request-helper.php', 'vlSampleId'];
         self::assertSame('', self::scriptsAfterSaving($testType, $path, $idKey, ['printBarCode' => 'on'], 'off'));
-        self::assertArrayNotHasKey('barcodeLabel', $_SESSION);
+        self::assertArrayNotHasKey('barcodeLabels', $_SESSION);
+    }
+
+    /** Two tabs save before either next page opens. */
+    #[RunInSeparateProcess]
+    public function testEachPagePrintsTheLabelOfItsOwnSave(): void
+    {
+        self::scriptsAfterSaving('vl', '/vl/requests/add-vl-request-helper.php', 'vlSampleId', []);
+        $common = ContainerRegistry::get(CommonService::class);
+        $tokens = [];
+        foreach (['R-A', 'R-B'] as $code) {
+            $id = self::seed('vl', self::LAB, ['remote_sample_code' => $code]);
+            $tokens[$code] = $common->keepBarcodeLabel('form_vl', 'vl_sample_id', $id, 'ART-7');
+        }
+        $_GET = [];
+        self::assertStringNotContainsString('printSavedLabel', CommonService::barcodeScripts(), 'an unrelated page');
+        foreach ($tokens as $code => $token) {
+            $_GET = ['label' => $token];
+            self::assertStringContainsString("printSavedLabel(\"$code\"", CommonService::barcodeScripts());
+        }
     }
 }

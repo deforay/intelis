@@ -345,12 +345,14 @@ final class CommonService
     /**
      * Keep the barcode label of a sample that was just saved, for the next page to print.
      * It stays in the session: the label names the patient, and a page address is logged.
+     *
+     * @return string the token the next page's address carries as "label", so that two
+     *                tabs saving at once each print their own label. Empty when none prints.
      */
-    public function printLabelOnNextPage(string $table, string $idColumn, int $sampleId, ?string $patientId): void
+    public function keepBarcodeLabel(string $table, string $idColumn, int $sampleId, ?string $patientId): string
     {
-        unset($_SESSION['barcodeLabel']);
         if (in_array($this->getGlobalConfig('bar_code_printing'), [null, '', 'off'], true)) {
-            return;
+            return '';
         }
         $sample = $this->db->rawQueryOne(
             "SELECT s.sample_code, s.remote_sample_code, s.sample_collection_date, f.facility_name
@@ -362,15 +364,23 @@ final class CommonService
         // The same code as the request list shows.
         $code = $sample[$this->isSTSInstance() ? 'remote_sample_code' : 'sample_code'] ?? '';
         if ($code === '') {
-            return;
+            return '';
         }
         $collected = DateUtility::humanReadableDateFormat($sample['sample_collection_date'] ?? '', true);
-        $_SESSION['barcodeLabel'] = [$code, ($sample['facility_name'] ?? '') . " | $collected", (string) $patientId];
+        $token = bin2hex(random_bytes(8));
+        $_SESSION['barcodeLabels'][$token] = [
+            $code,
+            ($sample['facility_name'] ?? '') . " | $collected",
+            (string) $patientId,
+        ];
+        // A label whose page never opened is dropped in the end.
+        $_SESSION['barcodeLabels'] = array_slice($_SESSION['barcodeLabels'], -10, null, true);
+        return $token;
     }
 
     /**
      * Emit the barcode-printing script tags based on global configuration.
-     * A label kept by printLabelOnNextPage() is printed once.
+     * The label from keepBarcodeLabel() that the page's address names is printed once.
      * Usage: <?= CommonService::barcodeScripts(); ?>
      */
     public static function barcodeScripts(): string
@@ -413,8 +423,9 @@ final class CommonService
             );
         }
 
-        $label = $_SESSION['barcodeLabel'] ?? null;
-        unset($_SESSION['barcodeLabel']);
+        $token = is_string($_GET['label'] ?? null) ? $_GET['label'] : '';
+        $label = $_SESSION['barcodeLabels'][$token] ?? null;
+        unset($_SESSION['barcodeLabels'][$token]);
         if ($scripts !== [] && is_array($label)) {
             $scripts[] = '<script>printSavedLabel(' . implode(', ', array_map(_jsEscape(...), $label)) . ');</script>';
         }

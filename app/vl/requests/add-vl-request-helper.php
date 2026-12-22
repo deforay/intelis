@@ -445,8 +445,9 @@ try {
 
         $general->activityLog($eventType, $action, $resource);
 
+        $label = '';
         if (($_POST['printBarCode'] ?? '') === 'on') {
-            $general->printLabelOnNextPage('form_vl', 'vl_sample_id', (int) $_POST['vlSampleId'], $_POST['artNo'] ?? '');
+            $label = $general->keepBarcodeLabel('form_vl', 'vl_sample_id', (int) $_POST['vlSampleId'], $_POST['artNo'] ?? '');
         }
 
         if (isset($_POST['saveNext']) && $_POST['saveNext'] == 'next') {
@@ -454,9 +455,9 @@ try {
             if (isset($cpyReq) && !empty($cpyReq) && $cpyReq == 'yes') {
                 $_SESSION['vlData'] = $vlData;
             }
-            MiscUtility::redirect("/vl/requests/add-vl-request.php");
+            MiscUtility::redirect("/vl/requests/add-vl-request.php" . ($label === '' ? '' : "?label=$label"));
         } else {
-            MiscUtility::redirect("/vl/requests/vl-requests.php");
+            MiscUtility::redirect("/vl/requests/vl-requests.php" . ($label === '' ? '' : "?label=$label"));
         }
     } else {
         $db->rollbackTransaction();

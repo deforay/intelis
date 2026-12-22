@@ -16,16 +16,6 @@ function replaceAllSafe(str, search, replacement) {
 	return String(str).split(String(search)).join(replacement == null ? '' : replacement);
 }
 
-function urldecode(str) {
-	if (typeof str !== "string") return str;
-	try {
-		return decodeURIComponent(str.replace(/\+/g, ' '));
-	} catch (error) {
-		console.warn('URL decode error:', error);
-		return str;
-	}
-}
-
 function createSafeZebraPrinter(device) {
 	const zebra = new Zebra.Printer(device);
 	if (typeof zebra.onResponse === 'function') {
@@ -299,7 +289,7 @@ async function printSavedLabel(barcode, facility, patientART, maxWait = 15000, i
 
 async function printBarcodeLabel(barcode, facility, patientART) {
 	if (!selected_printer) {
-		showErrorMessage("No printer selected. Please select a printer first.");
+		printFailed("No printer selected. Please select a printer first.");
 		return;
 	}
 
@@ -314,7 +304,7 @@ async function printBarcodeLabel(barcode, facility, patientART) {
 		return;
 	}
 
-	facility = urldecode(facility || '').trim();
+	facility = String(facility || '').trim();
 	patientART = String(patientART || '').trim();
 
 	showLoading("Printing...");
@@ -480,7 +470,17 @@ function printerError(text) {
 	hideLoading();
 	const errorMessage = "An error occurred while printing: " + (text || "Unknown error") +
 		". Please check your printer connection and try again.";
-	showErrorMessage(errorMessage);
+	printFailed(errorMessage);
+}
+
+/** A label did not print. Not every page has the error box, so say it in a message too. */
+function printFailed(text) {
+	showErrorMessage(text);
+	if (typeof toast !== 'undefined') {
+		toast.error(text);
+	} else {
+		alert(text);
+	}
 }
 
 function trySetupAgain() {
