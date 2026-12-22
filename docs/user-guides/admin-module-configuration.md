@@ -146,6 +146,40 @@ defined under **ADMIN → Test Settings**, **Custom Tests**, under
 4. Select **Add Test Type** and define the test, or select **Import Test
    Type** to load one exported from another installation.
 
+### Record results from an analyzer
+
+InteLIS records an analyzer's results on a Custom Test when the test says what
+the analyzer sends. The analyzer must already be
+[connected to InteLIS](../guides/setting-up-interfacing-tool.md).
+
+1. Under **Test Type Configuration**, edit the test.
+2. In the result group, enter the name the analyzer gives the test in
+   **Analyzer Test Names**. Separate several names with commas.
+3. Select one test method in that group. A panel, such as HPV 16 and
+   HPV 18/45, needs one result group for each result.
+4. Next to each answer, enter what the analyzer sends for it in
+   **Analyzer Values**. For example, enter `POS, DETECTED` next to Positive.
+   A value that is the same as the answer needs no entry.
+5. For a number, select every unit the analyzer sends under
+   **Test Result Unit**. InteLIS does not convert units.
+6. Select **Submit**.
+
+Each result appears as a test on the sample's result page. The lab still
+reviews it and enters the final interpretation.
+
+??? info "Results that InteLIS leaves for the lab to enter"
+
+    InteLIS does not record a result when:
+
+    - the test does not list the analyzer's name, value or unit
+    - the result is not a plain number, such as `<20`, in a numeric group
+    - the sample is rejected or locked, or already has a final interpretation
+    - two samples of the test have the same code
+
+    The system log shows what the analyzer sent. Add it to the test, and the
+    next result is recorded. Results that arrived earlier are not read again
+    by themselves. Enter them by hand.
+
 ## Confirm it worked
 
 | Change | Check |

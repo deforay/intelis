@@ -52,6 +52,7 @@ final class InterfacingService
     private ?bool $autoApprove = null;
     private ?TestAttemptService $attempts = null;
     private ?TbPoolService $tbPools = null;
+    private ?CustomTestAnalyzerImport $customTests = null;
 
     /**
      * Resolved lazily rather than constructor-injected, so the existing call sites that
@@ -65,6 +66,11 @@ final class InterfacingService
     private function tbPools(): TbPoolService
     {
         return $this->tbPools ??= new TbPoolService($this->db->connection('default'));
+    }
+
+    private function customTests(): CustomTestAnalyzerImport
+    {
+        return $this->customTests ??= new CustomTestAnalyzerImport($this->db->connection('default'));
     }
 
     public function __construct(
@@ -148,6 +154,20 @@ final class InterfacingService
 
         $scopedLabId = $scopeToLab ? $labId : null;
 
+        // Before the TB check: a lab can run an assay such as MTB/XDR as a Custom Test.
+        $customOutcome = $this->importCustomTestResult(
+            $row,
+            $orderId,
+            $testId,
+            $labId,
+            $includeLocked,
+            $updateModifiedTime,
+            $scopedLabId
+        );
+        if ($customOutcome !== null) {
+            return $customOutcome;
+        }
+
         // A TB result is only ever looked for among TB samples. The codes a GeneXpert
         // reports are often a lab's own register numbers, which a VL or EID sample can
         // carry too.
@@ -176,6 +196,10 @@ final class InterfacingService
 
         $table = $sample['table'];
         $existing = $sample['row'];
+        if ($table === 'form_generic') {
+            // Its test does not list what the analyzer calls this one.
+            return $this->customTestOutcome($row, (int) $existing['sample_id'], CustomTestAnalyzerSetup::UNKNOWN_TEST);
+        }
         $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
 
         $data = match ($table) {
@@ -379,6 +403,7 @@ final class InterfacingService
      * set and no row.
      *
      * @param list<string> $skipTables test tables not to look in
+     * @param list<int> $customTestTypes with form_generic, only samples of these Custom Tests
      * @return array{table: string, primaryKey: string, row: array<string, mixed>|null, ambiguous?: bool}|null
      */
     private function findSample(
@@ -387,7 +412,8 @@ final class InterfacingService
         bool $includeLocked,
         ?int $restrictToLabId = null,
         ?string $onlyTable = null,
-        array $skipTables = []
+        array $skipTables = [],
+        array $customTestTypes = []
     ): ?array {
         // NOTE: the pairing is carried over from bin/interface.php so that moving this
         // lookup did not change which samples match: sample_code gets order_id,
@@ -442,6 +468,11 @@ final class InterfacingService
             if ($restrictToLabId !== null) {
                 $conditions[] = 'lab_id = ?';
                 $params[] = $restrictToLabId;
+            }
+
+            if ($table === 'form_generic' && $customTestTypes !== []) {
+                $conditions[] = 'test_type IN (' . implode(', ', array_fill(0, count($customTestTypes), '?')) . ')';
+                $params = [...$params, ...$customTestTypes];
             }
 
             $conditions = implode(' AND ', $conditions);
@@ -1232,6 +1263,115 @@ final class InterfacingService
     }
 
     // -----------------------------------------------------------------
+    // Custom Tests
+    // -----------------------------------------------------------------
+
+    /**
+     * The outcome for a result of a Custom Test, or null when this row is not one:
+     * no active Custom Test lists the analyzer's name for the test, or no sample of
+     * such a test carries the code. The row is then matched as any other.
+     *
+     * @param array<string, mixed> $row
+     * @return array{synced: bool, updated: bool, table: ?string, reason: string}|null
+     */
+    private function importCustomTestResult(
+        array $row,
+        string $orderId,
+        string $testId,
+        int $labId,
+        bool $includeLocked,
+        bool $updateModifiedTime,
+        ?int $scopedLabId
+    ): ?array {
+        if (!in_array('form_generic', $this->activeModules(), true) || !$this->customTests()->isSetUp()) {
+            return null;
+        }
+
+        // The test code names one test of a panel, so it goes before the assay in the
+        // message, which can name the whole panel.
+        $code = trim((string) ($row['test_type'] ?? ''));
+        $details = self::runDetails($row);
+        $names = array_values(array_filter(array_map('trim', [$code, ...explode('^', $code)])));
+        $testTypes = $this->customTests()->testTypesNamed($names);
+        if ($testTypes === []) {
+            $names = array_values(array_filter([(string) $details['assay_name']]));
+            $testTypes = $this->customTests()->testTypesNamed($names);
+        }
+        if ($testTypes === []) {
+            return null;
+        }
+
+        $find = fn(bool $locked): ?array => $this->findSample(
+            $orderId,
+            $testId,
+            $locked,
+            $scopedLabId,
+            'form_generic',
+            customTestTypes: $testTypes
+        );
+        $sample = $find($includeLocked);
+        if ($sample === null) {
+            // A locked sample is still the one this result is for: it must not be
+            // looked for again among the other tests, where a code can repeat.
+            return !$includeLocked && $find(true) !== null
+                ? $this->outcome(false, false, 'form_generic', 'sample_locked')
+                : null;
+        }
+        if ($sample['row'] === null) {
+            return $this->outcome(false, false, 'form_generic', 'ambiguous_sample');
+        }
+
+        $sampleId = (int) $sample['row']['sample_id'];
+        $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
+        $platform = $instrument['machine_name'] ?? $row['machine_used'] ?? null;
+        $testedBy = $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
+        $reason = $this->customTests()->record(
+            $sampleId,
+            $names,
+            trim((string) ($row['results'] ?? '')),
+            trim((string) ($row['test_unit'] ?? '')),
+            $this->testedAt($row),
+            [
+                'tested_by' => $testedBy === null ? null : (string) $testedBy,
+                'testing_platform' => $platform,
+                'kit_lot_no' => $details['lot_number'] ?? null,
+                'kit_expiry_date' => $details['lot_expiration_date'] ?? null,
+            ],
+            [
+                'instrument_id' => isset($instrument['instrument_id']) ? (string) $instrument['instrument_id'] : null,
+                'test_platform' => $platform,
+                'manual_result_entry' => 'no',
+                'import_machine_file_name' => 'interface',
+            ],
+            $labId,
+            $updateModifiedTime
+        );
+        return $this->customTestOutcome($row, $sampleId, $reason);
+    }
+
+    /**
+     * A result left for the lab is logged with what the analyzer sent, which is what
+     * the lab has to add to the Custom Test for the next one to be read.
+     *
+     * @param array<string, mixed> $row
+     * @return array{synced: bool, updated: bool, table: ?string, reason: string}
+     */
+    private function customTestOutcome(array $row, int $sampleId, string $reason): array
+    {
+        $synced = in_array($reason, ['updated', 'already_up_to_date', 'newer_result_on_record'], true);
+        if (!$synced) {
+            LoggerUtility::log('info', 'Analyzer result not recorded on a Custom Test', [
+                'sampleId' => $sampleId,
+                'reason' => $reason,
+                'analyzerTest' => $row['test_type'] ?? null,
+                'analyzerResult' => $row['results'] ?? null,
+                'analyzerUnit' => $row['test_unit'] ?? null,
+            ]);
+        }
+        return $this->outcome($synced, $reason === 'updated', 'form_generic', $reason);
+    }
+
+    // -----------------------------------------------------------------
     // TB (GeneXpert MTB/RIF and MTB/RIF Ultra)
     // -----------------------------------------------------------------
 
@@ -1614,7 +1754,7 @@ final class InterfacingService
         if ($refusal !== null) {
             return $refusal;
         }
-        $testedAt = (string) $this->tbTestedAt($row);
+        $testedAt = (string) $this->testedAt($row);
 
         $instrument = $this->findInstrument($row['instrument_id'] ?? $row['machine_used'] ?? null);
         $testedBy = $this->usersService->getOrCreateUser($this->testerName($row), labId: $labId);
@@ -1716,7 +1856,7 @@ final class InterfacingService
             return $this->outcome(false, false, 'form_tb', 'result_finalized');
         }
 
-        $testedAt = $this->tbTestedAt($row);
+        $testedAt = $this->testedAt($row);
         if ($testedAt === null) {
             return $this->outcome(false, false, 'form_tb', 'no_test_datetime');
         }
@@ -1764,7 +1904,7 @@ final class InterfacingService
     }
 
     /** @param array<string, mixed> $row */
-    private function tbTestedAt(array $row): ?string
+    private function testedAt(array $row): ?string
     {
         return DateUtility::getDateTime(
             (string) (($row['result_accepted_date_time'] ?? null) ?: ($row['analysed_date_time'] ?? ''))

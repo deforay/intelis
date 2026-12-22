@@ -512,6 +512,15 @@ paths:
                           - sample_locked
                           - duplicate_unit_discarded
                           - unsupported_test_type
+                          - custom_test_not_set_up
+                          - analyzer_name_ambiguous
+                          - result_not_on_form
+                          - unit_not_on_form
+                          - ambiguous_sample
+                          - sample_rejected
+                          - result_finalized
+                          - newer_result_on_record
+                          - no_test_datetime
                           - update_failed
                           description: Why this outcome was reached. Safe to log and show to a technician.
               example:

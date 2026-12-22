@@ -107,6 +107,23 @@ $testSymptomsId            = $testSymptomsId ?? [];
 
 $esc = static fn($v): string => htmlspecialchars((string) ($v ?? ''), ENT_QUOTES, 'UTF-8');
 
+/**
+ * What analyzers call a Result Group's test, and the values they send for one of
+ * its answers. CustomTestAnalyzerSetup reads both when results are imported. The JS
+ * twins gtAnalyzerNamesRow() and gtAnalyzerValuesInput() build them for new rows.
+ */
+$gtAnalyzerNamesRow = static fn($groupKey, $value): string => '<tr><td style="width:20%;"><label for="analyzerNames' . (int) $groupKey . '" class="form-label-control" style="font-weight:normal;">'
+    . _translate('Analyzer Test Names') . '</label></td><td colspan="3" style="width:80%;">'
+    . '<input type="text" name="resultConfig[analyzer_names][' . (int) $groupKey . ']" id="analyzerNames' . (int) $groupKey . '"'
+    . ' class="form-control input-sm gtAnalyzerNames" value="' . $esc($value) . '" placeholder="' . _htmlTranslate('Example: HPV16, HPV 16') . '" />'
+    . '<small class="help-block" style="margin-bottom:0;">'
+    . _translate('What the analyzer calls this test, so InteLIS can record its results. Separate several names with commas. Leave empty if results are typed in.')
+    . '</small></td></tr>';
+$gtAnalyzerValuesInput = static fn($groupKey, $optionKey, $value): string => '<input type="text"'
+    . ' name="resultConfig[qualitative][analyzerValues][' . (int) $groupKey . '][' . (int) $optionKey . ']" class="form-control input-sm"'
+    . ' value="' . $esc($value) . '" placeholder="' . _htmlTranslate('Example: POS, DETECTED') . '"'
+    . ' title="' . _htmlTranslate('What the analyzer sends for this answer. Separate several values with commas.') . '" />';
+
 // Row counter for the field table; overwritten by the field loop when fields exist.
 $i = 1;
 ?>
@@ -649,6 +666,7 @@ $i = 1;
 								<td style="width:20%;"><lable class="form-label-control"><?php echo _htmlTranslate("Test Methods"); ?> <span class="mandatory">*</span></lable></td>
 								<td colspan="3" style="width:80%;"><?= $gtRenderMethodPicker($key, $testResultAttribute['methods'][$key] ?? []) ?></td>
 							</tr>
+							<?= $gtAnalyzerNamesRow($key, $testResultAttribute['analyzer_names'][$key] ?? '') ?>
 							<tr>
 															<td class="<?php echo (isset($resultName) && !empty($resultName)) ? '' : 'hide'; ?> firstSubTest"
 																style="width:20%;">
@@ -695,6 +713,7 @@ $i = 1;
 																	<tr>
 																		<th>Expected Result</th>
 																		<th>Result Code</th>
+																		<th><?php echo _translate("Analyzer Values"); ?></th>
 																		<th>Sort Order</th>
 																		<th><?php echo _translate("Critical"); ?></th>
 																		<th>Action</th>
@@ -717,6 +736,7 @@ $i = 1;
 																						class="form-control qualitative-input-<?php echo $key; ?><?php echo $ikey; ?> input-sm"
 																						placeholder="<?= _htmlTranslate("Enter the result code"); ?>"
 																						title="<?= _htmlTranslate("Enter the result code"); ?>" /></td>
+																				<td><?= $gtAnalyzerValuesInput($key, $ikey, $resultsInnerList['analyzerValues'][$key][$ikey] ?? '') ?></td>
 																				<td><input type="text"
 																						value="<?php echo $esc($resultsInnerList['sortOrder'][$key][$ikey] ?? null); ?>"
 																						name="resultConfig[qualitative][sortOrder][<?php echo $key; ?>][<?php echo $ikey; ?>]"
@@ -803,6 +823,7 @@ $i = 1;
 								<td style="width:20%;"><lable class="form-label-control"><?php echo _htmlTranslate("Test Methods"); ?> <span class="mandatory">*</span></lable></td>
 								<td colspan="3" style="width:80%;"><?= $gtRenderMethodPicker(1, $testResultAttribute['methods'][1] ?? []) ?></td>
 							</tr>
+							<?= $gtAnalyzerNamesRow(1, '') ?>
 							<tr>
 												<td class="hide firstSubTest" style="width:20%;">
 													<lable for="resultSubGroup1" class="form-label-control">Enter the test
@@ -839,6 +860,7 @@ $i = 1;
 														<tr>
 															<th>Expected Result</th>
 															<th>Result Code</th>
+															<th><?php echo _translate("Analyzer Values"); ?></th>
 															<th>Sort Order</th>
 															<th><?php echo _translate("Critical"); ?></th>
 															<th>Action</th>
@@ -858,6 +880,7 @@ $i = 1;
 																	placeholder="<?= _htmlTranslate("Enter the result code"); ?>"
 																	title="<?= _htmlTranslate("Enter the result code"); ?>" />
 															</td>
+															<td><?= $gtAnalyzerValuesInput(1, 1, '') ?></td>
 															<td>
 																<input type="text"
 																	name="resultConfig[qualitative][sortOrder][1][1]"
@@ -1112,6 +1135,7 @@ $i = 1;
 		});
 
 		if (flag && !gtAllGroupsHaveMethod()) { flag = false; }
+		if (flag && !gtAnalyzerNamesAreClear()) { flag = false; }
 
 		if (flag) {
 			$.blockUI();
@@ -1242,6 +1266,60 @@ $i = 1;
 			'<option value="yes"><?= _jsTranslate("Yes"); ?></option></select>';
 	}
 
+	function gtAnalyzerNamesRow(group) {
+		return '<tr><td style="width:20%;"><label for="analyzerNames' + group + '" class="form-label-control" style="font-weight:normal;"><?= _jsTranslate("Analyzer Test Names"); ?></label></td><td colspan="3" style="width:80%;">' +
+			'<input type="text" name="resultConfig[analyzer_names][' + group + ']" id="analyzerNames' + group + '" class="form-control input-sm gtAnalyzerNames" placeholder="<?= _jsTranslate("Example: HPV16, HPV 16"); ?>" />' +
+			'<small class="help-block" style="margin-bottom:0;"><?= _jsTranslate("What the analyzer calls this test, so InteLIS can record its results. Separate several names with commas. Leave empty if results are typed in."); ?></small></td></tr>';
+	}
+
+	function gtAnalyzerValuesInput(group, option) {
+		return '<input type="text" name="resultConfig[qualitative][analyzerValues][' + group + '][' + option + ']" class="form-control input-sm" placeholder="<?= _jsTranslate("Example: POS, DETECTED"); ?>" title="<?= _jsTranslate("What the analyzer sends for this answer. Separate several values with commas."); ?>" />';
+	}
+
+	// Why analyzer results could not be recorded with these groups, and in which one:
+	// a group with analyzer names records its results under its one method, and a name
+	// belongs to one group. Null when nothing is wrong.
+	function gtAnalyzerProblem(groups) {
+		var seen = {};
+		for (var i = 0; i < groups.length; i++) {
+			var names = groups[i].names.split(/[,;]/).map(function (name) {
+				return name.replace(/\s+/g, ' ').trim().toLowerCase();
+			}).filter(Boolean);
+			if (names.length > 0 && groups[i].methods !== 1) {
+				return { problem: 'method', group: i };
+			}
+			for (var j = 0; j < names.length; j++) {
+				var key = 'name:' + names[j];
+				if (seen[key] !== undefined && seen[key] !== i) {
+					return { problem: 'name', group: i };
+				}
+				seen[key] = i;
+			}
+		}
+		return null;
+	}
+
+	function gtAnalyzerNamesAreClear() {
+		var inputs = $('.gtAnalyzerNames').get();
+		var found = gtAnalyzerProblem(inputs.map(function (input) {
+			return {
+				names: input.value,
+				methods: $(input).closest('.result-type').find('.gtmp-list input[type="checkbox"]:checked').length
+			};
+		}));
+		$(inputs).css('border-color', '');
+		if (found === null) {
+			return true;
+		}
+		var msg = found.problem === 'method'
+			? "<?= _jsTranslate("A result group with Analyzer Test Names can have only one Test Method. Put each method in its own result group."); ?>"
+			: "<?= _jsTranslate("Two result groups have the same Analyzer Test Name. Each name can be in only one group."); ?>";
+		if (typeof toastr !== 'undefined') { toastr.error(msg); } else { alert(msg); }
+		$(inputs[found.group]).css('border-color', '#dd4b39');
+		inputs[found.group].scrollIntoView({ behavior: 'smooth', block: 'center' });
+		return false;
+	}
+
 	// The next unused answer key in a result group, from the field names on the
 	// page. The key came from the clicked row plus one, so adding an answer below
 	// any but the last gave the new row the next answer's names, and on saving
@@ -1273,6 +1351,7 @@ $i = 1;
 			<td>\
 				<input type="text" name="resultConfig[qualitative][resultCode][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the result code"); ?>" title="<?= _jsTranslate("Enter the result code"); ?>" />\
 			</td>\
+			<td>' + gtAnalyzerValuesInput(row1, row2) + '</td>\
 			<td>\
 				<input type="text" name="resultConfig[qualitative][sortOrder][' + row1 + '][' + row2 + ']" class="form-control qualitative-input-' + row1 + row2 + ' input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 			</td>\
@@ -1293,7 +1372,7 @@ $i = 1;
 						<tr>\
 								<td style="width:20%;"><lable class="form-label-control"><?php echo _jsTranslate("Test Methods"); ?></lable></td>\
 								<td colspan="3" style="width:80%;"><div class="gtMethodPicker" data-group="' + sampleCounter + '"></div></td>\
-							</tr>\
+							</tr>' + gtAnalyzerNamesRow(sampleCounter) + '\
 							<tr>\
 							<td style="width:20%;"><lable for="resultSubGroup' + sampleCounter + '" class="form-label-control"><?php echo _jsTranslate("Result name"); ?></lable></td>\
 							<td style="width:30%;">\
@@ -1314,6 +1393,7 @@ $i = 1;
 									<tr>\
 										<th>Expected Result</th>\
 										<th>Result Code</th>\
+										<th><?= _jsTranslate("Analyzer Values"); ?></th>\
 										<th>Sort Order</th>\
 										<th><?= _jsTranslate("Critical"); ?></th>\
 										<th>Action</th>\
@@ -1325,6 +1405,7 @@ $i = 1;
 										<td>\
 											<input type="text" name="resultConfig[qualitative][resultCode][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the result code"); ?>" title="<?= _jsTranslate("Enter the result code"); ?>" />\
 										</td>\
+										<td>' + gtAnalyzerValuesInput(sampleCounter, 1) + '</td>\
 										<td>\
 											<input type="text" name="resultConfig[qualitative][sortOrder][' + sampleCounter + '][1]" class="form-control qualitative-input-' + sampleCounter + '1 input-sm" placeholder="<?= _jsTranslate("Enter the sort order"); ?>" title="<?= _jsTranslate("Enter the sort order"); ?>" />\
 										</td>\

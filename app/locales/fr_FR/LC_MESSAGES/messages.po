@@ -46361,6 +46361,30 @@ msgstr "Les méthodes possibles pour réaliser un test"
 msgid "Groups to sort your own tests into"
 msgstr "Les groupes pour classer vos propres tests"
 
+msgid "Analyzer Test Names"
+msgstr "Noms du test sur l'analyseur"
+
+msgid "Analyzer Values"
+msgstr "Valeurs de l'analyseur"
+
+msgid "Example: HPV16, HPV 16"
+msgstr "Exemple : HPV16, HPV 16"
+
+msgid "Example: POS, DETECTED"
+msgstr "Exemple : POS, DETECTED"
+
+msgid "What the analyzer calls this test, so InteLIS can record its results. Separate several names with commas. Leave empty if results are typed in."
+msgstr "Le nom que l'analyseur donne à ce test, pour qu'InteLIS enregistre ses résultats. Séparez plusieurs noms par des virgules. Laissez vide si les résultats sont saisis à la main."
+
+msgid "What the analyzer sends for this answer. Separate several values with commas."
+msgstr "Ce que l'analyseur envoie pour cette réponse. Séparez plusieurs valeurs par des virgules."
+
+msgid "A result group with Analyzer Test Names can have only one Test Method. Put each method in its own result group."
+msgstr "Un groupe de résultats avec des noms du test sur l'analyseur ne peut avoir qu'une seule méthode de test. Placez chaque méthode dans son propre groupe de résultats."
+
+msgid "Two result groups have the same Analyzer Test Name. Each name can be in only one group."
+msgstr "Deux groupes de résultats ont le même nom du test sur l'analyseur. Chaque nom ne peut figurer que dans un seul groupe."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

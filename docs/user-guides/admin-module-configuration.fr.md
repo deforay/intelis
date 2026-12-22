@@ -156,6 +156,44 @@ modules intégrés. Il se définit sous **ADMIN → Paramètres des tests**,
    **Importer un type de test** pour charger un test exporté d'une autre
    installation.
 
+### Enregistrer les résultats d'un analyseur
+
+InteLIS enregistre les résultats d'un analyseur sur un test personnalisé quand
+le test indique ce que l'analyseur envoie. L'analyseur doit déjà être
+[connecté à InteLIS](../guides/setting-up-interfacing-tool.md).
+
+1. Sous **Configuration du type de test**, modifier le test.
+2. Dans le groupe de résultats, saisir le nom que l'analyseur donne au test
+   dans **Noms du test sur l'analyseur**. Séparer plusieurs noms par des
+   virgules.
+3. Sélectionner une seule méthode de test dans ce groupe. Un panel, comme
+   HPV 16 et HPV 18/45, demande un groupe de résultats pour chaque résultat.
+4. À côté de chaque réponse, saisir ce que l'analyseur envoie pour elle dans
+   **Valeurs de l'analyseur**. Par exemple, saisir `POS, DETECTED` à côté de
+   Positif. Une valeur identique à la réponse n'est pas à saisir.
+5. Pour un nombre, sélectionner chaque unité que l'analyseur envoie sous
+   **Unité de résultat du test**. InteLIS ne convertit pas les unités.
+6. Sélectionner **Envoyer**.
+
+Chaque résultat apparaît comme un test sur la page de résultat de
+l'échantillon. Le laboratoire le vérifie toujours et saisit l'interprétation
+finale.
+
+??? info "Résultats qu'InteLIS laisse au laboratoire"
+
+    InteLIS n'enregistre pas un résultat quand :
+
+    - le test n'indique pas le nom, la valeur ou l'unité de l'analyseur
+    - le résultat n'est pas un nombre simple, comme `<20`, dans un groupe
+      numérique
+    - l'échantillon est rejeté ou verrouillé, ou a déjà une interprétation
+      finale
+    - deux échantillons du test ont le même code
+
+    Le journal système montre ce que l'analyseur a envoyé. L'ajouter au test,
+    et le résultat suivant est enregistré. Les résultats arrivés plus tôt ne
+    sont pas relus d'eux-mêmes. Les saisir à la main.
+
 ## Vérifier que tout fonctionne
 
 | Modification | Contrôle |

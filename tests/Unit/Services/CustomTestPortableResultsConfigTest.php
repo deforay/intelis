@@ -60,4 +60,28 @@ final class CustomTestPortableResultsConfigTest extends TestCase
             portableResultsConfigToV2($config)['sub_tests'][0]['options'][0]['critical'] ?? null
         );
     }
+
+    public function testTheAnalyzerNamesAndValuesTravelWithTheTest(): void
+    {
+        $config = [
+            'result_type' => ['1' => 'qualitative', '2' => 'quantitative'],
+            'sub_test_name' => ['1' => 'HPV', '2' => 'Load'],
+            'methods' => ['1' => ['A'], '2' => ['B']],
+            'analyzer_names' => ['1' => 'HPV16', '2' => ''],
+            'qualitative' => [
+                'expectedResult' => ['1' => ['1' => 'Positive', '2' => 'Negative']],
+                'analyzerValues' => ['1' => ['1' => 'POS, DETECTED', '2' => '']],
+            ],
+        ];
+
+        $portable = portableResultsConfigToV2($config);
+        self::assertArrayNotHasKey('analyzer_names', $portable);
+        self::assertSame('HPV16', $portable['sub_tests'][0]['analyzer_names']);
+        self::assertArrayNotHasKey('analyzer_names', $portable['sub_tests'][1]);
+        self::assertArrayNotHasKey('analyzer_values', $portable['sub_tests'][0]['options'][1]);
+
+        $restored = portableResultsConfigFromV2($portable);
+        self::assertEquals($config['analyzer_names'], $restored['analyzer_names']);
+        self::assertEquals($config['qualitative']['analyzerValues'], $restored['qualitative']['analyzerValues']);
+    }
 }
