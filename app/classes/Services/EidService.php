@@ -170,6 +170,42 @@ final class EidService extends AbstractTestService
     }
 
     /**
+     * The infant's recorded age, counted to the day of collection: whole months, with
+     * the weeks and the days where the request records them. Empty when it has no
+     * usable birth and collection dates, so the recorded age stays.
+     *
+     * @param array<string, mixed> $sample the form_eid row
+     * @return array<string, int>
+     */
+    public static function recordedAgeAtCollection(array $sample): array
+    {
+        $collected = substr((string) ($sample['sample_collection_date'] ?? ''), 0, 10);
+        $born = substr((string) ($sample['child_dob'] ?? ''), 0, 10);
+        foreach ([$born, $collected] as $day) {
+            // MySQL can hold 2026-01-00, which PHP reads as the last day of December.
+            if (
+                preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $day, $part) !== 1
+                || (int) $part[1] < 1900 || !checkdate((int) $part[2], (int) $part[3], (int) $part[1])
+            ) {
+                return [];
+            }
+        }
+        $age = DateUtility::ageInYearMonthDays($born, $collected);
+        if ($age === null) {
+            return [];
+        }
+        $days = (int) date_diff(date_create($born), date_create($collected))->days;
+        $counted = ['child_age' => $age['year'] * 12 + $age['months']];
+        if (isset($sample['child_age_in_weeks'])) {
+            $counted['child_age_in_weeks'] = intdiv($days, 7);
+        }
+        if (isset($sample['child_age_in_days'])) {
+            $counted['child_age_in_days'] = $days;
+        }
+        return $counted;
+    }
+
+    /**
      * Whether an EID web save has to be refused because it writes a result with no
      * testing platform. A result is read off a platform, so one saved without it
      * cannot be traced to the run that produced it.
