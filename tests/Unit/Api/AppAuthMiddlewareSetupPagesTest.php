@@ -61,6 +61,7 @@ final class AppAuthMiddlewareSetupPagesTest extends TestCase
         return [
             '/setup/check-sts-url.php',
             '/setup/get-testing-lab-options.php',
+            '/setup/check-database.php',
             '/setup/connect-sts.php',
             '/setup/index.php',
             '/setup/register-process.php',
@@ -80,6 +81,7 @@ final class AppAuthMiddlewareSetupPagesTest extends TestCase
             [
                 '/setup/check-sts-url.php',
                 '/setup/get-testing-lab-options.php',
+                '/setup/check-database.php',
                 '/setup/connect-sts.php',
                 '/setup//check-sts-url.php',
                 '/setup/./get-testing-lab-options.php',

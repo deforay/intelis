@@ -329,10 +329,18 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-key"></em></span>
-                    <input id="dbPassword" type="text" class="form-control" name="dbPassword"
-                      placeholder="<?= _htmlTranslate("Enter database password"); ?>"
-                      title="<?= _htmlTranslate("Enter database password"); ?>"
-                      value="<?= SYSTEM_CONFIG['database']['password'] ?? ''; ?>">
+                    <?php // Anyone on the network can open this page: it never holds the saved password. ?>
+                    <input id="dbPassword" type="password" class="form-control" name="dbPassword"
+                      autocomplete="new-password"
+                      placeholder="<?= empty(SYSTEM_CONFIG['database']['password'])
+                        ? _htmlTranslate("Enter database password")
+                        : _htmlTranslate("Password already saved. Leave empty to keep it."); ?>"
+                      title="<?= _htmlTranslate("Enter database password"); ?>">
+                    <span class="input-group-btn">
+                      <button class="btn btn-default" type="button" id="showDbPassword" aria-pressed="false"
+                        aria-label="<?= _htmlTranslate("Show the password typed"); ?>"
+                        title="<?= _htmlTranslate("Show the password typed"); ?>"><em class="fa-solid fa-eye"></em></button>
+                    </span>
                   </div>
                   <div style="margin-bottom: 5px" class="input-group">
                     <span class="input-group-addon"><em class="fa-solid fa-database"></em></span>
@@ -622,6 +630,29 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
       }
       var setupCsrfToken = <?= json_encode((string) ($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 
+      // Wrong database details would stop every page once saved.
+      function checkDatabase(onOk) {
+        $.blockUI();
+        $.ajax({
+          url: "/setup/check-database.php",
+          method: 'POST',
+          dataType: 'json',
+          data: $('#step-1 :input').serialize(),
+          headers: {'X-CSRF-Token': setupCsrfToken}
+        }).done(function (data) {
+          $.unblockUI();
+          if (data.result == 'ok') {
+            onOk();
+            return;
+          }
+          alert(data.message);
+          $(data.result == 'refused' || data.result == 'password-needed' ? '#dbPassword' : '#dbHostName').focus();
+        }).fail(function () {
+          $.unblockUI();
+          alert("<?= _jsTranslate("Could not check the database details. Reload the page and try again."); ?>");
+        });
+      }
+
       // The setup key names the lab. An STS older than setup keys does not
       // know them, and then the lab is picked from the STS's list instead.
       function connectSts() {
@@ -791,7 +822,24 @@ $connectedLab = $connection === null ? null : ($connection['labName'] ?? (string
             }
           }
 
-          if (isValid) nextStepWizard.removeAttr('disabled').trigger('click');
+          if (!isValid) {
+            return;
+          }
+          function goOn() {
+            nextStepWizard.removeAttr('disabled').trigger('click');
+          }
+          if (curStepBtn === 'step-1') {
+            checkDatabase(goOn);
+          } else {
+            goOn();
+          }
+        });
+
+        $('#showDbPassword').on('click', function () {
+          var show = $('#dbPassword').attr('type') === 'password';
+          $('#dbPassword').attr('type', show ? 'text' : 'password').focus();
+          $(this).attr('aria-pressed', show ? 'true' : 'false')
+            .find('em').toggleClass('fa-eye', !show).toggleClass('fa-eye-slash', show);
         });
 
         $('div.setup-panel div a.btn-success').trigger('click');

@@ -46279,6 +46279,33 @@ msgstr ""
 "L'exportation au format CSV n'est pas disponible sur cette page. Rechargez "
 "la page et réessayez."
 
+msgid "Password already saved. Leave empty to keep it."
+msgstr "Mot de passe déjà enregistré. Laissez vide pour le conserver."
+
+msgid "Show the password typed"
+msgstr "Afficher le mot de passe saisi"
+
+msgid "Could not check the database details. Reload the page and try again."
+msgstr "Impossible de vérifier les informations de la base de données. Rechargez la page et réessayez."
+
+msgid "Enter the database password. It is needed when the host, the port or the user name changes."
+msgstr "Saisissez le mot de passe de la base de données. Il est requis quand l'hôte, le port ou le nom d'utilisateur change."
+
+msgid "The database user name or password is wrong. Check them and try again."
+msgstr "Le nom d'utilisateur ou le mot de passe de la base de données est incorrect. Vérifiez-les et réessayez."
+
+msgid "This user cannot open a database with this name. Check the database name."
+msgstr "Cet utilisateur ne peut pas ouvrir de base de données portant ce nom. Vérifiez le nom de la base de données."
+
+msgid "This database has no InteLIS tables. Check the database name."
+msgstr "Cette base de données ne contient pas les tables InteLIS. Vérifiez le nom de la base de données."
+
+msgid "Too many tries. Wait a minute, then try again."
+msgstr "Trop de tentatives. Attendez une minute, puis réessayez."
+
+msgid "Could not connect to the database. Check the host name and the port."
+msgstr "Impossible de se connecter à la base de données. Vérifiez le nom d'hôte et le port."
+
 #, fuzzy
 #~| msgid "Manifest"
 #~ msgid "manifests"

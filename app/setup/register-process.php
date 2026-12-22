@@ -12,6 +12,7 @@ use App\Services\DatabaseService;
 use App\Utilities\FileCacheUtility;
 use App\Registries\ContainerRegistry;
 use App\Services\STS\LabConnectService;
+use App\Services\SetupDatabaseService;
 
 // Sanitized values from $request object
 
@@ -74,6 +75,16 @@ if ($usersService->isLoginIdTaken((string) $loginId)) {
     MiscUtility::redirect('/setup/index.php');
 }
 
+// The wizard checked the database details before it went on. Check again: wrong
+// ones, once saved, stop every page. They come from the raw body, because
+// sanitizing turned a password like mko)(*&^ into mko)(*&amp;^.
+$database = ContainerRegistry::get(SetupDatabaseService::class)
+    ->check((array) $request->getParsedBody(), SYSTEM_CONFIG['database'] ?? []);
+if ($database['result'] !== SetupDatabaseService::OK) {
+    $_SESSION['alertMsg'] = SetupDatabaseService::message($database['result']);
+    MiscUtility::redirect('/setup/index.php');
+}
+
 $activeModulesArr = SystemService::getActiveModules();
 
 $stsURL = $general->getRemoteURL();
@@ -125,15 +136,11 @@ if (!empty($userName) && !empty($password)) {
         'modules.tb' => in_array('tb', $modulesToEnable),
         'modules.cd4' => in_array('cd4', $modulesToEnable),
         'modules.generic-tests' => in_array('generic-tests', $modulesToEnable),
-        // Database credentials are written verbatim into config.production.php,
-        // so they must be the raw submitted values. Sanitizing them turned a
-        // password like mko)(*&^ into mko)(*&amp;^ and broke every connection
-        // the installed instance ever made.
-        'database.host' => (empty(_rawInput('dbHostName'))) ? '127.0.0.1' : _rawInput('dbHostName'),
-        'database.username' => (empty(_rawInput('dbUserName'))) ? 'root' : _rawInput('dbUserName'),
-        'database.password' => (empty(_rawInput('dbPassword'))) ? 'zaq12345' : _rawInput('dbPassword'),
-        'database.db' => (empty(_rawInput('dbName'))) ? 'vlsm' : _rawInput('dbName'),
-        'database.port' => (empty(_rawInput('dbPort'))) ? 3306 : _rawInput('dbPort'),
+        'database.host' => $database['settings']['host'],
+        'database.username' => $database['settings']['username'],
+        'database.password' => $database['settings']['password'],
+        'database.db' => $database['settings']['db'],
+        'database.port' => $database['settings']['port'],
     ];
 
     if (isset($instanceType) && trim((string) $instanceType) === 'stsmode') {
