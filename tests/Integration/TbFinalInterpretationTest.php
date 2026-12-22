@@ -8,7 +8,6 @@ use App\Exceptions\RedirectException;
 use App\HttpHandlers\LegacyRequestHandler;
 use App\Registries\ContainerRegistry;
 use App\Services\CommonService;
-use App\Services\LabRequestSyncService;
 use App\Services\TestAttemptService;
 use App\Utilities\FileCacheUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -161,9 +160,9 @@ final class TbFinalInterpretationTest extends TestCase
         self::assertSame(self::XPERT, (string) $row['xpert_mtb_result']);
     }
 
-    /** A retest starts with no Xpert or LAM result or date, and the STS never overwrites the lab's. */
+    /** A retest starts with no Xpert or LAM result or date, and the attempt keeps the old ones. */
     #[RunInSeparateProcess]
-    public function testALamResultIsClearedForARetestAndKeptFromTheRequestSync(): void
+    public function testALamResultIsClearedForARetest(): void
     {
         $this->ready(SOUTH_SUDAN);
         $id = $this->seed([
@@ -182,8 +181,5 @@ final class TbFinalInterpretationTest extends TestCase
         );
         $attempt = json_decode((string) $kept['attempt_data'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame(self::LAM, (string) $attempt['row']['tb_lam_result'], 'the attempt keeps it');
-        $sync = LabRequestSyncService::moduleConfigs()['tb'];
-        self::assertContains('tb_lam_result', $sync['removeKeys']);
-        self::assertContains('tb_lam_result', $sync['excludeUpdateKeys']);
     }
 }

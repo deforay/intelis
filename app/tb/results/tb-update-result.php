@@ -226,6 +226,8 @@ require APPLICATION_PATH . '/includes/_run-history.php';
     }
 
     function changeReject(val) {
+        // A rejected sample has no result to interpret. Any other answer, or none, needs one.
+        $('.final-interpretation').prop('disabled', val === 'yes').toggleClass('isRequired', val !== 'yes');
         if (val == 'yes') {
             $('.show-rejection').show();
             $('.test-name-table-input').prop('disabled', true);
@@ -234,8 +236,6 @@ require APPLICATION_PATH . '/includes/_run-history.php';
             $('#sampleTestedDateTime,#result,.test-name-table-input').removeClass('isRequired');
             $('#result').prop('disabled', true);
             $('#sampleRejectionReason').prop('disabled', false);
-            // A rejected sample has no result to interpret.
-            $('.final-interpretation').prop('disabled', true).removeClass('isRequired');
         } else if (val == 'no') {
             $('#rejectionDate').val('');
             $('.show-rejection').hide();
@@ -245,7 +245,6 @@ require APPLICATION_PATH . '/includes/_run-history.php';
             // $('#sampleTestedDateTime,#result,.test-name-table-input').addClass('isRequired');
             $('#result').prop('disabled', false);
             $('#sampleRejectionReason').prop('disabled', true);
-            $('.final-interpretation').prop('disabled', false).addClass('isRequired');
         }
         <?php if (isset($arr['tb_positive_confirmatory_tests_required_by_central_lab']) && $arr['tb_positive_confirmatory_tests_required_by_central_lab'] == 'yes') { ?>
             checkPostive();
