@@ -7,17 +7,19 @@ namespace App\Helpers\ResultPDFHelpers;
 use App\Helpers\PdfImagePolicy;
 
 /**
- * The TB result report's page header, as HTML for a PrintDocument: the logo,
+ * A TB or EID result report's page header, as HTML for a PrintDocument: the logo,
  * the configured header text, the lab's name and the report's title, centred,
  * above a line.
  */
-final class TbReportHeader
+final class ResultReportHeader
 {
     /**
      * @param array<string, mixed> $result the sample: its lab_id, labName and facilityLogo
      * @param array<string, mixed> $config the global config: its header text and logo
+     * @param string $title the report's title, translated
+     * @param int $lineInset how far in, in mm, the line starts
      */
-    public static function html(array $result, array $config): string
+    public static function html(array $result, array $config, string $title, int $lineInset = 0): string
     {
         // The configured header text keeps its line breaks. Any other tag is dropped, and its text kept.
         $text = implode('<br>', array_map(
@@ -29,8 +31,8 @@ final class TbReportHeader
             . '<div style="text-align:center;font-size:9pt;text-transform:uppercase;">'
             . self::escape((string) ($result['labName'] ?? '')) . '</div>'
             . '<div style="text-align:center;font-size:14pt;">'
-            . self::escape(_translate('PATIENT REPORT FOR TB TEST')) . '</div>'
-            . '<div style="border-bottom:0.75pt solid #000;margin:1mm 0 0 5mm;"></div>';
+            . self::escape($title) . '</div>'
+            . '<div style="border-bottom:0.75pt solid #000;margin:1mm 0 0 ' . $lineInset . 'mm;"></div>';
     }
 
     /** The lab's own logo, or else the country's. */

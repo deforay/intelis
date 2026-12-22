@@ -5,7 +5,7 @@ use App\Services\ResultPrintRecorder;
 use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\PdfImagePolicy;
-use App\Helpers\ResultPDFHelpers\TbReportHeader;
+use App\Helpers\ResultPDFHelpers\ResultReportHeader;
 use App\Registries\ContainerRegistry;
 use App\Utilities\DateUtility;
 
@@ -219,7 +219,7 @@ $html .= '<div class="line"></div>'
 
 $document = new PrintDocument(
     body: $html,
-    header: TbReportHeader::html($result, $arr),
+    header: ResultReportHeader::html($result, $arr, _translate('PATIENT REPORT FOR TB TEST'), 5),
     footer: '<div style="text-align:center;font-size:8pt;">' . $e(_translate('Page')) . ' '
         . PrintDocument::PAGE_NUMBER . ' ' . $e(_translate('of')) . ' ' . PrintDocument::PAGE_COUNT . '</div>',
     title: 'BURKINA FASO TB SAMPLES REFERRAL SYSTEM',

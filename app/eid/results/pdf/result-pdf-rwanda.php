@@ -5,6 +5,7 @@ use App\Helpers\Pdf\PdfRenderer;
 use App\Helpers\Pdf\PrintDocument;
 use App\Helpers\Pdf\QrCodeImage;
 use App\Helpers\PdfImagePolicy;
+use App\Helpers\ResultPDFHelpers\ResultReportHeader;
 use App\Registries\ContainerRegistry;
 use App\Services\ResultPrintRecorder;
 use App\Services\CommonService;
@@ -39,7 +40,6 @@ hr.below-comments { margin: 27pt 0 18pt 0; }
 img.signature { width: 52.5pt; }
 hr.end { height: 1.5pt; margin: 7pt 0 6pt 0; }
 p.printed { font-size: 7.5pt; margin: 0 0 0 1.5pt; }
-img.logo { max-width: 15mm; max-height: 15mm; }
 CSS;
 
 // Every value is escaped where it goes into the page. An entity a value already
@@ -191,31 +191,13 @@ if (($arr['eid_report_qr_code'] ?? '') === 'yes' && !empty($general->getRemoteUR
     );
 }
 
-// The lab's own logo, or else the country's
-$logo = '';
-foreach ([
-    'facility-logo' . DIRECTORY_SEPARATOR . $result['lab_id'] => $result['facilityLogo'] ?? '',
-    'logo' => $arr['logo'] ?? '',
-] as $folder => $name) {
-    if ($logo === '' && trim((string) $name) !== '') {
-        $logo = $image(UPLOAD_PATH . DIRECTORY_SEPARATOR . $folder . DIRECTORY_SEPARATOR . $name, 'logo');
-    }
-}
-// The configured header text keeps its line breaks. Any other tag is dropped, and its text kept.
-$headerText = implode('<br>', array_map(
-    static fn(string $line): string => $e(strip_tags($line)),
-    preg_split('/<br\s*\/?>/i', (string) ($arr['header'] ?? '')) ?: []
-));
-$header = '<div style="text-align:center;height:17.6mm;">' . $logo . '</div>'
-    . '<div style="text-align:center;font-size:8pt;font-weight:bold;">' . $headerText . '</div>'
-    . '<div style="text-align:center;font-size:9pt;text-transform:uppercase;">' . $e($result['labName'] ?? '') . '</div>'
-    . '<div style="text-align:center;font-size:14pt;">'
-    . $e(_translate('EARLY INFANT DIAGNOSIS TEST - PATIENT REPORT')) . '</div>'
-    . '<div style="border-bottom:0.75pt solid #000;margin-top:1mm;"></div>';
-
 $document = new PrintDocument(
     body: $html,
-    header: $header,
+    header: ResultReportHeader::html(
+        $result,
+        $arr,
+        _translate('EARLY INFANT DIAGNOSIS TEST - PATIENT REPORT')
+    ),
     footer: '<div style="text-align:center;font-size:8pt;">' . $e(_translate('Page')) . ' '
         . PrintDocument::PAGE_NUMBER . ' ' . $e(_translate('of')) . ' ' . PrintDocument::PAGE_COUNT . '</div>',
     title: 'Early Infant Diagnosis Patient Report',
