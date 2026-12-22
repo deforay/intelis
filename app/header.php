@@ -323,7 +323,7 @@ $langCode = explode('_', (string) $locale)[0]; // Gets 'en' from 'en_US'
 		</header>
 
 		<!-- Left side column. contains the logo and sidebar -->
-		<aside class="main-sidebar" style="top:0 !important;">
+		<aside class="main-sidebar<?= $testSettingsPlace === null ? '' : ' ts-sidebar'; ?>" style="top:0 !important;">
 			<section class="sidebar">
 				<?php if (isset($arr['logo']) && trim((string) $arr['logo']) !== "" && file_exists('uploads' . DIRECTORY_SEPARATOR . "logo" . DIRECTORY_SEPARATOR . $arr['logo'])) { ?>
 					<div class="user-panel">

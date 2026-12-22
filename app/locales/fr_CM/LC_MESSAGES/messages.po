@@ -46306,8 +46306,8 @@ msgstr "Trop de tentatives. Attendez une minute, puis réessayez."
 msgid "Could not connect to the database. Check the host name and the port."
 msgstr "Impossible de se connecter à la base de données. Vérifiez le nom d'hôte et le port."
 
-msgid "Main menu"
-msgstr "Menu principal"
+msgid "Back to main menu"
+msgstr "Retour au menu principal"
 
 msgid "Change the choices that people see in the request and result forms."
 msgstr "Modifiez les choix proposés dans les formulaires de demande et de résultat."

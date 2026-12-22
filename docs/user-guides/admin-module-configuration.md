@@ -24,7 +24,7 @@ was added under a different module.
 
 **ADMIN → Test Settings** has its own menu on the left. It shows each test the
 installation runs, with that test's lists. The menu stays on every list page.
-To leave it, select **Main menu** at the top.
+To leave it, select **Back to main menu** at the top.
 
 | Test | Lists |
 | --- | --- |

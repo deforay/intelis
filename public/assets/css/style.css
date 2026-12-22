@@ -104,15 +104,6 @@ select[readonly] {
     z-index: 1001;
 }
 
-/* The Test Settings menu, shown in place of the main one. */
-.sidebar-menu>li.ts-main-menu {
-    border-bottom: 1px solid rgba(0, 0, 0, .12);
-}
-
-.sidebar-menu>li.ts-title>a {
-    font-weight: 600;
-}
-
 /* Module labels read as section dividers, not as menu items: darker than
    the items, with a rule above. The old light band looked like an opened
    submenu, so a module seemed to belong to the item above it. */
@@ -1282,4 +1273,101 @@ input.date-entry-invalid:focus {
     font-size: 14px;
     padding: 2px 4px;
     min-width: 56px;
+}
+
+/* ── Test Settings menu ──
+   It takes the place of the main menu, so it must not look like it: a light
+   panel with its own heading. #lis-body outranks the colours of each skin. */
+#lis-body .ts-sidebar {
+    background-color: #fff;
+    border-right: 1px solid #d2d9de;
+}
+
+#lis-body .ts-sidebar .vlsm-sidebar-toolbar {
+    background: #fff;
+}
+
+#lis-body .ts-sidebar .sidebar-spotlight-btn {
+    border: 1px solid #c5ced4;
+    background: #fff;
+    color: #5b6670;
+}
+
+#lis-body .ts-sidebar .sidebar-spotlight-btn kbd {
+    background: #e9edf0;
+    box-shadow: none;
+    color: #5b6670;
+}
+
+#lis-body .ts-sidebar .sidebar {
+    scrollbar-color: rgba(0, 0, 0, .25) transparent;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li>a {
+    border-left-color: transparent;
+    background: #fff;
+    color: #333;
+    font-size: 15px;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a {
+    margin: 4px 8px 10px;
+    padding: 9px 12px;
+    border: 1px solid #3c8dbc;
+    border-radius: 4px;
+    color: #2a6d96;
+    font-weight: 600;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a:hover,
+#lis-body .ts-sidebar .sidebar-menu>li.ts-main-menu>a:focus {
+    background: #3c8dbc;
+    color: #fff;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-title>a {
+    border-bottom: 1px solid #e0e6ea;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-title:hover>a {
+    color: #2a6d96;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-test:hover>a,
+#lis-body .ts-sidebar .sidebar-menu>li.ts-test.active>a {
+    background: #eaf3fa;
+    color: #2a6d96;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li.ts-test.active>a {
+    border-left-color: #3c8dbc;
+    font-weight: 600;
+}
+
+#lis-body .ts-sidebar .sidebar-menu>li>.treeview-menu {
+    margin: 0;
+    padding: 4px 0 8px;
+    background: #fff;
+}
+
+#lis-body .ts-sidebar .treeview-menu>li>a {
+    padding: 7px 10px 7px 26px;
+    color: #4a5660;
+}
+
+#lis-body .ts-sidebar .treeview-menu>li>a:hover,
+#lis-body .ts-sidebar .treeview-menu>li.active>a {
+    color: #2a6d96;
+}
+
+#lis-body .ts-sidebar .treeview-menu>li.active>a {
+    background: #eaf3fa;
+    font-weight: 600;
+}
+
+#lis-body.sidebar-collapse .ts-sidebar .sidebar-menu>li.ts-main-menu>a {
+    margin: 4px 5px 10px;
+    padding: 9px 10px;
 }
